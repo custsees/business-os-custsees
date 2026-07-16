@@ -1,0 +1,16 @@
+# Caddy: TLS automático + proxy a la app. SSE-friendly.
+# APP_DOMAIN se toma del .env (env_file en compose).
+
+{$APP_DOMAIN} {
+	encode gzip
+
+	reverse_proxy app:3000 {
+		# SSE: sin buffering para que el streaming del chat llegue en vivo.
+		flush_interval -1
+		# Turnos largos (el daemon topa a 600s) — dar holgura sobre eso.
+		transport http {
+			read_timeout 660s
+			write_timeout 660s
+		}
+	}
+}

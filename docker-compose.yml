@@ -1,0 +1,71 @@
+# Business OS — app + daemon (+ Caddy opcional para TLS).
+# Un solo .env en la raíz alimenta ambos servicios (env_file).
+#
+#   cp .env.example .env   # y llénalo (usa deploy/vps-bootstrap.sh para generar secretos)
+#   docker compose up -d --build
+#
+# Con TLS:  docker compose --profile tls up -d --build
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+    env_file: .env
+    environment:
+      # La app llega al daemon por la red interna de compose.
+      CLAUDECLAW_URL: http://daemon:3099
+    ports:
+      - "3000:3000"
+    depends_on:
+      - daemon
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  daemon:
+    build:
+      context: ./daemon
+      dockerfile: Dockerfile
+    env_file: .env
+    environment:
+      MISSION_CONTROL_URL: http://app:3000
+      DATA_DIR: /data
+    # Puerto NO publicado — solo accesible dentro de la red de compose.
+    expose:
+      - "3099"
+    volumes:
+      # Sesiones SDK (agent-home), mapeo de sesiones, media, estado de crons.
+      - daemon-data:/data
+      # crons.json montado de solo lectura (edítalo en el host).
+      - ./daemon/crons.json:/daemon/crons.json:ro
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  # Perfil opcional: Caddy termina TLS y hace proxy a la app.
+  # Requiere un dominio apuntando al VPS y la variable APP_DOMAIN.
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["tls"]
+    env_file: .env
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  daemon-data:
+  caddy-data:
+  caddy-config:

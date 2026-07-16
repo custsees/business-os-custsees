@@ -2,6 +2,9 @@
   "name": "business-os-new",
   "version": "0.1.0",
   "private": true,
+  "workspaces": [
+    "daemon"
+  ],
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",

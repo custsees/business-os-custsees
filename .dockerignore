@@ -1,0 +1,15 @@
+node_modules
+**/node_modules
+.next
+.git
+.github
+coverage
+daemon/data
+daemon/node_modules
+src-tauri/target
+*.log
+.env
+.env.local
+.env.*.local
+**/data
+scratchpad

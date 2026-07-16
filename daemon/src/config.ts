@@ -1,0 +1,51 @@
+import 'dotenv/config'
+import path from 'node:path'
+import { z } from 'zod'
+
+const envSchema = z.object({
+  PORT: z.coerce.number().default(3099),
+  OPENCLAW_GATEWAY_TOKEN: z.string().min(1, 'OPENCLAW_GATEWAY_TOKEN es obligatorio (mismo valor que en la app)'),
+  MISSION_CONTROL_URL: z.string().default('http://localhost:3000'),
+  MISSION_CONTROL_TOKEN: z.string().optional(),
+  ANTHROPIC_API_KEY: z.string().optional(),
+  AGENT_NAME: z.string().default('Agent'),
+  AGENT_MODEL: z.string().default('claude-opus-4-8'),
+  AGENT_EFFORT: z.string().default('high'),
+  AGENT_TIMEOUT_MS: z.coerce.number().default(600_000),
+  AGENT_MD: z.string().optional(),
+  ALLOW_CODING_TOOLS: z.coerce.boolean().default(false),
+  DATA_DIR: z.string().default('./data'),
+  ACK_GRACE_MS: z.coerce.number().default(8_000),
+  CRON_TZ: z.string().default('America/Mexico_City'),
+  CRON_CONFIG: z.string().default('./crons.json'),
+  TELEGRAM_BOT_TOKEN: z.string().optional(),
+  TELEGRAM_ALLOWED_USER_IDS: z.string().optional(),
+  TELEGRAM_VOICE_REPLIES: z.coerce.boolean().default(true),
+  GROQ_API_KEY: z.string().optional(),
+  ELEVENLABS_API_KEY: z.string().optional(),
+  ELEVENLABS_VOICE_ID: z.string().optional(),
+  ELEVENLABS_TTS_MODEL: z.string().default('eleven_flash_v2_5'),
+  LOG_LEVEL: z.string().default('info'),
+})
+
+function load() {
+  const parsed = envSchema.safeParse(process.env)
+  if (!parsed.success) {
+    // pino aún no está disponible aquí — fallar rápido y claro
+    console.error('[daemon] configuración inválida:')
+    for (const issue of parsed.error.issues) {
+      console.error(`  - ${issue.path.join('.')}: ${issue.message}`)
+    }
+    process.exit(1)
+  }
+  const env = parsed.data
+  return {
+    ...env,
+    MISSION_CONTROL_TOKEN: env.MISSION_CONTROL_TOKEN || env.OPENCLAW_GATEWAY_TOKEN,
+    DATA_DIR: path.resolve(env.DATA_DIR),
+    CRON_CONFIG: path.resolve(env.CRON_CONFIG),
+  }
+}
+
+export const config = load()
+export type Config = typeof config

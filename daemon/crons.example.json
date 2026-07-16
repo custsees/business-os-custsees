@@ -1,0 +1,18 @@
+{
+  "jobs": [
+    {
+      "id": "daily-briefing",
+      "label": "Briefing diario",
+      "schedule": "0 8 * * *",
+      "prompt": "Prepara un briefing corto del día: tareas en progreso (query_tasks status=in_progress), eventos de hoy en el calendario y estado financiero (query_finances range=30d). Resume en 5 líneas.",
+      "silent": false
+    },
+    {
+      "id": "mirror-refresh",
+      "label": "Refresco del espejo de calendario",
+      "schedule": "0 */3 * * *",
+      "prompt": "Sincroniza el calendario (sync_events) para mantener el espejo fresco.",
+      "silent": true
+    }
+  ]
+}

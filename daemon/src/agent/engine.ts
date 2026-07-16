@@ -1,0 +1,182 @@
+import path from 'node:path'
+import { query, type Options, type CanUseTool } from '@anthropic-ai/claude-agent-sdk'
+import { config } from '../config.js'
+import { log } from '../log.js'
+import { sessionStore } from '../sessions/store.js'
+import { getOverrides } from './commands.js'
+import { buildSystemPrompt } from './system-prompt.js'
+import { questions } from './questions.js'
+import { businessOsServer, BUSINESS_OS_TOOL_NAMES } from './tools/index.js'
+import { TurnTranslator, type AppSseEvent, type UsageMeta, type UserQuestion } from './translate.js'
+
+export const AGENT_HOME = path.join(config.DATA_DIR, 'agent-home')
+
+export interface TurnParams {
+  chatKey: string
+  message: string
+  /** Sesión SDK explícita a reanudar (chats `sdk:` de la app). */
+  sdkSessionId?: string
+  effort?: string
+  context?: string
+  imageUrl?: string
+  /** true = ignorar el mapeo y arrancar sesión nueva. */
+  newSession?: boolean
+  onEvent: (e: AppSseEvent) => void
+  abort?: AbortController
+  /** true = turno efímero, no persistir sesión ni mapeo (cron, /synthesize). */
+  ephemeral?: boolean
+}
+
+export interface TurnResult {
+  text: string
+  sessionId: string | null
+  usage: UsageMeta | null
+  errored: boolean
+}
+
+/**
+ * canUseTool: auto-permite todas las herramientas EXCEPTO AskUserQuestion, que
+ * se intercepta — emite ask_user_question, aparca la promesa en el registro y
+ * la resuelve vía /chat/answer (o timeout). Las respuestas del usuario se
+ * inyectan como updatedInput para que el turno continúe.
+ *
+ * NOTA: AskUserQuestion solo es alcanzable cuando el agente tiene toolset
+ * (WP3+). La infraestructura queda lista aquí; verificar el round-trip en la
+ * UI real (QuestionCard) es un criterio de aceptación de PRP-02.
+ */
+function makeCanUseTool(emit: (e: AppSseEvent) => void): CanUseTool {
+  return async (toolName, input) => {
+    if (toolName !== 'AskUserQuestion') {
+      return { behavior: 'allow', updatedInput: input }
+    }
+    const rawQuestions = Array.isArray((input as { questions?: unknown }).questions)
+      ? ((input as { questions: unknown[] }).questions)
+      : []
+    const uiQuestions: UserQuestion[] = rawQuestions.map((q) => {
+      const obj = q as Record<string, any>
+      return {
+        question: String(obj.question ?? ''),
+        header: obj.header ? String(obj.header) : undefined,
+        options: Array.isArray(obj.options)
+          ? obj.options.map((o: any) => ({ label: String(o?.label ?? o), description: o?.description }))
+          : [],
+        multiSelect: Boolean(obj.multiSelect),
+      }
+    })
+
+    const { requestId, wait } = questions.create()
+    emit({ type: 'ask_user_question', requestId, questions: uiQuestions })
+    const answers = await wait
+    if (!answers) {
+      emit({ type: 'question_resolved', requestId, outcome: 'timeout' })
+      return { behavior: 'allow', updatedInput: input }
+    }
+    emit({ type: 'question_resolved', requestId, outcome: 'answered' })
+    // Inyecta las respuestas (mapa questionText → "label1, label2") de vuelta
+    // al input de la herramienta.
+    return { behavior: 'allow', updatedInput: { ...input, __answers: answers } }
+  }
+}
+
+function composePrompt(p: TurnParams): string {
+  // La app quita exactamente el prefijo "[Context: ...]\n\n" al renderizar
+  // historial (useChatHistory.ts:232) — mantener este formato.
+  if (p.context) return `[Context: ${p.context}]\n\n${p.message}`
+  return p.message
+}
+
+async function fetchImageBlock(imageUrl: string): Promise<Record<string, unknown> | null> {
+  try {
+    const res = await fetch(imageUrl)
+    if (!res.ok) return null
+    const mime = res.headers.get('content-type')?.split(';')[0] ?? 'image/png'
+    const data = Buffer.from(await res.arrayBuffer()).toString('base64')
+    return { type: 'image', source: { type: 'base64', media_type: mime, data } }
+  } catch (err) {
+    log.warn({ err, imageUrl }, 'no se pudo descargar la imagen adjunta')
+    return null
+  }
+}
+
+async function buildPrompt(p: TurnParams): Promise<string | AsyncIterable<any>> {
+  const text = composePrompt(p)
+  if (!p.imageUrl) return text
+  const image = await fetchImageBlock(p.imageUrl)
+  if (!image) return text
+  const content = [image, { type: 'text', text }]
+  async function* stream() {
+    yield { type: 'user', message: { role: 'user', content }, parent_tool_use_id: null, session_id: '' }
+  }
+  return stream()
+}
+
+/** Ejecuta un turno del agente y traduce el stream del SDK a eventos de la app. */
+export async function runTurn(p: TurnParams): Promise<TurnResult> {
+  const abort = p.abort ?? new AbortController()
+  const timeout = setTimeout(
+    () => abort.abort(new Error(`turno excedió AGENT_TIMEOUT_MS (${config.AGENT_TIMEOUT_MS}ms)`)),
+    config.AGENT_TIMEOUT_MS,
+  )
+  const overrides = getOverrides()
+  const effort = (p.effort && p.effort !== 'default' ? p.effort : overrides.effort) as Options['effort']
+  const resume = p.sdkSessionId ?? (p.newSession || p.ephemeral ? undefined : await sessionStore.get(p.chatKey))
+  const translator = new TurnTranslator(p.onEvent, { model: overrides.model })
+
+  const options: Options = {
+    resume,
+    model: overrides.model,
+    effort,
+    systemPrompt: buildSystemPrompt(),
+    includePartialMessages: true,
+    // Servidor MCP business-os (opera el tablero, calendario, finanzas, push) +
+    // herramientas de lectura/investigación integradas.
+    mcpServers: { 'business-os': businessOsServer },
+    allowedTools: [...BUSINESS_OS_TOOL_NAMES, 'WebSearch', 'WebFetch', 'Read', 'TodoWrite'],
+    // Herramientas destructivas solo si se habilita explícitamente.
+    disallowedTools: config.ALLOW_CODING_TOOLS ? [] : ['Bash', 'Edit', 'Write'],
+    // 'default' + canUseTool: las herramientas corren sin prompt (auto-allow)
+    // salvo AskUserQuestion, que se intercepta para renderizar el QuestionCard.
+    permissionMode: 'default',
+    canUseTool: makeCanUseTool(p.onEvent),
+    settingSources: [],
+    persistSession: !p.ephemeral,
+    cwd: AGENT_HOME,
+    abortController: abort,
+  }
+
+  const started = Date.now()
+  log.info({ chatKey: p.chatKey, resume, model: overrides.model, effort }, 'turn start')
+  try {
+    const q = query({ prompt: await buildPrompt(p), options })
+    for await (const msg of q) {
+      translator.handle(msg as Record<string, any>)
+    }
+  } catch (err) {
+    if (abort.signal.aborted) {
+      p.onEvent({ type: 'interrupt' })
+      p.onEvent({ type: 'error', message: 'Turno interrumpido.' })
+      translator.errored = true
+    } else {
+      const message = err instanceof Error ? err.message : String(err)
+      log.error({ err, chatKey: p.chatKey }, 'turn failed')
+      p.onEvent({ type: 'error', message })
+      translator.errored = true
+    }
+  } finally {
+    clearTimeout(timeout)
+  }
+
+  if (translator.sessionId && !p.ephemeral) {
+    await sessionStore.set(p.chatKey, translator.sessionId)
+  }
+  log.info(
+    { chatKey: p.chatKey, sessionId: translator.sessionId, ms: Date.now() - started, errored: translator.errored },
+    'turn end',
+  )
+  return {
+    text: translator.finalText,
+    sessionId: translator.sessionId,
+    usage: translator.usage,
+    errored: translator.errored,
+  }
+}

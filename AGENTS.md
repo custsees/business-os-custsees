@@ -29,7 +29,16 @@ supabase/migrations/   the FULL schema, in order (base → canvas → calendar �
 integrations/          scripts that run OUTSIDE the app (todoist sync, calendar pen)
 docs/                  deep guides per integration — READ THESE before touching a module
 scripts/               desktop build + canvas verification tooling
+daemon/                the agent "brain" — Node/TypeScript, Claude Agent SDK (see PRPs/ + daemon/README.md)
+PRPs/                  Product Requirement Prompts — the daemon's build blueprints
+deploy/                VPS bootstrap script + Caddyfile
 ```
+
+**The daemon now ships in this repo.** `daemon/` is the "brain" the app proxies
+to (`docs/AGENT-SERVER.md`): it implements `/chat/stream`, the cron scheduler,
+the Telegram channel, voice I/O, and the agent tools that operate the board /
+calendar / finances. Run it locally with `npm run dev -w daemon` or deploy the
+whole product with `docker compose up` (see `DEPLOY.md`).
 
 Surfaces: `/chat` (+ Live voice tab), `/board`, `/calendar`, `/draw3` (canvas),
 `/segundo-cerebro` (Artificial Brain), `/finanzas`, `/ops`, `/conversations`,
@@ -102,6 +111,13 @@ closes the other.
 - `supabase db push` against a virgin project is not yet verified end-to-end.
 - Tauri desktop packaging (`cargo build`) untested on a clean machine.
 - Brain rooms Plasticidad/Metabolismo are documented (schema + write contract in
-  `docs/ARTIFICIAL-BRAIN.md`) but need YOU to implement the nightly crons that
-  feed them.
+  `docs/ARTIFICIAL-BRAIN.md`); the daemon can host their nightly crons (add jobs
+  to `daemon/crons.json`), but the "organ" prompts that populate
+  `plasticidad_*` / `metabolismo_*` still need writing.
 - Finances aggregates use MXN as base currency (documented in `docs/FINANCES.md`).
+- **Daemon** (`daemon/`) is verified end-to-end for web chat (streaming, resume,
+  ack/complete, interrupt), agent tools, cron, and `/synthesize`. Two paths need
+  live verification with real credentials: the AskUserQuestion QuestionCard
+  round-trip (needs the chat UI) and the Telegram channel + voice (needs a bot
+  token + Groq/ElevenLabs keys). Docker images build per `DEPLOY.md` but the full
+  `docker compose up` has not been run on a clean VPS yet.

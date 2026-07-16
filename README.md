@@ -53,7 +53,8 @@ sync al reconectar.
 
 - Node.js 22+
 - Un proyecto [Supabase](https://supabase.com) (free tier alcanza)
-- Opcional: un daemon de agente (sección [Tu agente](#integración-el-agentedaemon-el-cerebro)), `gog` CLI para calendario, Rust/Tauri para la desktop
+- Una `ANTHROPIC_API_KEY` para el daemon incluido (`daemon/`), o un perfil local `ant auth login`
+- Opcional: `gog` CLI para calendario, Rust/Tauri para la desktop, Docker para desplegar con `docker compose`
 
 ### Instalación
 
@@ -66,6 +67,10 @@ npm run dev                  # http://localhost:3000
 
 Build de producción: `npm run build && npm start`. Deploy: cualquier host de
 Next.js (Vercel funciona out-of-the-box; setea las mismas env vars).
+
+**Producto completo (app + daemon) en un VPS:** `docker compose up -d --build`,
+o desde cero con `bash deploy/vps-bootstrap.sh` (instala Docker, genera secretos,
+levanta todo). Ver [`DEPLOY.md`](DEPLOY.md).
 
 ### Base de datos (Supabase)
 
@@ -125,9 +130,16 @@ sigue corriendo).
 ## Integración: el AGENTE/daemon (el cerebro)
 
 El chat no llama a ningún LLM directamente: **proxya a un daemon** que corre en
-tu máquina (o servidor) y que es dueño del loop agéntico. El de referencia está
-construido con el **Claude Agent SDK** (un proceso Node que expone HTTP en
-`:3099`), pero cualquier daemon que hable este contrato funciona:
+tu máquina (o servidor) y que es dueño del loop agéntico.
+
+> **El daemon ahora vive en este repo** (`daemon/`): un proceso Node/TypeScript
+> con el **Claude Agent SDK** que implementa el contrato de abajo — chat
+> streaming, scheduler de crons, canal de Telegram, voz, y las herramientas que
+> operan el board/calendario/finanzas. Arráncalo con `npm run dev -w daemon`, o
+> despliega todo el producto con `docker compose up` (ver [`DEPLOY.md`](DEPLOY.md)
+> y [`daemon/README.md`](daemon/README.md)). Los blueprints por paquete de
+> trabajo están en [`PRPs/`](PRPs/). Puedes seguir trayendo tu propio daemon;
+> este es el default listo para usar.
 
 ### Contrato app → daemon (todas con `Authorization: Bearer $OPENCLAW_GATEWAY_TOKEN`)
 
@@ -154,18 +166,26 @@ construido con el **Claude Agent SDK** (un proceso Node que expone HTTP en
 | `POST /api/calendar/agent` | La pluma del calendario (ver abajo) |
 | `POST /api/notifications/send` | Push directo a tus dispositivos |
 
-### Conectar TU agente
+### Usar el daemon incluido (camino rápido)
 
 1. Genera un token: `openssl rand -hex 32` → ponlo como `OPENCLAW_GATEWAY_TOKEN`
-   en el `.env.local` de la app **y** en el env de tu daemon.
-2. Apunta `CLAUDECLAW_URL` al host de tu daemon (localhost, LAN o túnel — para
-   acceso móvil un túnel tipo ngrok/cloudflared hacia el daemon funciona).
+   en el `.env.local` de la app **y** en `daemon/.env`.
+2. En `daemon/.env` pon tu `ANTHROPIC_API_KEY` (cada despliegue paga su uso; sin
+   ella, el SDK usa un perfil local de `ant auth login`).
+3. `npm run dev -w daemon` (daemon en `:3099`) + `npm run dev` (app en `:3000`).
+   `CLAUDECLAW_URL` ya apunta a `:3099` por default.
+4. Para móvil, apunta `CLAUDECLAW_URL` a un túnel (ngrok/cloudflared) hacia el
+   daemon; o despliega todo en un VPS con `bash deploy/vps-bootstrap.sh`.
+
+### Conectar TU propio agente (alternativa)
+
+1. Mismo token compartido en la app y en tu daemon.
+2. Apunta `CLAUDECLAW_URL` al host de tu daemon.
 3. Implementa como mínimo `POST /chat/stream` (SSE). Con eso ya tienes chat.
-   Todo lo demás es progresivo: agrega `/sessions` para historial, el scheduler
-   para crons, `POST /api/openclaw/action` del lado del agente para que pueda
-   crear tareas.
-4. Dale a tu agente el token y las URLs de los webhooks (paso 2 invertido) para
-   que escriba tareas/eventos/push en la app.
+   Todo lo demás es progresivo: `/sessions` para historial, el scheduler para
+   crons, `POST /api/openclaw/action` para que el agente cree tareas.
+4. Dale a tu agente el token y las URLs de los webhooks para que escriba
+   tareas/eventos/push en la app.
 
 ---
 

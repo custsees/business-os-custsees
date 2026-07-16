@@ -1,0 +1,7 @@
+# Archivos que corren en Linux/containers DEBEN tener saltos de línea LF,
+# aunque se editen en Windows (CRLF rompe bash y algunos parsers).
+*.sh            text eol=lf
+Dockerfile      text eol=lf
+*.Dockerfile    text eol=lf
+Caddyfile       text eol=lf
+deploy/*        text eol=lf

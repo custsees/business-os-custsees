@@ -1,0 +1,61 @@
+# PRPs — Product Requirement Prompts for the Agent Daemon
+
+This folder holds the implementation blueprints for building the **agent daemon** — the
+"brain" that Business OS expects at `CLAUDECLAW_URL` (default `http://localhost:3099`)
+but does not ship. Each PRP is a self-contained work package: goal, verified contract
+facts, files to create, design decisions, acceptance criteria, and verification steps.
+They are written to be handed to an AI agent (or a human) and executed top to bottom.
+
+## Why
+
+The repo contains only the app half of the product: a Next.js dashboard that mirrors
+state and proxies every intelligent action to an external daemon over HTTP
+(`docs/AGENT-SERVER.md`). Without the daemon, a fresh clone yields a beautiful UI where
+nothing responds. These PRPs build the daemon **inside this repo** (`daemon/` npm
+workspace) so the product becomes self-contained and plug-and-play deployable — first
+locally, then on a client-owned VPS via docker-compose.
+
+## Fixed decisions (agreed before writing these PRPs)
+
+| Decision | Choice |
+|---|---|
+| Engine | Claude Agent SDK (`@anthropic-ai/claude-agent-sdk`), Node/TypeScript |
+| Layout | Monorepo: `daemon/` folder, npm workspace |
+| Channels v1 | Web chat (existing UI), Telegram (text + voice notes + media), Cron |
+| Voice | Groq Whisper STT in, ElevenLabs TTS out |
+| Security | `security-preamble.ts` (external data = display-only boundary) + `security.ts` (non-blocking injection scan, log-only) |
+| Data access | Daemon talks to Supabase **only through the app's HTTP APIs** — never direct Postgres |
+| Database | Managed Supabase project per client |
+| Deployment | docker-compose (app + daemon [+ Caddy]), idempotent VPS bootstrap script |
+
+## Execution order
+
+| PRP | Package | Depends on |
+|---|---|---|
+| [01-daemon-core-chat.md](01-daemon-core-chat.md) | Skeleton + agent engine + `/chat/stream` SSE core | — |
+| [02-turn-lifecycle.md](02-turn-lifecycle.md) | Delivery guarantees: resume, ack/complete, interrupt, interactive questions | 01 |
+| [03-tools-security-synthesize.md](03-tools-security-synthesize.md) | Agent tools (tasks/calendar/finances/notify) + security layer + `/synthesize` | 01, 02 |
+| [04-cron-scheduler.md](04-cron-scheduler.md) | Declarative cron scheduler + `/schedule` surface | 01–03 |
+| [05-telegram-voice-media.md](05-telegram-voice-media.md) | Telegram channel + voice I/O + media + `/tts` | 01–03 |
+| [06-deploy-vps.md](06-deploy-vps.md) | Docker, compose, VPS bootstrap, observability hardening | 01–05 |
+
+Each package leaves the combined system runnable: app (`npm run dev`) + daemon
+(`npm run dev -w daemon`) and verifiable end-to-end per its acceptance section.
+
+## Ground-truth files (read before implementing anything)
+
+- `docs/AGENT-SERVER.md` — the app↔daemon contract overview.
+- `src/features/chat/hooks/useChat.ts:132-163` — **the authoritative SSE event union** the chat UI parses. `translate.ts` must emit exactly these shapes.
+- `src/features/chat/hooks/useChatHistory.ts` — expected `/sessions` + `/sessions/:id/messages` shapes.
+- `src/app/api/chat/complete/route.ts` — turn persistence contract (turnId dedupe, `sdk:` sessions, push rules).
+- `src/app/api/openclaw/event/route.ts` + `src/types/openclaw.ts` — run bus routing (`business-os` vs `cron` vs Kanban).
+- `src/app/api/cron/runs/route.ts` — cron history joins `conversations.prompt === jobId`.
+- `docs/CALENDAR-AND-CRONS.md`, `docs/ARTIFICIAL-BRAIN.md`, `docs/FINANCES.md` — module contracts the tools call.
+
+## Hard rules (violating these breaks the app silently)
+
+1. SSE frames are `data: {json}\n\n`, stream ends `data: [DONE]\n\n`, keepalives are SSE comments (`:ka\n\n`). The `usage` event must be emitted **before** `result`.
+2. Chat-turn run-bus events use `source: 'business-os'`. Cron events use `source: 'cron'` **and `prompt` = the cron job id** (it is the history join key). Omitting `source` triggers the Kanban task lifecycle — never do that for chat turns.
+3. Every `/api/chat/complete` post must carry `turnId` (the unique index on `(metadata->>'turnId', role)` is the double-persistence guard).
+4. Calendar writes go through `POST /api/calendar/agent` (the app owns the `gog` bridge + mirror). Never shell out to `gog` from the daemon.
+5. Bearer `OPENCLAW_GATEWAY_TOKEN` on every HTTP call, both directions.

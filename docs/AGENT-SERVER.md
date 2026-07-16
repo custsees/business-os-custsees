@@ -184,3 +184,12 @@ Discriminated union by `action` (all accept optional `agentId`). Response is alw
 > The reference implementation of these agent tools lives in the ClaudeClaw daemon. The app
 > side (`/api/openclaw/*`, `/api/chat/*`, `/api/calendar/agent`) is fully implemented here and
 > is the stable, documented surface — you only need to make your daemon speak to it.
+
+## The daemon now ships in this repo
+
+`daemon/` is a working daemon that implements this contract with the Claude Agent
+SDK (Node/TypeScript). Run it with `npm run dev -w daemon` or deploy the whole
+product with `docker compose up` — see [`../DEPLOY.md`](../DEPLOY.md) and
+[`../daemon/README.md`](../daemon/README.md). Build blueprints per work package
+are in [`../PRPs/`](../PRPs/). You can still bring your own daemon; this one is a
+drop-in default.
