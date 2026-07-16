@@ -1,5 +1,6 @@
 import { mcFetch } from './client.js'
 import { log } from '../log.js'
+import { redactSecrets } from '../security.js'
 import type { UsageMeta } from '../agent/translate.js'
 
 export type RunSource = 'business-os' | 'cron'
@@ -26,7 +27,8 @@ export async function reportEnd(e: EventBase & { response: string; usage?: Usage
   await post({
     ...e,
     action: 'end',
-    response: e.response,
+    // La respuesta se guarda en `conversations` — redacta credenciales antes.
+    response: redactSecrets(e.response),
     usage: e.usage ?? undefined,
     timestamp: new Date().toISOString(),
   })

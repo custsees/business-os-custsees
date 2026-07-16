@@ -6,6 +6,7 @@ import { sessionStore } from '../sessions/store.js'
 import { getOverrides } from './commands.js'
 import { buildSystemPrompt } from './system-prompt.js'
 import { questions } from './questions.js'
+import { validateUrl, validateInput, MAX_DOWNLOAD_SIZE } from '../security.js'
 import { businessOsServer, BUSINESS_OS_TOOL_NAMES } from './tools/index.js'
 import { TurnTranslator, type AppSseEvent, type UsageMeta, type UserQuestion } from './translate.js'
 
@@ -79,19 +80,35 @@ function makeCanUseTool(emit: (e: AppSseEvent) => void): CanUseTool {
 }
 
 function composePrompt(p: TurnParams): string {
+  // Punto único por el que pasa TODO turno (web, telegram, cron): acota la
+  // longitud y escanea inyección (no bloqueante).
+  const message = validateInput(p.message, `turn:${p.chatKey}`)
   // La app quita exactamente el prefijo "[Context: ...]\n\n" al renderizar
   // historial (useChatHistory.ts:232) — mantener este formato.
-  if (p.context) return `[Context: ${p.context}]\n\n${p.message}`
-  return p.message
+  if (p.context) return `[Context: ${p.context}]\n\n${message}`
+  return message
 }
 
 async function fetchImageBlock(imageUrl: string): Promise<Record<string, unknown> | null> {
+  // Anti-SSRF: la URL viene del body de la petición — validar ANTES de fetch.
+  // El daemon vive en la red interna de compose y podría alcanzar la app.
+  const blocked = validateUrl(imageUrl)
+  if (blocked) {
+    log.warn({ imageUrl: imageUrl.slice(0, 100), blocked }, 'imagen adjunta bloqueada por política de URL')
+    return null
+  }
   try {
-    const res = await fetch(imageUrl)
+    const res = await fetch(imageUrl, { signal: AbortSignal.timeout(30_000) })
     if (!res.ok) return null
+    const len = Number(res.headers.get('content-length') ?? 0)
+    if (len > MAX_DOWNLOAD_SIZE) {
+      log.warn({ len }, 'imagen adjunta excede el tamaño máximo')
+      return null
+    }
+    const buf = Buffer.from(await res.arrayBuffer())
+    if (buf.length > MAX_DOWNLOAD_SIZE) return null
     const mime = res.headers.get('content-type')?.split(';')[0] ?? 'image/png'
-    const data = Buffer.from(await res.arrayBuffer()).toString('base64')
-    return { type: 'image', source: { type: 'base64', media_type: mime, data } }
+    return { type: 'image', source: { type: 'base64', media_type: mime, data: buf.toString('base64') } }
   } catch (err) {
     log.warn({ err, imageUrl }, 'no se pudo descargar la imagen adjunta')
     return null

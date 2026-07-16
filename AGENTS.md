@@ -40,6 +40,26 @@ the Telegram channel, voice I/O, and the agent tools that operate the board /
 calendar / finances. Run it locally with `npm run dev -w daemon` or deploy the
 whole product with `docker compose up` (see `DEPLOY.md`).
 
+### Divergences from the v1 reference (`custsees/business-os` → `agent-server`)
+
+These are **deliberate**, not gaps — don't "fix" them without a reason:
+
+- **No local SQLite.** v1's daemon owned `db.ts` / `finance-db.ts` /
+  `mission-control-db.ts` (better-sqlite3). This daemon is stateless about
+  business data: it reads/writes **only through the app's HTTP APIs**, so
+  Supabase stays the single source of truth. Local disk holds just SDK
+  transcripts, the chatKey→session map, and cron state.
+- **No daemon-side memory/brain store.** v1 had `memory.ts` + `brain.ts` (SQLite
+  FTS + search) injecting recall into each turn. Here, memory lives app-side
+  (`MEMORY_ROOT` + `/segundo-cerebro`), and the Agent SDK owns session
+  continuity. If cross-session semantic recall is wanted, add it app-side.
+- **No `/commands`, `/usage`, `/ops/stream`, `/ops/recent`.** v1's app called
+  those; this app doesn't (its `/ops` and usage read Supabase, and slash commands
+  ride the `init` SSE event). Verified against every `CLAUDECLAW_URL` call site.
+- **No retail/business-specific modules.** v1's `walmart.ts`, `deal-scoring.ts`,
+  `sentinel-engine.ts`, `post-validator.ts` belong to that operation, not to a
+  white-label product. Model such things as cron jobs in `daemon/crons.json`.
+
 Surfaces: `/chat` (+ Live voice tab), `/board`, `/calendar`, `/draw3` (canvas),
 `/segundo-cerebro` (Artificial Brain), `/finanzas`, `/ops`, `/conversations`,
 `/settings`. `/command-center` redirects to `/chat?tab=live`.

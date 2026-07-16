@@ -1,5 +1,6 @@
 import { mcFetch } from './client.js'
 import { log } from '../log.js'
+import { redactSecrets } from '../security.js'
 import type { UsageMeta } from '../agent/translate.js'
 
 export interface CompleteInput {
@@ -28,7 +29,8 @@ export async function postChatComplete(input: CompleteInput): Promise<void> {
     body: {
       chatSessionId: input.chatSessionId ?? null,
       userMessage: input.userMessage,
-      assistantMessage: input.assistantMessage,
+      // Redacta posibles credenciales antes de que se persistan en Supabase.
+      assistantMessage: redactSecrets(input.assistantMessage),
       turnId: input.turnId ?? null,
       clientAcked: input.clientAcked,
       usage: input.usage ?? null,

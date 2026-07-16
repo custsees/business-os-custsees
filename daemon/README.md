@@ -59,6 +59,27 @@ npm run typecheck -w daemon
 npm test -w daemon        # translate + security + format golden tests
 ```
 
+## Security layer
+
+Ported from the reference `agent-server` in the v1 repo (`custsees/business-os`):
+
+- **`security-preamble.ts`** — `SECURITY_PREAMBLE` (explicit rules injected into
+  the system prompt) + `wrapExternal()`, which fences third-party content in the
+  `<<<DATA>>>` / `<<<END_DATA>>>` markers the preamble refers to. Use it for any
+  external data handed to the model (web content, API bodies, documents).
+- **`security.ts`**
+  - `validateInput()` — caps input at 50K chars and scans for injection
+    patterns. **Non-blocking** (logs, never drops). Applied to every turn.
+  - `validateUrl()` — **blocking** anti-SSRF guard: rejects `file:`/`data:`/
+    `javascript:` and localhost / private / link-local addresses. Runs before
+    *any* download (attached images, media), because the daemon sits on the
+    compose network and can reach the app.
+  - `redactSecrets()` — redacts credential-shaped strings from agent output
+    before it's persisted (`/api/chat/complete`, run bus → Supabase).
+
+The real boundary is the preamble + no destructive tools by default
+(`ALLOW_CODING_TOOLS=false`); the scan is visibility, not a WAF.
+
 ## Cron jobs
 
 `cp daemon/crons.example.json daemon/crons.json` and edit. Jobs:

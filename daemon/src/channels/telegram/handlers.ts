@@ -2,6 +2,7 @@ import type { Bot, Context } from 'grammy'
 import { config } from '../../config.js'
 import { log } from '../../log.js'
 import { runTurn } from '../../agent/engine.js'
+import { sessionStore } from '../../sessions/store.js'
 import { reportStart, reportEnd, reportError } from '../../mc/events.js'
 import { transcribe, synthesize } from '../../voice.js'
 import { downloadTelegramFile } from '../../media.js'
@@ -15,6 +16,12 @@ const allowed = new Set(
     .map((s) => s.trim())
     .filter(Boolean),
 )
+
+// Preferencia de voz por chat (/voice). Default: TELEGRAM_VOICE_REPLIES.
+const voiceOverrides = new Map<string, boolean>()
+function voicePref(chatId: string): boolean {
+  return voiceOverrides.get(chatId) ?? config.TELEGRAM_VOICE_REPLIES
+}
 
 function isAllowed(ctx: Context): boolean {
   const uid = ctx.from?.id
@@ -57,13 +64,54 @@ async function respond(ctx: Context, chatKey: string, text: string, opts: { with
     })
   }
 
-  if (opts.withVoice || config.TELEGRAM_VOICE_REPLIES) {
+  // Responde con voz si la entrada fue voz, o si este chat lo tiene activado.
+  if (opts.withVoice || voicePref(String(ctx.chat?.id ?? ''))) {
     const audio = await synthesize(answer, 'ogg')
     if (audio) await ctx.replyWithVoice(new (await import('grammy')).InputFile(audio, 'reply.ogg')).catch(() => {})
   }
 }
 
 export function registerTelegramHandlers(bot: Bot): void {
+  // /chatid — SIN allowlist a propósito: resuelve el huevo-y-gallina del setup
+  // (un usuario nuevo necesita su id para ponerlo en TELEGRAM_ALLOWED_USER_IDS,
+  // y si no, el bot lo ignora en silencio). Solo revela su propio id.
+  bot.command('chatid', async (ctx) => {
+    const uid = ctx.from?.id
+    await ctx.reply(
+      `Tu user id de Telegram es: <code>${uid}</code>\n\n` +
+        'Agrégalo a <code>TELEGRAM_ALLOWED_USER_IDS</code> en el .env del daemon y reinícialo para que te responda.',
+      { parse_mode: 'HTML' },
+    ).catch(() => {})
+  })
+
+  bot.command('start', async (ctx) => {
+    if (!isAllowed(ctx)) {
+      await ctx.reply('No estás en la lista de acceso. Usa /chatid para ver tu id y pídele al dueño que lo agregue.').catch(() => {})
+      return
+    }
+    await ctx.reply(
+      `Hola. Soy ${config.AGENT_NAME}, tu agente de Business OS.\n\n` +
+        'Escríbeme normal, mándame notas de voz, fotos o documentos.\n\n' +
+        'Comandos: /newchat (empezar de cero), /voice (alternar respuestas habladas), /chatid.',
+    ).catch(() => {})
+  })
+
+  // /newchat — olvida la sesión SDK de este chat (equivalente al POST /newchat).
+  bot.command('newchat', async (ctx) => {
+    if (!isAllowed(ctx)) return
+    await sessionStore.clear(`tg:${ctx.chat.id}`)
+    await ctx.reply('Listo, empezamos de cero.').catch(() => {})
+  })
+
+  // /voice — alterna respuestas habladas para ESTE chat.
+  bot.command('voice', async (ctx) => {
+    if (!isAllowed(ctx)) return
+    const key = String(ctx.chat.id)
+    const now = !voicePref(key)
+    voiceOverrides.set(key, now)
+    await ctx.reply(now ? 'Respuestas habladas: ACTIVADAS.' : 'Respuestas habladas: desactivadas.').catch(() => {})
+  })
+
   bot.on('message:text', async (ctx) => {
     if (!isAllowed(ctx)) return
     const text = ctx.message.text
