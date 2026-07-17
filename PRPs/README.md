@@ -42,6 +42,16 @@ locally, then on a client-owned VPS via docker-compose.
 Each package leaves the combined system runnable: app (`npm run dev`) + daemon
 (`npm run dev -w daemon`) and verifiable end-to-end per its acceptance section.
 
+## Epics (post-v1, grouped under `epics/`)
+
+Larger bodies of work that build on the v1 daemon. Each epic folder has its own
+`README.md` (goal, verified ground truth, fixed decisions) plus ordered sub-PRPs.
+
+| Epic | Goal |
+|---|---|
+| [epics/multi-agent/](epics/multi-agent/) | A fleet of named agents (scoped tools/skills, agent→agent delegation) + multi-user access so members/family can chat with a scoped agent. Stays single-tenant. |
+| [epics/i18n/](epics/i18n/) | Internationalization: `next-intl` foundation, string externalization, and locale for the agent/formatting/notifications. Spanish stays the default. |
+
 ## Ground-truth files (read before implementing anything)
 
 - `docs/AGENT-SERVER.md` — the app↔daemon contract overview.

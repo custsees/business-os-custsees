@@ -282,21 +282,67 @@ Guías por integración, con contratos y ejemplos:
 
 ## Desktop (Tauri, opcional)
 
-La desktop empaqueta su PROPIO Next.js standalone (no carga tu deploy web) y
-corre offline-first:
+La app de escritorio es una **shell nativa de Tauri** (Rust + WebView del SO) que
+**no carga tu deploy web**: empaqueta y arranca **su propio servidor Next.js
+standalone** dentro del `.app`, y la ventana apunta a ese servidor en localhost.
+Es una copia offline-first del producto que corre 100% en la máquina.
 
-```bash
-npm run desktop:install   # build + instala business-os-new.app en ~/Applications (macOS)
-npm run desktop:dev       # desarrollo
+### Cómo funciona por dentro
+
+```
+  ┌─ business-os-new.app (Tauri) ─────────────────────────────┐
+  │  1. lanza el Next.js standalone empaquetado (resources/next)│
+  │     en http://localhost:3218   (BUSINESS_OS_DESKTOP_PORT)  │
+  │  2. abre una ventana WebView apuntada a ese localhost      │
+  │  3. las API routes corren server-side DENTRO del .app      │
+  └───────────────┬───────────────────────────────────────────┘
+                  │  server-side (service role) → Supabase / daemon
+                  ▼
+        Supabase (datos)   +   daemon en :3099 (chat, si está arriba)
 ```
 
-- La desktop no tiene sesión de browser: se auto-identifica como el owner
-  (`NEXT_PUBLIC_OWNER_NAME`/`OWNER_EMAIL`) vía el bypass local
-  (`BUSINESS_OS_DESKTOP_EMBED=1`, solo localhost). Los datos van por API routes
-  server-side — por eso el `SUPABASE_SERVICE_ROLE_KEY` vive en el `.env.local`
-  que la desktop lee al arrancar.
-- Si cambias código: la `.app` instalada corre un build viejo hasta que
-  reinstalas (`npm run desktop:install`). Cerrar/abrir NO la actualiza.
+- **Build empaquetado, no tu web.** `tauri.conf.json` define
+  `beforeBuildCommand: npm run build && …prepare-tauri-resources.mjs`, mete el
+  output standalone de Next en `resources/next`, y la ventana se crea apuntada a
+  `http://localhost:<BUSINESS_OS_DESKTOP_PORT>` (default **3218**). El launcher
+  arranca ese Next embebido al abrir la app. Por eso **web deploy y desktop son
+  builds SEPARADOS**: cambiar código no toca la `.app` instalada hasta que la
+  reinstalas.
+- **Sin sesión de browser → auto-login como owner.** La desktop no tiene cookies
+  de Supabase Auth. Se identifica sola como el dueño (`NEXT_PUBLIC_OWNER_NAME` /
+  `OWNER_EMAIL`) mediante el bypass local `BUSINESS_OS_DESKTOP_EMBED=1`, que **solo
+  aplica en localhost**. Todo el acceso a datos va por **API routes server-side**
+  usando `SUPABASE_SERVICE_ROLE_KEY` — que vive en el `.env.local` que el launcher
+  lee al arrancar. (Nunca hay `supabase.from()` desde el cliente en la desktop: el
+  service role no debe tocar el browser.)
+- **Offline-first.** Guarda un snapshot local y sincroniza al reconectar
+  (local-first sync). El chat requiere que el daemon esté accesible; los espejos
+  (board, calendario, canvas) se ven aun sin red.
+
+### Comandos
+
+```bash
+npm run desktop:dev       # desarrollo (tauri dev; Next en :3000)
+npm run desktop:install   # build + instala business-os-new.app en ~/Applications (macOS)
+npm run desktop:open      # abre la .app instalada
+npm run desktop:logs      # tail del log del server embebido
+```
+
+`desktop:install` hace todo el flujo: `tauri build` del bundle → copia
+`business-os-new.app` a `~/Applications` (reemplazando la anterior) → la abre →
+espera a que el server local responda en `:3218`. Si es la primera vez necesitas
+la toolchain de **Rust/Tauri** instalada (`npm run desktop:info` diagnostica).
+
+> ⚠️ **La `.app` instalada corre un build viejo hasta que reinstalas**
+> (`npm run desktop:install`). Cerrar y volver a abrir NO la actualiza — el código
+> nuevo solo entra con un rebuild+reinstall.
+
+> **Estado:** el empaquetado desktop (`cargo build` / `tauri build`) aún **no está
+> verificado en una máquina limpia** (ver "Known alpha gaps" en `AGENTS.md`).
+> Actualmente solo hay flujo de instalación para **macOS**
+> (`scripts/desktop-install.mjs` copia a `~/Applications`); Windows/Linux
+> requieren empaquetar con `npm run desktop:bundle` y distribuir el instalador
+> nativo correspondiente.
 
 ## PWA / móvil
 
