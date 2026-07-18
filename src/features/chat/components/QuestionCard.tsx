@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Check, CircleHelp, Loader2, PenLine } from 'lucide-react'
 import type { QuestionPrompt, UserQuestion } from '../hooks/useChat'
 
@@ -32,6 +33,7 @@ function SelectedChips({ q, answer }: { q: UserQuestion; answer?: string }) {
 }
 
 export function QuestionCard({ prompt, onAnswer }: Props) {
+  const t = useTranslations('chat.question')
   const { requestId, questions, status } = prompt
   // Selección por pregunta (index → labels elegidas) + texto libre "Otro"
   const [selected, setSelected] = useState<Record<number, string[]>>({})
@@ -148,7 +150,7 @@ export function QuestionCard({ prompt, onAnswer }: Props) {
                     className="self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] text-muted/80 hover:text-foreground border border-dashed border-border-accent hover:border-brand/40 transition-colors"
                   >
                     <PenLine size={11} />
-                    Otra respuesta
+                    {t('anotherAnswer')}
                   </button>
                 ) : (
                   <div className="flex items-center gap-1.5">
@@ -159,7 +161,7 @@ export function QuestionCard({ prompt, onAnswer }: Props) {
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && isSingle && otherText[qIdx]?.trim()) void submit(selected)
                       }}
-                      placeholder="Escribe tu respuesta…"
+                      placeholder={t('placeholder')}
                       className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-card border border-border text-[13px] text-foreground placeholder:text-muted/50 outline-none focus:border-brand/40"
                     />
                     {isSingle && (
@@ -168,7 +170,7 @@ export function QuestionCard({ prompt, onAnswer }: Props) {
                         disabled={submitting || !otherText[qIdx]?.trim()}
                         className="shrink-0 px-3 py-2 rounded-lg text-[12px] font-medium bg-brand/20 border border-brand/40 text-brand-ink disabled:opacity-40 transition-colors"
                       >
-                        Enviar
+                        {t('send')}
                       </button>
                     )}
                   </div>
@@ -190,7 +192,7 @@ export function QuestionCard({ prompt, onAnswer }: Props) {
             disabled={submitting}
             className="text-[11px] text-muted/70 hover:text-muted transition-colors"
           >
-            Saltar
+            {t('skip')}
           </button>
           {!isSingle && (
             <button
@@ -199,13 +201,13 @@ export function QuestionCard({ prompt, onAnswer }: Props) {
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[12px] font-semibold bg-brand/25 border border-brand/50 text-foreground hover:bg-brand/35 disabled:opacity-40 transition-all active:scale-[0.98]"
             >
               {submitting ? <Loader2 size={11} className="animate-spin" /> : <Check size={11} />}
-              Responder
+              {t('respond')}
             </button>
           )}
         </div>
       ) : status !== 'answered' ? (
         <p className="px-3.5 pb-2.5 pl-9 text-[10px] text-muted/60 italic">
-          {status === 'skipped' ? 'Saltada — el agente continuó con su criterio.' : 'Expiró sin respuesta — el agente continuó con su criterio.'}
+          {status === 'skipped' ? t('statusSkipped') : t('statusExpired')}
         </p>
       ) : null}
     </div>

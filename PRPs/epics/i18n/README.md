@@ -35,18 +35,39 @@ So the model's *free-text* output is already multilingual; what's hardcoded is t
 | Locale source | Per-user `profiles.locale` (falls back to `Accept-Language`, then `es`). One reserved column added in the multi-agent migration; this epic uses it. |
 | Message format | Namespaced ICU JSON catalogs under `src/messages/<locale>.json`, keyed `feature.component.key`. |
 | Routing | **No `/en/*` path prefix** in v1 (keeps existing routes + desktop deep-links stable). Locale is a cookie/header the middleware resolves. Revisit prefixing only if SEO needs it. |
-| Enforcement | A lint/CI guard fails the build on new hardcoded user-facing strings, so the codebase doesn't silently regress. |
+| Enforcement | `npm run i18n:lint` (a regex-based guard, `scripts/i18n-lint.mjs`) flags new hardcoded user-facing strings. Run manually today — not yet wired into CI. |
 
 ## PRPs
 
-| PRP | Package | Depends on |
-|---|---|---|
-| [01-i18n-foundation.md](01-i18n-foundation.md) | `next-intl` wiring, locale resolution (cookie/header/profile), provider, formatters, `es`/`en` skeleton, language switcher | — |
-| [02-string-externalization.md](02-string-externalization.md) | Extract hardcoded UI strings into catalogs across all surfaces; key conventions; CI guard against regressions | 01 |
-| [03-locale-beyond-ui.md](03-locale-beyond-ui.md) | Daemon/agent locale, taxonomy labels, date/number/currency formatting, push/notification templates, per-user locale → daemon | 01, 02 |
+| PRP | Package | Depends on | Status |
+|---|---|---|---|
+| [01-i18n-foundation.md](01-i18n-foundation.md) | `next-intl` wiring, locale resolution (cookie/header/profile), provider, formatters, `es`/`en` skeleton, language switcher | — | ✅ Done (2026-07-18) |
+| [02-string-externalization.md](02-string-externalization.md) | Extract hardcoded UI strings into catalogs across all surfaces; key conventions; regression-guard script | 01 | ✅ Done for 8 surfaces (2026-07-18) — see below |
+| [03-locale-beyond-ui.md](03-locale-beyond-ui.md) | Daemon/agent locale, taxonomy labels, date/number/currency formatting, push/notification templates, per-user locale → daemon | 01, 02 | Not started |
 
 Each PRP leaves the app building green (`npm run build`) with Spanish output
 unchanged when locale = `es`.
+
+### PRP-02 actual scope (re-negotiated from the estimate above)
+
+The original ~108-component estimate undercounted the real scope (~300+ strings
+once measured). PRP-02 shipped as a full sweep of **8 surfaces**: Chat, Board/Tasks,
+Calendar, Finances, Brain (`/segundo-cerebro`), Ops/Cron, Settings, Auth —
+`src/messages/{es,en}.json` (~945 keys, parity-checked) plus
+`scripts/i18n-lint.mjs` (`npm run i18n:lint`), a deliberately simple regex-based
+regression guard (not `ts-morph`, by explicit choice).
+
+**Not yet migrated** — Canvas/Draw3 (`features/draw`, `features/draw3`), the
+Command Center voice HUD (`features/command-center`), the Conversations feed
+(`features/conversations`), Notifications (`NotificationBell.tsx`), the global
+Search dialog (`SearchDialog.tsx`), and shared `Header.tsx` /
+`RuntimeStatusPill.tsx` / `KeyboardShortcutsHelp.tsx`. These are allowlisted in
+`scripts/i18n-lint.mjs` so the guard passes cleanly; they're natural scope for a
+PRP-02b if/when prioritized. `CalendarGrid.tsx`/`CalendarHeader.tsx` are
+confirmed dead code, deliberately excluded rather than migrated.
+
+See `docs/I18N.md` for the full picture (conventions, how to add a string/locale,
+what the lint guard does and doesn't catch).
 
 ## Non-goals
 

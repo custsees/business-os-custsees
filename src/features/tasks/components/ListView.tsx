@@ -1,9 +1,11 @@
 'use client'
 import { useState, useMemo, useCallback } from 'react'
+import { useTranslations, useLocale } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { useTasksStore } from '@/shared/stores/tasks-store'
 import { useFiltersStore } from '@/shared/stores/filters-store'
 import { PRIORITY_CONFIG, STATUS_CONFIG as SHARED_STATUS_CONFIG, formatDueDate, getDueDateColor } from '../utils/priority'
+import type { Locale } from '@/i18n/config'
 import { TaskDetailPanel } from './TaskDetailPanel'
 import { FilterBar } from './FilterBar'
 import { useAuth } from '@/hooks/useAuth'
@@ -12,17 +14,21 @@ import { sortTasksByPriorityThenDue } from '../utils/sort'
 import { Plus, ChevronDown, ChevronRight } from 'lucide-react'
 import type { TaskStatus, TaskWithAssignees } from '@/types/database'
 
+// Duplicate of priority.ts's STATUS_CONFIG shape (color differs per this view) —
+// reuses the same tasks.status.* label keys on purpose, see i18n PRP-02 plan.
 const STATUS_CONFIG: Record<TaskStatus, { label: string; color: string }> = {
-  backlog: { label: 'Backlog', color: 'bg-card-active' },
-  todo: { label: 'To-do', color: 'bg-blue-500/20' },
-  in_progress: { label: 'In Progress', color: 'bg-yellow-500/20' },
-  done: { label: 'Done', color: 'bg-emerald-500/20' },
-  archived: { label: 'Archived', color: 'bg-card' },
+  backlog: { label: SHARED_STATUS_CONFIG.backlog.label, color: 'bg-card-active' },
+  todo: { label: SHARED_STATUS_CONFIG.todo.label, color: 'bg-blue-500/20' },
+  in_progress: { label: SHARED_STATUS_CONFIG.in_progress.label, color: 'bg-yellow-500/20' },
+  done: { label: SHARED_STATUS_CONFIG.done.label, color: 'bg-emerald-500/20' },
+  archived: { label: SHARED_STATUS_CONFIG.archived.label, color: 'bg-card' },
 }
 
 const VISIBLE_STATUSES: TaskStatus[] = ['backlog', 'todo', 'in_progress', 'done']
 
 export function ListView() {
+  const t = useTranslations('tasks')
+  const locale = useLocale() as Locale
   const tasks = useTasksStore((s) => s.tasks)
   const showArchived = useTasksStore((s) => s.showArchived)
   const toggleArchived = useTasksStore((s) => s.toggleArchived)
@@ -86,12 +92,12 @@ export function ListView() {
       <div className="flex items-center justify-between px-4 pt-3 pb-2">
         {isOwner ? (
           <button
-            onClick={() => askAgent('Crea una tarea: ')}
+            onClick={() => askAgent(t('askAgent.newTaskPrompt'))}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-card-active text-foreground/75 border border-border hover:bg-card-active hover:text-foreground transition-colors"
-            title="Abre el chat con el draft listo; tú lo completas y lo mandas."
+            title={t('askAgent.title')}
           >
             <Plus size={14} />
-            Pedir al agente
+            {t('askAgent.label')}
           </button>
         ) : (
           <div />
@@ -101,7 +107,7 @@ export function ListView() {
           className={`text-[11px] px-2.5 py-1 rounded-lg border transition-colors
             ${showArchived ? 'bg-card-active border-border-accent text-foreground/70' : 'border-border-subtle text-muted/80 hover:text-muted hover:bg-card'}`}
         >
-          {showArchived ? 'Hide Archived' : 'Show Archived'}
+          {showArchived ? t('hideArchived') : t('showArchived')}
         </button>
       </div>
 
@@ -110,12 +116,12 @@ export function ListView() {
         <div className="flex-1 overflow-y-auto px-4 pb-4">
           {/* Table Header */}
           <div className="sticky top-0 z-10 bg-background grid grid-cols-[60px_1fr_100px_100px_100px_80px] gap-2 px-3 py-2 border-b border-border-subtle text-[10px] uppercase tracking-widest text-muted/80 font-semibold">
-            <span>ID</span>
-            <span>Task</span>
-            <span>Status</span>
-            <span>Priority</span>
-            <span>Due</span>
-            <span>Est.</span>
+            <span>{t('columns.id')}</span>
+            <span>{t('columns.task')}</span>
+            <span>{t('columns.status')}</span>
+            <span>{t('columns.priority')}</span>
+            <span>{t('columns.due')}</span>
+            <span>{t('columns.estimate')}</span>
           </div>
 
           {/* Grouped rows */}
@@ -133,7 +139,7 @@ export function ListView() {
                 >
                   {isCollapsed ? <ChevronRight size={12} className="text-muted/80" /> : <ChevronDown size={12} className="text-muted/80" />}
                   <span className={`w-2 h-2 rounded-full ${config.color}`} />
-                  <span className="text-xs font-medium text-foreground/70">{config.label}</span>
+                  <span className="text-xs font-medium text-foreground/70">{t(`status.${config.label}`)}</span>
                   <span className="text-[10px] text-muted/70 bg-card-hover px-1.5 py-0.5 rounded-full">{statusTasks.length}</span>
                 </button>
 
@@ -141,7 +147,7 @@ export function ListView() {
                 {!isCollapsed && statusTasks.map((task) => {
                   const priority = task.priority ?? 0
                   const pConfig = PRIORITY_CONFIG[priority]
-                  const dueDateStr = formatDueDate(task.due_at)
+                  const dueDateStr = formatDueDate(task.due_at, (key, vars) => t(`dueDate.${key}`, vars), locale)
                   const dueDateColor = getDueDateColor(task.due_at)
                   const isSelected = selectedTaskId === task.id
 
@@ -188,13 +194,13 @@ export function ListView() {
                         className="bg-transparent text-[11px] text-muted outline-none cursor-pointer"
                       >
                         {Object.entries(STATUS_CONFIG).map(([val, cfg]) => (
-                          <option key={val} value={val}>{cfg.label}</option>
+                          <option key={val} value={val}>{t(`status.${cfg.label}`)}</option>
                         ))}
                       </select>
 
                       {/* Priority */}
                       <span className={`text-[11px] ${pConfig.color}`}>
-                        {priority > 0 ? `${pConfig.icon} ${pConfig.label}` : '—'}
+                        {priority > 0 ? `${pConfig.icon} ${t(`priority.${pConfig.label}`)}` : '—'}
                       </span>
 
                       {/* Due date */}

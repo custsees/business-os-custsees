@@ -1,3 +1,5 @@
+'use client'
+import { useTranslations } from 'next-intl'
 import { Layers } from 'lucide-react'
 
 interface Props {
@@ -10,10 +12,11 @@ function fmt(n: number) {
 }
 
 export function CompactSeparator({ tokensBefore, tokensAfter }: Props) {
+  const t = useTranslations('chat.compactSeparator')
   const label =
     tokensBefore && tokensAfter
-      ? `Contexto comprimido: ${fmt(tokensBefore)} → ${fmt(tokensAfter)} tokens`
-      : 'Contexto comprimido'
+      ? t('withTokens', { before: fmt(tokensBefore), after: fmt(tokensAfter) })
+      : t('label')
 
   return (
     <div aria-hidden className="flex items-center gap-2 py-1 select-none">

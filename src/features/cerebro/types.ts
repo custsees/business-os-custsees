@@ -72,32 +72,27 @@ export interface CerebroLinkRef {
 
 export type SynthesisMode = 'brief' | 'simple' | 'journey'
 
+// `label` holds a suffix into cerebro.types.* — EXCEPT `user`, whose label is the
+// owner's real name (env-derived, not translatable text; render call sites must
+// special-case type==='user' and use cfg.label raw instead of t()).
 export const TYPE_META: Record<
   CerebroNodeType,
   { label: string; color: string; group: 'memoria' | 'knowledge' }
 > = {
   user: { label: process.env.NEXT_PUBLIC_OWNER_NAME || 'Owner', color: '#ff9101', group: 'memoria' },
-  project: { label: 'Proyectos', color: '#8B5CF6', group: 'memoria' },
-  feedback: { label: 'Reglas', color: '#f43f5e', group: 'memoria' },
-  reference: { label: 'Referencias', color: '#38bdf8', group: 'memoria' },
-  concept: { label: 'Conceptos', color: '#34d399', group: 'knowledge' },
-  connection: { label: 'Conexiones', color: '#ec4899', group: 'knowledge' },
+  project: { label: 'project', color: '#8B5CF6', group: 'memoria' },
+  feedback: { label: 'feedback', color: '#f43f5e', group: 'memoria' },
+  reference: { label: 'reference', color: '#38bdf8', group: 'memoria' },
+  concept: { label: 'concept', color: '#34d399', group: 'knowledge' },
+  connection: { label: 'connection', color: '#ec4899', group: 'knowledge' },
 }
 
+// `label`/`hint` hold suffixes into cerebro.synthesisModes.* (not literal text).
 export const SYNTHESIS_MODES: Record<
   SynthesisMode,
   { label: string; hint: string }
 > = {
-  brief: {
-    label: 'Brief de decisión',
-    hint: 'Contexto → opciones → recomendación → siguiente acción',
-  },
-  simple: {
-    label: 'Explicado simple',
-    hint: 'HTML navegable para que un principiante lo entienda',
-  },
-  journey: {
-    label: 'Journey',
-    hint: 'Historia cronológica que cruza los nodos elegidos',
-  },
+  brief: { label: 'brief', hint: 'brief' },
+  simple: { label: 'simple', hint: 'simple' },
+  journey: { label: 'journey', hint: 'journey' },
 }

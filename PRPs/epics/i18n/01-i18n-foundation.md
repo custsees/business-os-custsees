@@ -1,5 +1,12 @@
 # PRP 01 — i18n foundation (next-intl wiring + locale resolution)
 
+> **Status: ✅ Implemented (2026-07-18).** All acceptance criteria below are met.
+> One deviation from the file list: the locale cookie is propagated from
+> `src/proxy.ts` (Next 16 renamed `middleware.ts` → `proxy.ts`, and a real
+> `proxy.ts` with live auth logic already existed — a new `src/middleware.ts`
+> breaks the build if both files are present). See `docs/I18N.md` for the
+> as-built guide.
+
 ## Goal
 
 Stand up `next-intl` in the App Router, resolve the active locale (per-user →

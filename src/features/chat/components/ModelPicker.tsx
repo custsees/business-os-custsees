@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Cpu, Loader2, Check, RotateCcw } from 'lucide-react'
 
 interface ModelInfo {
@@ -18,6 +19,7 @@ interface Props {
 // modelo ACTIVO (la verdad de /models.current). La fila "Default del sistema"
 // va separada al final — resetea el override en vez de fijar un id.
 export function ModelPicker({ onSelect, onClose }: Props) {
+  const t = useTranslations('chat.modelPicker')
   const [models, setModels] = useState<ModelInfo[]>([])
   const [current, setCurrent] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -94,7 +96,7 @@ export function ModelPicker({ onSelect, onClose }: Props) {
         <div className="w-4 h-4 rounded-md bg-brand/15 flex items-center justify-center">
           <Cpu size={9} className="text-brand-ink" />
         </div>
-        <span className="text-[10px] text-muted uppercase tracking-widest font-semibold">Modelo</span>
+        <span className="text-[10px] text-muted uppercase tracking-widest font-semibold">{t('title')}</span>
         <span className="ml-auto text-[9px] text-muted/60 hidden sm:block font-mono">
           ↑↓ · Enter · Esc
         </span>
@@ -104,11 +106,11 @@ export function ModelPicker({ onSelect, onClose }: Props) {
       {loading ? (
         <div className="flex items-center justify-center py-6 gap-2 text-muted/80">
           <Loader2 size={14} className="animate-spin" />
-          <span className="text-xs">Cargando modelos...</span>
+          <span className="text-xs">{t('loading')}</span>
         </div>
       ) : models.length === 0 ? (
         <div className="py-4 px-3.5 text-xs text-muted/80 text-center">
-          No se pudieron cargar los modelos
+          {t('loadFailed')}
         </div>
       ) : (
         <ul ref={listRef} className="py-1 max-h-72 overflow-y-auto overscroll-contain">
@@ -138,7 +140,7 @@ export function ModelPicker({ onSelect, onClose }: Props) {
                     </span>
                   </div>
                   {isCurrent && (
-                    <Check size={14} className="shrink-0 text-brand-ink" aria-label="Modelo activo" />
+                    <Check size={14} className="shrink-0 text-brand-ink" aria-label={t('activeModel')} />
                   )}
                 </button>
               </li>

@@ -1,29 +1,32 @@
 'use client'
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Loader2, Check, Wrench, ChevronDown, ChevronUp } from 'lucide-react'
 import type { ToolCall } from '../hooks/useChat'
 
-const TOOL_LABELS: Record<string, string> = {
-  Read: 'Leyendo archivo',
-  Write: 'Escribiendo archivo',
-  Edit: 'Editando archivo',
-  Bash: 'Ejecutando comando',
-  Glob: 'Buscando archivos',
-  Grep: 'Buscando en codigo',
-  WebSearch: 'Buscando en web',
-  WebFetch: 'Cargando pagina',
-  Agent: 'Delegando a subagente',
-  Skill: 'Ejecutando skill',
-  TodoWrite: 'Actualizando TODOs',
+// Values are suffixes into the chat.toolCall.labels.* message namespace, not literal text.
+const TOOL_LABEL_KEYS: Record<string, string> = {
+  Read: 'read',
+  Write: 'write',
+  Edit: 'edit',
+  Bash: 'bash',
+  Glob: 'glob',
+  Grep: 'grep',
+  WebSearch: 'webSearch',
+  WebFetch: 'webFetch',
+  Agent: 'agent',
+  Skill: 'skill',
+  TodoWrite: 'todoWrite',
 }
 
-function getToolLabel(toolName: string): string {
+function getToolLabel(toolName: string, t: (key: string) => string): string {
   // Handle MCP tools like mcp__supabase__execute_sql
   if (toolName.startsWith('mcp__')) {
     const parts = toolName.split('__')
     return parts.length >= 3 ? `${parts[1]}: ${parts.slice(2).join(' ')}` : toolName
   }
-  return TOOL_LABELS[toolName] ?? toolName
+  const key = TOOL_LABEL_KEYS[toolName]
+  return key ? t(`labels.${key}`) : toolName
 }
 
 // Parse partial JSON defensively. The model emits incremental JSON via input_json_delta
@@ -89,6 +92,7 @@ interface Props {
 const COLLAPSE_AT = 6
 
 export function ToolCallCards({ tools, inputs }: Props) {
+  const t = useTranslations('chat.toolCall')
   const [expanded, setExpanded] = useState(false)
   if (!tools.length) return null
 
@@ -106,7 +110,7 @@ export function ToolCallCards({ tools, inputs }: Props) {
           aria-expanded={false}
         >
           <Check size={10} className="shrink-0" />
-          {hiddenCount} herramientas
+          {t('hiddenCount', { count: hiddenCount })}
           <ChevronDown size={10} className="shrink-0" />
         </button>
       )}
@@ -127,7 +131,7 @@ export function ToolCallCards({ tools, inputs }: Props) {
               <Check size={10} className="shrink-0" />
             )}
             <span className="truncate">
-              {getToolLabel(tool.toolName)}
+              {getToolLabel(tool.toolName, t)}
               {preview && <span className="text-muted/80 font-mono ml-1.5">{preview}</span>}
             </span>
           </span>
@@ -140,7 +144,7 @@ export function ToolCallCards({ tools, inputs }: Props) {
           aria-expanded={true}
         >
           <ChevronUp size={10} className="shrink-0" />
-          ocultar
+          {t('hide')}
         </button>
       )}
     </div>
@@ -148,10 +152,11 @@ export function ToolCallCards({ tools, inputs }: Props) {
 }
 
 export function StreamingIndicator() {
+  const t = useTranslations('chat.toolCall')
   return (
     <span className="inline-flex items-center gap-1.5 text-[10px] text-muted/60">
       <Wrench size={10} className="animate-pulse" />
-      Procesando...
+      {t('processing')}
     </span>
   )
 }

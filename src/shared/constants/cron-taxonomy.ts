@@ -39,49 +39,29 @@ interface CronTaxonomyEntry {
   superficie: string
 }
 
+// `label` holds a suffix into cronTaxonomy.categoria.* (not literal text) — a
+// top-level namespace since this taxonomy is shared across the Brain (Acciones
+// room) and Ops surfaces, not owned by either one.
 export const CRON_CATEGORIA_LABEL: Record<CronCategoria, string> = {
-  adquisicion: 'Acquisition',
-  conversion: 'Conversion',
-  retencion: 'Retention',
-  inteligencia: 'Intelligence',
-  personal: 'Personal',
-  infra: 'Infra',
+  adquisicion: 'adquisicion',
+  conversion: 'conversion',
+  retencion: 'retencion',
+  inteligencia: 'inteligencia',
+  personal: 'personal',
+  infra: 'infra',
 }
 
+// `label`/`descripcion` hold suffixes into cronTaxonomy.anatomia.* (not literal text).
 export const CRON_ANATOMIA_META: Record<
   CronAnatomia,
   { label: string; descripcion: string; orden: number }
 > = {
-  sintesis: {
-    label: 'Synthesis',
-    descripcion: 'The brain’s voice: they distill everything and talk to you',
-    orden: 1,
-  },
-  sentidos: {
-    label: 'Senses',
-    descripcion: 'They perceive the world and the state of the business',
-    orden: 2,
-  },
-  reflejos: {
-    label: 'Reflexes',
-    descripcion: 'They act on a stimulus without going through the cortex',
-    orden: 3,
-  },
-  aprendizaje: {
-    label: 'Learning',
-    descripcion: 'They rewrite and train themselves (plasticity)',
-    orden: 4,
-  },
-  centinelas: {
-    label: 'Sentinels',
-    descripcion: 'They watch; judged by standing risk, not by frequency',
-    orden: 5,
-  },
-  personal: {
-    label: 'Personal',
-    descripcion: 'They shape the owner, not the business',
-    orden: 6,
-  },
+  sintesis: { label: 'sintesis', descripcion: 'sintesis', orden: 1 },
+  sentidos: { label: 'sentidos', descripcion: 'sentidos', orden: 2 },
+  reflejos: { label: 'reflejos', descripcion: 'reflejos', orden: 3 },
+  aprendizaje: { label: 'aprendizaje', descripcion: 'aprendizaje', orden: 4 },
+  centinelas: { label: 'centinelas', descripcion: 'centinelas', orden: 5 },
+  personal: { label: 'personal', descripcion: 'personal', orden: 6 },
 }
 
 /**

@@ -5,6 +5,9 @@
 // el grid; las acciones (run/pause/resume) van al endpoint /api/cron existente.
 
 import { useLayoutEffect, useRef, useState } from 'react'
+import { useTranslations, useLocale } from 'next-intl'
+import { formatDate } from '@/lib/format/date'
+import type { Locale } from '@/i18n/config'
 import {
   AlertCircle,
   Bot,
@@ -28,7 +31,7 @@ export interface CronQuickViewState {
 }
 
 import { cronDisplayName, estimateRunsPerDay } from '../utils/cronProjection'
-import { CRON_CATEGORY_NAMES } from '../hooks/useCronCalendarLayer'
+import { CRON_CATEGORY_NAME_KEY } from '../hooks/useCronCalendarLayer'
 
 export { cronDisplayName }
 
@@ -61,35 +64,39 @@ function sortJobs(jobs: CronJob[], sort: CronSort): CronJob[] {
   return sorted
 }
 
+type CronRailT = (key: string, vars?: Record<string, string | number | Date>) => string
+
 // Humanizador best-effort de expresiones cron de 5 campos (TZ del daemon: Mexico).
-export function humanizeCron(schedule: string) {
+export function humanizeCron(schedule: string, t: CronRailT) {
   const parts = schedule.trim().split(/\s+/)
   if (parts.length !== 5) return schedule
   const [min, hour, dom, , dow] = parts
   const pad = (value: string) => value.padStart(2, '0')
 
   if (/^\d+$/.test(min) && /^\d+$/.test(hour) && dom === '*' && dow === '*') {
-    return `Diario ${hour}:${pad(min)}`
+    return t('humanize.daily', { time: `${hour}:${pad(min)}` })
   }
   if (/^\d+$/.test(min) && /^\d+$/.test(hour) && dom === '*' && /^\d$/.test(dow)) {
-    const days = ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab']
-    return `${days[Number(dow)] ?? dow} ${hour}:${pad(min)}`
+    const dayKeys = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
+    const dayKey = dayKeys[Number(dow)]
+    const day = dayKey ? t(`humanize.weekdays.${dayKey}`) : dow
+    return t('humanize.weekly', { day, time: `${hour}:${pad(min)}` })
   }
   const everyN = hour.match(/^\*\/(\d+)$/)
-  if (/^\d+$/.test(min) && everyN) return `Cada ${everyN[1]}h`
+  if (/^\d+$/.test(min) && everyN) return t('humanize.everyNHours', { n: everyN[1] })
   if (/^\d+$/.test(min) && /^\d+$/.test(hour) && /^\d+$/.test(dom)) {
-    return `Dia ${dom} del mes, ${hour}:${pad(min)}`
+    return t('humanize.monthly', { day: dom, time: `${hour}:${pad(min)}` })
   }
   return schedule
 }
 
-function formatEpoch(ts: number | null) {
-  if (!ts) return 'nunca'
+function formatEpoch(ts: number | null, t: CronRailT, locale: Locale) {
+  if (!ts) return t('epoch.never')
   const diff = Date.now() - ts * 1000
-  if (diff < 60_000) return 'ahora'
-  if (diff < 3_600_000) return `hace ${Math.floor(diff / 60_000)}m`
-  if (diff < 86_400_000) return `hace ${Math.floor(diff / 3_600_000)}h`
-  return new Date(ts * 1000).toLocaleDateString('es-MX', { month: 'short', day: 'numeric' })
+  if (diff < 60_000) return t('epoch.now')
+  if (diff < 3_600_000) return t('epoch.minutesAgo', { n: Math.floor(diff / 60_000) })
+  if (diff < 86_400_000) return t('epoch.hoursAgo', { n: Math.floor(diff / 3_600_000) })
+  return formatDate(new Date(ts * 1000), locale, { month: 'short', day: 'numeric' })
 }
 
 // ---------------------------------------------------------------------------
@@ -119,6 +126,7 @@ export function CronRail({
   onColorChange: (jobId: string, color: string) => void
   onOpenHistory: (jobId: string) => void
 }) {
+  const t = useTranslations('calendar.cronRail')
   const [showPaused, setShowPaused] = useState(() => readLS(SHOW_PAUSED_KEY, false))
   const [sort, setSort] = useState<CronSort>(() => readLS<CronSort>(SORT_KEY, 'frecuencia'))
   const [groupNames, setGroupNames] = useState<Record<string, string>>(() => readLS(GROUP_NAMES_KEY, {}))
@@ -126,7 +134,8 @@ export function CronRail({
   const [renamingColor, setRenamingColor] = useState<string | null>(null)
   const [renameDraft, setRenameDraft] = useState('')
 
-  const groupNameFor = (color: string) => groupNames[color] ?? CRON_CATEGORY_NAMES[color] ?? 'Personalizado'
+  const groupNameFor = (color: string) =>
+    groupNames[color] ?? (CRON_CATEGORY_NAME_KEY[color] ? t(`categories.${CRON_CATEGORY_NAME_KEY[color]}`) : t('customGroup'))
 
   const startRename = (color: string) => {
     setRenamingColor(color)
@@ -167,10 +176,10 @@ export function CronRail({
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
             <Bot size={14} className="text-muted" />
-            <span className="truncate text-xs font-semibold uppercase tracking-widest text-muted">Agent Crons</span>
+            <span className="truncate text-xs font-semibold uppercase tracking-widest text-muted">{t('title')}</span>
           </div>
           <span className="rounded-full border border-border-subtle bg-card/60 px-2 py-0.5 text-[10px] font-semibold text-muted">
-            {visibleJobIds.length} visibles
+            {t('visibleCount', { count: visibleJobIds.length })}
           </span>
         </div>
         <div className="mt-2 flex items-center gap-2">
@@ -179,14 +188,14 @@ export function CronRail({
             onClick={() => onSetVisible(shownJobs.map((job) => job.id))}
             className="btn-secondary flex-1 px-2 py-1 text-[11px]"
           >
-            Mostrar todos
+            {t('showAll')}
           </button>
           <button
             type="button"
             onClick={() => onSetVisible([])}
             className="btn-secondary flex-1 px-2 py-1 text-[11px]"
           >
-            Ninguno
+            {t('none')}
           </button>
         </div>
         <div className="mt-2 flex items-center gap-2">
@@ -198,11 +207,11 @@ export function CronRail({
               writeLS(SORT_KEY, value)
             }}
             className="flex-1 rounded-lg border border-border-subtle bg-card/60 px-2 py-1 text-[11px] text-foreground outline-none"
-            aria-label="Ordenar crons"
+            aria-label={t('sortAria')}
           >
-            <option value="frecuencia">Mas frecuentes</option>
-            <option value="recientes">Corrieron reciente</option>
-            <option value="nombre">A - Z</option>
+            <option value="frecuencia">{t('sortMostFrequent')}</option>
+            <option value="recientes">{t('sortRecent')}</option>
+            <option value="nombre">{t('sortAZ')}</option>
           </select>
           {pausedCount > 0 && (
             <button
@@ -215,14 +224,14 @@ export function CronRail({
               }}
               className={`btn-secondary px-2 py-1 text-[11px] ${showPaused ? 'text-amber-300' : ''}`}
             >
-              {showPaused ? `Ocultar pausados` : `Pausados (${pausedCount})`}
+              {showPaused ? t('hidePaused') : t('pausedCount', { count: pausedCount })}
             </button>
           )}
         </div>
         {offline && (
           <div className="mt-2 flex items-center gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-1.5 text-[11px] text-amber-300">
             <AlertCircle size={12} className="shrink-0" />
-            Agente offline ({offlineReason ?? 'sin conexion'}). Historial visible; acciones y proximas corridas no disponibles.
+            {t('offlineBanner', { reason: offlineReason ?? t('noConnection') })}
           </div>
         )}
       </div>
@@ -230,7 +239,7 @@ export function CronRail({
       <div className="flex-1 overflow-y-auto p-3 space-y-3">
         {loading && jobs.length === 0 && (
           <div className="flex items-center gap-2 rounded-lg border border-border-subtle bg-card/40 p-3 text-xs text-muted">
-            <Loader2 size={13} className="animate-spin" /> Cargando crons...
+            <Loader2 size={13} className="animate-spin" /> {t('loadingCrons')}
           </div>
         )}
 
@@ -253,7 +262,7 @@ export function CronRail({
                         if (event.key === 'Escape') setRenamingColor(null)
                       }}
                       className="w-full rounded-md border border-border-accent bg-card/80 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-widest text-foreground outline-none"
-                      aria-label="Nombre del grupo"
+                      aria-label={t('groupNameAria')}
                     />
                   </span>
                 ) : (
@@ -265,14 +274,14 @@ export function CronRail({
                       onSetVisible(allOn ? others : [...others, ...groupIds])
                     }}
                     className="flex min-w-0 flex-1 items-center gap-2 text-left"
-                    title={allOn ? 'Apagar todo el grupo' : 'Prender todo el grupo'}
+                    title={allOn ? t('turnOffGroup') : t('turnOnGroup')}
                   >
                     <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
                     <span className="truncate text-[10px] font-semibold uppercase tracking-widest text-muted">
                       {groupNameFor(color)} · {groupJobs.length}
                     </span>
                     <span className={`ml-auto shrink-0 text-[10px] font-semibold ${allOn ? 'text-emerald-400' : 'text-muted/60'}`}>
-                      {allOn ? 'todos on' : 'prender grupo'}
+                      {allOn ? t('allOn') : t('turnOnGroupShort')}
                     </span>
                   </button>
                 )}
@@ -280,7 +289,7 @@ export function CronRail({
                   type="button"
                   onClick={() => (renamingColor === color ? commitRename() : startRename(color))}
                   className="icon-btn size-6 shrink-0 text-muted/50 hover:text-foreground"
-                  title="Renombrar grupo"
+                  title={t('renameGroup')}
                 >
                   <Pencil size={11} />
                 </button>
@@ -304,7 +313,7 @@ export function CronRail({
 
         {!loading && jobs.length === 0 && (
           <div className="rounded-lg border border-border-subtle bg-card/40 p-3 text-xs text-muted">
-            No hay cron jobs (agente offline y sin cache local).
+            {t('noCronJobs')}
           </div>
         )}
       </div>
@@ -327,6 +336,8 @@ function CronRow({
   onColorChange: (color: string) => void
   onOpenHistory: () => void
 }) {
+  const t = useTranslations('calendar.cronRail')
+  const locale = useLocale() as Locale
   return (
     <article
       className={`card-interactive group cursor-pointer p-3 ${job.status === 'paused' ? 'opacity-60' : ''}`}
@@ -361,14 +372,14 @@ function CronRow({
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] text-muted">
             <span className="rounded-md border border-border-subtle bg-card/60 px-1.5 py-0.5">
               <Clock size={9} className="mr-1 inline -translate-y-px" />
-              {humanizeCron(job.schedule)}
+              {humanizeCron(job.schedule, t)}
             </span>
             <span className="rounded-md border border-border-subtle bg-card/60 px-1.5 py-0.5">
-              ultimo: {formatEpoch(job.last_run)}
+              {t('lastRun', { when: formatEpoch(job.last_run, t, locale) })}
             </span>
             {job.status === 'paused' && (
               <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-amber-300">
-                pausado
+                {t('paused')}
               </span>
             )}
           </div>
@@ -380,15 +391,15 @@ function CronRow({
             onOpenHistory()
           }}
           className="icon-btn mt-0.5 size-6 shrink-0 text-muted/60 hover:text-foreground"
-          title="Ver historial por fecha"
-          aria-label={`Historial de ${cronDisplayName(job.id)}`}
+          title={t('viewHistoryByDate')}
+          aria-label={t('historyOf', { name: cronDisplayName(job.id) })}
         >
           <History size={13} />
         </button>
         <label
           className="relative mt-0.5 size-5 shrink-0 cursor-pointer overflow-hidden rounded-md border border-border-subtle"
           style={{ backgroundColor: color }}
-          title="Cambiar color (categoria)"
+          title={t('changeColorCategory')}
           onClick={(event) => event.stopPropagation()}
         >
           <input
@@ -396,7 +407,7 @@ function CronRow({
             value={color}
             onChange={(event) => onColorChange(event.target.value)}
             className="absolute inset-0 size-full cursor-pointer opacity-0"
-            aria-label={`Color de ${cronDisplayName(job.id)}`}
+            aria-label={t('colorOf', { name: cronDisplayName(job.id) })}
           />
         </label>
       </div>
@@ -452,6 +463,8 @@ function CronQuickViewCard({
   onAction: (jobId: string, action: 'run' | 'pause' | 'resume') => Promise<void>
   onOpenHistory: (jobId: string) => void
 }) {
+  const t = useTranslations('calendar.cronRail')
+  const locale = useLocale() as Locale
   const { event } = view
   const cardRef = useRef<HTMLElement | null>(null)
   const [pos, setPos] = useState(() => ({ left: view.x + 12, top: view.y + 12, ready: false }))
@@ -490,7 +503,7 @@ function CronQuickViewCard({
 
   return (
     <>
-      <button type="button" aria-label="Close cron preview" className="fixed inset-0 z-40 cursor-default bg-transparent" onClick={onClose} />
+      <button type="button" aria-label={t('closeCronPreview')} className="fixed inset-0 z-40 cursor-default bg-transparent" onClick={onClose} />
       <section
         ref={cardRef}
         className="fixed z-50 flex max-h-[calc(100vh-24px)] w-[min(460px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-border-subtle bg-card text-foreground shadow-2xl"
@@ -500,7 +513,7 @@ function CronQuickViewCard({
           <div className="flex min-w-0 items-center gap-2">
             <Bot size={14} className="shrink-0 text-muted" />
             <span className="truncate text-xs font-semibold uppercase tracking-widest text-muted">
-              {isFuture ? 'Proxima ejecucion' : 'Run del agente'}
+              {isFuture ? t('upcomingRun') : t('agentRun')}
             </span>
           </div>
           <div className="flex items-center gap-1">
@@ -508,15 +521,15 @@ function CronQuickViewCard({
               <button
                 onClick={() => onOpenHistory(jobId)}
                 className="icon-btn size-8"
-                title="Ver historial por fecha"
+                title={t('viewHistoryByDate')}
               >
                 <History size={15} />
               </button>
             )}
-            <a href="/ops?view=cron" className="icon-btn size-8" title="Ver en Ops">
+            <a href="/ops?view=cron" className="icon-btn size-8" title={t('viewInOps')}>
               <ExternalLink size={15} />
             </a>
-            <button onClick={onClose} className="icon-btn size-8" title="Close">
+            <button onClick={onClose} className="icon-btn size-8" title={t('close')}>
               <X size={15} />
             </button>
           </div>
@@ -528,13 +541,13 @@ function CronQuickViewCard({
             <div className="min-w-0 flex-1">
               <h2 className="break-words text-lg font-semibold leading-tight">{cronDisplayName(jobId)}</h2>
               <p className="mt-1 text-sm text-foreground/75">
-                {when.toLocaleString('es-MX', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                {formatDate(when, locale, { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                 {!isFuture && status && (
                   <span className={`ml-2 inline-flex items-center gap-1 text-xs font-semibold ${
                     status === 'error' ? 'text-red-400' : status === 'pending' ? 'text-amber-400' : 'text-emerald-400'
                   }`}>
                     {status === 'error' ? <AlertCircle size={12} /> : <CheckCircle2 size={12} />}
-                    {status}
+                    {t(`status.${status}`)}
                   </span>
                 )}
               </p>
@@ -543,30 +556,30 @@ function CronQuickViewCard({
 
           <div className="mt-4 space-y-3">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-muted">Input (prompt del job)</p>
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-muted">{t('inputPrompt')}</p>
               <pre className="mt-1.5 max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-border-subtle bg-background/60 p-2.5 font-mono text-[11px] leading-relaxed text-foreground/80">
-                {job?.prompt ?? '(prompt no disponible: agente offline y job fuera de cache)'}
+                {job?.prompt ?? t('promptUnavailable')}
               </pre>
             </div>
 
             {!isFuture && (
               <div>
                 <p className="text-[10px] font-semibold uppercase tracking-widest text-muted">
-                  Output {status === 'error' ? '(error)' : ''}
+                  {status === 'error' ? t('outputError') : t('output')}
                 </p>
                 <pre className={`mt-1.5 max-h-56 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border p-2.5 font-mono text-[11px] leading-relaxed ${
                   status === 'error'
                     ? 'border-red-500/30 bg-red-500/5 text-red-200'
                     : 'border-border-subtle bg-background/60 text-foreground/80'
                 }`}>
-                  {event.cronOutput ?? '(sin output registrado)'}
+                  {event.cronOutput ?? t('noOutputRecorded')}
                 </pre>
               </div>
             )}
 
             {job && (
               <p className="text-[11px] text-muted">
-                Schedule: <span className="font-mono">{job.schedule}</span> ({humanizeCron(job.schedule)}) · {job.status}
+                {t('scheduleLine', { schedule: job.schedule, humanized: humanizeCron(job.schedule, t), status: job.status })}
               </p>
             )}
           </div>
@@ -578,10 +591,10 @@ function CronQuickViewCard({
             onClick={() => act('run')}
             disabled={offline || !jobId || acting !== null}
             className="btn-secondary px-2.5 py-1.5 text-xs disabled:opacity-40"
-            title={offline ? 'Agente offline' : 'Ejecutar ahora'}
+            title={offline ? t('agentOffline') : t('runNowTitle')}
           >
             {acting === 'run' ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />}
-            Run now
+            {t('runNow')}
           </button>
           {job?.status === 'active' ? (
             <button
@@ -591,7 +604,7 @@ function CronQuickViewCard({
               className="btn-secondary px-2.5 py-1.5 text-xs disabled:opacity-40"
             >
               {acting === 'pause' ? <Loader2 size={13} className="animate-spin" /> : <Pause size={13} />}
-              Pause
+              {t('pause')}
             </button>
           ) : job ? (
             <button
@@ -601,7 +614,7 @@ function CronQuickViewCard({
               className="btn-secondary px-2.5 py-1.5 text-xs disabled:opacity-40"
             >
               {acting === 'resume' ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />}
-              Resume
+              {t('resume')}
             </button>
           ) : null}
         </div>

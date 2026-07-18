@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef } from 'react'
+import { useTranslations } from 'next-intl'
 import {
   Trash2, Minimize2, Activity, CheckSquare, Bot, BarChart2, HelpCircle, Cpu,
   Sparkles, Brain, Plug, ListTodo, Gauge, Zap, Network, Coins,
@@ -8,6 +9,7 @@ import {
 
 export interface SlashCommand {
   name: string
+  /** Suffix into the chat.commandPalette.commands.* message namespace (NOT literal display text — the command `name` itself stays literal, it's real syntax the user types). */
   description: string
 }
 
@@ -17,22 +19,22 @@ interface CommandDef extends SlashCommand {
 }
 
 export const SLASH_COMMANDS: CommandDef[] = [
-  { name: '/clear',   description: 'Nueva conversación — borra el historial',        icon: Trash2,      iconClass: 'bg-red-500/15 text-red-400' },
-  { name: '/compact', description: 'Comprime el contexto (reduce tokens usados)',    icon: Minimize2,   iconClass: 'bg-orange-500/15 text-orange-400' },
-  { name: '/status',  description: 'Estado del agente: modelo, tareas activas, sesión', icon: Activity,    iconClass: 'bg-emerald-500/15 text-emerald-400' },
-  { name: '/skills',  description: 'Skills disponibles (.claude/skills/)',           icon: Sparkles,    iconClass: 'bg-pink-500/15 text-pink-400' },
-  { name: '/memory',  description: 'Memoria persistente (MEMORY.md)',                icon: Brain,       iconClass: 'bg-fuchsia-500/15 text-fuchsia-400' },
-  { name: '/mcp',     description: 'Estado de los MCP servers',                      icon: Plug,        iconClass: 'bg-teal-500/15 text-teal-400' },
-  { name: '/todos',   description: 'TODO list activo del agente',                    icon: ListTodo,    iconClass: 'bg-lime-500/15 text-lime-400' },
-  { name: '/tasks',   description: 'Tareas actuales del Kanban board',               icon: CheckSquare, iconClass: 'bg-blue-500/15 text-blue-400' },
-  { name: '/agents',  description: 'Estado en vivo de todos los agentes',            icon: Bot,         iconClass: 'bg-violet-500/15 text-violet-400' },
-  { name: '/context', description: 'Cuánto contexto se está usando (tokens)',        icon: BarChart2,   iconClass: 'bg-amber-500/15 text-amber-400' },
-  { name: '/model',   description: 'Cambiar modelo de IA',                          icon: Cpu,         iconClass: 'bg-cyan-500/15 text-cyan-400' },
-  { name: '/effort',  description: 'Nivel de esfuerzo de razonamiento (low → max)', icon: Gauge,       iconClass: 'bg-amber-500/15 text-amber-400' },
-  { name: '/fast',    description: 'Fast mode: ~2.5x velocidad en Opus 4.8 (toggle)', icon: Zap,       iconClass: 'bg-yellow-500/15 text-yellow-400' },
-  { name: '/ultracode', description: 'Ultracode: xhigh + workflows multi-agente (toggle)', icon: Network, iconClass: 'bg-violet-500/15 text-violet-400' },
-  { name: '/usage',   description: 'Costo y tokens del agente (7/30 días)',             icon: Coins,      iconClass: 'bg-emerald-500/15 text-emerald-400' },
-  { name: '/help',    description: 'Ver todos los comandos disponibles',             icon: HelpCircle,  iconClass: 'bg-card-active text-muted' },
+  { name: '/clear',   description: 'clear',     icon: Trash2,      iconClass: 'bg-red-500/15 text-red-400' },
+  { name: '/compact', description: 'compact',   icon: Minimize2,   iconClass: 'bg-orange-500/15 text-orange-400' },
+  { name: '/status',  description: 'status',    icon: Activity,    iconClass: 'bg-emerald-500/15 text-emerald-400' },
+  { name: '/skills',  description: 'skills',    icon: Sparkles,    iconClass: 'bg-pink-500/15 text-pink-400' },
+  { name: '/memory',  description: 'memory',    icon: Brain,       iconClass: 'bg-fuchsia-500/15 text-fuchsia-400' },
+  { name: '/mcp',     description: 'mcp',       icon: Plug,        iconClass: 'bg-teal-500/15 text-teal-400' },
+  { name: '/todos',   description: 'todos',     icon: ListTodo,    iconClass: 'bg-lime-500/15 text-lime-400' },
+  { name: '/tasks',   description: 'tasks',     icon: CheckSquare, iconClass: 'bg-blue-500/15 text-blue-400' },
+  { name: '/agents',  description: 'agents',    icon: Bot,         iconClass: 'bg-violet-500/15 text-violet-400' },
+  { name: '/context', description: 'context',   icon: BarChart2,   iconClass: 'bg-amber-500/15 text-amber-400' },
+  { name: '/model',   description: 'model',     icon: Cpu,         iconClass: 'bg-cyan-500/15 text-cyan-400' },
+  { name: '/effort',  description: 'effort',    icon: Gauge,       iconClass: 'bg-amber-500/15 text-amber-400' },
+  { name: '/fast',    description: 'fast',      icon: Zap,         iconClass: 'bg-yellow-500/15 text-yellow-400' },
+  { name: '/ultracode', description: 'ultracode', icon: Network,   iconClass: 'bg-violet-500/15 text-violet-400' },
+  { name: '/usage',   description: 'usage',     icon: Coins,       iconClass: 'bg-emerald-500/15 text-emerald-400' },
+  { name: '/help',    description: 'help',      icon: HelpCircle,  iconClass: 'bg-card-active text-muted' },
 ]
 
 interface Props {
@@ -43,6 +45,7 @@ interface Props {
 }
 
 export function CommandPalette({ query, selectedIndex, onSelect, onClose }: Props) {
+  const t = useTranslations('chat.commandPalette')
   const filtered = SLASH_COMMANDS.filter((c) =>
     c.name.slice(1).startsWith(query.toLowerCase())
   )
@@ -77,7 +80,7 @@ export function CommandPalette({ query, selectedIndex, onSelect, onClose }: Prop
         <div className="w-4 h-4 rounded-md bg-brand/15 flex items-center justify-center">
           <span className="text-[9px] font-bold text-brand-ink leading-none">/</span>
         </div>
-        <span className="text-[10px] text-muted uppercase tracking-widest font-semibold">Comandos</span>
+        <span className="text-[10px] text-muted uppercase tracking-widest font-semibold">{t('title')}</span>
         <span className="ml-auto text-[9px] text-muted/60 hidden sm:block font-mono">
           ↑↓ · Tab/Enter · Esc
         </span>
@@ -87,7 +90,7 @@ export function CommandPalette({ query, selectedIndex, onSelect, onClose }: Prop
       <ul
         ref={listRef}
         role="listbox"
-        aria-label="Comandos del agente"
+        aria-label={t('ariaLabel')}
         className="py-1 max-h-56 overflow-y-auto overscroll-contain"
       >
         {filtered.map((cmd, i) => {
@@ -112,7 +115,7 @@ export function CommandPalette({ query, selectedIndex, onSelect, onClose }: Prop
                     {cmd.name}
                   </span>
                   <span className={`block text-[11px] truncate mt-0.5 transition-colors ${active ? 'text-muted' : 'text-muted/80'}`}>
-                    {cmd.description}
+                    {t(`commands.${cmd.description}`)}
                   </span>
                 </div>
 

@@ -1,10 +1,12 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import type { FinancesPayload, FinanceRange } from '../types/finances'
 
 // Rango GLOBAL: manejar el rango recalcula TODA la página (curva, KPIs, runway).
 export function useFinances(initialRange: FinanceRange = '30d') {
+  const t = useTranslations('finances')
   const [data, setData] = useState<FinancesPayload | null>(null)
   const [range, setRange] = useState<FinanceRange>(initialRange)
   const [loading, setLoading] = useState(true)
@@ -21,11 +23,11 @@ export function useFinances(initialRange: FinanceRange = '30d') {
       }
       setData((await res.json()) as FinancesPayload)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Error cargando finanzas')
+      setError(e instanceof Error ? e.message : t('loadingError'))
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [t])
 
   useEffect(() => {
     fetchData(range)

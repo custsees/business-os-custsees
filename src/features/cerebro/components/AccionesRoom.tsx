@@ -6,6 +6,7 @@
 // acción se pide hablando con tu agente — el deep-link prellena el chat, no hay
 // botones de operación nuevos. Data 100% server-side (/api/brain/acciones).
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslations, useLocale } from 'next-intl'
 import { useAskAgent } from '@/shared/hooks/useAskAgent'
 import {
   Activity,
@@ -20,6 +21,8 @@ import {
   CRON_ANATOMIA_META,
   type CronAnatomia,
 } from '@/shared/constants/cron-taxonomy'
+import type { Locale } from '@/i18n/config'
+import { LOCALE_TAG } from '@/i18n/config'
 
 // ─── Tipos (espejo de /api/brain/acciones) ────────────────────────────────
 
@@ -73,52 +76,53 @@ function fmtUsd(v: number): string {
   return v < 0.1 ? `$${v.toFixed(3)}` : `$${v.toFixed(2)}`
 }
 
-function haceCuanto(iso: string | null, epoch?: number | null): string {
-  const t = iso ? new Date(iso).getTime() : epoch ? epoch * 1000 : null
-  if (!t) return '—'
-  const mins = Math.floor((Date.now() - t) / 60_000)
-  if (mins < 1) return 'ahora'
-  if (mins < 60) return `hace ${mins} min`
+type AccionesT = (key: string, vars?: Record<string, string | number | Date>) => string
+
+function haceCuanto(t: AccionesT, iso: string | null, epoch?: number | null): string {
+  const ts = iso ? new Date(iso).getTime() : epoch ? epoch * 1000 : null
+  if (!ts) return '—'
+  const mins = Math.floor((Date.now() - ts) / 60_000)
+  if (mins < 1) return t('agoNow')
+  if (mins < 60) return t('agoMinutes', { n: mins })
   const hrs = Math.floor(mins / 60)
-  if (hrs < 24) return `hace ${hrs} h`
+  if (hrs < 24) return t('agoHours', { n: hrs })
   const days = Math.floor(hrs / 24)
-  return `hace ${days} d`
+  return t('agoDays', { n: days })
 }
 
-function horaEnTz(epochSecs: number | null, tz: string): string {
+function horaEnTz(locale: Locale, epochSecs: number | null, tz: string): string {
   if (!epochSecs) return '—'
-  return new Intl.DateTimeFormat('es-MX', {
+  return new Intl.DateTimeFormat(LOCALE_TAG[locale], {
     timeZone: tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false,
   }).format(new Date(epochSecs * 1000))
 }
 
-function horaRunEnTz(iso: string, tz: string): string {
-  return new Intl.DateTimeFormat('es-MX', {
+function horaRunEnTz(locale: Locale, iso: string, tz: string): string {
+  return new Intl.DateTimeFormat(LOCALE_TAG[locale], {
     timeZone: tz, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false,
   }).format(new Date(iso))
 }
 
-const DOW_ES: Record<string, string> = {
-  '0': 'domingos', '1': 'lunes', '2': 'martes', '3': 'miércoles',
-  '4': 'jueves', '5': 'viernes', '6': 'sábados', '7': 'domingos',
+const DOW_KEYS: Record<string, string> = {
+  '0': 'sun', '1': 'mon', '2': 'tue', '3': 'wed', '4': 'thu', '5': 'fri', '6': 'sat', '7': 'sun',
 }
 
-function humanizarCron(expr: string | null): string {
+function humanizarCron(t: AccionesT, expr: string | null): string {
   if (!expr) return ''
   const parts = expr.trim().split(/\s+/)
   if (parts.length !== 5) return expr
   const [min, hour, dom, mon, dow] = parts
   const at = (h: string, m: string) => `${h.padStart(2, '0')}:${m.padStart(2, '0')}`
   if (/^\d+$/.test(min) && /^\d+$/.test(hour) && dom === '*' && mon === '*' && dow === '*')
-    return `diario · ${at(hour, min)}`
-  if (/^\d+$/.test(min) && /^\d+$/.test(hour) && dom === '*' && mon === '*' && DOW_ES[dow])
-    return `${DOW_ES[dow]} · ${at(hour, min)}`
+    return t('cronDaily', { time: at(hour, min) })
+  if (/^\d+$/.test(min) && /^\d+$/.test(hour) && dom === '*' && mon === '*' && DOW_KEYS[dow])
+    return t('cronWeekly', { day: t(`cronWeekdays.${DOW_KEYS[dow]}`), time: at(hour, min) })
   if (/^\d+$/.test(min) && hour.startsWith('*/') && dom === '*')
-    return `cada ${hour.slice(2)} h`
+    return t('cronEveryNHours', { n: hour.slice(2) })
   if (/^\d+$/.test(min) && /^\d+(,\d+)+$/.test(hour) && dom === '*')
-    return `diario · ${hour.split(',').map((h) => at(h, min)).join(' y ')}`
+    return t('cronDailyMultiple', { times: hour.split(',').map((h) => at(h, min)).join(` ${t('and')} `) })
   if (/^\d+$/.test(min) && /^\d+$/.test(hour) && /^\d+$/.test(dom) && mon === '*' && dow === '*')
-    return `día ${dom} de cada mes · ${at(hour, min)}`
+    return t('cronMonthly', { day: dom, time: at(hour, min) })
   return expr
 }
 
@@ -142,6 +146,9 @@ const ANATOMIA_COLOR: Record<CronAnatomia, string> = {
 // ─── Componente ──────────────────────────────────────────────────────────────
 
 export function AccionesRoom() {
+  const t = useTranslations('cerebro.acciones')
+  const tTaxonomy = useTranslations('cronTaxonomy')
+  const locale = useLocale() as Locale
   const [data, setData] = useState<AccionesData | null>(null)
   const [range, setRange] = useState<'today' | '7d'>('today')
   const [loading, setLoading] = useState(true)
@@ -184,14 +191,12 @@ export function AccionesRoom() {
   const lectura = useMemo(() => {
     if (!data) return null
     const { totals } = data
-    const periodo = data.range === 'today' ? 'Hoy' : 'Esta semana'
+    const periodo = data.range === 'today' ? t('today') : t('thisWeek')
     const frase: string[] = []
-    frase.push(
-      `${periodo} tu cerebro corrió ${totals.organsRan} órgano${totals.organsRan === 1 ? '' : 's'} en ${totals.runs} corrida${totals.runs === 1 ? '' : 's'}`,
-    )
-    frase.push(totals.errors > 0 ? `${totals.errors} con error` : 'sin errores')
+    frase.push(t('ranOrgans', { periodo, organs: totals.organsRan, runs: totals.runs }))
+    frase.push(totals.errors > 0 ? t('withErrors', { n: totals.errors }) : t('noErrors'))
     if (totals.runsWithCost > 0) {
-      frase.push(`gastó ${fmtUsd(totals.costUsd)} medido en ${totals.runsWithCost} corrida${totals.runsWithCost === 1 ? '' : 's'}`)
+      frase.push(t('spentAmount', { amount: fmtUsd(totals.costUsd), n: totals.runsWithCost }))
     }
 
     // Lo más relevante: error primero; si no, la última síntesis; si no, el más caro
@@ -200,7 +205,7 @@ export function AccionesRoom() {
     if (conError) {
       const runError = conError.recentRuns.find((r) => r.status === 'error')
       relevante = {
-        texto: `${nombreOrgano(conError.id)} falló: ${runError?.snippet ?? 'error sin detalle'}`,
+        texto: t('organFailed', { name: nombreOrgano(conError.id), detail: runError?.snippet ?? t('errorNoDetail') }),
         organId: conError.id,
         esError: true,
       }
@@ -217,7 +222,7 @@ export function AccionesRoom() {
       }
     }
     return { frase: frase.join(' · '), relevante, sinCosto: totals.runsWithCost === 0 }
-  }, [data])
+  }, [data, t])
 
   return (
     <div className="h-full overflow-y-auto">
@@ -225,7 +230,7 @@ export function AccionesRoom() {
         {/* Sub-toolbar de la sala */}
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <div className="flex overflow-hidden rounded-lg border border-border text-[11px] font-bold">
-            {([['today', 'Hoy'], ['7d', '7 días']] as const).map(([r, label]) => (
+            {([['today', t('rangeToday')], ['7d', t('range7d')]] as const).map(([r, label]) => (
               <button
                 key={r}
                 onClick={() => setRange(r)}
@@ -239,14 +244,14 @@ export function AccionesRoom() {
           </div>
           {data && (
             <span className="text-[10px] text-muted">
-              zona horaria {data.tz}
-              {data.daemonOffline && ' · ⚠️ daemon offline (solo historial)'}
+              {t('timezone', { tz: data.tz })}
+              {data.daemonOffline && ` · ${t('daemonOffline')}`}
             </span>
           )}
           <button
             onClick={() => load(range)}
             className="icon-btn ml-auto size-8"
-            title="Actualizar"
+            title={t('refresh')}
           >
             <RefreshCw className={`size-3.5 ${loading ? 'animate-spin' : ''}`} />
           </button>
@@ -256,7 +261,7 @@ export function AccionesRoom() {
           <div className="flex items-center justify-center py-20">
             <div className="flex items-center gap-2 text-xs text-muted">
               <Loader2 className="size-4 animate-spin text-accent-purple" />
-              Leyendo la actividad del cerebro…
+              {t('readingActivity')}
             </div>
           </div>
         )}
@@ -273,7 +278,7 @@ export function AccionesRoom() {
             <div className="glass-panel mb-5 rounded-2xl border border-gold/25 px-5 py-4">
               <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-gold">
                 <Activity className="size-3.5" />
-                La lectura {data.range === 'today' ? 'del día' : 'de la semana'}
+                {data.range === 'today' ? t('theReadingToday') : t('theReadingWeek')}
               </div>
               <p className="mt-2 text-sm font-semibold leading-relaxed text-foreground">
                 {lectura.frase}.
@@ -288,13 +293,12 @@ export function AccionesRoom() {
                   }`}
                 >
                   {lectura.relevante.esError && <AlertTriangle className="mr-1 inline size-3.5" />}
-                  <span className="font-semibold">Lo más relevante:</span> {lectura.relevante.texto}
+                  <span className="font-semibold">{t('mostRelevant')}</span> {lectura.relevante.texto}
                 </button>
               )}
               {lectura.sinCosto && (
                 <p className="mt-2 text-[10px] text-muted">
-                  Costo: sin dato en este rango — la medición por corrida arrancó el 6 jul 2026;
-                  desde hoy cada corrida queda unida a su costo.
+                  {t('costNoData')}
                 </p>
               )}
             </div>
@@ -309,14 +313,14 @@ export function AccionesRoom() {
                   <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
                     <h2 className="flex items-center gap-2 text-sm font-extrabold tracking-tight text-foreground">
                       <span className="size-2.5 rounded-full" style={{ backgroundColor: color }} />
-                      {meta.label}
+                      {tTaxonomy(`anatomia.${meta.label}.label`)}
                       <span className="font-normal text-muted">{organs.length}</span>
                     </h2>
-                    <span className="text-[10px] text-muted">{meta.descripcion}</span>
+                    <span className="text-[10px] text-muted">{tTaxonomy(`anatomia.${meta.descripcion}.descripcion`)}</span>
                     <span className="ml-auto text-[10px] font-semibold text-muted">
-                      {agg && agg.runs > 0 ? `${agg.runs} corrida${agg.runs === 1 ? '' : 's'}` : 'sin corridas'}
+                      {agg && agg.runs > 0 ? t('runsCount', { n: agg.runs }) : t('noRuns')}
                       {' · '}
-                      {agg && agg.runsWithCost > 0 ? fmtUsd(agg.costUsd) : 'costo sin dato'}
+                      {agg && agg.runsWithCost > 0 ? fmtUsd(agg.costUsd) : t('costNoDataAgg')}
                     </span>
                   </div>
 
@@ -338,7 +342,7 @@ export function AccionesRoom() {
                             <span
                               className="size-2 shrink-0 rounded-full"
                               style={{ backgroundColor: dotColor }}
-                              title={o.stats.errors > 0 ? 'con error' : o.stats.runs > 0 ? 'corrió ok' : 'sin corridas en el rango'}
+                              title={o.stats.errors > 0 ? t('dotError') : o.stats.runs > 0 ? t('dotRanOk') : t('dotNoRuns')}
                             />
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2">
@@ -346,22 +350,22 @@ export function AccionesRoom() {
                                   {nombreOrgano(o.id)}
                                 </span>
                                 {o.sensor && (
-                                  <span className="rounded-full border border-gold/40 px-1.5 text-[9px] font-bold text-gold" title="Te habla: llega al chat + push">
-                                    te habla
+                                  <span className="rounded-full border border-gold/40 px-1.5 text-[9px] font-bold text-gold" title={t('talksToYouTitle')}>
+                                    {t('talksToYou')}
                                   </span>
                                 )}
                                 {o.status === 'paused' && (
-                                  <span className="rounded-full border border-border px-1.5 text-[9px] text-muted">pausado</span>
+                                  <span className="rounded-full border border-border px-1.5 text-[9px] text-muted">{t('paused')}</span>
                                 )}
                               </div>
                               <p className="truncate text-[11px] text-muted">{o.funcion}</p>
                             </div>
                             <div className="hidden shrink-0 text-right sm:block">
                               <p className="text-[11px] font-semibold text-foreground">
-                                {o.stats.runs > 0 ? `${o.stats.runs}× · ${o.stats.costUsd != null ? fmtUsd(o.stats.costUsd) : 'costo s/d'}` : 'no corrió'}
+                                {o.stats.runs > 0 ? `${o.stats.runs}× · ${o.stats.costUsd != null ? fmtUsd(o.stats.costUsd) : t('costNoDataShort')}` : t('didNotRun')}
                               </p>
                               <p className="text-[10px] text-muted">
-                                {lastRun ? haceCuanto(lastRun.at) : o.lastRun ? haceCuanto(null, o.lastRun) : '—'}
+                                {lastRun ? haceCuanto(t, lastRun.at) : o.lastRun ? haceCuanto(t, null, o.lastRun) : '—'}
                               </p>
                             </div>
                             <ChevronDown className={`size-3.5 shrink-0 text-muted transition-transform ${isOpen ? 'rotate-180' : ''}`} />
@@ -370,9 +374,9 @@ export function AccionesRoom() {
                           {isOpen && (
                             <div className="border-t border-border-subtle bg-background/40 px-3.5 py-3">
                               <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-muted">
-                                {o.schedule && <span>⏱ {humanizarCron(o.schedule)}</span>}
+                                {o.schedule && <span>⏱ {humanizarCron(t, o.schedule)}</span>}
                                 {o.nextRun && o.status === 'active' && (
-                                  <span>próxima: {horaEnTz(o.nextRun, data.tz)}</span>
+                                  <span>{t('nextRun', { time: horaEnTz(locale, o.nextRun, data.tz) })}</span>
                                 )}
                               </div>
 
@@ -382,11 +386,11 @@ export function AccionesRoom() {
                                     <li key={r.runId} className="rounded-lg border border-border-subtle bg-card/60 px-2.5 py-1.5">
                                       <div className="flex items-center gap-2 text-[10px]">
                                         <span className={r.status === 'error' ? 'font-bold text-error' : 'text-muted'}>
-                                          {r.status === 'error' ? '✗ error' : '✓ ok'}
+                                          {r.status === 'error' ? t('runError') : t('runOk')}
                                         </span>
-                                        <span className="text-muted">{horaRunEnTz(r.at, data.tz)}</span>
+                                        <span className="text-muted">{horaRunEnTz(locale, r.at, data.tz)}</span>
                                         <span className="ml-auto font-semibold text-foreground">
-                                          {r.costUsd != null ? fmtUsd(r.costUsd) : 'costo s/d'}
+                                          {r.costUsd != null ? fmtUsd(r.costUsd) : t('costNoDataShort')}
                                         </span>
                                         {r.durationMs != null && (
                                           <span className="text-muted">{Math.round(r.durationMs / 1000)}s</span>
@@ -401,7 +405,7 @@ export function AccionesRoom() {
                                   ))}
                                 </ul>
                               ) : (
-                                <p className="text-[11px] text-muted">Sin corridas en este rango.</p>
+                                <p className="text-[11px] text-muted">{t('noRunsInRange')}</p>
                               )}
 
                               {/* AI-first: el espejo termina en conversación, no en botones */}
@@ -409,20 +413,20 @@ export function AccionesRoom() {
                                 <button
                                   onClick={() => askAgent(
                                     o.stats.errors > 0
-                                      ? `The organ ${o.id} failed on its last run. Investigate the error and propose a fix.`
-                                      : `About the organ ${o.id} (${o.funcion.toLowerCase()}): `,
+                                      ? t('askAgentError', { organ: o.id })
+                                      : t('askAgentAbout', { organ: o.id, funcion: o.funcion.toLowerCase() }),
                                   )}
                                   className="flex items-center gap-1.5 rounded-lg border border-gold/40 px-2.5 py-1.5 text-[10px] font-bold text-gold transition-colors hover:bg-gold/10"
                                 >
                                   <MessageCircle className="size-3" />
-                                  Ask your agent
+                                  {t('askYourAgent')}
                                 </button>
                                 <a
                                   href={o.superficie}
                                   className="flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-[10px] font-semibold text-muted transition-colors hover:text-foreground"
                                 >
                                   <ArrowUpRight className="size-3" />
-                                  Ver su efecto
+                                  {t('seeItsEffect')}
                                 </a>
                               </div>
                             </div>

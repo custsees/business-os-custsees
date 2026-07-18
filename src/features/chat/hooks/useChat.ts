@@ -1,5 +1,6 @@
 'use client'
 import { useState, useCallback, useRef, useEffect } from 'react'
+import { useTranslations } from 'next-intl'
 import { isOnline, queueChatPrompt } from '@/lib/local-first'
 import { useModelStore } from '../stores/model-store'
 
@@ -192,6 +193,7 @@ interface UseChatOptions {
 }
 
 export function useChat({ sessionId, onSave, onRestoreInput, isSessionActive }: UseChatOptions = {}) {
+  const t = useTranslations('chat.status')
   const [messages, setMessages] = useState<ChatMessage[]>([])
   // Espejo síncrono de messages para decisiones fuera del ciclo de render (ej.
   // dedup del sello de downgrade: "¿ya avisamos en esta conversación?"). Los
@@ -680,8 +682,8 @@ export function useChat({ sessionId, onSave, onRestoreInput, isSessionActive }: 
                   ? {
                       ...m,
                       content: event.effort
-                        ? `Esfuerzo cambiado a **${event.effort}**`
-                        : 'Esfuerzo reseteado al **default** del modelo',
+                        ? t('effortChanged', { effort: event.effort })
+                        : t('effortReset'),
                       streaming: false,
                     }
                   : m
@@ -697,7 +699,7 @@ export function useChat({ sessionId, onSave, onRestoreInput, isSessionActive }: 
             setMessages((prev) =>
               prev.map((m) =>
                 m.id === assistantId
-                  ? { ...m, content: event.message || 'Error del agente', error: true, streaming: false }
+                  ? { ...m, content: event.message || t('agentError'), error: true, streaming: false }
                   : m
               )
             )
@@ -921,7 +923,7 @@ export function useChat({ sessionId, onSave, onRestoreInput, isSessionActive }: 
             m.id === assistantId
               ? {
                   ...m,
-                  content: 'Mensaje guardado localmente. Se enviará cuando vuelva la conexión.',
+                  content: t('savedLocally'),
                   streaming: false,
                   status: null,
                 }
@@ -932,7 +934,7 @@ export function useChat({ sessionId, onSave, onRestoreInput, isSessionActive }: 
         setMessages((prev) =>
           prev.map((m) =>
             m.id === assistantId
-              ? { ...m, content: 'No se pudo guardar el mensaje localmente.', error: true, streaming: false }
+              ? { ...m, content: t('saveLocallyFailed'), error: true, streaming: false }
               : m
           )
         )
@@ -963,7 +965,7 @@ export function useChat({ sessionId, onSave, onRestoreInput, isSessionActive }: 
         setMessages((prev) =>
           prev.map((m) =>
             m.id === assistantId
-              ? { ...m, content: 'No se pudo crear la sesión. Intenta de nuevo.', error: true, streaming: false }
+              ? { ...m, content: t('createSessionFailed'), error: true, streaming: false }
               : m
           )
         )
@@ -1025,11 +1027,11 @@ export function useChat({ sessionId, onSave, onRestoreInput, isSessionActive }: 
       }
 
       if (!res.ok || !res.body) {
-        const data = await res.json().catch(() => ({ error: 'Error desconocido' }))
+        const data = await res.json().catch(() => ({ error: t('unknownError') }))
         setMessages((prev) =>
           prev.map((m) =>
             m.id === assistantId
-              ? { ...m, content: data.error || 'Error de conexion', error: true, streaming: false }
+              ? { ...m, content: data.error || t('connectionError'), error: true, streaming: false }
               : m
           )
         )
@@ -1075,7 +1077,7 @@ export function useChat({ sessionId, onSave, onRestoreInput, isSessionActive }: 
         setMessages((prev) =>
           prev.map((m) =>
             m.id === assistantId
-              ? { ...m, content: 'La conexion se interrumpio. Envia el mensaje de nuevo.', error: true, streaming: false }
+              ? { ...m, content: t('connectionInterrupted'), error: true, streaming: false }
               : m
           )
         )

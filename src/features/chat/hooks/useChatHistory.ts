@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect, useCallback } from 'react'
+import { useTranslations } from 'next-intl'
 import { cacheSnapshot, getCachedSnapshot } from '@/lib/local-first'
 import type { MessageMetadata } from './useChat'
 
@@ -36,6 +37,7 @@ function sessionSort(a: ChatSession, b: ChatSession): number {
 }
 
 export function useChatHistory() {
+  const t = useTranslations('chat.history')
   const [sessions, setSessions] = useState<ChatSession[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -102,7 +104,7 @@ export function useChatHistory() {
         })
         .map((s) => ({
           id: `sdk:${s.sessionId}`,
-          title: s.customTitle || s.summary || s.firstPrompt?.slice(0, 60) || 'Claude Code session',
+          title: s.customTitle || s.summary || s.firstPrompt?.slice(0, 60) || t('sdkSessionFallbackTitle'),
           is_favorite: false,
           profile_id: null,
           created_at: new Date(s.lastModified).toISOString(),
@@ -132,7 +134,7 @@ export function useChatHistory() {
       body: JSON.stringify({ title: fallbackTitle, firstMessage }),
     })
     const json = await res.json().catch(() => ({})) as { session?: ChatSession; error?: string }
-    if (!res.ok || !json.session) throw new Error(json.error ?? 'Failed to create session')
+    if (!res.ok || !json.session) throw new Error(json.error ?? t('createSessionFailed'))
     const session = json.session
     setSessions((prev) => [session, ...prev])
 
@@ -181,7 +183,7 @@ export function useChatHistory() {
       const json = await res.json().catch(() => ({})) as { error?: string }
       if (!res.ok) {
         console.error('[saveMessages] Insert error:', json.error)
-        throw new Error(json.error ?? 'Failed to save messages')
+        throw new Error(json.error ?? t('saveMessagesFailed'))
       }
       await updateSessionTimestamp(sessionId)
     },

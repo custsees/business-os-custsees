@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useCallback } from 'react'
+import { useTranslations } from 'next-intl'
 import { Play, Pause, RotateCcw, RotateCw, X, Zap } from 'lucide-react'
 import { useAudio } from '../contexts/AudioContext'
 
@@ -10,6 +11,7 @@ function fmt(s: number) {
 }
 
 export function GlobalAudioBar() {
+  const t = useTranslations('chat.audioBar')
   const { state, toggle, skip, cycleSpeed, seekTo, reset } = useAudio()
   const barRef = useRef<HTMLDivElement>(null)
   const draggingRef = useRef(false)
@@ -109,7 +111,7 @@ export function GlobalAudioBar() {
         <button
           onClick={cycleSpeed}
           className={`flex items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-medium transition-colors hover:bg-card-hover ${speedColor}`}
-          title="Velocidad"
+          title={t('speed')}
         >
           <Zap size={10} />
           {speedLabel}
@@ -149,7 +151,7 @@ export function GlobalAudioBar() {
         <button
           onClick={reset}
           className="p-1.5 rounded-lg text-muted hover:text-red-400/70 hover:bg-card-hover transition-colors ml-1"
-          title="Cerrar"
+          title={t('close')}
         >
           <X size={14} />
         </button>

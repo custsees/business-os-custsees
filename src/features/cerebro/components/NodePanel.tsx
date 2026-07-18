@@ -3,6 +3,7 @@
 // backlinks/outlinks como interfaz de navegación (patrón Andy Matuschak) y
 // acciones hacia la síntesis. Los links .md dentro del markdown navegan el grafo.
 import { useEffect, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import {
@@ -15,8 +16,14 @@ import {
   Sparkles,
   X,
 } from 'lucide-react'
-import type { CerebroNodeDetail } from '../types'
+import type { CerebroNodeDetail, CerebroNodeType } from '../types'
 import { TYPE_META } from '../types'
+
+// Reads type.label directly for 'user' (the owner's real name), else resolves
+// the cerebro.types.* key — mirrors CerebroPage.tsx's typeLabel().
+function typeLabel(type: CerebroNodeType, t: (key: string) => string): string {
+  return type === 'user' ? TYPE_META.user.label : t(`types.${TYPE_META[type].label}`)
+}
 
 interface NodePanelProps {
   nodeId: string
@@ -39,6 +46,7 @@ export function NodePanel({
   onSynthesizeNeighborhood,
   inSlice,
 }: NodePanelProps) {
+  const t = useTranslations('cerebro')
   const [detail, setDetail] = useState<CerebroNodeDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -70,18 +78,18 @@ export function NodePanel({
       {/* Header */}
       <div className="flex items-start gap-2 border-b border-border-subtle px-4 py-3">
         {chain.length > 1 && (
-          <button onClick={onBack} className="icon-btn size-7 shrink-0 mt-0.5" title="Atrás en la cadena">
+          <button onClick={onBack} className="icon-btn size-7 shrink-0 mt-0.5" title={t('backInChain')}>
             <ArrowLeft className="size-4" />
           </button>
         )}
         <div className="min-w-0 flex-1">
-          {meta && (
+          {meta && detail && (
             <span
               className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider"
               style={{ color: meta.color, backgroundColor: `${meta.color}1a` }}
             >
               <span className="size-1.5 rounded-full" style={{ backgroundColor: meta.color }} />
-              {meta.label}
+              {typeLabel(detail.type, t)}
             </span>
           )}
           <h2 className="mt-1 text-sm font-bold leading-snug text-foreground">
@@ -97,13 +105,13 @@ export function NodePanel({
                 <CalendarDays className="size-3" />
                 {detail.date}
                 {detail.daysOld != null && detail.daysOld > 60 && (
-                  <span className="text-warning"> · {detail.daysOld}d sin tocar</span>
+                  <span className="text-warning"> · {t('daysUntouched', { n: detail.daysOld })}</span>
                 )}
               </span>
             )}
           </div>
         </div>
-        <button onClick={onClose} className="icon-btn size-7 shrink-0" title="Cerrar">
+        <button onClick={onClose} className="icon-btn size-7 shrink-0" title={t('close')}>
           <X className="size-4" />
         </button>
       </div>
@@ -119,28 +127,28 @@ export function NodePanel({
           }`}
         >
           <Plus className="size-3.5" />
-          {inSlice ? 'En el slice' : 'Al slice'}
+          {inSlice ? t('inSlice') : t('toSlice')}
         </button>
         <button
           onClick={() => onSynthesizeNeighborhood(nodeId)}
           className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-gold/40 px-2 py-1.5 text-[11px] font-semibold text-gold hover:bg-gold/10 transition-colors"
-          title="Sintetizar este nodo + sus vecinos"
+          title={t('synthesizeNeighborhoodTitle')}
         >
           <Sparkles className="size-3.5" />
-          Sintetizar vecindario
+          {t('synthesizeNeighborhood')}
         </button>
       </div>
 
       {/* Body */}
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
-        {loading && <div className="py-8 text-center text-xs text-muted">Leyendo el archivo…</div>}
+        {loading && <div className="py-8 text-center text-xs text-muted">{t('readingFile')}</div>}
         {error && <div className="py-8 text-center text-xs text-error">{error}</div>}
         {detail && (
           <>
             {/* Backlinks primero: son la interfaz (qué apunta AQUÍ) */}
             {detail.backlinks.length > 0 && (
               <LinkSection
-                title={`Backlinks · ${detail.backlinks.length}`}
+                title={t('backlinks', { count: detail.backlinks.length })}
                 icon={<CornerDownLeft className="size-3" />}
                 links={detail.backlinks}
                 onNavigate={onNavigate}
@@ -148,7 +156,7 @@ export function NodePanel({
             )}
             {detail.outlinks.length > 0 && (
               <LinkSection
-                title={`Conecta con · ${detail.outlinks.length}`}
+                title={t('connectsWith', { count: detail.outlinks.length })}
                 icon={<ArrowUpRight className="size-3" />}
                 links={detail.outlinks}
                 onNavigate={onNavigate}
@@ -156,7 +164,7 @@ export function NodePanel({
             )}
             {detail.backlinks.length === 0 && detail.outlinks.length === 0 && (
               <div className="mb-3 rounded-lg border border-dashed border-border px-3 py-2 text-[11px] text-muted">
-                Nodo aislado: nada lo referencia todavía. Candidato a conectar o depurar.
+                {t('isolatedNode')}
               </div>
             )}
             {detail.tags.length > 0 && (

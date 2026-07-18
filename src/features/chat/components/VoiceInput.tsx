@@ -1,5 +1,6 @@
 'use client'
 import { useState, useRef, useCallback } from 'react'
+import { useTranslations } from 'next-intl'
 import { Mic, Square, Loader2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
@@ -11,6 +12,7 @@ interface VoiceInputProps {
 }
 
 export function VoiceInput({ onVoiceNote, disabled }: VoiceInputProps) {
+  const t = useTranslations('chat.voiceInput')
   const [state, setState] = useState<RecordState>('idle')
   const [seconds, setSeconds] = useState(0)
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
@@ -99,7 +101,7 @@ export function VoiceInput({ onVoiceNote, disabled }: VoiceInputProps) {
       if (!res.ok) throw new Error('STT failed')
       const { text } = await res.json() as { text?: string }
 
-      const transcription = text?.trim() || '[Nota de voz sin transcripción]'
+      const transcription = text?.trim() || t('noTranscription')
 
       setState('idle')
       setSeconds(0)
@@ -140,7 +142,7 @@ export function VoiceInput({ onVoiceNote, disabled }: VoiceInputProps) {
         {/* Stop button */}
         <button
           onClick={handleClick}
-          title="Enviar nota de voz"
+          title={t('send')}
           className="shrink-0 w-8 h-8 rounded-xl flex items-center justify-center bg-red-500/20 text-red-400 ring-1 ring-red-500/40 hover:bg-red-500/30 transition-all"
         >
           <Square size={11} className="fill-current" />
@@ -153,7 +155,7 @@ export function VoiceInput({ onVoiceNote, disabled }: VoiceInputProps) {
     <button
       onClick={handleClick}
       disabled={disabled || state === 'processing'}
-      title={state === 'processing' ? 'Procesando…' : state === 'error' ? 'Error de micrófono' : 'Grabar nota de voz'}
+      title={state === 'processing' ? t('processing') : state === 'error' ? t('micError') : t('record')}
       className={`
         shrink-0 w-10 h-10 md:w-8 md:h-8 rounded-xl flex items-center justify-center transition-all
         disabled:opacity-50 disabled:cursor-not-allowed

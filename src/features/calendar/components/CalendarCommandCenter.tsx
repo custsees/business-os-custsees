@@ -6,6 +6,7 @@ import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import interactionPlugin from '@fullcalendar/interaction'
 import listPlugin from '@fullcalendar/list'
+import fullCalendarEsLocale from '@fullcalendar/core/locales/es'
 import type {
   DateSelectArg,
   DatesSetArg,
@@ -39,6 +40,9 @@ import {
   X,
 } from 'lucide-react'
 import { addDays, addHours, format, startOfDay, subDays } from 'date-fns'
+import { es as dateFnsEs, enUS as dateFnsEnUS } from 'date-fns/locale'
+import { useTranslations, useLocale } from 'next-intl'
+import type { Locale } from '@/i18n/config'
 import { useCalendarCommandCenter } from '../hooks/useCalendarCommandCenter'
 import { useCronCalendarLayer } from '../hooks/useCronCalendarLayer'
 import { CronRail, CronQuickView, type CronQuickViewState } from './CronRail'
@@ -142,12 +146,9 @@ function eventFromArg(arg: EventClickArg | EventDropArg | EventResizeDoneArg): C
   return (arg.event.extendedProps ?? null) as CalendarEvent | null
 }
 
-function askRecurrenceScope(event: CalendarEvent): 'single' | 'future' | 'all' | undefined {
+function askRecurrenceScope(event: CalendarEvent, promptMessage: string): 'single' | 'future' | 'all' | undefined {
   if (!event.recurringEventId) return undefined
-  const answer = window.prompt(
-    `This is a recurring event. Type one scope:\n\nsingle = this event only\nfuture = this and following\nall = all events in the series`,
-    'single'
-  )
+  const answer = window.prompt(promptMessage, 'single')
   if (answer === 'future' || answer === 'all') return answer
   return 'single'
 }
@@ -182,18 +183,30 @@ function visibleCalendarGridEvents(events: CalendarEvent[]) {
   })
 }
 
-function formatRangeTitle(date: Date, view: CalendarView, range?: { from: string; to: string }) {
+const DATE_FNS_LOCALE = { es: dateFnsEs, en: dateFnsEnUS } as const
+
+function formatRangeTitle(
+  date: Date,
+  view: CalendarView,
+  range: { from: string; to: string } | undefined,
+  dfLocale: (typeof DATE_FNS_LOCALE)[Locale],
+  agendaLabel: string,
+) {
   const rangeStart = range ? new Date(range.from) : date
   const rangeEnd = range ? visibleRangeEnd(range.to) : date
+  const opts = { locale: dfLocale }
 
-  if (view === 'day') return format(rangeStart, 'EEEE, MMM d')
-  if (view === 'four_day') return `${format(rangeStart, 'MMM d')} - ${format(rangeEnd, 'MMM d')}`
-  if (view === 'month') return format(date, 'MMMM yyyy')
-  if (view === 'agenda') return `Agenda · ${format(rangeStart, 'MMM d')} - ${format(rangeEnd, 'MMM d')}`
-  return `${format(rangeStart, 'MMM d')} - ${format(rangeEnd, 'MMM d, yyyy')}`
+  if (view === 'day') return format(rangeStart, 'EEEE, MMM d', opts)
+  if (view === 'four_day') return `${format(rangeStart, 'MMM d', opts)} - ${format(rangeEnd, 'MMM d', opts)}`
+  if (view === 'month') return format(date, 'MMMM yyyy', opts)
+  if (view === 'agenda') return `${agendaLabel} · ${format(rangeStart, 'MMM d', opts)} - ${format(rangeEnd, 'MMM d', opts)}`
+  return `${format(rangeStart, 'MMM d', opts)} - ${format(rangeEnd, 'MMM d, yyyy', opts)}`
 }
 
 export function CalendarCommandCenter() {
+  const t = useTranslations('calendar')
+  const locale = useLocale() as Locale
+  const dfLocale = DATE_FNS_LOCALE[locale]
   useTasks()
   const calendarRef = useRef<FullCalendar | null>(null)
   const searchRef = useRef<HTMLInputElement | null>(null)
@@ -372,12 +385,12 @@ export function CalendarCommandCenter() {
   const deleteCalendarEvent = useCallback(async (event: CalendarEvent) => {
     if (!event.googleEventId || !event.accountEmail || !event.googleCalendarId || event.kind === 'task_due' || event.kind === 'read_only') {
       window.alert(event.kind === 'task_due'
-        ? 'This is a Board due-date marker. Delete or edit the task due date from the Board.'
-        : 'This event cannot be deleted from Business OS because Google Calendar exposes it as read-only.')
+        ? t('deleteBlockedTaskDue')
+        : t('deleteBlockedReadOnly'))
       return
     }
 
-    const recurrenceScope = askRecurrenceScope(event)
+    const recurrenceScope = askRecurrenceScope(event, t('recurrenceScopePrompt'))
     const res = await fetch(`/api/calendar/events/${encodeURIComponent(event.googleEventId)}`, {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
@@ -391,14 +404,14 @@ export function CalendarCommandCenter() {
     })
     if (!res.ok) {
       const data = await res.json().catch(() => ({}))
-      window.alert(data.error ?? 'Failed to delete Google Calendar event')
+      window.alert(data.error ?? t('deleteEventFailed'))
       return
     }
 
     setLastDeletedEvent(event)
     setQuickView(null)
     calendar.refresh()
-  }, [calendar])
+  }, [calendar, t])
 
   const restoreDeletedEvent = useCallback(async () => {
     const event = lastDeletedEvent
@@ -427,15 +440,15 @@ export function CalendarCommandCenter() {
         }),
       })
       const data = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(data.error ?? 'Failed to restore event')
+      if (!res.ok) throw new Error(data.error ?? t('restoreEventFailed'))
       setLastDeletedEvent(null)
       calendar.refresh()
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : 'Failed to restore event')
+      window.alert(error instanceof Error ? error.message : t('restoreEventFailed'))
     } finally {
       setUndoingDelete(false)
     }
-  }, [calendar, lastDeletedEvent])
+  }, [calendar, lastDeletedEvent, t])
 
   const patchEventTime = useCallback(async (event: CalendarEvent, start: string, end: string, allDay: boolean, revert: () => void) => {
     if (!event.googleEventId || !event.accountEmail || !event.googleCalendarId || event.kind === 'task_due') {
@@ -443,7 +456,7 @@ export function CalendarCommandCenter() {
       return
     }
 
-    const recurrenceScope = askRecurrenceScope(event)
+    const recurrenceScope = askRecurrenceScope(event, t('recurrenceScopePrompt'))
     const res = await fetch(`/api/calendar/events/${encodeURIComponent(event.googleEventId)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -461,11 +474,11 @@ export function CalendarCommandCenter() {
     if (!res.ok) {
       revert()
       const data = await res.json().catch(() => ({}))
-      window.alert(data.error ?? 'Failed to update Google Calendar event')
+      window.alert(data.error ?? t('updateEventFailed'))
       return
     }
     calendar.reloadEvents()
-  }, [calendar])
+  }, [calendar, t])
 
   const handleDrop = useCallback((arg: EventDropArg) => {
     const event = eventFromArg(arg)
@@ -590,11 +603,11 @@ export function CalendarCommandCenter() {
           body: JSON.stringify({ id: task.id, status: 'archived' }),
         })
         const data = await res.json().catch(() => ({}))
-        if (!res.ok) throw new Error(data.error ?? 'Failed to archive task')
+        if (!res.ok) throw new Error(data.error ?? t('archiveTaskFailed'))
       }
     } catch (error) {
       updateTask(task.id, { status: previousStatus })
-      window.alert(error instanceof Error ? error.message : 'Failed to archive task')
+      window.alert(error instanceof Error ? error.message : t('archiveTaskFailed'))
     } finally {
       setArchivingTaskIds((prev) => {
         const next = new Set(prev)
@@ -602,7 +615,7 @@ export function CalendarCommandCenter() {
         return next
       })
     }
-  }, [selectTask, selectedTaskId, updateTask])
+  }, [selectTask, selectedTaskId, updateTask, t])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -677,12 +690,12 @@ export function CalendarCommandCenter() {
       else if (event.key === 'ArrowRight') { event.preventDefault(); event.shiftKey ? api()?.incrementDate({ days: 1 }) : goNext() }
       else if (event.key === '?') {
         event.preventDefault()
-        window.alert('Calendar shortcuts: D day, W week, X 4-day, M month, A agenda, T today, N new event, R refresh, / search, arrows navigate, Esc close.')
+        window.alert(t('keyboardShortcutsHelp'))
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [calendar, changeView, cronHistoryJobId, cronLensOpen, cronQuickView, deleteCalendarEvent, draft, goNext, goPrev, goToday, lastDeletedEvent, openNewEvent, quickView, restoreDeletedEvent, sourcePanelOpen])
+  }, [calendar, changeView, cronHistoryJobId, cronLensOpen, cronQuickView, deleteCalendarEvent, draft, goNext, goPrev, goToday, lastDeletedEvent, openNewEvent, quickView, restoreDeletedEvent, sourcePanelOpen, t])
 
   useEffect(() => {
     if (!controlsOpen) return
@@ -706,21 +719,21 @@ export function CalendarCommandCenter() {
               </div>
               <div className="min-w-0">
                 <h1 className="text-base font-semibold text-foreground truncate">
-                  {formatRangeTitle(calendar.currentDate, calendar.view, calendar.range)}
+                  {formatRangeTitle(calendar.currentDate, calendar.view, calendar.range, dfLocale, t('agenda'))}
                 </h1>
                 <p className="text-[11px] text-muted truncate">
-                  Local calendar mirror · Google sync in the background
+                  {t('mirrorSubtitle')}
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-1.5">
-              <button onClick={goPrev} className="icon-btn size-8" title="Previous"><ChevronLeft size={15} /></button>
-              <button onClick={goToday} className="btn-secondary px-3 py-1.5 text-xs">Today</button>
-              <button onClick={goNext} className="icon-btn size-8" title="Next"><ChevronRight size={15} /></button>
+              <button onClick={goPrev} className="icon-btn size-8" title={t('previous')}><ChevronLeft size={15} /></button>
+              <button onClick={goToday} className="btn-secondary px-3 py-1.5 text-xs">{t('today')}</button>
+              <button onClick={goNext} className="icon-btn size-8" title={t('next')}><ChevronRight size={15} /></button>
               <button onClick={openNewEvent} className="btn-primary px-3 py-1.5 text-xs">
                 <Plus size={14} />
-                New Event
+                {t('newEvent')}
               </button>
             </div>
           </div>
@@ -733,7 +746,7 @@ export function CalendarCommandCenter() {
                   onClick={() => changeView(nextView)}
                   className={`px-3 py-1.5 text-[11px] font-semibold transition-colors ${calendar.view === nextView ? 'bg-card-active text-foreground' : 'text-muted hover:text-foreground hover:bg-card-hover'}`}
                 >
-                  {nextView === 'four_day' ? '4 Day' : nextView[0].toUpperCase() + nextView.slice(1)}
+                  {nextView === 'four_day' ? t('view.fourDay') : t(`view.${nextView}`)}
                 </button>
               ))}
             </div>
@@ -744,7 +757,7 @@ export function CalendarCommandCenter() {
                 ref={searchRef}
                 value={calendar.query}
                 onChange={(e) => calendar.setQuery(e.target.value)}
-                placeholder="Search events, locations, attendees..."
+                placeholder={t('searchPlaceholder')}
                 className="w-full rounded-lg border border-border-subtle bg-card/60 pl-8 pr-3 py-1.5 text-xs text-foreground outline-none placeholder:text-muted/60 focus:border-border-accent"
               />
             </div>
@@ -753,10 +766,10 @@ export function CalendarCommandCenter() {
               <button
                 onClick={() => setControlsOpen((v) => !v)}
                 className={`btn-secondary px-2.5 py-1.5 text-xs ${controlsOpen ? 'border-border-accent text-foreground' : ''}`}
-                title="Paneles y sync"
+                title={t('panelsAndSync')}
               >
                 <Settings2 size={13} />
-                Paneles
+                {t('panels')}
                 <span
                   className={`ml-0.5 inline-block size-1.5 rounded-full ${status === 'error' ? 'bg-red-400' : status === 'stale' ? 'bg-yellow-400' : 'bg-emerald-400'}`}
                   title={calendar.syncHealth.message ?? undefined}
@@ -770,7 +783,7 @@ export function CalendarCommandCenter() {
                     className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-foreground hover:bg-card-hover disabled:opacity-50"
                   >
                     {calendar.syncing ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />}
-                    Sync ahora
+                    {t('syncNow')}
                     <span className="ml-auto text-[10px] text-muted">⌘⌥S</span>
                   </button>
                   <div className="my-1 h-px bg-border-subtle" />
@@ -778,14 +791,14 @@ export function CalendarCommandCenter() {
                     onClick={() => { setSourcePanelOpen((v) => !v); setControlsOpen(false) }}
                     className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs hover:bg-card-hover ${sourcePanelOpen ? 'text-foreground' : 'text-muted'}`}
                   >
-                    <Settings2 size={13} /> Calendars
+                    <Settings2 size={13} /> {t('calendars')}
                     {sourcePanelOpen && <span className="ml-auto size-1.5 rounded-full bg-primary" />}
                   </button>
                   <button
                     onClick={() => { setTaskRailOpen((v) => !v); setCronLensOpen(false); setControlsOpen(false) }}
                     className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs hover:bg-card-hover ${taskRailOpen ? 'text-foreground' : 'text-muted'}`}
                   >
-                    <Sparkles size={13} /> Tasks
+                    <Sparkles size={13} /> {t('tasks')}
                     {taskRailOpen && <span className="ml-auto size-1.5 rounded-full bg-primary" />}
                   </button>
                   <button
@@ -800,7 +813,7 @@ export function CalendarCommandCenter() {
                     }}
                     className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs hover:bg-card-hover ${cronLensOpen ? 'text-emerald-300' : 'text-muted'}`}
                   >
-                    <Bot size={13} /> Crons
+                    <Bot size={13} /> {t('crons')}
                     {cronLensOpen && <span className="ml-auto size-1.5 rounded-full bg-emerald-400" />}
                   </button>
                 </div>
@@ -820,6 +833,7 @@ export function CalendarCommandCenter() {
               <FullCalendar
                 ref={calendarRef}
                 plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin, listPlugin]}
+                locale={locale === 'es' ? fullCalendarEsLocale : 'en'}
                 initialView="timeGridRollingWeek"
                 initialDate={new Date()}
                 views={{
@@ -945,16 +959,16 @@ export function CalendarCommandCenter() {
 
       {lastDeletedEvent && (
         <div className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-xl border border-border-subtle bg-card px-4 py-3 text-sm text-foreground shadow-2xl">
-          <span className="max-w-[48vw] truncate">Deleted {lastDeletedEvent.title}</span>
+          <span className="max-w-[48vw] truncate">{t('deletedEvent', { title: lastDeletedEvent.title })}</span>
           <button
             onClick={restoreDeletedEvent}
             disabled={undoingDelete}
             className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-card-hover disabled:opacity-50"
           >
             {undoingDelete ? <Loader2 size={13} className="animate-spin" /> : <Undo2 size={13} />}
-            Ctrl/Cmd+Z
+            {t('undoShortcut')}
           </button>
-          <button onClick={() => setLastDeletedEvent(null)} className="icon-btn size-7" title="Dismiss">
+          <button onClick={() => setLastDeletedEvent(null)} className="icon-btn size-7" title={t('dismiss')}>
             <X size={13} />
           </button>
         </div>
@@ -973,17 +987,18 @@ export function CalendarCommandCenter() {
   )
 }
 
-function formatEventMoment(event: CalendarEvent) {
+function formatEventMoment(event: CalendarEvent, dfLocale: (typeof DATE_FNS_LOCALE)[Locale], allDayLabel: string) {
   const start = new Date(event.start)
   const end = new Date(event.end)
-  if (Number.isNaN(start.getTime())) return event.allDay ? 'All day' : ''
+  const opts = { locale: dfLocale }
+  if (Number.isNaN(start.getTime())) return event.allDay ? allDayLabel : ''
 
-  if (event.allDay) return `${format(start, 'EEEE, MMM d')} · All day`
-  if (Number.isNaN(end.getTime())) return format(start, 'EEEE, MMM d · h:mm a')
+  if (event.allDay) return `${format(start, 'EEEE, MMM d', opts)} · ${allDayLabel}`
+  if (Number.isNaN(end.getTime())) return format(start, 'EEEE, MMM d · h:mm a', opts)
 
   const sameDay = start.toDateString() === end.toDateString()
-  if (sameDay) return `${format(start, 'EEEE, MMM d')} · ${format(start, 'h:mm')} - ${format(end, 'h:mm a')}`
-  return `${format(start, 'MMM d, h:mm a')} - ${format(end, 'MMM d, h:mm a')}`
+  if (sameDay) return `${format(start, 'EEEE, MMM d', opts)} · ${format(start, 'h:mm', opts)} - ${format(end, 'h:mm a', opts)}`
+  return `${format(start, 'MMM d, h:mm a', opts)} - ${format(end, 'MMM d, h:mm a', opts)}`
 }
 
 function plainDescription(value?: string | null) {
@@ -1021,12 +1036,12 @@ function linkifyText(text: string) {
   )
 }
 
-function reminderLabel(event: CalendarEvent) {
+function reminderLabel(event: CalendarEvent, t: (key: string, vars?: Record<string, string | number | Date>) => string) {
   const reminder = event.reminders?.[0]
   if (!reminder) return null
-  if (reminder.minutes < 60) return `${reminder.minutes} minutes before`
-  if (reminder.minutes < 1440) return `${Math.round(reminder.minutes / 60)} hours before`
-  return `${Math.round(reminder.minutes / 1440)} days before`
+  if (reminder.minutes < 60) return t('reminderMinutesBefore', { n: reminder.minutes })
+  if (reminder.minutes < 1440) return t('reminderHoursBefore', { n: Math.round(reminder.minutes / 60) })
+  return t('reminderDaysBefore', { n: Math.round(reminder.minutes / 1440) })
 }
 
 function EventQuickView({
@@ -1063,6 +1078,9 @@ function EventQuickViewCard({
   onEdit: (event: CalendarEvent) => void
   onDelete: (event: CalendarEvent) => Promise<void>
 }) {
+  const t = useTranslations('calendar')
+  const locale = useLocale() as Locale
+  const dfLocale = DATE_FNS_LOCALE[locale]
   const [deleting, setDeleting] = useState(false)
   const cardRef = useRef<HTMLElement | null>(null)
   // Posicion medida real: el popover NUNCA se sale del viewport (antes asumia 360px
@@ -1087,7 +1105,7 @@ function EventQuickViewCard({
 
   const { event } = quickView
   const description = plainDescription(event.description)
-  const reminder = reminderLabel(event)
+  const reminder = reminderLabel(event, t)
   const attendees = event.attendees?.map((attendee) => attendee.displayName || attendee.email).filter(Boolean) ?? []
   const canDelete = Boolean(event.googleEventId && event.accountEmail && event.googleCalendarId && event.kind !== 'task_due' && event.kind !== 'read_only')
   const { left, top } = pos
@@ -1104,7 +1122,7 @@ function EventQuickViewCard({
 
   return (
     <>
-      <button type="button" aria-label="Close event preview" className="fixed inset-0 z-40 cursor-default bg-transparent" onClick={onClose} />
+      <button type="button" aria-label={t('closeEventPreview')} className="fixed inset-0 z-40 cursor-default bg-transparent" onClick={onClose} />
       <section
         ref={cardRef}
         className="fixed z-50 flex max-h-[calc(100vh-24px)] w-[min(420px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-border-subtle bg-card text-foreground shadow-2xl"
@@ -1112,22 +1130,22 @@ function EventQuickViewCard({
       >
         <div className="flex items-center justify-end gap-1 border-b border-border-subtle px-3 py-2">
           {event.htmlLink && (
-            <a href={event.htmlLink} target="_blank" rel="noreferrer" className="icon-btn size-8" title="Open in Google Calendar">
+            <a href={event.htmlLink} target="_blank" rel="noreferrer" className="icon-btn size-8" title={t('openInGoogleCalendar')}>
               <ExternalLink size={15} />
             </a>
           )}
-          <button onClick={() => onEdit(event)} className="icon-btn size-8" title="Edit event">
+          <button onClick={() => onEdit(event)} className="icon-btn size-8" title={t('editEvent')}>
             <Edit3 size={15} />
           </button>
           <button
             onClick={handleDelete}
             disabled={!canDelete || deleting}
             className="icon-btn size-8 text-red-700 hover:bg-red-500/10 disabled:opacity-35 dark:text-red-300"
-            title={canDelete ? 'Delete selected event' : 'Cannot delete this event'}
+            title={canDelete ? t('deleteSelectedEvent') : t('cannotDeleteEvent')}
           >
             {deleting ? <Loader2 size={15} className="animate-spin" /> : <Trash2 size={15} />}
           </button>
-          <button onClick={onClose} className="icon-btn size-8" title="Close">
+          <button onClick={onClose} className="icon-btn size-8" title={t('close')}>
             <X size={15} />
           </button>
         </div>
@@ -1142,7 +1160,7 @@ function EventQuickViewCard({
               <h2 className="break-words text-xl font-semibold leading-tight text-foreground">
                 {event.title}
               </h2>
-              <p className="mt-1 text-sm text-foreground/75">{formatEventMoment(event)}</p>
+              <p className="mt-1 text-sm text-foreground/75">{formatEventMoment(event, dfLocale, t('allDay'))}</p>
             </div>
           </div>
 
@@ -1165,7 +1183,7 @@ function EventQuickViewCard({
               <div className="flex gap-4">
                 <Video size={16} className="mt-0.5 shrink-0 text-muted" />
                 <a href={event.hangoutLink} target="_blank" rel="noreferrer" className="text-sm font-semibold text-primary hover:text-primary-hover">
-                  Join Google Meet
+                  {t('joinGoogleMeet')}
                 </a>
               </div>
             )}
@@ -1216,6 +1234,7 @@ function SourcePanel({
   onColorChange: (sourceId: string, color: string) => void
   onClose: () => void
 }) {
+  const t = useTranslations('calendar')
   const grouped = useMemo(() => ({
     personal: sources.filter((source) => source.accountType === 'personal'),
     business: sources.filter((source) => source.accountType === 'business'),
@@ -1227,7 +1246,7 @@ function SourcePanel({
     <div className="fixed inset-0 z-40 flex items-start justify-center p-4 pt-[11vh]">
       <button
         type="button"
-        aria-label="Close calendars"
+        aria-label={t('closeCalendars')}
         onClick={onClose}
         className="absolute inset-0 bg-black/55 backdrop-blur-sm"
       />
@@ -1236,11 +1255,11 @@ function SourcePanel({
           <div className="flex min-w-0 items-center gap-2">
             <Settings2 size={15} className="text-muted" />
             <div className="min-w-0">
-              <h2 className="truncate text-sm font-semibold text-foreground">Calendars</h2>
-              <p className="truncate text-[11px] text-muted">Toggle Google calendars without shrinking the schedule.</p>
+              <h2 className="truncate text-sm font-semibold text-foreground">{t('calendars')}</h2>
+              <p className="truncate text-[11px] text-muted">{t('calendarsDialogSubtitle')}</p>
             </div>
           </div>
-          <button onClick={onClose} className="icon-btn size-8" title="Close calendars">
+          <button onClick={onClose} className="icon-btn size-8" title={t('closeCalendars')}>
             <X size={15} />
           </button>
         </div>
@@ -1248,7 +1267,7 @@ function SourcePanel({
         <div className="flex-1 overflow-y-auto p-3 space-y-4">
           {(['personal', 'business'] as const).map((group) => (
             <div key={group}>
-              <p className="mb-2 text-[10px] uppercase tracking-widest text-muted/70 font-semibold">{group}</p>
+              <p className="mb-2 text-[10px] uppercase tracking-widest text-muted/70 font-semibold">{t(`accountType.${group}`)}</p>
               <div className="grid gap-2 sm:grid-cols-2">
                 {grouped[group].map((source) => {
                   const active = selectedIds.includes(source.id)
@@ -1261,7 +1280,7 @@ function SourcePanel({
                         className="relative flex size-6 flex-shrink-0 items-center justify-center rounded-md hover:bg-card-hover"
                         onClick={(event) => event.stopPropagation()}
                         onMouseDown={(event) => event.stopPropagation()}
-                        title={`Change ${source.summary} color`}
+                        title={t('changeColor', { name: source.summary })}
                       >
                         <span
                           className="size-3 rounded-full border border-white/35 shadow-sm"
@@ -1269,7 +1288,7 @@ function SourcePanel({
                         />
                         <input
                           type="color"
-                          aria-label={`Change ${source.summary} color`}
+                          aria-label={t('changeColor', { name: source.summary })}
                           value={colorInputValue(source.backgroundColor)}
                           onClick={(event) => event.stopPropagation()}
                           onChange={(event) => {
@@ -1286,14 +1305,14 @@ function SourcePanel({
                       >
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-xs text-foreground/80">{source.summary}</span>
-                          <span className="block truncate text-[10px] text-muted/70">{source.editable ? 'editable' : source.accessRole}</span>
+                          <span className="block truncate text-[10px] text-muted/70">{source.editable ? t('editable') : source.accessRole}</span>
                         </span>
                         <span className={`w-3 h-3 rounded border ${active ? 'bg-primary border-primary' : 'border-border'}`} />
                       </button>
                     </div>
                   )
                 })}
-                {grouped[group].length === 0 && <p className="text-xs text-muted/60">No {group} calendars available.</p>}
+                {grouped[group].length === 0 && <p className="text-xs text-muted/60">{t('noCalendarsAvailable', { group: t(`accountType.${group}`) })}</p>}
               </div>
             </div>
           ))}
@@ -1318,6 +1337,9 @@ function TaskRail({
   onArchive: (task: TaskWithAssignees) => void
   archivingTaskIds: Set<string>
 }) {
+  const t = useTranslations('calendar')
+  const locale = useLocale() as Locale
+  const dfLocale = DATE_FNS_LOCALE[locale]
   const activeTasks = tasks
     .filter((task) => task.status !== 'done' && task.status !== 'archived')
     .sort((a, b) => (a.due_at ?? '').localeCompare(b.due_at ?? '') || (a.priority ?? 0) - (b.priority ?? 0))
@@ -1329,13 +1351,13 @@ function TaskRail({
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
             <Clock size={14} className="text-muted" />
-            <span className="truncate text-xs font-semibold uppercase tracking-widest text-muted">Schedule Tasks</span>
+            <span className="truncate text-xs font-semibold uppercase tracking-widest text-muted">{t('scheduleTasks')}</span>
           </div>
           <span className="rounded-full border border-border-subtle bg-card/60 px-2 py-0.5 text-[10px] font-semibold text-muted">
             {activeTasks.length}
           </span>
         </div>
-        <p className="mt-1 text-[11px] text-muted/70">Open tasks here, change status, or schedule a real Calendar block.</p>
+        <p className="mt-1 text-[11px] text-muted/70">{t('scheduleTasksSubtitle')}</p>
       </div>
       <div className="flex-1 overflow-y-auto p-3 space-y-2">
         {activeTasks.map((task) => {
@@ -1372,8 +1394,8 @@ function TaskRail({
                       }}
                       disabled={isArchiving}
                       className="icon-btn -mr-1 -mt-1 size-7 shrink-0 text-muted/70 hover:text-foreground disabled:opacity-50"
-                      title="Archive task"
-                      aria-label={`Archive MC-${task.sequence_number}`}
+                      title={t('archiveTask')}
+                      aria-label={t('archiveTaskAria', { id: task.sequence_number })}
                     >
                       {isArchiving ? <Loader2 size={13} className="animate-spin" /> : <Archive size={13} />}
                     </button>
@@ -1386,21 +1408,21 @@ function TaskRail({
 
               <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] text-muted">
                 <span className="rounded-md border border-border-subtle bg-card/60 px-1.5 py-0.5">
-                  {task.due_at ? `Due ${format(new Date(task.due_at), 'MMM d, h:mm a')}` : 'No due date'}
+                  {task.due_at ? t('dueOn', { date: format(new Date(task.due_at), 'MMM d, h:mm a', { locale: dfLocale }) }) : t('noDueDate')}
                 </span>
                 {totalSubtasks > 0 && (
                   <span className="rounded-md border border-border-subtle bg-card/60 px-1.5 py-0.5">
-                    {completedSubtasks}/{totalSubtasks} subtasks
+                    {t('subtasksCount', { done: completedSubtasks, total: totalSubtasks })}
                   </span>
                 )}
                 {task.assignees?.slice(0, 2).map((assignee) => (
                   <span key={assignee.id} className="rounded-md border border-border-subtle bg-card/60 px-1.5 py-0.5">
-                    {assignee.full_name?.split(' ')[0] ?? assignee.email?.split('@')[0] ?? 'Assigned'}
+                    {assignee.full_name?.split(' ')[0] ?? assignee.email?.split('@')[0] ?? t('assigned')}
                   </span>
                 ))}
                 {scheduledBlock && (
                   <span className="rounded-md border border-border-subtle bg-background/60 px-1.5 py-0.5 text-foreground/70">
-                    Scheduled {format(new Date(scheduledBlock.start), 'MMM d, h:mm a')}
+                    {t('scheduledOn', { date: format(new Date(scheduledBlock.start), 'MMM d, h:mm a', { locale: dfLocale }) })}
                   </span>
                 )}
               </div>
@@ -1412,10 +1434,10 @@ function TaskRail({
                     disabled
                     onClick={(event) => event.stopPropagation()}
                     className="btn-secondary w-full px-2 py-1.5 text-xs opacity-80"
-                    title={`Scheduled for ${format(new Date(scheduledBlock.start), 'MMM d, h:mm a')}`}
+                    title={t('scheduledFor', { date: format(new Date(scheduledBlock.start), 'MMM d, h:mm a', { locale: dfLocale }) })}
                   >
                     <CheckCircle2 size={13} />
-                    Scheduled
+                    {t('scheduled')}
                   </button>
                 ) : (
                   <button
@@ -1427,7 +1449,7 @@ function TaskRail({
                     className="btn-secondary w-full px-2 py-1.5 text-xs"
                   >
                     <Plus size={13} />
-                    Schedule block
+                    {t('scheduleBlock')}
                   </button>
                 )}
               </div>
@@ -1436,7 +1458,7 @@ function TaskRail({
         })}
         {activeTasks.length === 0 && (
           <div className="rounded-lg border border-border-subtle bg-card/40 p-3 text-xs text-muted">
-            No active tasks to schedule.
+            {t('noActiveTasks')}
           </div>
         )}
       </div>

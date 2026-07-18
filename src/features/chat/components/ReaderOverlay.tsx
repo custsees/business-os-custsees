@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useTranslations } from 'next-intl'
 import { X } from 'lucide-react'
 import { markdownToPlainText } from '@/lib/markdown-to-plaintext'
 
@@ -13,6 +14,7 @@ import { markdownToPlainText } from '@/lib/markdown-to-plaintext'
  * no puede leer otra cosa (sidebar, tools, composer — nada existe para él).
  */
 export function ReaderOverlay({ content, onClose }: { content: string; onClose: () => void }) {
+  const t = useTranslations('chat.reader')
   const [container] = useState(() =>
     typeof document !== 'undefined' ? document.createElement('div') : null
   )
@@ -60,7 +62,7 @@ export function ReaderOverlay({ content, onClose }: { content: string; onClose: 
       >
         <button
           onClick={onClose}
-          title="Cerrar lector"
+          title={t('close')}
           className="flex items-center justify-center size-9 rounded-full bg-card border border-border text-muted hover:text-foreground transition-colors"
         >
           <X size={16} />

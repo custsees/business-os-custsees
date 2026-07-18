@@ -2,10 +2,17 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { headers } from 'next/headers'
+import { headers, cookies } from 'next/headers'
+import { getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
 import { isEmailAllowed, getRoleForEmail } from '@/lib/auth-config'
 import { checkRateLimit, recordAttempt } from '@/lib/rate-limit'
+import { LOCALE_COOKIE, isLocale, type Locale } from '@/i18n/config'
+
+function localeFromAcceptLanguage(headersList: Headers): Locale | null {
+  const preferred = headersList.get('accept-language')?.split(',')[0]?.split('-')[0]?.trim()
+  return isLocale(preferred) ? preferred : null
+}
 
 function getClientIp(headersList: Headers): string {
   const forwarded = headersList.get('x-forwarded-for')
@@ -14,24 +21,25 @@ function getClientIp(headersList: Headers): string {
 }
 
 export async function login(formData: FormData) {
+  const t = await getTranslations('auth.errors')
   const headersList = await headers()
   const ip = getClientIp(headersList)
 
   const { allowed, retryAfterDays } = await checkRateLimit(ip)
   if (!allowed) {
-    return { error: `Too many attempts. Try again in ${retryAfterDays} day${retryAfterDays !== 1 ? 's' : ''}.` }
+    return { error: t('tooManyAttempts', { days: retryAfterDays }) }
   }
 
   const email = (formData.get('email') as string).toLowerCase().trim()
 
   if (!isEmailAllowed(email)) {
     await recordAttempt(ip, email, false)
-    return { error: 'Access denied. This email is not authorized.' }
+    return { error: t('accessDenied') }
   }
 
   const supabase = await createClient()
 
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password: formData.get('password') as string,
   })
@@ -43,6 +51,21 @@ export async function login(formData: FormData) {
 
   await recordAttempt(ip, email, true)
 
+  // Mirror the authoritative profiles.locale into the cookie so a login from
+  // a new device/browser reads the right language immediately, not whatever
+  // Accept-Language happened to set on first visit.
+  if (data.user) {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('locale')
+      .eq('id', data.user.id)
+      .single()
+    if (isLocale(profile?.locale)) {
+      const cookieStore = await cookies()
+      cookieStore.set(LOCALE_COOKIE, profile.locale, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' })
+    }
+  }
+
   const next = formData.get('next') as string | null
   const redirectTo = next && next.startsWith('/') && !next.startsWith('//') ? next : '/'
 
@@ -51,10 +74,11 @@ export async function login(formData: FormData) {
 }
 
 export async function signup(formData: FormData) {
+  const t = await getTranslations('auth.errors')
   const email = (formData.get('email') as string).toLowerCase().trim()
 
   if (!isEmailAllowed(email)) {
-    return { error: 'Access denied. This email is not authorized.' }
+    return { error: t('accessDenied') }
   }
 
   const supabase = await createClient()
@@ -71,10 +95,15 @@ export async function signup(formData: FormData) {
   // Set role and email on profile after signup
   if (data.user) {
     const role = getRoleForEmail(email)
+    const locale = localeFromAcceptLanguage(await headers())
     await supabase
       .from('profiles')
-      .update({ role, email })
+      .update({ role, email, ...(locale ? { locale } : {}) })
       .eq('id', data.user.id)
+    if (locale) {
+      const cookieStore = await cookies()
+      cookieStore.set(LOCALE_COOKIE, locale, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' })
+    }
   }
 
   revalidatePath('/', 'layout')
@@ -89,10 +118,11 @@ export async function signout() {
 }
 
 export async function resetPassword(formData: FormData) {
+  const t = await getTranslations('auth.errors')
   const email = (formData.get('email') as string).toLowerCase().trim()
 
   if (!isEmailAllowed(email)) {
-    return { error: 'Access denied. This email is not authorized.' }
+    return { error: t('accessDenied') }
   }
 
   const supabase = await createClient()
@@ -124,25 +154,26 @@ export async function updatePassword(formData: FormData) {
 }
 
 export async function updateAvatar(formData: FormData) {
+  const t = await getTranslations('auth.errors')
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
   if (!user) {
-    return { error: 'Not authenticated' }
+    return { error: t('notAuthenticated') }
   }
 
   const file = formData.get('avatar') as File
   if (!file || file.size === 0) {
-    return { error: 'No file provided' }
+    return { error: t('noFileProvided') }
   }
 
   if (file.size > 2 * 1024 * 1024) {
-    return { error: 'File too large. Max 2MB.' }
+    return { error: t('fileTooLarge') }
   }
 
   const allowed = ['image/jpeg', 'image/png', 'image/webp']
   if (!allowed.includes(file.type)) {
-    return { error: 'Only JPEG, PNG, and WebP are allowed.' }
+    return { error: t('invalidFileType') }
   }
 
   const ext = file.type.split('/')[1] === 'jpeg' ? 'jpg' : file.type.split('/')[1]
@@ -175,12 +206,42 @@ export async function updateAvatar(formData: FormData) {
   return { success: true, avatar_url: avatarUrl }
 }
 
-export async function updateProfile(formData: FormData) {
+export async function updateLocale(locale: Locale) {
+  const t = await getTranslations('auth.errors')
+  if (!isLocale(locale)) {
+    return { error: t('invalidLocale') }
+  }
+
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
   if (!user) {
-    return { error: 'Not authenticated' }
+    return { error: t('notAuthenticated') }
+  }
+
+  const { error } = await supabase
+    .from('profiles')
+    .update({ locale, updated_at: new Date().toISOString() })
+    .eq('id', user.id)
+
+  if (error) {
+    return { error: error.message }
+  }
+
+  const cookieStore = await cookies()
+  cookieStore.set(LOCALE_COOKIE, locale, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' })
+
+  revalidatePath('/', 'layout')
+  return { success: true }
+}
+
+export async function updateProfile(formData: FormData) {
+  const t = await getTranslations('auth.errors')
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+
+  if (!user) {
+    return { error: t('notAuthenticated') }
   }
 
   const { error } = await supabase

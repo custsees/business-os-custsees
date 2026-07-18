@@ -1,11 +1,13 @@
 'use client'
 import { useEffect, useState, useCallback } from 'react'
+import { useTranslations, useLocale } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { useTasksStore } from '@/shared/stores/tasks-store'
 import { useAuth } from '@/hooks/useAuth'
 import { useAskAgent } from '@/shared/hooks/useAskAgent'
 import { PRIORITY_CONFIG, STATUS_CONFIG, formatDueDate, getDueDateColor } from '../utils/priority'
-import { formatDistanceToNow } from 'date-fns'
+import { formatRelativeTime } from '@/lib/format/date'
+import type { Locale } from '@/i18n/config'
 import {
   X,
   CheckCircle2,
@@ -46,12 +48,14 @@ import type {
 // acciones rápidas los cambios de status (Mark Done / Archive / toggle de subtarea
 // / checkboxes de la descripción) y los COMENTARIOS (colaboración, no maquinaria).
 
+// Reuses the same tasks.status.* label keys as priority.ts's STATUS_CONFIG
+// (duplicated on purpose for this pass — see i18n PRP-02 plan).
 const STATUS_OPTIONS: { value: TaskStatus; label: string; color: string }[] = [
-  { value: 'backlog', label: 'Backlog', color: 'bg-card-active' },
-  { value: 'todo', label: 'To-do', color: 'bg-blue-500/20' },
-  { value: 'in_progress', label: 'In Progress', color: 'bg-yellow-500/20' },
-  { value: 'done', label: 'Done', color: 'bg-emerald-500/20' },
-  { value: 'archived', label: 'Archived', color: 'bg-card' },
+  { value: 'backlog', label: STATUS_CONFIG.backlog.label, color: 'bg-card-active' },
+  { value: 'todo', label: STATUS_CONFIG.todo.label, color: 'bg-blue-500/20' },
+  { value: 'in_progress', label: STATUS_CONFIG.in_progress.label, color: 'bg-yellow-500/20' },
+  { value: 'done', label: STATUS_CONFIG.done.label, color: 'bg-emerald-500/20' },
+  { value: 'archived', label: STATUS_CONFIG.archived.label, color: 'bg-card' },
 ]
 
 interface MessageWithAgent extends Omit<Message, 'agent'> {
@@ -59,6 +63,8 @@ interface MessageWithAgent extends Omit<Message, 'agent'> {
 }
 
 export function TaskDetailPanel() {
+  const t = useTranslations('tasks')
+  const locale = useLocale() as Locale
   const selectedTaskId = useTasksStore((s) => s.selectedTaskId)
   const tasks = useTasksStore((s) => s.tasks)
   const selectTask = useTasksStore((s) => s.selectTask)
@@ -235,7 +241,7 @@ export function TaskDetailPanel() {
   const priorityConfig = PRIORITY_CONFIG[task.priority ?? 0]
   const statusConfig = STATUS_CONFIG[task.status]
   const statusOption = STATUS_OPTIONS.find((o) => o.value === task.status)
-  const dueDateStr = formatDueDate(task.due_at)
+  const dueDateStr = formatDueDate(task.due_at, (key, vars) => t(`dueDate.${key}`, vars), locale)
   const dueDateColor = getDueDateColor(task.due_at)
   const taskId = `MC-${task.sequence_number}`
 
@@ -269,7 +275,7 @@ export function TaskDetailPanel() {
             <button
               onClick={handleCopyId}
               className="flex items-center gap-1 text-xs font-mono text-muted hover:text-foreground/85 transition-colors"
-              title="Copy task ID"
+              title={t('copyTaskId')}
             >
               {taskId}
               <Copy size={10} className={copiedId ? 'text-emerald-400' : 'text-muted/80'} />
@@ -280,12 +286,12 @@ export function TaskDetailPanel() {
           <div className="flex items-center gap-1.5">
             {isOwner && (
               <button
-                onClick={() => askAgent(`Sobre la tarea #${taskId} "${task.title}": `)}
+                onClick={() => askAgent(t('askAgent.aboutTaskPrompt', { taskId, title: task.title }))}
                 className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-primary/10 text-primary border border-primary/25 hover:bg-primary/15 transition-colors"
-                title="Editar esta tarea = pedírselo al agente (abre el chat con el contexto listo)"
+                title={t('askAgent.editTitle')}
               >
                 <MessageCircle size={12} />
-                Pedir al agente
+                {t('askAgent.label')}
               </button>
             )}
             <button
@@ -309,10 +315,10 @@ export function TaskDetailPanel() {
             <div className="space-y-2">
               {/* Status */}
               <div className="flex items-center gap-3">
-                <span className="text-[11px] uppercase tracking-widest text-muted w-20 flex-shrink-0">Status</span>
+                <span className="text-[11px] uppercase tracking-widest text-muted w-20 flex-shrink-0">{t('columns.status')}</span>
                 <span className="flex items-center gap-1.5 text-xs text-foreground/85 px-2.5 py-1.5">
                   <span className={`w-2 h-2 rounded-full ${statusOption?.color}`} />
-                  {statusOption?.label}
+                  {statusOption && t(`status.${statusOption.label}`)}
                 </span>
               </div>
 
@@ -320,11 +326,11 @@ export function TaskDetailPanel() {
               <div className="flex items-center gap-3">
                 <span className="text-[11px] uppercase tracking-widest text-muted w-20 flex-shrink-0 flex items-center gap-1">
                   <Gauge size={10} />
-                  Priority
+                  {t('columns.priority')}
                 </span>
                 <span className={`flex items-center gap-1.5 text-xs px-2.5 py-1.5 ${priorityConfig.color}`}>
                   <span>{priorityConfig.icon}</span>
-                  {priorityConfig.label}
+                  {t(`priority.${priorityConfig.label}`)}
                 </span>
               </div>
 
@@ -332,10 +338,10 @@ export function TaskDetailPanel() {
               <div className="flex items-center gap-3">
                 <span className="text-[11px] uppercase tracking-widest text-muted w-20 flex-shrink-0 flex items-center gap-1">
                   <Calendar size={10} />
-                  Due
+                  {t('columns.due')}
                 </span>
                 <span className={`text-xs px-2.5 py-1.5 ${dueDateStr ? dueDateColor : 'text-muted/60'}`}>
-                  {dueDateStr || 'Sin fecha'}
+                  {dueDateStr || t('noDueDate')}
                 </span>
               </div>
 
@@ -344,9 +350,9 @@ export function TaskDetailPanel() {
                 <div className="flex items-center gap-3">
                   <span className="text-[11px] uppercase tracking-widest text-muted w-20 flex-shrink-0 flex items-center gap-1">
                     <Clock size={10} />
-                    Estimate
+                    {t('columns.estimate')}
                   </span>
-                  <span className="text-xs text-foreground/85 px-2.5 py-1.5">{task.estimate} pts</span>
+                  <span className="text-xs text-foreground/85 px-2.5 py-1.5">{t('estimatePts', { n: task.estimate })}</span>
                 </div>
               )}
             </div>
@@ -356,7 +362,7 @@ export function TaskDetailPanel() {
               <div>
                 <label className="text-[11px] uppercase tracking-widest text-muted mb-1.5 flex items-center gap-1">
                   <Tag size={10} />
-                  Labels
+                  {t('labels')}
                 </label>
                 <div className="flex flex-wrap gap-1.5">
                   {(task.labels ?? []).map((label) => (
@@ -379,7 +385,7 @@ export function TaskDetailPanel() {
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-[11px] uppercase tracking-widest text-muted flex items-center gap-1">
                     <ListTree size={10} />
-                    Sub-tasks
+                    {t('subtasks')}
                   </label>
                   <span className="text-[10px] text-muted/80">
                     {subtasks.filter((s) => s.status === 'done').length}/{subtasks.length}
@@ -421,7 +427,7 @@ export function TaskDetailPanel() {
               <div>
                 <label className="text-[11px] uppercase tracking-widest text-muted mb-1.5 flex items-center gap-1">
                   <Link2 size={10} />
-                  Relations
+                  {t('relations')}
                 </label>
                 <div className="space-y-1">
                   {relations.map((rel) => (
@@ -444,14 +450,14 @@ export function TaskDetailPanel() {
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-[11px] uppercase tracking-widest text-muted">
-                  Description
+                  {t('description')}
                 </label>
                 {task.description && (
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => setDescPreview(!descPreview)}
                       className={`p-1 rounded transition-colors ${descPreview ? 'text-muted hover:text-foreground/75' : 'text-muted/70 hover:text-muted'}`}
-                      title={descPreview ? 'Show raw markdown' : 'Show preview'}
+                      title={descPreview ? t('showRawMarkdown') : t('showPreview')}
                     >
                       {descPreview ? <Eye size={14} /> : <EyeOff size={14} />}
                     </button>
@@ -462,7 +468,7 @@ export function TaskDetailPanel() {
                         setTimeout(() => setDescCopied(false), 2000)
                       }}
                       className="p-1 rounded text-muted/70 hover:text-muted transition-colors"
-                      title="Copy as markdown"
+                      title={t('copyAsMarkdown')}
                     >
                       {descCopied ? <ClipboardCheck size={14} className="text-emerald-400" /> : <Copy size={14} />}
                     </button>
@@ -502,7 +508,7 @@ export function TaskDetailPanel() {
                 </p>
               ) : (
                 <p className="text-sm text-muted/60 italic rounded-lg px-2 py-1.5 -mx-1 min-h-[3rem]">
-                  Sin descripción. Pídesela al agente.
+                  {t('noDescription')}
                 </p>
               )}
             </div>
@@ -511,7 +517,7 @@ export function TaskDetailPanel() {
             {task.assignees.length > 0 && (
               <div>
                 <label className="text-[11px] uppercase tracking-widest text-muted mb-1.5 block">
-                  Assignees
+                  {t('assignees')}
                 </label>
                 <div className="space-y-1.5">
                   {task.assignees.map((profile) => (
@@ -527,7 +533,7 @@ export function TaskDetailPanel() {
                         </div>
                       )}
                       <div className="min-w-0">
-                        <span className="text-sm text-foreground truncate block">{profile.full_name ?? 'User'}</span>
+                        <span className="text-sm text-foreground truncate block">{profile.full_name ?? t('userFallback')}</span>
                         <span className="text-[11px] text-muted">{profile.email}</span>
                       </div>
                     </div>
@@ -540,7 +546,7 @@ export function TaskDetailPanel() {
             {task.tags && task.tags.length > 0 && (
               <div>
                 <label className="text-[11px] uppercase tracking-widest text-muted mb-1.5 block">
-                  Tags
+                  {t('tags')}
                 </label>
                 <div className="flex flex-wrap gap-1.5">
                   {task.tags.map((tag) => (
@@ -566,7 +572,7 @@ export function TaskDetailPanel() {
                   disabled:opacity-30 disabled:cursor-not-allowed"
               >
                 <CheckCircle2 size={14} />
-                Mark Done
+                {t('markDone')}
               </button>
               <button
                 onClick={handleArchive}
@@ -577,7 +583,7 @@ export function TaskDetailPanel() {
                   disabled:opacity-30 disabled:cursor-not-allowed"
               >
                 <Archive size={14} />
-                Archive
+                {t('archive')}
               </button>
             </div>
 
@@ -586,7 +592,7 @@ export function TaskDetailPanel() {
               <div className="flex items-center gap-2 mb-2">
                 <MessageSquare size={14} className="text-muted" />
                 <label className="text-[11px] uppercase tracking-widest text-muted">
-                  Messages
+                  {t('messages')}
                 </label>
                 <span className="text-[10px] text-muted/80 bg-card-hover px-1.5 py-0.5 rounded-full">
                   {messages.length}
@@ -608,7 +614,7 @@ export function TaskDetailPanel() {
                         )}
                         {msg.created_at && (
                           <span className="text-[10px] text-muted/80 ml-auto">
-                            {formatDistanceToNow(new Date(msg.created_at), { addSuffix: true })}
+                            {formatRelativeTime(new Date(msg.created_at), locale, true)}
                           </span>
                         )}
                       </div>
@@ -621,7 +627,7 @@ export function TaskDetailPanel() {
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-muted/60 italic px-1">No messages yet</p>
+                <p className="text-xs text-muted/60 italic px-1">{t('noMessagesYet')}</p>
               )}
 
               {/* Comment input with @mention */}
@@ -636,7 +642,7 @@ export function TaskDetailPanel() {
                       <option key={a.id} value={a.id}>{a.avatar} {a.name}</option>
                     ))}
                   </select>
-                  <span className="text-[10px] text-muted/60">Type @ to mention</span>
+                  <span className="text-[10px] text-muted/60">{t('typeToMention')}</span>
                 </div>
                 <div className="relative flex gap-2">
                   <div className="relative flex-1">
@@ -656,7 +662,7 @@ export function TaskDetailPanel() {
                           setMentionQuery(null)
                         }
                       }}
-                      placeholder="Write a comment... (Markdown + @mentions)"
+                      placeholder={t('commentPlaceholder')}
                       rows={2}
                       onKeyDown={(e) => {
                         if (mentionQuery !== null) {
@@ -752,7 +758,7 @@ export function TaskDetailPanel() {
               <div className="flex items-center gap-2 mb-2">
                 <FileText size={14} className="text-muted" />
                 <label className="text-[11px] uppercase tracking-widest text-muted">
-                  Documents
+                  {t('documents')}
                 </label>
                 <span className="text-[10px] text-muted/80 bg-card-hover px-1.5 py-0.5 rounded-full">
                   {documents.length}
@@ -794,7 +800,7 @@ export function TaskDetailPanel() {
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-muted/60 italic px-1">No documents</p>
+                <p className="text-xs text-muted/60 italic px-1">{t('noDocuments')}</p>
               )}
             </div>
 
@@ -802,19 +808,19 @@ export function TaskDetailPanel() {
             <div className="border-t border-border-subtle pt-3 space-y-1">
               {task.created_at && (
                 <div className="flex items-center justify-between text-[10px] text-muted/70">
-                  <span>Created</span>
-                  <span>{formatDistanceToNow(new Date(task.created_at), { addSuffix: true })}</span>
+                  <span>{t('created')}</span>
+                  <span>{formatRelativeTime(new Date(task.created_at), locale, true)}</span>
                 </div>
               )}
               {task.updated_at && (
                 <div className="flex items-center justify-between text-[10px] text-muted/70">
-                  <span>Updated</span>
-                  <span>{formatDistanceToNow(new Date(task.updated_at), { addSuffix: true })}</span>
+                  <span>{t('updated')}</span>
+                  <span>{formatRelativeTime(new Date(task.updated_at), locale, true)}</span>
                 </div>
               )}
               {task.session_key && (
                 <div className="flex items-center justify-between text-[10px] text-muted/70">
-                  <span>Session</span>
+                  <span>{t('session')}</span>
                   <span className="font-mono">{task.session_key}</span>
                 </div>
               )}

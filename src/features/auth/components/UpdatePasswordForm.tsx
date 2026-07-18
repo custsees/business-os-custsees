@@ -1,9 +1,11 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { updatePassword } from '@/actions/auth'
 
 export function UpdatePasswordForm() {
+  const t = useTranslations('auth.updatePassword')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
@@ -23,7 +25,7 @@ export function UpdatePasswordForm() {
     <form action={handleSubmit} className="space-y-5">
       <div className="space-y-2">
         <label htmlFor="password" className="block text-sm font-medium text-muted tracking-wide pl-1">
-          New Password
+          {t('newPassword')}
         </label>
         <div className="relative">
           <input
@@ -32,7 +34,7 @@ export function UpdatePasswordForm() {
             type="password"
             required
             minLength={6}
-            placeholder="Min. 6 characters"
+            placeholder={t('passwordMinLength')}
             className="input-field px-5 py-3.5 text-sm placeholder:text-muted/70"
           />
         </div>
@@ -49,7 +51,7 @@ export function UpdatePasswordForm() {
         disabled={loading}
         className="btn-primary w-full px-8 py-3.5 text-sm tracking-wide disabled:opacity-40 disabled:pointer-events-none"
       >
-        {loading ? 'Updating...' : 'Update Password'}
+        {loading ? t('updating') : t('updatePassword')}
       </button>
     </form>
   )

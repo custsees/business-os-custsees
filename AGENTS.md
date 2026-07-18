@@ -120,8 +120,14 @@ closes the other.
   `src/shared/components/SidebarNav.tsx`.
 - Migrations are append-only: new SQL file with a later timestamp, idempotent
   (`IF NOT EXISTS`, guarded policies), never edit an applied one.
-- Spanish is the product's first language (UI strings); code and docs comments
-  may be either. Keep whichever the file already uses.
+- **i18n**: the app ships bilingual (`es` default + `en`) via `next-intl` — see
+  `docs/I18N.md`. UI strings go through `useTranslations()`/`getTranslations()`
+  and the catalogs in `src/messages/{es,en}.json`, never literal JSX text.
+  Run `npm run i18n:lint` before declaring UI work done; code/docs comments may
+  still be either language, keep whichever the file already uses. Canvas/Draw3,
+  the Command Center voice HUD, Notifications, global Search, and
+  Header/RuntimeStatusPill/KeyboardShortcutsHelp are **not migrated yet**
+  (allowlisted in the lint script) — don't assume they're covered.
 - Verify with `npm run typecheck` and `npm run build` before declaring done.
 - Desktop caveat: web deploy and desktop app are SEPARATE builds. After changing
   code, the installed `.app` stays old until `npm run desktop:install`.
@@ -135,6 +141,11 @@ closes the other.
   to `daemon/crons.json`), but the "organ" prompts that populate
   `plasticidad_*` / `metabolismo_*` still need writing.
 - Finances aggregates use MXN as base currency (documented in `docs/FINANCES.md`).
+- i18n covers 8 surfaces (Chat, Board/Tasks, Calendar, Finances, Brain, Ops/Cron,
+  Settings, Auth) — see `docs/I18N.md` for exactly what's left (Canvas/Draw3,
+  Command Center voice HUD, Notifications, Search, some shared chrome) and for
+  PRP-03 (daemon-side locale, per-recipient push localization), which hasn't
+  started.
 - **Daemon** (`daemon/`) is verified end-to-end for web chat (streaming, resume,
   ack/complete, interrupt), agent tools, cron, and `/synthesize`. Two paths need
   live verification with real credentials: the AskUserQuestion QuestionCard

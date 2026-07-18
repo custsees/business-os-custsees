@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { Info } from 'lucide-react'
 
 /**
@@ -7,11 +8,12 @@ import { Info } from 'lucide-react'
  * Es el "profesor 80/20" hecho UI: cada término financiero se explica sin salir de la pantalla.
  */
 export function InfoTip({ text, label }: { text: string; label?: string }) {
+  const t = useTranslations('finances')
   return (
     <span className="relative inline-flex group align-middle">
       <button
         type="button"
-        aria-label={label ?? 'Qué significa'}
+        aria-label={label ?? t('whatDoesItMean')}
         className="text-muted/50 hover:text-muted focus:text-muted outline-none transition-colors"
       >
         <Info size={11} className="cursor-help" />

@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useTranslations, useLocale } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { cacheSnapshot, getCachedSnapshot } from '@/lib/local-first'
 import {
@@ -7,6 +8,8 @@ import {
   ChevronsUpDown, Loader2,
 } from 'lucide-react'
 import type { ChatMessage } from '@/types/database'
+import type { Locale } from '@/i18n/config'
+import { LOCALE_TAG } from '@/i18n/config'
 
 // AI-first (11 jul 2026): se podó el panel de "reglas de auto-clasificación"
 // (filtros efímeros que se reseteaban al recargar y fingían una clasificación
@@ -30,16 +33,18 @@ type SortDir = 'asc' | 'desc'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function rel(dateStr: string): string {
+type SessionsT = (key: string, vars?: Record<string, string | number | Date>) => string
+
+function rel(t: SessionsT, locale: Locale, dateStr: string): string {
   const diff = Date.now() - new Date(dateStr).getTime()
   const m = Math.floor(diff / 60000)
   const h = Math.floor(m / 60)
   const d = Math.floor(h / 24)
-  if (m < 1) return 'ahora'
+  if (m < 1) return t('now')
   if (m < 60) return `${m}m`
   if (h < 24) return `${h}h`
   if (d < 7) return `${d}d`
-  return new Date(dateStr).toLocaleDateString('es-MX', { day: '2-digit', month: 'short' })
+  return new Date(dateStr).toLocaleDateString(LOCALE_TAG[locale], { day: '2-digit', month: 'short' })
 }
 
 function sessionId(dateStr: string): string {
@@ -62,6 +67,8 @@ function SortIcon({ col, active, dir }: { col: SortColumn; active: SortColumn; d
 // ─── Record modal ─────────────────────────────────────────────────────────────
 
 function RecordModal({ session, onClose }: { session: SessionRow; onClose: () => void }) {
+  const t = useTranslations('ops.sessions')
+  const locale = useLocale() as Locale
   const [msgs, setMsgs] = useState<ChatMessage[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -92,9 +99,9 @@ function RecordModal({ session, onClose }: { session: SessionRow; onClose: () =>
             </div>
             <p className="text-sm font-semibold text-foreground leading-snug truncate">{session.title}</p>
             <div className="flex items-center gap-2 mt-1 flex-wrap">
-              <span className="text-[10px] text-muted/80">{session.message_count} mensajes</span>
+              <span className="text-[10px] text-muted/80">{t('messagesCount', { n: session.message_count })}</span>
               <span className="text-[10px] text-muted/40">·</span>
-              <span className="text-[10px] text-muted/80">activo {rel(session.updated_at)}</span>
+              <span className="text-[10px] text-muted/80">{t('activeAgo', { time: rel(t, locale, session.updated_at) })}</span>
               {session.is_favorite && <Star size={10} className="fill-amber-400/70 text-amber-400/70" />}
             </div>
           </div>
@@ -107,7 +114,7 @@ function RecordModal({ session, onClose }: { session: SessionRow; onClose: () =>
           {loading ? (
             <div className="flex justify-center py-10"><Loader2 size={16} className="text-muted/70 animate-spin" /></div>
           ) : msgs.length === 0 ? (
-            <p className="text-center py-10 text-muted/70 text-sm">Sin mensajes</p>
+            <p className="text-center py-10 text-muted/70 text-sm">{t('noMessages')}</p>
           ) : (
             msgs.map((msg) => {
               const isUser = msg.role === 'user'
@@ -121,7 +128,7 @@ function RecordModal({ session, onClose }: { session: SessionRow; onClose: () =>
                     ${isUser ? 'rounded-br-sm bg-card-active text-foreground' : 'rounded-bl-sm bg-card-hover border border-border-subtle text-foreground/85'}`}>
                     <p className="whitespace-pre-wrap break-words">{msg.content}</p>
                     <p className={`text-[9px] mt-1 ${isUser ? 'text-muted/70 text-right' : 'text-muted/60'}`}>
-                      {new Date(msg.created_at).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}
+                      {new Date(msg.created_at).toLocaleTimeString(LOCALE_TAG[locale], { hour: '2-digit', minute: '2-digit' })}
                     </p>
                   </div>
                 </div>
@@ -137,6 +144,8 @@ function RecordModal({ session, onClose }: { session: SessionRow; onClose: () =>
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
 export function SessionsMonitor() {
+  const t = useTranslations('ops.sessions')
+  const locale = useLocale() as Locale
   const [sessions, setSessions] = useState<SessionRow[]>([])
   const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState<SessionRow | null>(null)
@@ -207,7 +216,7 @@ export function SessionsMonitor() {
     return [...list].sort((a, b) => {
       const va = a[sortCol], vb = b[sortCol]
       if (typeof va === 'string' && typeof vb === 'string') {
-        const cmp = va.localeCompare(vb, 'es')
+        const cmp = va.localeCompare(vb, locale)
         return sortDir === 'asc' ? cmp : -cmp
       }
       const cmp = (va as number) - (vb as number)
@@ -233,7 +242,7 @@ export function SessionsMonitor() {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar..."
+            placeholder={t('searchPlaceholder')}
             className="w-44 bg-card border border-border rounded-lg pl-7 pr-3 py-1.5 text-xs text-foreground placeholder-white/25 outline-none focus:border-border-accent transition-colors"
           />
         </div>
@@ -244,11 +253,13 @@ export function SessionsMonitor() {
             ${favOnly ? 'bg-amber-400/10 border-amber-400/20 text-amber-400' : 'bg-card border-border text-muted hover:text-foreground/70 hover:bg-card-hover'}`}
         >
           <Star size={11} className={favOnly ? 'fill-amber-400' : ''} />
-          Favoritos
+          {t('favorites')}
         </button>
 
         <span className="ml-auto text-[10px] text-muted/70">
-          {rows.length}{rows.length !== sessions.length ? ` / ${sessions.length}` : ''} sesiones
+          {rows.length !== sessions.length
+            ? t('sessionsCountFiltered', { shown: rows.length, total: sessions.length })
+            : t('sessionsCount', { n: rows.length })}
         </span>
       </div>
 
@@ -258,26 +269,26 @@ export function SessionsMonitor() {
         {/* Headers */}
         <div className="grid grid-cols-[28px_92px_1fr_52px_32px_68px_68px] border-b border-border-subtle bg-card/40">
           <div className="px-2 py-2 text-[9px] text-muted/60 font-semibold uppercase tracking-wider text-center">#</div>
-          <div className="px-3 py-2 text-[9px] text-muted/80 font-semibold uppercase tracking-wider">ID</div>
+          <div className="px-3 py-2 text-[9px] text-muted/80 font-semibold uppercase tracking-wider">{t('colId')}</div>
           <button onClick={() => toggleSort('title')} className="flex items-center gap-1 px-3 py-2 text-[9px] text-muted font-semibold uppercase tracking-wider hover:text-foreground/70 transition-colors text-left">
-            Título <SortIcon col="title" active={sortCol} dir={sortDir} />
+            {t('colTitle')} <SortIcon col="title" active={sortCol} dir={sortDir} />
           </button>
           <button onClick={() => toggleSort('message_count')} className="flex items-center justify-center gap-1 px-2 py-2 text-[9px] text-muted font-semibold uppercase tracking-wider hover:text-foreground/70 transition-colors">
-            Msg <SortIcon col="message_count" active={sortCol} dir={sortDir} />
+            {t('colMsg')} <SortIcon col="message_count" active={sortCol} dir={sortDir} />
           </button>
           <div className="px-1 py-2 flex items-center justify-center"><Star size={9} className="text-muted/60" /></div>
           <button onClick={() => toggleSort('created_at')} className="flex items-center justify-center gap-1 px-2 py-2 text-[9px] text-muted font-semibold uppercase tracking-wider hover:text-foreground/70 transition-colors">
-            Creado <SortIcon col="created_at" active={sortCol} dir={sortDir} />
+            {t('colCreated')} <SortIcon col="created_at" active={sortCol} dir={sortDir} />
           </button>
           <button onClick={() => toggleSort('updated_at')} className="flex items-center justify-center gap-1 px-2 py-2 text-[9px] text-muted font-semibold uppercase tracking-wider hover:text-foreground/70 transition-colors">
-            Activo <SortIcon col="updated_at" active={sortCol} dir={sortDir} />
+            {t('colActive')} <SortIcon col="updated_at" active={sortCol} dir={sortDir} />
           </button>
         </div>
 
         {/* Rows */}
         <div className="divide-y divide-border-subtle max-h-[540px] overflow-y-auto">
           {rows.length === 0 ? (
-            <div className="py-14 text-center text-muted/60 text-xs">Sin resultados</div>
+            <div className="py-14 text-center text-muted/60 text-xs">{t('noResults')}</div>
           ) : (
             rows.map((s, i) => (
               <div
@@ -295,7 +306,7 @@ export function SessionsMonitor() {
                 <span className="px-2 py-2.5 text-[10px] text-muted text-center tabular-nums">{s.message_count}</span>
                 <button
                   onClick={(e) => { e.stopPropagation(); toggleFavorite(s) }}
-                  title={s.is_favorite ? 'Quitar de favoritos' : 'Marcar favorito'}
+                  title={s.is_favorite ? t('removeFromFavorites') : t('markAsFavorite')}
                   className="px-1 py-2.5 flex items-center justify-center"
                 >
                   <Star
@@ -305,8 +316,8 @@ export function SessionsMonitor() {
                       : 'text-muted/30 opacity-0 group-hover:opacity-100 hover:text-amber-400/70 transition-all'}
                   />
                 </button>
-                <span className="px-2 py-2.5 text-[10px] text-muted/70 text-center tabular-nums">{rel(s.created_at)}</span>
-                <span className="px-2 py-2.5 text-[10px] text-muted/70 text-center tabular-nums">{rel(s.updated_at)}</span>
+                <span className="px-2 py-2.5 text-[10px] text-muted/70 text-center tabular-nums">{rel(t, locale, s.created_at)}</span>
+                <span className="px-2 py-2.5 text-[10px] text-muted/70 text-center tabular-nums">{rel(t, locale, s.updated_at)}</span>
               </div>
             ))
           )}
@@ -314,8 +325,8 @@ export function SessionsMonitor() {
 
         {rows.length > 0 && (
           <div className="px-3 py-2 border-t border-border-subtle bg-card/30 flex items-center justify-between">
-            <span className="text-[9px] text-muted/40">{rows.reduce((a, s) => a + s.message_count, 0)} mensajes totales</span>
-            <span className="text-[9px] text-muted/40">↵ click en fila para abrir</span>
+            <span className="text-[9px] text-muted/40">{t('totalMessages', { n: rows.reduce((a, s) => a + s.message_count, 0) })}</span>
+            <span className="text-[9px] text-muted/40">{t('clickRowToOpen')}</span>
           </div>
         )}
       </div>

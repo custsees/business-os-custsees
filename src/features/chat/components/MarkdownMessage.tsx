@@ -1,5 +1,6 @@
 'use client'
 import { useRef, useState, useCallback, useEffect, memo } from 'react'
+import { useTranslations } from 'next-intl'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
@@ -12,6 +13,7 @@ import { MermaidDiagram } from './MermaidDiagram'
 // ─── Code block with copy button ─────────────────────────────────────────────
 
 function CodeBlock({ className, children }: ComponentPropsWithoutRef<'code'>) {
+  const t = useTranslations('chat.markdown')
   const preRef = useRef<HTMLPreElement>(null)
   const [copied, setCopied] = useState(false)
   // Wrap por default (móvil-first: sin scroll horizontal anidado dentro del
@@ -58,10 +60,10 @@ function CodeBlock({ className, children }: ComponentPropsWithoutRef<'code'>) {
             onClick={() => setWrap((w) => !w)}
             className={`flex items-center gap-1 text-[10px] transition-colors ${wrap ? 'text-muted/80 hover:text-foreground/75' : 'text-brand-ink'}`}
             aria-pressed={!wrap}
-            title={wrap ? 'Desactivar ajuste de línea' : 'Ajustar líneas'}
+            title={wrap ? t('disableWrap') : t('enableWrap')}
           >
             <WrapText size={11} />
-            <span>{wrap ? 'Wrap' : 'Scroll'}</span>
+            <span>{wrap ? t('wrap') : t('scroll')}</span>
           </button>
           <button
             onClick={handleCopy}
@@ -70,12 +72,12 @@ function CodeBlock({ className, children }: ComponentPropsWithoutRef<'code'>) {
             {copied ? (
               <>
                 <Check size={11} className="text-emerald-400" />
-                <span className="text-emerald-400">Copiado</span>
+                <span className="text-emerald-400">{t('copied')}</span>
               </>
             ) : (
               <>
                 <Copy size={11} />
-                <span>Copiar</span>
+                <span>{t('copy')}</span>
               </>
             )}
           </button>
@@ -91,6 +93,7 @@ function CodeBlock({ className, children }: ComponentPropsWithoutRef<'code'>) {
 // ─── Pinch-to-zoom lightbox ──────────────────────────────────────────────────
 
 export function ImageLightbox({ src, alt, onClose }: { src: string; alt: string; onClose: () => void }) {
+  const t = useTranslations('chat.markdown')
   const [scale, setScale] = useState(1)
   const [translate, setTranslate] = useState({ x: 0, y: 0 })
   const lastTouchRef = useRef<{ dist: number; x: number; y: number; scale: number; tx: number; ty: number } | null>(null)
@@ -229,8 +232,8 @@ export function ImageLightbox({ src, alt, onClose }: { src: string; alt: string;
       {!isZoomed && (
         <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card border border-border-subtle text-muted text-[10px] pointer-events-none select-none">
           <ZoomIn size={12} />
-          <span className="hidden md:inline">Scroll para zoom</span>
-          <span className="md:hidden">Pellizca para zoom</span>
+          <span className="hidden md:inline">{t('scrollZoom')}</span>
+          <span className="md:hidden">{t('pinchZoom')}</span>
         </div>
       )}
 
@@ -267,6 +270,7 @@ export function ImageLightbox({ src, alt, onClose }: { src: string; alt: string;
 // ─── Inline image with lightbox ──────────────────────────────────────────────
 
 const ChatImage = memo(function ChatImage({ src, alt }: { src?: string; alt?: string }) {
+  const t = useTranslations('chat.markdown')
   const [open, setOpen] = useState(false)
   const [error, setError] = useState(false)
   const [loaded, setLoaded] = useState(false)
@@ -275,7 +279,7 @@ const ChatImage = memo(function ChatImage({ src, alt }: { src?: string; alt?: st
     return (
       <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-card/60 border border-border-subtle text-muted/70 text-xs">
         <ZoomIn size={12} />
-        {error ? 'Imagen no disponible' : 'Sin imagen'}
+        {error ? t('imageUnavailable') : t('noImage')}
       </span>
     )
   }
@@ -302,7 +306,7 @@ const ChatImage = memo(function ChatImage({ src, alt }: { src?: string; alt?: st
         <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-2.5">
           <span className="flex items-center gap-1 px-2 py-1 rounded-full bg-black/40 text-foreground/85 text-[10px]">
             <ZoomIn size={10} />
-            Ampliar
+            {t('enlarge')}
           </span>
         </div>
       </button>
@@ -325,11 +329,12 @@ export function ThinkingBlock({
   label?: string
   streaming?: boolean
 }) {
+  const t = useTranslations('chat.markdown')
   const [open, setOpen] = useState(false)
   const isWaiting = streaming && !text
   // "Pensando…" mientras trabaja (actividad obvia de un vistazo, sin expandir);
-  // "Pensamiento" cuando terminó. En español — la app habla español.
-  const shownLabel = label ?? (streaming ? 'Pensando' : 'Pensamiento')
+  // "Pensamiento" cuando terminó.
+  const shownLabel = label ?? (streaming ? t('thinking') : t('thought'))
   return (
     // font-sans: el thinking es UI chrome — no hereda la serif editorial del cuerpo.
     // aria-hidden: iOS Speak Screen no debe leer el pensamiento, solo la respuesta.
@@ -350,7 +355,7 @@ export function ThinkingBlock({
       </button>
       {open && (
         <div className="mt-1 pl-3 border-l border-border-subtle text-[11px] text-muted/80 leading-relaxed whitespace-pre-wrap italic">
-          {text || (isWaiting ? <span className="opacity-60">esperando primer token…</span> : null)}
+          {text || (isWaiting ? <span className="opacity-60">{t('waitingFirstToken')}</span> : null)}
         </div>
       )}
     </div>

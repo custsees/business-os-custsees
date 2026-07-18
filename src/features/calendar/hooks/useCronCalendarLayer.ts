@@ -18,13 +18,15 @@ const RUN_BLOCK_MS = 30 * 60 * 1000
 
 // Paleta de categorias default (heuristica por keywords del job id). El usuario puede
 // repintar cualquier job con el picker: el color ES la categoria en el rail.
-const CATEGORY_PALETTE: Array<{ pattern: RegExp; color: string; name: string }> = [
-  { pattern: /youtube/, color: '#ef4444', name: 'YouTube' },
-  { pattern: /intel|twitter/, color: '#f97316', name: 'Intel' },
-  { pattern: /autoresearch|video-|churn|funnel|ml/, color: '#8b5cf6', name: 'ML & Research' },
-  { pattern: /polar|metrics|business|monthly|income/, color: '#ffac3d', name: 'Negocio' },
-  { pattern: /calendar|gmail|google|habit/, color: '#60a5fa', name: 'Workspace' },
-  { pattern: /system|workspace|state|knowledge|backup/, color: '#64748b', name: 'Sistema' },
+// `nameKey` es un sufijo hacia calendar.cronRail.categories.* (NO texto literal) —
+// se resuelve con t() en el punto de render (CronRail.tsx).
+const CATEGORY_PALETTE: Array<{ pattern: RegExp; color: string; nameKey: string }> = [
+  { pattern: /youtube/, color: '#ef4444', nameKey: 'youtube' },
+  { pattern: /intel|twitter/, color: '#f97316', nameKey: 'intel' },
+  { pattern: /autoresearch|video-|churn|funnel|ml/, color: '#8b5cf6', nameKey: 'mlResearch' },
+  { pattern: /polar|metrics|business|monthly|income/, color: '#ffac3d', nameKey: 'business' },
+  { pattern: /calendar|gmail|google|habit/, color: '#60a5fa', nameKey: 'workspace' },
+  { pattern: /system|workspace|state|knowledge|backup/, color: '#64748b', nameKey: 'system' },
 ]
 const DEFAULT_CRON_COLOR = '#10b981' // emerald
 
@@ -33,10 +35,10 @@ const DEFAULT_CRON_COLOR = '#10b981' // emerald
 // FullCalendar resetea su event source y re-renderiza TODOS los eventos (parpadeo).
 const NO_CRON_EVENTS: CalendarEvent[] = []
 
-// Nombre default por color de grupo (el rail permite renombrar; override en localStorage).
-export const CRON_CATEGORY_NAMES: Record<string, string> = {
-  ...Object.fromEntries(CATEGORY_PALETTE.map(({ color, name }) => [color, name])),
-  [DEFAULT_CRON_COLOR]: 'Agentes',
+// Key default por color de grupo (el rail permite renombrar; override en localStorage).
+export const CRON_CATEGORY_NAME_KEY: Record<string, string> = {
+  ...Object.fromEntries(CATEGORY_PALETTE.map(({ color, nameKey }) => [color, nameKey])),
+  [DEFAULT_CRON_COLOR]: 'agents',
 }
 
 function defaultCronColor(jobId: string) {

@@ -1,8 +1,9 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { Clock, MoreHorizontal, Star, Pencil, Trash2 } from 'lucide-react'
-import { formatDistanceToNow } from 'date-fns'
-import { es } from 'date-fns/locale'
+import { useTranslations, useLocale } from 'next-intl'
+import { formatRelativeTime } from '@/lib/format/date'
+import type { Locale } from '@/i18n/config'
 import type { ChatSession } from '../hooks/useChatHistory'
 
 // ─── Shared session list item ──────────────────────────────────────────────────
@@ -32,16 +33,15 @@ export function SessionItem({
   onToggleFavorite,
   onRename,
 }: SessionItemProps) {
+  const t = useTranslations('chat.sessions')
+  const locale = useLocale() as Locale
   const [menuOpen, setMenuOpen] = useState(false)
   const [editing, setEditing] = useState(false)
   const [editValue, setEditValue] = useState(session.title)
   const menuRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  const timeAgo = formatDistanceToNow(new Date(session.updated_at), {
-    addSuffix: false,
-    locale: es,
-  })
+  const timeAgo = formatRelativeTime(new Date(session.updated_at), locale, false)
 
   // Close menu on outside click
   useEffect(() => {
@@ -135,8 +135,8 @@ export function SessionItem({
                 : 'text-muted/50 md:text-foreground/0 md:group-hover:text-muted/80 hover:!text-foreground/70 hover:bg-card-active'
               }
             `}
-            title="Opciones"
-            aria-label="Opciones de conversación"
+            title={t('options')}
+            aria-label={t('optionsAria')}
           >
             <MoreHorizontal size={12} />
           </button>
@@ -149,7 +149,7 @@ export function SessionItem({
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-foreground/70 hover:bg-card-hover hover:text-foreground transition-colors"
               >
                 <Star size={12} className={session.is_favorite ? 'text-amber-400 fill-amber-400' : ''} />
-                {session.is_favorite ? 'Quitar favorito' : 'Favorito'}
+                {session.is_favorite ? t('removeFavorite') : t('favorite')}
               </button>
               {!isProtected && (
                 <button
@@ -157,7 +157,7 @@ export function SessionItem({
                   className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-foreground/70 hover:bg-card-hover hover:text-foreground transition-colors"
                 >
                   <Pencil size={12} />
-                  Renombrar
+                  {t('rename')}
                 </button>
               )}
               {!isProtected && (
@@ -168,7 +168,7 @@ export function SessionItem({
                     className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-red-400/70 hover:bg-red-500/10 hover:text-red-400 transition-colors"
                   >
                     <Trash2 size={12} />
-                    Eliminar
+                    {t('delete')}
                   </button>
                 </>
               )}

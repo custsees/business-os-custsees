@@ -2,6 +2,8 @@
 // Auto-generated Supabase types + Domain types
 // ============================================================
 
+import type { Locale } from '@/i18n/config'
+
 export type Json =
   | string
   | number
@@ -20,6 +22,7 @@ export type Database = {
           avatar_url: string | null
           email: string | null
           role: string
+          locale: string
           created_at: string
           updated_at: string
         }
@@ -29,6 +32,7 @@ export type Database = {
           avatar_url?: string | null
           email?: string | null
           role?: string
+          locale?: string
           created_at?: string
           updated_at?: string
         }
@@ -38,6 +42,7 @@ export type Database = {
           avatar_url?: string | null
           email?: string | null
           role?: string
+          locale?: string
           created_at?: string
           updated_at?: string
         }
@@ -439,6 +444,7 @@ export interface Profile {
   avatar_url: string | null
   email: string | null
   role: UserRole
+  locale: Locale
   created_at: string
   updated_at: string
 }

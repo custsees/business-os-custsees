@@ -2,6 +2,7 @@
 import { useCallback } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { useLayoutStore } from '@/shared/stores/layout-store'
 import { useAuth } from '@/hooks/useAuth'
 import {
@@ -26,12 +27,13 @@ import type { Profile } from '@/types/database'
 const NAV_LINKS = [
   // Nucleo del producto: el chat con tu agente primero (AI-first), luego las
   // superficies-espejo (board, calendario, canvas). Ops vive en Settings.
-  { href: '/chat', label: 'Chat', icon: Bot },
-  { href: '/board', label: 'Board', icon: LayoutGrid },
-  { href: '/calendar', label: 'Calendar', icon: CalendarDays },
-  { href: '/draw3', label: 'Canvas', icon: Sparkles },
-  { href: '/segundo-cerebro', label: 'Brain', icon: Brain },
-  { href: '/finanzas', label: 'Finanzas', icon: Wallet },
+  // labelKey resolves against the 'nav' message namespace (see src/messages/*.json).
+  { href: '/chat', labelKey: 'chat', icon: Bot },
+  { href: '/board', labelKey: 'board', icon: LayoutGrid },
+  { href: '/calendar', labelKey: 'calendar', icon: CalendarDays },
+  { href: '/draw3', labelKey: 'canvas', icon: Sparkles },
+  { href: '/segundo-cerebro', labelKey: 'brain', icon: Brain },
+  { href: '/finanzas', labelKey: 'finances', icon: Wallet },
 ] as const
 
 interface SidebarNavProps {
@@ -42,6 +44,7 @@ interface SidebarNavProps {
 
 export function SidebarNav({ collapsed = false }: SidebarNavProps) {
   const pathname = usePathname()
+  const t = useTranslations('nav')
   const { role, profile } = useAuth()
   const isMobile = useIsMobile()
   const closeLeftSidebar = useLayoutStore((s) => s.closeLeftSidebar)
@@ -74,13 +77,13 @@ export function SidebarNav({ collapsed = false }: SidebarNavProps) {
         <button
           onClick={() => useSearchStore.getState().toggle()}
           className={collapsed ? 'icon-btn size-10' : 'nav-item flex-1 text-sm md:text-xs'}
-          title="Buscar (Cmd+K)"
-          aria-label="Buscar"
+          title={t('searchShortcut')}
+          aria-label={t('search')}
         >
           <Search className="size-5 md:size-[15px]" />
           {!collapsed && (
             <>
-              <span className="flex-1 text-left">Buscar</span>
+              <span className="flex-1 text-left">{t('search')}</span>
               <kbd className="hidden md:inline text-[9px] px-1 py-0.5 rounded bg-card-hover text-muted border border-border-subtle">⌘K</kbd>
             </>
           )}
@@ -91,10 +94,11 @@ export function SidebarNav({ collapsed = false }: SidebarNavProps) {
 
       {/* Navigation Links (grouped by section) */}
       <div className={collapsed ? 'flex w-full flex-col items-center gap-1 px-2 pt-2 pb-2' : 'px-3 pt-2 pb-2 space-y-2'}>
-        {NAV_LINKS.filter(({ href }) => canAccessRoute(href, role)).map(({ href: rawHref, label, icon: Icon }) => {
+        {NAV_LINKS.filter(({ href }) => canAccessRoute(href, role)).map(({ href: rawHref, labelKey, icon: Icon }) => {
           const href =
             rawHref === '/draw3' && lastPageId ? `${rawHref}/${lastPageId}` : rawHref
           const isActive = pathname === rawHref || pathname.startsWith(`${rawHref}/`)
+          const label = t(labelKey)
           return (
             <Link
               key={rawHref}
@@ -130,8 +134,8 @@ export function SidebarNav({ collapsed = false }: SidebarNavProps) {
               href="/settings"
               onClick={handleNavigate}
               className={`icon-btn-ghost size-9 ${pathname === '/settings' ? 'text-primary' : ''}`}
-              title="Settings"
-              aria-label="Settings"
+              title={t('settings')}
+              aria-label={t('settings')}
             >
               <Settings className="size-5 md:size-[16px]" />
             </Link>
@@ -140,8 +144,8 @@ export function SidebarNav({ collapsed = false }: SidebarNavProps) {
             <button
               type="submit"
               className="icon-btn-ghost size-9 hover:text-error"
-              title="Sign out"
-              aria-label="Sign out"
+              title={t('signOut')}
+              aria-label={t('signOut')}
             >
               <LogOut className="size-5 md:size-[16px]" />
             </button>

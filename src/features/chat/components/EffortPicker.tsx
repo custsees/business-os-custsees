@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Gauge, Loader2, RotateCcw } from 'lucide-react'
 
 interface EffortInfo {
@@ -17,6 +18,7 @@ interface Props {
 const DEFAULT_VALUE = 'default'
 
 export function EffortPicker({ onSelect, onClose }: Props) {
+  const t = useTranslations('chat.effortPicker')
   const [efforts, setEfforts] = useState<EffortInfo[]>([])
   const [current, setCurrent] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -39,7 +41,7 @@ export function EffortPicker({ onSelect, onClose }: Props) {
   // The selectable rows = effort modes + a trailing "Default" reset row.
   const rows: EffortInfo[] = [
     ...efforts,
-    { value: DEFAULT_VALUE, displayName: 'Default', description: 'Resetea al esfuerzo por defecto del modelo (high).' },
+    { value: DEFAULT_VALUE, displayName: t('defaultRowName'), description: t('defaultRowDescription') },
   ]
 
   // Close on click outside
@@ -95,7 +97,7 @@ export function EffortPicker({ onSelect, onClose }: Props) {
         <div className="w-4 h-4 rounded-md bg-amber-500/20 flex items-center justify-center">
           <Gauge size={9} className="text-amber-400" />
         </div>
-        <span className="text-[10px] text-muted uppercase tracking-widest font-semibold">Esfuerzo</span>
+        <span className="text-[10px] text-muted uppercase tracking-widest font-semibold">{t('title')}</span>
         <span className="ml-auto text-[9px] text-muted/60 hidden sm:block font-mono">
           ↑↓ · Enter · Esc
         </span>
@@ -105,7 +107,7 @@ export function EffortPicker({ onSelect, onClose }: Props) {
       {loading ? (
         <div className="flex items-center justify-center py-6 gap-2 text-muted/80">
           <Loader2 size={14} className="animate-spin" />
-          <span className="text-xs">Cargando modos...</span>
+          <span className="text-xs">{t('loading')}</span>
         </div>
       ) : (
         <ul ref={listRef} className="py-1 max-h-64 overflow-y-auto overscroll-contain">
@@ -134,7 +136,7 @@ export function EffortPicker({ onSelect, onClose }: Props) {
                   </div>
                   {isCurrent && (
                     <span className="shrink-0 text-[8px] font-mono text-amber-400/70 bg-amber-500/10 px-1.5 py-0.5 rounded-md uppercase">
-                      activo
+                      {t('active')}
                     </span>
                   )}
                   {active && (

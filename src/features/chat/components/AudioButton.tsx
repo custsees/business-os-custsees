@@ -1,5 +1,6 @@
 'use client'
 import { useState, useRef, useCallback, useEffect } from 'react'
+import { useTranslations } from 'next-intl'
 import { Volume2, Loader2, AlertCircle } from 'lucide-react'
 import { useAudio } from '../contexts/AudioContext'
 
@@ -19,6 +20,7 @@ interface AudioButtonProps {
 const SILENT_MP3 = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYyLjEyLjEwMAAAAAAAAAAAAAAA/+M4wAAAAAAAAAAAAEluZm8AAAAPAAAAAwAAAbAAqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV////////////////////////////////////////////AAAAAExhdmM2Mi4yOAAAAAAAAAAAAAAAACQC8AAAAAAAAAGw9wpEpwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/+MYxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV/+MYxDsAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV/+MYxHYAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV'
 
 export function AudioButton({ text, messageId }: AudioButtonProps) {
+  const t = useTranslations('chat.audioButton')
   const [state, setState] = useState<TtsState>('idle')
   const urlRef = useRef<string | null>(null)
   const elRef = useRef<HTMLAudioElement | null>(null)
@@ -81,10 +83,10 @@ export function AudioButton({ text, messageId }: AudioButtonProps) {
   }, [state, text, messageId, register])
 
   const title = {
-    idle: 'Escuchar',
-    loading: 'Generando audio…',
-    generated: 'Reproducir de nuevo',
-    error: 'Error — intentar de nuevo',
+    idle: t('idle'),
+    loading: t('loading'),
+    generated: t('replay'),
+    error: t('error'),
   }[state]
 
   return (

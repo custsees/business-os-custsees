@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import { useCronJobs, useCronHistory } from '../hooks/useCronJobs'
 import { CronJobCard } from './CronJobCard'
 import { RefreshCw, WifiOff, MessageCircle } from 'lucide-react'
@@ -6,6 +7,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useAskAgent } from '@/shared/hooks/useAskAgent'
 
 export function CronJobList() {
+  const t = useTranslations('ops.cronJobs')
   const { jobs, loading, error, offline, offlineReason, configuredUrl, upstreamStatus, detail, refetch, runAction } = useCronJobs()
   const { historyByJob, loading: historyLoading, refetch: refetchHistory } = useCronHistory()
   const { isOwner } = useAuth()
@@ -29,14 +31,14 @@ export function CronJobList() {
   if (error) {
     return (
       <div className="text-center py-12">
-        <p className="text-sm text-red-400/60">Failed to load cron jobs</p>
+        <p className="text-sm text-red-400/60">{t('loadFailed')}</p>
         <p className="text-xs text-muted/80 mt-1">{error}</p>
         <button
           onClick={handleRefresh}
           className="mt-3 text-xs text-muted hover:text-foreground/75 flex items-center gap-1.5 mx-auto"
         >
           <RefreshCw size={12} />
-          Retry
+          {t('retry')}
         </button>
       </div>
     )
@@ -45,19 +47,19 @@ export function CronJobList() {
   if (offline) {
     const reasonLabel =
       offlineReason === 'connection_refused'
-        ? 'Connection refused'
+        ? t('reasonConnectionRefused')
         : offlineReason === 'timeout'
-          ? 'Timeout'
+          ? t('reasonTimeout')
           : offlineReason === 'unauthorized'
-            ? 'Token mismatch'
+            ? t('reasonTokenMismatch')
             : offlineReason === 'missing_token'
-              ? 'Missing token'
-              : 'Unreachable'
+              ? t('reasonMissingToken')
+              : t('reasonUnreachable')
 
     return (
       <div className="text-center py-12">
         <WifiOff size={24} className="mx-auto text-muted/60 mb-3" />
-        <p className="text-sm text-muted">ClaudeClaw bridge unreachable</p>
+        <p className="text-sm text-muted">{t('bridgeUnreachable')}</p>
         <p className="text-xs text-muted/70 mt-1">
           {reasonLabel}
           {upstreamStatus ? ` · HTTP ${upstreamStatus}` : ''}
@@ -74,16 +76,16 @@ export function CronJobList() {
             className="text-xs text-muted hover:text-foreground/75 flex items-center gap-1.5"
           >
             <RefreshCw size={12} />
-            Retry
+            {t('retry')}
           </button>
           {isOwner && (
             <button
-              onClick={() => askAgent('Del monitor de crons: ')}
+              onClick={() => askAgent(t('askAgentDraft'))}
               className="text-xs text-primary hover:text-primary/80 flex items-center gap-1.5"
-              title="El daemon solo es alcanzable en desktop; por chat lo opero yo"
+              title={t('askAgentTitle')}
             >
               <MessageCircle size={12} />
-              Pídemelo por chat
+              {t('askInChat')}
             </button>
           )}
         </div>
@@ -94,7 +96,7 @@ export function CronJobList() {
   if (jobs.length === 0) {
     return (
       <div className="text-center py-12">
-        <p className="text-sm text-muted">No cron jobs configured</p>
+        <p className="text-sm text-muted">{t('noJobsConfigured')}</p>
       </div>
     )
   }
@@ -103,9 +105,9 @@ export function CronJobList() {
     <div className="space-y-3">
       <div className="flex items-center justify-between mb-2">
         <p className="text-xs text-muted/80">
-          {jobs.length} job{jobs.length !== 1 ? 's' : ''} — {jobs.filter((j) => j.status === 'active').length} active
+          {t('jobsSummary', { jobs: jobs.length, active: jobs.filter((j) => j.status === 'active').length })}
           {!historyLoading && Object.keys(historyByJob).length > 0 && (
-            <span className="text-muted/60"> — history loaded</span>
+            <span className="text-muted/60"> — {t('historyLoaded')}</span>
           )}
         </p>
         <button
@@ -113,7 +115,7 @@ export function CronJobList() {
           className="text-xs text-muted/80 hover:text-foreground/70 flex items-center gap-1.5 transition-colors"
         >
           <RefreshCw size={11} />
-          Refresh
+          {t('refresh')}
         </button>
       </div>
       {jobs.map((job) => (

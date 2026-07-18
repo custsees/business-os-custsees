@@ -1,10 +1,14 @@
 'use client'
 
 import { useMemo } from 'react'
+import { useTranslations, useLocale } from 'next-intl'
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
 } from 'recharts'
 import { Activity } from 'lucide-react'
+import { formatCurrency } from '@/lib/format/currency'
+import { formatDate } from '@/lib/format/date'
+import type { Locale } from '@/i18n/config'
 import type { SeriesPoint } from '../types/finances'
 
 // Tooltip unificado al design system.
@@ -24,18 +28,25 @@ const INCOME = '#10B981' // verde
 const EXPENSE = '#EF4444' // rojo
 
 const kfmt = (v: number) => (Math.abs(v) >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`)
-const fullMxn = (v: number) => `$${Math.round(v).toLocaleString('es-MX')}`
-const shortDate = (iso: string) =>
-  new Date(`${iso}T12:00:00`).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })
 
 /**
  * La ÚNICA gráfica del dashboard: curva de INGRESOS (verde) vs GASTOS (rojo) ACUMULADOS
  * a lo largo del rango seleccionado. La distancia entre las dos curvas = tu neto del período.
+ *
+ * Los dataKeys "Ingresos"/"Gastos" quedan literales (Recharts los usa como identidad de
+ * serie) — solo la ETIQUETA mostrada (leyenda/tooltip) se traduce, via los formatters.
  */
 export function IncomeExpenseCurve({ series, days }: { series: SeriesPoint[]; days: number }) {
+  const t = useTranslations('finances.chart')
+  const locale = useLocale() as Locale
+  const seriesLabel = (name: string) => (name === 'Ingresos' ? t('income') : name === 'Gastos' ? t('expenses') : name)
+  const fullMxn = (v: number) => formatCurrency(Math.round(v), locale, 'MXN', { maximumFractionDigits: 0 })
+  const shortDate = (iso: string) => formatDate(new Date(`${iso}T12:00:00`), locale, { day: 'numeric', month: 'short' })
+
   const data = useMemo(
     () => series.map((p) => ({ date: shortDate(p.date), Ingresos: p.income_mxn, Gastos: p.expense_mxn })),
-    [series],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [series, locale],
   )
   // Con muchos puntos (rangos largos) espaciamos los ticks del eje X.
   const tickInterval = days <= 31 ? 4 : days <= 92 ? 12 : Math.floor(days / 8)
@@ -44,13 +55,13 @@ export function IncomeExpenseCurve({ series, days }: { series: SeriesPoint[]; da
   return (
     <section className="titanium-panel rounded-2xl p-4 space-y-3">
       <h2 className="text-xs uppercase tracking-widest text-muted font-semibold flex items-center gap-2">
-        <Activity size={13} /> Ingresos vs gastos
+        <Activity size={13} /> {t('incomeVsExpenses')}
       </h2>
       {!hasData ? (
         <p className="text-xs text-muted py-12 text-center">
-          Sin movimientos en este rango todavía. Conforme captures con tu agente, aquí verás tus
-          <span className="text-success"> ingresos</span> y tus
-          <span className="text-error"> gastos</span> acumularse día a día.
+          {t('emptyStatePrefix')}
+          <span className="text-success"> {t('income').toLowerCase()}</span> {t('emptyStateAnd')}
+          <span className="text-error"> {t('expenses').toLowerCase()}</span> {t('emptyStateSuffix')}
         </p>
       ) : (
         <ResponsiveContainer width="100%" height={300}>
@@ -71,9 +82,9 @@ export function IncomeExpenseCurve({ series, days }: { series: SeriesPoint[]; da
             <Tooltip
               contentStyle={CHART_TOOLTIP}
               labelStyle={CHART_TOOLTIP_LABEL}
-              formatter={(value, name) => [fullMxn(Number(value)), name]}
+              formatter={(value, name) => [fullMxn(Number(value)), seriesLabel(String(name))]}
             />
-            <Legend iconType="circle" wrapperStyle={{ fontSize: 11 }} />
+            <Legend iconType="circle" wrapperStyle={{ fontSize: 11 }} formatter={(name) => seriesLabel(String(name))} />
             <Area type="monotone" dataKey="Ingresos" stroke={INCOME} fill="url(#incGrad)" strokeWidth={2.5} />
             <Area type="monotone" dataKey="Gastos" stroke={EXPENSE} fill="url(#expGrad)" strokeWidth={2.5} />
           </AreaChart>

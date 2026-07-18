@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Calendar, Check, ChevronsUpDown, ExternalLink, Loader2, MapPin, Trash2, Video, X } from 'lucide-react'
 import { format } from 'date-fns'
 import type { CalendarEvent, CalendarSource } from '../types'
@@ -15,6 +16,7 @@ function CalendarSelect({ sources, value, onChange, disabled }: {
   onChange: (key: string) => void
   disabled?: boolean
 }) {
+  const t = useTranslations('calendar.eventEditor')
   const [open, setOpen] = useState(false)
   const selected = sources.find((s) => `${s.accountEmail}:${s.googleCalendarId}` === value)
 
@@ -28,7 +30,7 @@ function CalendarSelect({ sources, value, onChange, disabled }: {
       >
         <span className="flex min-w-0 items-center gap-2">
           <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: selected?.backgroundColor ?? calendarColorFor(selected?.summary).backgroundColor }} />
-          <span className="truncate">{selected ? `${selected.summary} · ${selected.accountType}` : 'Selecciona calendario'}</span>
+          <span className="truncate">{selected ? `${selected.summary} · ${selected.accountType}` : t('selectCalendar')}</span>
         </span>
         <ChevronsUpDown size={13} className="shrink-0 text-muted" />
       </button>
@@ -54,7 +56,7 @@ function CalendarSelect({ sources, value, onChange, disabled }: {
               )
             })}
             {sources.length === 0 && (
-              <div className="px-2 py-2 text-xs text-muted">No hay calendarios activos. Actívalos en el panel Calendars.</div>
+              <div className="px-2 py-2 text-xs text-muted">{t('noActiveCalendars')}</div>
             )}
           </div>
         </>
@@ -115,14 +117,15 @@ function splitAttendees(value: string) {
     .filter(Boolean)
 }
 
+// `label` is a suffix into calendar.eventEditor.weekday.* (not literal text).
 const WEEKDAY_OPTIONS = [
-  { value: 'MO', label: 'Mon' },
-  { value: 'TU', label: 'Tue' },
-  { value: 'WE', label: 'Wed' },
-  { value: 'TH', label: 'Thu' },
-  { value: 'FR', label: 'Fri' },
-  { value: 'SA', label: 'Sat' },
-  { value: 'SU', label: 'Sun' },
+  { value: 'MO', label: 'mon' },
+  { value: 'TU', label: 'tue' },
+  { value: 'WE', label: 'wed' },
+  { value: 'TH', label: 'thu' },
+  { value: 'FR', label: 'fri' },
+  { value: 'SA', label: 'sat' },
+  { value: 'SU', label: 'sun' },
 ] as const
 
 const WEEKDAY_BY_DATE_INDEX = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'] as const
@@ -145,6 +148,7 @@ function rruleUntilFromDateInput(value: string) {
 }
 
 export function EventEditor({ draft, sources, defaultSource, onClose, onSaved }: EventEditorProps) {
+  const t = useTranslations('calendar.eventEditor')
   const editableSources = useMemo(() => sources.filter((source) => source.editable), [sources])
   const fallbackSource = defaultSource ?? editableSources[0]
 
@@ -180,11 +184,11 @@ export function EventEditor({ draft, sources, defaultSource, onClose, onSaved }:
   ), [customWeekdays, start])
   const customRecurrenceError = useMemo(() => {
     if (recurrence !== 'custom') return null
-    if (customInterval < 1 || customInterval > 99) return 'Custom repeat interval must be between 1 and 99.'
-    if (customEnd === 'on' && !rruleUntilFromDateInput(customUntil)) return 'Choose an end date for the custom repeat.'
-    if (customEnd === 'after' && (customCount < 1 || customCount > 999)) return 'Occurrences must be between 1 and 999.'
+    if (customInterval < 1 || customInterval > 99) return t('customIntervalError')
+    if (customEnd === 'on' && !rruleUntilFromDateInput(customUntil)) return t('customEndDateError')
+    if (customEnd === 'after' && (customCount < 1 || customCount > 999)) return t('customOccurrencesError')
     return null
-  }, [customCount, customEnd, customInterval, customUntil, recurrence])
+  }, [customCount, customEnd, customInterval, customUntil, recurrence, t])
   const canSave = Boolean(title.trim() && selectedSource && start && end && !isTaskDue && !customRecurrenceError)
 
   useEffect(() => {
@@ -272,14 +276,14 @@ export function EventEditor({ draft, sources, defaultSource, onClose, onSaved }:
         body: JSON.stringify(payload),
       })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error ?? 'Failed to save event')
+      if (!res.ok) throw new Error(data.error ?? t('saveEventFailed'))
       onSaved()
       onClose()
     } catch (err) {
       if (payload.recurrence?.length) {
         setError(err instanceof Error && err.message !== 'offline'
-          ? `${err.message}. Recurring events were not queued offline.`
-          : 'Recurring events need Google Calendar connection before saving.')
+          ? t('recurringNotQueuedOffline', { message: err.message })
+          : t('recurringNeedsConnection'))
         return
       }
 
@@ -302,7 +306,7 @@ export function EventEditor({ draft, sources, defaultSource, onClose, onSaved }:
         onSaved()
         onClose()
       } catch {
-        setError(err instanceof Error ? err.message : 'Failed to save event')
+        setError(err instanceof Error ? err.message : t('saveEventFailed'))
       }
     } finally {
       setSaving(false)
@@ -311,7 +315,7 @@ export function EventEditor({ draft, sources, defaultSource, onClose, onSaved }:
 
   const deleteEvent = async () => {
     if (!event?.googleEventId || !event.accountEmail || !event.googleCalendarId) return
-    const confirmed = window.confirm(`Delete "${event.title}" from Google Calendar?`)
+    const confirmed = window.confirm(t('deleteConfirm', { title: event.title }))
     if (!confirmed) return
     setSaving(true)
     setError(null)
@@ -328,11 +332,11 @@ export function EventEditor({ draft, sources, defaultSource, onClose, onSaved }:
         }),
       })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error ?? 'Failed to delete event')
+      if (!res.ok) throw new Error(data.error ?? t('deleteEventFailed'))
       onSaved()
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete event')
+      setError(err instanceof Error ? err.message : t('deleteEventFailed'))
     } finally {
       setSaving(false)
     }
@@ -348,10 +352,10 @@ export function EventEditor({ draft, sources, defaultSource, onClose, onSaved }:
             <div className="flex items-center gap-2 min-w-0">
               <Calendar size={16} className="text-muted" />
               <span className="text-sm font-semibold text-foreground truncate">
-                {isTaskDue ? 'Task due date' : isEdit ? 'Edit event' : draft?.task ? 'Schedule task' : 'New event'}
+                {isTaskDue ? t('taskDueDate') : isEdit ? t('editEvent') : draft?.task ? t('scheduleTask') : t('newEvent')}
               </span>
             </div>
-            <button onClick={onClose} className="icon-btn size-8" title="Close">
+            <button onClick={onClose} className="icon-btn size-8" title={t('close')}>
               <X size={15} />
             </button>
           </div>
@@ -359,7 +363,7 @@ export function EventEditor({ draft, sources, defaultSource, onClose, onSaved }:
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
             {isTaskDue && (
               <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300">
-                This is a Board due-date marker. Use Schedule Task from the task rail to create a real Google Calendar block.
+                {t('taskDueMarkerExplanation')}
               </div>
             )}
 
@@ -367,13 +371,13 @@ export function EventEditor({ draft, sources, defaultSource, onClose, onSaved }:
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               disabled={isTaskDue}
-              placeholder="Event title"
+              placeholder={t('eventTitlePlaceholder')}
               className="w-full bg-transparent text-xl font-semibold text-foreground placeholder:text-muted/60 outline-none disabled:opacity-60"
             />
 
             <div className="grid gap-3 md:grid-cols-2">
               <div className="space-y-1.5">
-                <span className="text-[10px] uppercase tracking-widest text-muted">Calendar</span>
+                <span className="text-[10px] uppercase tracking-widest text-muted">{t('calendar')}</span>
                 <CalendarSelect
                   sources={editableSources}
                   value={calendarKey}
@@ -383,23 +387,23 @@ export function EventEditor({ draft, sources, defaultSource, onClose, onSaved }:
               </div>
 
               <label className="space-y-1.5">
-                <span className="text-[10px] uppercase tracking-widest text-muted">Notify guests</span>
+                <span className="text-[10px] uppercase tracking-widest text-muted">{t('notifyGuests')}</span>
                 <select value={sendUpdates} onChange={(e) => setSendUpdates(e.target.value as typeof sendUpdates)} className="input-field py-2 text-xs">
-                  <option value="none">Do not notify</option>
-                  <option value="externalOnly">External guests only</option>
-                  <option value="all">Notify all guests</option>
+                  <option value="none">{t('doNotNotify')}</option>
+                  <option value="externalOnly">{t('externalGuestsOnly')}</option>
+                  <option value="all">{t('notifyAllGuests')}</option>
                 </select>
               </label>
             </div>
 
             <div className="flex items-center gap-2">
               <input id="calendar-all-day" type="checkbox" checked={allDay} disabled={isTaskDue} onChange={(e) => setAllDay(e.target.checked)} />
-              <label htmlFor="calendar-all-day" className="text-xs text-foreground/75">All-day event</label>
+              <label htmlFor="calendar-all-day" className="text-xs text-foreground/75">{t('allDayEvent')}</label>
             </div>
 
             <div className="grid gap-3 md:grid-cols-2">
               <label className="space-y-1.5">
-                <span className="text-[10px] uppercase tracking-widest text-muted">Start</span>
+                <span className="text-[10px] uppercase tracking-widest text-muted">{t('start')}</span>
                 <input
                   type={allDay ? 'date' : 'datetime-local'}
                   value={start}
@@ -409,7 +413,7 @@ export function EventEditor({ draft, sources, defaultSource, onClose, onSaved }:
                 />
               </label>
               <label className="space-y-1.5">
-                <span className="text-[10px] uppercase tracking-widest text-muted">End</span>
+                <span className="text-[10px] uppercase tracking-widest text-muted">{t('end')}</span>
                 <input
                   type={allDay ? 'date' : 'datetime-local'}
                   value={end}
@@ -422,11 +426,11 @@ export function EventEditor({ draft, sources, defaultSource, onClose, onSaved }:
 
             {isRecurring && (
               <label className="space-y-1.5 block">
-                <span className="text-[10px] uppercase tracking-widest text-muted">Recurring edit scope</span>
+                <span className="text-[10px] uppercase tracking-widest text-muted">{t('recurringEditScope')}</span>
                 <select value={recurrenceScope} onChange={(e) => setRecurrenceScope(e.target.value as typeof recurrenceScope)} className="input-field py-2 text-xs">
-                  <option value="single">This event only</option>
-                  <option value="future">This and following events</option>
-                  <option value="all">All events in the series</option>
+                  <option value="single">{t('thisEventOnly')}</option>
+                  <option value="future">{t('thisAndFollowing')}</option>
+                  <option value="all">{t('allEventsInSeries')}</option>
                 </select>
               </label>
             )}
@@ -434,17 +438,17 @@ export function EventEditor({ draft, sources, defaultSource, onClose, onSaved }:
             {!isEdit && !draft?.task && (
               <div className="space-y-2">
                 <label className="space-y-1.5 block">
-                  <span className="text-[10px] uppercase tracking-widest text-muted">Repeats</span>
+                  <span className="text-[10px] uppercase tracking-widest text-muted">{t('repeats')}</span>
                   <select
                     value={recurrence}
                     onChange={(e) => setRecurrence(e.target.value as RecurrencePreset)}
                     className="input-field py-2 text-xs"
                   >
-                    <option value="none">Does not repeat</option>
-                    <option value="daily">Daily</option>
-                    <option value="weekly">Weekly</option>
-                    <option value="monthly">Monthly</option>
-                    <option value="custom">Custom...</option>
+                    <option value="none">{t('doesNotRepeat')}</option>
+                    <option value="daily">{t('daily')}</option>
+                    <option value="weekly">{t('weekly')}</option>
+                    <option value="monthly">{t('monthly')}</option>
+                    <option value="custom">{t('custom')}</option>
                   </select>
                 </label>
 
@@ -452,7 +456,7 @@ export function EventEditor({ draft, sources, defaultSource, onClose, onSaved }:
                   <div className="rounded-lg border border-border-subtle bg-card/45 p-3 space-y-3">
                     <div className="grid gap-3 md:grid-cols-2">
                       <label className="space-y-1.5">
-                        <span className="text-[10px] uppercase tracking-widest text-muted">Every</span>
+                        <span className="text-[10px] uppercase tracking-widest text-muted">{t('every')}</span>
                         <input
                           type="number"
                           min={1}
@@ -464,23 +468,23 @@ export function EventEditor({ draft, sources, defaultSource, onClose, onSaved }:
                       </label>
 
                       <label className="space-y-1.5">
-                        <span className="text-[10px] uppercase tracking-widest text-muted">Frequency</span>
+                        <span className="text-[10px] uppercase tracking-widest text-muted">{t('frequency')}</span>
                         <select
                           value={customFrequency}
                           onChange={(e) => setCustomFrequency(e.target.value as CustomRecurrenceFrequency)}
                           className="input-field py-2 text-xs"
                         >
-                          <option value="DAILY">Day(s)</option>
-                          <option value="WEEKLY">Week(s)</option>
-                          <option value="MONTHLY">Month(s)</option>
-                          <option value="YEARLY">Year(s)</option>
+                          <option value="DAILY">{t('freqDays')}</option>
+                          <option value="WEEKLY">{t('freqWeeks')}</option>
+                          <option value="MONTHLY">{t('freqMonths')}</option>
+                          <option value="YEARLY">{t('freqYears')}</option>
                         </select>
                       </label>
                     </div>
 
                     {customFrequency === 'WEEKLY' && (
                       <div className="space-y-1.5">
-                        <span className="text-[10px] uppercase tracking-widest text-muted">On</span>
+                        <span className="text-[10px] uppercase tracking-widest text-muted">{t('on')}</span>
                         <div className="flex flex-wrap gap-1.5">
                           {WEEKDAY_OPTIONS.map((day) => {
                             const selected = selectedCustomWeekdays.includes(day.value)
@@ -498,7 +502,7 @@ export function EventEditor({ draft, sources, defaultSource, onClose, onSaved }:
                                 }}
                                 className={`rounded-md border px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${selected ? 'border-border-accent bg-card-active text-foreground' : 'border-border-subtle bg-card/45 text-muted hover:bg-card-hover hover:text-foreground'}`}
                               >
-                                {day.label}
+                                {t(`weekday.${day.label}`)}
                               </button>
                             )
                           })}
@@ -508,21 +512,21 @@ export function EventEditor({ draft, sources, defaultSource, onClose, onSaved }:
 
                     <div className="grid gap-3 md:grid-cols-2">
                       <label className="space-y-1.5">
-                        <span className="text-[10px] uppercase tracking-widest text-muted">Ends</span>
+                        <span className="text-[10px] uppercase tracking-widest text-muted">{t('ends')}</span>
                         <select
                           value={customEnd}
                           onChange={(e) => setCustomEnd(e.target.value as CustomRecurrenceEnd)}
                           className="input-field py-2 text-xs"
                         >
-                          <option value="never">Never</option>
-                          <option value="on">On date</option>
-                          <option value="after">After occurrences</option>
+                          <option value="never">{t('never')}</option>
+                          <option value="on">{t('onDate')}</option>
+                          <option value="after">{t('afterOccurrences')}</option>
                         </select>
                       </label>
 
                       {customEnd === 'on' && (
                         <label className="space-y-1.5">
-                          <span className="text-[10px] uppercase tracking-widest text-muted">End date</span>
+                          <span className="text-[10px] uppercase tracking-widest text-muted">{t('endDate')}</span>
                           <input
                             type="date"
                             value={customUntil}
@@ -534,7 +538,7 @@ export function EventEditor({ draft, sources, defaultSource, onClose, onSaved }:
 
                       {customEnd === 'after' && (
                         <label className="space-y-1.5">
-                          <span className="text-[10px] uppercase tracking-widest text-muted">Occurrences</span>
+                          <span className="text-[10px] uppercase tracking-widest text-muted">{t('occurrences')}</span>
                           <input
                             type="number"
                             min={1}
@@ -558,29 +562,29 @@ export function EventEditor({ draft, sources, defaultSource, onClose, onSaved }:
             )}
 
             <label className="space-y-1.5 block">
-              <span className="text-[10px] uppercase tracking-widest text-muted flex items-center gap-1"><MapPin size={11} /> Location</span>
-              <input value={location} disabled={isTaskDue} onChange={(e) => setLocation(e.target.value)} className="input-field py-2 text-sm" placeholder="Add location" />
+              <span className="text-[10px] uppercase tracking-widest text-muted flex items-center gap-1"><MapPin size={11} /> {t('location')}</span>
+              <input value={location} disabled={isTaskDue} onChange={(e) => setLocation(e.target.value)} className="input-field py-2 text-sm" placeholder={t('addLocationPlaceholder')} />
             </label>
 
             <label className="space-y-1.5 block">
-              <span className="text-[10px] uppercase tracking-widest text-muted">Attendees</span>
-              <input value={attendees} disabled={isTaskDue} onChange={(e) => setAttendees(e.target.value)} className="input-field py-2 text-sm" placeholder="email1@example.com, email2@example.com" />
+              <span className="text-[10px] uppercase tracking-widest text-muted">{t('attendees')}</span>
+              <input value={attendees} disabled={isTaskDue} onChange={(e) => setAttendees(e.target.value)} className="input-field py-2 text-sm" placeholder={t('attendeesPlaceholder')} />
             </label>
 
             <div className="flex items-center gap-2">
               <input id="calendar-meet" type="checkbox" checked={withMeet} disabled={isTaskDue || isEdit} onChange={(e) => setWithMeet(e.target.checked)} />
-              <label htmlFor="calendar-meet" className="text-xs text-foreground/75 flex items-center gap-1"><Video size={13} /> {isEdit ? 'Google Meet' : 'Add Google Meet'}</label>
+              <label htmlFor="calendar-meet" className="text-xs text-foreground/75 flex items-center gap-1"><Video size={13} /> {isEdit ? t('googleMeet') : t('addGoogleMeet')}</label>
             </div>
 
             <label className="space-y-1.5 block">
-              <span className="text-[10px] uppercase tracking-widest text-muted">Description</span>
-              <textarea value={description} disabled={isTaskDue} onChange={(e) => setDescription(e.target.value)} rows={5} className="input-field resize-y text-sm" placeholder="Notes, agenda, links..." />
+              <span className="text-[10px] uppercase tracking-widest text-muted">{t('description')}</span>
+              <textarea value={description} disabled={isTaskDue} onChange={(e) => setDescription(e.target.value)} rows={5} className="input-field resize-y text-sm" placeholder={t('descriptionPlaceholder')} />
             </label>
 
             {event?.htmlLink && (
               <a href={event.htmlLink} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs text-primary hover:text-primary-hover">
                 <ExternalLink size={13} />
-                Open in Google Calendar
+                {t('openInGoogleCalendar')}
               </a>
             )}
 
@@ -596,16 +600,16 @@ export function EventEditor({ draft, sources, defaultSource, onClose, onSaved }:
               {isEdit && !isTaskDue && (
                 <button onClick={deleteEvent} disabled={saving} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs text-red-700 dark:text-red-300 hover:bg-red-500/10 disabled:opacity-40">
                   <Trash2 size={14} />
-                  Delete
+                  {t('delete')}
                 </button>
               )}
             </div>
             <div className="flex items-center gap-2">
-              <button onClick={onClose} disabled={saving} className="btn-secondary px-3 py-2 text-xs">Cancel</button>
+              <button onClick={onClose} disabled={saving} className="btn-secondary px-3 py-2 text-xs">{t('cancel')}</button>
               {!isTaskDue && (
                 <button onClick={save} disabled={!canSave || saving} className="btn-primary px-4 py-2 text-xs">
                   {saving ? <Loader2 size={14} className="animate-spin" /> : null}
-                  {isEdit ? 'Save changes' : draft?.task ? 'Schedule task' : 'Create event'}
+                  {isEdit ? t('saveChanges') : draft?.task ? t('scheduleTask') : t('createEvent')}
                 </button>
               )}
             </div>

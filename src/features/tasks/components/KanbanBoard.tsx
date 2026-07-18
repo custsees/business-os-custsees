@@ -10,6 +10,7 @@ import {
 } from '@dnd-kit/core'
 import type { DragStartEvent, DragEndEvent } from '@dnd-kit/core'
 import { Plus } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth, isWithinInterval } from 'date-fns'
 import { createClient } from '@/lib/supabase/client'
 import { useTasksStore, readBacklogPref } from '@/shared/stores/tasks-store'
@@ -43,6 +44,7 @@ const VISIBLE_STATUSES: TaskStatus[] = [
 ]
 
 export function KanbanBoard() {
+  const t = useTranslations('tasks')
   const tasks = useTasksStore((s) => s.tasks)
   const showArchived = useTasksStore((s) => s.showArchived)
   const toggleArchived = useTasksStore((s) => s.toggleArchived)
@@ -210,12 +212,12 @@ export function KanbanBoard() {
       <div className="flex items-center justify-between px-4 pt-3 pb-2">
         {isOwner ? (
           <button
-            onClick={() => askAgent('Crea una tarea: ')}
+            onClick={() => askAgent(t('askAgent.newTaskPrompt'))}
             className="btn-primary text-xs"
-            title="Abre el chat con el draft listo; tú lo completas y lo mandas."
+            title={t('askAgent.title')}
           >
             <Plus size={14} strokeWidth={2} />
-            Pedir al agente
+            {t('askAgent.label')}
           </button>
         ) : (
           <div />
@@ -225,13 +227,13 @@ export function KanbanBoard() {
             onClick={toggleBacklog}
             className={`btn-secondary text-[11px] px-2.5 py-1 ${showBacklog ? 'nav-item-active' : ''}`}
           >
-            {showBacklog ? 'Hide Backlog' : 'Show Backlog'}
+            {showBacklog ? t('hideBacklog') : t('showBacklog')}
           </button>
           <button
             onClick={toggleArchived}
             className={`btn-secondary text-[11px] px-2.5 py-1 ${showArchived ? 'nav-item-active' : ''}`}
           >
-            {showArchived ? 'Hide Archived' : 'Show Archived'}
+            {showArchived ? t('hideArchived') : t('showArchived')}
           </button>
         </div>
       </div>

@@ -11,6 +11,7 @@ import { LOCAL_DESKTOP_EMAIL, LOCAL_DESKTOP_USER_ID } from '@/lib/desktop-auth'
 import { isDesktopRuntime } from '@/lib/local-first'
 import type { User } from '@supabase/supabase-js'
 import type { Profile, UserRole } from '@/types/database'
+import { DEFAULT_LOCALE } from '@/i18n/config'
 
 const LOCAL_DESKTOP_PROFILE: Profile = {
   id: LOCAL_DESKTOP_USER_ID,
@@ -18,6 +19,7 @@ const LOCAL_DESKTOP_PROFILE: Profile = {
   avatar_url: null,
   email: LOCAL_DESKTOP_EMAIL,
   role: 'owner',
+  locale: DEFAULT_LOCALE,
   created_at: '2026-05-26T00:00:00.000Z',
   updated_at: '2026-05-26T00:00:00.000Z',
 }

@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Zap } from 'lucide-react'
 import type { UsageMeta } from '../hooks/useChat'
 
@@ -17,6 +18,7 @@ function formatDuration(ms: number): string {
 }
 
 export function UsageBadge({ usage }: { usage: UsageMeta }) {
+  const t = useTranslations('chat.usage')
   const [expanded, setExpanded] = useState(false)
 
   const hasContext = usage.contextUsed != null && usage.contextTotal != null && usage.contextTotal > 0
@@ -31,7 +33,7 @@ export function UsageBadge({ usage }: { usage: UsageMeta }) {
     <button
       onClick={() => setExpanded((v) => !v)}
       className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] ${colorClass} hover:text-muted hover:bg-card transition-colors`}
-      title={hasContext ? `Contexto: ${pct}% usado` : 'Token usage'}
+      title={hasContext ? t('contextUsed', { pct }) : t('tokenUsage')}
     >
       <Zap size={9} />
       {expanded ? (
@@ -42,9 +44,9 @@ export function UsageBadge({ usage }: { usage: UsageMeta }) {
               <span className="text-muted/30">·</span>
             </>
           )}
-          <span>{formatTokens(usage.inputTokens)} in</span>
+          <span>{t('inTokens', { n: formatTokens(usage.inputTokens) })}</span>
           <span className="text-muted/30">·</span>
-          <span>{formatTokens(usage.outputTokens)} out</span>
+          <span>{t('outTokens', { n: formatTokens(usage.outputTokens) })}</span>
           <span className="text-muted/30">·</span>
           <span>{formatDuration(usage.durationMs)}</span>
           {usage.costUsd > 0 && (
@@ -58,7 +60,7 @@ export function UsageBadge({ usage }: { usage: UsageMeta }) {
         <span>
           {hasContext
             ? `${formatTokens(usage.contextUsed!)} / ${formatTokens(usage.contextTotal!)}`
-            : `${formatTokens(totalTokens)} tokens`
+            : t('totalTokens', { n: formatTokens(totalTokens) })
           }
         </span>
       )}

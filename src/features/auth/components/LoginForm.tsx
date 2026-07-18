@@ -3,9 +3,11 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { login } from '@/actions/auth'
 
 export function LoginForm() {
+  const t = useTranslations('auth.login')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [returnTo, setReturnTo] = useState('/')
@@ -13,7 +15,7 @@ export function LoginForm() {
 
   useEffect(() => {
     if (searchParams.get('error') === 'unauthorized') {
-      setError('Access denied. Your account is not authorized.')
+      setError(t('unauthorized'))
     }
     // Priority: URL ?next= param (from middleware) > localStorage (fallback)
     const nextParam = searchParams.get('next')
@@ -43,7 +45,7 @@ export function LoginForm() {
       {/* Email */}
       <div className="space-y-2">
         <label htmlFor="email" className="block text-sm font-medium text-muted tracking-wide pl-1">
-          Email
+          {t('email')}
         </label>
         <div className="relative">
           <input
@@ -51,7 +53,7 @@ export function LoginForm() {
             name="email"
             type="email"
             required
-            placeholder="you@company.com"
+            placeholder={t('emailPlaceholder')}
             className="input-field px-5 py-3.5 text-sm placeholder:text-muted/70"
           />
         </div>
@@ -60,7 +62,7 @@ export function LoginForm() {
       {/* Password */}
       <div className="space-y-2">
         <label htmlFor="password" className="block text-sm font-medium text-muted tracking-wide pl-1">
-          Password
+          {t('password')}
         </label>
         <div className="relative">
           <input
@@ -87,7 +89,7 @@ export function LoginForm() {
         disabled={loading}
         className="btn-primary w-full px-8 py-3.5 text-sm tracking-wide disabled:opacity-40 disabled:pointer-events-none"
       >
-        {loading ? 'Signing in...' : 'Sign In'}
+        {loading ? t('signingIn') : t('signIn')}
       </button>
 
       {/* Forgot password */}
@@ -96,7 +98,7 @@ export function LoginForm() {
           href="/forgot-password"
           className="text-sm text-muted/80 hover:text-foreground/70 transition-colors duration-200"
         >
-          Forgot password?
+          {t('forgotPassword')}
         </Link>
       </p>
     </form>

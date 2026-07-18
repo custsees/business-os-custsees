@@ -1,6 +1,7 @@
 'use client'
 import { useState, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { SessionsMonitor } from '@/features/activity/components'
 import { CronJobList } from '@/features/cron/components'
 import { AgentLogs } from '@/features/ops/components'
@@ -25,6 +26,7 @@ function OpsTab({ active, onClick, icon: Icon, label }: { active: boolean; onCli
 }
 
 function OpsContent() {
+  const t = useTranslations('ops.page')
   const searchParams = useSearchParams()
   const viewParam = searchParams.get('view') as TabView | null
   const initialView: TabView = viewParam && ['sessions', 'cron', 'logs'].includes(viewParam) ? viewParam : 'sessions'
@@ -40,15 +42,15 @@ function OpsContent() {
           </span>
           <div>
             <h1 className="font-sans text-3xl md:text-4xl font-bold tracking-tight leading-none bg-gradient-to-r from-foreground to-primary bg-clip-text text-transparent">
-              Ops
+              {t('title')}
             </h1>
-            <p className="text-[11px] text-muted mt-1 italic font-sans">sesiones · cron · agent logs</p>
+            <p className="text-[11px] text-muted mt-1 italic font-sans">{t('subtitle')}</p>
           </div>
         </div>
         <div className="flex items-center gap-1.5">
-          <OpsTab active={tab === 'sessions'} onClick={() => setTab('sessions')} icon={MessageSquare} label="Sessions" />
-          <OpsTab active={tab === 'cron'} onClick={() => setTab('cron')} icon={Clock} label="Cron Jobs" />
-          <OpsTab active={tab === 'logs'} onClick={() => setTab('logs')} icon={Terminal} label="Agent Logs" />
+          <OpsTab active={tab === 'sessions'} onClick={() => setTab('sessions')} icon={MessageSquare} label={t('tabSessions')} />
+          <OpsTab active={tab === 'cron'} onClick={() => setTab('cron')} icon={Clock} label={t('tabCronJobs')} />
+          <OpsTab active={tab === 'logs'} onClick={() => setTab('logs')} icon={Terminal} label={t('tabAgentLogs')} />
         </div>
       </div>
 

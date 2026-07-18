@@ -1,11 +1,14 @@
 'use client'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import { useTranslations, useLocale } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { useAuth } from '@/hooks/useAuth'
 import { useTasksStore } from '@/shared/stores/tasks-store'
 import { PRIORITY_CONFIG, STATUS_CONFIG, formatDueDate, getDueDateColor } from '../utils/priority'
 import type { TaskWithAssignees } from '@/types/database'
+import type { Locale } from '@/i18n/config'
+import { LOCALE_TAG } from '@/i18n/config'
 
 // AI-first (11 jul 2026): la card es RENDER PURO + drag. Los quick-editors
 // (título inline, popover de assign, menú de status/priority) se podaron:
@@ -18,6 +21,8 @@ interface TaskCardProps {
 }
 
 export function TaskCard({ task, isDragOverlay }: TaskCardProps) {
+  const t = useTranslations('tasks')
+  const locale = useLocale() as Locale
   const { role } = useAuth()
   const canArchive = role === 'owner' || role === 'admin'
 
@@ -61,14 +66,14 @@ export function TaskCard({ task, isDragOverlay }: TaskCardProps) {
   const priority = task.priority ?? 0
   const priorityConfig = PRIORITY_CONFIG[priority]
   const statusConfig = STATUS_CONFIG[task.status]
-  const dueDateStr = formatDueDate(task.due_at)
+  const dueDateStr = formatDueDate(task.due_at, (key, vars) => t(`dueDate.${key}`, vars), locale)
   const dueDateColor = getDueDateColor(task.due_at)
   const labels = task.labels ?? []
   const taskId = `MC-${task.sequence_number}`
   const subtaskCount = task.subtasks?.length ?? 0
   const subtaskDone = task.subtasks?.filter((s) => s.status === 'done').length ?? 0
   const createdDate = task.created_at
-    ? new Date(task.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    ? new Date(task.created_at).toLocaleDateString(LOCALE_TAG[locale], { month: 'short', day: 'numeric' })
     : null
 
   return (
@@ -145,7 +150,7 @@ export function TaskCard({ task, isDragOverlay }: TaskCardProps) {
                 </div>
               )}
               <span className="text-[11px] text-muted truncate max-w-[80px]">
-                {firstAssignee.full_name ?? 'User'}
+                {firstAssignee.full_name ?? t('userFallback')}
               </span>
             </>
           )}
@@ -175,7 +180,7 @@ export function TaskCard({ task, isDragOverlay }: TaskCardProps) {
           {canArchive && task.status !== 'archived' && (
             <button
               onClick={handleArchive}
-              title="Archive"
+              title={t('archive')}
               className="text-muted/60 hover:text-foreground/70 transition-colors flex-shrink-0 -mr-0.5"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

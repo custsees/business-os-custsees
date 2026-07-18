@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Loader2, Check, X, Bot, Workflow, Terminal, Pause } from 'lucide-react'
 import type { AgentTask } from '../hooks/useChat'
 
@@ -41,6 +42,7 @@ function StatusIcon({ status }: { status: AgentTask['status'] }) {
 }
 
 function TaskCard({ task }: { task: AgentTask }) {
+  const t = useTranslations('chat.agentTask')
   // El summary final puede ser un párrafo completo — clamp a 2 líneas con
   // tap-to-expand (sin perder información, sin inflar el turno por default).
   const [expanded, setExpanded] = useState(false)
@@ -48,22 +50,22 @@ function TaskCard({ task }: { task: AgentTask }) {
   const v = statusVisual(task.status)
   const running = task.status === 'running' || task.status === 'pending'
   const chip = task.workflowName
-    ? `workflow: ${task.workflowName}`
-    : task.subagentType ?? task.taskType ?? 'agente'
+    ? t('workflowChip', { name: task.workflowName })
+    : task.subagentType ?? task.taskType ?? t('agentFallback')
   return (
     <div className={`rounded-xl border px-2.5 py-1.5 text-[11px] transition-all duration-300 ${v.border} ${v.bg}`}>
       <div className="flex items-center gap-1.5 min-w-0">
         <StatusIcon status={task.status} />
         <Icon size={11} className={`shrink-0 ${v.label}`} />
-        <span className={`font-medium truncate ${v.label}`}>{task.description || 'Subagente'}</span>
+        <span className={`font-medium truncate ${v.label}`}>{task.description || t('subagentFallback')}</span>
         <span className="ml-auto shrink-0 px-1.5 py-px rounded-full bg-black/20 border border-white/[0.06] text-[9px] text-muted/90 font-mono">
           {chip}
         </span>
       </div>
       {(running && (task.totalTokens != null || task.lastToolName)) && (
         <div className="mt-1 pl-[34px] flex items-center gap-2 text-[10px] text-muted/80">
-          {task.totalTokens != null && <span className="font-mono">{fmtTokens(task.totalTokens)} tokens</span>}
-          {task.toolUses != null && task.toolUses > 0 && <span className="font-mono">{task.toolUses} tools</span>}
+          {task.totalTokens != null && <span className="font-mono">{t('tokens', { n: fmtTokens(task.totalTokens) })}</span>}
+          {task.toolUses != null && task.toolUses > 0 && <span className="font-mono">{t('tools', { n: task.toolUses })}</span>}
           {task.lastToolName && <span className="truncate">· {task.lastToolName}</span>}
         </div>
       )}
@@ -71,11 +73,11 @@ function TaskCard({ task }: { task: AgentTask }) {
         <p
           onClick={() => setExpanded((e) => !e)}
           className={`mt-1 pl-[34px] text-[10px] text-muted/85 leading-snug cursor-pointer ${expanded ? '' : 'line-clamp-2'}`}
-          title={expanded ? 'Colapsar' : 'Ver completo'}
+          title={expanded ? t('collapse') : t('viewFull')}
         >
           {task.error ?? task.summary}
           {task.totalTokens != null && (
-            <span className="font-mono text-muted/60"> · {fmtTokens(task.totalTokens)} tokens</span>
+            <span className="font-mono text-muted/60"> · {t('tokens', { n: fmtTokens(task.totalTokens) })}</span>
           )}
         </p>
       )}

@@ -6,6 +6,7 @@
 
 import { Suspense, useState, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
 import { Bot, AudioLines, Loader2 } from 'lucide-react'
 import { ChatPanel } from '@/features/chat/components/ChatPanel'
@@ -16,6 +17,7 @@ const CommandCenterLive = dynamic(
 )
 
 function ChatTabs() {
+  const t = useTranslations('chat.tabs')
   const searchParams = useSearchParams()
   const [tab, setTab] = useState<'chat' | 'live'>(searchParams.get('tab') === 'live' ? 'live' : 'chat')
 
@@ -33,22 +35,22 @@ function ChatTabs() {
   const liveToggle = (
     <button
       onClick={() => setTab('live')}
-      title="Command Center · Live"
+      title={t('liveTitle')}
       className="nav-item min-h-0 px-2.5 py-1.5 text-xs font-semibold"
     >
       <AudioLines size={13} strokeWidth={1.8} />
-      Live
+      {t('live')}
     </button>
   )
 
   const chatToggle = (
     <button
       onClick={() => setTab('chat')}
-      title="Volver al chat"
+      title={t('backToChat')}
       className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/15 text-white/70 hover:text-white hover:bg-white/10 transition-colors text-xs font-medium"
     >
       <Bot size={13} strokeWidth={1.8} />
-      Chat
+      {t('chat')}
     </button>
   )
 

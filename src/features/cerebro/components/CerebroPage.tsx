@@ -11,6 +11,7 @@
 // docs/ARTIFICIAL-BRAIN.md. White-label: Neuronas reads MEMORY_ROOT (empty by
 // default); Acciones reads your daemon's cron runs via /api/openclaw/event.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Loader2, RefreshCw, Search, Sparkles, X } from 'lucide-react'
 import type { CerebroGraph, CerebroNodeType } from '../types'
 import { TYPE_META } from '../types'
@@ -21,17 +22,24 @@ import { AccionesRoom } from './AccionesRoom'
 
 const ALL_TYPES = Object.keys(TYPE_META) as CerebroNodeType[]
 
+// Reads type.label directly for 'user' (the owner's real name — not translatable
+// text, see types.ts), else resolves the cerebro.types.* key.
+function typeLabel(type: CerebroNodeType, t: (key: string) => string): string {
+  return type === 'user' ? TYPE_META.user.label : t(`types.${TYPE_META[type].label}`)
+}
+
 type PanelMode = 'node' | 'synthesis' | null
 
 // The four rooms = the four verbs of a self-governing system. The loop is
 // COMPLETE — there is no fifth room (every new "organ" goes through the ledger).
 type SalaId = 'neuronas' | 'acciones'
 const SALAS: Array<{ id: SalaId; label: string; hint: string }> = [
-  { id: 'neuronas', label: 'Neuronas', hint: 'What it knows (KNOWS)' },
-  { id: 'acciones', label: 'Acciones', hint: 'What it does & what it costs (OPERATES)' },
+  { id: 'neuronas', label: 'neuronas', hint: 'neuronas' },
+  { id: 'acciones', label: 'acciones', hint: 'acciones' },
 ]
 
 export function CerebroPage() {
+  const t = useTranslations('cerebro')
   const [sala, setSala] = useState<SalaId>('neuronas')
   const [graph, setGraph] = useState<CerebroGraph | null>(null)
   const [loading, setLoading] = useState(true)
@@ -155,7 +163,7 @@ export function CerebroPage() {
       <div className="flex flex-wrap items-center gap-2 border-b border-border-subtle px-4 py-2.5">
         <div className="flex items-center gap-2">
           <h1 className="text-sm font-extrabold tracking-tight text-foreground">
-            Artificial Brain
+            {t('title')}
           </h1>
           {/* Room switcher */}
           <div className="flex overflow-hidden rounded-lg border border-border text-[10px] font-bold">
@@ -163,21 +171,20 @@ export function CerebroPage() {
               <button
                 key={s.id}
                 onClick={() => switchSala(s.id)}
-                title={s.hint}
+                title={t(`rooms.${s.hint}.hint`)}
                 className={`px-2.5 py-1.5 transition-colors ${
                   sala === s.id
                     ? 'bg-primary/20 text-accent-purple'
                     : 'text-muted hover:text-foreground'
                 }`}
               >
-                {s.label}
+                {t(`rooms.${s.label}.label`)}
               </button>
             ))}
           </div>
           {sala === 'neuronas' && graph?.ok && (
             <span className="hidden text-[10px] text-muted lg:inline">
-              {graph.nodes.length} nodes · {graph.edges.length} links ·{' '}
-              {graph.meta.isolatedCount} isolated
+              {t('graphStats', { nodes: graph.nodes.length, links: graph.edges.length, isolated: graph.meta.isolatedCount })}
             </span>
           )}
         </div>
@@ -190,7 +197,7 @@ export function CerebroPage() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search the brain…"
+                placeholder={t('searchPlaceholder')}
                 className="w-full rounded-lg border border-border bg-card py-1.5 pl-8 pr-7 text-xs text-foreground placeholder:text-muted/60 focus:border-primary/50 focus:outline-none"
               />
               {query && (
@@ -212,7 +219,7 @@ export function CerebroPage() {
               }`}
             >
               <Sparkles className="size-3.5" />
-              Synthesize
+              {t('synthesize')}
               {slice.length > 0 && (
                 <span className="rounded-full bg-gold px-1.5 text-[9px] font-bold text-black">
                   {slice.length}
@@ -222,7 +229,7 @@ export function CerebroPage() {
             <button
               onClick={() => load(true)}
               className="icon-btn size-8"
-              title="Re-scan memory"
+              title={t('rescanMemory')}
             >
               <RefreshCw className={`size-3.5 ${loading ? 'animate-spin' : ''}`} />
             </button>
@@ -245,7 +252,7 @@ export function CerebroPage() {
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="flex items-center gap-2 text-xs text-muted">
                 <Loader2 className="size-4 animate-spin text-accent-purple" />
-                Scanning the brain…
+                {t('scanningBrain')}
               </div>
             </div>
           )}
@@ -260,13 +267,10 @@ export function CerebroPage() {
             <div className="absolute inset-0 flex items-center justify-center px-6">
               <div className="glass-panel max-w-md rounded-2xl px-5 py-4 text-center">
                 <p className="text-sm font-semibold text-foreground">
-                  Point <code>MEMORY_ROOT</code> at your curated markdown
+                  {t.rich('emptyStateTitle', { code: (chunks) => <code>{chunks}</code> })}
                 </p>
                 <p className="mt-1 text-xs text-muted">
-                  This room reads <code>.claude/memory</code> and{' '}
-                  <code>.claude/knowledge</code> server-side from the folder in your
-                  <code> MEMORY_ROOT</code> env var. It&apos;s empty by default — nothing is
-                  inherited. See <code>docs/ARTIFICIAL-BRAIN.md</code>.
+                  {t.rich('emptyStateBody', { code: (chunks) => <code>{chunks}</code> })}
                 </p>
               </div>
             </div>
@@ -286,26 +290,27 @@ export function CerebroPage() {
           {/* Legend / type filters */}
           {graph?.ok && (
             <div className="absolute bottom-3 left-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1.5">
-              {ALL_TYPES.map((t) => {
-                const active = visibleTypes.includes(t)
-                const meta = TYPE_META[t]
+              {ALL_TYPES.map((nodeType) => {
+                const active = visibleTypes.includes(nodeType)
+                const meta = TYPE_META[nodeType]
+                const label = typeLabel(nodeType, t)
                 return (
                   <button
-                    key={t}
-                    onClick={() => toggleType(t)}
+                    key={nodeType}
+                    onClick={() => toggleType(nodeType)}
                     className={`flex items-center gap-1.5 rounded-full border px-2 py-1 text-[10px] font-semibold backdrop-blur transition-all ${
                       active
                         ? 'border-border bg-card/80 text-foreground'
                         : 'border-border-subtle bg-card/40 text-muted/50 line-through'
                     }`}
-                    title={`${meta.label} (${typeCounts[t]}) — click to ${active ? 'hide' : 'show'}`}
+                    title={t('typeFilterTitle', { label, count: typeCounts[nodeType], action: active ? t('hide') : t('show') })}
                   >
                     <span
                       className="size-2 rounded-full"
                       style={{ backgroundColor: meta.color, opacity: active ? 1 : 0.35 }}
                     />
-                    {meta.label}
-                    <span className="font-normal text-muted">{typeCounts[t]}</span>
+                    {label}
+                    <span className="font-normal text-muted">{typeCounts[nodeType]}</span>
                   </button>
                 )
               })}
@@ -315,7 +320,7 @@ export function CerebroPage() {
           {/* Interaction hint */}
           {graph?.ok && !showPanel && (
             <div className="pointer-events-none absolute right-3 top-3 hidden rounded-lg bg-card/70 px-2.5 py-1.5 text-[10px] text-muted backdrop-blur md:block">
-              click = open node · shift+click = build slice · double click = fit
+              {t('interactionHint')}
             </div>
           )}
         </div>

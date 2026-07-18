@@ -1,7 +1,10 @@
 'use client'
 import { useEffect, useLayoutEffect, useRef, useState, KeyboardEvent, useCallback, memo, startTransition, useMemo, type ReactNode } from 'react'
 import { Plus, ArrowUp, AlertCircle, MessageSquare, Copy, Check, Clock, ChevronDown, ImageIcon, X, FileText, FileCode, Download, File, Wrench, BookOpen, ShieldAlert, Bot as BotIcon } from 'lucide-react'
+import { useTranslations, useLocale } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
+import { formatDate } from '@/lib/format/date'
+import type { Locale } from '@/i18n/config'
 import { useLayoutStore } from '@/shared/stores/layout-store'
 import { AGENT_NAME } from '@/shared/agent-identity'
 import { useAuth } from '@/hooks/useAuth'
@@ -37,6 +40,7 @@ import { ReaderOverlay } from './ReaderOverlay'
 // ─── Copy button ──────────────────────────────────────────────────────────────
 
 function CopyBtn({ text }: { text: string }) {
+  const t = useTranslations('chat.message')
   const [copied, setCopied] = useState(false)
   const handle = () => {
     navigator.clipboard.writeText(text)
@@ -46,8 +50,8 @@ function CopyBtn({ text }: { text: string }) {
   return (
     <button
       onClick={handle}
-      title="Copiar mensaje"
-      aria-label="Copiar mensaje"
+      title={t('copyMessage')}
+      aria-label={t('copyMessage')}
       className="flex items-center justify-center min-w-[36px] min-h-[36px] md:min-w-0 md:min-h-0 p-2 md:p-0.5 rounded-lg md:rounded text-muted/60 hover:text-muted hover:bg-card-hover md:hover:bg-transparent transition-colors"
     >
       {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
@@ -59,13 +63,14 @@ function CopyBtn({ text }: { text: string }) {
 // (iOS Speak Screen / "Abrir lector" solo puede leer ese texto)
 
 function ReaderBtn({ text }: { text: string }) {
+  const t = useTranslations('chat.message')
   const [open, setOpen] = useState(false)
   return (
     <>
       <button
         onClick={() => setOpen(true)}
-        title="Abrir en lector"
-        aria-label="Abrir la respuesta en el lector (texto plano para leer o escuchar)"
+        title={t('openInReader')}
+        aria-label={t('openInReaderAria')}
         className="flex items-center justify-center min-w-[36px] min-h-[36px] md:min-w-0 md:min-h-0 p-2 md:p-0.5 rounded-lg md:rounded text-muted/60 hover:text-muted hover:bg-card-hover md:hover:bg-transparent transition-colors"
       >
         <BookOpen size={14} />
@@ -78,6 +83,7 @@ function ReaderBtn({ text }: { text: string }) {
 // ─── User image attachment (reuses lightbox from MarkdownMessage) ─────────────
 
 function UserImageAttachment({ src }: { src: string }) {
+  const t = useTranslations('chat.message')
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null)
   // Support multiple URLs separated by newline
   const urls = src.split('\n').filter((u) => u.startsWith('http'))
@@ -95,7 +101,7 @@ function UserImageAttachment({ src }: { src: string }) {
           >
             <img
               src={url}
-              alt={`Imagen ${i + 1}`}
+              alt={t('imageAlt', { n: i + 1 })}
               className={`rounded-lg border border-border object-cover transition-transform duration-200 group-hover/img:scale-[1.02] ${
                 urls.length > 1 ? 'w-full h-24' : 'max-w-full max-h-48 object-contain'
               }`}
@@ -109,7 +115,7 @@ function UserImageAttachment({ src }: { src: string }) {
           </button>
         ))}
       </div>
-      {lightboxUrl && <ImageLightbox src={lightboxUrl} alt="Imagen adjunta" onClose={() => setLightboxUrl(null)} />}
+      {lightboxUrl && <ImageLightbox src={lightboxUrl} alt={t('attachedImage')} onClose={() => setLightboxUrl(null)} />}
     </>
   )
 }
@@ -166,6 +172,8 @@ interface MessageBubbleProps {
 }
 
 export const MessageBubble = memo(function MessageBubble({ msg, isFresh = false, onAnswerQuestion, retryText, onRetry }: MessageBubbleProps) {
+  const t = useTranslations('chat.message')
+  const locale = useLocale() as Locale
   const isUser = msg.role === 'user'
   const isVoiceNote = isUser && !!msg.audioUrl
   const hasAssistantAudio = !isUser && !!msg.audioUrl
@@ -174,10 +182,7 @@ export const MessageBubble = memo(function MessageBubble({ msg, isFresh = false,
   const cmdMatch = isUser ? SLASH_COMMANDS.find((c) => msg.content.trim().startsWith(c.name)) : null
   const isCommand = !!cmdMatch
 
-  const time = msg.timestamp.toLocaleTimeString('es-MX', {
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+  const time = formatDate(msg.timestamp, locale, { hour: '2-digit', minute: '2-digit' })
 
   // Strip "[Nota de voz]: " prefix for display
   const transcription = isVoiceNote
@@ -229,7 +234,7 @@ export const MessageBubble = memo(function MessageBubble({ msg, isFresh = false,
         {msg.error && (
           <div className="flex items-center gap-1.5 mb-1 text-error/80">
             <AlertCircle size={12} />
-            <span className="text-[10px] font-medium uppercase tracking-wider">Error</span>
+            <span className="text-[10px] font-medium uppercase tracking-wider">{t('error')}</span>
           </div>
         )}
 
@@ -237,7 +242,7 @@ export const MessageBubble = memo(function MessageBubble({ msg, isFresh = false,
           <div aria-hidden className="flex items-center gap-1.5 mb-1.5">
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-card border border-border text-[10px] font-medium text-muted">
               <Clock size={10} />
-              {msg.metadata.jobLabel ?? msg.metadata.jobId ?? 'Cron'}
+              {msg.metadata.jobLabel ?? msg.metadata.jobId ?? t('cronFallback')}
             </span>
           </div>
         )}
@@ -257,7 +262,7 @@ export const MessageBubble = memo(function MessageBubble({ msg, isFresh = false,
         {msg.streaming && msg.status === 'compacting' && (
           <span aria-hidden className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/10 border border-amber-500/20 text-amber-300/90 mb-1.5">
             <svg className="animate-spin h-2.5 w-2.5" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"/></svg>
-            Compactando contexto…
+            {t('compacting')}
           </span>
         )}
 
@@ -298,7 +303,7 @@ export const MessageBubble = memo(function MessageBubble({ msg, isFresh = false,
             onClick={() => onRetry(retryText)}
             className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-medium bg-error/15 border border-error/30 text-error hover:bg-error/25 transition-colors active:scale-[0.98]"
           >
-            Reintentar
+            {t('retry')}
           </button>
         )}
 
@@ -321,8 +326,16 @@ export const MessageBubble = memo(function MessageBubble({ msg, isFresh = false,
             className="mt-1.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-400/10 text-amber-500/90 border border-amber-400/20"
             title={
               msg.downgrade.refusal
-                ? `${modelDisplayName(msg.downgrade.from) ?? msg.downgrade.from} declinó por seguridad${msg.downgrade.category ? ` (${msg.downgrade.category})` : ''} — ${modelDisplayName(msg.downgrade.to) ?? msg.downgrade.to} respondió este turno.`
-                : `${modelDisplayName(msg.downgrade.from) ?? msg.downgrade.from} no estaba disponible — ${modelDisplayName(msg.downgrade.to) ?? msg.downgrade.to} respondió este turno.`
+                ? t('downgradeRefusal', {
+                    from: modelDisplayName(msg.downgrade.from) ?? msg.downgrade.from,
+                    to: modelDisplayName(msg.downgrade.to) ?? msg.downgrade.to,
+                    hasCategory: msg.downgrade.category ? 'yes' : 'no',
+                    category: msg.downgrade.category ?? '',
+                  })
+                : t('downgradeUnavailable', {
+                    from: modelDisplayName(msg.downgrade.from) ?? msg.downgrade.from,
+                    to: modelDisplayName(msg.downgrade.to) ?? msg.downgrade.to,
+                  })
             }
           >
             <ShieldAlert size={11} className="shrink-0" />
@@ -331,7 +344,7 @@ export const MessageBubble = memo(function MessageBubble({ msg, isFresh = false,
               {' → '}
               {modelDisplayName(msg.downgrade.to) ?? msg.downgrade.to}
               {' · '}
-              {msg.downgrade.refusal ? 'seguridad' : 'capacidad'}
+              {msg.downgrade.refusal ? t('downgradeReasonSafety') : t('downgradeReasonCapacity')}
             </span>
           </div>
         )}
@@ -456,6 +469,8 @@ const MESSAGES_PAGE_SIZE = 60
 
 export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
   const { chatSessionsPanelOpen, toggleChatSessionsPanel, closeChatSessionsPanel } = useLayoutStore()
+  const tHeader = useTranslations('chat.header')
+  const t = useTranslations('chat')
   const { profile } = useAuth()
   const history = useChatHistory()
   const [activeSession, setActiveSession] = useState<ChatSession | null>(null)
@@ -1266,14 +1281,14 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
       if (failed > 0) {
         showChatError(
           uploadedUrls.length === 0
-            ? `No se pudo subir ${failed === 1 ? 'la imagen' : `ninguna de las ${total} imagenes`}. Mensaje cancelado.`
-            : `Subieron ${uploadedUrls.length}/${total} imagenes. ${failed} fallaron.`
+            ? t('composer.uploadFailedAll', { failed, total })
+            : t('composer.uploadPartial', { uploaded: uploadedUrls.length, total, failed })
         )
         if (uploadedUrls.length === 0 && !msg.trim()) return
       }
     }
 
-    const defaultMsg = pendingImages.length > 1 ? `Analiza estas ${pendingImages.length} imágenes` : 'Analiza esta imagen'
+    const defaultMsg = t('composer.analyzeImages', { count: pendingImages.length })
     const finalMsg = msg.trim() || defaultMsg
 
     // Reset del composer ANTES de cualquier await — el tap debe sentirse
@@ -1437,7 +1452,7 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
     // antes una nota de voz en conversación nueva caía a la sesión global 'mc-web'.
     const sessionPromise = activeSession?.id
       ? undefined
-      : history.createSession(transcription.slice(0, 80) || 'Nota de voz')
+      : history.createSession(transcription.slice(0, 80) || t('composer.voiceNoteFallbackTitle'))
           .then((newSession) => {
             activeSessionRef.current = newSession
             setActiveSession(newSession)
@@ -1715,7 +1730,7 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
           <button
             onClick={toggleChatSessionsPanel}
             className="icon-btn size-8"
-            title="Conversaciones"
+            title={tHeader('conversations')}
           >
             <MessageSquare size={14} />
           </button>
@@ -1724,7 +1739,7 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
           <button
             onClick={() => setShowModelPicker(true)}
             className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2.5 pointer-events-auto select-none rounded-lg px-2 py-1 hover:bg-card-hover transition-colors"
-            title="Cambiar modelo"
+            title={tHeader('changeModel')}
           >
             <div className="relative">
               <span className="flex w-8 h-8 items-center justify-center rounded-full bg-card border border-primary/40 shadow-depth-rest-soft">
@@ -1746,7 +1761,7 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
             {headerAction}
             <button
               onClick={handleNewChat}
-              title="Nueva conversación"
+              title={tHeader('newConversation')}
               className="icon-btn size-8"
             >
               <Plus size={14} />
@@ -1782,16 +1797,16 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
                 </span>
                 <div>
                   <p className="text-2xl md:text-[28px] font-semibold text-foreground tracking-tight">
-                    Hola{profile?.full_name ? ` ${profile.full_name.split(' ')[0]}` : ''}
+                    {t('empty.greeting', { name: profile?.full_name ? ` ${profile.full_name.split(' ')[0]}` : '' })}
                   </p>
-                  <p className="text-sm text-muted mt-1.5">¿En qué trabajamos hoy?</p>
+                  <p className="text-sm text-muted mt-1.5">{t('empty.subtitle')}</p>
                 </div>
                 <div className="flex flex-wrap justify-center gap-2 max-w-md">
                   {[
-                    { label: '🎯 Pendientes del board', prompt: '¿Qué tareas tengo pendientes en el board?' },
-                    { label: '📅 Mi calendario', prompt: '¿Qué tengo agendado esta semana?' },
-                    { label: '✅ Crear una tarea', prompt: 'Crea una tarea: ' },
-                    { label: '🗂️ Organiza mi semana', prompt: 'Ayúdame a planear y priorizar mi semana' },
+                    { label: `🎯 ${t('empty.starters.board.label')}`, prompt: t('empty.starters.board.prompt') },
+                    { label: `📅 ${t('empty.starters.calendar.label')}`, prompt: t('empty.starters.calendar.prompt') },
+                    { label: `✅ ${t('empty.starters.newTask.label')}`, prompt: t('empty.starters.newTask.prompt') },
+                    { label: `🗂️ ${t('empty.starters.planWeek.label')}`, prompt: t('empty.starters.planWeek.prompt') },
                   ].map((s) => (
                     <button
                       key={s.label}
@@ -1815,7 +1830,7 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
                       disabled={loadingOlder}
                       className="px-3 py-1.5 rounded-full text-[11px] font-medium text-muted/80 bg-card hover:bg-card-hover border border-border-subtle transition-colors disabled:opacity-50"
                     >
-                      {loadingOlder ? 'Cargando…' : 'Ver mensajes anteriores'}
+                      {loadingOlder ? t('loading') : t('loadOlderMessages')}
                     </button>
                   </div>
                 )}
@@ -1858,7 +1873,7 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
               className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10
                 icon-btn rounded-full
                 hover:bg-card-hover active:scale-90"
-              title="Ir al final"
+              title={t('scrollToBottom')}
             >
               <ChevronDown size={16} />
             </button>
@@ -1910,7 +1925,7 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
                     <div key={i} className="relative inline-block">
                       <img
                         src={img.previewUrl}
-                        alt={`Preview ${i + 1}`}
+                        alt={t('composer.previewAlt', { n: i + 1 })}
                         className="h-16 w-16 rounded-xl border border-border object-cover"
                       />
                       <button
@@ -1930,7 +1945,7 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
                     </button>
                   )}
                   {uploadingImage && (
-                    <span className="text-[10px] text-primary animate-pulse self-center">Subiendo...</span>
+                    <span className="text-[10px] text-primary animate-pulse self-center">{t('composer.uploading')}</span>
                   )}
                 </div>
               )}
@@ -1940,14 +1955,14 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
                   <span className="bg-gradient-to-r from-pink-400 via-violet-400 via-cyan-400 to-amber-400 bg-clip-text text-transparent font-bold tracking-wider">
                     ULTRATHINK
                   </span>
-                  <span className="text-muted">· thinking max activado</span>
+                  <span className="text-muted">· {t('composer.ultrathinkActive')}</span>
                 </div>
               )}
 
               {hasUltracodeWord(input) && (
                 <div className="mb-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-medium border border-brand/30 bg-brand/10 align-middle">
                   <span className="text-brand-ink font-bold tracking-wider">ULTRACODE</span>
-                  <span className="text-muted">· orquestación multi-agente este turno</span>
+                  <span className="text-muted">· {t('composer.ultracodeActive')}</span>
                 </div>
               )}
 
@@ -1957,7 +1972,7 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
                   <button
                     onClick={() => setChatError(null)}
                     className="shrink-0 text-error/60 hover:text-error transition-colors"
-                    aria-label="Cerrar"
+                    aria-label={t('close')}
                   >
                     <X size={12} />
                   </button>
@@ -1971,8 +1986,8 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
                 <button
                   onClick={() => fileInputRef.current?.click()}
                   disabled={loading || loadingSession || uploadingImage}
-                  title="Enviar imagen"
-                  aria-label="Enviar imagen"
+                  title={t('composer.sendImage')}
+                  aria-label={t('composer.sendImage')}
                   className="icon-btn shrink-0 size-9 md:size-8 !rounded-full disabled:opacity-30"
                 >
                   <ImageIcon size={16} />
@@ -2008,7 +2023,7 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
                     onScroll={(e) => {
                       if (overlayRef.current) overlayRef.current.scrollTop = e.currentTarget.scrollTop
                     }}
-                    placeholder={pendingImages.length > 0 ? 'Agrega un mensaje o envía...' : 'Mensaje...'}
+                    placeholder={pendingImages.length > 0 ? t('composer.placeholderWithImage') : t('composer.placeholder')}
                     rows={1}
                     disabled={loadingSession}
                     className="chat-input-scroll relative w-full bg-transparent text-[15px] md:text-sm placeholder:text-muted/50 resize-none outline-none min-h-[28px] max-h-[200px] leading-snug py-1 disabled:opacity-50"
@@ -2024,8 +2039,8 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
                 {loading ? (
                   <button
                     onClick={stopStreaming}
-                    title="Detener (Esc)"
-                    aria-label="Detener respuesta"
+                    title={t('composer.stopTitle')}
+                    aria-label={t('composer.stopAria')}
                     className="msg-stop-btn shrink-0 w-9 h-9 md:w-8 md:h-8 active:scale-90"
                   >
                     {/* Cuadrito relleno estilo Claude — calmado, sin alarma */}
@@ -2046,7 +2061,7 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
                     }}
                     onClick={() => handleSend()}
                     disabled={loadingSession}
-                    aria-label="Enviar mensaje"
+                    aria-label={t('composer.sendMessage')}
                     className="msg-send-btn shrink-0 w-9 h-9 md:w-8 md:h-8 active:scale-90 disabled:opacity-40"
                   >
                     <ArrowUp size={17} strokeWidth={2.5} className="md:w-[15px] md:h-[15px]" />
@@ -2060,7 +2075,7 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
               </div>
             </div>
             <p className="hidden md:block text-[9px] text-muted/40 text-center mt-1.5 tracking-wide">
-              Enter enviar · Shift+Enter nueva linea · Esc detener · / comandos
+              {t('composer.footerHint')}
             </p>
           </div>
           <div className="safe-area-spacer shrink-0" />

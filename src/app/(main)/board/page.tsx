@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { KanbanBoard, ListView } from '@/features/tasks/components'
 import { useTasks } from '@/features/tasks/hooks/useTasks'
 import { useLayoutStore } from '@/shared/stores/layout-store'
@@ -9,13 +10,15 @@ import { useTasksStore } from '@/shared/stores/tasks-store'
 import { useAuth } from '@/hooks/useAuth'
 import { LayoutGrid, List } from 'lucide-react'
 
+// `label` holds a suffix into tasks.board.horizons.* (not literal text).
 const HORIZONS: { key: string; h: DueHorizon; label: string }[] = [
-  { key: 'd', h: 'today', label: 'Día' },
-  { key: 'w', h: 'week', label: 'Semana' },
-  { key: 'm', h: 'month', label: 'Mes' },
+  { key: 'd', h: 'today', label: 'day' },
+  { key: 'w', h: 'week', label: 'week' },
+  { key: 'm', h: 'month', label: 'month' },
 ]
 
 export default function BoardPage() {
+  const t = useTranslations('tasks.board')
   const searchParams = useSearchParams()
   useTasks()
   const selectedView = useLayoutStore((s) => s.selectedView)
@@ -75,27 +78,27 @@ export default function BoardPage() {
           className={`nav-item min-h-0 px-3 py-1.5 text-xs font-semibold ${selectedView === 'kanban' ? 'nav-item-active -translate-y-px' : ''}`}
         >
           <LayoutGrid size={13} strokeWidth={1.8} />
-          Board
+          {t('boardView')}
         </button>
         <button
           onClick={() => setSelectedView('list')}
           className={`nav-item min-h-0 px-3 py-1.5 text-xs font-semibold ${selectedView === 'list' ? 'nav-item-active -translate-y-px' : ''}`}
         >
           <List size={13} strokeWidth={1.8} />
-          List
+          {t('listView')}
         </button>
 
         {/* Lente de horizonte d/w/m (atajos de teclado + clic) */}
         <div className="ml-auto flex items-center gap-1">
-          <span className="mr-1 text-[10px] uppercase tracking-wide text-muted/50">Horizonte</span>
+          <span className="mr-1 text-[10px] uppercase tracking-wide text-muted/50">{t('horizon')}</span>
           {HORIZONS.map(({ key, h, label }) => (
             <button
               key={h}
               onClick={() => setFilter('dueHorizon', dueHorizon === h ? null : h)}
-              title={`Filtrar a ${label.toLowerCase()} · tecla ${key}`}
+              title={t('filterToHorizon', { horizon: t(`horizons.${label}`).toLowerCase(), key })}
               className={`nav-item min-h-0 px-2.5 py-1.5 text-xs font-semibold ${dueHorizon === h ? 'nav-item-active -translate-y-px' : ''}`}
             >
-              {label}
+              {t(`horizons.${label}`)}
               <kbd className="ml-1 text-[9px] text-muted/50">{key}</kbd>
             </button>
           ))}

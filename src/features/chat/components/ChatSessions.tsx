@@ -1,5 +1,6 @@
 'use client'
 import { MessageSquare, Plus } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import type { ChatSession } from '../hooks/useChatHistory'
 import { SessionItem } from './SessionItem'
 
@@ -24,16 +25,17 @@ export function ChatSessions({
   onToggleFavorite,
   onRename,
 }: ChatSessionsProps) {
+  const t = useTranslations('chat.sessions')
   return (
     <div className="flex flex-col h-full border-r border-border-subtle">
       {/* Header */}
       <div className="shrink-0 flex items-center justify-between px-3 py-3 border-b border-border-subtle">
         <span className="text-[10px] uppercase tracking-widest text-muted/80 font-semibold">
-          Conversaciones
+          {t('title')}
         </span>
         <button
           onClick={onNew}
-          title="Nueva conversación"
+          title={t('newConversation')}
           className="icon-btn size-7"
         >
           <Plus size={13} />
@@ -51,7 +53,7 @@ export function ChatSessions({
         ) : sessions.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full gap-2 px-3 py-8 text-center">
             <MessageSquare size={20} className="text-muted/40" />
-            <p className="text-[11px] text-muted/70">Sin historial</p>
+            <p className="text-[11px] text-muted/70">{t('empty')}</p>
           </div>
         ) : (
           sessions.map((session) => (

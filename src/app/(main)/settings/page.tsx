@@ -1,7 +1,10 @@
 'use client'
 import { useState, useEffect, useCallback, useRef, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { useTranslations, useLocale } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
+import type { Locale } from '@/i18n/config'
+import { LOCALE_TAG } from '@/i18n/config'
 import { useAuth } from '@/hooks/useAuth'
 import { updateProfile, updateAvatar } from '@/actions/auth'
 import {
@@ -22,10 +25,12 @@ import {
   Loader2,
   UserCircle,
   Keyboard,
+  Languages,
 } from 'lucide-react'
 import type { Label } from '@/types/database'
 import { usePushSubscription } from '@/features/notifications/hooks/usePushSubscription'
 import { ThemeToggle } from '@/shared/components/ThemeToggle'
+import { LanguageSwitcher } from '@/shared/components/LanguageSwitcher'
 import { CANVAS_SHORTCUTS, shortcutsByCategory } from '@/features/draw3/shortcuts/registry'
 
 const PRESET_COLORS = [
@@ -34,6 +39,8 @@ const PRESET_COLORS = [
 ]
 
 function SettingsContent() {
+  const t = useTranslations('settings')
+  const locale = useLocale() as Locale
   const { isOwner, profile } = useAuth()
   const searchParams = useSearchParams()
   const labelsRef = useRef<HTMLElement>(null)
@@ -74,7 +81,7 @@ function SettingsContent() {
       setProfileMsg({ type: 'error', text: result.error })
       setAvatarPreview(null)
     } else {
-      setProfileMsg({ type: 'success', text: 'Avatar updated' })
+      setProfileMsg({ type: 'success', text: t('profile.avatarUpdated') })
       if (result.avatar_url) setAvatarPreview(result.avatar_url)
     }
   }
@@ -89,7 +96,7 @@ function SettingsContent() {
     if (result.error) {
       setProfileMsg({ type: 'error', text: result.error })
     } else {
-      setProfileMsg({ type: 'success', text: 'Name updated' })
+      setProfileMsg({ type: 'success', text: t('profile.nameUpdated') })
     }
   }
   const [editingLabel, setEditingLabel] = useState<string | null>(null)
@@ -173,9 +180,9 @@ function SettingsContent() {
         </span>
         <div>
           <h1 className="font-sans text-3xl md:text-4xl font-bold tracking-tight leading-none bg-gradient-to-r from-foreground to-primary bg-clip-text text-transparent">
-            Settings
+            {t('title')}
           </h1>
-          <p className="text-[11px] text-muted mt-1 italic font-sans">profile · labels · notifications</p>
+          <p className="text-[11px] text-muted mt-1 italic font-sans">{t('subtitle')}</p>
         </div>
       </div>
 
@@ -184,13 +191,26 @@ function SettingsContent() {
           <div>
             <div className="flex items-center gap-2">
               <Palette size={16} className="text-muted" />
-              <h2 className="text-sm font-semibold text-foreground/85">Theme</h2>
+              <h2 className="text-sm font-semibold text-foreground/85">{t('theme.title')}</h2>
             </div>
-            <p className="text-xs text-muted/80 mt-1">Dark, light, or system mode</p>
+            <p className="text-xs text-muted/80 mt-1">{t('theme.subtitle')}</p>
           </div>
           <div className="w-36">
             <ThemeToggle />
           </div>
+        </div>
+      </section>
+
+      <section className="solid-card overflow-hidden p-5">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <Languages size={16} className="text-muted" />
+              <h2 className="text-sm font-semibold text-foreground/85">{t('language.title')}</h2>
+            </div>
+            <p className="text-xs text-muted/80 mt-1">{t('language.subtitle')}</p>
+          </div>
+          <LanguageSwitcher />
         </div>
       </section>
 
@@ -199,9 +219,9 @@ function SettingsContent() {
         <div className="px-5 py-4 border-b border-border-subtle">
           <div className="flex items-center gap-2">
             <UserCircle size={16} className="text-muted" />
-            <h2 className="text-sm font-semibold text-foreground/85">Profile</h2>
+            <h2 className="text-sm font-semibold text-foreground/85">{t('profile.title')}</h2>
           </div>
-          <p className="text-xs text-muted/80 mt-1">Your display name, avatar, and account info</p>
+          <p className="text-xs text-muted/80 mt-1">{t('profile.subtitle')}</p>
         </div>
         <div className="p-5 space-y-5">
           {profileMsg && (
@@ -218,7 +238,7 @@ function SettingsContent() {
               disabled={avatarUploading}
             >
               {avatarSrc ? (
-                <img src={avatarSrc} alt="Avatar" className="w-20 h-20 rounded-full object-cover border-2 border-border" />
+                <img src={avatarSrc} alt={t('profile.avatarAlt')} className="w-20 h-20 rounded-full object-cover border-2 border-border" />
               ) : (
                 <div className="w-20 h-20 rounded-full bg-primary flex items-center justify-center text-white text-xl font-bold border-2 border-border">
                   {initials}
@@ -231,13 +251,13 @@ function SettingsContent() {
             <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleAvatarChange} className="hidden" />
 
             <div className="flex-1 space-y-2">
-              <label className="text-xs font-medium text-muted">Display Name</label>
+              <label className="text-xs font-medium text-muted">{t('profile.displayName')}</label>
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={profileName}
                   onChange={e => setProfileName(e.target.value)}
-                  placeholder="Your name"
+                  placeholder={t('profile.namePlaceholder')}
                   className="input-field flex-1 px-3 py-1.5 text-sm"
                 />
                 <button
@@ -245,7 +265,7 @@ function SettingsContent() {
                   disabled={profileSaving || profileName === (profile?.full_name ?? '')}
                   className="btn-primary px-3 py-1.5 text-xs disabled:opacity-30 disabled:cursor-not-allowed"
                 >
-                  {profileSaving ? 'Saving...' : 'Save'}
+                  {profileSaving ? t('profile.saving') : t('profile.save')}
                 </button>
               </div>
             </div>
@@ -262,13 +282,17 @@ function SettingsContent() {
               <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
                 profile?.role === 'owner' ? 'bg-primary/20 text-primary' : 'bg-blue-500/20 text-blue-400'
               }`}>
-                {profile?.role === 'owner' ? 'Owner' : 'Member'}
+                {profile?.role === 'owner' ? t('profile.roleOwner') : t('profile.roleMember')}
               </span>
             </div>
             <div className="flex items-center gap-2">
               <CalendarDays size={14} className="text-muted/80" />
               <span className="text-xs text-muted">
-                Since {profile?.created_at ? new Date(profile.created_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '—'}
+                {t('profile.since', {
+                  date: profile?.created_at
+                    ? new Date(profile.created_at).toLocaleDateString(LOCALE_TAG[locale], { month: 'short', year: 'numeric' })
+                    : '—',
+                })}
               </span>
             </div>
           </div>
@@ -282,13 +306,13 @@ function SettingsContent() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Tag size={16} className="text-muted" />
-              <h2 className="text-sm font-semibold text-foreground/85">Labels</h2>
+              <h2 className="text-sm font-semibold text-foreground/85">{t('labels.title')}</h2>
               <span className="text-[10px] bg-card-hover px-1.5 py-0.5 rounded-full text-muted/80">
                 {labels.length}
               </span>
             </div>
           </div>
-          <p className="text-xs text-muted/80 mt-1">Organize tasks with color-coded labels</p>
+          <p className="text-xs text-muted/80 mt-1">{t('labels.subtitle')}</p>
         </div>
         <div className="p-5 space-y-3">
           {/* Create new label */}
@@ -310,7 +334,7 @@ function SettingsContent() {
               value={newLabelName}
               onChange={(e) => setNewLabelName(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') handleCreateLabel() }}
-              placeholder="New label name..."
+              placeholder={t('labels.newLabelPlaceholder')}
               className="flex-1 bg-card-hover border border-border rounded-lg px-3 py-1.5 text-sm text-foreground/85 placeholder:text-muted/60 outline-none focus:border-border-accent"
             />
             <button
@@ -319,7 +343,7 @@ function SettingsContent() {
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-card-active text-foreground/70 border border-border hover:bg-card-active transition-colors disabled:opacity-30"
             >
               <Plus size={12} />
-              Add
+              {t('labels.add')}
             </button>
           </div>
 
@@ -392,7 +416,7 @@ function SettingsContent() {
               </div>
             ))}
             {labels.length === 0 && (
-              <p className="text-xs text-muted/60 text-center py-4">No labels created yet</p>
+              <p className="text-xs text-muted/60 text-center py-4">{t('labels.noneYet')}</p>
             )}
           </div>
         </div>
@@ -405,22 +429,22 @@ function SettingsContent() {
         <div className="px-5 py-4 border-b border-border-subtle">
           <div className="flex items-center gap-2">
             <Smartphone size={16} className="text-muted" />
-            <h2 className="text-sm font-semibold text-foreground/85">Push Notifications</h2>
+            <h2 className="text-sm font-semibold text-foreground/85">{t('push.title')}</h2>
           </div>
-          <p className="text-xs text-muted/80 mt-1">Receive alerts even when the app is closed</p>
+          <p className="text-xs text-muted/80 mt-1">{t('push.subtitle')}</p>
         </div>
         <div className="p-5">
           {pushStatus === 'unsupported' && (
             <div className="flex items-center gap-2 text-xs text-muted/80">
               <BellOff size={14} />
-              <span>Push notifications not supported in this browser</span>
+              <span>{t('push.unsupported')}</span>
             </div>
           )}
 
           {pushStatus === 'denied' && (
             <div className="flex items-center gap-2 text-xs text-yellow-400/70">
               <AlertTriangle size={14} />
-              <span>Notifications blocked — enable them in your browser settings</span>
+              <span>{t('push.denied')}</span>
             </div>
           )}
 
@@ -434,12 +458,12 @@ function SettingsContent() {
                 </div>
                 <div>
                   <p className="text-sm text-foreground/75">
-                    {pushStatus === 'subscribed' ? 'Push notifications active' : 'Push notifications off'}
+                    {pushStatus === 'subscribed' ? t('push.active') : t('push.off')}
                   </p>
                   <p className="text-xs text-muted/80 mt-0.5">
                     {pushStatus === 'subscribed'
-                      ? 'You will receive alerts for agent activity'
-                      : 'Enable to get alerts when agents are active'}
+                      ? t('push.activeBody')
+                      : t('push.offBody')}
                   </p>
                 </div>
               </div>
@@ -459,7 +483,7 @@ function SettingsContent() {
                 ) : (
                   <Bell size={12} />
                 )}
-                {pushStatus === 'subscribed' ? 'Disable' : 'Enable'}
+                {pushStatus === 'subscribed' ? t('push.disable') : t('push.enable')}
               </button>
             </div>
           )}
@@ -467,7 +491,7 @@ function SettingsContent() {
           {pushStatus === 'loading' && (
             <div className="flex items-center gap-2 text-xs text-muted/80">
               <span className="w-3 h-3 border border-border-accent border-t-white/50 rounded-full animate-spin" />
-              <span>Checking notification status...</span>
+              <span>{t('push.checking')}</span>
             </div>
           )}
         </div>
@@ -478,10 +502,10 @@ function SettingsContent() {
       <section className="solid-card overflow-hidden">
         <div className="px-5 py-4 flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-foreground/85">Ops · eventos del sistema</h2>
-            <p className="text-xs text-muted mt-0.5">Monitor de operación, cron jobs y actividad (antes vivía en el sidebar)</p>
+            <h2 className="text-sm font-semibold text-foreground/85">{t('ops.title')}</h2>
+            <p className="text-xs text-muted mt-0.5">{t('ops.subtitle')}</p>
           </div>
-          <a href="/ops" className="nav-item text-xs border border-border-subtle px-3 py-1.5">Abrir Ops →</a>
+          <a href="/ops" className="nav-item text-xs border border-border-subtle px-3 py-1.5">{t('ops.openOps')}</a>
         </div>
       </section>
 
@@ -490,18 +514,18 @@ function SettingsContent() {
         <div className="px-5 py-4 border-b border-border-subtle">
           <div className="flex items-center gap-2">
             <Keyboard size={16} className="text-muted" />
-            <h2 className="text-sm font-semibold text-foreground/85">Atajos del Canvas</h2>
+            <h2 className="text-sm font-semibold text-foreground/85">{t('canvasShortcuts.title')}</h2>
             <span className="text-[10px] bg-card-hover px-1.5 py-0.5 rounded-full text-muted/80">
               {CANVAS_SHORTCUTS.length}
             </span>
           </div>
-          <p className="text-xs text-muted/80 mt-1">Atajos activos dentro de /draw3</p>
+          <p className="text-xs text-muted/80 mt-1">{t('canvasShortcuts.subtitle')}</p>
         </div>
         <div className="p-5 space-y-4">
           {Object.entries(shortcutsByCategory()).map(([category, entries]) => (
             <div key={category}>
               <div className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-muted/80">
-                {category}
+                {t(`canvasShortcuts.categories.${category}`)}
               </div>
               <div className="space-y-1">
                 {entries.map((entry) => (
@@ -509,7 +533,7 @@ function SettingsContent() {
                     key={`${entry.category}-${entry.keys}-${entry.action}`}
                     className="flex items-center justify-between rounded-lg bg-card/40 border border-border-subtle px-3 py-1.5"
                   >
-                    <span className="text-xs text-foreground/75">{entry.action}</span>
+                    <span className="text-xs text-foreground/75">{t(`canvasShortcuts.actions.${entry.action}`)}</span>
                     <kbd className="text-[10px] font-mono px-2 py-0.5 rounded border border-border bg-card-hover text-foreground/85">
                       {entry.keys}
                     </kbd>

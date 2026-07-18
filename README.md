@@ -38,7 +38,7 @@ En la práctica:
 | **Notificaciones** | global | Web push (VAPID) — el agente te avisa al teléfono aunque la app esté cerrada |
 | **Search** | `Cmd+K` | Búsqueda global: tareas, documentos, actividades, mensajes (con soporte offline) |
 | **Conversations** | `/conversations` | Feed en vivo de las conversaciones de tus agentes |
-| **Settings** | `/settings` | Perfil, push, atajos, tema, ops |
+| **Settings** | `/settings` | Perfil, push, atajos, tema, **idioma** (es/en, ver [`docs/I18N.md`](docs/I18N.md)), ops |
 | **Artificial Brain** | `/segundo-cerebro` | Segundo cerebro: Neuronas (grafo de tu conocimiento curado + síntesis) + Acciones (actividad y costo de tus crons). Ver [`docs/ARTIFICIAL-BRAIN.md`](docs/ARTIFICIAL-BRAIN.md) |
 | **Finanzas** | `/finanzas` | Finanzas personales AI-first: capturas HABLANDO con tu agente (API), la UI es espejo de solo lectura (net worth, burn, runway, cierres). Ver [`docs/FINANCES.md`](docs/FINANCES.md) |
 
@@ -279,6 +279,7 @@ Guías por integración, con contratos y ejemplos:
 - [`docs/CANVAS.md`](docs/CANVAS.md) — el canvas `/draw3` y su API agéntica de ops (cómo un agente dibuja/edita).
 - [`docs/ARTIFICIAL-BRAIN.md`](docs/ARTIFICIAL-BRAIN.md) — el segundo cerebro: las salas, `MEMORY_ROOT`, y el contrato de Plasticidad/Metabolismo.
 - [`docs/FINANCES.md`](docs/FINANCES.md) — finanzas personales: schema, contrato del API (`add_movement`/`add_snapshot`/`add_recurring`) y el loop operativo para tu agente.
+- [`docs/I18N.md`](docs/I18N.md) — la app es bilingüe (es/en) vía `next-intl`: cómo agregar un string o un idioma nuevo, y el guard `npm run i18n:lint`.
 
 ## Desktop (Tauri, opcional)
 
@@ -357,6 +358,7 @@ contra un daemon en tu máquina, apunta `CLAUDECLAW_URL` a un túnel.
 npm run dev              # dev server (Turbopack)
 npm run build            # build de producción
 npm run typecheck        # TypeScript
+npm run i18n:lint        # guard contra strings de UI hardcodeados (ver docs/I18N.md)
 npm run desktop:install  # desktop app (macOS)
 ```
 

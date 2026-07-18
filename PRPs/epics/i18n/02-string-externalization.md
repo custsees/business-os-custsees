@@ -1,5 +1,14 @@
 # PRP 02 — Externalize hardcoded UI strings + regression guard
 
+> **Status: ✅ Done for 8 surfaces (2026-07-18)** — Chat, Board/Tasks, Calendar,
+> Finances, Brain, Ops/Cron, Settings, Auth. `docs/I18N.md` was written instead
+> of `docs/I18N.md` being skipped (this file's own item #3 below). The CI hook
+> (item in the file list) was **not** added — `npm run i18n:lint` runs manually.
+> Canvas/Draw3, Command Center voice HUD, Conversations, Notifications, global
+> Search, and some shared chrome are **not migrated** — see the epic
+> [README.md](README.md) for the exact list and `scripts/i18n-lint.mjs`'s
+> `ALLOWLIST_FILES` for how they're kept from failing the guard in the meantime.
+
 ## Goal
 
 Move every user-facing hardcoded string in the app (Spanish literals in JSX,

@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect, useCallback } from 'react'
+import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { useFiltersStore, type TaskFilters } from '@/shared/stores/filters-store'
 import { PRIORITY_CONFIG, STATUS_CONFIG } from '../utils/priority'
@@ -7,6 +8,7 @@ import { Filter, X, ChevronDown } from 'lucide-react'
 import type { TaskPriority, TaskStatus, Label, Profile } from '@/types/database'
 
 export function FilterBar() {
+  const t = useTranslations('tasks')
   const { filters, setFilter, resetFilters, hasActiveFilters } = useFiltersStore()
   const [labels, setLabels] = useState<Label[]>([])
   const [members, setMembers] = useState<Profile[]>([])
@@ -50,19 +52,19 @@ export function FilterBar() {
   const activePills: { key: keyof TaskFilters; label: string; color?: string }[] = []
   if (filters.priority !== null) {
     const p = PRIORITY_CONFIG[filters.priority]
-    activePills.push({ key: 'priority', label: `${p.icon} ${p.label}` })
+    activePills.push({ key: 'priority', label: `${p.icon} ${t(`priority.${p.label}`)}` })
   }
   if (filters.assigneeId) {
     const member = members.find((m) => m.id === filters.assigneeId)
-    activePills.push({ key: 'assigneeId', label: member?.full_name ?? 'Member' })
+    activePills.push({ key: 'assigneeId', label: member?.full_name ?? t('memberFallback') })
   }
   if (filters.labelId) {
     const label = labels.find((l) => l.id === filters.labelId)
-    activePills.push({ key: 'labelId', label: label?.name ?? 'Label', color: label?.color })
+    activePills.push({ key: 'labelId', label: label?.name ?? t('labelFallback'), color: label?.color })
   }
   if (filters.status !== null) {
     const s = STATUS_CONFIG[filters.status]
-    activePills.push({ key: 'status', label: `${s.icon} ${s.label}` })
+    activePills.push({ key: 'status', label: `${s.icon} ${t(`status.${s.label}`)}` })
   }
   if (filters.search) {
     activePills.push({ key: 'search', label: `"${filters.search}"` })
@@ -83,14 +85,14 @@ export function FilterBar() {
             `}
           >
             <Filter size={12} />
-            Filter
+            {t('filter')}
             <ChevronDown size={10} />
           </button>
 
           {activeDropdown === 'main' && (
             <div className="absolute top-full left-0 mt-1 glass-panel-strong border border-border rounded-xl overflow-hidden z-20 shadow-elevation-md min-w-[180px]">
               {/* Status */}
-              <div className="px-3 py-1.5 text-[9px] uppercase tracking-widest text-muted/70 font-semibold">Status</div>
+              <div className="px-3 py-1.5 text-[9px] uppercase tracking-widest text-muted/70 font-semibold">{t('columns.status')}</div>
               {(['backlog', 'todo', 'in_progress', 'done'] as TaskStatus[]).map((s) => {
                 const cfg = STATUS_CONFIG[s]
                 return (
@@ -102,7 +104,7 @@ export function FilterBar() {
                     `}
                   >
                     <span className={cfg.color}>{cfg.icon}</span>
-                    {cfg.label}
+                    {t(`status.${cfg.label}`)}
                   </button>
                 )
               })}
@@ -110,7 +112,7 @@ export function FilterBar() {
               <div className="border-t border-border-subtle my-1" />
 
               {/* Priority */}
-              <div className="px-3 py-1.5 text-[9px] uppercase tracking-widest text-muted/70 font-semibold">Priority</div>
+              <div className="px-3 py-1.5 text-[9px] uppercase tracking-widest text-muted/70 font-semibold">{t('columns.priority')}</div>
               {([1, 2, 3, 4] as TaskPriority[]).map((p) => {
                 const cfg = PRIORITY_CONFIG[p]
                 return (
@@ -122,7 +124,7 @@ export function FilterBar() {
                     `}
                   >
                     <span className={cfg.color}>{cfg.icon}</span>
-                    {cfg.label}
+                    {t(`priority.${cfg.label}`)}
                   </button>
                 )
               })}
@@ -130,7 +132,7 @@ export function FilterBar() {
               <div className="border-t border-border-subtle my-1" />
 
               {/* Assignee */}
-              <div className="px-3 py-1.5 text-[9px] uppercase tracking-widest text-muted/70 font-semibold">Assignee</div>
+              <div className="px-3 py-1.5 text-[9px] uppercase tracking-widest text-muted/70 font-semibold">{t('assignee')}</div>
               {members.map((m) => (
                 <button
                   key={m.id}
@@ -144,14 +146,14 @@ export function FilterBar() {
                   ) : (
                     <span className="w-4 h-4 rounded-full bg-card-active flex items-center justify-center text-[9px] text-foreground/70">{(m.full_name ?? '?')[0]}</span>
                   )}
-                  {m.full_name ?? m.email ?? 'User'}
+                  {m.full_name ?? m.email ?? t('userFallback')}
                 </button>
               ))}
 
               <div className="border-t border-border-subtle my-1" />
 
               {/* Labels */}
-              <div className="px-3 py-1.5 text-[9px] uppercase tracking-widest text-muted/70 font-semibold">Label</div>
+              <div className="px-3 py-1.5 text-[9px] uppercase tracking-widest text-muted/70 font-semibold">{t('labelSingular')}</div>
               {labels.map((l) => (
                 <button
                   key={l.id}
@@ -191,7 +193,7 @@ export function FilterBar() {
             onClick={resetFilters}
             className="text-[10px] text-muted/70 hover:text-muted transition-colors"
           >
-            Clear all
+            {t('clearAll')}
           </button>
         )}
 
@@ -200,7 +202,7 @@ export function FilterBar() {
           type="text"
           value={filters.search}
           onChange={(e) => setFilter('search', e.target.value)}
-          placeholder="Search..."
+          placeholder={t('search')}
           className="bg-transparent border-none text-[11px] text-foreground/70 placeholder:text-muted/60 outline-none w-20 focus:w-32 transition-all"
         />
 

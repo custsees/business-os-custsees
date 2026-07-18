@@ -1,9 +1,11 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { resetPassword } from '@/actions/auth'
 
 export function ForgotPasswordForm() {
+  const t = useTranslations('auth.forgotPassword')
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -26,7 +28,7 @@ export function ForgotPasswordForm() {
   if (success) {
     return (
       <div className="bg-success/10 border border-success/20 rounded-xl px-6 py-5 text-center">
-        <p className="text-sm text-success">Check your email for a reset link.</p>
+        <p className="text-sm text-success">{t('successMessage')}</p>
       </div>
     )
   }
@@ -35,7 +37,7 @@ export function ForgotPasswordForm() {
     <form action={handleSubmit} className="space-y-5">
       <div className="space-y-2">
         <label htmlFor="email" className="block text-sm font-medium text-muted tracking-wide pl-1">
-          Email
+          {t('email')}
         </label>
         <div className="relative">
           <input
@@ -43,7 +45,7 @@ export function ForgotPasswordForm() {
             name="email"
             type="email"
             required
-            placeholder="you@company.com"
+            placeholder={t('emailPlaceholder')}
             className="input-field px-5 py-3.5 text-sm placeholder:text-muted/70"
           />
         </div>
@@ -60,7 +62,7 @@ export function ForgotPasswordForm() {
         disabled={loading}
         className="btn-primary w-full px-8 py-3.5 text-sm tracking-wide disabled:opacity-40 disabled:pointer-events-none"
       >
-        {loading ? 'Sending...' : 'Send Reset Link'}
+        {loading ? t('sending') : t('sendResetLink')}
       </button>
     </form>
   )
