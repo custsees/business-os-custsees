@@ -2,10 +2,21 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { log } from '../log.js'
 import { config } from '../config.js'
-import { parseAgentsConfig, synthesizeDefaultAgent, AgentRegistryError, type AgentProfile } from './registry-core.js'
+import {
+  parseAgentsConfig,
+  synthesizeDefaultAgent,
+  AgentRegistryError,
+  type AgentProfile as CoreAgentProfile,
+} from './registry-core.js'
+import { BUSINESS_OS_TOOL_NAMES, BUILTIN_TOOL_IDS, DAEMON_ALLOWLIST_IDS, DELEGATE_TOOL_NAME, qualifyToolId } from './tools/index.js'
 
-export type { AgentProfile, AgentConfigEntry } from './registry-core.js'
+export type { AgentConfigEntry } from './registry-core.js'
 export { AgentRegistryError } from './registry-core.js'
+
+/** El AgentProfile "público" que el resto del daemon consume: el núcleo + tools ya resueltas y listas para allowedTools. */
+export interface AgentProfile extends CoreAgentProfile {
+  effectiveAllowedTools: string[]
+}
 
 interface RegistryState {
   list: AgentProfile[]
@@ -13,11 +24,35 @@ interface RegistryState {
   defaultAgent: AgentProfile
 }
 
+/**
+ * `resolvedToolIds` viene de registry-core.ts (agent.tools ∪ tools de sus
+ * skills, sin cualificar). Aquí, que SÍ puede importar tools/index.ts (arrastra
+ * config.js vía mc/client.ts — por eso este paso no vive en el core puro):
+ * se intersecta con el techo daemon-wide (nunca se puede ampliar más allá de
+ * lo que el daemon permite globalmente) y se cualifica a nombres MCP.
+ * delegate_to_agent es un eje aparte, SIEMPRE opt-in vía canDelegateTo — nunca
+ * parte del set "todo permitido" por defecto.
+ */
+function computeEffectiveAllowedTools(agent: CoreAgentProfile): string[] {
+  const base = agent.resolvedToolIds === undefined
+    ? [...BUSINESS_OS_TOOL_NAMES, ...BUILTIN_TOOL_IDS] // sin `tools` declarado ⇒ el set completo de hoy
+    : agent.resolvedToolIds.filter((id) => DAEMON_ALLOWLIST_IDS.includes(id)).map(qualifyToolId)
+  if (agent.canDelegateTo && agent.canDelegateTo.length > 0) {
+    return [...new Set([...base, DELEGATE_TOOL_NAME])]
+  }
+  return base
+}
+
+function enrich(agent: CoreAgentProfile): AgentProfile {
+  return { ...agent, effectiveAllowedTools: computeEffectiveAllowedTools(agent) }
+}
+
 function load(): RegistryState {
-  let list: AgentProfile[]
+  let coreList: CoreAgentProfile[]
+  const skillsDir = path.join(path.dirname(config.AGENTS_CONFIG), 'skills')
   if (!fs.existsSync(config.AGENTS_CONFIG)) {
     log.info({ path: config.AGENTS_CONFIG }, 'sin agents.json — un solo agente por defecto (env)')
-    list = [synthesizeDefaultAgent({
+    coreList = [synthesizeDefaultAgent({
       name: config.AGENT_NAME,
       agentMdPath: config.AGENT_MD,
       model: config.AGENT_MODEL,
@@ -26,7 +61,7 @@ function load(): RegistryState {
   } else {
     try {
       const raw = JSON.parse(fs.readFileSync(config.AGENTS_CONFIG, 'utf8'))
-      list = parseAgentsConfig(raw, path.dirname(config.AGENTS_CONFIG), {
+      coreList = parseAgentsConfig(raw, path.dirname(config.AGENTS_CONFIG), skillsDir, {
         model: config.AGENT_MODEL,
         effort: config.AGENT_EFFORT,
       })
@@ -41,6 +76,7 @@ function load(): RegistryState {
     }
   }
 
+  const list = coreList.map(enrich)
   const byId = new Map(list.map((a) => [a.id, a] as const))
   const defaultAgent = list.find((a) => a.isDefault)!
   log.info({ count: list.length, ids: list.map((a) => a.id), default: defaultAgent.id }, 'agentes cargados')

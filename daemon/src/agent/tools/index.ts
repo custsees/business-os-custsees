@@ -3,11 +3,14 @@ import { createTaskTool, updateTaskTool, queryTasksTool } from './tasks.js'
 import { queryEventsTool, createEventTool } from './calendar.js'
 import { addMovementTool, queryFinancesTool } from './finanzas.js'
 import { notifyOwnerTool } from './notify.js'
+import { delegateToAgentTool } from './delegate.js'
 
 /**
- * Servidor MCP in-process 'business-os'. Cada herramienta es una llamada HTTP
- * fina a las rutas de la app (contrato en docs/AGENT-SERVER.md). La app es
- * dueña de la validación y los efectos; el daemon no toca Postgres directo.
+ * Servidor MCP in-process 'business-os'. Cada herramienta business-os es una
+ * llamada HTTP fina a las rutas de la app (contrato en docs/AGENT-SERVER.md);
+ * delegate_to_agent es la excepción — corre un sub-turno vía engine.ts (ver
+ * ese archivo para el porqué del import dinámico). La app es dueña de la
+ * validación y los efectos; el daemon no toca Postgres directo.
  */
 export const businessOsServer = createSdkMcpServer({
   name: 'business-os',
@@ -21,13 +24,33 @@ export const businessOsServer = createSdkMcpServer({
     addMovementTool,
     queryFinancesTool,
     notifyOwnerTool,
+    delegateToAgentTool,
   ],
 })
 
-// Nombres MCP totalmente cualificados para la allowlist (mcp__<server>__<tool>).
-export const BUSINESS_OS_TOOL_NAMES = [
+/** Ids sin cualificar de las tools business-os (para scoping por agente — ver ../registry.ts). */
+export const BUSINESS_OS_TOOL_IDS = [
   'create_task', 'update_task', 'query_tasks',
   'query_events', 'create_event',
   'add_movement', 'query_finances',
   'notify_owner',
-].map((t) => `mcp__business-os__${t}`)
+]
+
+// Nombres MCP totalmente cualificados para la allowlist (mcp__<server>__<tool>).
+export const BUSINESS_OS_TOOL_NAMES = BUSINESS_OS_TOOL_IDS.map((t) => `mcp__business-os__${t}`)
+
+/** delegate_to_agent es SIEMPRE opt-in vía canDelegateTo (nunca parte del set "todo permitido" por defecto — ver ../registry.ts). */
+export const DELEGATE_TOOL_ID = 'delegate_to_agent'
+export const DELEGATE_TOOL_NAME = `mcp__business-os__${DELEGATE_TOOL_ID}`
+
+// Tools SDK integradas (no MCP) que un agente sin `tools` declarado obtiene
+// hoy — el "set completo" para backward-compat (ver engine.ts).
+export const BUILTIN_TOOL_IDS = ['WebSearch', 'WebFetch', 'Read', 'TodoWrite']
+
+/** El techo daemon-wide: nada que un agente declare en `tools`/`skills` puede ir MÁS ALLÁ de esto. */
+export const DAEMON_ALLOWLIST_IDS = [...BUSINESS_OS_TOOL_IDS, ...BUILTIN_TOOL_IDS]
+
+/** Bare id → nombre MCP cualificado si es una tool business-os; si no (built-in del SDK), tal cual. */
+export function qualifyToolId(bare: string): string {
+  return BUSINESS_OS_TOOL_IDS.includes(bare) ? `mcp__business-os__${bare}` : bare
+}

@@ -7,7 +7,8 @@
       "systemPromptFile": "./agents/operator.md",
       "model": "claude-opus-4-8",
       "effort": "high",
-      "default": true
+      "default": true,
+      "canDelegateTo": ["assistant"]
     },
     {
       "id": "assistant",
@@ -17,7 +18,8 @@
       "model": "claude-sonnet-5",
       "effort": "medium",
       "default": false,
-      "tools": ["query_tasks", "query_events", "query_finances", "notify_owner", "WebSearch", "Read"],
+      "tools": ["query_tasks", "query_events", "notify_owner", "WebSearch", "Read"],
+      "skills": ["finance-analyst"],
       "canDelegateTo": []
     }
   ]

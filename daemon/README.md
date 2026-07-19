@@ -43,22 +43,27 @@ src/
   i18n.ts             daemon-authored copy (/model, /effort, interrupt) per locale
   http/               server + SSE + routes/*
   agent/              engine (SDK query), translate (SDK→SSE contract),
-                      registry (agents.json, per-agent persona/model/effort),
-                      turn-registry, questions, commands, system-prompt, tools/*
-  sessions/           chatKey→sdkSessionId store + transcripts
+                      registry + registry-core (agents.json, per-agent
+                      persona/model/effort/tools), skills (skill bundles),
+                      delegation-context (AsyncLocalStorage chain guard),
+                      turn-registry, questions, commands, system-prompt,
+                      tools/* (incl. delegate_to_agent)
+  sessions/           chatKey→sdkSessionId store, agent-pin (/use), transcripts
   mc/                 mission-control client, complete, run-bus events
   scheduler/          croner + crons.json + persisted state
   channels/telegram/  grammY bot + handlers + markdown→HTML
   voice.ts media.ts   Groq STT / ElevenLabs TTS + Telegram downloads
   security*.ts        injection scan (log-only) + external-data preamble
-test/                 golden tests (translate, security, format, registry)
+skills/               shipped skill bundles (finance-analyst), committed —
+                      not per-deployment config like agents.json/crons.json
+test/                 golden tests (translate, security, format, registry, skills)
 ```
 
 ## Tests
 
 ```bash
 npm run typecheck -w daemon
-npm test -w daemon        # translate + security + format + registry golden tests
+npm test -w daemon        # translate + security + format + registry + skills golden tests
 ```
 
 ## Security layer
@@ -105,11 +110,11 @@ cp daemon/agents.example.json daemon/agents.json
 `agents.json`: `{ agents: [{ id, name, description?, systemPromptFile?, model?,
 effort?, default, tools?, skills?, canDelegateTo? }] }`. Exactly one entry needs
 `default: true`. `model`/`effort` fall back to `AGENT_MODEL`/`AGENT_EFFORT` when
-omitted. `tools`/`skills`/`canDelegateTo` are accepted now but only enforced
-starting the tools/skills/delegation PRP (currently ignored). Validation is
-**fail-fast**: an invalid `agents.json` (duplicate ids, zero or two `default`s,
-an unreadable `systemPromptFile`) logs every issue and exits — a misconfigured
-fleet must not boot silently, unlike `crons.json`'s per-job skip-and-warn.
+omitted. `tools`/`skills`/`canDelegateTo` are scoping — see "Tool scoping,
+skills, delegation" below. Validation is **fail-fast**: an invalid `agents.json`
+(duplicate ids, zero or two `default`s, an unreadable `systemPromptFile` or
+`skills` entry) logs every issue and exits — a misconfigured fleet must not
+boot silently, unlike `crons.json`'s per-job skip-and-warn.
 
 `GET /agents` lists the resolved fleet (`id, name, description, model, effort,
 default`) — what `src/app/api/chat/agents/route.ts` will proxy once the app has
@@ -146,3 +151,42 @@ field. Unknown/absent ⇒ the registry default; nothing breaks with no
 - **Cron**: `crons.json`'s `agentId` field picks the agent (default if unset).
 - **Attribution**: run-bus events (`reportStart`/`reportEnd`/`reportError`,
   `/api/openclaw/event`) now carry `agentId` for every channel.
+
+## Tool scoping, skills, delegation (multi-agent epic, PRP 03)
+
+Each agent's `allowedTools` is scoped, not a single daemon-wide set:
+
+- **`tools`** (agents.json, per agent): a bare-id allowlist (`create_task`,
+  `query_finances`, `WebSearch`, …). **Absent ⇒ the full default set** (every
+  business-os tool + `WebSearch`/`WebFetch`/`Read`/`TodoWrite`) — unchanged
+  behavior for any agent that doesn't opt into scoping.
+- **`skills`** (agents.json, per agent): named bundles under
+  `daemon/skills/<name>/` — `skill.json` (`{name, description?, tools[],
+  mcpServers?}`) + `SKILL.md` (a prompt fragment appended to the agent's
+  persona). A skill's `tools` get UNIONED into the agent's effective set; its
+  `SKILL.md` guidance gets appended to the composed system prompt. Authored
+  once, equipped by many agents. `cp` isn't needed — skills ship committed
+  (unlike `agents.json`/`crons.json`, which are per-deployment); see
+  `daemon/skills/finance-analyst/` for the shipped example.
+- **The ceiling**: whatever `tools ∪ skills' tools` resolves to is always
+  intersected with the daemon-wide allowlist (`tools/index.ts`'s
+  `DAEMON_ALLOWLIST_IDS`) — an agent's declared scope can only **narrow**, it
+  can never grant a tool the daemon itself doesn't expose. `Bash`/`Edit`/`Write`
+  are never in that ceiling at all — `ALLOW_CODING_TOOLS` is the only lever for
+  those, daemon-wide, same as before this PRP.
+- **`delegate_to_agent`** (a real MCP tool, `tools/delegate.ts`) lets one agent
+  hand a subtask to another and get its answer back, as an ephemeral sub-turn.
+  **Always opt-in**: an agent only gets this tool if its `canDelegateTo` is
+  non-empty, regardless of its `tools` scope — it's a separate axis, not
+  something `tools: [...]` can grant. Guards (`agent/delegation-context.ts`,
+  `AsyncLocalStorage` so concurrent turns never share state): the target must
+  be listed in the caller's `canDelegateTo`; A→B→A cycles are rejected; depth
+  caps at 2 hops. Delegated sub-turns report to the run bus with both `agentId`
+  (the callee) and `delegatedBy` (the caller) — `src/types/openclaw.ts` accepts
+  the field, but persisting/showing the delegation tree in `/ops` is follow-up
+  work, not part of this (daemon-only) PRP.
+
+Resolution happens once at registry load (`registry.ts`'s
+`computeEffectiveAllowedTools`), not per-turn — `agent.effectiveAllowedTools`
+is a plain `string[]`, already MCP-qualified, ready for the SDK's
+`allowedTools`.

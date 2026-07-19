@@ -2,14 +2,17 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { z } from 'zod'
 import { log } from '../log.js'
+import { resolveSkills } from './skills.js'
 
 // Núcleo puro del registro de agentes — deliberadamente SIN import de
 // config.js. config.ts exige OPENCLAW_GATEWAY_TOKEN (sin default) y falla al
 // importarse sin él; este archivo existe para que registry.test.ts pueda
 // probar el parseo/validación sin necesitar el entorno completo del daemon
 // (mismo motivo que log.ts evita depender de config.js — ver ese archivo).
-// registry.ts es el wrapper delgado que sí lee config.js y llama a estas
-// funciones con los valores del entorno real.
+// skills.ts tiene la MISMA propiedad (sin config.js), así que importarlo aquí
+// no rompe esa garantía. registry.ts es el wrapper delgado que sí lee
+// config.js, y además hace la intersección final con el techo del daemon
+// (tools/index.ts, que SÍ arrastra config.js vía mc/client.ts) — ver ese archivo.
 
 const agentSchema = z.object({
   id: z.string().min(1),
@@ -19,7 +22,6 @@ const agentSchema = z.object({
   model: z.string().optional(),
   effort: z.string().optional(),
   default: z.boolean().optional().default(false),
-  // Declarados aquí, consumidos a partir de PRP 03 (scoping de tools/skills).
   tools: z.array(z.string()).optional(),
   skills: z.array(z.string()).optional(),
   canDelegateTo: z.array(z.string()).optional(),
@@ -36,14 +38,23 @@ export interface AgentProfile {
   id: string
   name: string
   description?: string
-  /** Contenido de systemPromptFile (o '' si no se declaró) — fragmento de persona, NO el prompt completo. */
+  /** Persona completa: systemPromptFile del agente + SKILL.md de cada skill equipado, unidos. */
   personaFragment: string
   model: string
   effort: string
   isDefault: boolean
+  /** Tal como se declararon en agents.json (introspección/GET /agents) — no usar para scoping, ver resolvedToolIds. */
   tools?: string[]
   skills?: string[]
   canDelegateTo?: string[]
+  /**
+   * `tools` ∪ tools de cada skill equipado, bare ids, SIN intersectar aún con
+   * el techo del daemon ni cualificar a nombres MCP (eso es de registry.ts,
+   * que sí puede importar tools/index.ts). `undefined` ⇔ el agente no declaró
+   * `tools` ⇒ "usa el set completo" (compat hacia atrás) — los skills en ese
+   * caso solo aportan guía de prompt, no tools nuevas (ya tiene todo).
+   */
+  resolvedToolIds?: string[]
 }
 
 /** Agrupa los issues de validación de un intento de carga fallido. */
@@ -67,13 +78,17 @@ function readPersonaFile(configDir: string, file: string | undefined): string {
 
 /**
  * `configDir` es el directorio desde el que se resuelven los
- * `systemPromptFile` relativos (el directorio de agents.json). `fallback` es
- * el model/effort a usar cuando un agente no declara el suyo — lo trae el
- * caller (normalmente config.AGENT_MODEL/AGENT_EFFORT) en vez de leerlo aquí.
+ * `systemPromptFile` relativos (el directorio de agents.json). `skillsDir` es
+ * de donde se cargan los skills equipados (ver ./skills.ts) — un skill
+ * inexistente o mal formado hace fallar la carga completa, igual que un
+ * `systemPromptFile` ilegible: un agente que "cree" tener una tool/guía que
+ * en realidad no cargó es un gap silencioso de comportamiento, no un warning.
+ * `fallback` es el model/effort a usar cuando un agente no declara el suyo.
  */
 export function parseAgentsConfig(
   raw: unknown,
   configDir: string,
+  skillsDir: string,
   fallback: { model: string; effort: string },
 ): AgentProfile[] {
   const parsed = agentsFileSchema.safeParse(raw)
@@ -99,18 +114,38 @@ export function parseAgentsConfig(
     ])
   }
 
-  return entries.map((e) => ({
-    id: e.id,
-    name: e.name,
-    description: e.description,
-    personaFragment: readPersonaFile(configDir, e.systemPromptFile),
-    model: e.model ?? fallback.model,
-    effort: e.effort ?? fallback.effort,
-    isDefault: e.default ?? false,
-    tools: e.tools,
-    skills: e.skills,
-    canDelegateTo: e.canDelegateTo,
-  }))
+  return entries.map((e) => {
+    const ownPersona = readPersonaFile(configDir, e.systemPromptFile)
+    let skillFragment = ''
+    let skillTools: string[] = []
+    if (e.skills && e.skills.length > 0) {
+      let resolved: { promptFragment: string; tools: string[] }
+      try {
+        resolved = resolveSkills(skillsDir, e.skills)
+      } catch (err) {
+        const issues = err instanceof Error ? [err.message] : [String(err)]
+        throw new AgentRegistryError([`agente "${e.id}": ${issues.join('; ')}`])
+      }
+      skillFragment = resolved.promptFragment
+      skillTools = resolved.tools
+    }
+    const personaFragment = [ownPersona, skillFragment].filter(Boolean).join('\n\n')
+    const resolvedToolIds = e.tools === undefined ? undefined : [...new Set([...e.tools, ...skillTools])]
+
+    return {
+      id: e.id,
+      name: e.name,
+      description: e.description,
+      personaFragment,
+      model: e.model ?? fallback.model,
+      effort: e.effort ?? fallback.effort,
+      isDefault: e.default ?? false,
+      tools: e.tools,
+      skills: e.skills,
+      canDelegateTo: e.canDelegateTo,
+      resolvedToolIds,
+    }
+  })
 }
 
 /** El agente único "de siempre" cuando no hay agents.json — preserva el comportamiento previo byte a byte. */
@@ -135,5 +170,7 @@ export function synthesizeDefaultAgent(opts: {
     model: opts.model,
     effort: opts.effort,
     isDefault: true,
+    // Sin tools/skills declarables por env — este agente siempre tiene el set completo (compat).
+    resolvedToolIds: undefined,
   }
 }

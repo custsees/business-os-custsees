@@ -1,5 +1,42 @@
 # PRP 03 — Per-agent tools, skills, and agent→agent delegation
 
+> **Status: ✅ Done (2026-07-19).** All 5 design decisions shipped. Notable
+> as-built details:
+> - `registry-core.ts` gained a `resolvedToolIds` field (agent `tools` ∪
+>   equipped skills' tools, bare ids, unqualified) computed at parse time;
+>   `registry.ts` (which can safely import `tools/index.ts` — the core can't,
+>   without breaking `registry.test.ts`'s no-`OPENCLAW_GATEWAY_TOKEN`
+>   guarantee, since `tools/index.ts` → `mc/client.ts` → `config.js`) does the
+>   final ceiling-intersection + MCP-qualification into a concrete
+>   `effectiveAllowedTools: string[]`, always materialized (never left as the
+>   "undefined = everything" sentinel past that point) — `engine.ts` just uses
+>   it directly, no branching needed.
+> - Two circular-import traps, both solved with a dynamic `import()` inside
+>   the consuming function body: `tools/delegate.ts` needs `engine.ts`'s
+>   `runTurn` (engine → tools/index → tools/delegate would otherwise cycle
+>   back), and it also needs `registry.ts` for the same reason (registry.ts
+>   itself imports tools/index.ts for the allowlist ceiling).
+> - Delegation depth/cycle tracking uses `AsyncLocalStorage`
+>   (`delegation-context.ts`), not a parameter threaded through `TurnParams` —
+>   the SDK's `tool()` handler gets no per-turn context, and the daemon runs
+>   concurrent turns, so a module-level counter would corrupt across them.
+> - `daemon/skills/finance-analyst/` ships committed (unlike `agents.json`/
+>   `crons.json`, which are per-deployment `cp`'d config) — skills are product
+>   code, not deployment config.
+> - Run-bus attribution (`delegatedBy`) is sent by the daemon and accepted by
+>   the app's `openClawEventSchema`, but persisting/showing the delegation
+>   tree in `/ops` is explicitly **not** part of this PRP (it's daemon-only;
+>   no app files are in this PRP's own file list) — flagged as follow-up, not
+>   silently dropped.
+>
+> Verified: `registry.test.ts` (8→13 tests) + new `skills.test.ts` (5 tests),
+> all passing; live-verified via a standalone script (no `ANTHROPIC_API_KEY`
+> in this environment to run a real turn) — effective tool sets per agent,
+> the structural ceiling rejecting a simulated `tools: ["Bash"]` smuggle
+> attempt, all three delegation guards, and the composed persona including
+> the equipped skill's guidance. See `daemon/README.md`'s "Tool scoping,
+> skills, delegation" section for the full as-built picture.
+
 ## Goal
 
 Give each agent a **scoped** toolset (not every agent can touch every module),

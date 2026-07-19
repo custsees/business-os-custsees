@@ -10,6 +10,11 @@ export const openClawEventSchema = z.object({
   action: z.enum(['start', 'progress', 'end', 'error', 'document']),
   sessionKey: z.string().optional(),
   agentId: z.string().optional(), // id del agente emisor (ej. "main-agent")
+  // Presente cuando el run es un sub-turno de delegate_to_agent — el id del
+  // agente que delegó (multi-agent PRP 03). Aceptado aquí para no perderse en
+  // el parseo; la persistencia/UI dedicada (mostrar el árbol en /ops) es
+  // trabajo de seguimiento, no de esta PRP (que es enteramente daemon-side).
+  delegatedBy: z.string().optional(),
   timestamp: z.string().optional(),
   error: z.string().optional(),
   prompt: z.string().optional(),

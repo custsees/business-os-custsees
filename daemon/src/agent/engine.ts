@@ -7,10 +7,11 @@ import { getOverrides } from './commands.js'
 import { buildSystemPrompt } from './system-prompt.js'
 import { questions } from './questions.js'
 import { validateUrl, validateInput, MAX_DOWNLOAD_SIZE } from '../security.js'
-import { businessOsServer, BUSINESS_OS_TOOL_NAMES } from './tools/index.js'
+import { businessOsServer } from './tools/index.js'
 import { TurnTranslator, type AppSseEvent, type UsageMeta, type UserQuestion } from './translate.js'
 import { resolveLocale, messages } from '../i18n.js'
-import { registry } from './registry.js'
+import { registry, type AgentProfile } from './registry.js'
+import { withDelegationHop } from './delegation-context.js'
 
 export const AGENT_HOME = path.join(config.DATA_DIR, 'agent-home')
 
@@ -133,14 +134,23 @@ async function buildPrompt(p: TurnParams): Promise<string | AsyncIterable<any>> 
   return stream()
 }
 
-/** Ejecuta un turno del agente y traduce el stream del SDK a eventos de la app. */
+/**
+ * Ejecuta un turno del agente y traduce el stream del SDK a eventos de la
+ * app. Envuelto en withDelegationHop: así delegate_to_agent (tools/delegate.ts)
+ * puede ver la cadena de agentes de la delegación en curso (cycle/depth guard)
+ * sin que cada capa tenga que pasarla explícitamente — ver ./delegation-context.ts.
+ */
 export async function runTurn(p: TurnParams): Promise<TurnResult> {
+  const agent = registry.resolve(p.agentId)
+  return withDelegationHop(agent.id, () => runTurnForAgent(p, agent))
+}
+
+async function runTurnForAgent(p: TurnParams, agent: AgentProfile): Promise<TurnResult> {
   const abort = p.abort ?? new AbortController()
   const timeout = setTimeout(
     () => abort.abort(new Error(`turno excedió AGENT_TIMEOUT_MS (${config.AGENT_TIMEOUT_MS}ms)`)),
     config.AGENT_TIMEOUT_MS,
   )
-  const agent = registry.resolve(p.agentId)
   const overrides = getOverrides(agent)
   const effort = (p.effort && p.effort !== 'default' ? p.effort : overrides.effort) as Options['effort']
   const locale = resolveLocale(p.locale)
@@ -163,11 +173,15 @@ export async function runTurn(p: TurnParams): Promise<TurnResult> {
     effort,
     systemPrompt: buildSystemPrompt(agent, locale),
     includePartialMessages: true,
-    // Servidor MCP business-os (opera el tablero, calendario, finanzas, push) +
-    // herramientas de lectura/investigación integradas.
+    // Servidor MCP business-os (opera el tablero, calendario, finanzas, push,
+    // delegate_to_agent) + herramientas de lectura/investigación integradas.
     mcpServers: { 'business-os': businessOsServer },
-    allowedTools: [...BUSINESS_OS_TOOL_NAMES, 'WebSearch', 'WebFetch', 'Read', 'TodoWrite'],
-    // Herramientas destructivas solo si se habilita explícitamente.
+    // Tools de ESTE agente (registry.ts: agent.tools ∪ skills, ∩ el techo
+    // daemon-wide, + delegate_to_agent si canDelegateTo lo habilita). Sin
+    // `tools` declarado en agents.json ⇒ el set completo de siempre.
+    allowedTools: agent.effectiveAllowedTools,
+    // Herramientas destructivas solo si se habilita explícitamente — el
+    // scoping por agente SOLO puede restar, nunca las vuelve a sumar.
     disallowedTools: config.ALLOW_CODING_TOOLS ? [] : ['Bash', 'Edit', 'Write'],
     // 'default' + canUseTool: las herramientas corren sin prompt (auto-allow)
     // salvo AskUserQuestion, que se intercepta para renderizar el QuestionCard.

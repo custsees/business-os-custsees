@@ -14,6 +14,8 @@ interface EventBase {
    */
   prompt?: string
   agentId?: string
+  /** Presente cuando este run es un sub-turno de delegate_to_agent (ver ../agent/tools/delegate.ts) — el id del agente que delegó. */
+  delegatedBy?: string
   silent?: boolean
 }
 
