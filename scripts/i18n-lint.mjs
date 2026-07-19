@@ -16,17 +16,13 @@ const SRC = join(ROOT, 'src')
 
 const SKIP_DIRS = new Set(['node_modules', '.next', 'dist', 'build', 'standalone'])
 
-// Files that are legitimately exempt from this pass. Two categories:
-//  1. Confirmed dead code (not imported anywhere) — CalendarGrid/CalendarHeader,
-//     see PRPs/epics/i18n/02-string-externalization.md.
-//  2. Surfaces genuinely out of scope for the i18n epic's first sweep (PRP-02
-//     covered Chat, Board, Calendar, Finances, Brain, Ops, Settings, Auth only)
-//     — Canvas/Draw3, the Command Center voice HUD, Notifications, the global
-//     Search dialog, and shared Header/RuntimeStatusPill/KeyboardShortcutsHelp.
-//     Remove an entry here once its surface gets its own migration pass.
+// Files that are legitimately exempt from this pass: surfaces genuinely out of
+// scope for the i18n epic's first sweep (PRP-02 covered Chat, Board, Calendar,
+// Finances, Brain, Ops, Settings, Auth only) — Canvas/Draw3, the Command
+// Center voice HUD, Notifications, the global Search dialog, and shared
+// Header/RuntimeStatusPill/KeyboardShortcutsHelp. Remove an entry here once
+// its surface gets its own migration pass.
 const ALLOWLIST_FILES = [
-  'src/features/calendar/components/CalendarGrid.tsx',
-  'src/features/calendar/components/CalendarHeader.tsx',
   'src/app/(main)/draw3/page.tsx',
   'src/features/draw/',
   'src/features/draw3/',

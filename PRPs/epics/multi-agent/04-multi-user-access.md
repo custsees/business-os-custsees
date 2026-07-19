@@ -25,11 +25,12 @@
 >   database-backed) — `{owner/admin: 'all', member: ['assistant']}` — a
 >   deployment operator edits it to match their own `agents.json` fleet, same
 >   spirit as `.env.example`.
-> - **AgentPicker is a simpler, standalone component**, not wired into
->   `ModelPicker.tsx`'s full keyboard-navigation machinery — it's a new,
->   isolated addition to an already very large component (`ChatPanel.tsx`);
->   deepening that integration is follow-up polish, not required by this
->   PRP's acceptance criteria.
+> - **AgentPicker is a standalone component**, not wired into `ChatPanel.tsx`'s
+>   own state beyond the shared `agent-store.ts` — it's a new, isolated
+>   addition to an already very large component. It now mirrors
+>   `ModelPicker.tsx`'s keyboard-navigation machinery (↑↓/Enter/Esc,
+>   scroll-into-view, preselect-current) rather than only supporting Esc, a
+>   follow-up polish pass done post-epic (2026-07-19).
 > - Selecting an agent updates a small Zustand store (`agent-store.ts`,
 >   mirroring `model-store.ts`) that `sendMessage` reads on every REAL turn —
 >   it does **not** use the `/use <id>` inline-command indirection `/model`/
