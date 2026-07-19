@@ -72,6 +72,12 @@ Next.js (Vercel funciona out-of-the-box; setea las mismas env vars).
 o desde cero con `bash deploy/vps-bootstrap.sh` (instala Docker, genera secretos,
 levanta todo). Ver [`DEPLOY.md`](DEPLOY.md).
 
+**¿Vas a reusar este repo para varias familias/empresas?** Trátalo como
+template, no como una instalación más — nunca le metas secretos ni
+`agents.json`/`crons.json` reales de un cliente. Estrategia completa (clon
+directo vs. fork por cliente, checklist por instalación, cómo jalar mejoras
+del framework después) en [`docs/MULTI-DEPLOYMENT.md`](docs/MULTI-DEPLOYMENT.md).
+
 ### Base de datos (Supabase)
 
 1. Crea un proyecto en Supabase y copia URL + anon key + service-role key al `.env.local`.

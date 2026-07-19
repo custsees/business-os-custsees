@@ -43,6 +43,11 @@ services:
       - daemon-data:/data
       # crons.json montado de solo lectura (edítalo en el host).
       - ./daemon/crons.json:/daemon/crons.json:ro
+      # agents.json NO se monta: si no existe en el host, Docker crearía un
+      # directorio vacío en su lugar y el daemon (fail-fast por diseño en
+      # agents.json — ver registry.ts) no arrancaría. Si personalizas la
+      # flota, el Dockerfile ya la copia (COPY . .) — reconstruye la imagen
+      # (`docker compose up -d --build`) para que un cambio surta efecto.
     restart: unless-stopped
     logging:
       driver: json-file

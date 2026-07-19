@@ -64,6 +64,16 @@ Surfaces: `/chat` (+ Live voice tab), `/board`, `/calendar`, `/draw3` (canvas),
 `/segundo-cerebro` (Artificial Brain), `/finanzas`, `/ops`, `/conversations`,
 `/settings`. `/command-center` redirects to `/chat?tab=live`.
 
+## Reusing this repo across installations
+
+This repo is a **template/framework**, not a live installation — it should
+never carry a real client's secrets, Supabase project, or `agents.json`/
+`crons.json` (both git-ignored for exactly this reason). Every family/company
+gets its own fresh clone + own Supabase project; see
+`docs/MULTI-DEPLOYMENT.md` for the full strategy (config-only vs. per-client
+repo, the per-installation checklist, and how to pull framework updates into
+an existing installation later) before standing up a new one.
+
 ## First-run setup (you can drive all of this)
 
 1. `npm install`, then `cp .env.example .env.local` and fill it — every variable

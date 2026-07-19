@@ -1,0 +1,118 @@
+# Multi-deployment — reusing this repo as a white-label template
+
+This repo is the **framework**, not a live installation. The goal: stand up a
+new, fully independent instance for each family or company (own Supabase
+project, own daemon, own agent fleet) **without ever touching or committing
+anything installation-specific here**. This doc is the strategy for doing that
+repeatably, plus the exact commands per target (local machine, fresh VPS).
+
+## The boundary: framework vs. installation
+
+| Lives in this repo (shared, versioned, never client-specific) | Lives only on the installation (never committed here) |
+|---|---|
+| `src/`, `daemon/src/`, `supabase/migrations/`, `docs/`, `PRPs/`, `daemon/skills/` (product code — see `PRPs/epics/multi-agent/03-tools-skills-delegation.md`'s status note on why skills are committed, unlike agent/cron config) | `.env.local` (app), `daemon/.env` (daemon dev), root `.env` (docker) |
+| `.env.example`, `daemon/.env.example` | The Supabase **project** itself — its own URL/keys, its own data, its own copy of the schema (via `db push`) |
+| `daemon/agents.example.json`, `daemon/crons.example.json` (demo/reference fleet + jobs) | `daemon/agents.json` — this installation's real agent fleet (git-ignored) |
+| | `daemon/crons.json` — this installation's real cron jobs (git-ignored) |
+
+Both `agents.json` and `crons.json` are git-ignored (`daemon/.gitignore`) —
+copying either from its `.example` and editing it can never accidentally get
+committed back into this repo, no matter which clone you're standing in.
+
+## Two deployment targets (both already scripted end-to-end)
+
+**Local machine** (dev, testing, or a family running their own hardware) —
+follow `AGENTS.md`'s "First-run setup": clone, `npm install`,
+`cp .env.example .env.local` (+ `cp daemon/.env.example daemon/.env`), link +
+push a **new** Supabase project, `npm run dev` + `npm run dev -w daemon`.
+
+**Fresh VPS** (production) — already a single idempotent script:
+
+```bash
+git clone https://github.com/custsees/business-os-custsees.git business-os-<client>
+cd business-os-<client>
+bash deploy/vps-bootstrap.sh   # asks for Supabase/Anthropic/etc, writes .env, docker compose up
+```
+
+`deploy/vps-bootstrap.sh` won't overwrite an existing `.env` (safe to re-run)
+and auto-creates `daemon/crons.json` from the example if missing. It does
+**not** auto-create `daemon/agents.json` — leaving it absent preserves the
+"no agents.json ⇒ one default agent from your `.env`" behavior. If you want a
+custom fleet for this installation: `cp daemon/agents.example.json
+daemon/agents.json` and edit it **before** `docker compose up -d --build`
+(the Dockerfile `COPY`s it at build time; unlike `crons.json`, it is not
+bind-mounted, so a later edit needs a rebuild, not just a restart — see the
+comment in `docker-compose.yml`).
+
+Both targets are already "one clone = one installation." What was missing
+(closed 2026-07-19) was `agents.json` never being git-ignored — anyone who
+customized a fleet locally risked committing their real persona/config into
+this shared repo on their next broad `git add`.
+
+## The one real decision: config-only, or code-diverging?
+
+Every installation needs its **own config** (above) no matter what. The
+question that decides your git topology is whether any installation will ever
+need **code** that shouldn't go back into this shared template — a bespoke
+feature, custom branding, a one-off tool.
+
+**Start here — config-only (recommended default):** don't create a new repo
+at all. Every installation is just a `git clone` (or later, a `git pull`) of
+this exact repo, on its own machine/VPS, with its own git-ignored config and
+its own Supabase project. Shipping a framework improvement to an existing
+installation is `git pull` + restart. Zero repo-management overhead. This
+covers the common case — different families/companies mostly differ by data
+and agent persona text, not code.
+
+**Graduate only the installation that actually needs it:** the first time a
+specific family/company needs a real code change that shouldn't land in the
+shared template (custom theming, a bespoke feature, a client-only tool):
+
+```bash
+# from a fresh clone of the template, for that ONE client:
+git remote rename origin upstream
+git remote add origin <new-empty-repo-url-for-this-client>
+git push -u origin main
+```
+
+That installation now has its own repo + history. Its custom commits live
+there. To pull future framework improvements into it later:
+
+```bash
+git fetch upstream
+git merge upstream/main
+```
+
+Don't do this preemptively for every installation — it adds real overhead
+(tracking an upstream remote, resolving merge conflicts on every framework
+update) for a divergence that may never happen. Graduate one installation at
+a time, only when it actually needs custom code.
+
+(Equivalently, GitHub's "Use this template" button does the same thing in one
+click — new repo, fresh history — if you'd rather not run the remote
+commands by hand. Add `upstream` afterward the same way if you want that
+installation to be able to pull framework updates later.)
+
+## Per-installation checklist
+
+1. `git clone` into its own directory / its own VPS — never reuse another
+   installation's checkout.
+2. New Supabase project (`npx supabase link --project-ref <ref> && npx supabase db push`) — never point two installations at the same project.
+3. Local: `.env.local` + `daemon/.env`. VPS: `bash deploy/vps-bootstrap.sh`.
+   Either way: this installation's own `OWNER_EMAIL`, own
+   `OPENCLAW_GATEWAY_TOKEN`, own `ANTHROPIC_API_KEY`.
+4. Optional: `cp daemon/agents.example.json daemon/agents.json` → this
+   family/company's own agent fleet and personas.
+5. Optional: `cp daemon/crons.example.json daemon/crons.json` → this
+   installation's own scheduled jobs.
+6. Never `git push` any of the above back to `custsees/business-os-custsees`.
+7. To pull framework improvements later: `git pull` (config-only path) or
+   `git fetch upstream && git merge upstream/main` (graduated path).
+
+## Hard rule for this repo specifically
+
+This repo's own git history should only ever contain framework code and
+`.example` configs — never a real `OWNER_EMAIL`, API key, Supabase project
+ref, or a specific family/company's actual `agents.json`/`crons.json`. If you
+ever need to test something live against this checkout, use disposable/dummy
+credentials and don't commit the result.
