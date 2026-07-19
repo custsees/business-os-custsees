@@ -60,6 +60,8 @@ Request body the app forwards to your daemon:
   "sdkSessionId": "string?",      // the daemon/SDK session to resume
   "audioUrl": "string?",
   "imageUrl": "string?",
+  "locale": "string?",            // "es" | "en" — the app resolves getLocale() server-side, no client change needed
+  "agentId": "string?",           // which agent (daemon/agents.json) — absent/unknown ⇒ the registry default
   "context": "string?"            // extra context the app injects (see below)
 }
 ```
@@ -72,8 +74,13 @@ Request body the app forwards to your daemon:
   `Bearer ${OPENCLAW_GATEWAY_TOKEN}` } })` and **proxies `upstream.body` straight to the
   browser** (no buffering). `maxDuration = 300` on Vercel; the daemon caps turns at 600s. If
   the Vercel function dies first, the turn is recovered via `POST /api/chat/complete` + push.
-- The daemon interprets inline commands like `/model <name>` and `/effort <level>` without
-  touching the real agent, replying with SSE events (`model_changed`, text).
+- The daemon interprets inline commands like `/model <name>`, `/effort <level>`, `/agents`,
+  and `/use <id>` without touching the real agent, replying with SSE events (`model_changed`,
+  `effort_changed`, text). `agentId` is **not yet authorized server-side** — the app forwards
+  whatever the client sends as-is; the multi-user-access epic PRP adds the role→agent
+  enforcement (today nothing distinguishes what one agent vs. another can *do*, since tool
+  scoping per agent is the next multi-agent PRP, so forwarding it unchecked doesn't yet open
+  new surface).
 
 **SSE event shape** the daemon must emit (`data: {json}\n\n`, ending with `data: [DONE]\n\n`).
 At minimum:

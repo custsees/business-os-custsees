@@ -75,4 +75,8 @@ export const registry = {
   list(): AgentProfile[] {
     return ensureLoaded().list
   },
+  /** A diferencia de resolve(), no cae al default — para validar un id antes de fijarlo (p.ej. /use). */
+  exists(id: string): boolean {
+    return ensureLoaded().byId.has(id)
+  },
 }

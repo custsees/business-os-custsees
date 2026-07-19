@@ -28,6 +28,10 @@ interface DaemonMessages {
   effortReset: (value: string) => string
   effortInvalid: (value: string) => string
   effortChanged: (displayName: string) => string
+  agentsAvailable: (list: string) => string
+  agentActiveSuffix: string
+  agentUnknown: (id: string) => string
+  agentSwitched: (name: string, id: string) => string
   interrupted: string
   localeDirective: (locale: Locale) => string
   modelDescriptions: Record<string, string>
@@ -45,6 +49,10 @@ const MESSAGES: Record<Locale, DaemonMessages> = {
     effortReset: (value) => `Esfuerzo restablecido a **${value}**.`,
     effortInvalid: (value) => `Nivel \`${value}\` inválido. Usa \`/effort\` para ver la lista.`,
     effortChanged: (displayName) => `Esfuerzo cambiado a **${displayName}**.`,
+    agentsAvailable: (list) => `Agentes disponibles:\n${list}\n\nUsa \`/use <id>\` para hablar con otro.`,
+    agentActiveSuffix: ' (en uso)',
+    agentUnknown: (id) => `No conozco al agente \`${id}\`. Usa \`/agents\` para ver la lista.`,
+    agentSwitched: (name, id) => `Ahora hablas con **${name}** (\`${id}\`). Empiezo una sesión nueva con esta persona.`,
     interrupted: 'Turno interrumpido.',
     localeDirective: (locale) =>
       `El usuario prefiere comunicarse en "${locale}". Responde en ese idioma salvo que el usuario cambie explícitamente de idioma durante la conversación.`,
@@ -72,6 +80,10 @@ const MESSAGES: Record<Locale, DaemonMessages> = {
     effortReset: (value) => `Effort reset to **${value}**.`,
     effortInvalid: (value) => `Invalid level \`${value}\`. Use \`/effort\` to see the list.`,
     effortChanged: (displayName) => `Effort switched to **${displayName}**.`,
+    agentsAvailable: (list) => `Available agents:\n${list}\n\nUse \`/use <id>\` to talk to another one.`,
+    agentActiveSuffix: ' (in use)',
+    agentUnknown: (id) => `I don't know agent \`${id}\`. Use \`/agents\` to see the list.`,
+    agentSwitched: (name, id) => `You're now talking to **${name}** (\`${id}\`). Starting a fresh session with this persona.`,
     interrupted: 'Turn interrupted.',
     localeDirective: (locale) =>
       `The user prefers to communicate in "${locale}". Reply in that language unless the user explicitly switches languages during the conversation.`,

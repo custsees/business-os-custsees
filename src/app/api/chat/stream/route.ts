@@ -98,6 +98,11 @@ export async function POST(request: Request) {
         ...(typeof body['sdkSessionId'] === 'string' && { sdkSessionId: body['sdkSessionId'] }),
         ...(typeof body['audioUrl'] === 'string' && { audioUrl: body['audioUrl'] }),
         ...(typeof body['imageUrl'] === 'string' && { imageUrl: body['imageUrl'] }),
+        // Sin autorización de rol todavía (llega en la PRP de multi-user access) —
+        // el daemon hoy corre lo que se le pida; nada distingue agentes aún
+        // (tools sin scoping — PRP siguiente), así que reenviar tal cual no abre
+        // superficie nueva por ahora.
+        ...(typeof body['agentId'] === 'string' && { agentId: body['agentId'] }),
         ...(contextParam && { context: contextParam }),
       }),
       signal: request.signal,

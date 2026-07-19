@@ -10,6 +10,8 @@ export const cronJobSchema = z.object({
   model: z.string().optional(),
   effort: z.string().optional(),
   timeoutMs: z.number().optional(),
+  /** Agente del registro (ver ../agent/registry.ts) que corre este job. Ausente ⇒ el agente por defecto. */
+  agentId: z.string().optional(),
 })
 
 export type CronJobConfig = z.infer<typeof cronJobSchema>

@@ -1,6 +1,7 @@
-import { config } from '../config.js'
 import type { AppSseEvent } from './translate.js'
 import { messages, type Locale } from '../i18n.js'
+import { registry, type AgentProfile } from './registry.js'
+import { agentPinStore } from '../sessions/agent-pin.js'
 
 export interface ModelEntry {
   value: string
@@ -37,12 +38,26 @@ export function effortDescription(value: string, locale: Locale): string {
   return messages(locale).effortDescriptions[value] ?? ''
 }
 
-// Overrides globales del daemon (coincide con la UX del picker: un modelo activo)
-let currentModel = config.AGENT_MODEL
-let currentEffort = config.AGENT_EFFORT
+/**
+ * Overrides de model/effort, uno por AGENTE (no un solo global daemon-wide —
+ * demovido desde PRP multi-agent 01). Cada entrada se siembra perezosamente
+ * con el model/effort DECLARADO del agente (agents.json, o el fallback env
+ * del agente por defecto) la primera vez que se toca; `/model`/`/effort`
+ * mutan solo la entrada del agente activo en esa conversación.
+ */
+const overridesByAgent = new Map<string, { model: string; effort: string }>()
 
-export function getOverrides(): { model: string; effort: string } {
-  return { model: currentModel, effort: currentEffort }
+function ensureOverrides(agent: AgentProfile): { model: string; effort: string } {
+  let o = overridesByAgent.get(agent.id)
+  if (!o) {
+    o = { model: agent.model, effort: agent.effort }
+    overridesByAgent.set(agent.id, o)
+  }
+  return o
+}
+
+export function getOverrides(agent: AgentProfile): { model: string; effort: string } {
+  return { ...ensureOverrides(agent) }
 }
 
 export function resolveModel(input: string): ModelEntry | null {
@@ -55,38 +70,53 @@ export function resolveModel(input: string): ModelEntry | null {
   )
 }
 
-export function setModel(value: string): void {
-  currentModel = value
+export function setModel(agent: AgentProfile, value: string): void {
+  ensureOverrides(agent).model = value
 }
 
-export function setEffort(value: string): void {
-  currentEffort = value
+export function setEffort(agent: AgentProfile, value: string): void {
+  ensureOverrides(agent).effort = value
+}
+
+/** "/effort default" vuelve al esfuerzo DECLARADO de este agente (no a un env global). */
+export function resetEffort(agent: AgentProfile): void {
+  ensureOverrides(agent).effort = agent.effort
 }
 
 /**
  * Comandos inline que el daemon resuelve SIN invocar al agente:
- * `/model <nombre>`, `/model`, `/effort <nivel|default>`, `/effort`.
- * Devuelve la secuencia de eventos SSE a emitir, o null si no es un comando.
- * `locale` es el de quien escribe el turno (ver ../i18n.ts) — resuelto por el
- * caller (chat.ts), nunca adivinado aquí.
+ * `/model`, `/effort`, `/agents`, `/use <id>`. Devuelve la secuencia de
+ * eventos SSE a emitir, o null si no es un comando.
+ *
+ * `locale` es el de quien escribe (ver ../i18n.ts). `agent` es el agente
+ * ACTUALMENTE resuelto para este chatKey (ver engine.ts) — /model y /effort
+ * quedan acotados a él. `pinKey` es el chatKey base (sin el sufijo de agente
+ * que Telegram compone — ver ../sessions/agent-pin.ts) donde /use persiste la
+ * selección para turnos futuros de esta conversación.
  */
-export function tryInlineCommand(message: string, locale: Locale): AppSseEvent[] | null {
+export function tryInlineCommand(
+  message: string,
+  locale: Locale,
+  pinKey: string,
+  agent: AgentProfile,
+): AppSseEvent[] | null {
   const trimmed = message.trim()
   if (!trimmed.startsWith('/')) return null
   const [cmd, ...rest] = trimmed.split(/\s+/)
   const arg = rest.join(' ')
   const t = messages(locale)
+  const overrides = getOverrides(agent)
 
   if (cmd === '/model') {
     if (!arg) {
-      const list = MODELS.map((e) => `- \`${e.value}\` — ${e.displayName}${e.value === currentModel ? t.modelActiveSuffix : ''}`).join('\n')
+      const list = MODELS.map((e) => `- \`${e.value}\` — ${e.displayName}${e.value === overrides.model ? t.modelActiveSuffix : ''}`).join('\n')
       return [{ type: 'result', text: t.modelsAvailable(list) }]
     }
     const entry = resolveModel(arg)
     if (!entry) {
       return [{ type: 'result', text: t.modelUnknown(arg) }]
     }
-    setModel(entry.value)
+    setModel(agent, entry.value)
     return [
       { type: 'model_changed', model: entry.value, display: entry.displayName, resolved: entry.value },
       { type: 'result', text: t.modelChanged(entry.displayName, entry.value) },
@@ -95,25 +125,41 @@ export function tryInlineCommand(message: string, locale: Locale): AppSseEvent[]
 
   if (cmd === '/effort') {
     if (!arg) {
-      const list = EFFORTS.map((e) => `- \`${e.value}\`${e.value === currentEffort ? t.effortActiveSuffix : ''} — ${effortDescription(e.value, locale)}`).join('\n')
+      const list = EFFORTS.map((e) => `- \`${e.value}\`${e.value === overrides.effort ? t.effortActiveSuffix : ''} — ${effortDescription(e.value, locale)}`).join('\n')
       return [{ type: 'result', text: t.effortsAvailable(list) }]
     }
     if (arg === 'default') {
-      setEffort(config.AGENT_EFFORT)
+      resetEffort(agent)
       return [
-        { type: 'effort_changed', effort: config.AGENT_EFFORT },
-        { type: 'result', text: t.effortReset(config.AGENT_EFFORT) },
+        { type: 'effort_changed', effort: agent.effort },
+        { type: 'result', text: t.effortReset(agent.effort) },
       ]
     }
     const entry = EFFORTS.find((e) => e.value === arg.toLowerCase())
     if (!entry) {
       return [{ type: 'result', text: t.effortInvalid(arg) }]
     }
-    setEffort(entry.value)
+    setEffort(agent, entry.value)
     return [
       { type: 'effort_changed', effort: entry.value },
       { type: 'result', text: t.effortChanged(entry.displayName) },
     ]
+  }
+
+  if (cmd === '/agents') {
+    const list = registry.list()
+      .map((a) => `- \`${a.id}\` — ${a.name}${a.id === agent.id ? t.agentActiveSuffix : ''}${a.description ? `: ${a.description}` : ''}`)
+      .join('\n')
+    return [{ type: 'result', text: t.agentsAvailable(list) }]
+  }
+
+  if (cmd === '/use') {
+    if (!arg || !registry.exists(arg)) {
+      return [{ type: 'result', text: t.agentUnknown(arg) }]
+    }
+    agentPinStore.set(pinKey, arg)
+    const target = registry.resolve(arg)
+    return [{ type: 'result', text: t.agentSwitched(target.name, target.id) }]
   }
 
   return null

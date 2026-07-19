@@ -140,12 +140,22 @@ export async function runTurn(p: TurnParams): Promise<TurnResult> {
     () => abort.abort(new Error(`turno excedió AGENT_TIMEOUT_MS (${config.AGENT_TIMEOUT_MS}ms)`)),
     config.AGENT_TIMEOUT_MS,
   )
-  const overrides = getOverrides()
-  const effort = (p.effort && p.effort !== 'default' ? p.effort : overrides.effort) as Options['effort']
-  const resume = p.sdkSessionId ?? (p.newSession || p.ephemeral ? undefined : await sessionStore.get(p.chatKey))
-  const translator = new TurnTranslator(p.onEvent, { model: overrides.model })
-  const locale = resolveLocale(p.locale)
   const agent = registry.resolve(p.agentId)
+  const overrides = getOverrides(agent)
+  const effort = (p.effort && p.effort !== 'default' ? p.effort : overrides.effort) as Options['effort']
+  const locale = resolveLocale(p.locale)
+
+  // Una conversación queda atada a UN agente durante su vida (PRP multi-agent
+  // 02): si el chatKey ya tenía una sesión SDK bajo OTRO agente, no la
+  // reanudamos (evita que la persona/toolset de un agente se filtre a otro) —
+  // arrancamos sesión nueva, igual que newSession/ephemeral.
+  const stored = p.sdkSessionId || p.newSession || p.ephemeral ? undefined : await sessionStore.get(p.chatKey)
+  const agentMismatch = !!stored && stored.agentId !== agent.id
+  if (agentMismatch) {
+    log.info({ chatKey: p.chatKey, from: stored!.agentId, to: agent.id }, 'agente distinto para este chatKey — sesión SDK nueva (sin bleed de persona)')
+  }
+  const resume = p.sdkSessionId ?? (agentMismatch ? undefined : stored?.sdkSessionId)
+  const translator = new TurnTranslator(p.onEvent, { model: overrides.model })
 
   const options: Options = {
     resume,
@@ -192,7 +202,7 @@ export async function runTurn(p: TurnParams): Promise<TurnResult> {
   }
 
   if (translator.sessionId && !p.ephemeral) {
-    await sessionStore.set(p.chatKey, translator.sessionId)
+    await sessionStore.set(p.chatKey, translator.sessionId, agent.id)
   }
   log.info(
     { chatKey: p.chatKey, sessionId: translator.sessionId, ms: Date.now() - started, errored: translator.errored },

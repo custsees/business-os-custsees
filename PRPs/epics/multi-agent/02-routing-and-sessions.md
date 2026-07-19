@@ -1,5 +1,19 @@
 # PRP 02 — Turn routing + agent-aware sessions + per-agent model
 
+> **Status: ✅ Done (2026-07-19).** All 5 design decisions shipped. One
+> addition beyond the file list: `daemon/src/sessions/agent-pin.ts` (new) — a
+> small persisted `chatKey → agentId` map (same idiom as `scheduler/state.ts`)
+> backs both `/use` and Telegram's per-chat agent selection with ONE
+> mechanism instead of two, since Telegram's "restart-safe /use" and web's
+> "conversation stays pinned to an agent" turned out to be the same problem.
+> Verified live (curl): per-agent `/model`/`/effort` isolation (changing one
+> agent's model doesn't touch another's), `/agents` listing, `/use` validation
+> + switch + restart-survival, and — via a small standalone script rather than
+> a real turn (no `ANTHROPIC_API_KEY` in this environment) — the
+> session-mismatch-triggers-fresh-session logic in `sessions/store.ts` and
+> `crons.json`'s new `agentId` field parsing. See `daemon/README.md`'s "Turn
+> routing per agent" section for the full as-built picture.
+
 ## Goal
 
 Route each turn (web, Telegram, cron) to a **specific agent** from the registry,

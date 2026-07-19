@@ -3,8 +3,11 @@ import path from 'node:path'
 import { config } from '../config.js'
 import { log } from '../log.js'
 
-interface SessionEntry {
+export interface SessionEntry {
   sdkSessionId: string
+  /** Agente (registry.ts) al que está atado este chatKey — ver engine.ts: un
+   *  mismatch dispara una sesión SDK nueva en vez de reanudar bajo otra persona. */
+  agentId: string
   updatedAt: string
 }
 
@@ -39,14 +42,14 @@ class SessionStore {
     }).catch((err) => log.error({ err }, 'no se pudo persistir sessions.json'))
   }
 
-  async get(chatKey: string): Promise<string | undefined> {
+  async get(chatKey: string): Promise<SessionEntry | undefined> {
     const map = await this.load()
-    return map[chatKey]?.sdkSessionId
+    return map[chatKey]
   }
 
-  async set(chatKey: string, sdkSessionId: string): Promise<void> {
+  async set(chatKey: string, sdkSessionId: string, agentId: string): Promise<void> {
     const map = await this.load()
-    map[chatKey] = { sdkSessionId, updatedAt: new Date().toISOString() }
+    map[chatKey] = { sdkSessionId, agentId, updatedAt: new Date().toISOString() }
     this.persist()
   }
 

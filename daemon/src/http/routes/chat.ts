@@ -3,11 +3,13 @@ import { SseWriter } from '../sse.js'
 import { runTurn } from '../../agent/engine.js'
 import { tryInlineCommand } from '../../agent/commands.js'
 import { sessionStore } from '../../sessions/store.js'
+import { agentPinStore } from '../../sessions/agent-pin.js'
 import { turnRegistry } from '../../agent/turn-registry.js'
 import { questions } from '../../agent/questions.js'
 import { reportStart } from '../../mc/events.js'
 import { log } from '../../log.js'
 import { resolveLocale } from '../../i18n.js'
+import { registry } from '../../agent/registry.js'
 
 interface ChatStreamBody {
   message?: string
@@ -21,10 +23,23 @@ interface ChatStreamBody {
   context?: string
   /** Locale del usuario que envía el turno (ver ../../i18n.ts) — la app lo resuelve vía getLocale(). */
   locale?: string
+  /** Agente elegido para este turno (ver ../../agent/registry.ts). Ausente ⇒ el pin de la conversación, o el default. */
+  agentId?: string
 }
 
 function chatKeyOf(body: ChatStreamBody): string {
   return body.chatSessionId ?? 'mc-web'
+}
+
+/**
+ * Resuelve el agente de esta conversación: el `agentId` explícito del turno
+ * (la app lo manda tras elegirlo en el picker — PRP multi-agent 04) gana; si
+ * no viene, cae al pin persistido por `/use` (../../agent/commands.ts); si
+ * tampoco hay pin, el default del registro. Nunca lanza.
+ */
+function resolveAgent(chatKey: string, explicitAgentId: string | undefined) {
+  const pinned = agentPinStore.get(chatKey)
+  return registry.resolve(explicitAgentId ?? pinned)
 }
 
 export function registerChatRoutes(): void {
@@ -37,17 +52,18 @@ export function registerChatRoutes(): void {
     }
     const sse = new SseWriter(res)
     const locale = resolveLocale(body.locale)
+    const chatKey = chatKeyOf(body)
+    const agent = resolveAgent(chatKey, body.agentId)
 
-    // Comandos inline (/model, /effort): cero llamadas al modelo, sin turno.
-    const inline = tryInlineCommand(message, locale)
+    // Comandos inline (/model, /effort, /agents, /use): cero llamadas al modelo, sin turno.
+    const inline = tryInlineCommand(message, locale, chatKey, agent)
     if (inline) {
-      log.info({ message }, 'inline command (no agent invocation)')
+      log.info({ message, agentId: agent.id }, 'inline command (no agent invocation)')
       for (const event of inline) sse.frame(event)
       sse.done()
       return
     }
 
-    const chatKey = chatKeyOf(body)
     const turnId = body.turnId ?? `web-${Date.now()}`
 
     // Turno "server-owned": vive en el registro. El stream SSE es solo un
@@ -63,7 +79,7 @@ export function registerChatRoutes(): void {
     })
     const unsubscribe = turn.subscribe((e) => sse.frame(e), false)
 
-    void reportStart({ runId: turnId, source: 'business-os', prompt: message })
+    void reportStart({ runId: turnId, source: 'business-os', prompt: message, agentId: agent.id })
 
     const result = await runTurn({
       chatKey,
@@ -73,6 +89,7 @@ export function registerChatRoutes(): void {
       context: body.context,
       imageUrl: body.imageUrl,
       locale,
+      agentId: agent.id,
       onEvent: (e) => turn.push(e),
       abort: turn.abort,
     })
@@ -156,19 +173,22 @@ export function registerChatRoutes(): void {
       return
     }
     const locale = resolveLocale(body.locale)
-    const inline = tryInlineCommand(message, locale)
+    const chatKey = chatKeyOf(body)
+    const agent = resolveAgent(chatKey, body.agentId)
+    const inline = tryInlineCommand(message, locale, chatKey, agent)
     if (inline) {
       const text = inline.filter((e) => e.type === 'result').map((e) => (e as { text: string }).text).join('\n')
       json(res, 200, { response: text })
       return
     }
     const result = await runTurn({
-      chatKey: chatKeyOf(body),
+      chatKey,
       message,
       sdkSessionId: body.sdkSessionId,
       effort: body.effort,
       context: body.context,
       locale,
+      agentId: agent.id,
       onEvent: () => {},
     })
     json(res, result.errored ? 500 : 200, { response: result.text, sessionId: result.sessionId })

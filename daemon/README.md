@@ -85,10 +85,11 @@ The real boundary is the preamble + no destructive tools by default
 ## Cron jobs
 
 `cp daemon/crons.example.json daemon/crons.json` and edit. Jobs:
-`{ id, label?, schedule, prompt, silent?, enabled?, model?, effort?, timeoutMs? }`.
+`{ id, label?, schedule, prompt, silent?, enabled?, model?, effort?, timeoutMs?, agentId? }`.
 `id` is the immutable history key (`conversations.prompt === id`). Runs post to
 the app's run bus with `source:'cron'` and surface in `/ops`, the Automatizaciones
-thread, and the brain's Acciones room.
+thread, and the brain's Acciones room. `agentId` picks which agent (below) runs the
+job; omit it to use the registry default.
 
 ## Agent fleet (multi-agent epic, PRP 01)
 
@@ -111,6 +112,37 @@ an unreadable `systemPromptFile`) logs every issue and exits — a misconfigured
 fleet must not boot silently, unlike `crons.json`'s per-job skip-and-warn.
 
 `GET /agents` lists the resolved fleet (`id, name, description, model, effort,
-default`) — what `src/app/api/chat/agents/route.ts` will proxy once the app
-picks an agent per turn (routing lands in the next PRP; this one only builds
-the registry + per-agent persona composition).
+default`) — what `src/app/api/chat/agents/route.ts` will proxy once the app has
+a picker (multi-user-access PRP).
+
+## Turn routing per agent (multi-agent epic, PRP 02)
+
+Every turn (web/Telegram/cron) now resolves to a specific agent from the
+registry — `runTurn`'s `agentId` param, `POST /chat/stream`'s `agentId` body
+field. Unknown/absent ⇒ the registry default; nothing breaks with no
+`agents.json`.
+
+- **Session isolation**: a conversation (`chatKey`) is bound to one agent for
+  its life. `sessions/store.ts`'s `SessionEntry` now carries `agentId`; if a
+  chatKey's stored agent differs from the turn's agent, the daemon starts a
+  **fresh** SDK session instead of resuming (logged) — no persona/toolset
+  bleed from switching agents mid-conversation.
+- **Per-agent model/effort**: `/model` and `/effort` are overrides **per
+  agent** (`commands.ts`'s `Map<agentId, {model, effort}>`, seeded from each
+  agent's own config) — changing agent A's model never touches agent B's.
+  `/effort default` resets to *that agent's* declared effort, not a global env
+  value.
+- **`/agents`** (list, marks the active one) and **`/use <id>`** (switch agent
+  for this conversation) are new inline commands, available on every channel
+  that reaches `tryInlineCommand` (web + Telegram). `/use` persists to
+  `sessions/agent-pin.ts` (restart-safe, JSON file — same idiom as
+  `scheduler/state.ts`), keyed by the chatKey **before** Telegram's
+  agent-suffix compounding (next bullet) — so a web `chatSessionId` or a raw
+  Telegram chat id both pin the same way.
+- **Telegram**: one Telegram chat can talk to different agents. The pin above
+  resolves which agent a raw chat id is currently addressing; the actual
+  `chatKey` used for sessions is the **compound** `tg:<chatId>:<agentId>`, so
+  each (chat, agent) pair gets its own isolated SDK session.
+- **Cron**: `crons.json`'s `agentId` field picks the agent (default if unset).
+- **Attribution**: run-bus events (`reportStart`/`reportEnd`/`reportError`,
+  `/api/openclaw/event`) now carry `agentId` for every channel.
