@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import { headers, cookies } from 'next/headers'
 import { getTranslations } from 'next-intl/server'
 import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/service'
 import { isEmailAllowed, getRoleForEmail } from '@/lib/auth-config'
 import { checkRateLimit, recordAttempt } from '@/lib/rate-limit'
 import { LOCALE_COOKIE, isLocale, type Locale } from '@/i18n/config'
@@ -92,11 +93,20 @@ export async function signup(formData: FormData) {
     return { error: error.message }
   }
 
-  // Set role and email on profile after signup
+  // Set role and email on profile after signup. Uses the service client
+  // deliberately: when Supabase requires email confirmation, signUp() returns
+  // no active session yet, so the RLS-scoped `supabase` client silently drops
+  // this write (profiles_update_self requires auth.uid() = id, which is unset
+  // pre-confirmation) — the row is left at the trigger's default role
+  // ('member'), which never gets corrected for an owner/admin email. Safe to
+  // bypass RLS here because both the value (role, derived from server-only
+  // env via getRoleForEmail) and the target row (data.user.id, freshly minted
+  // by the signUp() call above) are fully server-determined — no client input
+  // reaches either.
   if (data.user) {
     const role = getRoleForEmail(email)
     const locale = localeFromAcceptLanguage(await headers())
-    await supabase
+    await createServiceClient()
       .from('profiles')
       .update({ role, email, ...(locale ? { locale } : {}) })
       .eq('id', data.user.id)
