@@ -56,10 +56,14 @@ function writeLS(key: string, value: unknown) {
   window.localStorage.setItem(key, JSON.stringify(value))
 }
 
+function toMs(iso: string | null): number {
+  return iso ? new Date(iso).getTime() : 0
+}
+
 function sortJobs(jobs: CronJob[], sort: CronSort): CronJob[] {
   const sorted = [...jobs]
   if (sort === 'frecuencia') sorted.sort((a, b) => estimateRunsPerDay(b.schedule) - estimateRunsPerDay(a.schedule))
-  else if (sort === 'recientes') sorted.sort((a, b) => (b.last_run ?? 0) - (a.last_run ?? 0))
+  else if (sort === 'recientes') sorted.sort((a, b) => toMs(b.last_run) - toMs(a.last_run))
   else sorted.sort((a, b) => cronDisplayName(a.id).localeCompare(cronDisplayName(b.id)))
   return sorted
 }
@@ -90,13 +94,15 @@ export function humanizeCron(schedule: string, t: CronRailT) {
   return schedule
 }
 
-function formatEpoch(ts: number | null, t: CronRailT, locale: Locale) {
+// `ts` is an ISO 8601 string (ScheduleTask.last_run) — never epoch-seconds.
+function formatEpoch(ts: string | null, t: CronRailT, locale: Locale) {
   if (!ts) return t('epoch.never')
-  const diff = Date.now() - ts * 1000
+  const d = new Date(ts)
+  const diff = Date.now() - d.getTime()
   if (diff < 60_000) return t('epoch.now')
   if (diff < 3_600_000) return t('epoch.minutesAgo', { n: Math.floor(diff / 60_000) })
   if (diff < 86_400_000) return t('epoch.hoursAgo', { n: Math.floor(diff / 3_600_000) })
-  return formatDate(new Date(ts * 1000), locale, { month: 'short', day: 'numeric' })
+  return formatDate(d, locale, { month: 'short', day: 'numeric' })
 }
 
 // ---------------------------------------------------------------------------

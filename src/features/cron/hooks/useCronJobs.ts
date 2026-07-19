@@ -5,15 +5,14 @@ import { cacheSnapshot, getCachedSnapshot } from '@/lib/local-first'
 
 export interface CronJob {
   id: string
-  chat_id: string
-  thread_id: number | null
   prompt: string
   schedule: string
-  next_run: number
-  last_run: number | null
+  // ISO 8601 strings from the daemon (croner's Date#toISOString()) — never
+  // epoch-seconds, don't multiply by 1000 when parsing.
+  next_run: string | null
+  last_run: string | null
   last_result: string | null
-  status: 'active' | 'paused'
-  created_at: number
+  status: 'active' | 'paused' | 'running'
 }
 
 interface CronState {

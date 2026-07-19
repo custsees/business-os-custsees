@@ -31,4 +31,5 @@ export interface ScheduleTask {
   last_result: string | null
   status: 'active' | 'paused' | 'running'
   label?: string
+  prompt: string
 }

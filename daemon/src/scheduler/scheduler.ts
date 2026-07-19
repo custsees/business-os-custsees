@@ -47,6 +47,7 @@ class Scheduler {
         last_run: st.lastRun,
         last_result: st.lastResult,
         status: isRunning(job.id) ? 'running' : st.paused ? 'paused' : 'active',
+        prompt: job.prompt,
       })
     }
     return { tasks, tz: config.CRON_TZ }

@@ -27,19 +27,10 @@ function formatCron(schedule: string): string {
 
 type CronT = (key: string, vars?: Record<string, string | number | Date>) => string
 
-function formatTimestamp(t: CronT, locale: Locale, ts: number | null): string {
-  if (!ts) return t('never')
-  const d = new Date(ts * 1000)
-  const now = Date.now()
-  const diff = now - d.getTime()
-
-  if (diff < 60_000) return t('justNow')
-  if (diff < 3_600_000) return t('minutesAgo', { n: Math.floor(diff / 60_000) })
-  if (diff < 86_400_000) return t('hoursAgo', { n: Math.floor(diff / 3_600_000) })
-  return d.toLocaleDateString(LOCALE_TAG[locale], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
-}
-
-function formatISOTimestamp(t: CronT, locale: Locale, iso: string): string {
+// next_run/last_run/run.created_at all arrive as ISO 8601 strings from the
+// daemon (croner's Date#toISOString()) — never epoch-seconds. Do not `* 1000`.
+function formatTimestamp(t: CronT, locale: Locale, iso: string | null): string {
+  if (!iso) return t('never')
   const d = new Date(iso)
   const now = Date.now()
   const diff = now - d.getTime()
@@ -50,8 +41,8 @@ function formatISOTimestamp(t: CronT, locale: Locale, iso: string): string {
   return d.toLocaleDateString(LOCALE_TAG[locale], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
-function formatNextRun(t: CronT, locale: Locale, ts: number): string {
-  const d = new Date(ts * 1000)
+function formatNextRun(t: CronT, locale: Locale, iso: string): string {
+  const d = new Date(iso)
   const now = Date.now()
   const diff = d.getTime() - now
 
@@ -86,7 +77,7 @@ function HistoryItem({ run }: { run: CronRun }) {
           <CheckCircle2 size={10} className="text-emerald-400/60 shrink-0" />
         )}
         <span className="text-[10px] text-muted shrink-0">
-          {formatISOTimestamp(t, locale, run.created_at)}
+          {formatTimestamp(t, locale, run.created_at)}
         </span>
         {!expanded && (
           <span className="text-[10px] text-muted/70 truncate">{preview}</span>
@@ -149,7 +140,7 @@ export function CronJobCard({ job, history, onAction }: CronJobCardProps) {
         </div>
         <div>
           <p className="text-muted/80">{t('nextRun')}</p>
-          <p className="text-foreground/70">{isPaused ? '\u2014' : formatNextRun(t, locale, job.next_run)}</p>
+          <p className="text-foreground/70">{isPaused || !job.next_run ? '\u2014' : formatNextRun(t, locale, job.next_run)}</p>
         </div>
       </div>
 

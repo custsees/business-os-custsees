@@ -22,10 +22,11 @@ const CLAUDECLAW_TOKEN = process.env.OPENCLAW_GATEWAY_TOKEN ?? ''
 interface DaemonTask {
   id: string
   schedule: string
-  next_run: number
-  last_run: number | null
+  // ISO 8601 strings (croner's Date#toISOString() on the daemon) — never epoch-seconds.
+  next_run: string | null
+  last_run: string | null
   last_result: string | null
-  status: 'active' | 'paused'
+  status: 'active' | 'paused' | 'running'
 }
 
 interface RunUsage {
@@ -206,7 +207,8 @@ export async function GET(request: Request) {
   })
 
   // Orden dentro de sala: los que corrieron primero, luego por próxima corrida
-  organs.sort((a, b) => (b.stats.runs - a.stats.runs) || ((a.nextRun ?? Infinity) - (b.nextRun ?? Infinity)))
+  const nextRunMs = (iso: string | null) => (iso ? new Date(iso).getTime() : Infinity)
+  organs.sort((a, b) => (b.stats.runs - a.stats.runs) || (nextRunMs(a.nextRun) - nextRunMs(b.nextRun)))
 
   // ── Totales para la "lectura del día" ────────────────────────────────────
   const ranOrgans = organs.filter((o) => o.stats.runs > 0)
