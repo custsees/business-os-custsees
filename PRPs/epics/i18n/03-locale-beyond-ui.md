@@ -1,5 +1,20 @@
 # PRP 03 — Locale beyond the UI (agent, formatting, notifications)
 
+> **Status: ✅ Done (2026-07-18).** All four design decisions shipped:
+> user-locale → daemon turn (`locale` in the `/chat/stream` and `/chat` JSON
+> body, resolved app-side via `getLocale()`, no client change needed),
+> `daemon/src/i18n.ts` (small `Record<Locale,...>` map — deliberately not a
+> framework) covering `/model`/`/effort` replies + descriptions + the
+> interrupt message, per-**recipient** push notification localization (3 call
+> sites), and currency/date formatting — the last one turned out to already be
+> done, built ahead of schedule during the Finances surface pass in PRP-02
+> (`src/lib/format/{currency,date}.ts`). One deviation from the file list
+> below: no changes were needed in `src/app/api/notifications/send/route.ts`
+> itself (it's a dumb fan-out; the composing callers own localization) or
+> `daemon/src/agent/system-prompt.ts`'s AGENT_MD-reading cache structure beyond
+> splitting it from the now-per-locale prompt string. See `docs/I18N.md`'s
+> "Locale beyond the UI" section for the as-built guide.
+
 ## Goal
 
 Carry locale into the non-UI surfaces: the daemon's fixed strings + the acting

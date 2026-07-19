@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { hasRole } from '@/lib/auth-utils'
+import { getLocale } from '@/i18n/getLocale'
 
 const CLAUDECLAW_URL = process.env.CLAUDECLAW_URL ?? 'http://localhost:3099'
 const CLAUDECLAW_TOKEN = process.env.OPENCLAW_GATEWAY_TOKEN ?? ''
@@ -25,6 +26,7 @@ export async function POST(request: Request) {
   }
 
   const endpoint = body['action'] === 'newchat' ? '/newchat' : '/chat'
+  const locale = await getLocale()
 
   try {
     const res = await fetch(`${CLAUDECLAW_URL}${endpoint}`, {
@@ -33,7 +35,7 @@ export async function POST(request: Request) {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${CLAUDECLAW_TOKEN}`,
       },
-      body: JSON.stringify({ message: body['message'] }),
+      body: JSON.stringify({ message: body['message'], locale }),
       // 10 min timeout — matches ClaudeClaw AGENT_TIMEOUT_MS
       signal: AbortSignal.timeout(600_000),
     })

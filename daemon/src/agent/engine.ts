@@ -9,6 +9,7 @@ import { questions } from './questions.js'
 import { validateUrl, validateInput, MAX_DOWNLOAD_SIZE } from '../security.js'
 import { businessOsServer, BUSINESS_OS_TOOL_NAMES } from './tools/index.js'
 import { TurnTranslator, type AppSseEvent, type UsageMeta, type UserQuestion } from './translate.js'
+import { resolveLocale, messages } from '../i18n.js'
 
 export const AGENT_HOME = path.join(config.DATA_DIR, 'agent-home')
 
@@ -20,6 +21,8 @@ export interface TurnParams {
   effort?: string
   context?: string
   imageUrl?: string
+  /** Locale de quien envía el turno (ver ../i18n.ts). Sin valor ⇒ config.DEFAULT_LOCALE (cron/system). */
+  locale?: string
   /** true = ignorar el mapeo y arrancar sesión nueva. */
   newSession?: boolean
   onEvent: (e: AppSseEvent) => void
@@ -138,12 +141,13 @@ export async function runTurn(p: TurnParams): Promise<TurnResult> {
   const effort = (p.effort && p.effort !== 'default' ? p.effort : overrides.effort) as Options['effort']
   const resume = p.sdkSessionId ?? (p.newSession || p.ephemeral ? undefined : await sessionStore.get(p.chatKey))
   const translator = new TurnTranslator(p.onEvent, { model: overrides.model })
+  const locale = resolveLocale(p.locale)
 
   const options: Options = {
     resume,
     model: overrides.model,
     effort,
-    systemPrompt: buildSystemPrompt(),
+    systemPrompt: buildSystemPrompt(locale),
     includePartialMessages: true,
     // Servidor MCP business-os (opera el tablero, calendario, finanzas, push) +
     // herramientas de lectura/investigación integradas.
@@ -171,7 +175,7 @@ export async function runTurn(p: TurnParams): Promise<TurnResult> {
   } catch (err) {
     if (abort.signal.aborted) {
       p.onEvent({ type: 'interrupt' })
-      p.onEvent({ type: 'error', message: 'Turno interrumpido.' })
+      p.onEvent({ type: 'error', message: messages(locale).interrupted })
       translator.errored = true
     } else {
       const message = err instanceof Error ? err.message : String(err)

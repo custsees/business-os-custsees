@@ -7,6 +7,7 @@ import { turnRegistry } from '../../agent/turn-registry.js'
 import { questions } from '../../agent/questions.js'
 import { reportStart } from '../../mc/events.js'
 import { log } from '../../log.js'
+import { resolveLocale } from '../../i18n.js'
 
 interface ChatStreamBody {
   message?: string
@@ -18,6 +19,8 @@ interface ChatStreamBody {
   audioUrl?: string
   imageUrl?: string
   context?: string
+  /** Locale del usuario que envía el turno (ver ../../i18n.ts) — la app lo resuelve vía getLocale(). */
+  locale?: string
 }
 
 function chatKeyOf(body: ChatStreamBody): string {
@@ -33,9 +36,10 @@ export function registerChatRoutes(): void {
       return
     }
     const sse = new SseWriter(res)
+    const locale = resolveLocale(body.locale)
 
     // Comandos inline (/model, /effort): cero llamadas al modelo, sin turno.
-    const inline = tryInlineCommand(message)
+    const inline = tryInlineCommand(message, locale)
     if (inline) {
       log.info({ message }, 'inline command (no agent invocation)')
       for (const event of inline) sse.frame(event)
@@ -68,6 +72,7 @@ export function registerChatRoutes(): void {
       effort: body.effort,
       context: body.context,
       imageUrl: body.imageUrl,
+      locale,
       onEvent: (e) => turn.push(e),
       abort: turn.abort,
     })
@@ -150,7 +155,8 @@ export function registerChatRoutes(): void {
       json(res, 400, { error: 'message requerido' })
       return
     }
-    const inline = tryInlineCommand(message)
+    const locale = resolveLocale(body.locale)
+    const inline = tryInlineCommand(message, locale)
     if (inline) {
       const text = inline.filter((e) => e.type === 'result').map((e) => (e as { text: string }).text).join('\n')
       json(res, 200, { response: text })
@@ -162,6 +168,7 @@ export function registerChatRoutes(): void {
       sdkSessionId: body.sdkSessionId,
       effort: body.effort,
       context: body.context,
+      locale,
       onEvent: () => {},
     })
     json(res, result.errored ? 500 : 200, { response: result.text, sessionId: result.sessionId })

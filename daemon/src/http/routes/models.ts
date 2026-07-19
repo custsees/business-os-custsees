@@ -1,6 +1,14 @@
+import type { IncomingMessage } from 'node:http'
 import { route, json } from '../server.js'
 import { config } from '../../config.js'
-import { MODELS, EFFORTS, getOverrides } from '../../agent/commands.js'
+import { MODELS, EFFORTS, getOverrides, modelDescription, effortDescription } from '../../agent/commands.js'
+import { resolveLocale, type Locale } from '../../i18n.js'
+
+/** La app manda ?locale=es|en (ver getLocale() app-side); sin query o inválido ⇒ config.DEFAULT_LOCALE. */
+function localeFromQuery(req: IncomingMessage): Locale {
+  const url = new URL(req.url ?? '/', 'http://internal')
+  return resolveLocale(url.searchParams.get('locale'))
+}
 
 export function registerModelRoutes(): void {
   route('GET', '/model', (_req, res) => {
@@ -13,13 +21,17 @@ export function registerModelRoutes(): void {
     })
   })
 
-  route('GET', '/models', (_req, res) => {
+  route('GET', '/models', (req, res) => {
+    const locale = localeFromQuery(req)
     const { model } = getOverrides()
-    json(res, 200, { models: MODELS, current: model })
+    const models = MODELS.map((m) => ({ ...m, description: modelDescription(m.value, locale) }))
+    json(res, 200, { models, current: model })
   })
 
-  route('GET', '/efforts', (_req, res) => {
+  route('GET', '/efforts', (req, res) => {
+    const locale = localeFromQuery(req)
     const { effort } = getOverrides()
-    json(res, 200, { efforts: EFFORTS, current: effort })
+    const efforts = EFFORTS.map((e) => ({ ...e, description: effortDescription(e.value, locale) }))
+    json(res, 200, { efforts, current: effort })
   })
 }

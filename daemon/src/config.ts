@@ -13,6 +13,7 @@ const envSchema = z.object({
   AGENT_EFFORT: z.string().default('high'),
   AGENT_TIMEOUT_MS: z.coerce.number().default(600_000),
   AGENT_MD: z.string().optional(),
+  DEFAULT_LOCALE: z.enum(['es', 'en']).default('es'),
   ALLOW_CODING_TOOLS: z.coerce.boolean().default(false),
   DATA_DIR: z.string().default('./data'),
   ACK_GRACE_MS: z.coerce.number().default(8_000),

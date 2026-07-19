@@ -362,6 +362,9 @@ npm run i18n:lint        # guard contra strings de UI hardcodeados (ver docs/I18
 npm run desktop:install  # desktop app (macOS)
 ```
 
+`typecheck`, `i18n:lint` y `build` corren en CI en cada push/PR a `main`
+([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
+
 ## Licencia / origen
 
 White-label derivado de un dashboard operativo real. Cámbiale el nombre, el

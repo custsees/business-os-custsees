@@ -25,6 +25,15 @@ live FX (open.er-api.com, cached 1h, falls back to last snapshot's FX). If your
 base currency is different, the schema still works — treat `_mxn` as "base
 currency units" and adjust the display strings, or open an issue.
 
+**Math currency vs. display locale** (PRP-03, `docs/I18N.md`): the MXN-based
+math above is an invariant, independent of the viewer's UI locale. What *does*
+follow locale is how a figure is **formatted** — grouping/decimal separators,
+via `formatCurrency(amount, locale, currency)` in
+[`src/lib/format/currency.ts`](../src/lib/format/currency.ts)
+(`Intl.NumberFormat(LOCALE_TAG[locale], { style: 'currency', currency })`). An
+`en` user still reads correct MXN amounts, just formatted `en-US`-style; the
+underlying number and currency never change with locale.
+
 `FINANCE_TZ` env var (default `America/Mexico_City`) controls what "today" means
 for movement/close dates.
 

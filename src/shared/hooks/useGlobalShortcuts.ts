@@ -100,7 +100,7 @@ export function useGlobalShortcuts({ onCreateTask, onShowHelp }: UseGlobalShortc
     await supabase.from('task_assignees').delete().eq('task_id', task.id)
     await supabase.from('task_assignees').insert({ task_id: task.id, profile_id: nextProfile.id })
     updateTask(task.id, { assignees: [nextProfile] })
-    notifyTaskAssigned(nextProfile.id, task.title, task.id)
+    notifyTaskAssigned(nextProfile.id, task.title, task.id, undefined, nextProfile.locale)
   }, [getFocusedTask, updateTask])
 
   // X — mark focused task as done

@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { hasRole } from '@/lib/auth-utils'
+import { getLocale } from '@/i18n/getLocale'
 
 const CLAUDECLAW_URL = process.env.CLAUDECLAW_URL ?? 'http://localhost:3099'
 const CLAUDECLAW_TOKEN = process.env.OPENCLAW_GATEWAY_TOKEN ?? ''
@@ -78,6 +79,8 @@ export async function POST(request: Request) {
 
   }
 
+  const locale = await getLocale()
+
   try {
     const upstream = await fetch(`${CLAUDECLAW_URL}/chat/stream`, {
       method: 'POST',
@@ -87,6 +90,7 @@ export async function POST(request: Request) {
       },
       body: JSON.stringify({
         message: message.trim(),
+        locale,
         ...(typeof body['source'] === 'string' && { source: body['source'] }),
         ...(typeof body['turnId'] === 'string' && { turnId: body['turnId'] }),
         ...(typeof body['effort'] === 'string' && { effort: body['effort'] }),

@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { hasRole } from '@/lib/auth-utils'
+import { getLocale } from '@/i18n/getLocale'
 
 const CLAUDECLAW_URL = process.env.CLAUDECLAW_URL ?? 'http://localhost:3099'
 const CLAUDECLAW_TOKEN = process.env.OPENCLAW_GATEWAY_TOKEN ?? ''
@@ -16,7 +17,8 @@ export async function GET() {
   }
 
   try {
-    const upstream = await fetch(`${CLAUDECLAW_URL}/models`, {
+    const locale = await getLocale()
+    const upstream = await fetch(`${CLAUDECLAW_URL}/models?locale=${locale}`, {
       headers: { Authorization: `Bearer ${CLAUDECLAW_TOKEN}` },
       signal: AbortSignal.timeout(15_000),
     })

@@ -1,33 +1,41 @@
 import { config } from '../config.js'
 import type { AppSseEvent } from './translate.js'
+import { messages, type Locale } from '../i18n.js'
 
 export interface ModelEntry {
   value: string
   displayName: string
-  description: string
   supportsEffort?: boolean
 }
 
 export const MODELS: ModelEntry[] = [
-  { value: 'claude-opus-4-8', displayName: 'Opus 4.8', description: 'El más capaz para trabajo agéntico — por defecto', supportsEffort: true },
-  { value: 'claude-fable-5', displayName: 'Fable 5', description: 'Máxima inteligencia (Claude 5) — turnos más largos y costo mayor', supportsEffort: true },
-  { value: 'claude-sonnet-5', displayName: 'Sonnet 5', description: 'Rápido con calidad casi-Opus en código y agentes', supportsEffort: true },
-  { value: 'claude-haiku-4-5', displayName: 'Haiku 4.5', description: 'El más rápido y económico para tareas simples', supportsEffort: false },
+  { value: 'claude-opus-4-8', displayName: 'Opus 4.8', supportsEffort: true },
+  { value: 'claude-fable-5', displayName: 'Fable 5', supportsEffort: true },
+  { value: 'claude-sonnet-5', displayName: 'Sonnet 5', supportsEffort: true },
+  { value: 'claude-haiku-4-5', displayName: 'Haiku 4.5', supportsEffort: false },
 ]
 
 export interface EffortEntry {
   value: string
   displayName: string
-  description: string
 }
 
 export const EFFORTS: EffortEntry[] = [
-  { value: 'low', displayName: 'Low', description: 'Tareas cortas y sensibles a latencia' },
-  { value: 'medium', displayName: 'Medium', description: 'Balance costo/calidad para trabajo rutinario' },
-  { value: 'high', displayName: 'High', description: 'Por defecto — trabajo sensible a inteligencia' },
-  { value: 'xhigh', displayName: 'X-High', description: 'Código y trabajo agéntico exigente' },
-  { value: 'max', displayName: 'Max', description: 'Corrección por encima del costo' },
+  { value: 'low', displayName: 'Low' },
+  { value: 'medium', displayName: 'Medium' },
+  { value: 'high', displayName: 'High' },
+  { value: 'xhigh', displayName: 'X-High' },
+  { value: 'max', displayName: 'Max' },
 ]
+
+/** Descriptions are locale-dependent copy, not stable data — resolved at read time (see ../i18n.ts). */
+export function modelDescription(value: string, locale: Locale): string {
+  return messages(locale).modelDescriptions[value] ?? ''
+}
+
+export function effortDescription(value: string, locale: Locale): string {
+  return messages(locale).effortDescriptions[value] ?? ''
+}
 
 // Overrides globales del daemon (coincide con la UX del picker: un modelo activo)
 let currentModel = config.AGENT_MODEL
@@ -59,49 +67,52 @@ export function setEffort(value: string): void {
  * Comandos inline que el daemon resuelve SIN invocar al agente:
  * `/model <nombre>`, `/model`, `/effort <nivel|default>`, `/effort`.
  * Devuelve la secuencia de eventos SSE a emitir, o null si no es un comando.
+ * `locale` es el de quien escribe el turno (ver ../i18n.ts) — resuelto por el
+ * caller (chat.ts), nunca adivinado aquí.
  */
-export function tryInlineCommand(message: string): AppSseEvent[] | null {
+export function tryInlineCommand(message: string, locale: Locale): AppSseEvent[] | null {
   const trimmed = message.trim()
   if (!trimmed.startsWith('/')) return null
   const [cmd, ...rest] = trimmed.split(/\s+/)
   const arg = rest.join(' ')
+  const t = messages(locale)
 
   if (cmd === '/model') {
     if (!arg) {
-      const list = MODELS.map((m) => `- \`${m.value}\` — ${m.displayName}${m.value === currentModel ? ' (activo)' : ''}`).join('\n')
-      return [{ type: 'result', text: `Modelos disponibles:\n${list}\n\nUsa \`/model <nombre>\` para cambiar.` }]
+      const list = MODELS.map((e) => `- \`${e.value}\` — ${e.displayName}${e.value === currentModel ? t.modelActiveSuffix : ''}`).join('\n')
+      return [{ type: 'result', text: t.modelsAvailable(list) }]
     }
     const entry = resolveModel(arg)
     if (!entry) {
-      return [{ type: 'result', text: `No conozco el modelo \`${arg}\`. Usa \`/model\` para ver la lista.` }]
+      return [{ type: 'result', text: t.modelUnknown(arg) }]
     }
     setModel(entry.value)
     return [
       { type: 'model_changed', model: entry.value, display: entry.displayName, resolved: entry.value },
-      { type: 'result', text: `Modelo cambiado a **${entry.displayName}** (\`${entry.value}\`).` },
+      { type: 'result', text: t.modelChanged(entry.displayName, entry.value) },
     ]
   }
 
   if (cmd === '/effort') {
     if (!arg) {
-      const list = EFFORTS.map((e) => `- \`${e.value}\`${e.value === currentEffort ? ' (activo)' : ''} — ${e.description}`).join('\n')
-      return [{ type: 'result', text: `Niveles de esfuerzo:\n${list}\n\nUsa \`/effort <nivel>\` o \`/effort default\`.` }]
+      const list = EFFORTS.map((e) => `- \`${e.value}\`${e.value === currentEffort ? t.effortActiveSuffix : ''} — ${effortDescription(e.value, locale)}`).join('\n')
+      return [{ type: 'result', text: t.effortsAvailable(list) }]
     }
     if (arg === 'default') {
       setEffort(config.AGENT_EFFORT)
       return [
         { type: 'effort_changed', effort: config.AGENT_EFFORT },
-        { type: 'result', text: `Esfuerzo restablecido a **${config.AGENT_EFFORT}**.` },
+        { type: 'result', text: t.effortReset(config.AGENT_EFFORT) },
       ]
     }
     const entry = EFFORTS.find((e) => e.value === arg.toLowerCase())
     if (!entry) {
-      return [{ type: 'result', text: `Nivel \`${arg}\` inválido. Usa \`/effort\` para ver la lista.` }]
+      return [{ type: 'result', text: t.effortInvalid(arg) }]
     }
     setEffort(entry.value)
     return [
       { type: 'effort_changed', effort: entry.value },
-      { type: 'result', text: `Esfuerzo cambiado a **${entry.displayName}**.` },
+      { type: 'result', text: t.effortChanged(entry.displayName) },
     ]
   }
 

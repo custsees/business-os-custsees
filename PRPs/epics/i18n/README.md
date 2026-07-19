@@ -35,7 +35,7 @@ So the model's *free-text* output is already multilingual; what's hardcoded is t
 | Locale source | Per-user `profiles.locale` (falls back to `Accept-Language`, then `es`). One reserved column added in the multi-agent migration; this epic uses it. |
 | Message format | Namespaced ICU JSON catalogs under `src/messages/<locale>.json`, keyed `feature.component.key`. |
 | Routing | **No `/en/*` path prefix** in v1 (keeps existing routes + desktop deep-links stable). Locale is a cookie/header the middleware resolves. Revisit prefixing only if SEO needs it. |
-| Enforcement | `npm run i18n:lint` (a regex-based guard, `scripts/i18n-lint.mjs`) flags new hardcoded user-facing strings. Run manually today — not yet wired into CI. |
+| Enforcement | `npm run i18n:lint` (a regex-based guard, `scripts/i18n-lint.mjs`) flags new hardcoded user-facing strings. Runs in CI on every push/PR to `main` (`.github/workflows/ci.yml`), alongside `typecheck` and `build`. |
 
 ## PRPs
 
@@ -43,7 +43,7 @@ So the model's *free-text* output is already multilingual; what's hardcoded is t
 |---|---|---|---|
 | [01-i18n-foundation.md](01-i18n-foundation.md) | `next-intl` wiring, locale resolution (cookie/header/profile), provider, formatters, `es`/`en` skeleton, language switcher | — | ✅ Done (2026-07-18) |
 | [02-string-externalization.md](02-string-externalization.md) | Extract hardcoded UI strings into catalogs across all surfaces; key conventions; regression-guard script | 01 | ✅ Done for 8 surfaces (2026-07-18) — see below |
-| [03-locale-beyond-ui.md](03-locale-beyond-ui.md) | Daemon/agent locale, taxonomy labels, date/number/currency formatting, push/notification templates, per-user locale → daemon | 01, 02 | Not started |
+| [03-locale-beyond-ui.md](03-locale-beyond-ui.md) | Daemon/agent locale, taxonomy labels, date/number/currency formatting, push/notification templates, per-user locale → daemon | 01, 02 | ✅ Done (2026-07-18) |
 
 Each PRP leaves the app building green (`npm run build`) with Spanish output
 unchanged when locale = `es`.
@@ -68,6 +68,35 @@ confirmed dead code, deliberately excluded rather than migrated.
 
 See `docs/I18N.md` for the full picture (conventions, how to add a string/locale,
 what the lint guard does and doesn't catch).
+
+### PRP-03 actual scope
+
+Shipped as designed, with one pleasant surprise: currency/date formatting
+(design decision #4) turned out to already be done — `src/lib/format/{currency,date}.ts`
+were built during PRP-02's Finances surface pass, ahead of PRP-03 actually
+starting. The remaining three design decisions were real, new work:
+
+- **User locale → agent**: the app resolves `getLocale()` server-side (cookie/
+  header, same source of truth as the UI) and sends it as `locale` in the JSON
+  body to the daemon's `/chat/stream` and `/chat` routes — no client-side call
+  site needed changing. `daemon/src/agent/engine.ts` resolves it (unknown ⇒
+  `config.DEFAULT_LOCALE`) and threads it into `buildSystemPrompt(locale)`,
+  which now states the user's locale to the model explicitly instead of
+  leaving it to guess.
+- **Daemon-authored copy**: a new `daemon/src/i18n.ts` — a small
+  `Record<Locale, ...>` map, deliberately not a framework — covers `/model`/
+  `/effort` inline replies, their descriptions (also served locale-aware via
+  `GET /models?locale=`/`GET /efforts?locale=`, consumed by `ModelPicker.tsx`/
+  `EffortPicker.tsx`), and the "turn interrupted" message.
+- **Notifications localized per recipient** (not sender): fixed in the three
+  places that compose push text outside the LLM —
+  `src/lib/notifications.ts` (`taskAssignedTitle()`), the agent's
+  `create_task`+`assignTo` push in `src/app/api/openclaw/action/route.ts`, and
+  the "your response is ready" fallback in `src/app/api/chat/complete/route.ts`
+  (resolved per-subscription, since one push fan-out can span more than one
+  recipient). `POST /api/notifications/send` itself and the `notify_owner`
+  agent tool are untouched by design — the model already composes its own
+  text in the right language; only fixed, non-LLM templates needed this.
 
 ## Non-goals
 

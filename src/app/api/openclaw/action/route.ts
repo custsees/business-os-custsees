@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/service'
+import { taskAssignedTitle } from '@/lib/notifications'
 import webpush from 'web-push'
 import { z } from 'zod'
 
@@ -165,14 +166,14 @@ async function handleCreateTask(
 
         if (agent?.user_id) {
           ensureVapid()
-          const { data: subs } = await supabase
-            .from('push_subscriptions')
-            .select('endpoint, p256dh, auth')
-            .eq('user_id', agent.user_id)
+          const [{ data: subs }, { data: recipientProfile }] = await Promise.all([
+            supabase.from('push_subscriptions').select('endpoint, p256dh, auth').eq('user_id', agent.user_id),
+            supabase.from('profiles').select('locale').eq('id', agent.user_id).single(),
+          ])
 
           if (subs?.length) {
             const pushPayload = JSON.stringify({
-              title: 'Nueva tarea asignada',
+              title: taskAssignedTitle(recipientProfile?.locale),
               body: task.title,
               url: '/board',
               tag: `task-assigned-${task.id}`,

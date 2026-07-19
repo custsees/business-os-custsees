@@ -141,11 +141,12 @@ closes the other.
   to `daemon/crons.json`), but the "organ" prompts that populate
   `plasticidad_*` / `metabolismo_*` still need writing.
 - Finances aggregates use MXN as base currency (documented in `docs/FINANCES.md`).
-- i18n covers 8 surfaces (Chat, Board/Tasks, Calendar, Finances, Brain, Ops/Cron,
-  Settings, Auth) — see `docs/I18N.md` for exactly what's left (Canvas/Draw3,
-  Command Center voice HUD, Notifications, Search, some shared chrome) and for
-  PRP-03 (daemon-side locale, per-recipient push localization), which hasn't
-  started.
+- i18n's UI sweep (PRP-02) covers 8 surfaces (Chat, Board/Tasks, Calendar,
+  Finances, Brain, Ops/Cron, Settings, Auth) — see `docs/I18N.md` for exactly
+  what's left (Canvas/Draw3, Command Center voice HUD, Notifications, Search,
+  some shared chrome). PRP-03 (daemon-side locale, per-recipient push
+  localization, currency/date formatting) is done — see `docs/I18N.md`'s
+  "Locale beyond the UI" section.
 - **Daemon** (`daemon/`) is verified end-to-end for web chat (streaming, resume,
   ack/complete, interrupt), agent tools, cron, and `/synthesize`. Two paths need
   live verification with real credentials: the AskUserQuestion QuestionCard

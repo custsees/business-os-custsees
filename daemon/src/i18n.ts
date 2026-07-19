@@ -1,0 +1,96 @@
+import { config } from './config.js'
+
+/**
+ * The daemon's own locale support (PRP-03, business-os-custsees/PRPs/epics/i18n).
+ * Deliberately NOT a full i18n framework — the daemon's fixed copy is a dozen
+ * strings (/model, /effort replies, the interrupt message, the system-prompt
+ * locale directive). Free-text agent replies are already multilingual (the
+ * model itself decides that); this only covers copy the daemon authors itself.
+ */
+export type Locale = 'es' | 'en'
+
+export function isLocale(value: unknown): value is Locale {
+  return value === 'es' || value === 'en'
+}
+
+/** Clamps arbitrary/untrusted input (query params, JSON body fields) to a concrete Locale. */
+export function resolveLocale(value: unknown): Locale {
+  return isLocale(value) ? value : config.DEFAULT_LOCALE
+}
+
+interface DaemonMessages {
+  modelsAvailable: (list: string) => string
+  modelActiveSuffix: string
+  modelUnknown: (name: string) => string
+  modelChanged: (displayName: string, value: string) => string
+  effortsAvailable: (list: string) => string
+  effortActiveSuffix: string
+  effortReset: (value: string) => string
+  effortInvalid: (value: string) => string
+  effortChanged: (displayName: string) => string
+  interrupted: string
+  localeDirective: (locale: Locale) => string
+  modelDescriptions: Record<string, string>
+  effortDescriptions: Record<string, string>
+}
+
+const MESSAGES: Record<Locale, DaemonMessages> = {
+  es: {
+    modelsAvailable: (list) => `Modelos disponibles:\n${list}\n\nUsa \`/model <nombre>\` para cambiar.`,
+    modelActiveSuffix: ' (activo)',
+    modelUnknown: (name) => `No conozco el modelo \`${name}\`. Usa \`/model\` para ver la lista.`,
+    modelChanged: (displayName, value) => `Modelo cambiado a **${displayName}** (\`${value}\`).`,
+    effortsAvailable: (list) => `Niveles de esfuerzo:\n${list}\n\nUsa \`/effort <nivel>\` o \`/effort default\`.`,
+    effortActiveSuffix: ' (activo)',
+    effortReset: (value) => `Esfuerzo restablecido a **${value}**.`,
+    effortInvalid: (value) => `Nivel \`${value}\` inválido. Usa \`/effort\` para ver la lista.`,
+    effortChanged: (displayName) => `Esfuerzo cambiado a **${displayName}**.`,
+    interrupted: 'Turno interrumpido.',
+    localeDirective: (locale) =>
+      `El usuario prefiere comunicarse en "${locale}". Responde en ese idioma salvo que el usuario cambie explícitamente de idioma durante la conversación.`,
+    modelDescriptions: {
+      'claude-opus-4-8': 'El más capaz para trabajo agéntico — por defecto',
+      'claude-fable-5': 'Máxima inteligencia (Claude 5) — turnos más largos y costo mayor',
+      'claude-sonnet-5': 'Rápido con calidad casi-Opus en código y agentes',
+      'claude-haiku-4-5': 'El más rápido y económico para tareas simples',
+    },
+    effortDescriptions: {
+      low: 'Tareas cortas y sensibles a latencia',
+      medium: 'Balance costo/calidad para trabajo rutinario',
+      high: 'Por defecto — trabajo sensible a inteligencia',
+      xhigh: 'Código y trabajo agéntico exigente',
+      max: 'Corrección por encima del costo',
+    },
+  },
+  en: {
+    modelsAvailable: (list) => `Available models:\n${list}\n\nUse \`/model <name>\` to switch.`,
+    modelActiveSuffix: ' (active)',
+    modelUnknown: (name) => `I don't know model \`${name}\`. Use \`/model\` to see the list.`,
+    modelChanged: (displayName, value) => `Model switched to **${displayName}** (\`${value}\`).`,
+    effortsAvailable: (list) => `Effort levels:\n${list}\n\nUse \`/effort <level>\` or \`/effort default\`.`,
+    effortActiveSuffix: ' (active)',
+    effortReset: (value) => `Effort reset to **${value}**.`,
+    effortInvalid: (value) => `Invalid level \`${value}\`. Use \`/effort\` to see the list.`,
+    effortChanged: (displayName) => `Effort switched to **${displayName}**.`,
+    interrupted: 'Turn interrupted.',
+    localeDirective: (locale) =>
+      `The user prefers to communicate in "${locale}". Reply in that language unless the user explicitly switches languages during the conversation.`,
+    modelDescriptions: {
+      'claude-opus-4-8': 'Most capable for agentic work — default',
+      'claude-fable-5': 'Maximum intelligence (Claude 5) — longer turns, higher cost',
+      'claude-sonnet-5': 'Fast with near-Opus quality for code and agents',
+      'claude-haiku-4-5': 'Fastest and cheapest for simple tasks',
+    },
+    effortDescriptions: {
+      low: 'Short, latency-sensitive tasks',
+      medium: 'Cost/quality balance for routine work',
+      high: 'Default — intelligence-sensitive work',
+      xhigh: 'Demanding code and agentic work',
+      max: 'Correctness over cost',
+    },
+  },
+}
+
+export function messages(locale: Locale): DaemonMessages {
+  return MESSAGES[locale]
+}

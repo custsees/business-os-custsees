@@ -1,6 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import webpush from 'web-push'
 import { createServiceClient } from '@/lib/supabase/service'
+import { DEFAULT_LOCALE, isLocale } from '@/i18n/config'
+
+// Fallback cuando no hay preview de texto — localizado por el RECEPTOR
+// (profiles.locale), no por quien disparó el turno (PRP-03: hogar/equipo
+// bilingüe, cada quien recibe sus alertas en su propio idioma).
+const RESPONSE_READY_BODY = {
+  es: 'Tu respuesta esta lista',
+  en: 'Your response is ready',
+} as const
 
 const OPENCLAW_GATEWAY_TOKEN = process.env.OPENCLAW_GATEWAY_TOKEN
 
@@ -218,16 +227,24 @@ export async function POST(req: NextRequest) {
       const deepLinkUrl = sessionId ? `/chat?session=${sessionId}` : '/chat'
       const tag = sessionId ? `agent-response-${sessionId}` : 'agent-response'
       const preview = assistantMessage.replace(/\s+/g, ' ').trim().slice(0, 120)
-      const payloadStr = JSON.stringify({
-        title: process.env.NEXT_PUBLIC_AGENT_NAME || 'Agent',
-        body: preview || 'Tu respuesta esta lista',
-        url: deepLinkUrl,
-        tag,
-        icon: '/icon.svg',
-      })
+      const recipientIds = [...new Set(subs.map((s) => s.user_id).filter(Boolean))]
+      const { data: recipientProfiles } = await supabase
+        .from('profiles')
+        .select('id, locale')
+        .in('id', recipientIds)
+      const localeById = new Map((recipientProfiles ?? []).map((p) => [p.id, p.locale]))
       const invalidEndpoints: string[] = []
       await Promise.allSettled(
         subs.map(async (sub) => {
+          const recipientLocale = localeById.get(sub.user_id)
+          const body = preview || RESPONSE_READY_BODY[isLocale(recipientLocale) ? recipientLocale : DEFAULT_LOCALE]
+          const payloadStr = JSON.stringify({
+            title: process.env.NEXT_PUBLIC_AGENT_NAME || 'Agent',
+            body,
+            url: deepLinkUrl,
+            tag,
+            icon: '/icon.svg',
+          })
           const host = (() => { try { return new URL(sub.endpoint).host } catch { return 'invalid-endpoint' } })()
           try {
             // TTL alto: si el teléfono está sin red, APNs retiene y entrega al
