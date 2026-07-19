@@ -10,6 +10,7 @@ import { validateUrl, validateInput, MAX_DOWNLOAD_SIZE } from '../security.js'
 import { businessOsServer, BUSINESS_OS_TOOL_NAMES } from './tools/index.js'
 import { TurnTranslator, type AppSseEvent, type UsageMeta, type UserQuestion } from './translate.js'
 import { resolveLocale, messages } from '../i18n.js'
+import { registry } from './registry.js'
 
 export const AGENT_HOME = path.join(config.DATA_DIR, 'agent-home')
 
@@ -23,6 +24,8 @@ export interface TurnParams {
   imageUrl?: string
   /** Locale de quien envía el turno (ver ../i18n.ts). Sin valor ⇒ config.DEFAULT_LOCALE (cron/system). */
   locale?: string
+  /** Agente del registro (ver ./registry.ts) a invocar. Ausente/desconocido ⇒ el agente por defecto. */
+  agentId?: string
   /** true = ignorar el mapeo y arrancar sesión nueva. */
   newSession?: boolean
   onEvent: (e: AppSseEvent) => void
@@ -142,12 +145,13 @@ export async function runTurn(p: TurnParams): Promise<TurnResult> {
   const resume = p.sdkSessionId ?? (p.newSession || p.ephemeral ? undefined : await sessionStore.get(p.chatKey))
   const translator = new TurnTranslator(p.onEvent, { model: overrides.model })
   const locale = resolveLocale(p.locale)
+  const agent = registry.resolve(p.agentId)
 
   const options: Options = {
     resume,
     model: overrides.model,
     effort,
-    systemPrompt: buildSystemPrompt(locale),
+    systemPrompt: buildSystemPrompt(agent, locale),
     includePartialMessages: true,
     // Servidor MCP business-os (opera el tablero, calendario, finanzas, push) +
     // herramientas de lectura/investigación integradas.
@@ -166,7 +170,7 @@ export async function runTurn(p: TurnParams): Promise<TurnResult> {
   }
 
   const started = Date.now()
-  log.info({ chatKey: p.chatKey, resume, model: overrides.model, effort }, 'turn start')
+  log.info({ chatKey: p.chatKey, agentId: agent.id, resume, model: overrides.model, effort }, 'turn start')
   try {
     const q = query({ prompt: await buildPrompt(p), options })
     for await (const msg of q) {

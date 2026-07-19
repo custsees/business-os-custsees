@@ -1,5 +1,21 @@
 # PRP 01 — Agent registry + per-agent persona/model/effort
 
+> **Status: ✅ Done (2026-07-19).** `daemon/src/agent/registry.ts` (config-wired
+> singleton) + `daemon/src/agent/registry-core.ts` (pure parse/validate core,
+> split out so `registry.test.ts` doesn't need `OPENCLAW_GATEWAY_TOKEN` set —
+> same reason `log.ts` avoids importing `config.js`). `buildSystemPrompt` now
+> takes `(agent, locale)` and caches per `${agentId}:${locale}`.
+> `GET /agents` ships; the app doesn't proxy it yet (that's the multi-user PRP).
+> One deviation worth noting: `engine.ts`'s `runTurn` resolves an agent and
+> uses it for the **system prompt only** in this PRP — model/effort still come
+> from the (still-global) `/model`/`/effort` override, per this file's own
+> acceptance criteria ("verified in PRP 02's routing"); `commands.ts` isn't in
+> this PRP's file list for exactly that reason. Verified live: no-file default
+> agent, `agents.example.json`'s two agents via `GET /agents`, two differing
+> SECURITY_PREAMBLE-containing prompts, and all three fail-fast rejections
+> (duplicate ids, zero defaults, two defaults) — see `daemon/README.md`'s
+> "Agent fleet" section.
+
 ## Goal
 
 Replace the daemon's single hardcoded agent with a **declarative registry** of

@@ -26,7 +26,7 @@ The daemon authenticates every request (both directions) with
 
 `POST /chat/stream` (SSE), `/chat`, `/newchat`, `/chat/live`, `/chat/ack`,
 `/chat/answer`, `/chat/interrupt`, `GET /model|/models|/efforts`,
-`GET /sessions(/:id/messages)`, `POST /tts`, `POST /synthesize`,
+`GET /agents`, `GET /sessions(/:id/messages)`, `POST /tts`, `POST /synthesize`,
 `GET /schedule` + `POST /schedule/:id/{run|pause|resume}`, `GET /healthz`.
 
 ## What it calls back (daemon → app)
@@ -40,8 +40,10 @@ The daemon authenticates every request (both directions) with
 src/
   index.ts            entrypoint (http + scheduler + telegram; SIGTERM graceful)
   config.ts log.ts    env (zod) + pino
+  i18n.ts             daemon-authored copy (/model, /effort, interrupt) per locale
   http/               server + SSE + routes/*
   agent/              engine (SDK query), translate (SDK→SSE contract),
+                      registry (agents.json, per-agent persona/model/effort),
                       turn-registry, questions, commands, system-prompt, tools/*
   sessions/           chatKey→sdkSessionId store + transcripts
   mc/                 mission-control client, complete, run-bus events
@@ -49,14 +51,14 @@ src/
   channels/telegram/  grammY bot + handlers + markdown→HTML
   voice.ts media.ts   Groq STT / ElevenLabs TTS + Telegram downloads
   security*.ts        injection scan (log-only) + external-data preamble
-test/                 golden tests (translate, security, format)
+test/                 golden tests (translate, security, format, registry)
 ```
 
 ## Tests
 
 ```bash
 npm run typecheck -w daemon
-npm test -w daemon        # translate + security + format golden tests
+npm test -w daemon        # translate + security + format + registry golden tests
 ```
 
 ## Security layer
@@ -87,3 +89,28 @@ The real boundary is the preamble + no destructive tools by default
 `id` is the immutable history key (`conversations.prompt === id`). Runs post to
 the app's run bus with `source:'cron'` and surface in `/ops`, the Automatizaciones
 thread, and the brain's Acciones room.
+
+## Agent fleet (multi-agent epic, PRP 01)
+
+By default the daemon runs exactly **one** agent, built from `AGENT_NAME` +
+`AGENT_MODEL` + `AGENT_EFFORT` + optional `AGENT_MD` (unchanged from before this
+PRP). To declare a **fleet** of named agents instead:
+
+```bash
+cp daemon/agents.example.json daemon/agents.json
+# and write daemon/agents/<name>.md for each systemPromptFile it references
+```
+
+`agents.json`: `{ agents: [{ id, name, description?, systemPromptFile?, model?,
+effort?, default, tools?, skills?, canDelegateTo? }] }`. Exactly one entry needs
+`default: true`. `model`/`effort` fall back to `AGENT_MODEL`/`AGENT_EFFORT` when
+omitted. `tools`/`skills`/`canDelegateTo` are accepted now but only enforced
+starting the tools/skills/delegation PRP (currently ignored). Validation is
+**fail-fast**: an invalid `agents.json` (duplicate ids, zero or two `default`s,
+an unreadable `systemPromptFile`) logs every issue and exits — a misconfigured
+fleet must not boot silently, unlike `crons.json`'s per-job skip-and-warn.
+
+`GET /agents` lists the resolved fleet (`id, name, description, model, effort,
+default`) — what `src/app/api/chat/agents/route.ts` will proxy once the app
+picks an agent per turn (routing lands in the next PRP; this one only builds
+the registry + per-agent persona composition).

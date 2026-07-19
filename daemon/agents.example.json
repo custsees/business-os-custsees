@@ -1,0 +1,24 @@
+{
+  "agents": [
+    {
+      "id": "operator",
+      "name": "Aria",
+      "description": "Operador principal — acceso completo al negocio.",
+      "systemPromptFile": "./agents/operator.md",
+      "model": "claude-opus-4-8",
+      "effort": "high",
+      "default": true
+    },
+    {
+      "id": "assistant",
+      "name": "Aria Lite",
+      "description": "Asistente de lectura para un miembro del equipo o la familia — consulta y notifica, no modifica.",
+      "systemPromptFile": "./agents/assistant.md",
+      "model": "claude-sonnet-5",
+      "effort": "medium",
+      "default": false,
+      "tools": ["query_tasks", "query_events", "query_finances", "notify_owner", "WebSearch", "Read"],
+      "canDelegateTo": []
+    }
+  ]
+}

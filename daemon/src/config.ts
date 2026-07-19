@@ -13,6 +13,7 @@ const envSchema = z.object({
   AGENT_EFFORT: z.string().default('high'),
   AGENT_TIMEOUT_MS: z.coerce.number().default(600_000),
   AGENT_MD: z.string().optional(),
+  AGENTS_CONFIG: z.string().default('./agents.json'),
   DEFAULT_LOCALE: z.enum(['es', 'en']).default('es'),
   ALLOW_CODING_TOOLS: z.coerce.boolean().default(false),
   DATA_DIR: z.string().default('./data'),
@@ -45,6 +46,7 @@ function load() {
     MISSION_CONTROL_TOKEN: env.MISSION_CONTROL_TOKEN || env.OPENCLAW_GATEWAY_TOKEN,
     DATA_DIR: path.resolve(env.DATA_DIR),
     CRON_CONFIG: path.resolve(env.CRON_CONFIG),
+    AGENTS_CONFIG: path.resolve(env.AGENTS_CONFIG),
   }
 }
 

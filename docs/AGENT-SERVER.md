@@ -42,6 +42,7 @@ The app never runs the model itself; it forwards to your daemon.
 | `src/app/api/chat/live/route.ts` | `POST /chat/live` | Voice HUD turn |
 | `src/app/api/chat/sessions*` | `GET /sessions`, `GET /sessions/:id/messages` | SDK history |
 | `src/app/api/chat/model(s)`, `.../efforts` | `GET /model`, `/models`, `/efforts` | Model/effort selector |
+| — (not yet proxied — see the multi-agent epic) | `GET /agents` | Declared agent fleet: `{id,name,description,model,effort,default}[]` — one synthesized default agent when `daemon/agents.json` is absent |
 | `src/app/api/chat/tts/route.ts` | `POST /tts` | Default TTS |
 | `src/app/api/cron*` | scheduler HTTP (`list/run/pause/resume`) | Cron monitor |
 

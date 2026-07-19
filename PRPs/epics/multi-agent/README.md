@@ -53,12 +53,12 @@ as one epic:
 
 ## PRPs
 
-| PRP | Package | Depends on |
-|---|---|---|
-| [01-agent-registry.md](01-agent-registry.md) | `agents.json` schema + registry + per-agent system prompt/model/effort; default-agent fallback | — |
-| [02-routing-and-sessions.md](02-routing-and-sessions.md) | Route a turn to an agent (web/Telegram/cron); agent-aware session keying; per-agent model override | 01 |
-| [03-tools-skills-delegation.md](03-tools-skills-delegation.md) | Per-agent tool scoping, the `skills/` bundle mechanism, and `delegate_to_agent` | 01, 02 |
-| [04-multi-user-access.md](04-multi-user-access.md) | Open chat to members, per-user sessions + attribution, role→agent/scope mapping, app agent picker | 01–03 |
+| PRP | Package | Depends on | Status |
+|---|---|---|---|
+| [01-agent-registry.md](01-agent-registry.md) | `agents.json` schema + registry + per-agent system prompt/model/effort; default-agent fallback | — | ✅ Done (2026-07-19) |
+| [02-routing-and-sessions.md](02-routing-and-sessions.md) | Route a turn to an agent (web/Telegram/cron); agent-aware session keying; per-agent model override | 01 | Not started |
+| [03-tools-skills-delegation.md](03-tools-skills-delegation.md) | Per-agent tool scoping, the `skills/` bundle mechanism, and `delegate_to_agent` | 01, 02 | Not started |
+| [04-multi-user-access.md](04-multi-user-access.md) | Open chat to members, per-user sessions + attribution, role→agent/scope mapping, app agent picker | 01–03 | Not started |
 
 Each PRP leaves app (`npm run dev`) + daemon (`npm run dev -w daemon`) runnable and
 verifiable per its acceptance section. Do them in order.

@@ -3,6 +3,7 @@ import { route, json } from '../server.js'
 import { config } from '../../config.js'
 import { MODELS, EFFORTS, getOverrides, modelDescription, effortDescription } from '../../agent/commands.js'
 import { resolveLocale, type Locale } from '../../i18n.js'
+import { registry } from '../../agent/registry.js'
 
 /** La app manda ?locale=es|en (ver getLocale() app-side); sin query o inválido ⇒ config.DEFAULT_LOCALE. */
 function localeFromQuery(req: IncomingMessage): Locale {
@@ -33,5 +34,19 @@ export function registerModelRoutes(): void {
     const { effort } = getOverrides()
     const efforts = EFFORTS.map((e) => ({ ...e, description: effortDescription(e.value, locale) }))
     json(res, 200, { efforts, current: effort })
+  })
+
+  // Flota de agentes declarada en agents.json (PRP multi-agent 01). Sin ese
+  // archivo, un único agente por defecto derivado del env — ver ../../agent/registry.ts.
+  route('GET', '/agents', (_req, res) => {
+    const agents = registry.list().map((a) => ({
+      id: a.id,
+      name: a.name,
+      description: a.description,
+      model: a.model,
+      effort: a.effort,
+      default: a.isDefault,
+    }))
+    json(res, 200, { agents })
   })
 }
