@@ -10,6 +10,7 @@
     "canvas": "Canvas",
     "brain": "Brain",
     "finances": "Finances",
+    "ops": "Ops",
     "search": "Search",
     "searchShortcut": "Search (Cmd+K)",
     "settings": "Settings",
