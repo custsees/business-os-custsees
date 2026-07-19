@@ -104,16 +104,12 @@ broken. This will reproduce identically on every fork, not just this installatio
   `member`, can `POST /api/cron/<id>/run` directly even though the UI hides `/ops` from
   non-owner/admin via `canAccessRoute`. Normalize all three to the same
   `getUserRole`-based gate while touching these files.
-- **No desktop-auth-bypass handling in any of the 3 cron routes.** Other privileged
-  routes (`src/app/api/local-first/sync/route.ts`, `src/app/api/chat/sessions/route.ts`)
-  special-case `isDesktopAuthBypassRequest` (`src/lib/desktop-auth.ts`) because the Tauri
-  desktop build has no browser session (`AGENTS.md`: *"the desktop (Tauri) build has NO
-  browser session — owner data must ALWAYS flow through server-side API routes"*). The
-  cron routes never adopted this pattern — on a desktop build, `supabase.auth.getUser()`
-  returns `null` and every cron call 401s before ever reaching the daemon, regardless of
-  daemon health. Not exercised in this specific dev installation (`BUSINESS_OS_DESKTOP_EMBED`
-  is unset), but this would break cron entirely for any installation's desktop app. Fix by
-  mirroring the same bypass check used in the two routes above.
+  (Checked and ruled out: desktop-app auth is **not** a gap here — `createClient()` in
+  `src/lib/supabase/server.ts:40-61` already patches `auth.getUser()` to resolve to the
+  synthetic desktop owner whenever `isDesktopAuthBypassFromHeaders()` is true, and
+  `getUserRole()` special-cases that id to `'owner'` — every route that just calls
+  `createClient()` + `getUser()` + `getUserRole()`, including all 3 cron routes, already
+  works correctly on desktop. No separate per-route bypass needed.)
 - **Dead permission entry.** `src/lib/permissions.ts` still lists `'/cron': ['owner']`
   (excludes admin) even though `/cron/page.tsx` is just `redirect('/ops?view=cron')` and
   `/ops` itself is gated `['owner', 'admin']`. Not currently reachable as a live bug
@@ -132,11 +128,11 @@ broken. This will reproduce identically on every fork, not just this installatio
 | App proxy pattern to copy (5s/10s timeout, offline-payload shape) | `src/app/api/cron/route.ts`, `src/app/api/cron/[id]/[action]/route.ts` |
 | Frontend job type missing `'running'` | `src/features/cron/hooks/useCronJobs.ts:15` |
 | One-shot 1000ms refetch after action, no polling | `src/features/cron/hooks/useCronJobs.ts:147` |
-| `next_run`/`last_run` are ISO strings server-side, treated as epoch-seconds client-side → `Invalid Date` on every job, always | `daemon/src/scheduler/types.ts:26-34` vs `src/features/cron/hooks/useCronJobs.ts:12-13` + `CronJobCard.tsx:32,54` (`ts * 1000`) |
-| `CronJob.prompt`/`chat_id`/`thread_id`/`created_at` are typed as present but `ScheduleTask` never returns them — "Prompt" toggle is a permanent no-op | `useCronJobs.ts:6-17` vs `daemon/src/scheduler/types.ts:26-34` |
+| ~~`next_run`/`last_run` ISO-vs-epoch-seconds mismatch → `Invalid Date` everywhere~~ **fixed** | was `daemon/src/scheduler/types.ts:26-34` vs `useCronJobs.ts:12-13` + `CronJobCard.tsx` (`ts * 1000`); also hit `CronRail.tsx`, `cronProjection.ts`, `src/app/api/brain/acciones/route.ts` |
+| ~~`CronJob.prompt` typed as present but `ScheduleTask` never returned it~~ **fixed** — daemon now includes `prompt` | `daemon/src/scheduler/types.ts`, `scheduler.ts` |
 | No edit/create UI anywhere | `src/features/cron/components/CronJobCard.tsx`, `CronJobList.tsx` |
 | Role-check pattern to reuse for the new routes (`getUserRole` + owner/admin check) | `src/lib/auth-utils.ts` (`getUserRole`), used e.g. in `src/app/api/calendar/oauth/start/route.ts:17-20`, and already correctly applied in `src/app/api/cron/runs/route.ts` |
-| Desktop-auth-bypass pattern to mirror (missing from all 3 cron routes today) | `src/lib/desktop-auth.ts` (`isDesktopAuthBypassRequest`), used in `src/app/api/local-first/sync/route.ts`, `src/app/api/chat/sessions/route.ts` |
+| Desktop-app auth already works transparently for cron (verified, not a gap) | `src/lib/supabase/server.ts:40-61` patches `auth.getUser()` to the synthetic desktop owner; `getUserRole()` special-cases that id to `'owner'` — no per-route bypass needed |
 | Job ids are documented as immutable keys (history join key) | `PRPs/04-cron-scheduler.md:21-22`, `src/app/api/cron/runs/route.ts` (`conversations.prompt === jobId`) |
 | Dead `/cron` permission entry, real gate lives on `/ops` | `src/lib/permissions.ts:8` vs `:9` (`/ops`) |
 
@@ -163,11 +159,11 @@ daemon/src/http/routes/schedule.ts    # add PUT /schedule/:id, POST /schedule (c
 
 **App:**
 ```
-src/app/api/cron/route.ts             # add POST (create); normalize to owner/admin role check + desktop-auth-bypass on GET
+src/app/api/cron/route.ts             # add POST (create); normalize to owner/admin role check (matching runs/route.ts)
 src/app/api/cron/[id]/route.ts        # new: PUT (edit), DELETE — owner/admin gated
-src/app/api/cron/[id]/[action]/route.ts  # normalize to owner/admin role check + desktop-auth-bypass (existing run/pause/resume)
-src/features/cron/hooks/useCronJobs.ts   # status type += 'running'; next_run/last_run: string; poll while any job running; create/update/remove callers
-src/features/cron/components/CronJobCard.tsx   # fix ts*1000 → parse ISO directly; 'running' visual state; disable Run while running; Edit button + inline form
+src/app/api/cron/[id]/[action]/route.ts  # normalize to owner/admin role check (existing run/pause/resume)
+src/features/cron/hooks/useCronJobs.ts   # 'running' visual state + poll while any job running; create/update/remove callers
+src/features/cron/components/CronJobCard.tsx   # 'running' visual state; disable Run while running; Edit button + inline form
 src/features/cron/components/CronJobList.tsx   # "Add job" affordance
 src/lib/permissions.ts                # delete dead '/cron' entry
 src/messages/en.json, es.json         # new i18n strings (edit form labels, validation errors, running state)

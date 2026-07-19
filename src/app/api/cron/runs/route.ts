@@ -1,6 +1,5 @@
-import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
-import { getUserRole } from '@/lib/auth-utils'
+import { isCronOwnerOrAdmin } from '@/lib/cron-auth'
 
 // Historial de corridas de cron (conversations source='cron') server-side.
 // El Cron Lens del calendario lo consumia con el cliente browser de Supabase,
@@ -8,16 +7,8 @@ import { getUserRole } from '@/lib/auth-utils'
 // pasados salian vacios (solo se veian los futuros, que vienen de claudeclaw).
 // Aqui va con service client (auth-gated a owner/admin) → funciona web + desktop.
 
-async function authorized(): Promise<boolean> {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return false
-  const role = await getUserRole(user.id)
-  return role === 'owner' || role === 'admin'
-}
-
 export async function GET(request: Request) {
-  if (!(await authorized())) {
+  if (!(await isCronOwnerOrAdmin())) {
     return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403 })
   }
   const url = new URL(request.url)

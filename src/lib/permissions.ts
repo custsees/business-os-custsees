@@ -5,8 +5,9 @@ const ROUTE_PERMISSIONS: Record<string, UserRole[]> = {
   '/board': ['owner', 'admin', 'member'],
   '/chat': ['owner', 'admin', 'member'],
   '/activity': ['owner'],
+  // '/cron' redirects to '/ops?view=cron' (src/app/(main)/cron/page.tsx) — the
+  // real gate lives on '/ops' below, keep only one entry to avoid drift.
   '/ops': ['owner', 'admin'],
-  '/cron': ['owner'],
   '/calendar': ['owner', 'admin', 'member'],
   '/draw3': ['owner', 'admin'],
   '/settings': ['owner', 'admin', 'member'],
