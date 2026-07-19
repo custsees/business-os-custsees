@@ -6,7 +6,7 @@ import {
   deleteGoogleCalendarEvent,
   listCalendarEvents,
   updateGoogleCalendarEvent,
-} from '@/lib/calendar/gog-bridge'
+} from '@/lib/calendar/google-calendar'
 import { listMirrorCalendarEvents, listMirrorCalendarSources } from '@/lib/calendar/mirror'
 
 export const runtime = 'nodejs'

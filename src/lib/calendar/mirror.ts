@@ -1,7 +1,7 @@
 import { createServiceClient } from '@/lib/supabase/service'
 import { calendarColorFor } from '@/lib/calendar/colors'
 import {
-  EMAIL_BY_ACCOUNT_TYPE as ACCOUNT_EMAIL_BY_TYPE,
+  getEmailByAccountType,
   OBJECTIVE_CALENDAR_ID,
 } from '@/lib/calendar/config'
 import type {
@@ -106,11 +106,15 @@ function eventKind(row: CalendarEventRow): CalendarEventKind {
   return 'google_event'
 }
 
-function mapEventRow(row: CalendarEventRow, linkByEventId?: Map<string, string>): CalendarEvent {
+function mapEventRow(
+  row: CalendarEventRow,
+  accountEmailByType: Record<CalendarAccountType, string>,
+  linkByEventId?: Map<string, string>,
+): CalendarEvent {
   const accountType = row.account_type ?? 'personal'
   const colors = calendarColorFor(row.calendar_name)
   const baseKind = eventKind(row)
-  // Con gog disponible, el taskId/kind viene de extendedProperties (gog-bridge). En el
+  // Con Google Calendar disponible, el taskId/kind viene de extendedProperties (google-calendar.ts). En el
   // fallback al mirror esa metadata no existe en calendar_events, asi que la recuperamos
   // del indice operativo task_calendar_links (poblado por el schedule API).
   const linkedTaskId = row.google_event_id ? linkByEventId?.get(row.google_event_id) ?? null : null
@@ -125,7 +129,7 @@ function mapEventRow(row: CalendarEventRow, linkByEventId?: Map<string, string>)
     id: `${accountType}:${row.calendar_id ?? 'calendar'}:${row.google_event_id ?? row.id}`,
     googleEventId: row.google_event_id ?? undefined,
     googleCalendarId: row.calendar_id ?? undefined,
-    accountEmail: ACCOUNT_EMAIL_BY_TYPE[accountType],
+    accountEmail: accountEmailByType[accountType],
     accountType,
     account: accountType,
     calendarName: row.calendar_name ?? row.calendar_id ?? 'Calendar',
@@ -167,20 +171,20 @@ function mapSourceRow(row: CalendarSourceRow): CalendarSource {
   }
 }
 
-function sourceFromEventRows(rows: CalendarEventRow[]) {
+function sourceFromEventRows(rows: CalendarEventRow[], accountEmailByType: Record<CalendarAccountType, string>) {
   const grouped = new Map<string, CalendarSource>()
 
   for (const row of rows) {
     const accountType = row.account_type ?? 'personal'
-    const calendarId = row.calendar_id ?? ACCOUNT_EMAIL_BY_TYPE[accountType]
+    const calendarId = row.calendar_id ?? accountEmailByType[accountType]
     const key = `${accountType}:${calendarId}`
     const existing = grouped.get(key)
     const colors = calendarColorFor(row.calendar_name)
     const syncedAt = latestTimestamp([existing?.lastSyncedAt, row.synced_at])
 
     grouped.set(key, {
-      id: `${ACCOUNT_EMAIL_BY_TYPE[accountType]}:${calendarId}`,
-      accountEmail: ACCOUNT_EMAIL_BY_TYPE[accountType],
+      id: `${accountEmailByType[accountType]}:${calendarId}`,
+      accountEmail: accountEmailByType[accountType],
       accountType,
       googleCalendarId: calendarId,
       summary: row.calendar_name ?? calendarId,
@@ -189,7 +193,7 @@ function sourceFromEventRows(rows: CalendarEventRow[]) {
       accessRole: 'owner',
       selected: true,
       hidden: false,
-      primary: calendarId === ACCOUNT_EMAIL_BY_TYPE[accountType] || calendarId === 'primary',
+      primary: calendarId === accountEmailByType[accountType] || calendarId === 'primary',
       editable: true,
       syncEnabled: true,
       lastSyncedAt: syncedAt,
@@ -227,7 +231,10 @@ export async function listMirrorCalendarEvents(params: {
   if (error) throw new Error(error.message)
 
   const rows = (data ?? []) as CalendarEventRow[]
-  const linkByEventId = await fetchTaskLinks(service, rows)
+  const [linkByEventId, accountEmailByType] = await Promise.all([
+    fetchTaskLinks(service, rows),
+    getEmailByAccountType(),
+  ])
   const latestInRange = latestTimestamp(rows.map((row) => row.synced_at))
   let lastSyncedAt = latestInRange
 
@@ -242,7 +249,7 @@ export async function listMirrorCalendarEvents(params: {
   }
 
   return {
-    events: rows.map((row) => mapEventRow(row, linkByEventId)),
+    events: rows.map((row) => mapEventRow(row, accountEmailByType, linkByEventId)),
     syncHealth: syncHealth(lastSyncedAt),
   }
 }
@@ -276,7 +283,8 @@ export async function listMirrorCalendarSources(params: { role?: string | null }
   if (error) throw new Error(error.message)
 
   const rows = (data ?? []) as CalendarEventRow[]
-  const sources = sourceFromEventRows(rows)
+  const accountEmailByType = await getEmailByAccountType()
+  const sources = sourceFromEventRows(rows, accountEmailByType)
   const latestSyncedAt = latestTimestamp(rows.map((row) => row.synced_at))
   return {
     sources,

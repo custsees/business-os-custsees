@@ -1,11 +1,12 @@
-import { execFile } from 'node:child_process'
-import { promisify } from 'node:util'
+import { randomUUID } from 'node:crypto'
+import type { calendar_v3 } from 'googleapis'
 import { createServiceClient } from '@/lib/supabase/service'
+import { getGoogleCalendarClient } from '@/lib/calendar/google-oauth'
 import {
-  ACCOUNT_TYPE_BY_EMAIL as ACCOUNT_TYPES,
-  ALLOWED_ACCOUNTS,
   OBJECTIVE_CALENDAR_ID,
-  accountsForRole,
+  getAllowedAccounts,
+  getAccountTypeByEmail,
+  getAccountsForRole,
 } from '@/lib/calendar/config'
 import type {
   CalendarAccountType,
@@ -16,100 +17,30 @@ import type {
   CalendarSource,
 } from '@/features/calendar/types'
 
-const execFileAsync = promisify(execFile)
-
-interface GogCalendarListResponse {
-  calendars?: GogCalendar[]
-}
-
-interface GogCalendar {
-  id: string
-  summary?: string
-  description?: string
-  backgroundColor?: string
-  foregroundColor?: string
-  accessRole?: string
-  timeZone?: string
-  selected?: boolean
-  primary?: boolean
-  hidden?: boolean
-}
-
-interface GogEventsResponse {
-  events?: GogEvent[]
-}
-
-interface GogEvent {
-  id: string
-  summary?: string
-  description?: string
-  location?: string
-  start?: { dateTime?: string; date?: string; timeZone?: string }
-  end?: { dateTime?: string; date?: string; timeZone?: string }
-  status?: string
-  htmlLink?: string
-  colorId?: string
-  eventType?: string
-  recurringEventId?: string
-  originalStartTime?: { dateTime?: string; date?: string; timeZone?: string }
-  attendees?: Array<{ email?: string; displayName?: string; responseStatus?: string; optional?: boolean }>
-  reminders?: { useDefault?: boolean; overrides?: Array<{ method: 'popup' | 'email'; minutes: number }> }
-  recurrence?: string[]
-  hangoutLink?: string
-  updated?: string
-  iCalUID?: string
-  etag?: string
-  transparency?: string
-  visibility?: string
-  extendedProperties?: {
-    private?: Record<string, string>
-    shared?: Record<string, string>
-  }
-}
-
-function gogEnv() {
-  const keyringPassword = process.env.GOG_KEYRING_PASSWORD
-  if (!keyringPassword) {
-    throw new Error('gog bridge not configured: set GOG_KEYRING_PASSWORD')
-  }
-  return {
-    ...process.env,
-    PATH: `/opt/homebrew/bin:/usr/local/bin:${process.env.PATH ?? ''}`,
-    GOG_KEYRING_PASSWORD: keyringPassword,
-  }
-}
-
-async function runGog(args: string[]) {
-  try {
-    const { stdout } = await execFileAsync('gog', args, {
-      env: gogEnv(),
-      timeout: 30_000,
-      maxBuffer: 1024 * 1024 * 10,
-    })
-    if (!stdout.trim()) return {}
-    return JSON.parse(stdout)
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'gog command failed'
-    throw new Error(`Google Calendar bridge failed: ${message}`)
-  }
-}
-
-function requireAllowedAccount(accountEmail: string) {
-  if (!ALLOWED_ACCOUNTS.includes(accountEmail)) {
+async function requireAllowedAccount(accountEmail: string): Promise<void> {
+  const allowed = await getAllowedAccounts()
+  if (!allowed.includes(accountEmail)) {
     throw new Error(`Unsupported calendar account: ${accountEmail}`)
   }
 }
 
-function isSystemCalendar(calendar: GogCalendar) {
-  return calendar.id.includes('#holiday') || calendar.id.includes('contacts') || calendar.summary?.toLowerCase().includes('festivos')
+function isSystemCalendar(calendar: calendar_v3.Schema$CalendarListEntry) {
+  const id = calendar.id ?? ''
+  return id.includes('#holiday') || id.includes('contacts') || Boolean(calendar.summary?.toLowerCase().includes('festivos'))
 }
 
-function isEditable(accessRole?: string) {
+function isEditable(accessRole?: string | null) {
   return accessRole === 'owner' || accessRole === 'writer'
 }
 
-function normalizeSource(accountEmail: string, calendar: GogCalendar): CalendarSource {
-  const accountType = ACCOUNT_TYPES[accountEmail] ?? 'personal'
+function normalizeSource(
+  accountEmail: string,
+  calendar: calendar_v3.Schema$CalendarListEntry,
+  accountTypeByEmail: Record<string, CalendarAccountType>,
+): CalendarSource | null {
+  if (!calendar.id) return null
+
+  const accountType = accountTypeByEmail[accountEmail] ?? 'personal'
   const system = isSystemCalendar(calendar)
   const accessRole = calendar.accessRole ?? 'reader'
   const selected = calendar.selected !== false && !system
@@ -133,15 +64,15 @@ function normalizeSource(accountEmail: string, calendar: GogCalendar): CalendarS
   }
 }
 
-function eventStart(event: GogEvent) {
+function eventStart(event: calendar_v3.Schema$Event) {
   return event.start?.dateTime ?? event.start?.date ?? ''
 }
 
-function eventEnd(event: GogEvent) {
+function eventEnd(event: calendar_v3.Schema$Event) {
   return event.end?.dateTime ?? event.end?.date ?? eventStart(event)
 }
 
-function normalizeEvent(accountEmail: string, source: CalendarSource, event: GogEvent): CalendarEvent | null {
+function normalizeEvent(accountEmail: string, source: CalendarSource, event: calendar_v3.Schema$Event): CalendarEvent | null {
   const start = eventStart(event)
   if (!event.id || !start || event.status === 'cancelled') return null
 
@@ -189,24 +120,30 @@ function normalizeEvent(accountEmail: string, source: CalendarSource, event: Gog
     originalStart: event.originalStartTime?.dateTime ?? event.originalStartTime?.date ?? null,
     attendees: event.attendees?.filter((a) => a.email).map((a) => ({
       email: a.email!,
-      displayName: a.displayName,
-      responseStatus: a.responseStatus,
-      optional: a.optional,
+      displayName: a.displayName ?? undefined,
+      responseStatus: a.responseStatus ?? undefined,
+      optional: a.optional ?? undefined,
     })),
-    reminders: event.reminders?.overrides,
-    recurrence: event.recurrence,
+    reminders: event.reminders?.overrides?.map((r) => ({ method: (r.method ?? 'popup') as 'popup' | 'email', minutes: r.minutes ?? 0 })),
+    recurrence: event.recurrence ?? undefined,
     hangoutLink: event.hangoutLink ?? null,
     taskId,
     raw: event,
   }
 }
 
-export async function listCalendarSources(accountEmails = ALLOWED_ACCOUNTS): Promise<CalendarSource[]> {
+export async function listCalendarSources(accountEmails?: string[]): Promise<CalendarSource[]> {
+  const emails = accountEmails ?? (await getAllowedAccounts())
+  const accountTypeByEmail = await getAccountTypeByEmail()
+
   const responses = await Promise.allSettled(
-    accountEmails.map(async (accountEmail) => {
-      requireAllowedAccount(accountEmail)
-      const data = await runGog(['cal', 'calendars', '--account', accountEmail, '--json', '--no-input']) as GogCalendarListResponse
-      return (data.calendars ?? []).map((calendar) => normalizeSource(accountEmail, calendar))
+    emails.map(async (accountEmail) => {
+      await requireAllowedAccount(accountEmail)
+      const client = await getGoogleCalendarClient(accountEmail)
+      const { data } = await client.calendarList.list()
+      return (data.items ?? [])
+        .map((calendar) => normalizeSource(accountEmail, calendar, accountTypeByEmail))
+        .filter((source): source is CalendarSource => source !== null)
     })
   )
 
@@ -231,8 +168,8 @@ export async function listCalendarEvents(params: {
   role?: string
 }) {
   const accountEmails = params.role === 'owner'
-    ? (params.accountEmails?.length ? params.accountEmails : ALLOWED_ACCOUNTS)
-    : accountsForRole(params.role)
+    ? (params.accountEmails?.length ? params.accountEmails : await getAllowedAccounts())
+    : await getAccountsForRole(params.role)
 
   const sources = await listCalendarSources(accountEmails)
   const selectedSources = sources.filter((source) => {
@@ -242,23 +179,17 @@ export async function listCalendarEvents(params: {
 
   const eventGroups = await Promise.all(
     selectedSources.map(async (source) => {
-      const data = await runGog([
-        'cal',
-        'events',
-        source.googleCalendarId,
-        '--from',
-        params.from,
-        '--to',
-        params.to,
-        '--account',
-        source.accountEmail,
-        '--json',
-        '--no-input',
-        '--max',
-        '250',
-      ]) as GogEventsResponse
+      const client = await getGoogleCalendarClient(source.accountEmail)
+      const { data } = await client.events.list({
+        calendarId: source.googleCalendarId,
+        timeMin: params.from,
+        timeMax: params.to,
+        maxResults: 250,
+        singleEvents: true,
+        orderBy: 'startTime',
+      })
 
-      return (data.events ?? [])
+      return (data.items ?? [])
         .map((event) => normalizeEvent(source.accountEmail, source, event))
         .filter((event): event is CalendarEvent => event !== null)
     })
@@ -275,78 +206,112 @@ export async function listCalendarEvents(params: {
   return { sources, events }
 }
 
-function appendOptional(args: string[], flag: string, value?: string | null) {
-  if (value !== undefined && value !== null && value !== '') {
-    args.push(flag, value)
-  }
+function toEventDateTime(value: string, allDay: boolean | undefined): calendar_v3.Schema$EventDateTime {
+  return allDay ? { date: value.slice(0, 10) } : { dateTime: value }
 }
 
-function appendCommonEventArgs(
-  args: string[],
+function buildEventRequestBody(
   input: Partial<CalendarEventInput>,
-  options: { includeMeet?: boolean } = {}
-) {
-  appendOptional(args, '--summary', input.title)
-  appendOptional(args, '--from', input.start)
-  appendOptional(args, '--to', input.end)
-  appendOptional(args, '--description', input.description)
-  appendOptional(args, '--location', input.location)
-  appendOptional(args, '--attendees', input.attendees?.join(','))
-  appendOptional(args, '--event-color', input.colorId)
-  appendOptional(args, '--visibility', input.visibility)
-  appendOptional(args, '--transparency', input.transparency)
-  appendOptional(args, '--send-updates', input.sendUpdates ?? 'none')
-  if (input.allDay) args.push('--all-day')
-  if (options.includeMeet !== false && input.withMeet) args.push('--with-meet')
-  for (const rule of input.recurrence ?? []) args.push('--rrule', rule)
-  for (const reminder of input.reminders ?? []) {
-    args.push('--reminder', `${reminder.method}:${reminder.minutes}m`)
+  options: { includeMeet?: boolean } = {},
+): calendar_v3.Schema$Event {
+  const body: calendar_v3.Schema$Event = {}
+  if (input.title !== undefined) body.summary = input.title
+  if (input.start !== undefined) body.start = toEventDateTime(input.start, input.allDay)
+  if (input.end !== undefined) body.end = toEventDateTime(input.end, input.allDay)
+  if (input.description !== undefined) body.description = input.description
+  if (input.location !== undefined) body.location = input.location
+  if (input.attendees?.length) body.attendees = input.attendees.map((email) => ({ email }))
+  if (input.colorId !== undefined) body.colorId = input.colorId
+  if (input.visibility !== undefined) body.visibility = input.visibility
+  if (input.transparency !== undefined) body.transparency = input.transparency
+  if (input.recurrence?.length) body.recurrence = input.recurrence
+  if (input.reminders?.length) {
+    body.reminders = { useDefault: false, overrides: input.reminders.map((r) => ({ method: r.method, minutes: r.minutes })) }
   }
-  if (input.taskId) args.push('--private-prop', `mc_task_id=${input.taskId}`)
+  if (input.taskId) body.extendedProperties = { private: { mc_task_id: input.taskId } }
+  if (options.includeMeet !== false && input.withMeet) {
+    body.conferenceData = {
+      createRequest: { requestId: randomUUID(), conferenceSolutionKey: { type: 'hangoutsMeet' } },
+    }
+  }
+  return body
 }
 
-export async function createGoogleCalendarEvent(input: CalendarEventInput) {
-  requireAllowedAccount(input.accountEmail)
-  const args = ['cal', 'create', input.googleCalendarId, '--account', input.accountEmail, '--json', '--no-input']
-  appendCommonEventArgs(args, input, { includeMeet: true })
-  const created = await runGog(args) as GogEvent | { event?: GogEvent }
+/**
+ * Google's API has no single-call primitive for recurrenceScope 'future' (split
+ * the series at this occurrence). v1 treats 'future' the same as 'single' (patch/
+ * delete just the given eventId) — full split-series support (truncate the
+ * original RRULE with UNTIL, insert a new series) is a follow-up, not implemented
+ * here. Only 'all' gets special handling: resolve to the recurring master first.
+ */
+async function resolveEventIdForScope(
+  client: calendar_v3.Calendar,
+  calendarId: string,
+  eventId: string,
+  scope: CalendarEventUpdateInput['recurrenceScope'],
+): Promise<string> {
+  if (scope !== 'all') return eventId
+  const { data } = await client.events.get({ calendarId, eventId })
+  return data.recurringEventId ?? eventId
+}
+
+export async function createGoogleCalendarEvent(input: CalendarEventInput): Promise<CalendarEvent | null> {
+  await requireAllowedAccount(input.accountEmail)
+  const client = await getGoogleCalendarClient(input.accountEmail)
+  const requestBody = buildEventRequestBody(input, { includeMeet: true })
+
+  const { data: created } = await client.events.insert({
+    calendarId: input.googleCalendarId,
+    requestBody,
+    sendUpdates: input.sendUpdates ?? 'none',
+    conferenceDataVersion: input.withMeet ? 1 : undefined,
+  })
+
   const source = (await listCalendarSources([input.accountEmail])).find((s) => s.googleCalendarId === input.googleCalendarId)
-  const rawEvent = 'event' in created && created.event ? created.event : created as GogEvent
-  const event = normalizeEvent(input.accountEmail, source ?? fallbackSource(input), rawEvent)
+  const event = normalizeEvent(input.accountEmail, source ?? (await fallbackSource(input)), created)
   if (event) await upsertMirrorBestEffort([event])
   return event
 }
 
-export async function updateGoogleCalendarEvent(input: CalendarEventUpdateInput) {
-  requireAllowedAccount(input.accountEmail)
-  const args = ['cal', 'update', input.googleCalendarId, input.eventId, '--account', input.accountEmail, '--json', '--no-input']
-  appendCommonEventArgs(args, input, { includeMeet: false })
-  appendOptional(args, '--scope', input.recurrenceScope)
-  appendOptional(args, '--original-start', input.originalStart)
-  const updated = await runGog(args) as GogEvent | { event?: GogEvent }
+export async function updateGoogleCalendarEvent(input: CalendarEventUpdateInput): Promise<CalendarEvent | null> {
+  await requireAllowedAccount(input.accountEmail)
+  const client = await getGoogleCalendarClient(input.accountEmail)
+  const eventId = await resolveEventIdForScope(client, input.googleCalendarId, input.eventId, input.recurrenceScope)
+  const requestBody = buildEventRequestBody(input, { includeMeet: false })
+
+  const { data: updated } = await client.events.patch({
+    calendarId: input.googleCalendarId,
+    eventId,
+    requestBody,
+    sendUpdates: input.sendUpdates ?? 'none',
+  })
+
   const source = (await listCalendarSources([input.accountEmail])).find((s) => s.googleCalendarId === input.googleCalendarId)
-  const rawEvent = 'event' in updated && updated.event ? updated.event : updated as GogEvent
-  const event = normalizeEvent(input.accountEmail, source ?? fallbackSource(input), rawEvent)
+  const event = normalizeEvent(input.accountEmail, source ?? (await fallbackSource(input)), updated)
   if (event) await upsertMirrorBestEffort([event])
   return event
 }
 
-export async function deleteGoogleCalendarEvent(input: CalendarDeleteInput) {
-  requireAllowedAccount(input.accountEmail)
-  const args = ['cal', 'delete', input.googleCalendarId, input.eventId, '--account', input.accountEmail, '--json', '--no-input', '--force']
-  appendOptional(args, '--scope', input.recurrenceScope)
-  appendOptional(args, '--original-start', input.originalStart)
-  appendOptional(args, '--send-updates', input.sendUpdates ?? 'none')
-  await runGog(args)
+export async function deleteGoogleCalendarEvent(input: CalendarDeleteInput): Promise<{ ok: true }> {
+  await requireAllowedAccount(input.accountEmail)
+  const client = await getGoogleCalendarClient(input.accountEmail)
+  const eventId = await resolveEventIdForScope(client, input.googleCalendarId, input.eventId, input.recurrenceScope)
+
+  await client.events.delete({
+    calendarId: input.googleCalendarId,
+    eventId,
+    sendUpdates: input.sendUpdates ?? 'none',
+  })
   await markMirrorDeletedBestEffort(input)
   return { ok: true }
 }
 
-function fallbackSource(input: { accountEmail: string; googleCalendarId: string }): CalendarSource {
+async function fallbackSource(input: { accountEmail: string; googleCalendarId: string }): Promise<CalendarSource> {
+  const accountTypeByEmail = await getAccountTypeByEmail()
   return {
     id: `${input.accountEmail}:${input.googleCalendarId}`,
     accountEmail: input.accountEmail,
-    accountType: ACCOUNT_TYPES[input.accountEmail] ?? 'personal',
+    accountType: accountTypeByEmail[input.accountEmail] ?? 'personal',
     googleCalendarId: input.googleCalendarId,
     summary: input.googleCalendarId,
     accessRole: 'owner',
@@ -457,17 +422,18 @@ async function pruneMirrorEvents(
 
 async function markMirrorDeletedBestEffort(input: CalendarDeleteInput) {
   try {
+    const accountTypeByEmail = await getAccountTypeByEmail()
     const service = createServiceClient()
     await service
       .from('calendar_events')
       .delete()
       .eq('google_event_id', input.eventId)
-      .eq('account_type', ACCOUNT_TYPES[input.accountEmail] ?? 'personal')
+      .eq('account_type', accountTypeByEmail[input.accountEmail] ?? 'personal')
   } catch {
     // Best effort only.
   }
 }
 
-export function calendarAccountsForRole(role: string | null) {
-  return accountsForRole(role)
+export async function calendarAccountsForRole(role: string | null): Promise<string[]> {
+  return getAccountsForRole(role)
 }

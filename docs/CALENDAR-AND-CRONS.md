@@ -3,12 +3,12 @@
 ## The model: "one mirror, one pen"
 
 The app **always reads** from a Supabase mirror (`calendar_events`). **Every write** goes
-through a single server-side bridge that writes to **Google Calendar** (via the `gog` CLI)
-**and** upserts the mirror in the same move. Apple Calendar / the iPhone widget subscribe to
-Google, so they inherit everything with no extra integration.
+through a single server-side bridge that writes to **Google Calendar** (via the Google
+Calendar API, `googleapis`) **and** upserts the mirror in the same move. Apple Calendar /
+the iPhone widget subscribe to Google, so they inherit everything with no extra integration.
 
 ```
-WRITE:  Agent/UI ──► POST /api/calendar/agent ──► gog CLI ──► Google Calendar
+WRITE:  Agent/UI ──► POST /api/calendar/agent ──► Google Calendar API ──► Google Calendar
                           │
                           └──► upsert mirror `calendar_events` (Supabase)  ← the app ALWAYS reads here
 READ:   Google ──► (sync) ──► mirror
@@ -16,8 +16,8 @@ READ:   Google ──► (sync) ──► mirror
 
 Three read layers (fastest → freshest):
 1. Local cache per surface (Tauri store / IndexedDB + offline queue) — instant.
-2. Supabase mirror `calendar_events` — fast fallback; the **only** source on Vercel (no `gog`).
-3. Google live via `gog` server-side — the **Sync** button and **every write**.
+2. Supabase mirror `calendar_events` — fast fallback; the source when no Google account is connected.
+3. Google live server-side — the **Sync** button and **every write**.
 
 ## The bridge: `POST /api/calendar/agent`
 
@@ -39,8 +39,9 @@ $OPENCLAW_GATEWAY_TOKEN` (500 if unset, 401 if mismatch).
   - `sync_events { from, to, calendarIds? }` → forces a live Google read, returns
     `syncHealth: { state: 'fresh', lastSyncedAt, message }`.
 
-The "write Google + upsert mirror in one move" core lives in `src/lib/calendar/gog-bridge.ts`
-(invokes `gog` server-side); read-only mirror access is in `src/lib/calendar/mirror.ts`.
+The "write Google + upsert mirror in one move" core lives in `src/lib/calendar/google-calendar.ts`
+(calls the Google Calendar API directly, authenticated per-account via
+`src/lib/calendar/google-oauth.ts`); read-only mirror access is in `src/lib/calendar/mirror.ts`.
 
 ## The CLI the "pen" uses
 
@@ -48,7 +49,10 @@ The "write Google + upsert mirror in one move" core lives in `src/lib/calendar/g
 
 - `BUSINESS_OS_URL` — comma-separated bases (default `http://localhost:3218,http://localhost:3000`;
   tries the desktop Tauri app first, then the dev server).
-- `OPENCLAW_GATEWAY_TOKEN`, `GOOGLE_CALENDAR_ACCOUNT`.
+- `OPENCLAW_GATEWAY_TOKEN` (required).
+- `GOOGLE_CALENDAR_ACCOUNT` — optional default for `--account` in this script's own shell
+  environment (the script doesn't read the app's config; pass `--account <email>` explicitly
+  if you haven't set it, using one of the emails connected in Settings → Google Calendar).
 
 Subcommands:
 
@@ -62,27 +66,51 @@ python3 integrations/calendar/agent-event.py query  --from <ISO> --to <ISO> [--c
 python3 integrations/calendar/agent-event.py sync   [--from <ISO>] [--to <ISO>]   # default -7 / +45 days
 ```
 
-> **HARD RULE:** never use `gog calendar create` directly for events — it leaves the mirror
-> stale until the next sync. Quick reads (`gog cal events`) can hit Google directly because
-> they don't mutate state.
+> **HARD RULE:** never call the Google Calendar API directly from anywhere except
+> `src/lib/calendar/google-calendar.ts` — a write that bypasses it leaves the mirror stale
+> until the next sync. Quick reads that only touch the mirror or `/api/calendar/agent`'s
+> `query_events`/`sync_events` actions are always safe.
 
 `--task-id <uuid>` links the event to a board task: it writes `mc_task_id` as a Google
 extended property **and** upserts a `task_calendar_links` row. The UI renders it as a task block.
+
+## Setting up the Google Cloud OAuth client
+
+One-time, per installation, done by whoever deploys this app (not by every family member —
+see "Env vars" below for who actually connects an account).
+
+1. Go to [console.cloud.google.com](https://console.cloud.google.com), create or select a project.
+2. **APIs & Services → Library** → search **Google Calendar API** → **Enable**.
+3. **APIs & Services → OAuth consent screen** → User type **External** → fill in app name +
+   support/developer contact email → add scope `https://www.googleapis.com/auth/calendar` →
+   Save. While the app is in **Testing** status, add every Google account that will connect
+   as a **Test user**.
+4. **APIs & Services → Credentials → Create Credentials → OAuth client ID** → Application
+   type **Web application** (not Desktop — this one needs a redirect URI) → add an
+   **Authorized redirect URI**: `<NEXT_PUBLIC_SITE_URL>/api/calendar/oauth/callback` →
+   **Create** → copy the **Client ID** and **Client secret**.
+5. Set `GOOGLE_OAUTH_CLIENT_ID` / `GOOGLE_OAUTH_CLIENT_SECRET` in `.env.local` (or the VPS's
+   `.env`).
+6. Owner or admin: **Settings → Google Calendar** → **Connect** → approve Google's consent
+   screen. No CLI, no terminal.
 
 ## Env vars (calendar)
 
 | Var | Purpose |
 |---|---|
-| `GOOGLE_CALENDAR_ACCOUNT` | primary Google account |
-| `GOOGLE_CALENDAR_ACCOUNT_SECONDARY` | optional second account |
+| `GOOGLE_OAUTH_CLIENT_ID` / `GOOGLE_OAUTH_CLIENT_SECRET` | this installation's Google Cloud OAuth **Web application** client (see above) |
 | `OBJECTIVE_CALENDAR_ID` | optional "objective of the day" calendar |
-| `GOG_KEYRING_PASSWORD` | password for `gog`'s local keyring — **required to WRITE**; reads still work from the mirror |
 | `OWNER_PROFILE_ID` | attribution for agentic writes |
 
-**Gotcha:** if the Google OAuth app is in "Testing" mode, the `gog` token expires every 7
-days. Symptom: reads (`query`) keep working (mirror), but `create` fails with HTTP 500 /
-`invalid_grant`. Only the owner can re-auth (`gog auth add <email>`). Fix for good: move the
-OAuth app from "Testing" to "Production".
+The connected accounts themselves (1-2, "personal"/"business") live in the
+`calendar_oauth_connections` table, populated by the **Connect** button in Settings
+(owner/admin-only) — not in env vars.
+
+**Gotcha:** while the Google OAuth consent screen is in "Testing" mode, a connection's
+refresh token expires every 7 days (a Google platform policy, independent of this app).
+Symptom: reads keep working (mirror), but writes start failing. Fix per-connection:
+**Settings → Google Calendar → Disconnect**, then **Connect** again. Fix for good: move the
+OAuth consent screen from "Testing" to "Production" in Cloud Console.
 
 ---
 

@@ -998,6 +998,21 @@
       "enable": "Enable",
       "checking": "Checking notification status..."
     },
+    "googleCalendar": {
+      "title": "Google Calendar",
+      "subtitle": "Connect the household Google accounts used for calendar sync",
+      "personalLabel": "Personal account",
+      "businessLabel": "Business account",
+      "notConnected": "Not connected",
+      "connect": "Connect",
+      "disconnect": "Disconnect",
+      "checking": "Checking connection status...",
+      "connectedToast": "Google Calendar connected",
+      "errorForbidden": "Only the owner or an admin can connect Google Calendar",
+      "errorAccessDenied": "Google sign-in was cancelled",
+      "errorStateMismatch": "Connection request expired, please try again",
+      "errorGeneric": "Could not connect Google Calendar"
+    },
     "ops": {
       "title": "Ops · system events",
       "subtitle": "Operations monitor, cron jobs, and activity (used to live in the sidebar)",
