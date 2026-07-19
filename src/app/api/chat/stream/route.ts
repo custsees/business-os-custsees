@@ -1,7 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
-import { hasRole } from '@/lib/auth-utils'
+import { getUserRole } from '@/lib/auth-utils'
 import { getLocale } from '@/i18n/getLocale'
+import { resolveAuthorizedAgentId } from '@/lib/agent-access'
 
 const CLAUDECLAW_URL = process.env.CLAUDECLAW_URL ?? 'http://localhost:3099'
 const CLAUDECLAW_TOKEN = process.env.OPENCLAW_GATEWAY_TOKEN ?? ''
@@ -23,7 +24,7 @@ export async function POST(request: Request) {
   // El check de rol corre en PARALELO con el parse del body (y abajo con el
   // fetch de contexto de la thread) — cada await serial aquí retrasa el primer
   // token del stream. La autorización se verifica ANTES de usar cualquier dato.
-  const rolePromise = hasRole(user.id, 'owner', 'admin').catch(() => false)
+  const rolePromise = getUserRole(user.id).catch(() => null)
 
   let body: Record<string, unknown> = {}
   try {
@@ -32,8 +33,12 @@ export async function POST(request: Request) {
     return new Response(JSON.stringify({ error: 'Invalid JSON' }), { status: 400 })
   }
 
-  if (!(await rolePromise)) {
-    return new Response(JSON.stringify({ error: 'Forbidden: Chat access requires owner or admin role' }), { status: 403 })
+  // owner/admin/member pueden todos hablar con el chat (multi-agent PRP 04) —
+  // lo que cambia por rol es CON QUÉ agente, resuelto abajo, nunca confiando
+  // en lo que mande el cliente.
+  const role = await rolePromise
+  if (!role) {
+    return new Response(JSON.stringify({ error: 'Forbidden: no profile role found' }), { status: 403 })
   }
 
   const message = body['message']
@@ -52,14 +57,28 @@ export async function POST(request: Request) {
   if (chatSessionId) {
     // Leer la thread con el SERVICE client (no el autenticado): en la app de
     // escritorio el usuario es el sintetico local y RLS le bloquea leer los
-    // mensajes del owner. Ya autorizamos al requester (owner/admin) arriba.
+    // mensajes del owner. El service client se salta RLS por completo, así
+    // que con /chat ahora abierto a member/admin (PRP multi-agent 04) hay que
+    // verificar la propiedad de la sesión A MANO aquí — si no, un member
+    // podría pasar el chatSessionId de OTRO usuario y leer su contenido de
+    // vuelta como "contexto". Solo se salta esta verificación si la sesión no
+    // tiene dueño (filas legacy/sistema) o el requester es owner.
     const service = createServiceClient()
-    const { data: recent } = await service
-      .from('chat_messages')
-      .select('content, metadata, created_at')
-      .eq('session_id', chatSessionId)
-      .order('created_at', { ascending: false })
-      .limit(10)
+    const { data: sessionRow } = await service
+      .from('chat_sessions')
+      .select('profile_id')
+      .eq('id', chatSessionId)
+      .maybeSingle()
+    const ownsSession = !sessionRow || !sessionRow.profile_id || sessionRow.profile_id === user.id || role === 'owner'
+
+    const { data: recent } = ownsSession
+      ? await service
+          .from('chat_messages')
+          .select('content, metadata, created_at')
+          .eq('session_id', chatSessionId)
+          .order('created_at', { ascending: false })
+          .limit(10)
+      : { data: null }
     const crons = (recent ?? []).filter(
       (m) => (m.metadata as { source?: string } | null)?.source === 'cron',
     )
@@ -80,6 +99,8 @@ export async function POST(request: Request) {
   }
 
   const locale = await getLocale()
+  const requestedAgentId = typeof body['agentId'] === 'string' ? body['agentId'] : undefined
+  const agentId = resolveAuthorizedAgentId(role, requestedAgentId)
 
   try {
     const upstream = await fetch(`${CLAUDECLAW_URL}/chat/stream`, {
@@ -98,11 +119,11 @@ export async function POST(request: Request) {
         ...(typeof body['sdkSessionId'] === 'string' && { sdkSessionId: body['sdkSessionId'] }),
         ...(typeof body['audioUrl'] === 'string' && { audioUrl: body['audioUrl'] }),
         ...(typeof body['imageUrl'] === 'string' && { imageUrl: body['imageUrl'] }),
-        // Sin autorización de rol todavía (llega en la PRP de multi-user access) —
-        // el daemon hoy corre lo que se le pida; nada distingue agentes aún
-        // (tools sin scoping — PRP siguiente), así que reenviar tal cual no abre
-        // superficie nueva por ahora.
-        ...(typeof body['agentId'] === 'string' && { agentId: body['agentId'] }),
+        // NUNCA el agentId crudo del cliente — resuelto contra la política de
+        // src/lib/agent-access.ts para este rol. Un member forjando
+        // agentId:"operator" recibe igual su agente permitido (verificado
+        // aquí, server-side, no en el daemon ni en el cliente).
+        ...(agentId && { agentId }),
         ...(contextParam && { context: contextParam }),
       }),
       signal: request.signal,

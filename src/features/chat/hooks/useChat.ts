@@ -875,7 +875,7 @@ export function useChat({ sessionId, onSave, onRestoreInput, isSessionActive }: 
     }
   }, [isSessionActive, consumeStream, setLoading])
 
-  const sendMessage = useCallback(async (text: string, opts?: { audioUrl?: string; imageUrl?: string; effort?: string; chatSessionId?: string; sessionPromise?: Promise<{ id: string; sdkSessionId?: string | null } | null>; sdkSessionId?: string; context?: string }) => {
+  const sendMessage = useCallback(async (text: string, opts?: { audioUrl?: string; imageUrl?: string; effort?: string; chatSessionId?: string; sessionPromise?: Promise<{ id: string; sdkSessionId?: string | null } | null>; sdkSessionId?: string; context?: string; agentId?: string }) => {
     const trimmed = text.trim()
     if (!trimmed || loading) return
     intentionalStopRef.current = false
@@ -1017,6 +1017,7 @@ export function useChat({ sessionId, onSave, onRestoreInput, isSessionActive }: 
           ...(opts?.audioUrl && { audioUrl: opts.audioUrl }),
           ...(opts?.imageUrl && { imageUrl: opts.imageUrl }),
           ...(opts?.context && { context: opts.context }),
+          ...(opts?.agentId && { agentId: opts.agentId }),
         }),
         signal: abortRef.current.signal,
       })

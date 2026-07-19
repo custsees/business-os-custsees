@@ -42,7 +42,7 @@ The app never runs the model itself; it forwards to your daemon.
 | `src/app/api/chat/live/route.ts` | `POST /chat/live` | Voice HUD turn |
 | `src/app/api/chat/sessions*` | `GET /sessions`, `GET /sessions/:id/messages` | SDK history |
 | `src/app/api/chat/model(s)`, `.../efforts` | `GET /model`, `/models`, `/efforts` | Model/effort selector |
-| — (not yet proxied — see the multi-agent epic) | `GET /agents` | Declared agent fleet: `{id,name,description,model,effort,default}[]` — one synthesized default agent when `daemon/agents.json` is absent |
+| `src/app/api/chat/agents/route.ts` | `GET /agents` | Declared agent fleet, **filtered by the requester's role** (`src/lib/agent-access.ts`) — one synthesized default agent when `daemon/agents.json` is absent. Feeds the header's `AgentPicker`, hidden when ≤1 agent is visible. |
 | `src/app/api/chat/tts/route.ts` | `POST /tts` | Default TTS |
 | `src/app/api/cron*` | scheduler HTTP (`list/run/pause/resume`) | Cron monitor |
 
@@ -66,21 +66,28 @@ Request body the app forwards to your daemon:
 }
 ```
 
-- The Next.js route **authenticates the user** (Supabase) and checks the owner/admin role
-  **in parallel** with parsing the body.
+- The Next.js route **authenticates the user** (Supabase) and resolves their role
+  **in parallel** with parsing the body — `owner`/`admin`/`member` can all reach chat
+  (multi-agent PRP 04); what differs per role is *which agent*, not whether chat works at all.
 - If the chat session is the special **"Automatizaciones"** thread, the route injects recent
-  cron intelligence (briefings/councils) as `context` for conversational continuity.
+  cron intelligence (briefings/councils) as `context` for conversational continuity — gated on
+  the requester actually owning that `chatSessionId` (or being owner), so a member can't read
+  another user's thread content back as "context" by passing an arbitrary session id.
+- `agentId` is **never forwarded as the client sent it** — `src/lib/agent-access.ts` resolves
+  it against the requester's role first (an unlisted/forged id silently degrades to that role's
+  default agent instead of erroring). This is the actual trust boundary: the daemon runs
+  whatever `agentId` it's handed, so the app must never hand it something unauthorized.
 - It then forwards to `fetch(`${CLAUDECLAW_URL}/chat/stream`, { headers: { Authorization:
   `Bearer ${OPENCLAW_GATEWAY_TOKEN}` } })` and **proxies `upstream.body` straight to the
   browser** (no buffering). `maxDuration = 300` on Vercel; the daemon caps turns at 600s. If
   the Vercel function dies first, the turn is recovered via `POST /api/chat/complete` + push.
 - The daemon interprets inline commands like `/model <name>`, `/effort <level>`, `/agents`,
   and `/use <id>` without touching the real agent, replying with SSE events (`model_changed`,
-  `effort_changed`, text). `agentId` is **not yet authorized server-side** — the app forwards
-  whatever the client sends as-is; the multi-user-access epic PRP adds the role→agent
-  enforcement (today nothing distinguishes what one agent vs. another can *do*, since tool
-  scoping per agent is the next multi-agent PRP, so forwarding it unchecked doesn't yet open
-  new surface).
+  `effort_changed`, text). These commands are role-agnostic daemon-side (the daemon has no
+  concept of roles at all, by design) — but that's harmless: every REAL turn's `agentId` is
+  re-resolved against the role on every request regardless of any prior `/use`, so a member
+  successfully running `/use operator` gets a confirming reply with zero actual effect on the
+  next turn.
 
 **SSE event shape** the daemon must emit (`data: {json}\n\n`, ending with `data: [DONE]\n\n`).
 At minimum:

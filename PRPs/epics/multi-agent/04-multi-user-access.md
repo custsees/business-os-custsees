@@ -1,5 +1,47 @@
 # PRP 04 — Multi-user access: members chat with a scoped agent
 
+> **Status: ✅ Done (2026-07-19).** All 6 design decisions shipped, with a few
+> as-built deviations worth knowing:
+> - **No new `user_id` column.** `chat_sessions.profile_id` already existed
+>   and already does exactly what "user_id" would — adding a parallel column
+>   would've been redundant schema debt. The migration only adds
+>   `chat_sessions.agent_id` (new).
+> - **`agent_id` is `text`, not a uuid FK to `public.agents`.** That table is
+>   the *Kanban board's* AI-teammate roster (status/level/avatar, assignable
+>   to tasks) — a different, pre-existing concept from the daemon's
+>   `agents.json` chat personas. `conversations.agent_id` (existing, uuid FK)
+>   is untouched; this PRP doesn't try to unify the two "agent" concepts.
+> - **RLS gap found and closed while implementing this**: `chat_sessions`/
+>   `chat_messages` had a blanket `authenticated ⇒ full CRUD` policy (harmless
+>   while only the owner used `/chat`). The migration replaces it with
+>   `profile_id = auth.uid()`-scoped policies (owner carve-out included).
+> - **A related IDOR was found and fixed in the same pass** (not originally
+>   scoped, but a direct consequence of opening `/chat` to more roles):
+>   `/api/chat/stream`'s "inject recent cron context" branch read ANY
+>   client-supplied `chatSessionId` via the service client (bypasses RLS) —
+>   a member could have passed another user's session id and had its content
+>   read back as "context". Now verifies ownership first.
+> - **`agent-access.ts`'s policy is a static, hand-edited table** (not
+>   database-backed) — `{owner/admin: 'all', member: ['assistant']}` — a
+>   deployment operator edits it to match their own `agents.json` fleet, same
+>   spirit as `.env.example`.
+> - **AgentPicker is a simpler, standalone component**, not wired into
+>   `ModelPicker.tsx`'s full keyboard-navigation machinery — it's a new,
+>   isolated addition to an already very large component (`ChatPanel.tsx`);
+>   deepening that integration is follow-up polish, not required by this
+>   PRP's acceptance criteria.
+> - Selecting an agent updates a small Zustand store (`agent-store.ts`,
+>   mirroring `model-store.ts`) that `sendMessage` reads on every REAL turn —
+>   it does **not** use the `/use <id>` inline-command indirection `/model`/
+>   `/effort` use, since (per this PRP's own decision #2) the server
+>   re-resolves and enforces `agentId` on every request regardless.
+> - Not manually browser-tested end-to-end (no real Supabase project or
+>   daemon+`ANTHROPIC_API_KEY` wired together in this environment) — verified
+>   via `npm run typecheck`/`build`/`i18n:lint` (all clean) and a standalone
+>   script exercising `agent-access.ts`'s exact resolution logic against the
+>   "member forges `agentId:\"operator\"`" scenario this PRP's acceptance
+>   criteria calls out explicitly.
+
 ## Goal
 
 Let `member`/`admin` users (family / company) sign up and chat with an agent from

@@ -25,6 +25,7 @@
     "header": {
       "conversations": "Conversaciones",
       "changeModel": "Cambiar modelo",
+      "changeAgent": "Cambiar de agente",
       "newConversation": "Nueva conversación"
     },
     "close": "Cerrar",
@@ -112,6 +113,12 @@
       "active": "activo",
       "defaultRowName": "Default",
       "defaultRowDescription": "Resetea al esfuerzo por defecto del modelo (high)."
+    },
+    "agentPicker": {
+      "title": "Agente",
+      "loading": "Cargando agentes...",
+      "loadFailed": "No se pudieron cargar los agentes",
+      "activeAgent": "Agente activo"
     },
     "commandPalette": {
       "title": "Comandos",

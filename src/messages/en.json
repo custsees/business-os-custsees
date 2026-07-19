@@ -25,6 +25,7 @@
     "header": {
       "conversations": "Conversations",
       "changeModel": "Change model",
+      "changeAgent": "Switch agent",
       "newConversation": "New conversation"
     },
     "close": "Close",
@@ -112,6 +113,12 @@
       "active": "active",
       "defaultRowName": "Default",
       "defaultRowDescription": "Resets to the model's default effort (high)."
+    },
+    "agentPicker": {
+      "title": "Agent",
+      "loading": "Loading agents...",
+      "loadFailed": "Couldn't load agents",
+      "activeAgent": "Active agent"
     },
     "commandPalette": {
       "title": "Commands",

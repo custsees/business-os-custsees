@@ -153,3 +153,13 @@ closes the other.
   round-trip (needs the chat UI) and the Telegram channel + voice (needs a bot
   token + Groq/ElevenLabs keys). Docker images build per `DEPLOY.md` but the full
   `docker compose up` has not been run on a clean VPS yet.
+- **Multi-agent epic** (`PRPs/epics/multi-agent/`) is done: a declarative agent
+  fleet (`daemon/agents.json`, see `daemon/README.md`) with per-agent persona/
+  model/effort/tool-scoping/skills/delegation, and the app opens `/chat` to
+  `member`/`admin` with server-enforced per-role agent access
+  (`src/lib/agent-access.ts`) and per-user conversation isolation. Verified via
+  typecheck/build/tests and standalone scripts exercising the actual guard
+  logic (no `ANTHROPIC_API_KEY` in the dev environment to run a real model
+  turn, and no live Supabase project to exercise the new RLS policies against
+  real rows) — a real multi-user smoke test is the next thing to run before
+  trusting this in production.

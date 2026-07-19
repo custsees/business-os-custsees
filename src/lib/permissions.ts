@@ -3,7 +3,7 @@ import type { UserRole } from '@/types/database'
 const ROUTE_PERMISSIONS: Record<string, UserRole[]> = {
   '/': ['owner', 'admin', 'member'],
   '/board': ['owner', 'admin', 'member'],
-  '/chat': ['owner'],
+  '/chat': ['owner', 'admin', 'member'],
   '/activity': ['owner'],
   '/ops': ['owner', 'admin'],
   '/cron': ['owner'],
@@ -11,7 +11,7 @@ const ROUTE_PERMISSIONS: Record<string, UserRole[]> = {
   '/draw3': ['owner', 'admin'],
   '/settings': ['owner', 'admin', 'member'],
   '/command-center': ['owner'],
-  '/conversations': ['owner'],
+  '/conversations': ['owner', 'admin', 'member'],
   '/segundo-cerebro': ['owner'],
   '/finanzas': ['owner'],
 }
@@ -35,9 +35,11 @@ export function canAccessRoute(pathname: string, role: UserRole): boolean {
 }
 
 // Rutas de aterrizaje SEGURAS: páginas reales que NO redirigen server-side.
-// OJO: '/' NO va aquí — '/' hace redirect('/chat') (owner-only), así que mandar a
-// un no-owner a '/' lo devuelve a '/chat', el guard lo vuelve a expulsar y se forma
-// un loop infinito (el parpadeo). Estas rutas se quedan donde aterrizan.
+// OJO: '/' NO va aquí — '/' hace redirect('/chat'), que desde la epic
+// multi-agent ya es accesible para todos los roles (antes era owner-only y
+// mandar a un no-owner a '/' formaba un loop infinito con el guard — ya no
+// aplica, pero se documenta por si alguna ruta vuelve a restringirse).
+// Estas rutas se quedan donde aterrizan.
 const SAFE_LANDING_ROUTES = ['/board', '/calendar', '/ops', '/settings'] as const
 
 // A dónde mandar a un usuario cuando NO puede ver la ruta actual. Devuelve la primera

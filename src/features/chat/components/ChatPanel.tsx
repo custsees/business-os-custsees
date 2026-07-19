@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useLayoutEffect, useRef, useState, KeyboardEvent, useCallback, memo, startTransition, useMemo, type ReactNode } from 'react'
-import { Plus, ArrowUp, AlertCircle, MessageSquare, Copy, Check, Clock, ChevronDown, ImageIcon, X, FileText, FileCode, Download, File, Wrench, BookOpen, ShieldAlert, Bot as BotIcon } from 'lucide-react'
+import { Plus, ArrowUp, AlertCircle, MessageSquare, Copy, Check, Clock, ChevronDown, ImageIcon, X, FileText, FileCode, Download, File, Wrench, BookOpen, ShieldAlert, Bot as BotIcon, Users } from 'lucide-react'
 import { useTranslations, useLocale } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { formatDate } from '@/lib/format/date'
@@ -26,6 +26,9 @@ import { GlobalAudioBar } from './GlobalAudioBar'
 import { CommandPalette, SLASH_COMMANDS } from './CommandPalette'
 import { ModelPicker } from './ModelPicker'
 import { EffortPicker } from './EffortPicker'
+import { AgentPicker } from './AgentPicker'
+import { useAgents } from '../hooks/useAgents'
+import { useAgentStore } from '../stores/agent-store'
 import { CompactSeparator } from './CompactSeparator'
 import { DateSeparator } from './DateSeparator'
 import { ToolCallCards } from './ToolCallCard'
@@ -490,6 +493,13 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
   const [paletteSelectedIndex, setPaletteSelectedIndex] = useState(0)
   const [showModelPicker, setShowModelPicker] = useState(false)
   const [showEffortPicker, setShowEffortPicker] = useState(false)
+  const [showAgentPicker, setShowAgentPicker] = useState(false)
+  // Multi-agent epic PRP 04: 0-1 agentes visibles para este rol (el caso común
+  // — sin agents.json, o un member con un solo agente permitido) ⇒ nada que
+  // elegir, el botón/picker se ocultan.
+  const { agents: availableAgents } = useAgents()
+  const selectedAgentId = useAgentStore((s) => s.agentId)
+  const setSelectedAgentId = useAgentStore((s) => s.setAgentId)
 
   const handleSave = useCallback(
     async (userMsg: string, assistantMsg: string, extras: TurnExtras) => {
@@ -1330,6 +1340,7 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
       ...(sessionPromise && { sessionPromise }),
       sdkSessionId: activeSession?.sdkSessionId,
       ...(effort && { effort }),
+      ...(selectedAgentId && { agentId: selectedAgentId }),
     })
   }
 
@@ -1442,6 +1453,16 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
     // próximo mensaje del mismo hilo — sin confirm() nativo ni conversación nueva.
     anchorPendingRef.current = true
     sendMessage(`/model ${modelValue}`, { chatSessionId: activeSession?.id })
+  }
+
+  // A diferencia de /model /effort, elegir agente NO manda un turno inmediato —
+  // solo recuerda la selección (agent-store.ts); el próximo mensaje real la
+  // incluye como agentId (ver handleSend). El server SIEMPRE re-valida contra
+  // el rol (src/lib/agent-access.ts) — esta selección es solo la preferencia
+  // del cliente, nunca la autoridad final.
+  const handleAgentSelect = (agentId: string) => {
+    setShowAgentPicker(false)
+    setSelectedAgentId(agentId)
   }
 
   const handleVoiceNote = useCallback((transcription: string, audioUrl: string) => {
@@ -1756,8 +1777,17 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
             </div>
           </button>
 
-          {/* Right zone: mode toggle (Live) + new chat */}
+          {/* Right zone: agent picker (solo si hay >1 agente para este rol) + mode toggle (Live) + new chat */}
           <div className="ml-auto flex items-center gap-1.5">
+            {availableAgents.length > 1 && (
+              <button
+                onClick={() => setShowAgentPicker(true)}
+                title={tHeader('changeAgent')}
+                className="icon-btn size-8"
+              >
+                <Users size={14} />
+              </button>
+            )}
             {headerAction}
             <button
               onClick={handleNewChat}
@@ -1915,6 +1945,13 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
                 <EffortPicker
                   onSelect={handleEffortSelect}
                   onClose={() => setShowEffortPicker(false)}
+                />
+              )}
+              {showAgentPicker && (
+                <AgentPicker
+                  currentAgentId={selectedAgentId}
+                  onSelect={handleAgentSelect}
+                  onClose={() => setShowAgentPicker(false)}
                 />
               )}
 
