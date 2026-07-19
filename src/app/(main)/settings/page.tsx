@@ -29,6 +29,7 @@ import {
 } from 'lucide-react'
 import type { Label } from '@/types/database'
 import { usePushSubscription } from '@/features/notifications/hooks/usePushSubscription'
+import { useGoogleCalendarConnections } from '@/features/calendar/hooks/useGoogleCalendarConnections'
 import { ThemeToggle } from '@/shared/components/ThemeToggle'
 import { LanguageSwitcher } from '@/shared/components/LanguageSwitcher'
 import { CANVAS_SHORTCUTS, shortcutsByCategory } from '@/features/draw3/shortcuts/registry'
@@ -41,11 +42,14 @@ const PRESET_COLORS = [
 function SettingsContent() {
   const t = useTranslations('settings')
   const locale = useLocale() as Locale
-  const { isOwner, profile } = useAuth()
+  const { isOwner, profile, role } = useAuth()
   const searchParams = useSearchParams()
   const labelsRef = useRef<HTMLElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const { status: pushStatus, loading: pushLoading, subscribe, unsubscribe } = usePushSubscription()
+  const isAdminOrOwner = role === 'owner' || role === 'admin'
+  const { loading: gcalLoading, personal: gcalPersonal, business: gcalBusiness, connect: gcalConnect, disconnect: gcalDisconnect } = useGoogleCalendarConnections()
+  const [calendarMsg, setCalendarMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const [labels, setLabels] = useState<Label[]>([])
   const [newLabelName, setNewLabelName] = useState('')
   const [newLabelColor, setNewLabelColor] = useState(PRESET_COLORS[0])
@@ -126,6 +130,20 @@ function SettingsContent() {
     const section = searchParams.get('section')
     if (section === 'labels') labelsRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [searchParams, isOwner])
+
+  useEffect(() => {
+    const connected = searchParams.get('calendarConnected')
+    const error = searchParams.get('calendarError')
+    if (connected) {
+      setCalendarMsg({ type: 'success', text: t('googleCalendar.connectedToast') })
+    } else if (error) {
+      const key = error === 'forbidden' ? 'errorForbidden'
+        : error === 'access_denied' ? 'errorAccessDenied'
+        : error === 'state_mismatch' ? 'errorStateMismatch'
+        : 'errorGeneric'
+      setCalendarMsg({ type: 'error', text: t(`googleCalendar.${key}`) })
+    }
+  }, [searchParams, t])
 
   const handleCreateLabel = async () => {
     if (!newLabelName.trim()) return
@@ -493,6 +511,56 @@ function SettingsContent() {
               <span className="w-3 h-3 border border-border-accent border-t-white/50 rounded-full animate-spin" />
               <span>{t('push.checking')}</span>
             </div>
+          )}
+        </div>
+      </section>
+      )}
+
+      {/* Google Calendar — owner/admin, conecta las cuentas del hogar via OAuth */}
+      {isAdminOrOwner && (
+      <section className="solid-card overflow-hidden">
+        <div className="px-5 py-4 border-b border-border-subtle">
+          <div className="flex items-center gap-2">
+            <CalendarDays size={16} className="text-muted" />
+            <h2 className="text-sm font-semibold text-foreground/85">{t('googleCalendar.title')}</h2>
+          </div>
+          <p className="text-xs text-muted/80 mt-1">{t('googleCalendar.subtitle')}</p>
+        </div>
+        <div className="p-5 space-y-3">
+          {calendarMsg && (
+            <div className={`text-xs rounded-lg px-3 py-2 ${calendarMsg.type === 'success' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-red-400/10 text-red-400/80'}`}>
+              {calendarMsg.text}
+            </div>
+          )}
+
+          {gcalLoading ? (
+            <div className="flex items-center gap-2 text-xs text-muted/80">
+              <span className="w-3 h-3 border border-border-accent border-t-white/50 rounded-full animate-spin" />
+              <span>{t('googleCalendar.checking')}</span>
+            </div>
+          ) : (
+            <>
+              {([['personal', gcalPersonal, t('googleCalendar.personalLabel')], ['business', gcalBusiness, t('googleCalendar.businessLabel')]] as const).map(
+                ([type, connection, label]) => (
+                  <div key={type} className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-foreground/75">{label}</p>
+                      <p className="text-xs text-muted/80 mt-0.5">{connection?.email ?? t('googleCalendar.notConnected')}</p>
+                    </div>
+                    <button
+                      onClick={() => (connection ? gcalDisconnect(type) : gcalConnect(type))}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors
+                        ${connection
+                          ? 'bg-card-hover text-muted border border-border hover:bg-red-400/[0.08] hover:text-red-400/70 hover:border-red-400/20'
+                          : 'bg-violet-500/90 hover:bg-violet-500 text-foreground'
+                        }`}
+                    >
+                      {connection ? t('googleCalendar.disconnect') : t('googleCalendar.connect')}
+                    </button>
+                  </div>
+                )
+              )}
+            </>
           )}
         </div>
       </section>

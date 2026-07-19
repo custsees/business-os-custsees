@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { getUserRole } from '@/lib/auth-utils'
 import { createServiceClient } from '@/lib/supabase/service'
-import { SECONDARY_ACCOUNT } from '@/lib/calendar/config'
+import { getConfiguredAccounts } from '@/lib/calendar/config'
 
 // Optional agent profile id used to attribute calendar activity writes. When unset,
 // activity is logged without an agent_id.
@@ -32,10 +32,12 @@ export async function requireCalendarUser() {
   return { error: null, user, role }
 }
 
-export function canUseAccount(role: string | null, accountEmail?: string) {
+export async function canUseAccount(role: string | null, accountEmail?: string) {
   if (!accountEmail) return true
   if (role === 'owner') return true
-  return SECONDARY_ACCOUNT !== '' && accountEmail === SECONDARY_ACCOUNT
+  const accounts = await getConfiguredAccounts()
+  const business = accounts.find((account) => account.type === 'business')
+  return business !== undefined && accountEmail === business.email
 }
 
 export async function logCalendarActivity(message: string, targetId?: string | null) {

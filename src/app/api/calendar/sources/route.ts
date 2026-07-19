@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireCalendarUser } from '@/lib/calendar/api-auth'
-import { calendarAccountsForRole, listCalendarSources } from '@/lib/calendar/gog-bridge'
+import { calendarAccountsForRole, listCalendarSources } from '@/lib/calendar/google-calendar'
 import { listMirrorCalendarSources } from '@/lib/calendar/mirror'
 
 export const runtime = 'nodejs'
@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    const sources = await listCalendarSources(calendarAccountsForRole(auth.role))
+    const sources = await listCalendarSources(await calendarAccountsForRole(auth.role))
     return NextResponse.json({
       sources,
       syncHealth: {
@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
       },
     })
   } catch (error) {
-    // gog CLI no disponible (ej. Vercel/web): caer al mirror de Supabase aunque este stale.
+    // Google Calendar no disponible (cuenta no conectada, token vencido, etc.): caer al mirror de Supabase aunque este stale.
     try {
       const mirror = await listMirrorCalendarSources({ role: auth.role })
       if (mirror.sources.length > 0) return NextResponse.json(mirror)

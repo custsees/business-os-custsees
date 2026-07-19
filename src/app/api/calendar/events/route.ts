@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createServiceClient } from '@/lib/supabase/service'
 import { canUseAccount, logCalendarActivity, requireCalendarUser } from '@/lib/calendar/api-auth'
-import { createGoogleCalendarEvent, listCalendarEvents } from '@/lib/calendar/gog-bridge'
+import { createGoogleCalendarEvent, listCalendarEvents } from '@/lib/calendar/google-calendar'
 import { listMirrorCalendarEvents, listMirrorCalendarSources } from '@/lib/calendar/mirror'
 
 export const runtime = 'nodejs'
@@ -102,7 +102,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid event input', issues: parsed.error.issues }, { status: 400 })
   }
 
-  if (!canUseAccount(auth.role, parsed.data.accountEmail)) {
+  if (!(await canUseAccount(auth.role, parsed.data.accountEmail))) {
     return NextResponse.json({ error: 'Forbidden calendar account' }, { status: 403 })
   }
 

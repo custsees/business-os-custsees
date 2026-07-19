@@ -48,6 +48,7 @@
     "d3-force": "^3.0.0",
     "dagre": "^0.8.5",
     "date-fns": "^4.1.0",
+    "googleapis": "^173.0.0",
     "highlight.js": "^11.11.1",
     "idb-keyval": "^6.2.2",
     "immer": "^11.1.8",

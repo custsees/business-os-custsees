@@ -88,8 +88,9 @@ an existing installation later) before standing up a new one.
 4. Optional wiring, each with its own guide:
    - Your daemon (chat brain): `docs/AGENT-SERVER.md` — implement `POST /chat/stream`
      (SSE) minimum; share `OPENCLAW_GATEWAY_TOKEN` both directions.
-   - Google Calendar: `docs/CALENDAR-AND-CRONS.md` — `gog` CLI + the single-pen
-     script `integrations/calendar/agent-event.py`.
+   - Google Calendar: `docs/CALENDAR-AND-CRONS.md` — self-service OAuth (Settings →
+     Google Calendar → Connect, owner/admin) + the single-pen script
+     `integrations/calendar/agent-event.py`.
    - Todoist: `docs/TODOIST.md` — label-gated two-way sync, `integrations/todoist/sync.py`
      on a 5-min launchd/cron.
    - Artificial Brain: `docs/ARTIFICIAL-BRAIN.md` — point `MEMORY_ROOT` at the

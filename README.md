@@ -54,7 +54,7 @@ sync al reconectar.
 - Node.js 22+
 - Un proyecto [Supabase](https://supabase.com) (free tier alcanza)
 - Una `ANTHROPIC_API_KEY` para el daemon incluido (`daemon/`), o un perfil local `ant auth login`
-- Opcional: `gog` CLI para calendario, Rust/Tauri para la desktop, Docker para desplegar con `docker compose`
+- Opcional: cliente OAuth de Google Cloud para calendario (sin CLI — ver "Integración: CALENDARIO"), Rust/Tauri para la desktop, Docker para desplegar con `docker compose`
 
 ### Instalación
 
@@ -119,10 +119,8 @@ El archivo [.env.example](.env.example) está comentado línea por línea. Resum
 | `GROQ_API_KEY` | — | STT (voz → texto) del chat y el HUD Live |
 | `ELEVENLABS_API_KEY` / `COMMAND_TTS_VOICE` / `COMMAND_TTS_MODEL` | — | TTS rápido del HUD Live (si no, usa el TTS del daemon) |
 | `NEXOS_API_KEY` | — | Auto-título de conversaciones (opcional) |
-| `GOOGLE_CALENDAR_ACCOUNT` | — | Cuenta Google principal del calendario (via `gog`) |
-| `GOOGLE_CALENDAR_ACCOUNT_SECONDARY` | — | Cuenta secundaria opcional (ej. la de tu empresa) |
+| `GOOGLE_OAUTH_CLIENT_ID` / `GOOGLE_OAUTH_CLIENT_SECRET` | — | Cliente OAuth "Web application" de Google Cloud (una vez por instalación); las cuentas se conectan desde Ajustes → Google Calendar |
 | `OBJECTIVE_CALENDAR_ID` | — | Calendario opcional de "objetivo del día" |
-| `GOG_KEYRING_PASSWORD` | — | Password del keyring del `gog` CLI (requerido para ESCRIBIR eventos) |
 | `OWNER_PROFILE_ID` | — | UUID de tu profile (attribution de escrituras del agente en canvas/sync) |
 | `MEMORY_ROOT` | — | (Artificial Brain · Neuronas) Ruta a TU carpeta de markdown curado (con `.claude/memory`/`.claude/knowledge`). Vacío por default: la sala muestra estado vacío honesto |
 | `FINANCE_TZ` | — | Zona horaria del "hoy" de finanzas (default `America/Mexico_City`) |
@@ -195,12 +193,12 @@ tu máquina (o servidor) y que es dueño del loop agéntico.
 
 ---
 
-## Integración: CALENDARIO (Google via `gog` + espejo)
+## Integración: CALENDARIO (Google via OAuth + espejo)
 
 ### El modelo del espejo
 
 ```
-   ESCRIBIR:  Agente/UI ──► /api/calendar/agent ──► gog CLI ──► Google Calendar
+   ESCRIBIR:  Agente/UI ──► /api/calendar/agent ──► Google Calendar API ──► Google Calendar
                                    │
                                    └──► espejo calendar_events (Supabase)  ← la app LEE de aquí
    Google ──► (sync) ──► espejo        Apple Calendar/iPhone se suscribe a Google
@@ -215,15 +213,13 @@ tu máquina (o servidor) y que es dueño del loop agéntico.
 
 ### Paso a paso
 
-1. **Instala y autentica `gog`** (CLI de Google Workspace) en la máquina donde
-   corre la app (para la desktop: tu Mac):
-   ```bash
-   gog auth add tu-email@gmail.com    # abre OAuth en el browser
-   ```
-   Setea `GOOGLE_CALENDAR_ACCOUNT=tu-email@gmail.com` y `GOG_KEYRING_PASSWORD`
-   (el password del keyring local de gog) en `.env.local`.
-   ⚠️ Si tu app OAuth de Google está en modo "Testing", el token muere cada 7
-   días — pásala a "Producción".
+1. **Conecta tu cuenta de Google** — sin CLI, sin terminal:
+   **Ajustes (owner/admin) → Google Calendar → Conectar**, aprueba el consentimiento
+   de Google. Necesita un cliente OAuth de Google Cloud configurado una vez por
+   instalación — ver `docs/CALENDAR-AND-CRONS.md` → "Setting up the Google Cloud
+   OAuth client" (`GOOGLE_OAUTH_CLIENT_ID`/`GOOGLE_OAUTH_CLIENT_SECRET` en `.env.local`).
+   ⚠️ Si el consent screen de tu app OAuth está en modo "Testing", el token expira
+   cada 7 días — pásalo a "Producción", o reconecta desde Ajustes cuando expire.
 2. **Sincroniza el espejo**: abre `/calendar` y dale sync, o
    ```bash
    python3 integrations/calendar/agent-event.py sync
@@ -280,7 +276,7 @@ tu máquina (o servidor) y que es dueño del loop agéntico.
 Guías por integración, con contratos y ejemplos:
 
 - [`docs/AGENT-SERVER.md`](docs/AGENT-SERVER.md) — el contrato HTTP app ↔ agente/daemon (chat SSE, `/api/openclaw/*`, push).
-- [`docs/CALENDAR-AND-CRONS.md`](docs/CALENDAR-AND-CRONS.md) — calendario (espejo Google + `gog`) y el monitor de crons / Cron Lens.
+- [`docs/CALENDAR-AND-CRONS.md`](docs/CALENDAR-AND-CRONS.md) — calendario (espejo Google + OAuth) y el monitor de crons / Cron Lens.
 - [`docs/TODOIST.md`](docs/TODOIST.md) — sync bidireccional del board con Todoist, gated por label.
 - [`docs/CANVAS.md`](docs/CANVAS.md) — el canvas `/draw3` y su API agéntica de ops (cómo un agente dibuja/edita).
 - [`docs/ARTIFICIAL-BRAIN.md`](docs/ARTIFICIAL-BRAIN.md) — el segundo cerebro: las salas, `MEMORY_ROOT`, y el contrato de Plasticidad/Metabolismo.

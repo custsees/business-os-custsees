@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireCalendarUser } from '@/lib/calendar/api-auth'
-import { listCalendarEvents } from '@/lib/calendar/gog-bridge'
+import { listCalendarEvents } from '@/lib/calendar/google-calendar'
 import { listMirrorCalendarEvents, listMirrorCalendarSources } from '@/lib/calendar/mirror'
 
 export const runtime = 'nodejs'
@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
       },
     })
   } catch (error) {
-    // gog CLI no disponible (ej. Vercel/web): leer del mirror de Supabase.
+    // Google Calendar no disponible (cuenta no conectada, token vencido, etc.): leer del mirror de Supabase.
     try {
       const [mirror, sources] = await Promise.all([
         listMirrorCalendarEvents({ from, to, calendarIds: body.calendarIds, role: auth.role }),

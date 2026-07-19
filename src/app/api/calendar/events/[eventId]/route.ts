@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { canUseAccount, logCalendarActivity, requireCalendarUser } from '@/lib/calendar/api-auth'
-import { deleteGoogleCalendarEvent, updateGoogleCalendarEvent } from '@/lib/calendar/gog-bridge'
+import { deleteGoogleCalendarEvent, updateGoogleCalendarEvent } from '@/lib/calendar/google-calendar'
 
 export const runtime = 'nodejs'
 
@@ -51,7 +51,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: 'Invalid event update', issues: parsed.error.issues }, { status: 400 })
   }
 
-  if (!canUseAccount(auth.role, parsed.data.accountEmail)) {
+  if (!(await canUseAccount(auth.role, parsed.data.accountEmail))) {
     return NextResponse.json({ error: 'Forbidden calendar account' }, { status: 403 })
   }
 
@@ -77,7 +77,7 @@ export async function DELETE(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: 'Invalid delete input', issues: parsed.error.issues }, { status: 400 })
   }
 
-  if (!canUseAccount(auth.role, parsed.data.accountEmail)) {
+  if (!(await canUseAccount(auth.role, parsed.data.accountEmail))) {
     return NextResponse.json({ error: 'Forbidden calendar account' }, { status: 403 })
   }
 
