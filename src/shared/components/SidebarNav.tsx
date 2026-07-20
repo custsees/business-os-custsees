@@ -15,6 +15,7 @@ import {
   CalendarDays,
   Brain,
   Wallet,
+  Activity,
 } from 'lucide-react'
 import { canAccessRoute } from '@/lib/permissions'
 import { useIsMobile } from '@/shared/hooks/useMediaQuery'
@@ -26,7 +27,9 @@ import type { Profile } from '@/types/database'
 
 const NAV_LINKS = [
   // Nucleo del producto: el chat con tu agente primero (AI-first), luego las
-  // superficies-espejo (board, calendario, canvas). Ops vive en Settings.
+  // superficies-espejo (board, calendario, canvas). Ops tambien vive en
+  // Settings (para descubribilidad), pero owner/admin lo quieren siempre
+  // visible en el sidebar, no a 2 clics de distancia.
   // labelKey resolves against the 'nav' message namespace (see src/messages/*.json).
   { href: '/chat', labelKey: 'chat', icon: Bot },
   { href: '/board', labelKey: 'board', icon: LayoutGrid },
@@ -34,6 +37,7 @@ const NAV_LINKS = [
   { href: '/draw3', labelKey: 'canvas', icon: Sparkles },
   { href: '/segundo-cerebro', labelKey: 'brain', icon: Brain },
   { href: '/finanzas', labelKey: 'finances', icon: Wallet },
+  { href: '/ops', labelKey: 'ops', icon: Activity },
 ] as const
 
 interface SidebarNavProps {
