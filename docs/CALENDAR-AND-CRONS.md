@@ -116,16 +116,27 @@ OAuth consent screen from "Testing" to "Production" in Cloud Console.
 
 ## Crons (the scheduler + the Cron Lens)
 
-Your daemon owns a scheduler and exposes it over HTTP so the app can **monitor** it (not run
-it). The app's `/ops?view=cron` and the calendar's **Cron Lens** read from this.
+Your daemon owns a scheduler and exposes it over HTTP: the app can **monitor, trigger, and
+manage** jobs through it, but the daemon is what actually ticks and runs them — the app never
+schedules anything itself. The app's `/ops?view=cron` and the calendar's **Cron Lens** read
+from this; the Cron Jobs tab is also where you create/edit/delete jobs (owner/admin) without
+touching `crons.json` by hand.
 
 ### Scheduler HTTP surface (the daemon implements)
 
 | Method | Purpose |
 |---|---|
-| `GET /schedule` | list jobs: `{ id, schedule, next_run, last_run, status }` + `tz` |
+| `GET /schedule` | list jobs: `{ id, label?, prompt, schedule, next_run, last_run, last_result, status }` + `tz` — `next_run`/`last_run` are **ISO 8601 strings**, not epoch-seconds |
 | `POST /schedule/:id/run` | run now |
 | `POST /schedule/:id/pause` / `.../resume` | pause / resume |
+| `POST /schedule` | create a job — body is the full job config (`id, schedule, prompt, label?, silent?, enabled?, model?, effort?, timeoutMs?, agentId?`); `409` on a duplicate id, `400` on an invalid schedule/body |
+| `PUT /schedule/:id` | edit a job — body is a partial patch; the id is immutable (a body with a different `id` is rejected with `400`) |
+| `DELETE /schedule/:id` | delete a job — stops it and removes it from `crons.json`; does **not** erase its run history (ids stay queryable even after deletion) |
+
+Create/edit/delete persist to `crons.json` (atomic write) and hot-reload just that job's
+schedule — no daemon restart needed. Every mutation is validated with the same zod schema
+`loadCronConfig` uses, so a bad edit is rejected with a clear error instead of silently
+dropped at the next boot.
 
 `tz` is the timezone the daemon interprets cron expressions in (`CRON_TZ` env on the daemon).
 The Cron Lens projects upcoming runs using that `tz`.

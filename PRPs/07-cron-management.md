@@ -1,5 +1,14 @@
 # PRP 07 — Cron run feedback + edit/create/delete
 
+> **Status: ✅ Implemented (2026-07-19).** All 6 phases landed on
+> `fix/cron-management`: the Invalid Date bug (5 call sites), owner/admin gating
+> normalized across all cron routes, daemon-side create/edit/delete with atomic
+> `crons.json` writes + hot reload, app-side proxy routes, and the edit/create UI
+> with real "running" feedback. Verified end-to-end against the running daemon
+> (create/update/reject-id-change/duplicate-409/invalid-schedule-400/delete all
+> round-tripped correctly) plus `npm run typecheck` / `npm run i18n:lint` clean
+> at every step. See git log on that branch for the phase-by-phase commits.
+
 ## Goal
 
 Fix why cron jobs feel broken from `/ops?view=cron` today, and add the runtime
