@@ -14,7 +14,9 @@ import { wrapExternal } from '../../security-preamble.js'
 import { resolveLocale } from '../../i18n.js'
 import { toTelegramChunks } from './format.js'
 
-const allowed = new Set(
+// Exportado para el envío proactivo (bot.ts's broadcastToAllowed) -- mismo
+// allowlist que gatea mensajes entrantes, reusado como lista de destino.
+export const allowed = new Set(
   (config.TELEGRAM_ALLOWED_USER_IDS ?? '')
     .split(',')
     .map((s) => s.trim())
