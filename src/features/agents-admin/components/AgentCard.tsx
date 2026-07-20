@@ -1,0 +1,295 @@
+'use client'
+import { useState } from 'react'
+import { useTranslations } from 'next-intl'
+import { Pencil, Loader2, FileText, Star, ChevronDown, ChevronUp } from 'lucide-react'
+import type { AgentDetail, AgentCapabilities, AgentOption, AgentPatch } from '../hooks/useAgentFleet'
+
+type MutationOutcome = { ok: true } | { ok: false; error: string }
+
+interface AgentCardProps {
+  agent: AgentDetail
+  capabilities: AgentCapabilities
+  models: AgentOption[]
+  efforts: AgentOption[]
+  onUpdate: (id: string, patch: AgentPatch) => Promise<MutationOutcome>
+}
+
+function toggleInArray(arr: string[], value: string): string[] {
+  return arr.includes(value) ? arr.filter((v) => v !== value) : [...arr, value]
+}
+
+export function AgentCard({ agent, capabilities, models, efforts, onUpdate }: AgentCardProps) {
+  const t = useTranslations('settings.agents')
+  const [editing, setEditing] = useState(false)
+  const [showPersona, setShowPersona] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [makingDefault, setMakingDefault] = useState(false)
+
+  const [form, setForm] = useState(() => ({
+    name: agent.name,
+    description: agent.description ?? '',
+    model: agent.model,
+    effort: agent.effort,
+    unrestricted: agent.tools === null,
+    tools: agent.tools ?? [],
+    skills: agent.skills ?? [],
+    canDelegateTo: agent.canDelegateTo,
+  }))
+
+  const openEdit = () => {
+    setForm({
+      name: agent.name,
+      description: agent.description ?? '',
+      model: agent.model,
+      effort: agent.effort,
+      unrestricted: agent.tools === null,
+      tools: agent.tools ?? [],
+      skills: agent.skills ?? [],
+      canDelegateTo: agent.canDelegateTo,
+    })
+    setSaveError(null)
+    setEditing(true)
+  }
+
+  const handleSave = async () => {
+    setSaving(true)
+    setSaveError(null)
+    const result = await onUpdate(agent.id, {
+      name: form.name,
+      description: form.description,
+      model: form.model,
+      effort: form.effort,
+      tools: form.unrestricted ? null : form.tools,
+      skills: form.skills.length > 0 ? form.skills : null,
+      canDelegateTo: form.canDelegateTo.length > 0 ? form.canDelegateTo : null,
+    })
+    setSaving(false)
+    if (!result.ok) {
+      setSaveError(result.error)
+      return
+    }
+    setEditing(false)
+  }
+
+  const handleMakeDefault = async () => {
+    setMakingDefault(true)
+    const result = await onUpdate(agent.id, { default: true })
+    setMakingDefault(false)
+    if (!result.ok) setSaveError(result.error)
+  }
+
+  const otherAgentIds = capabilities.agentIds.filter((id) => id !== agent.id)
+
+  return (
+    <div className="bg-card backdrop-blur-xl border border-border rounded-xl p-4 space-y-3">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <h3 className="text-sm font-medium text-foreground/85 truncate">{agent.name}</h3>
+          {agent.default && (
+            <span className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-medium bg-primary/15 text-primary shrink-0">
+              <Star size={10} />
+              {t('default')}
+            </span>
+          )}
+        </div>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-card-hover text-muted">{agent.model}</span>
+          <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-card-hover text-muted">{agent.effort}</span>
+        </div>
+      </div>
+
+      {agent.description && <p className="text-[11px] text-muted/80">{agent.description}</p>}
+
+      {saveError && <p className="text-[11px] text-red-400/80">{saveError}</p>}
+
+      {/* Actions */}
+      <div className="flex items-center gap-2 pt-1">
+        {!agent.default && (
+          <button
+            onClick={handleMakeDefault}
+            disabled={makingDefault}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium bg-card-hover hover:bg-card-active text-muted hover:text-foreground/85 transition-colors disabled:opacity-50"
+          >
+            {makingDefault ? <Loader2 size={12} className="animate-spin" /> : <Star size={12} />}
+            {t('makeDefault')}
+          </button>
+        )}
+        <button
+          onClick={() => (editing ? setEditing(false) : openEdit())}
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium transition-colors ${
+            editing
+              ? 'bg-blue-500/15 text-blue-400/80 hover:bg-blue-500/20'
+              : 'bg-card-hover hover:bg-card-active text-muted hover:text-foreground/85'
+          }`}
+        >
+          <Pencil size={12} />
+          {t('edit')}
+        </button>
+        <button
+          onClick={() => setShowPersona(!showPersona)}
+          className={`ml-auto flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[10px] transition-colors ${
+            showPersona ? 'text-blue-400/80' : 'text-muted/80 hover:text-foreground/70'
+          }`}
+        >
+          <FileText size={12} />
+          {t('persona')}
+          {showPersona ? <ChevronUp size={10} /> : <ChevronDown size={10} />}
+        </button>
+      </div>
+
+      {/* Edit form */}
+      {editing && (
+        <div className="space-y-2.5 pt-1 border-t border-blue-400/10">
+          <div>
+            <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldName')}</label>
+            <input
+              type="text"
+              value={form.name}
+              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+              className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
+            />
+          </div>
+          <div>
+            <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldDescription')}</label>
+            <input
+              type="text"
+              value={form.description}
+              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+              className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldModel')}</label>
+              <select
+                value={form.model}
+                onChange={(e) => setForm((f) => ({ ...f, model: e.target.value }))}
+                title={models.find((m) => m.value === form.model)?.description}
+                className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
+              >
+                {models.map((m) => (
+                  <option key={m.value} value={m.value} title={m.description}>{m.displayName}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldEffort')}</label>
+              <select
+                value={form.effort}
+                onChange={(e) => setForm((f) => ({ ...f, effort: e.target.value }))}
+                title={efforts.find((e) => e.value === form.effort)?.description}
+                className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
+              >
+                {efforts.map((e) => (
+                  <option key={e.value} value={e.value} title={e.description}>{e.displayName}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Tools */}
+          <div>
+            <label className="flex items-center gap-2 text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">
+              <input
+                type="checkbox"
+                checked={form.unrestricted}
+                onChange={(e) => setForm((f) => ({ ...f, unrestricted: e.target.checked }))}
+              />
+              {t('fieldUnrestricted')}
+            </label>
+            {!form.unrestricted && (
+              <div className="mt-1.5 grid grid-cols-2 gap-1">
+                {capabilities.tools.map((tool) => (
+                  <label key={tool} className="flex items-center gap-1.5 text-[11px] text-foreground/75">
+                    <input
+                      type="checkbox"
+                      checked={form.tools.includes(tool)}
+                      onChange={() => setForm((f) => ({ ...f, tools: toggleInArray(f.tools, tool) }))}
+                    />
+                    {tool}
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Skills */}
+          {capabilities.skills.length > 0 && (
+            <div>
+              <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldSkills')}</label>
+              <div className="mt-1.5 grid grid-cols-2 gap-1">
+                {capabilities.skills.map((skill) => (
+                  <label key={skill} className="flex items-center gap-1.5 text-[11px] text-foreground/75">
+                    <input
+                      type="checkbox"
+                      checked={form.skills.includes(skill)}
+                      onChange={() => setForm((f) => ({ ...f, skills: toggleInArray(f.skills, skill) }))}
+                    />
+                    {skill}
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Delegation */}
+          {otherAgentIds.length > 0 && (
+            <div>
+              <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldDelegation')}</label>
+              <div className="mt-1.5 grid grid-cols-2 gap-1">
+                {otherAgentIds.map((id) => (
+                  <label key={id} className="flex items-center gap-1.5 text-[11px] text-foreground/75">
+                    <input
+                      type="checkbox"
+                      checked={form.canDelegateTo.includes(id)}
+                      onChange={() => setForm((f) => ({ ...f, canDelegateTo: toggleInArray(f.canDelegateTo, id) }))}
+                    />
+                    {id}
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleSave}
+              disabled={saving || !form.name.trim()}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium bg-primary/15 text-primary hover:bg-primary/20 transition-colors disabled:opacity-50 disabled:pointer-events-none"
+            >
+              {saving && <Loader2 size={12} className="animate-spin" />}
+              {t('save')}
+            </button>
+            <button
+              onClick={() => setEditing(false)}
+              className="px-3 py-1.5 rounded-lg text-[11px] font-medium text-muted hover:text-foreground/85 transition-colors"
+            >
+              {t('cancel')}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Effective tools (read-only preview) */}
+      <div className="flex flex-wrap gap-1 pt-1">
+        {agent.effectiveAllowedTools.map((tool) => (
+          <span key={tool} className="text-[10px] px-1.5 py-0.5 rounded-full bg-card-hover text-muted/80 font-mono">
+            {tool.replace('mcp__business-os__', '')}
+          </span>
+        ))}
+      </div>
+
+      {/* Persona — read-only */}
+      {showPersona && (
+        <div className="space-y-1.5 pt-1 border-t border-blue-400/10">
+          <p className="text-[10px] text-muted/60">{t('personaReadOnlyNote')}</p>
+          <div className="text-[11px] text-muted bg-card/60 rounded-lg p-3 font-mono break-words whitespace-pre-wrap max-h-80 overflow-y-auto leading-relaxed">
+            {agent.persona || t('personaEmpty')}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

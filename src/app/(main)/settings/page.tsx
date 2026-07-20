@@ -26,14 +26,39 @@ import {
   UserCircle,
   Keyboard,
   Languages,
+  LayoutGrid,
+  Plug,
+  Bot,
 } from 'lucide-react'
 import type { Label } from '@/types/database'
 import { usePushSubscription } from '@/features/notifications/hooks/usePushSubscription'
 import { useGoogleCalendarConnections } from '@/features/calendar/hooks/useGoogleCalendarConnections'
 import { LocalEventsCard } from '@/features/local-events/components/LocalEventsCard'
+import { AgentsTab } from '@/features/agents-admin/components/AgentsTab'
 import { ThemeToggle } from '@/shared/components/ThemeToggle'
 import { LanguageSwitcher } from '@/shared/components/LanguageSwitcher'
 import { CANVAS_SHORTCUTS, shortcutsByCategory } from '@/features/draw3/shortcuts/registry'
+
+type SettingsTab = 'general' | 'workspace' | 'integrations' | 'agents'
+const SETTINGS_TABS: SettingsTab[] = ['general', 'workspace', 'integrations', 'agents']
+
+function SettingsTabButton({
+  active, onClick, icon: Icon, label,
+}: { active: boolean; onClick: () => void; icon: typeof UserCircle; label: string }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all duration-fast ease-out-expo ${
+        active
+          ? 'bg-primary/15 text-primary border border-primary/40 shadow-[0_0_20px_rgba(104,58,204,0.35),inset_0_1px_0_rgba(255,255,255,0.08)] -translate-y-px'
+          : 'text-muted hover:text-foreground hover:bg-card-hover border border-transparent hover:border-border-subtle'
+      }`}
+    >
+      <Icon size={14} strokeWidth={1.8} />
+      {label}
+    </button>
+  )
+}
 
 const PRESET_COLORS = [
   '#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4',
@@ -45,6 +70,9 @@ function SettingsContent() {
   const locale = useLocale() as Locale
   const { isOwner, profile, role } = useAuth()
   const searchParams = useSearchParams()
+  const viewParam = searchParams.get('view') as SettingsTab | null
+  const initialTab: SettingsTab = viewParam && SETTINGS_TABS.includes(viewParam) ? viewParam : 'general'
+  const [tab, setTab] = useState<SettingsTab>(initialTab)
   const labelsRef = useRef<HTMLElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const { status: pushStatus, loading: pushLoading, subscribe, unsubscribe } = usePushSubscription()
@@ -129,15 +157,26 @@ function SettingsContent() {
 
   useEffect(() => {
     const section = searchParams.get('section')
-    if (section === 'labels') labelsRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [searchParams, isOwner])
+    if (section === 'labels') setTab('workspace')
+  }, [searchParams])
+
+  // Separate from the tab switch above: labelsRef only mounts once the
+  // workspace tab's content actually renders, so this waits for `tab` itself
+  // to flip before scrolling.
+  useEffect(() => {
+    if (tab === 'workspace' && searchParams.get('section') === 'labels') {
+      labelsRef.current?.scrollIntoView({ behavior: 'smooth' })
+    }
+  }, [tab, searchParams])
 
   useEffect(() => {
     const connected = searchParams.get('calendarConnected')
     const error = searchParams.get('calendarError')
     if (connected) {
+      setTab('integrations')
       setCalendarMsg({ type: 'success', text: t('googleCalendar.connectedToast') })
     } else if (error) {
+      setTab('integrations')
       const key = error === 'forbidden' ? 'errorForbidden'
         : error === 'access_denied' ? 'errorAccessDenied'
         : error === 'state_mismatch' ? 'errorStateMismatch'
@@ -205,6 +244,19 @@ function SettingsContent() {
         </div>
       </div>
 
+      <div className="flex items-center gap-1.5">
+        <SettingsTabButton active={tab === 'general'} onClick={() => setTab('general')} icon={UserCircle} label={t('tabs.general')} />
+        <SettingsTabButton active={tab === 'workspace'} onClick={() => setTab('workspace')} icon={LayoutGrid} label={t('tabs.workspace')} />
+        {isAdminOrOwner && (
+          <SettingsTabButton active={tab === 'integrations'} onClick={() => setTab('integrations')} icon={Plug} label={t('tabs.integrations')} />
+        )}
+        {isAdminOrOwner && (
+          <SettingsTabButton active={tab === 'agents'} onClick={() => setTab('agents')} icon={Bot} label={t('tabs.agents')} />
+        )}
+      </div>
+
+      {tab === 'general' && (
+      <>
       <section className="solid-card overflow-hidden p-5">
         <div className="flex items-center justify-between gap-4">
           <div>
@@ -317,9 +369,11 @@ function SettingsContent() {
           </div>
         </div>
       </section>
+      </>
+      )}
 
       {/* Labels Management — Owner only */}
-      {isOwner && (
+      {tab === 'workspace' && isOwner && (
       <section ref={labelsRef} className="bg-card border border-border rounded-xl overflow-hidden">
         <div className="px-5 py-4 border-b border-border-subtle">
           <div className="flex items-center justify-between">
@@ -443,7 +497,7 @@ function SettingsContent() {
       )}
 
       {/* Push Notifications — mobile PWA only */}
-      {isMobilePwa && (
+      {tab === 'general' && isMobilePwa && (
       <section className="solid-card overflow-hidden">
         <div className="px-5 py-4 border-b border-border-subtle">
           <div className="flex items-center gap-2">
@@ -518,7 +572,7 @@ function SettingsContent() {
       )}
 
       {/* Google Calendar — owner/admin, conecta las cuentas del hogar via OAuth */}
-      {isAdminOrOwner && (
+      {tab === 'integrations' && isAdminOrOwner && (
       <section className="solid-card overflow-hidden">
         <div className="px-5 py-4 border-b border-border-subtle">
           <div className="flex items-center gap-2">
@@ -568,9 +622,12 @@ function SettingsContent() {
       )}
 
       {/* Local Events — owner/admin, config for PRP 09's daily events-scout cron */}
-      {isAdminOrOwner && <LocalEventsCard />}
+      {tab === 'integrations' && isAdminOrOwner && <LocalEventsCard />}
 
-      {/* Ops (movido del sidebar, 2 jul 2026) */}
+      {/* Ops (movido del sidebar, 2 jul 2026) — antes ungated; ahora owner/admin
+          como el resto de esta pestaña, ya que /ops mismo ya lo es
+          (src/lib/permissions.ts) y mostrarlo a un member era un enlace muerto. */}
+      {tab === 'integrations' && isAdminOrOwner && (
       <section className="solid-card overflow-hidden">
         <div className="px-5 py-4 flex items-center justify-between">
           <div>
@@ -580,8 +637,13 @@ function SettingsContent() {
           <a href="/ops" className="nav-item text-xs border border-border-subtle px-3 py-1.5">{t('ops.openOps')}</a>
         </div>
       </section>
+      )}
+
+      {/* Agents — owner/admin (PRP 10) */}
+      {tab === 'agents' && isAdminOrOwner && <AgentsTab />}
 
       {/* Canvas Shortcuts */}
+      {tab === 'workspace' && (
       <section className="solid-card overflow-hidden">
         <div className="px-5 py-4 border-b border-border-subtle">
           <div className="flex items-center gap-2">
@@ -616,6 +678,7 @@ function SettingsContent() {
           ))}
         </div>
       </section>
+      )}
 
     </div>
     </div>

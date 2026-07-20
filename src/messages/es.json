@@ -971,6 +971,12 @@
   "settings": {
     "title": "Settings",
     "subtitle": "profile · labels · notifications",
+    "tabs": {
+      "general": "General",
+      "workspace": "Espacio de trabajo",
+      "integrations": "Integraciones",
+      "agents": "Agentes"
+    },
     "theme": {
       "title": "Theme",
       "subtitle": "Dark, light, or system mode"
@@ -1050,6 +1056,27 @@
       "saving": "Guardando...",
       "saved": "Preferencias guardadas",
       "error": "No se pudieron guardar las preferencias"
+    },
+    "agents": {
+      "title": "Agentes",
+      "subtitle": "Modelo, esfuerzo, tools, skills y delegación de cada agente de tu flota",
+      "loading": "Cargando agentes...",
+      "none": "No hay agentes configurados",
+      "default": "Por defecto",
+      "makeDefault": "Hacer por defecto",
+      "edit": "Editar",
+      "persona": "Persona",
+      "personaReadOnlyNote": "Solo lectura — edita el archivo de prompt del agente o el SKILL.md del skill equipado para cambiar este texto.",
+      "personaEmpty": "(sin texto de persona)",
+      "fieldName": "Nombre",
+      "fieldDescription": "Descripción",
+      "fieldModel": "Modelo",
+      "fieldEffort": "Esfuerzo",
+      "fieldUnrestricted": "Sin restricción (todas las tools)",
+      "fieldSkills": "Skills",
+      "fieldDelegation": "Puede delegar a",
+      "save": "Guardar",
+      "cancel": "Cancelar"
     },
     "ops": {
       "title": "Ops · eventos del sistema",
