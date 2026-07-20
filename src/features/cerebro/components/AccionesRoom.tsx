@@ -45,8 +45,10 @@ interface Organ {
   sensor: boolean
   schedule: string | null
   status: string
-  nextRun: number | null
-  lastRun: number | null
+  // ISO 8601 strings (from the daemon's /schedule, mirrored verbatim by
+  // /api/brain/acciones) — never epoch-seconds.
+  nextRun: string | null
+  lastRun: string | null
   stats: { runs: number; errors: number; costUsd: number | null; runsWithCost: number }
   recentRuns: OrganRun[]
 }
@@ -78,8 +80,8 @@ function fmtUsd(v: number): string {
 
 type AccionesT = (key: string, vars?: Record<string, string | number | Date>) => string
 
-function haceCuanto(t: AccionesT, iso: string | null, epoch?: number | null): string {
-  const ts = iso ? new Date(iso).getTime() : epoch ? epoch * 1000 : null
+function haceCuanto(t: AccionesT, iso: string | null): string {
+  const ts = iso ? new Date(iso).getTime() : null
   if (!ts) return '—'
   const mins = Math.floor((Date.now() - ts) / 60_000)
   if (mins < 1) return t('agoNow')
@@ -90,11 +92,11 @@ function haceCuanto(t: AccionesT, iso: string | null, epoch?: number | null): st
   return t('agoDays', { n: days })
 }
 
-function horaEnTz(locale: Locale, epochSecs: number | null, tz: string): string {
-  if (!epochSecs) return '—'
+function horaEnTz(locale: Locale, iso: string | null, tz: string): string {
+  if (!iso) return '—'
   return new Intl.DateTimeFormat(LOCALE_TAG[locale], {
     timeZone: tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false,
-  }).format(new Date(epochSecs * 1000))
+  }).format(new Date(iso))
 }
 
 function horaRunEnTz(locale: Locale, iso: string, tz: string): string {
@@ -365,7 +367,7 @@ export function AccionesRoom() {
                                 {o.stats.runs > 0 ? `${o.stats.runs}× · ${o.stats.costUsd != null ? fmtUsd(o.stats.costUsd) : t('costNoDataShort')}` : t('didNotRun')}
                               </p>
                               <p className="text-[10px] text-muted">
-                                {lastRun ? haceCuanto(t, lastRun.at) : o.lastRun ? haceCuanto(t, null, o.lastRun) : '—'}
+                                {haceCuanto(t, lastRun?.at ?? o.lastRun)}
                               </p>
                             </div>
                             <ChevronDown className={`size-3.5 shrink-0 text-muted transition-transform ${isOpen ? 'rotate-180' : ''}`} />
