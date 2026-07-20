@@ -120,8 +120,37 @@ skills, delegation" below. Validation is **fail-fast**: an invalid `agents.json`
 boot silently, unlike `crons.json`'s per-job skip-and-warn.
 
 `GET /agents` lists the resolved fleet (`id, name, description, model, effort,
-default`) — what `src/app/api/chat/agents/route.ts` will proxy once the app has
-a picker (multi-user-access PRP).
+default`) — what `src/app/api/chat/agents/route.ts` proxies (role-filtered) for
+the chat picker.
+
+### Editing the fleet from the app (PRP 10)
+
+`GET /agents/config` and `PUT /agents/:id` are a **separate, richer** surface —
+never proxied through `/api/chat/agents`, only through the app's owner/admin-gated
+`GET`/`PUT /api/settings/agents(/:id)` (Settings → Agents tab):
+
+- `GET /agents/config` — full detail per agent (`tools`, `skills`,
+  `canDelegateTo`, `effectiveAllowedTools` as a read-only preview, resolved
+  `persona` text) plus a `capabilities` catalog (`tools`/`skills`/`agentIds`
+  the UI can offer) and the same `models`/`efforts` catalogs `GET
+  /models`/`GET /efforts` already expose.
+- `PUT /agents/:id` — partial patch (`name, description, model, effort,
+  default, tools, skills, canDelegateTo`). `tools`/`skills` accept
+  `string[] | null` — an array replaces, `null` explicitly clears the field
+  (back to unrestricted/no-skills), omitted leaves it unchanged; a bare
+  `default: false` is rejected (400) — there's no direct "unset the default,"
+  only "assign it to another agent," which atomically clears the previous one.
+  Persona/system-prompt text is **not** patchable here — still a file edit
+  (`daemon/agents/<name>.md` or the equipped skill's `SKILL.md`).
+- Every successful `PUT` calls `registry.reload()` — **agents.json now
+  hot-reloads**, same as `crons.json` already did. Before this PRP, an
+  `agents.json` edit (by hand or otherwise) required a full daemon restart to
+  take effect; that gap is closed.
+- Mutations patch the **raw file** (`agents-config.ts`'s
+  `readRawAgentsConfig`/`writeAgentsConfig`), never the resolved in-memory
+  `AgentProfile` list — the resolved shape doesn't retain `systemPromptFile`
+  (only the already-read `personaFragment`), so reconstructing from it would
+  silently drop that reference on every edit.
 
 ## Turn routing per agent (multi-agent epic, PRP 02)
 
