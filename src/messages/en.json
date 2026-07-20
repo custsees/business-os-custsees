@@ -930,7 +930,21 @@
       "noJobsConfigured": "No cron jobs configured",
       "jobsSummary": "{jobs, plural, one {# job} other {# jobs}} — {active} active",
       "historyLoaded": "history loaded",
-      "refresh": "Refresh"
+      "refresh": "Refresh",
+      "running": "Running…",
+      "edit": "Edit",
+      "delete": "Delete",
+      "confirmDelete": "Delete \"{label}\"? This can't be undone.",
+      "fieldLabel": "Name",
+      "fieldLabelPlaceholder": "e.g. Weekly summary",
+      "fieldSchedule": "Schedule (cron expression)",
+      "fieldPrompt": "Prompt",
+      "fieldPromptPlaceholder": "What should the agent do when this job runs?",
+      "save": "Save",
+      "cancel": "Cancel",
+      "addJob": "Add job",
+      "newJob": "New job",
+      "create": "Create"
     },
     "sessions": {
       "now": "now",
