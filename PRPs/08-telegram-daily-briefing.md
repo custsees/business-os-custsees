@@ -1,5 +1,13 @@
 # PRP 08 — Daily briefing delivered to Telegram
 
+> **Status: ✅ Implemented (2026-07-20).** All 5 phases landed on
+> `feat/telegram-daily-briefing`: the `telegram` cron field, `TelegramChannel.broadcastToAllowed`,
+> the `run-job.ts` wiring, the `telegram-daily-briefing` example job, and doc updates.
+> Verified live against the real daemon and Telegram bot — created a test job via the
+> `POST /schedule` endpoint (PRP 07), triggered it twice, confirmed the daemon log showed
+> `"broadcastToAllowed: enviado"` with the correct chat id both times, then deleted the test
+> job. `npm run typecheck` (daemon workspace) clean throughout.
+
 ## Goal
 
 Every day, push a short categorized digest (tasks / today's calendar / finances — a

@@ -129,7 +129,7 @@ touching `crons.json` by hand.
 | `GET /schedule` | list jobs: `{ id, label?, prompt, schedule, next_run, last_run, last_result, status }` + `tz` — `next_run`/`last_run` are **ISO 8601 strings**, not epoch-seconds |
 | `POST /schedule/:id/run` | run now |
 | `POST /schedule/:id/pause` / `.../resume` | pause / resume |
-| `POST /schedule` | create a job — body is the full job config (`id, schedule, prompt, label?, silent?, enabled?, model?, effort?, timeoutMs?, agentId?`); `409` on a duplicate id, `400` on an invalid schedule/body |
+| `POST /schedule` | create a job — body is the full job config (`id, schedule, prompt, label?, silent?, enabled?, model?, effort?, timeoutMs?, agentId?, telegram?`); `409` on a duplicate id, `400` on an invalid schedule/body |
 | `PUT /schedule/:id` | edit a job — body is a partial patch; the id is immutable (a body with a different `id` is rejected with `400`) |
 | `DELETE /schedule/:id` | delete a job — stops it and removes it from `crons.json`; does **not** erase its run history (ids stay queryable even after deletion) |
 
@@ -148,6 +148,23 @@ When a cron runs, your daemon posts the result to `POST /api/openclaw/event` wit
 and — unless `silent` — is injected into the "Automatizaciones" chat thread and pushed to the
 owner's phone with a deep-link. This is what feeds the **Acciones** room of the Artificial
 Brain and the **Cron History** panel.
+
+### Telegram delivery (`telegram: true`)
+
+A job with `telegram: true` in its config also gets its result (or error) pushed straight to
+Telegram — to every chat id in `TELEGRAM_ALLOWED_USER_IDS` (same allowlist that already gates
+who can talk to the bot; set `TELEGRAM_BOT_TOKEN`/`TELEGRAM_ALLOWED_USER_IDS` in `daemon/.env`
+per `daemon/.env.example`, then message the bot `/chatid` to find your own id). This is
+entirely daemon-side (`daemon/src/channels/telegram/bot.ts`'s
+`broadcastToAllowed`) — the app is never involved, and it no-ops silently (just a log line) if
+Telegram isn't configured for this installation, so it's always safe to leave the flag on.
+
+The pushed text goes through the same markdown→Telegram-HTML formatter used for normal bot
+replies (`**bold**`, `` `code` ``, single `*` → italic — no tables/nested lists), so write the
+job's `prompt` with that in mind. See `crons.example.json`'s `telegram-daily-briefing` job for
+a working example: a tasks/calendar/finances digest, `silent: true` so it doesn't also
+duplicate into the Automatizaciones thread and web push (that's what the separate
+`daily-briefing` job is for).
 
 ### The Cron Lens
 
