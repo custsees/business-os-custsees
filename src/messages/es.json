@@ -931,7 +931,21 @@
       "noJobsConfigured": "No cron jobs configured",
       "jobsSummary": "{jobs, plural, one {# job} other {# jobs}} — {active} active",
       "historyLoaded": "history loaded",
-      "refresh": "Refresh"
+      "refresh": "Refresh",
+      "running": "Corriendo…",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "confirmDelete": "¿Eliminar \"{label}\"? No se puede deshacer.",
+      "fieldLabel": "Nombre",
+      "fieldLabelPlaceholder": "ej. Resumen semanal",
+      "fieldSchedule": "Horario (expresión cron)",
+      "fieldPrompt": "Prompt",
+      "fieldPromptPlaceholder": "¿Qué debe hacer el agente cuando corra este job?",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "addJob": "Agregar job",
+      "newJob": "Job nuevo",
+      "create": "Crear"
     },
     "sessions": {
       "now": "ahora",

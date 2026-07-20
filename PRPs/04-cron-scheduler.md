@@ -1,5 +1,11 @@
 # PRP 04 — Cron scheduler + `/schedule` surface
 
+> **Surface extended by [07-cron-management.md](07-cron-management.md)** (2026-07-19):
+> `POST /schedule` (create), `PUT /schedule/:id` (edit), `DELETE /schedule/:id` were added
+> on top of the `run|pause|resume` actions below, plus a fix for a `next_run`/`last_run`
+> ISO-string-vs-epoch-seconds bug that made every job's timestamps show as Invalid Date.
+> Everything in this PRP's Context/Design sections is still accurate as the base contract.
+
 ## Goal
 
 Declarative scheduled jobs run inside the daemon in `CRON_TZ`, execute as ephemeral agent

@@ -1,10 +1,19 @@
 import { Cron } from 'croner'
 import { config } from '../config.js'
 import { log } from '../log.js'
-import { loadCronConfig } from './config.js'
+import { loadCronConfig, writeCronConfig } from './config.js'
 import { cronState } from './state.js'
 import { runJob, isRunning } from './run-job.js'
-import type { CronJobConfig, ScheduleTask } from './types.js'
+import { cronJobSchema, type CronJobConfig, type ScheduleTask } from './types.js'
+
+export type MutationResult =
+  | { ok: true }
+  | { ok: false; status: number; error: string }
+
+/** Lanza si `schedule` no es una expresión cron válida en `tz`. No registra callback — solo parsea. */
+function assertValidSchedule(schedule: string, tz: string): void {
+  new Cron(schedule, { timezone: tz }).stop()
+}
 
 class Scheduler {
   private jobs = new Map<string, CronJobConfig>()
@@ -47,6 +56,7 @@ class Scheduler {
         last_run: st.lastRun,
         last_result: st.lastResult,
         status: isRunning(job.id) ? 'running' : st.paused ? 'paused' : 'active',
+        prompt: job.prompt,
       })
     }
     return { tasks, tz: config.CRON_TZ }
@@ -81,6 +91,79 @@ class Scheduler {
       if (job) this.schedule(job)
     }
     return true
+  }
+
+  private persist(): void {
+    writeCronConfig([...this.jobs.values()])
+  }
+
+  /** Para+quita la instancia croner de `id` si existe, luego la re-crea si `job.enabled`. */
+  private reschedule(job: CronJobConfig): void {
+    this.crons.get(job.id)?.stop()
+    this.crons.delete(job.id)
+    if (job.enabled) this.schedule(job)
+  }
+
+  /** POST /schedule — crea un job nuevo. Id duplicado o schedule/campos inválidos ⇒ error, nada se persiste. */
+  create(input: unknown): MutationResult {
+    const parsed = cronJobSchema.safeParse(input)
+    if (!parsed.success) {
+      return { ok: false, status: 400, error: parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') }
+    }
+    const job = parsed.data
+    if (this.jobs.has(job.id)) {
+      return { ok: false, status: 409, error: `job ya existe: ${job.id}` }
+    }
+    try {
+      assertValidSchedule(job.schedule, config.CRON_TZ)
+    } catch (err) {
+      return { ok: false, status: 400, error: `schedule inválido: ${err instanceof Error ? err.message : String(err)}` }
+    }
+    this.jobs.set(job.id, job)
+    this.persist()
+    if (job.enabled) this.schedule(job)
+    log.info({ id: job.id }, 'cron job creado')
+    return { ok: true }
+  }
+
+  /**
+   * PUT /schedule/:id — patch parcial sobre un job existente. El id es inmutable:
+   * un body con `id` distinto al de la URL se rechaza. Válida el resultado
+   * fusionado contra el schema completo antes de aceptar nada.
+   */
+  update(id: string, patch: Record<string, unknown>): MutationResult {
+    const existing = this.jobs.get(id)
+    if (!existing) return { ok: false, status: 404, error: `job no encontrado: ${id}` }
+    if ('id' in patch && patch.id !== id) {
+      return { ok: false, status: 400, error: 'no se puede cambiar el id de un job' }
+    }
+    const merged = { ...existing, ...patch, id }
+    const parsed = cronJobSchema.safeParse(merged)
+    if (!parsed.success) {
+      return { ok: false, status: 400, error: parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') }
+    }
+    const job = parsed.data
+    try {
+      assertValidSchedule(job.schedule, config.CRON_TZ)
+    } catch (err) {
+      return { ok: false, status: 400, error: `schedule inválido: ${err instanceof Error ? err.message : String(err)}` }
+    }
+    this.jobs.set(id, job)
+    this.persist()
+    this.reschedule(job)
+    log.info({ id }, 'cron job actualizado')
+    return { ok: true }
+  }
+
+  /** DELETE /schedule/:id — para la instancia, la borra del mapa y de crons.json. No toca historial. */
+  remove(id: string): MutationResult {
+    if (!this.jobs.has(id)) return { ok: false, status: 404, error: `job no encontrado: ${id}` }
+    this.crons.get(id)?.stop()
+    this.crons.delete(id)
+    this.jobs.delete(id)
+    this.persist()
+    log.info({ id }, 'cron job eliminado')
+    return { ok: true }
   }
 }
 

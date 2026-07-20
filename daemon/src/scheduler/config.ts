@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import path from 'node:path'
 import { config } from '../config.js'
 import { log } from '../log.js'
 import { cronJobSchema, type CronJobConfig } from './types.js'
@@ -33,4 +34,19 @@ export function loadCronConfig(): CronJobConfig[] {
     log.error({ err, path: config.CRON_CONFIG }, 'no se pudo leer crons.json')
     return []
   }
+}
+
+/**
+ * Persiste la lista completa de jobs a crons.json (mismo formato `{ jobs: [...] }`
+ * que crons.example.json). Escritura atómica: escribe a un tmp file y hace
+ * rename encima del original, así un crash a mitad de escritura nunca deja el
+ * archivo truncado/corrupto — crons.json es editable a mano, a diferencia de
+ * cron-state.json (state.ts) que nunca lo es.
+ */
+export function writeCronConfig(jobs: CronJobConfig[]): void {
+  const tmpPath = `${config.CRON_CONFIG}.tmp`
+  const payload = JSON.stringify({ jobs }, null, 2)
+  fs.mkdirSync(path.dirname(config.CRON_CONFIG), { recursive: true })
+  fs.writeFileSync(tmpPath, payload, 'utf8')
+  fs.renameSync(tmpPath, config.CRON_CONFIG)
 }

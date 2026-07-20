@@ -49,22 +49,23 @@ const MAX_OCCURRENCES_PER_JOB = 200
 
 /**
  * Ocurrencias futuras (epoch ms) de `schedule` que caen dentro de [fromMs, toMs).
- * `nextRunEpochSec` (scheduled_tasks.next_run) es AUTORITATIVO para la primera:
- * el daemon ya la computo; el iterador arranca 1s despues para no duplicarla.
- * Expresion invalida => [] (no rompe el render).
+ * `nextRunIso` (ScheduleTask.next_run, ISO 8601 — el daemon lo emite via
+ * croner's Date#toISOString(), NUNCA epoch-segundos) es AUTORITATIVO para la
+ * primera: el daemon ya la computo; el iterador arranca 1s despues para no
+ * duplicarla. Expresion invalida => [] (no rompe el render).
  */
 export function projectOccurrences(
   schedule: string,
   fromMs: number,
   toMs: number,
-  nextRunEpochSec: number | null,
+  nextRunIso: string | null,
   tz: string = DAEMON_TZ,
 ): number[] {
   const occurrences: number[] = []
   const nowMs = Date.now()
   const windowStart = Math.max(fromMs, nowMs)
 
-  const nextRunMs = nextRunEpochSec ? nextRunEpochSec * 1000 : null
+  const nextRunMs = nextRunIso ? new Date(nextRunIso).getTime() : null
   if (nextRunMs && nextRunMs >= windowStart && nextRunMs < toMs) {
     occurrences.push(nextRunMs)
   }

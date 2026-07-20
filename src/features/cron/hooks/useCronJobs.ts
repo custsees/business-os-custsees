@@ -5,15 +5,15 @@ import { cacheSnapshot, getCachedSnapshot } from '@/lib/local-first'
 
 export interface CronJob {
   id: string
-  chat_id: string
-  thread_id: number | null
+  label?: string
   prompt: string
   schedule: string
-  next_run: number
-  last_run: number | null
+  // ISO 8601 strings from the daemon (croner's Date#toISOString()) — never
+  // epoch-seconds, don't multiply by 1000 when parsing.
+  next_run: string | null
+  last_run: string | null
   last_result: string | null
-  status: 'active' | 'paused'
-  created_at: number
+  status: 'active' | 'paused' | 'running'
 }
 
 interface CronState {
@@ -118,6 +118,17 @@ export function useCronJobs() {
     return () => { active = false }
   }, [fetchJobs])
 
+  // Un cron run es un turno real del agente (~20-30s) -- un refetch único a
+  // delay fijo llegaba mucho antes de que terminara y la card nunca se veía
+  // cambiar. Mientras algún job esté 'running', refresca cada 3s; se detiene
+  // solo cuando ninguno lo está.
+  const hasRunningJob = state.jobs.some((j) => j.status === 'running')
+  useEffect(() => {
+    if (!hasRunningJob) return
+    const interval = setInterval(fetchJobs, 3000)
+    return () => clearInterval(interval)
+  }, [hasRunningJob, fetchJobs])
+
   const runAction = useCallback(
     async (id: string, action: 'run' | 'pause' | 'resume') => {
       const res = await fetch(`/api/cron/${id}/${action}`, { method: 'POST' })
@@ -134,22 +145,63 @@ export function useCronJobs() {
         }))
         return
       }
-      // Optimistic update for pause/resume
-      if (action === 'pause' || action === 'resume') {
-        setState((prev) => ({
-          ...prev,
-          jobs: prev.jobs.map((j) =>
-            j.id === id ? { ...j, status: action === 'pause' ? 'paused' : 'active' } : j,
-          ),
-        }))
-      }
-      // Refetch after a short delay to get updated state
-      setTimeout(fetchJobs, 1000)
+      // Optimistic update for pause/resume/run — 'running' flips synchronously
+      // on the daemon before it responds (see run-job.ts), so the very next
+      // fetchJobs() (below) already reflects it; this just avoids a blank
+      // beat between click and that refetch landing.
+      setState((prev) => ({
+        ...prev,
+        jobs: prev.jobs.map((j) =>
+          j.id === id
+            ? { ...j, status: action === 'pause' ? 'paused' : action === 'resume' ? 'active' : 'running' }
+            : j,
+        ),
+      }))
+      fetchJobs()
     },
     [fetchJobs],
   )
 
-  return { ...state, refetch: fetchJobs, runAction }
+  const mutate = useCallback(
+    async (path: string, init: { method: 'POST' | 'PUT' | 'DELETE'; body?: unknown }) => {
+      const res = await fetch(path, {
+        method: init.method,
+        headers: init.body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+        body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+      })
+      const data = await res.json().catch(() => null) as { error?: string } | null
+      if (!res.ok) {
+        return { ok: false as const, error: data?.error ?? `HTTP ${res.status}` }
+      }
+      await fetchJobs()
+      return { ok: true as const }
+    },
+    [fetchJobs],
+  )
+
+  const createJob = useCallback(
+    (input: CronJobInput) => mutate('/api/cron', { method: 'POST', body: input }),
+    [mutate],
+  )
+  const updateJob = useCallback(
+    (id: string, patch: Partial<CronJobInput>) => mutate(`/api/cron/${encodeURIComponent(id)}`, { method: 'PUT', body: patch }),
+    [mutate],
+  )
+  const removeJob = useCallback(
+    (id: string) => mutate(`/api/cron/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    [mutate],
+  )
+
+  return { ...state, refetch: fetchJobs, runAction, createJob, updateJob, removeJob }
+}
+
+export interface CronJobInput {
+  id: string
+  schedule: string
+  prompt: string
+  label?: string
+  silent?: boolean
+  enabled?: boolean
 }
 
 // ---------------------------------------------------------------------------

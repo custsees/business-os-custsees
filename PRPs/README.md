@@ -52,6 +52,14 @@ Larger bodies of work that build on the v1 daemon. Each epic folder has its own
 | [epics/multi-agent/](epics/multi-agent/) | A fleet of named agents (scoped tools/skills, agent→agent delegation) + multi-user access so members/family can chat with a scoped agent. Stays single-tenant. |
 | [epics/i18n/](epics/i18n/) | Internationalization: `next-intl` foundation, string externalization, and locale for the agent/formatting/notifications. Spanish stays the default. |
 
+## Post-v1 standalone PRPs
+
+Single-package fixes/extensions to the v1 daemon that don't warrant their own epic folder.
+
+| PRP | Goal |
+|---|---|
+| [07-cron-management.md](07-cron-management.md) | Fix "Run" giving no feedback (missing `running` status handling + premature refetch) and add the runtime edit/create/delete capability PRP 04 never built — cron jobs are currently only editable by hand-editing `daemon/crons.json` and restarting the daemon. |
+
 ## Ground-truth files (read before implementing anything)
 
 - `docs/AGENT-SERVER.md` — the app↔daemon contract overview.
