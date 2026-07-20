@@ -59,6 +59,7 @@ Single-package fixes/extensions to the v1 daemon that don't warrant their own ep
 | PRP | Goal |
 |---|---|
 | [07-cron-management.md](07-cron-management.md) | Fix "Run" giving no feedback (missing `running` status handling + premature refetch) and add the runtime edit/create/delete capability PRP 04 never built — cron jobs are currently only editable by hand-editing `daemon/crons.json` and restarting the daemon. |
+| [08-telegram-daily-briefing.md](08-telegram-daily-briefing.md) | A new daily cron job pushes a tasks/calendar/finances digest straight to Telegram (reusing `TELEGRAM_ALLOWED_USER_IDS`), independent of the existing chat-thread/push-notification `daily-briefing` job. Daemon-only change, no app-side work. |
 
 ## Ground-truth files (read before implementing anything)
 

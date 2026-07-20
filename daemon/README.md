@@ -90,11 +90,14 @@ The real boundary is the preamble + no destructive tools by default
 ## Cron jobs
 
 `cp daemon/crons.example.json daemon/crons.json` and edit. Jobs:
-`{ id, label?, schedule, prompt, silent?, enabled?, model?, effort?, timeoutMs?, agentId? }`.
+`{ id, label?, schedule, prompt, silent?, enabled?, model?, effort?, timeoutMs?, agentId?, telegram? }`.
 `id` is the immutable history key (`conversations.prompt === id`). Runs post to
 the app's run bus with `source:'cron'` and surface in `/ops`, the Automatizaciones
 thread, and the brain's Acciones room. `agentId` picks which agent (below) runs the
-job; omit it to use the registry default.
+job; omit it to use the registry default. `telegram: true` also pushes the run's
+result/error straight to every id in `TELEGRAM_ALLOWED_USER_IDS` — daemon-side only,
+no-ops if Telegram isn't configured (see `daemon/src/channels/telegram/bot.ts`'s
+`broadcastToAllowed`).
 
 ## Agent fleet (multi-agent epic, PRP 01)
 

@@ -13,6 +13,14 @@
       "schedule": "0 */3 * * *",
       "prompt": "Sincroniza el calendario (sync_events) para mantener el espejo fresco.",
       "silent": true
+    },
+    {
+      "id": "telegram-daily-briefing",
+      "label": "Briefing diario por Telegram",
+      "schedule": "0 8 * * *",
+      "prompt": "Prepara el briefing diario para Telegram. Usa **negritas** para los títulos de sección, sé breve (máx. ~15 líneas):\n1. 📋 Tareas — pendientes/en progreso (query_tasks)\n2. 📅 Hoy — eventos del calendario de hoy (query_events)\n3. 💰 Finanzas — resumen de 30 días (query_finances): burn, ingresos, runway si aplica\nSi una sección no tiene nada relevante, omítela en vez de decir \"nada que reportar\".",
+      "silent": true,
+      "telegram": true
     }
   ]
 }

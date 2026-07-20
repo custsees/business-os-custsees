@@ -12,6 +12,8 @@ export const cronJobSchema = z.object({
   timeoutMs: z.number().optional(),
   /** Agente del registro (ver ../agent/registry.ts) que corre este job. Ausente ⇒ el agente por defecto. */
   agentId: z.string().optional(),
+  /** Si true, el resultado (o error) del run se envía por Telegram a TELEGRAM_ALLOWED_USER_IDS (ver run-job.ts). */
+  telegram: z.boolean().optional().default(false),
 })
 
 export type CronJobConfig = z.infer<typeof cronJobSchema>
