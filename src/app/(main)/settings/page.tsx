@@ -30,6 +30,7 @@ import {
 import type { Label } from '@/types/database'
 import { usePushSubscription } from '@/features/notifications/hooks/usePushSubscription'
 import { useGoogleCalendarConnections } from '@/features/calendar/hooks/useGoogleCalendarConnections'
+import { LocalEventsCard } from '@/features/local-events/components/LocalEventsCard'
 import { ThemeToggle } from '@/shared/components/ThemeToggle'
 import { LanguageSwitcher } from '@/shared/components/LanguageSwitcher'
 import { CANVAS_SHORTCUTS, shortcutsByCategory } from '@/features/draw3/shortcuts/registry'
@@ -565,6 +566,9 @@ function SettingsContent() {
         </div>
       </section>
       )}
+
+      {/* Local Events — owner/admin, config for PRP 09's daily events-scout cron */}
+      {isAdminOrOwner && <LocalEventsCard />}
 
       {/* Ops (movido del sidebar, 2 jul 2026) */}
       <section className="solid-card overflow-hidden">
