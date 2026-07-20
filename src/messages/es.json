@@ -790,7 +790,7 @@
       "theReadingToday": "La lectura del día",
       "theReadingWeek": "La lectura de la semana",
       "mostRelevant": "Lo más relevante:",
-      "costNoData": "Costo: sin dato en este rango — la medición por corrida arrancó el 6 jul 2026; desde hoy cada corrida queda unida a su costo.",
+      "costNoData": "Costo: sin dato en este rango — cada corrida queda unida a su costo desde que empieza a reportarse.",
       "runsCount": "{n, plural, one {# corrida} other {# corridas}}",
       "noRuns": "sin corridas",
       "costNoDataAgg": "costo sin dato",

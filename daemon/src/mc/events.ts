@@ -44,6 +44,6 @@ export async function reportError(e: EventBase & { error: string }): Promise<voi
 async function post(payload: Record<string, unknown>): Promise<void> {
   const res = await mcFetch('/api/openclaw/event', { body: payload, timeoutMs: 10_000 })
   if (!res.ok) {
-    log.warn({ status: res.status, runId: payload.runId, action: payload.action }, 'openclaw/event no aceptado')
+    log.warn({ status: res.status, runId: payload.runId, action: payload.action, body: res.body }, 'openclaw/event no aceptado')
   }
 }
