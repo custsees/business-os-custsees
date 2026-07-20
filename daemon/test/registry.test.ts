@@ -28,17 +28,20 @@ test('sin agents.json: un agente por defecto derivado del env', () => {
   assert.equal(agent.resolvedToolIds, undefined)
 })
 
-test('agents.example.json: se resuelve a 2 perfiles, cada uno con su persona', () => {
+test('agents.example.json: se resuelve a 3 perfiles, cada uno con su persona', () => {
   const raw = JSON.parse(fs.readFileSync(path.join(daemonRoot, 'agents.example.json'), 'utf8'))
   const agents = parseAgentsConfig(raw, daemonRoot, skillsDir, fallback)
-  assert.equal(agents.length, 2)
+  assert.equal(agents.length, 3)
 
   const operator = agents.find((a) => a.id === 'operator')
   const assistant = agents.find((a) => a.id === 'assistant')
+  const eventsScout = agents.find((a) => a.id === 'events-scout')
   assert.ok(operator, 'debe existir el agente operator')
   assert.ok(assistant, 'debe existir el agente assistant')
+  assert.ok(eventsScout, 'debe existir el agente events-scout')
   assert.equal(operator!.isDefault, true)
   assert.equal(assistant!.isDefault, false)
+  assert.equal(eventsScout!.isDefault, false)
 
   // Personas leídas de disco, no vacías, y DISTINTAS entre sí.
   assert.ok(operator!.personaFragment.length > 0)
@@ -62,6 +65,15 @@ test('agents.example.json: se resuelve a 2 perfiles, cada uno con su persona', (
   assert.ok(!assistant!.tools!.includes('query_finances'), 'query_finances NO debe estar en los tools declarados')
   assert.ok(assistant!.resolvedToolIds!.includes('query_finances'), 'pero SÍ en resolvedToolIds vía el skill')
   assert.ok(assistant!.personaFragment.includes('finance-analyst'), 'la persona debe incluir la guía del SKILL.md equipado')
+
+  // events-scout declara tools:[] (no undefined) + el skill local-events-scout ⇒
+  // resolvedToolIds es EXACTAMENTE lo que el skill otorga, least-privilege real (PRP 09).
+  assert.deepEqual(eventsScout!.tools, [])
+  assert.deepEqual(
+    [...eventsScout!.resolvedToolIds!].sort(),
+    ['WebFetch', 'query_local_event_sources', 'store_local_events'].sort(),
+  )
+  assert.ok(eventsScout!.personaFragment.includes('eventos locales'), 'la persona debe incluir la guía del skill local-events-scout')
 })
 
 test('agente sin model/effort propio cae al fallback', () => {

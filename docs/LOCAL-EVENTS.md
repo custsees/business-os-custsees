@@ -23,7 +23,7 @@ RLS is enabled on all three with no client policies — read/write only via
 
 ## How it runs (agent, skill, cron — composed)
 
-- **Skill**: `daemon/agents/skills/local-events-scout/` bundles the extraction/
+- **Skill**: `daemon/skills/local-events-scout/` bundles the extraction/
   filtering prompt (`SKILL.md`) with the tools it needs
   (`query_local_event_sources`, `store_local_events`, `WebFetch` — `skill.json`).
 - **Agent**: `events-scout` in `agents.json` equips that skill and declares

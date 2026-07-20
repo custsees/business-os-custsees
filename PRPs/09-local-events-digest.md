@@ -1,5 +1,17 @@
 # PRP 09 — Local events digest (family events scout)
 
+> **Status: ✅ Implemented (2026-07-19).** All 8 phases landed on
+> `feat/local-events-digest`: the 3 new tables, the generalized `isOwnerOrAdmin()` +
+> `/api/local-events/*` routes, the daemon tools, the `local-events-scout` skill +
+> `events-scout` agent, the `local-events-daily` example cron job, the Settings UI,
+> and docs. One correction made during verification: skills load from
+> `daemon/skills/<name>/`, not `daemon/agents/skills/<name>/` as first assumed —
+> fixed in the skill's actual location and every doc reference; caught by the
+> existing `registry.test.ts` suite (updated to assert 3 resolved profiles instead
+> of 2, plus new assertions for `events-scout`'s least-privilege tool set).
+> `npm run typecheck` (app + daemon), `npm run build`, `npm run i18n:lint`, and
+> `npm test -w daemon` (31/31) all clean.
+
 ## Goal
 
 Every day, scrape a small configurable list of webpages (town/city event calendars,
@@ -40,7 +52,7 @@ written from):
 
 ### Skills are the existing mechanism for "bundle of tools + how-to-use-them prompt"
 
-- `daemon/src/agent/skills.ts` — a skill is `daemon/agents/skills/<name>/{skill.json,
+- `daemon/src/agent/skills.ts` — a skill is `daemon/skills/<name>/{skill.json,
   SKILL.md}`: `skill.json` lists the bare tool ids it grants, `SKILL.md` is a prompt
   fragment appended to whichever agent equips it (`resolveSkills`, lines 76-81).
   `agents.example.json`'s `assistant` agent already equips one (`finance-analyst`).
@@ -102,7 +114,7 @@ written from):
 | Scraping mechanism | The SDK's built-in `WebFetch` tool against each enabled configured URL. No scraping library, no headless browser. |
 | Discovery mode | Configured URLs only in v1 — no `WebSearch` fallback (ruled out by the user for predictability). |
 | Agent | New dedicated `events-scout` agent, `tools: []` + `skills: ["local-events-scout"]` (so its effective tools are exactly `WebFetch` + the 2 new business-os tools — nothing else). `claude-sonnet-5`, `effort: medium` (extraction/summarization, not complex reasoning). |
-| Capability packaging | New skill `local-events-scout` (`daemon/agents/skills/local-events-scout/`) — reusable, could later be equipped onto `operator` too if wanted. |
+| Capability packaging | New skill `local-events-scout` (`daemon/skills/local-events-scout/`) — reusable, could later be equipped onto `operator` too if wanted. |
 | Persistence | One dedup table, `local_event_seen` (fingerprint of source+title+date). No rich events table, no new app page — v1 is Telegram-only. |
 | Config surface | Two new app-owned tables: `local_event_sources` (many URLs, each with a label + enabled toggle) and `local_event_preferences` (one row: location text, interests text[], kid_ages int[], notes). Managed from a new Settings card, owner/admin only. |
 | Delivery | New cron job `local-events-daily`, `telegram: true`, `silent: true`, `agentId: "events-scout"`, `0 7 * * *` (before the existing 8am briefings — a separate message, not folded into `telegram-daily-briefing`). |
@@ -188,8 +200,8 @@ src/messages/en.json, es.json                                # modified — new 
 # Daemon
 daemon/src/agent/tools/local-events.ts                      # new — query_local_event_sources, store_local_events
 daemon/src/agent/tools/index.ts                              # modified — register the 2 tools + ids in BUSINESS_OS_TOOL_IDS
-daemon/agents/skills/local-events-scout/skill.json           # new
-daemon/agents/skills/local-events-scout/SKILL.md              # new
+daemon/skills/local-events-scout/skill.json           # new
+daemon/skills/local-events-scout/SKILL.md              # new
 daemon/agents.example.json                                    # modified — add the events-scout agent
 daemon/crons.example.json                                     # modified — add the local-events-daily job
 
