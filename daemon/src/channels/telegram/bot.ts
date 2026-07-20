@@ -54,8 +54,10 @@ class TelegramChannel implements ChannelAdapter {
           await this.bot.api.sendMessage(Number(chatId), chunk, { parse_mode: 'HTML' })
         } catch (err) {
           log.warn({ err, chatId }, 'broadcastToAllowed: envío falló')
+          continue
         }
       }
+      log.info({ chatId, chunks: chunks.length }, 'broadcastToAllowed: enviado')
     }
   }
 }
