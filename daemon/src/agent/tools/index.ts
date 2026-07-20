@@ -4,6 +4,7 @@ import { queryEventsTool, createEventTool } from './calendar.js'
 import { addMovementTool, queryFinancesTool } from './finanzas.js'
 import { notifyOwnerTool } from './notify.js'
 import { delegateToAgentTool } from './delegate.js'
+import { queryLocalEventSourcesTool, storeLocalEventsTool } from './local-events.js'
 
 /**
  * Servidor MCP in-process 'business-os'. Cada herramienta business-os es una
@@ -25,6 +26,8 @@ export const businessOsServer = createSdkMcpServer({
     queryFinancesTool,
     notifyOwnerTool,
     delegateToAgentTool,
+    queryLocalEventSourcesTool,
+    storeLocalEventsTool,
   ],
 })
 
@@ -34,6 +37,7 @@ export const BUSINESS_OS_TOOL_IDS = [
   'query_events', 'create_event',
   'add_movement', 'query_finances',
   'notify_owner',
+  'query_local_event_sources', 'store_local_events',
 ]
 
 // Nombres MCP totalmente cualificados para la allowlist (mcp__<server>__<tool>).
