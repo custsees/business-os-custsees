@@ -8,7 +8,7 @@ const PREFERENCES_ID = '00000000-0000-0000-0000-000000000001'
 const putSchema = z.object({
   location: z.string().optional(),
   interests: z.array(z.string()).optional(),
-  kidAges: z.array(z.number().int().min(0).max(120)).optional(),
+  ages: z.array(z.number().int().min(0).max(120)).optional(),
   notes: z.string().optional(),
 })
 
@@ -19,7 +19,7 @@ export async function GET() {
   const supabase = createServiceClient()
   const { data, error } = await supabase
     .from('local_event_preferences')
-    .select('location, interests, kid_ages, notes')
+    .select('location, interests, ages, notes')
     .eq('id', PREFERENCES_ID)
     .maybeSingle()
   if (error) return NextResponse.json({ error: error.message }, { status: 400 })
@@ -27,7 +27,7 @@ export async function GET() {
     preferences: {
       location: data?.location ?? '',
       interests: data?.interests ?? [],
-      kidAges: data?.kid_ages ?? [],
+      ages: data?.ages ?? [],
       notes: data?.notes ?? '',
     },
   })
@@ -51,19 +51,19 @@ export async function PUT(req: NextRequest) {
         id: PREFERENCES_ID,
         location: parsed.data.location ?? null,
         interests: parsed.data.interests ?? [],
-        kid_ages: parsed.data.kidAges ?? [],
+        ages: parsed.data.ages ?? [],
         notes: parsed.data.notes ?? null,
       },
       { onConflict: 'id' },
     )
-    .select('location, interests, kid_ages, notes')
+    .select('location, interests, ages, notes')
     .single()
   if (error) return NextResponse.json({ error: error.message }, { status: 400 })
   return NextResponse.json({
     preferences: {
       location: data.location ?? '',
       interests: data.interests ?? [],
-      kidAges: data.kid_ages ?? [],
+      ages: data.ages ?? [],
       notes: data.notes ?? '',
     },
   })

@@ -60,7 +60,7 @@ Single-package fixes/extensions to the v1 daemon that don't warrant their own ep
 |---|---|
 | [07-cron-management.md](07-cron-management.md) | Fix "Run" giving no feedback (missing `running` status handling + premature refetch) and add the runtime edit/create/delete capability PRP 04 never built — cron jobs are currently only editable by hand-editing `daemon/crons.json` and restarting the daemon. |
 | [08-telegram-daily-briefing.md](08-telegram-daily-briefing.md) | A new daily cron job pushes a tasks/calendar/finances digest straight to Telegram (reusing `TELEGRAM_ALLOWED_USER_IDS`), independent of the existing chat-thread/push-notification `daily-briefing` job. Daemon-only change, no app-side work. |
-| [09-local-events-digest.md](09-local-events-digest.md) | A daily cron job scrapes app-configured webpages (WebFetch) for local family events, dedups against a new table, and pushes new events to Telegram via a new scoped `events-scout` agent + `local-events-scout` skill. New Supabase tables + Settings UI for configuring URLs/interests/location/kid ages. |
+| [09-local-events-digest.md](09-local-events-digest.md) | A daily cron job scrapes app-configured webpages (WebFetch) for local events, dedups against a new table, and pushes new events to Telegram via a new scoped `events-scout` agent + `local-events-scout` skill. New Supabase tables + Settings UI for configuring URLs/interests/location/ages — generic across installation types (family, individual, or business), not just households with kids. |
 
 ## Ground-truth files (read before implementing anything)
 

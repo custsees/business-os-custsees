@@ -5,11 +5,11 @@ import { createClient } from '@/lib/supabase/client'
 export interface LocalEventPreferences {
   location: string
   interests: string[]
-  kidAges: number[]
+  ages: number[]
   notes: string
 }
 
-const EMPTY: LocalEventPreferences = { location: '', interests: [], kidAges: [], notes: '' }
+const EMPTY: LocalEventPreferences = { location: '', interests: [], ages: [], notes: '' }
 
 async function authedFetch(path: string, init: RequestInit = {}) {
   const supabase = createClient()

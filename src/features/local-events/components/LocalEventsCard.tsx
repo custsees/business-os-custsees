@@ -25,7 +25,7 @@ export function LocalEventsCard() {
 
   const [location, setLocation] = useState('')
   const [interests, setInterests] = useState('')
-  const [kidAges, setKidAges] = useState('')
+  const [ages, setAges] = useState('')
   const [notes, setNotes] = useState('')
   const [prefsLoaded, setPrefsLoaded] = useState(false)
   const [savingPrefs, setSavingPrefs] = useState(false)
@@ -34,7 +34,7 @@ export function LocalEventsCard() {
   if (!prefsLoading && !prefsLoaded) {
     setLocation(preferences.location)
     setInterests(preferences.interests.join(', '))
-    setKidAges(preferences.kidAges.join(', '))
+    setAges(preferences.ages.join(', '))
     setNotes(preferences.notes)
     setPrefsLoaded(true)
   }
@@ -58,7 +58,7 @@ export function LocalEventsCard() {
     setSavingPrefs(true)
     setPrefsMsg(null)
     try {
-      await save({ location, interests: parseCsv(interests), kidAges: parseAges(kidAges), notes })
+      await save({ location, interests: parseCsv(interests), ages: parseAges(ages), notes })
       setPrefsMsg({ type: 'success', text: t('saved') })
     } catch (err) {
       setPrefsMsg({ type: 'error', text: err instanceof Error ? err.message : t('error') })
@@ -174,12 +174,12 @@ export function LocalEventsCard() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs text-muted">{t('kidAgesLabel')}</label>
+            <label className="text-xs text-muted">{t('agesLabel')}</label>
             <input
               type="text"
-              value={kidAges}
-              onChange={(e) => setKidAges(e.target.value)}
-              placeholder={t('kidAgesPlaceholder')}
+              value={ages}
+              onChange={(e) => setAges(e.target.value)}
+              placeholder={t('agesPlaceholder')}
               className="input-field w-full px-3 py-1.5 text-sm"
             />
           </div>

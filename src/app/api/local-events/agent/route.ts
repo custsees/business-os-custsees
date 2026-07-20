@@ -30,7 +30,7 @@ const actionSchema = z.discriminatedUnion('action', [
 async function handleQueryConfig(supabase: ReturnType<typeof createServiceClient>) {
   const [{ data: sources, error: sourcesErr }, { data: preferences, error: prefsErr }] = await Promise.all([
     supabase.from('local_event_sources').select('url, label').eq('enabled', true),
-    supabase.from('local_event_preferences').select('location, interests, kid_ages, notes').maybeSingle(),
+    supabase.from('local_event_preferences').select('location, interests, ages, notes').maybeSingle(),
   ])
   if (sourcesErr) return { error: sourcesErr.message }
   if (prefsErr) return { error: prefsErr.message }
@@ -39,7 +39,7 @@ async function handleQueryConfig(supabase: ReturnType<typeof createServiceClient
     preferences: {
       location: preferences?.location ?? null,
       interests: preferences?.interests ?? [],
-      kidAges: preferences?.kid_ages ?? [],
+      ages: preferences?.ages ?? [],
       notes: preferences?.notes ?? null,
     },
   }

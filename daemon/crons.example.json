@@ -26,7 +26,7 @@
       "id": "local-events-daily",
       "label": "Eventos locales del día",
       "schedule": "0 7 * * *",
-      "prompt": "Usa tu skill de rastreo de eventos locales: consulta las fuentes configuradas, revisa cada URL habilitada con WebFetch, identifica eventos de hoy o los próximos días relevantes para la familia (edades e intereses configurados), regístralos con store_local_events y arma un mensaje para Telegram con los eventos NUEVOS que devolvió esa llamada. Si no hay fuentes configuradas o no hay eventos nuevos, dilo en una sola línea.",
+      "prompt": "Usa tu skill de rastreo de eventos locales: consulta las fuentes configuradas, revisa cada URL habilitada con WebFetch, identifica eventos de hoy o los próximos días relevantes según las preferencias configuradas (ubicación, intereses y edades, si las hay), regístralos con store_local_events y arma un mensaje para Telegram con los eventos NUEVOS que devolvió esa llamada. Si no hay fuentes configuradas o no hay eventos nuevos, dilo en una sola línea.",
       "silent": true,
       "telegram": true,
       "agentId": "events-scout"

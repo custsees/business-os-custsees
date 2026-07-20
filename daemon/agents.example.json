@@ -25,7 +25,7 @@
     {
       "id": "events-scout",
       "name": "Explorador de Eventos",
-      "description": "Rastrea webs configuradas para encontrar eventos locales para la familia (PRP 09). Solo lectura web + almacenamiento de eventos, sin acceso al resto del negocio.",
+      "description": "Rastrea webs configuradas para encontrar eventos locales según tus preferencias (PRP 09). Solo lectura web + almacenamiento de eventos, sin acceso al resto del negocio.",
       "model": "claude-sonnet-5",
       "effort": "medium",
       "default": false,

@@ -1,4 +1,4 @@
-# PRP 09 — Local events digest (family events scout)
+# PRP 09 — Local events digest
 
 > **Status: ✅ Implemented (2026-07-19).** All 8 phases landed on
 > `feat/local-events-digest`: the 3 new tables, the generalized `isOwnerOrAdmin()` +
@@ -11,7 +11,18 @@
 > of 2, plus new assertions for `events-scout`'s least-privilege tool set).
 > `npm run typecheck` (app + daemon), `npm run build`, `npm run i18n:lint`, and
 > `npm test -w daemon` (31/31) all clean.
-
+>
+> **Generalization addendum (2026-07-19).** The first pass named things after the
+> household that requested it (`kid_ages`, "for the family" copy throughout the
+> agent/skill/cron prompts and docs). Reworked so this is reusable by any
+> installation type this template targets — family, single person, or company —
+> not just one with kids: `local_event_preferences.kid_ages` renamed to `ages`
+> (migration `20260719030000_local_events_generalize_ages.sql`, append-only per
+> house rule — the original migration is untouched), the API/hook/UI field renamed
+> to match, and every "para la familia" reference in the skill, agent description,
+> and cron prompt reworded to "según tus preferencias configuradas." `ages` stays
+> fully optional — an empty array means no age filter, which is what a childless
+> household, a single person, or a business installation would leave it as.
 ## Goal
 
 Every day, scrape a small configurable list of webpages (town/city event calendars,
@@ -116,7 +127,7 @@ written from):
 | Agent | New dedicated `events-scout` agent, `tools: []` + `skills: ["local-events-scout"]` (so its effective tools are exactly `WebFetch` + the 2 new business-os tools — nothing else). `claude-sonnet-5`, `effort: medium` (extraction/summarization, not complex reasoning). |
 | Capability packaging | New skill `local-events-scout` (`daemon/skills/local-events-scout/`) — reusable, could later be equipped onto `operator` too if wanted. |
 | Persistence | One dedup table, `local_event_seen` (fingerprint of source+title+date). No rich events table, no new app page — v1 is Telegram-only. |
-| Config surface | Two new app-owned tables: `local_event_sources` (many URLs, each with a label + enabled toggle) and `local_event_preferences` (one row: location text, interests text[], kid_ages int[], notes). Managed from a new Settings card, owner/admin only. |
+| Config surface | Two new app-owned tables: `local_event_sources` (many URLs, each with a label + enabled toggle) and `local_event_preferences` (one row: location text, interests text[], ages int[], notes). Managed from a new Settings card, owner/admin only. |
 | Delivery | New cron job `local-events-daily`, `telegram: true`, `silent: true`, `agentId: "events-scout"`, `0 7 * * *` (before the existing 8am briefings — a separate message, not folded into `telegram-daily-briefing`). |
 | Dedup contract | `store_local_events` is the only write path; it returns just the events that were **not** already seen, so the model only needs to report what that call handed back — the daemon/agent never has to reason about "have I said this before" itself. |
 | Location filtering | Free-text (e.g. "Austin, TX" or a neighborhood name) fed into the prompt, filtered by the model's judgment against the page content. No geocoding/maps API in v1 — flagged as a future-phase upgrade if free-text proves too loose. |
@@ -139,13 +150,16 @@ create table if not exists public.local_event_sources (
   unique (url)
 );
 
--- Single-row config (location/interests/kid ages). Fixed id so upserts always
+-- Single-row config (location/interests/ages). Fixed id so upserts always
 -- target the same row instead of needing a separate "get or create" step.
+-- `ages` started life as `kid_ages` — renamed by the generalization addendum
+-- above (20260719030000_local_events_generalize_ages.sql) so this isn't
+-- assumed to be a household with kids specifically.
 create table if not exists public.local_event_preferences (
   id          uuid primary key default '00000000-0000-0000-0000-000000000001',
   location    text,
   interests   text[] not null default '{}',
-  kid_ages    int[] not null default '{}',
+  ages        int[] not null default '{}',
   notes       text,
   updated_at  timestamptz not null default now()
 );
@@ -185,6 +199,7 @@ profiles/agents/tasks/etc.)
 ```
 # App (Next.js)
 supabase/migrations/20260719020000_local_events.sql       # new — 3 tables above
+supabase/migrations/20260719030000_local_events_generalize_ages.sql  # new — kid_ages -> ages (generalization addendum)
 src/lib/role-auth.ts                                       # new — isOwnerOrAdmin(), generalized from cron-auth.ts
 src/lib/cron-auth.ts                                        # modified — isCronOwnerOrAdmin = isOwnerOrAdmin re-export
 src/app/api/local-events/agent/route.ts                    # new — gateway-token auth, action dispatch for the daemon (query_config, store_events)
@@ -318,7 +333,7 @@ npx supabase db push   # applies the new migration
 curl -X POST /api/local-events/sources -H "Authorization: Bearer $SESSION_TOKEN" \
   -d '{"url": "https://example-library.org/events", "label": "Biblioteca local"}'
 curl -X PUT /api/local-events/preferences -H "Authorization: Bearer $SESSION_TOKEN" \
-  -d '{"location": "Austin, TX", "interests": ["música", "aire libre"], "kidAges": [7, 3]}'
+  -d '{"location": "Austin, TX", "interests": ["música", "aire libre"], "ages": [7, 34]}'
 
 # 3. Daemon side — confirm the tool + agent wiring
 curl http://localhost:3099/agents   # events-scout listed, effectiveAllowedTools scoped
