@@ -1,5 +1,25 @@
 # PRP 10 — Settings tabs + an Agents configuration tab
 
+> **Status: ✅ Implemented (2026-07-20).** All 8 phases landed on
+> `feat/settings-tabs-agents-config`: `GET /agents/config` + `PUT /agents/:id` +
+> `registry.reload()`/`update()` (daemon), the generalized `forwardToDaemon` +
+> owner/admin-gated `/api/settings/agents(/:id)` proxy routes (app), the 4-tab
+> `/settings` restructure (`general`/`workspace`/`integrations`/`agents`, copying
+> `/ops`'s `?view=` pattern), the `AgentsTab`/`AgentCard` UI, i18n, and docs.
+> Verified: `npm run typecheck` (app + daemon), `npm run build`, `npm run
+> i18n:lint`, `npm test -w daemon` (31/31) all clean. Also verified live end to
+> end — including through the app's session-gated routes, not just the daemon
+> directly — by temporarily running the dev server with
+> `BUSINESS_OS_DESKTOP_EMBED=1` (the existing Tauri desktop-auth bypass) to get a
+> genuine owner-authenticated request: `GET /api/settings/agents` returned the
+> full fleet + capabilities + model/effort catalogs, and a `PUT` (effort change,
+> then reverted) round-tripped through the app proxy → daemon → registry
+> hot-reload with no restart. The dev server was restarted without the bypass
+> immediately after. Not verified: an actual browser click-through of the new
+> tab UI (the `/browse` skill still can't get an authenticated session on this
+> Windows machine — same DPAPI limitation hit in earlier PRPs) — recommend a
+> manual pass on `/settings?view=agents` before relying on this in daily use.
+
 ## Goal
 
 `/settings` is currently one long scrolling page (10 stacked sections). Reorganize it
