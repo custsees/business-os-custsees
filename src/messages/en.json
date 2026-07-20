@@ -971,6 +971,12 @@
   "settings": {
     "title": "Settings",
     "subtitle": "profile · labels · notifications",
+    "tabs": {
+      "general": "General",
+      "workspace": "Workspace",
+      "integrations": "Integrations",
+      "agents": "Agents"
+    },
     "theme": {
       "title": "Theme",
       "subtitle": "Dark, light, or system mode"
@@ -1050,6 +1056,27 @@
       "saving": "Saving...",
       "saved": "Preferences saved",
       "error": "Could not save preferences"
+    },
+    "agents": {
+      "title": "Agents",
+      "subtitle": "Model, effort, tools, skills, and delegation for each agent in your fleet",
+      "loading": "Loading agents...",
+      "none": "No agents configured",
+      "default": "Default",
+      "makeDefault": "Make default",
+      "edit": "Edit",
+      "persona": "Persona",
+      "personaReadOnlyNote": "Read-only — edit the agent's prompt file or the equipped skill's SKILL.md to change this text.",
+      "personaEmpty": "(no persona text)",
+      "fieldName": "Name",
+      "fieldDescription": "Description",
+      "fieldModel": "Model",
+      "fieldEffort": "Effort",
+      "fieldUnrestricted": "Unrestricted (all tools)",
+      "fieldSkills": "Skills",
+      "fieldDelegation": "Can delegate to",
+      "save": "Save",
+      "cancel": "Cancel"
     },
     "ops": {
       "title": "Ops · system events",

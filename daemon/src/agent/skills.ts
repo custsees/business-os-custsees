@@ -79,3 +79,12 @@ export function resolveSkills(skillsDir: string, names: string[]): { promptFragm
   const tools = [...new Set(skills.flatMap((s) => s.tools))]
   return { promptFragment, tools }
 }
+
+/** Nombres de skills disponibles (subcarpetas de skillsDir) — catálogo para el editor de agentes (PRP 10). */
+export function listSkillNames(skillsDir: string): string[] {
+  if (!fs.existsSync(skillsDir)) return []
+  return fs
+    .readdirSync(skillsDir, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name)
+}

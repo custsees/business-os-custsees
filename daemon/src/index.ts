@@ -5,6 +5,7 @@ import { createServer } from './http/server.js'
 import { AGENT_HOME } from './agent/engine.js'
 import { registerChatRoutes } from './http/routes/chat.js'
 import { registerModelRoutes } from './http/routes/models.js'
+import { registerAgentRoutes } from './http/routes/agents.js'
 import { registerSessionRoutes } from './http/routes/sessions.js'
 import { registerSynthesizeRoutes } from './http/routes/synthesize.js'
 import { registerScheduleRoutes } from './http/routes/schedule.js'
@@ -16,6 +17,7 @@ fs.mkdirSync(AGENT_HOME, { recursive: true })
 
 registerChatRoutes()
 registerModelRoutes()
+registerAgentRoutes()
 registerSessionRoutes()
 registerSynthesizeRoutes()
 registerScheduleRoutes()
