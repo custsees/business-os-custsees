@@ -455,7 +455,7 @@ async function handleDocument(
 async function handleConversationEvent(
   supabase: ReturnType<typeof createServiceClient>,
   event: OpenClawEvent,
-  agent: AgentRow,
+  agent: AgentRow | null,
 ): Promise<void> {
   const now = new Date().toISOString()
 
@@ -464,7 +464,7 @@ async function handleConversationEvent(
       await supabase.from('conversations').upsert(
         {
           run_id: event.runId,
-          agent_id: agent.id,
+          agent_id: agent?.id ?? null,
           prompt: event.prompt ?? '',
           source: event.source ?? 'business-os',
           status: 'pending',
@@ -541,7 +541,7 @@ async function getOrCreateAutomatizacionesSession(
 async function handleCronEvent(
   supabase: ReturnType<typeof createServiceClient>,
   event: OpenClawEvent,
-  agent: AgentRow,
+  agent: AgentRow | null,
 ): Promise<void> {
   const now = new Date().toISOString()
   const hasError = !!event.error
@@ -550,7 +550,7 @@ async function handleCronEvent(
   await supabase.from('conversations').upsert(
     {
       run_id: event.runId,
-      agent_id: agent.id,
+      agent_id: agent?.id ?? null,
       prompt: event.prompt ?? '',
       response: event.response ?? null,
       source: 'cron',
@@ -754,15 +754,11 @@ export async function POST(request: Request) {
     // Initialize Supabase service client (bypasses RLS for agent writes)
     const supabase = createServiceClient()
 
-    // Resolve agent
+    // Resolve agent. `conversations.agent_id` is nullable and the chat/cron
+    // logging paths below never require a real row — only the Kanban board
+    // handlers further down do (messages.from_agent_id is NOT NULL), so the
+    // "no agent found" 400 is scoped to those, not to every event.
     const agent = await resolveAgent(supabase, event.agentId, event.sessionKey)
-    if (!agent) {
-      console.error('[openclaw/event] No agent found in database')
-      return NextResponse.json(
-        { error: 'No agent found' },
-        { status: 400 },
-      )
-    }
 
     // Route conversation events to conversations table (not Kanban)
     if (event.source === 'business-os') {
@@ -774,6 +770,14 @@ export async function POST(request: Request) {
     if (event.source === 'cron') {
       await handleCronEvent(supabase, event, agent)
       return NextResponse.json({ ok: true, action: event.action, runId: event.runId, routed: 'cron' })
+    }
+
+    if (!agent) {
+      console.error('[openclaw/event] No agent found in database')
+      return NextResponse.json(
+        { error: 'No agent found' },
+        { status: 400 },
+      )
     }
 
     // Dispatch to action handler

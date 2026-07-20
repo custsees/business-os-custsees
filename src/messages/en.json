@@ -790,7 +790,7 @@
       "theReadingToday": "Today's reading",
       "theReadingWeek": "This week's reading",
       "mostRelevant": "Most relevant:",
-      "costNoData": "Cost: no data in this range — per-run cost tracking started Jul 6, 2026; from today every run is tied to its cost.",
+      "costNoData": "Cost: no data in this range — every run is tied to its cost once that starts being reported.",
       "runsCount": "{n, plural, one {# run} other {# runs}}",
       "noRuns": "no runs",
       "costNoDataAgg": "cost n/a",
