@@ -25,7 +25,7 @@ src/app/api/           API routes — every agent-facing contract lives here
 src/features/<name>/   feature code (components/hooks/lib/types per feature)
 src/lib/               supabase clients (server/service/client), auth-utils, permissions
 src/shared/            cross-feature components, hooks, stores
-supabase/migrations/   the FULL schema, in order (base → canvas → calendar → todoist → finances)
+supabase/migrations/   the FULL schema, in order (base → canvas → calendar → todoist → finances → local events)
 integrations/          scripts that run OUTSIDE the app (todoist sync, calendar pen)
 docs/                  deep guides per integration — READ THESE before touching a module
 scripts/               desktop build + canvas verification tooling
@@ -96,6 +96,9 @@ an existing installation later) before standing up a new one.
    - Artificial Brain: `docs/ARTIFICIAL-BRAIN.md` — point `MEMORY_ROOT` at the
      human's curated markdown (`.claude/memory`, `.claude/knowledge`).
    - Finances: `docs/FINANCES.md` — you capture by POSTing; the page just mirrors.
+   - Local events digest: `docs/LOCAL-EVENTS.md` — configure URLs/interests/location/
+     kid ages in Settings, a daily `events-scout` cron scrapes them (WebFetch) and
+     pushes new nearby events to Telegram.
 
 ## How YOU operate each module (API, not UI)
 
@@ -107,6 +110,7 @@ All server-to-server calls authenticate with `Authorization: Bearer $OPENCLAW_GA
 | Put something on the calendar | `python3 integrations/calendar/agent-event.py create --calendar primary --title ... --start ... --end ...` — NEVER write to Google directly; this pen updates Google + the local mirror in one move |
 | Record money in/out | `POST /api/finanzas` with `{action: "add_movement", movement: {...}}` (also `add_snapshot` for monthly closes, `add_recurring` for fixed charges) — `docs/FINANCES.md` |
 | Draw/edit on the canvas | `POST /api/draw3/<pageId>/ops` with an ops batch (create/update/delete shapes, connectors) using optimistic concurrency via `agent_version` — `docs/CANVAS.md` |
+| Read/store local family events | `POST /api/local-events/agent` with `{action: "query_config" \| "store_events", ...}` — the daily `events-scout` cron/agent uses this; config (URLs, interests, location, kid ages) is set from Settings — `docs/LOCAL-EVENTS.md` |
 | Push a notification to the human's devices | `POST /api/notifications/send` |
 | Emit lifecycle/activity events | `POST /api/openclaw/event` |
 | Answer in the chat | You ARE the daemon side: implement/serve `POST /chat/stream` (SSE) per `docs/AGENT-SERVER.md` |

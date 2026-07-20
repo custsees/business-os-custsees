@@ -21,6 +21,17 @@
       "tools": ["query_tasks", "query_events", "notify_owner", "WebSearch", "Read"],
       "skills": ["finance-analyst"],
       "canDelegateTo": []
+    },
+    {
+      "id": "events-scout",
+      "name": "Explorador de Eventos",
+      "description": "Rastrea webs configuradas para encontrar eventos locales según tus preferencias (PRP 09). Solo lectura web + almacenamiento de eventos, sin acceso al resto del negocio.",
+      "model": "claude-sonnet-5",
+      "effort": "medium",
+      "default": false,
+      "tools": [],
+      "skills": ["local-events-scout"],
+      "canDelegateTo": []
     }
   ]
 }

@@ -21,6 +21,15 @@
       "prompt": "Prepara el briefing diario para Telegram. Usa **negritas** para los títulos de sección, sé breve (máx. ~15 líneas):\n1. 📋 Tareas — pendientes/en progreso (query_tasks)\n2. 📅 Hoy — eventos del calendario de hoy (query_events)\n3. 💰 Finanzas — resumen de 30 días (query_finances): burn, ingresos, runway si aplica\nSi una sección no tiene nada relevante, omítela en vez de decir \"nada que reportar\".",
       "silent": true,
       "telegram": true
+    },
+    {
+      "id": "local-events-daily",
+      "label": "Eventos locales del día",
+      "schedule": "0 7 * * *",
+      "prompt": "Usa tu skill de rastreo de eventos locales: consulta las fuentes configuradas, revisa cada URL habilitada con WebFetch, identifica eventos de hoy o los próximos días relevantes según las preferencias configuradas (ubicación, intereses y edades, si las hay), regístralos con store_local_events y arma un mensaje para Telegram con los eventos NUEVOS que devolvió esa llamada. Si no hay fuentes configuradas o no hay eventos nuevos, dilo en una sola línea.",
+      "silent": true,
+      "telegram": true,
+      "agentId": "events-scout"
     }
   ]
 }
