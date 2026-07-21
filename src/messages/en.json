@@ -705,7 +705,7 @@
     "rescanMemory": "Re-scan memory",
     "scanningBrain": "Scanning the brain…",
     "emptyStateTitle": "Point <code>MEMORY_ROOT</code> at your curated markdown",
-    "emptyStateBody": "This room reads <code>.claude/memory</code> and <code>.claude/knowledge</code> server-side from the folder in your<code> MEMORY_ROOT</code> env var. It's empty by default — nothing is inherited. See <code>docs/ARTIFICIAL-BRAIN.md</code>.",
+    "emptyStateBody": "This room reads your <code>MEMORY_ROOT</code> env var server-side — point it at your Claude Code project memory folder, or a folder with <code>.claude/memory</code>/<code>.claude/knowledge</code>. Empty by default — nothing is inherited. See <code>docs/ARTIFICIAL-BRAIN.md</code>.",
     "typeFilterTitle": "{label} ({count}) — click to {action}",
     "hide": "hide",
     "show": "show",

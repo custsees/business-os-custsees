@@ -21,11 +21,30 @@ data — shipping them as empty UI would be dishonest.
 ## Neuronas (KNOWS) — the knowledge atlas
 
 A 2D constellation of your **curated** markdown. It reads, server-side and
-**read-only**, the folder in your `MEMORY_ROOT` env var — specifically
-`.claude/memory/{user,project,feedback,reference}/*.md` and
-`.claude/knowledge/{concepts,connections}/*.md` — and parses links
-(`[x](path)`, `` `foo.md` ``, `[[wiki]]`) into a graph. Nothing is inherited:
-**it's empty until you point `MEMORY_ROOT` at your own folder.**
+**read-only**, the folder in your `MEMORY_ROOT` env var, auto-detecting which of
+two shapes it finds there:
+
+- **Your Claude Code project memory (the common case)** — point `MEMORY_ROOT`
+  directly at `~/.claude/projects/<project-slug>/memory` (the exact folder Claude
+  Code's own auto-memory feature already writes to for this repo — no copying,
+  no separate folder to maintain). This is a **flat** directory of `.md` files
+  (no subfolders), a `MEMORY.md` index that is itself not a memory, and each
+  file's type declared in its YAML frontmatter (`metadata.type:
+  user|project|feedback|reference`) rather than by directory placement.
+  `[[wiki links]]` between memories resolve against each file's own `name:`
+  frontmatter slug — which can differ from its filename (Claude Code's memory
+  tool doesn't guarantee the two match) — not just its basename.
+- **A generic curated-markdown corpus** — point `MEMORY_ROOT` at a directory
+  containing `.claude/memory/{user,project,feedback,reference}/*.md` (type =
+  subfolder) and, optionally, a separate `.claude/knowledge/{concepts,
+  connections}/*.md` layer (frontmatter YAML + `[[wiki]]` links — a different,
+  coexisting "knowledge-compiler" convention, not part of Claude Code's own
+  memory feature). Use this shape if you maintain your own hand-curated
+  markdown instead of, or alongside, Claude Code's memory.
+
+Both shapes parse links (`[x](path)`, `` `foo.md` ``, `[[wiki]]`) into the same
+graph. Nothing is inherited: **it's empty until you point `MEMORY_ROOT` at a
+folder matching one of the two shapes above.**
 
 The graph ends in **action**: select nodes (or type a question) → **Synthesize**
 → an artifact. Synthesis POSTs to your daemon's `POST /synthesize` (a one-shot
@@ -34,9 +53,10 @@ unreachable it falls back to a local `claude` CLI. Modes: `brief` (decision
 brief), `simple` (a self-contained explainer HTML), `journey` (a chronological
 story). Add your own modes in `src/features/cerebro/server/synthesis.ts`.
 
-**Setup:** set `MEMORY_ROOT=/path/to/your/knowledge` (a directory containing
-`.claude/memory` and/or `.claude/knowledge`). No default path exists; if unset,
-the room shows an honest empty state.
+**Setup:** set `MEMORY_ROOT` to either shape above. No default path exists; if
+unset, the room shows an honest empty state. It's also honestly empty right
+after setup if the target folder has no memories yet — that's not a bug, it
+fills in as you keep working with Claude Code on this project.
 
 API: `GET /api/cerebro/graph`, `GET /api/cerebro/node?id=`, `POST /api/cerebro/synthesize`.
 

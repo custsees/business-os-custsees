@@ -23,10 +23,36 @@ const ROOT_CANDIDATES = [
   process.env.BUSINESS_OS_ROOT,
 ].filter(Boolean) as string[]
 
-function resolveRoot(): string | null {
+type CerebroRootMode = 'nested' | 'flat'
+
+interface ResolvedRoot {
+  root: string
+  mode: CerebroRootMode
+}
+
+// Dos formas de raíz soportadas:
+// - 'nested': corpus genérico — MEMORY_ROOT/.claude/memory/{tipo}/*.md +
+//   .claude/knowledge/{concepts,connections}/*.md (el layout documentado
+//   originalmente, para quien no usa la auto-memory de Claude Code).
+// - 'flat': MEMORY_ROOT ES la carpeta de memoria real de Claude Code
+//   (~/.claude/projects/<slug>/memory) — archivos .md sueltos (sin
+//   subcarpetas por tipo), MEMORY.md como índice en la raíz misma.
+function resolveRoot(): ResolvedRoot | null {
+  // path.normalize (no solo path.join en cada uso) para que comparaciones tipo
+  // `absPath.startsWith(root + path.sep)` no fallen si MEMORY_ROOT trae
+  // separadores mixtos (ej. forward slashes en Windows).
   for (const candidate of ROOT_CANDIDATES) {
     if (existsSync(path.join(candidate, '.claude', 'memory', 'MEMORY.md'))) {
-      return candidate
+      return { root: path.normalize(candidate), mode: 'nested' }
+    }
+  }
+  // Modo flat: MEMORY_ROOT es un opt-in explícito (no un path genérico donde
+  // haya que adivinar la forma) — basta con que la carpeta exista. Exigir
+  // MEMORY.md aquí rompería el caso honesto de un proyecto recién empezado,
+  // donde ni siquiera existe todavía (se crea junto con la primera memoria).
+  for (const candidate of ROOT_CANDIDATES) {
+    if (existsSync(candidate)) {
+      return { root: path.normalize(candidate), mode: 'flat' }
     }
   }
   return null
@@ -56,6 +82,8 @@ interface ParsedFile {
   lines: number
   /** refs crudas encontradas en el archivo, aún sin resolver */
   rawRefs: { ref: string; kind: CerebroEdgeKind }[]
+  /** Solo modo 'flat': slug `name:` del frontmatter, para resolver [[wiki]] links. */
+  name?: string
 }
 
 // ---------------------------------------------------------------------------
@@ -145,6 +173,45 @@ function parseFrontmatter(content: string): {
     if (key === 'connects') {
       for (const m of value.matchAll(/\[\[([^\]]+)\]\]/g)) out.connects.push(m[1])
     }
+  }
+  return out
+}
+
+// Frontmatter de las memorias reales de Claude Code (auto memory): `name` +
+// `description` top-level, `type` ANIDADO bajo `metadata:` — no es el mismo
+// shape que el knowledge-compiler de arriba, de ahí un parser aparte en vez
+// de forzar el de arriba a entender indentación arbitraria.
+function parseMemoryFrontmatter(content: string): {
+  name: string | null
+  description: string | null
+  type: string | null
+} {
+  const out: { name: string | null; description: string | null; type: string | null } = {
+    name: null,
+    description: null,
+    type: null,
+  }
+  const fm = content.match(/^---\n([\s\S]*?)\n---/)
+  if (!fm) return out
+  let inMetadata = false
+  for (const line of fm[1].split('\n')) {
+    if (/^metadata:\s*$/.test(line)) {
+      inMetadata = true
+      continue
+    }
+    if (inMetadata) {
+      if (/^\s/.test(line)) {
+        const nested = line.match(/^\s+type:\s*(.*)$/)
+        if (nested) out.type = nested[1].replace(/^["']|["']$/g, '').trim() || null
+        continue
+      }
+      inMetadata = false
+    }
+    const kv = line.match(/^(\w+):\s*(.*)$/)
+    if (!kv) continue
+    const [, key, value] = kv
+    if (key === 'name') out.name = value.replace(/^["']|["']$/g, '').trim() || null
+    if (key === 'description') out.description = value.replace(/^["']|["']$/g, '').trim() || null
   }
   return out
 }
@@ -286,6 +353,45 @@ async function scanDir(
   return files
 }
 
+const MEMORY_TYPE_VALUES: CerebroNodeType[] = ['user', 'project', 'feedback', 'reference']
+
+function memoryNodeType(raw: string | null): CerebroNodeType {
+  return (MEMORY_TYPE_VALUES as string[]).includes(raw ?? '') ? (raw as CerebroNodeType) : 'reference'
+}
+
+// Modo 'flat': MEMORY_ROOT ES la carpeta de memoria (sin subcarpetas por tipo).
+// Excluye MEMORY.md (es índice, no memoria) — ver docs/ARTIFICIAL-BRAIN.md.
+async function scanFlatMemory(root: string): Promise<ParsedFile[]> {
+  if (!existsSync(root)) return []
+  const entries = await readdir(root)
+  const files: ParsedFile[] = []
+  for (const entry of entries.sort()) {
+    if (!entry.endsWith('.md') || entry === 'MEMORY.md') continue
+    const absPath = path.join(root, entry)
+    let content: string
+    try {
+      content = await readFile(absPath, 'utf8')
+    } catch {
+      continue
+    }
+    const fm = parseMemoryFrontmatter(content)
+    files.push({
+      id: `memory/${entry}`,
+      type: memoryNodeType(fm.type),
+      absPath,
+      title: fm.name ? humanize(fm.name) : (firstHeading(content) ?? humanize(entry)),
+      description: fm.description,
+      excerpt: extractExcerpt(content),
+      tags: [],
+      date: dateFromFilename(entry) ?? (await fileMtimeDate(absPath)),
+      lines: content.split('\n').length,
+      rawRefs: extractKnowledgeRefs(content),
+      name: fm.name ?? undefined,
+    })
+  }
+  return files
+}
+
 async function fileMtimeDate(absPath: string): Promise<string | null> {
   try {
     const s = await stat(absPath)
@@ -301,7 +407,14 @@ function resolveRef(
   fromId: string,
   ids: Set<string>,
   byBasename: Map<string, string[]>,
+  byName: Map<string, string>,
 ): string | null {
+  // Modo 'flat': [[wiki]] apunta al slug `name:` del frontmatter, que puede
+  // diferir del nombre de archivo (ej. name: project-x vs project_x.md) —
+  // probar esto ANTES que basename, que asume que ambos coinciden.
+  const byNameHit = byName.get(ref.trim())
+  if (byNameHit) return byNameHit
+
   const clean = ref.replace(/^\.\//, '').replace(/^\.claude\//, '')
   const fromDir = path.posix.dirname(fromId) // ej. 'memory/user'
   const layerRoot = fromId.startsWith('memory/') ? 'memory' : 'knowledge'
@@ -345,8 +458,8 @@ function resolveRef(
 }
 
 async function buildGraphUncached(): Promise<CerebroGraph> {
-  const root = resolveRoot()
-  if (!root) {
+  const resolved = resolveRoot()
+  if (!resolved) {
     return {
       ok: false,
       reason: 'memory_unavailable',
@@ -361,27 +474,36 @@ async function buildGraphUncached(): Promise<CerebroGraph> {
       },
     }
   }
+  const { root, mode } = resolved
 
-  const memoryRoot = path.join(root, '.claude', 'memory')
-  const knowledgeRoot = path.join(root, '.claude', 'knowledge')
+  let files: ParsedFile[]
+  if (mode === 'flat') {
+    // MEMORY_ROOT ES la carpeta de memoria — sin capa knowledge (ese es un
+    // concepto separado del knowledge-compiler, no de la auto-memory).
+    files = await scanFlatMemory(root)
+  } else {
+    const memoryRoot = path.join(root, '.claude', 'memory')
+    const knowledgeRoot = path.join(root, '.claude', 'knowledge')
 
-  const files: ParsedFile[] = []
-  for (const [subdir, type] of Object.entries(MEMORY_SUBDIRS)) {
-    files.push(...(await scanDir(path.join(memoryRoot, subdir), `memory/${subdir}`, type, 'memory')))
-  }
-  for (const [subdir, type] of Object.entries(KNOWLEDGE_SUBDIRS)) {
-    files.push(
-      ...(await scanDir(path.join(knowledgeRoot, subdir), `knowledge/${subdir}`, type, 'knowledge')),
-    )
-  }
+    files = []
+    for (const [subdir, type] of Object.entries(MEMORY_SUBDIRS)) {
+      files.push(...(await scanDir(path.join(memoryRoot, subdir), `memory/${subdir}`, type, 'memory')))
+    }
+    for (const [subdir, type] of Object.entries(KNOWLEDGE_SUBDIRS)) {
+      files.push(
+        ...(await scanDir(path.join(knowledgeRoot, subdir), `knowledge/${subdir}`, type, 'knowledge')),
+      )
+    }
 
-  // Descripciones curadas de los índices
-  const [memDesc, knowDesc] = await Promise.all([
-    readMemoryIndex(memoryRoot),
-    readKnowledgeIndex(knowledgeRoot),
-  ])
-  for (const f of files) {
-    f.description = memDesc.get(f.id) ?? knowDesc.get(f.id) ?? null
+    // Descripciones curadas de los índices (solo aplica al modo nested — en
+    // modo flat la descripción ya viene de la frontmatter de cada archivo).
+    const [memDesc, knowDesc] = await Promise.all([
+      readMemoryIndex(memoryRoot),
+      readKnowledgeIndex(knowledgeRoot),
+    ])
+    for (const f of files) {
+      f.description = memDesc.get(f.id) ?? knowDesc.get(f.id) ?? null
+    }
   }
 
   // Índices de resolución
@@ -390,6 +512,10 @@ async function buildGraphUncached(): Promise<CerebroGraph> {
   for (const f of files) {
     const base = path.posix.basename(f.id)
     byBasename.set(base, [...(byBasename.get(base) ?? []), f.id])
+  }
+  const byName = new Map<string, string>()
+  for (const f of files) {
+    if (f.name) byName.set(f.name, f.id)
   }
 
   // Aristas
@@ -414,7 +540,7 @@ async function buildGraphUncached(): Promise<CerebroGraph> {
 
   for (const f of files) {
     for (const { ref, kind } of f.rawRefs) {
-      const target = resolveRef(ref, f.id, ids, byBasename)
+      const target = resolveRef(ref, f.id, ids, byBasename, byName)
       if (target) {
         addEdge(f.id, target, kind)
       } else if (!ref.startsWith('daily/') && !/^https?:/.test(ref) && looksInCorpus(ref)) {
@@ -493,15 +619,21 @@ const SAFE_ID = /^(memory|knowledge)\/[A-Za-z0-9_\-./]+\.md$/
 
 export async function getNodeDetail(id: string): Promise<CerebroNodeDetail | null> {
   if (!SAFE_ID.test(id) || id.includes('..')) return null
-  const root = resolveRoot()
-  if (!root) return null
+  const resolved = resolveRoot()
+  if (!resolved) return null
+  const { root, mode } = resolved
   const graph = await buildGraph()
   const node = graph.nodes.find((n) => n.id === id)
   if (!node) return null
 
-  const absPath = path.join(root, '.claude', id)
-  // Guardia anti path-traversal: el resuelto debe seguir dentro de .claude/
-  if (!absPath.startsWith(path.join(root, '.claude') + path.sep)) return null
+  // Modo 'flat': root YA es la carpeta de memoria — el id 'memory/<file>' no
+  // tiene un '.claude/' real que anteponer. Modo 'nested': el layout original.
+  const absPath = mode === 'flat'
+    ? path.join(root, id.slice('memory/'.length))
+    : path.join(root, '.claude', id)
+  const baseDir = mode === 'flat' ? root : path.join(root, '.claude')
+  // Guardia anti path-traversal: el resuelto debe seguir dentro de la raíz esperada
+  if (!absPath.startsWith(baseDir + path.sep)) return null
 
   let content: string
   try {
@@ -521,7 +653,7 @@ export async function getNodeDetail(id: string): Promise<CerebroNodeDetail | nul
   return {
     ...node,
     content,
-    sourcePath: `.claude/${id}`,
+    sourcePath: mode === 'flat' ? id : `.claude/${id}`,
     outlinks,
     backlinks,
   }
