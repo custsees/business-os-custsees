@@ -43,6 +43,7 @@ const ALLOWLIST_VALUES = new Set([
   'PNG', 'JPEG', 'JPG', 'WebP', 'HTTP', 'HTTPS', 'MXN', 'USD', 'EUR',
   'TZ', 'PWA', 'CLI', 'SQL', 'iOS',
   'business-os-new', 'ULTRACODE', 'ULTRATHINK',
+  'price-scout',
 ])
 
 // Fragments of TypeScript syntax that a plain "look for text between > and <"

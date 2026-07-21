@@ -1,0 +1,256 @@
+'use client'
+import { useState } from 'react'
+import { useTranslations } from 'next-intl'
+import { Loader2, Sparkles } from 'lucide-react'
+import type { AgentCapabilities, AgentOption, AgentCreatePayload } from '../hooks/useAgentFleet'
+
+type MutationOutcome = { ok: true } | { ok: false; error: string }
+type Role = 'owner' | 'admin' | 'member'
+
+interface NewAgentFormProps {
+  capabilities: AgentCapabilities
+  models: AgentOption[]
+  efforts: AgentOption[]
+  onCreate: (payload: AgentCreatePayload) => Promise<MutationOutcome>
+  onDone: () => void
+}
+
+function toggleInArray(arr: string[], value: string): string[] {
+  return arr.includes(value) ? arr.filter((v) => v !== value) : [...arr, value]
+}
+
+const emptyForm = (defaultModel: string, defaultEffort: string) => ({
+  id: '',
+  name: '',
+  description: '',
+  persona: '',
+  model: defaultModel,
+  effort: defaultEffort,
+  unrestricted: true,
+  tools: [] as string[],
+  skills: [] as string[],
+  canDelegateTo: [] as string[],
+  visibleToRoles: ['owner', 'admin'] as Role[],
+})
+
+export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }: NewAgentFormProps) {
+  const t = useTranslations('settings.agents')
+  const [form, setForm] = useState(() => emptyForm(models[0]?.value ?? '', efforts[0]?.value ?? ''))
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const idValid = /^[a-z0-9-]+$/.test(form.id)
+
+  const handleCreate = async () => {
+    setSaving(true)
+    setError(null)
+    const result = await onCreate({
+      id: form.id,
+      name: form.name,
+      description: form.description || undefined,
+      persona: form.persona,
+      model: form.model,
+      effort: form.effort,
+      tools: form.unrestricted ? null : form.tools,
+      skills: form.skills.length > 0 ? form.skills : null,
+      canDelegateTo: form.canDelegateTo,
+      visibleToRoles: form.visibleToRoles,
+    })
+    setSaving(false)
+    if (!result.ok) {
+      setError(result.error)
+      return
+    }
+    onDone()
+  }
+
+  const roleOptions: { value: Role; label: string }[] = [
+    { value: 'owner', label: t('roleOwner') },
+    { value: 'admin', label: t('roleAdmin') },
+    { value: 'member', label: t('roleMember') },
+  ]
+
+  return (
+    <div className="bg-card backdrop-blur-xl border border-dashed border-primary/40 rounded-xl p-4 space-y-3">
+      <div className="flex items-center gap-2">
+        <Sparkles size={13} className="text-primary" />
+        <h3 className="text-sm font-medium text-foreground/85">{t('newAgentTitle')}</h3>
+      </div>
+      <p className="text-[10px] text-muted/70">{t('newAgentHint')}</p>
+
+      {error && <p className="text-[11px] text-red-400/80">{error}</p>}
+
+      <div className="grid grid-cols-2 gap-2">
+        <div>
+          <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldName')}</label>
+          <input
+            type="text"
+            value={form.name}
+            onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+            className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
+          />
+        </div>
+        <div>
+          <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldId')}</label>
+          <input
+            type="text"
+            value={form.id}
+            onChange={(e) => setForm((f) => ({ ...f, id: e.target.value.toLowerCase() }))}
+            placeholder="price-scout"
+            className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 font-mono focus:outline-none focus:ring-1 focus:ring-primary/50"
+          />
+          {form.id.length > 0 && !idValid && (
+            <p className="text-[9.5px] text-red-400/70 mt-0.5">{t('fieldIdHint')}</p>
+          )}
+        </div>
+      </div>
+
+      <div>
+        <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldDescription')}</label>
+        <input
+          type="text"
+          value={form.description}
+          onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+          className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
+        />
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <div>
+          <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldModel')}</label>
+          <select
+            value={form.model}
+            onChange={(e) => setForm((f) => ({ ...f, model: e.target.value }))}
+            className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
+          >
+            {models.map((m) => (
+              <option key={m.value} value={m.value} title={m.description}>{m.displayName}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldEffort')}</label>
+          <select
+            value={form.effort}
+            onChange={(e) => setForm((f) => ({ ...f, effort: e.target.value }))}
+            className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
+          >
+            {efforts.map((e) => (
+              <option key={e.value} value={e.value} title={e.description}>{e.displayName}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldPersona')}</label>
+        <textarea
+          value={form.persona}
+          onChange={(e) => setForm((f) => ({ ...f, persona: e.target.value }))}
+          placeholder={t('personaPlaceholder')}
+          rows={5}
+          className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 font-mono leading-relaxed focus:outline-none focus:ring-1 focus:ring-primary/50"
+        />
+      </div>
+
+      <div>
+        <label className="flex items-center gap-2 text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">
+          <input
+            type="checkbox"
+            checked={form.unrestricted}
+            onChange={(e) => setForm((f) => ({ ...f, unrestricted: e.target.checked }))}
+          />
+          {t('fieldUnrestricted')}
+        </label>
+        {!form.unrestricted && (
+          <div className="mt-1.5 grid grid-cols-2 gap-1">
+            {capabilities.tools.map((tool) => (
+              <label key={tool} className="flex items-center gap-1.5 text-[11px] text-foreground/75">
+                <input
+                  type="checkbox"
+                  checked={form.tools.includes(tool)}
+                  onChange={() => setForm((f) => ({ ...f, tools: toggleInArray(f.tools, tool) }))}
+                />
+                {tool}
+              </label>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {capabilities.skills.length > 0 && (
+        <div>
+          <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldSkills')}</label>
+          <div className="mt-1.5 grid grid-cols-2 gap-1">
+            {capabilities.skills.map((skill) => (
+              <label key={skill} className="flex items-center gap-1.5 text-[11px] text-foreground/75">
+                <input
+                  type="checkbox"
+                  checked={form.skills.includes(skill)}
+                  onChange={() => setForm((f) => ({ ...f, skills: toggleInArray(f.skills, skill) }))}
+                />
+                {skill}
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {capabilities.agentIds.length > 0 && (
+        <div>
+          <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldDelegation')}</label>
+          <div className="mt-1.5 grid grid-cols-2 gap-1">
+            {capabilities.agentIds.map((id) => (
+              <label key={id} className="flex items-center gap-1.5 text-[11px] text-foreground/75">
+                <input
+                  type="checkbox"
+                  checked={form.canDelegateTo.includes(id)}
+                  onChange={() => setForm((f) => ({ ...f, canDelegateTo: toggleInArray(f.canDelegateTo, id) }))}
+                />
+                {id}
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div>
+        <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldVisibleToRoles')}</label>
+        <div className="mt-1.5 grid grid-cols-2 gap-1">
+          {roleOptions.map((r) => (
+            <label key={r.value} className="flex items-center gap-1.5 text-[11px] text-foreground/75">
+              <input
+                type="checkbox"
+                checked={form.visibleToRoles.includes(r.value)}
+                onChange={() => setForm((f) => ({
+                  ...f,
+                  visibleToRoles: f.visibleToRoles.includes(r.value)
+                    ? f.visibleToRoles.filter((v) => v !== r.value)
+                    : [...f.visibleToRoles, r.value],
+                }))}
+              />
+              {r.label}
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2 pt-1">
+        <button
+          onClick={handleCreate}
+          disabled={saving || !form.name.trim() || !idValid}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium bg-primary/15 text-primary hover:bg-primary/20 transition-colors disabled:opacity-50 disabled:pointer-events-none"
+        >
+          {saving && <Loader2 size={12} className="animate-spin" />}
+          {t('create')}
+        </button>
+        <button
+          onClick={onDone}
+          className="px-3 py-1.5 rounded-lg text-[11px] font-medium text-muted hover:text-foreground/85 transition-colors"
+        >
+          {t('cancel')}
+        </button>
+      </div>
+    </div>
+  )
+}

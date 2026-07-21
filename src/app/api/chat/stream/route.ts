@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { getUserRole } from '@/lib/auth-utils'
 import { getLocale } from '@/i18n/getLocale'
-import { resolveAuthorizedAgentId } from '@/lib/agent-access'
+import { resolveAuthorizedAgentId, loadFleetAccessInfo } from '@/lib/agent-access'
 
 const CLAUDECLAW_URL = process.env.CLAUDECLAW_URL ?? 'http://localhost:3099'
 const CLAUDECLAW_TOKEN = process.env.OPENCLAW_GATEWAY_TOKEN ?? ''
@@ -25,6 +25,7 @@ export async function POST(request: Request) {
   // fetch de contexto de la thread) — cada await serial aquí retrasa el primer
   // token del stream. La autorización se verifica ANTES de usar cualquier dato.
   const rolePromise = getUserRole(user.id).catch(() => null)
+  const fleetPromise = loadFleetAccessInfo().catch(() => [])
 
   let body: Record<string, unknown> = {}
   try {
@@ -100,7 +101,8 @@ export async function POST(request: Request) {
 
   const locale = await getLocale()
   const requestedAgentId = typeof body['agentId'] === 'string' ? body['agentId'] : undefined
-  const agentId = resolveAuthorizedAgentId(role, requestedAgentId)
+  const fleet = await fleetPromise
+  const agentId = resolveAuthorizedAgentId(role, requestedAgentId, fleet)
 
   try {
     const upstream = await fetch(`${CLAUDECLAW_URL}/chat/stream`, {

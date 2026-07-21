@@ -13,15 +13,17 @@ export interface AgentDetail {
   id: string
   name: string
   description?: string
+  persona: string
   model: string
   effort: string
   default: boolean
+  isActive: boolean
   /** null = unrestricted (no `tools` declared) — distinct from an empty array. */
   tools: string[] | null
   skills: string[] | null
   canDelegateTo: string[]
+  visibleToRoles: string[]
   effectiveAllowedTools: string[]
-  persona: string
 }
 
 export interface AgentCapabilities {
@@ -33,6 +35,7 @@ export interface AgentCapabilities {
 export interface AgentPatch {
   name?: string
   description?: string
+  persona?: string
   model?: string
   effort?: string
   /** Only `true` is accepted — there is no direct way to unset a default, only to assign it elsewhere. */
@@ -41,6 +44,20 @@ export interface AgentPatch {
   tools?: string[] | null
   skills?: string[] | null
   canDelegateTo?: string[] | null
+  visibleToRoles?: string[]
+}
+
+export interface AgentCreatePayload {
+  id: string
+  name: string
+  description?: string
+  persona?: string
+  model: string
+  effort: string
+  tools?: string[] | null
+  skills?: string[] | null
+  canDelegateTo?: string[]
+  visibleToRoles?: string[]
 }
 
 type MutationOutcome = { ok: true } | { ok: false; error: string }
@@ -89,7 +106,7 @@ export function useAgentFleet() {
 
   const updateAgent = useCallback(async (id: string, patch: AgentPatch): Promise<MutationOutcome> => {
     try {
-      const res = await authedFetch(`/api/settings/agents/${id}`, { method: 'PUT', body: JSON.stringify(patch) })
+      const res = await authedFetch(`/api/settings/agents/${id}`, { method: 'PATCH', body: JSON.stringify(patch) })
       if (!res.ok) {
         const body = await res.json().catch(() => null)
         return { ok: false, error: body?.error ?? 'No se pudo actualizar el agente' }
@@ -101,5 +118,33 @@ export function useAgentFleet() {
     }
   }, [refresh])
 
-  return { loading, agents, capabilities, models, efforts, refresh, updateAgent }
+  const createAgent = useCallback(async (payload: AgentCreatePayload): Promise<MutationOutcome> => {
+    try {
+      const res = await authedFetch('/api/settings/agents', { method: 'POST', body: JSON.stringify(payload) })
+      if (!res.ok) {
+        const body = await res.json().catch(() => null)
+        return { ok: false, error: body?.error ?? 'No se pudo crear el agente' }
+      }
+      await refresh()
+      return { ok: true }
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err) }
+    }
+  }, [refresh])
+
+  const disableAgent = useCallback(async (id: string): Promise<MutationOutcome> => {
+    try {
+      const res = await authedFetch(`/api/settings/agents/${id}`, { method: 'DELETE' })
+      if (!res.ok) {
+        const body = await res.json().catch(() => null)
+        return { ok: false, error: body?.error ?? 'No se pudo deshabilitar el agente' }
+      }
+      await refresh()
+      return { ok: true }
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err) }
+    }
+  }, [refresh])
+
+  return { loading, agents, capabilities, models, efforts, refresh, updateAgent, createAgent, disableAgent }
 }

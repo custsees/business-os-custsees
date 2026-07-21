@@ -1,10 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { isOwnerOrAdmin } from '@/lib/role-auth'
 import { forwardToDaemon } from '@/lib/daemon-proxy'
+import { createServiceClient } from '@/lib/supabase/service'
 
-// PUT /api/settings/agents/:id — partial patch, forwarded to the daemon's
-// PUT /agents/:id (validation/persistence/reload all live there).
-export async function PUT(
+const patchAgentSchema = z.object({
+  name: z.string().min(1).optional(),
+  description: z.string().optional(),
+  persona: z.string().optional(),
+  model: z.string().min(1).optional(),
+  effort: z.string().min(1).optional(),
+  /** Solo `true` es aceptado — no hay forma directa de "quitar" el default, solo asignarlo a otro. */
+  default: z.literal(true).optional(),
+  tools: z.array(z.string()).nullable().optional(),
+  skills: z.array(z.string()).nullable().optional(),
+  canDelegateTo: z.array(z.string()).nullable().optional(),
+  visibleToRoles: z.array(z.enum(['owner', 'admin', 'member'])).optional(),
+})
+
+// PATCH /api/settings/agents/:id — partial patch, straight to Supabase
+// (PRP 13 — was PUT, forwarded to the daemon's file-mutation endpoint,
+// which no longer exists: agents.json is a read-only legacy fallback now).
+export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -16,5 +33,71 @@ export async function PUT(
   if (!body || typeof body !== 'object') {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
   }
-  return forwardToDaemon(`/agents/${encodeURIComponent(id)}`, { method: 'PUT', body })
+  const parsed = patchAgentSchema.safeParse(body)
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.issues.map((i) => i.message).join('; ') }, { status: 400 })
+  }
+
+  const supabase = createServiceClient()
+
+  if (parsed.data.default === true) {
+    // Two-step, not a single atomic statement: acceptable for this
+    // admin-only, low-frequency action (mirrors the old PUT's "assigning
+    // default elsewhere clears the previous one" contract).
+    const { error: clearErr } = await supabase.from('agent_fleet_config').update({ is_default: false }).neq('id', id)
+    if (clearErr) {
+      return NextResponse.json({ error: clearErr.message }, { status: 400 })
+    }
+  }
+
+  const updates: Record<string, unknown> = {}
+  if (parsed.data.name !== undefined) updates.name = parsed.data.name
+  if (parsed.data.description !== undefined) updates.description = parsed.data.description
+  if (parsed.data.persona !== undefined) updates.persona = parsed.data.persona
+  if (parsed.data.model !== undefined) updates.model = parsed.data.model
+  if (parsed.data.effort !== undefined) updates.effort = parsed.data.effort
+  if (parsed.data.default !== undefined) updates.is_default = parsed.data.default
+  if ('tools' in parsed.data) updates.tools = parsed.data.tools
+  if ('skills' in parsed.data) updates.skills = parsed.data.skills
+  if ('canDelegateTo' in parsed.data) updates.can_delegate_to = parsed.data.canDelegateTo ?? []
+  if (parsed.data.visibleToRoles !== undefined) updates.visible_to_roles = parsed.data.visibleToRoles
+
+  if (Object.keys(updates).length === 0) {
+    return NextResponse.json({ error: 'No fields to update' }, { status: 400 })
+  }
+
+  const { error } = await supabase.from('agent_fleet_config').update(updates).eq('id', id)
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 400 })
+  }
+
+  await forwardToDaemon('/agents/reload', { method: 'POST' }).catch(() => {})
+  return NextResponse.json({ ok: true })
+}
+
+// DELETE /api/settings/agents/:id — soft-disable (is_active = false), never
+// a hard delete (PRP 13): keeps run-bus/cron/canDelegateTo references intact.
+// Refuses to disable the current default — same guard as un-setting one.
+export async function DELETE(
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  if (!(await isOwnerOrAdmin())) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  }
+  const { id } = await params
+  const supabase = createServiceClient()
+
+  const { data: row } = await supabase.from('agent_fleet_config').select('is_default').eq('id', id).maybeSingle()
+  if (row?.is_default) {
+    return NextResponse.json({ error: 'No se puede deshabilitar el agente por defecto — asígnalo a otro primero' }, { status: 400 })
+  }
+
+  const { error } = await supabase.from('agent_fleet_config').update({ is_active: false }).eq('id', id)
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 400 })
+  }
+
+  await forwardToDaemon('/agents/reload', { method: 'POST' }).catch(() => {})
+  return NextResponse.json({ ok: true })
 }

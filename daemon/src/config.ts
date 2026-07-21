@@ -14,6 +14,7 @@ const envSchema = z.object({
   AGENT_TIMEOUT_MS: z.coerce.number().default(600_000),
   AGENT_MD: z.string().optional(),
   AGENTS_CONFIG: z.string().default('./agents.json'),
+  AGENTS_CONFIG_REFRESH_MS: z.coerce.number().default(300_000),
   DEFAULT_LOCALE: z.enum(['es', 'en']).default('es'),
   ALLOW_CODING_TOOLS: z.coerce.boolean().default(false),
   DATA_DIR: z.string().default('./data'),

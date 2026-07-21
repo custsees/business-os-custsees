@@ -10,14 +10,27 @@ repeatably, plus the exact commands per target (local machine, fresh VPS).
 
 | Lives in this repo (shared, versioned, never client-specific) | Lives only on the installation (never committed here) |
 |---|---|
-| `src/`, `daemon/src/`, `supabase/migrations/`, `docs/`, `PRPs/`, `daemon/skills/` (product code — see `PRPs/epics/multi-agent/03-tools-skills-delegation.md`'s status note on why skills are committed, unlike agent/cron config) | `.env.local` (app), `daemon/.env` (daemon dev), root `.env` (docker) |
-| `.env.example`, `daemon/.env.example` | The Supabase **project** itself — its own URL/keys, its own data, its own copy of the schema (via `db push`) |
-| `daemon/agents.example.json`, `daemon/crons.example.json` (demo/reference fleet + jobs) | `daemon/agents.json` — this installation's real agent fleet (git-ignored) |
-| | `daemon/crons.json` — this installation's real cron jobs (git-ignored) |
+| `src/`, `daemon/src/`, `supabase/migrations/`, `docs/`, `PRPs/`, `daemon/skills/` (product code — see `PRPs/epics/multi-agent/03-tools-skills-delegation.md`'s status note on why skills are committed, unlike cron config) | `.env.local` (app), `daemon/.env` (daemon dev), root `.env` (docker) |
+| `.env.example`, `daemon/.env.example` | The Supabase **project** itself — its own URL/keys, its own data, its own copy of the schema (via `db push`), **including** this installation's real agent fleet (PRP 13 — see below) |
+| `daemon/crons.example.json` (demo/reference jobs) | `daemon/crons.json` — this installation's real cron jobs (git-ignored) |
+| `daemon/agents.example.json` (legacy reference fleet, see below) | `daemon/agents.json` — legacy per-installation fleet file (git-ignored), only relevant if you haven't migrated to PRP 13 |
 
-Both `agents.json` and `crons.json` are git-ignored (`daemon/.gitignore`) —
-copying either from its `.example` and editing it can never accidentally get
-committed back into this repo, no matter which clone you're standing in.
+`crons.json` is git-ignored (`daemon/.gitignore`) — copying it from its
+`.example` and editing it can never accidentally get committed back into this
+repo, no matter which clone you're standing in.
+
+**Agent fleet (PRP 13): now Supabase, not a file.** The primary way to declare
+a fleet is Settings → Agents → "+ Nuevo agente" in the running app, or any
+direct write to this installation's own `agent_fleet_config` table — both are
+already per-installation by construction (it's *that installation's* Supabase
+project), so there's nothing to git-ignore anymore for a fresh setup. The
+migration that creates the (empty) table ships in `supabase/migrations/` like
+any other schema change — applying it is just `supabase db push`, same as
+every other table. `daemon/agents.json` still works exactly as it always did,
+as a **fallback** the daemon only consults if it can't reach the app at all
+(see `daemon/README.md`'s "Agent fleet" section for the full resolution
+order) — keep using it if you'd rather not depend on Supabase for fleet
+config, but new installations don't need to touch it.
 
 ## Two deployment targets (both already scripted end-to-end)
 
@@ -35,14 +48,17 @@ bash deploy/vps-bootstrap.sh   # asks for Supabase/Anthropic/etc, writes .env, d
 ```
 
 `deploy/vps-bootstrap.sh` won't overwrite an existing `.env` (safe to re-run)
-and auto-creates `daemon/crons.json` from the example if missing. It does
-**not** auto-create `daemon/agents.json` — leaving it absent preserves the
-"no agents.json ⇒ one default agent from your `.env`" behavior. If you want a
-custom fleet for this installation: `cp daemon/agents.example.json
-daemon/agents.json` and edit it **before** `docker compose up -d --build`
-(the Dockerfile `COPY`s it at build time; unlike `crons.json`, it is not
-bind-mounted, so a later edit needs a rebuild, not just a restart — see the
-comment in `docker-compose.yml`).
+and auto-creates `daemon/crons.json` from the example if missing. Once
+`supabase db push` has applied the `agent_fleet_config` migration, your agent
+fleet needs nothing from this script at all — create it from Settings → Agents
+in the running app, no rebuild, no restart. `daemon/agents.json` stays
+unmentioned by the bootstrap script on purpose (leaving it absent preserves
+the "no fleet configured ⇒ one default agent from your `.env`" behavior); it's
+only worth touching if you deliberately want the legacy, Supabase-independent
+fallback (`cp daemon/agents.example.json daemon/agents.json`, edited **before**
+`docker compose up -d --build` — the Dockerfile `COPY`s it at build time;
+unlike `crons.json`, it is not bind-mounted, so a later edit needs a rebuild,
+not just a restart — see the comment in `docker-compose.yml`).
 
 Both targets are already "one clone = one installation." What was missing
 (closed 2026-07-19) was `agents.json` never being git-ignored — anyone who
@@ -101,11 +117,15 @@ installation to be able to pull framework updates later.)
 3. Local: `.env.local` + `daemon/.env`. VPS: `bash deploy/vps-bootstrap.sh`.
    Either way: this installation's own `OWNER_EMAIL`, own
    `OPENCLAW_GATEWAY_TOKEN`, own `ANTHROPIC_API_KEY`.
-4. Optional: `cp daemon/agents.example.json daemon/agents.json` → this
-   family/company's own agent fleet and personas.
+4. Optional: create this family/company's own agent fleet and personas from
+   Settings → Agents in the running app (step 2's `db push` already applied
+   the `agent_fleet_config` migration) — nothing to `cp` or git-ignore, it's
+   already this installation's own Supabase project. `cp
+   daemon/agents.example.json daemon/agents.json` is still there as a legacy,
+   Supabase-independent fallback if you'd rather not use it.
 5. Optional: `cp daemon/crons.example.json daemon/crons.json` → this
    installation's own scheduled jobs.
-6. Never `git push` any of the above back to `custsees/business-os-custsees`.
+6. Never `git push` a real `daemon/agents.json`/`daemon/crons.json` back to `custsees/business-os-custsees`.
 7. To pull framework improvements later: `git pull` (config-only path) or
    `git fetch upstream && git merge upstream/main` (graduated path).
 

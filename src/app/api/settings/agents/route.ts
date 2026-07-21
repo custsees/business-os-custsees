@@ -1,13 +1,114 @@
 import { NextResponse } from 'next/server'
+import { z } from 'zod'
 import { isOwnerOrAdmin } from '@/lib/role-auth'
 import { forwardToDaemon } from '@/lib/daemon-proxy'
+import { createServiceClient } from '@/lib/supabase/service'
 
 // GET /api/settings/agents — rich agent-fleet detail (tools/skills/persona/
 // capabilities) for the Settings Agents tab. Owner/admin only — deliberately
 // separate from /api/chat/agents, which stays thin and member-facing.
+//
+// PRP 13: agent rows now come straight from agent_fleet_config (this app's
+// own Supabase project), not proxied through the daemon — Settings stays
+// usable even if the daemon is down, and edits are immediate, not dependent
+// on a file being deployed. capabilities/models/efforts + each agent's
+// resolved effectiveAllowedTools are still asked of the daemon: those are
+// runtime/code truths (available tool ids, skill bundles), not stored data.
 export async function GET() {
   if (!(await isOwnerOrAdmin())) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
-  return forwardToDaemon('/agents/config', { method: 'GET' })
+
+  const supabase = createServiceClient()
+  const { data: rows, error } = await supabase
+    .from('agent_fleet_config')
+    .select('id, name, description, persona, model, effort, is_default, is_active, tools, skills, can_delegate_to, visible_to_roles')
+    .order('created_at', { ascending: true })
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 })
+  }
+
+  const configRes = await forwardToDaemon('/agents/config', { method: 'GET' })
+  const configData = await configRes.json().catch(() => null) as {
+    agents?: { id: string; effectiveAllowedTools: string[] }[]
+    capabilities?: { tools: string[]; skills: string[]; agentIds: string[] }
+    models?: unknown[]
+    efforts?: unknown[]
+  } | null
+  const effectiveById = new Map((configData?.agents ?? []).map((a) => [a.id, a.effectiveAllowedTools] as const))
+
+  const agents = (rows ?? []).map((row) => ({
+    id: row.id as string,
+    name: row.name as string,
+    description: (row.description as string | null) ?? undefined,
+    persona: (row.persona as string | null) ?? '',
+    model: (row.model as string | null) ?? '',
+    effort: (row.effort as string | null) ?? '',
+    default: row.is_default as boolean,
+    isActive: row.is_active as boolean,
+    tools: (row.tools as string[] | null) ?? null,
+    skills: (row.skills as string[] | null) ?? null,
+    canDelegateTo: (row.can_delegate_to as string[] | null) ?? [],
+    visibleToRoles: (row.visible_to_roles as string[] | null) ?? [],
+    effectiveAllowedTools: effectiveById.get(row.id as string) ?? [],
+  }))
+
+  return NextResponse.json({
+    agents,
+    capabilities: configData?.capabilities ?? { tools: [], skills: [], agentIds: agents.map((a) => a.id) },
+    models: configData?.models ?? [],
+    efforts: configData?.efforts ?? [],
+  })
+}
+
+const createAgentSchema = z.object({
+  id: z.string().min(1).regex(/^[a-z0-9-]+$/, 'usa minúsculas, números y guiones'),
+  name: z.string().min(1),
+  description: z.string().optional(),
+  persona: z.string().optional(),
+  model: z.string().min(1),
+  effort: z.string().min(1),
+  tools: z.array(z.string()).nullable().optional(),
+  skills: z.array(z.string()).nullable().optional(),
+  canDelegateTo: z.array(z.string()).optional(),
+  visibleToRoles: z.array(z.enum(['owner', 'admin', 'member'])).optional(),
+})
+
+// POST /api/settings/agents — create a new agent. Never accepts `default` or
+// `isActive`: a new agent can never silently steal default status, and
+// always starts active — both are the column defaults (false/true).
+export async function POST(request: Request) {
+  if (!(await isOwnerOrAdmin())) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  }
+  const body = await request.json().catch(() => null)
+  if (!body || typeof body !== 'object') {
+    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
+  }
+  const parsed = createAgentSchema.safeParse(body)
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.issues.map((i) => i.message).join('; ') }, { status: 400 })
+  }
+
+  const supabase = createServiceClient()
+  const { error } = await supabase.from('agent_fleet_config').insert({
+    id: parsed.data.id,
+    name: parsed.data.name,
+    description: parsed.data.description,
+    persona: parsed.data.persona ?? '',
+    model: parsed.data.model,
+    effort: parsed.data.effort,
+    tools: parsed.data.tools ?? null,
+    skills: parsed.data.skills ?? null,
+    can_delegate_to: parsed.data.canDelegateTo ?? [],
+    visible_to_roles: parsed.data.visibleToRoles ?? ['owner', 'admin'],
+  })
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 400 })
+  }
+
+  // Best-effort: the periodic refresh (AGENTS_CONFIG_REFRESH_MS) is the
+  // safety net if this signal doesn't land.
+  await forwardToDaemon('/agents/reload', { method: 'POST' }).catch(() => {})
+  return NextResponse.json({ ok: true })
 }

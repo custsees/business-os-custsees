@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { getUserRole } from '@/lib/auth-utils'
-import { allowedAgentIds } from '@/lib/agent-access'
+import { allowedAgentIds, loadFleetAccessInfo } from '@/lib/agent-access'
 
 const CLAUDECLAW_URL = process.env.CLAUDECLAW_URL ?? 'http://localhost:3099'
 const CLAUDECLAW_TOKEN = process.env.OPENCLAW_GATEWAY_TOKEN ?? ''
@@ -40,7 +40,8 @@ export async function GET() {
     }
 
     const data = await upstream.json() as { agents?: DaemonAgent[] }
-    const allowed = allowedAgentIds(role)
+    const fleet = await loadFleetAccessInfo()
+    const allowed = allowedAgentIds(role, fleet)
     const agents = allowed === 'all'
       ? (data.agents ?? [])
       : (data.agents ?? []).filter((a) => allowed.includes(a.id))
