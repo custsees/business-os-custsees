@@ -1,5 +1,37 @@
 # PRP 13 — Agent fleet config: from gitignored `agents.json` to Supabase
 
+> **Status: ✅ Implemented and merged to `main` (2026-07-22).** Originally
+> authored and implemented in a separate Claude Code session
+> (`Claude-Session: https://claude.ai/code/session_012GZmvRVtttAGkPQ3HGby57`,
+> commits `e695323`/`cf42746`), reviewed and completed in this one. Review
+> found one real gap: the old file-backed `registry.update()`'s validation
+> of unknown tool ids and invalid `canDelegateTo` targets didn't carry over
+> to the new Supabase write path — not a security hole (the daemon's
+> tool-allowlist intersection and `delegate.ts`'s runtime check still apply),
+> but a typo now saved silently instead of erroring. Fixed with
+> `src/lib/agent-fleet-validation.ts` (commit `51cc9a0`), wired into both
+> `POST`/`PATCH /api/settings/agents(/:id)`; the tool-allowlist check
+> degrades (skips, doesn't block) if the daemon is unreachable, matching this
+> PRP's own "Settings stays usable even if the daemon is down" goal.
+>
+> Fully live-tested against this installation's real Supabase project:
+> pushed the pending migration (`npx supabase db push`), recreated the
+> real 3-agent fleet (`operator`/`assistant`/`events-scout`, previously only
+> in `daemon/agents.json`) via the new create endpoint in dependency order,
+> confirmed the daemon's `/agents` picker updated instantly via
+> `POST /agents/reload` with no restart, confirmed all three new validation
+> rejections (unknown tool id, self-referencing delegate, nonexistent
+> delegate target) on both `POST` and `PATCH`, confirmed disabling the
+> current default agent is refused and disabling a non-default one instantly
+> removes it from the picker. `npm run typecheck`/`build`/`i18n:lint` (app)
+> and `npm run typecheck`/`test` (daemon, 37/37) all clean throughout.
+>
+> One real, separate gap found during live testing, left open (not part of
+> this PRP's scope): there's no route to **reactivate** a soft-disabled
+> agent — `DELETE` sets `is_active: false` but no `PATCH` field exists to
+> set it back. Worked around directly via Supabase for this session's test
+> cleanup; a real "restore" affordance is future work.
+
 > Amends a fixed decision from the closed multi-agent epic
 > (`PRPs/epics/multi-agent/README.md`: *"Agent definition: declarative
 > `daemon/agents.json` (like `crons.json`), zod-validated, hot-reloadable"*).
