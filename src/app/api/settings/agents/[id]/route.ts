@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { isOwnerOrAdmin } from '@/lib/role-auth'
 import { forwardToDaemon } from '@/lib/daemon-proxy'
 import { createServiceClient } from '@/lib/supabase/service'
+import { fetchToolAllowlist, invalidDelegateTargets, unknownTools } from '@/lib/agent-fleet-validation'
 
 const patchAgentSchema = z.object({
   name: z.string().min(1).optional(),
@@ -39,6 +40,22 @@ export async function PATCH(
   }
 
   const supabase = createServiceClient()
+
+  if ('tools' in parsed.data) {
+    const allowlist = await fetchToolAllowlist()
+    const badTools = unknownTools(parsed.data.tools, allowlist)
+    if (badTools.length > 0) {
+      return NextResponse.json({ error: `tools desconocidas: ${badTools.join(', ')}` }, { status: 400 })
+    }
+  }
+  if ('canDelegateTo' in parsed.data) {
+    const { data: activeRows } = await supabase.from('agent_fleet_config').select('id').eq('is_active', true)
+    const activeIds = new Set((activeRows ?? []).map((r) => r.id as string))
+    const badDelegates = invalidDelegateTargets(id, parsed.data.canDelegateTo, activeIds)
+    if (badDelegates.length > 0) {
+      return NextResponse.json({ error: `canDelegateTo inválido: ${badDelegates.join(', ')}` }, { status: 400 })
+    }
+  }
 
   if (parsed.data.default === true) {
     // Two-step, not a single atomic statement: acceptable for this

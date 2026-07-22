@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { isOwnerOrAdmin } from '@/lib/role-auth'
 import { forwardToDaemon } from '@/lib/daemon-proxy'
 import { createServiceClient } from '@/lib/supabase/service'
+import { fetchToolAllowlist, invalidDelegateTargets, unknownTools } from '@/lib/agent-fleet-validation'
 
 // GET /api/settings/agents — rich agent-fleet detail (tools/skills/persona/
 // capabilities) for the Settings Agents tab. Owner/admin only — deliberately
@@ -91,6 +92,21 @@ export async function POST(request: Request) {
   }
 
   const supabase = createServiceClient()
+
+  const [allowlist, activeRows] = await Promise.all([
+    fetchToolAllowlist(),
+    supabase.from('agent_fleet_config').select('id').eq('is_active', true),
+  ])
+  const badTools = unknownTools(parsed.data.tools, allowlist)
+  if (badTools.length > 0) {
+    return NextResponse.json({ error: `tools desconocidas: ${badTools.join(', ')}` }, { status: 400 })
+  }
+  const activeIds = new Set((activeRows.data ?? []).map((r) => r.id as string))
+  const badDelegates = invalidDelegateTargets(parsed.data.id, parsed.data.canDelegateTo, activeIds)
+  if (badDelegates.length > 0) {
+    return NextResponse.json({ error: `canDelegateTo inválido: ${badDelegates.join(', ')}` }, { status: 400 })
+  }
+
   const { error } = await supabase.from('agent_fleet_config').insert({
     id: parsed.data.id,
     name: parsed.data.name,
