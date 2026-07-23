@@ -18,17 +18,22 @@ const agentSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   description: z.string().optional(),
+  /** Ruta legacy (daemon/agents.json, un solo archivo local) — ver readPersonaFile. */
   systemPromptFile: z.string().optional(),
+  /** Texto de persona ya resuelto (flota vía Supabase, PRP 13) — gana sobre systemPromptFile si está presente. */
+  persona: z.string().optional(),
   model: z.string().optional(),
   effort: z.string().optional(),
   default: z.boolean().optional().default(false),
+  /** Soft-disable (PRP 13): false oculta el agente de pickers/delegación sin borrar su fila/historial. */
+  isActive: z.boolean().optional().default(true),
   tools: z.array(z.string()).optional(),
   skills: z.array(z.string()).optional(),
   canDelegateTo: z.array(z.string()).optional(),
 })
 
 const agentsFileSchema = z.object({
-  agents: z.array(agentSchema).min(1, 'agents.json debe declarar al menos un agente'),
+  agents: z.array(agentSchema).min(1, 'la flota debe declarar al menos un agente'),
 })
 
 export type AgentConfigEntry = z.infer<typeof agentSchema>
@@ -38,12 +43,13 @@ export interface AgentProfile {
   id: string
   name: string
   description?: string
-  /** Persona completa: systemPromptFile del agente + SKILL.md de cada skill equipado, unidos. */
+  /** Persona completa: systemPromptFile/persona del agente + SKILL.md de cada skill equipado, unidos. */
   personaFragment: string
   model: string
   effort: string
   isDefault: boolean
-  /** Tal como se declararon en agents.json (introspección/GET /agents) — no usar para scoping, ver resolvedToolIds. */
+  isActive: boolean
+  /** Tal como se declararon en la fuente (introspección/GET /agents) — no usar para scoping, ver resolvedToolIds. */
   tools?: string[]
   skills?: string[]
   canDelegateTo?: string[]
@@ -60,7 +66,7 @@ export interface AgentProfile {
 /** Agrupa los issues de validación de un intento de carga fallido. */
 export class AgentRegistryError extends Error {
   constructor(public issues: string[]) {
-    super(`agents.json inválido:\n${issues.map((i) => `  - ${i}`).join('\n')}`)
+    super(`configuración de flota inválida:\n${issues.map((i) => `  - ${i}`).join('\n')}`)
   }
 }
 
@@ -77,13 +83,83 @@ function readPersonaFile(configDir: string, file: string | undefined): string {
 }
 
 /**
+ * Persona propia del agente (sin skills todavía): `persona` (texto ya
+ * resuelto — fila de Supabase, PRP 13) gana si viene no-vacío; si no,
+ * `systemPromptFile` (ruta legacy), solo resoluble cuando hay un `configDir`
+ * — la flota fetcheada de la app nunca trae `systemPromptFile` poblado
+ * (ese campo es puramente informativo/de migración en la fila; ver
+ * PRPs/13-agent-fleet-supabase-config.md).
+ */
+function resolveOwnPersona(e: AgentConfigEntry, configDir: string | null): string {
+  if (e.persona !== undefined && e.persona.trim().length > 0) return e.persona.trim()
+  if (configDir) return readPersonaFile(configDir, e.systemPromptFile)
+  return ''
+}
+
+function buildProfile(
+  e: AgentConfigEntry,
+  configDir: string | null,
+  skillsDir: string,
+  fallback: { model: string; effort: string },
+): AgentProfile {
+  const ownPersona = resolveOwnPersona(e, configDir)
+  let skillFragment = ''
+  let skillTools: string[] = []
+  if (e.skills && e.skills.length > 0) {
+    let resolved: { promptFragment: string; tools: string[] }
+    try {
+      resolved = resolveSkills(skillsDir, e.skills)
+    } catch (err) {
+      const issues = err instanceof Error ? [err.message] : [String(err)]
+      throw new AgentRegistryError([`agente "${e.id}": ${issues.join('; ')}`])
+    }
+    skillFragment = resolved.promptFragment
+    skillTools = resolved.tools
+  }
+  const personaFragment = [ownPersona, skillFragment].filter(Boolean).join('\n\n')
+  const resolvedToolIds = e.tools === undefined ? undefined : [...new Set([...e.tools, ...skillTools])]
+
+  return {
+    id: e.id,
+    name: e.name,
+    description: e.description,
+    personaFragment,
+    model: e.model ?? fallback.model,
+    effort: e.effort ?? fallback.effort,
+    isDefault: e.default ?? false,
+    isActive: e.isActive ?? true,
+    tools: e.tools,
+    skills: e.skills,
+    canDelegateTo: e.canDelegateTo,
+    resolvedToolIds,
+  }
+}
+
+function checkDuplicateIds(entries: AgentConfigEntry[]): void {
+  const seen = new Set<string>()
+  const dupes = new Set<string>()
+  for (const e of entries) {
+    if (seen.has(e.id)) dupes.add(e.id)
+    seen.add(e.id)
+  }
+  if (dupes.size > 0) {
+    throw new AgentRegistryError([`ids duplicados: ${[...dupes].join(', ')}`])
+  }
+}
+
+/**
  * `configDir` es el directorio desde el que se resuelven los
- * `systemPromptFile` relativos (el directorio de agents.json). `skillsDir` es
- * de donde se cargan los skills equipados (ver ./skills.ts) — un skill
- * inexistente o mal formado hace fallar la carga completa, igual que un
- * `systemPromptFile` ilegible: un agente que "cree" tener una tool/guía que
- * en realidad no cargó es un gap silencioso de comportamiento, no un warning.
- * `fallback` es el model/effort a usar cuando un agente no declara el suyo.
+ * `systemPromptFile` relativos (el directorio de agents.json — ruta LEGACY,
+ * ver daemon/README.md). `skillsDir` es de donde se cargan los skills
+ * equipados (ver ./skills.ts) — un skill inexistente o mal formado hace
+ * fallar la carga completa, igual que un `systemPromptFile` ilegible: un
+ * agente que "cree" tener una tool/guía que en realidad no cargó es un gap
+ * silencioso de comportamiento, no un warning. `fallback` es el model/effort
+ * a usar cuando un agente no declara el suyo.
+ *
+ * Fail-fast: agents.json lo edita a mano un humano, así que un error de forma
+ * debe tumbar el arranque, no degradarse en silencio — ver parseFetchedFleet
+ * para el contraste con la flota vía Supabase.
  */
 export function parseAgentsConfig(
   raw: unknown,
@@ -97,15 +173,7 @@ export function parseAgentsConfig(
   }
 
   const entries = parsed.data.agents
-  const seen = new Set<string>()
-  const dupes = new Set<string>()
-  for (const e of entries) {
-    if (seen.has(e.id)) dupes.add(e.id)
-    seen.add(e.id)
-  }
-  if (dupes.size > 0) {
-    throw new AgentRegistryError([`ids duplicados: ${[...dupes].join(', ')}`])
-  }
+  checkDuplicateIds(entries)
 
   const defaults = entries.filter((e) => e.default)
   if (defaults.length !== 1) {
@@ -114,41 +182,53 @@ export function parseAgentsConfig(
     ])
   }
 
-  return entries.map((e) => {
-    const ownPersona = readPersonaFile(configDir, e.systemPromptFile)
-    let skillFragment = ''
-    let skillTools: string[] = []
-    if (e.skills && e.skills.length > 0) {
-      let resolved: { promptFragment: string; tools: string[] }
-      try {
-        resolved = resolveSkills(skillsDir, e.skills)
-      } catch (err) {
-        const issues = err instanceof Error ? [err.message] : [String(err)]
-        throw new AgentRegistryError([`agente "${e.id}": ${issues.join('; ')}`])
-      }
-      skillFragment = resolved.promptFragment
-      skillTools = resolved.tools
-    }
-    const personaFragment = [ownPersona, skillFragment].filter(Boolean).join('\n\n')
-    const resolvedToolIds = e.tools === undefined ? undefined : [...new Set([...e.tools, ...skillTools])]
-
-    return {
-      id: e.id,
-      name: e.name,
-      description: e.description,
-      personaFragment,
-      model: e.model ?? fallback.model,
-      effort: e.effort ?? fallback.effort,
-      isDefault: e.default ?? false,
-      tools: e.tools,
-      skills: e.skills,
-      canDelegateTo: e.canDelegateTo,
-      resolvedToolIds,
-    }
-  })
+  return entries.map((e) => buildProfile(e, configDir, skillsDir, fallback))
 }
 
-/** El agente único "de siempre" cuando no hay agents.json — preserva el comportamiento previo byte a byte. */
+/**
+ * Flota fetcheada de `GET /api/openclaw/agents-config` (PRP 13) — sin
+ * `configDir`: las personas ya vienen resueltas como texto (`persona`), nunca
+ * como `systemPromptFile`. Filtra inactivos (`isActive: false`, soft-disable)
+ * antes de validar.
+ *
+ * A diferencia de `parseAgentsConfig`, NO es fail-fast sobre "cuántos
+ * default": esta flota vive en una base de datos que un admin edita en
+ * caliente desde la UI, así que un momento transitorio sin default (p.ej.
+ * entre dos escrituras) no debe tumbar un daemon que ya estaba corriendo —
+ * se registra un warning y se usa el primer activo como default en su lugar
+ * (o se apagan los defaults de más, si hay más de uno). Duplicados o skills
+ * inválidos siguen siendo fatales: son bugs de datos, no transitorios de
+ * edición normal.
+ */
+export function parseFetchedFleet(
+  rows: unknown,
+  skillsDir: string,
+  fallback: { model: string; effort: string },
+): AgentProfile[] {
+  const parsed = agentsFileSchema.safeParse({ agents: rows })
+  if (!parsed.success) {
+    throw new AgentRegistryError(parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`))
+  }
+
+  const entries = parsed.data.agents.filter((e) => e.isActive ?? true)
+  if (entries.length === 0) {
+    throw new AgentRegistryError(['la flota remota no tiene ningún agente activo'])
+  }
+  checkDuplicateIds(entries)
+
+  const defaults = entries.filter((e) => e.default)
+  if (defaults.length === 0) {
+    log.warn({ ids: entries.map((e) => e.id) }, 'flota remota sin default activo — se usa el primero como default')
+    entries[0].default = true
+  } else if (defaults.length > 1) {
+    log.warn({ ids: defaults.map((e) => e.id) }, 'flota remota con más de un default activo — se usa el primero')
+    for (const e of defaults.slice(1)) e.default = false
+  }
+
+  return entries.map((e) => buildProfile(e, null, skillsDir, fallback))
+}
+
+/** El agente único "de siempre" cuando no hay flota configurada — preserva el comportamiento previo byte a byte. */
 export function synthesizeDefaultAgent(opts: {
   name: string
   agentMdPath?: string
@@ -170,6 +250,7 @@ export function synthesizeDefaultAgent(opts: {
     model: opts.model,
     effort: opts.effort,
     isDefault: true,
+    isActive: true,
     // Sin tools/skills declarables por env — este agente siempre tiene el set completo (compat).
     resolvedToolIds: undefined,
   }

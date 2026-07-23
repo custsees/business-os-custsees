@@ -1,23 +1,19 @@
-import fs from 'node:fs'
 import path from 'node:path'
 import { log } from '../log.js'
 import { config } from '../config.js'
 import {
   parseAgentsConfig,
+  parseFetchedFleet,
   synthesizeDefaultAgent,
   AgentRegistryError,
   type AgentProfile as CoreAgentProfile,
   type AgentConfigEntry,
 } from './registry-core.js'
 import { BUSINESS_OS_TOOL_NAMES, BUILTIN_TOOL_IDS, DAEMON_ALLOWLIST_IDS, DELEGATE_TOOL_NAME, qualifyToolId } from './tools/index.js'
-import { readRawAgentsConfig, writeAgentsConfig } from './agents-config.js'
+import { readLegacyAgentsConfig, fetchRemoteFleet, readCachedFleet, writeCachedFleet } from './agents-config.js'
 
 export type { AgentConfigEntry } from './registry-core.js'
 export { AgentRegistryError } from './registry-core.js'
-
-export type MutationResult =
-  | { ok: true }
-  | { ok: false; status: number; error: string }
 
 /** El AgentProfile "público" que el resto del daemon consume: el núcleo + tools ya resueltas y listas para allowedTools. */
 export interface AgentProfile extends CoreAgentProfile {
@@ -53,35 +49,7 @@ function enrich(agent: CoreAgentProfile): AgentProfile {
   return { ...agent, effectiveAllowedTools: computeEffectiveAllowedTools(agent) }
 }
 
-function load(): RegistryState {
-  let coreList: CoreAgentProfile[]
-  const skillsDir = path.join(path.dirname(config.AGENTS_CONFIG), 'skills')
-  if (!fs.existsSync(config.AGENTS_CONFIG)) {
-    log.info({ path: config.AGENTS_CONFIG }, 'sin agents.json — un solo agente por defecto (env)')
-    coreList = [synthesizeDefaultAgent({
-      name: config.AGENT_NAME,
-      agentMdPath: config.AGENT_MD,
-      model: config.AGENT_MODEL,
-      effort: config.AGENT_EFFORT,
-    })]
-  } else {
-    try {
-      const raw = JSON.parse(fs.readFileSync(config.AGENTS_CONFIG, 'utf8'))
-      coreList = parseAgentsConfig(raw, path.dirname(config.AGENTS_CONFIG), skillsDir, {
-        model: config.AGENT_MODEL,
-        effort: config.AGENT_EFFORT,
-      })
-    } catch (err) {
-      // Una flota mal configurada no debe arrancar en silencio — a diferencia
-      // de crons.json (que ignora jobs inválidos uno a uno), aquí el radio de
-      // impacto es mayor (personas/tools por agente), así que es fail-fast.
-      const issues = err instanceof AgentRegistryError ? err.issues : [err instanceof Error ? err.message : String(err)]
-      log.error({ issues, path: config.AGENTS_CONFIG }, 'agents.json inválido — el daemon no puede arrancar')
-      for (const issue of issues) console.error(`  - ${issue}`)
-      process.exit(1)
-    }
-  }
-
+function toState(coreList: CoreAgentProfile[]): RegistryState {
   const list = coreList.map(enrich)
   const byId = new Map(list.map((a) => [a.id, a] as const))
   const defaultAgent = list.find((a) => a.isDefault)!
@@ -89,101 +57,129 @@ function load(): RegistryState {
   return { list, byId, defaultAgent }
 }
 
-// Carga perezosa: nada de esto corre solo por importar el módulo (necesario
-// para que otros consumidores del archivo puedan importarse en contextos que
-// no configuran el entorno completo del daemon). Se carga una sola vez, en el
-// primer uso real.
-let state: RegistryState | undefined
-function ensureLoaded(): RegistryState {
-  if (!state) state = load()
-  return state
+function skillsDirFor(): string {
+  return path.join(path.dirname(config.AGENTS_CONFIG), 'skills')
 }
-
-/**
- * Fuerza un re-load completo de agents.json — llamado tras un PUT exitoso
- * (ver update() abajo). A diferencia de crons.json (que el scheduler recarga
- * en caliente en cada mutación), agents.json NUNCA se recargaba sin reiniciar
- * el proceso — ver PRPs/10-settings-tabs-and-agents-config.md.
- */
-function reload(): void {
-  state = undefined
-}
-
 function fallbackModelEffort() {
   return { model: config.AGENT_MODEL, effort: config.AGENT_EFFORT }
 }
+function defaultAgentOpts() {
+  return { name: config.AGENT_NAME, agentMdPath: config.AGENT_MD, model: config.AGENT_MODEL, effort: config.AGENT_EFFORT }
+}
 
 /**
- * PUT /agents/:id — patch parcial sobre un agente existente (el id es
- * inmutable). Parchea el archivo CRUDO (readRawAgentsConfig), nunca reconstruye
- * desde el AgentProfile resuelto — ver agents-config.ts para el porqué.
- * Reutiliza parseAgentsConfig() para TODA la validación de forma que ya existe
- * (shape, exactamente-un-default, legibilidad de systemPromptFile, resolución
- * de skills) en vez de reimplementarla — su AgentRegistryError se captura como
- * 400 en vez de dejar que tumbe el proceso (ese process.exit(1) solo es
- * aceptable en el arranque, nunca en una mutación en caliente).
+ * Boot únicamente (PRP 13): sin estado previo que preservar, así que recorre
+ * la cadena de fallback completa — remoto (Supabase vía la app) → caché local
+ * → daemon/agents.json legacy → agente único por defecto (env). Solo la
+ * última rama es fail-fast (process.exit): es la única que corresponde a un
+ * humano editando un archivo a mano; las demás degradan sin tumbar el boot.
  */
-function update(id: string, patch: Record<string, unknown>): MutationResult {
-  if ('id' in patch && patch.id !== id) {
-    return { ok: false, status: 400, error: 'no se puede cambiar el id de un agente' }
-  }
-  if (patch.default === false) {
-    return { ok: false, status: 400, error: 'no se puede quitar el default directamente — asígnalo a otro agente' }
+async function initialLoad(): Promise<RegistryState> {
+  const skillsDir = skillsDirFor()
+  const fallback = fallbackModelEffort()
+
+  const remote = await fetchRemoteFleet()
+  if (remote.status === 'ok') {
+    if (remote.agents.length === 0) {
+      log.info('flota remota vacía (0 agentes activos) — un solo agente por defecto (env)')
+      return toState([synthesizeDefaultAgent(defaultAgentOpts())])
+    }
+    try {
+      const list = parseFetchedFleet(remote.agents, skillsDir, fallback)
+      writeCachedFleet(remote.agents)
+      return toState(list)
+    } catch (err) {
+      log.error({ err }, 'flota remota con forma inválida al arrancar — se intenta la caché local')
+    }
+  } else {
+    log.warn('app inalcanzable al arrancar — se intenta la caché local de la flota')
   }
 
-  const raw = readRawAgentsConfig()
-  if (!raw || !Array.isArray(raw.agents)) {
-    return { ok: false, status: 404, error: 'agents.json no existe o está vacío' }
-  }
-  const idx = raw.agents.findIndex((a) => a.id === id)
-  if (idx === -1) return { ok: false, status: 404, error: `agente no encontrado: ${id}` }
-
-  const entry: Record<string, unknown> = { ...raw.agents[idx] }
-  for (const [key, value] of Object.entries(patch)) {
-    if (key === 'id') continue
-    if (value === null && (key === 'tools' || key === 'skills')) delete entry[key]
-    else entry[key] = value
-  }
-
-  // Tools declaradas deben existir en el techo del daemon — parseAgentsConfig
-  // no lo valida (registry.ts las intersecta en silencio, ver
-  // computeEffectiveAllowedTools); para un PUT preferimos rechazar un id con
-  // typo, no ignorarlo en silencio.
-  if (Array.isArray(entry.tools)) {
-    const unknown = (entry.tools as string[]).filter((t) => !DAEMON_ALLOWLIST_IDS.includes(t))
-    if (unknown.length > 0) {
-      return { ok: false, status: 400, error: `tools desconocidas: ${unknown.join(', ')}` }
+  const cached = readCachedFleet()
+  if (cached) {
+    try {
+      return toState(parseFetchedFleet(cached, skillsDir, fallback))
+    } catch (err) {
+      log.error({ err }, 'caché local de la flota corrupta — se intenta daemon/agents.json legacy')
     }
   }
 
-  const patchedAgents = raw.agents.map((a, i) => (i === idx ? entry : a)) as Array<Record<string, unknown>>
-
-  // canDelegateTo debe apuntar a otro id presente en la flota (post-patch), nunca a sí mismo.
-  if (Array.isArray(entry.canDelegateTo)) {
-    const ids = new Set(patchedAgents.map((a) => a.id))
-    const bad = (entry.canDelegateTo as string[]).filter((t) => t === id || !ids.has(t))
-    if (bad.length > 0) {
-      return { ok: false, status: 400, error: `canDelegateTo inválido: ${bad.join(', ')}` }
+  const legacy = readLegacyAgentsConfig()
+  if (legacy) {
+    log.warn('sin flota remota ni caché válida — usando daemon/agents.json legacy')
+    try {
+      return toState(parseAgentsConfig(legacy, path.dirname(config.AGENTS_CONFIG), skillsDir, fallback))
+    } catch (err) {
+      // Una flota legacy mal configurada no debe arrancar en silencio — a
+      // diferencia de crons.json (que ignora jobs inválidos uno a uno), aquí
+      // el radio de impacto es mayor (personas/tools por agente).
+      const issues = err instanceof AgentRegistryError ? err.issues : [err instanceof Error ? err.message : String(err)]
+      log.error({ issues, path: config.AGENTS_CONFIG }, 'daemon/agents.json legacy inválido — el daemon no puede arrancar')
+      for (const issue of issues) console.error(`  - ${issue}`)
+      process.exit(1)
     }
   }
 
-  if (entry.default === true) {
-    for (const a of patchedAgents) if (a !== entry) delete a.default
-  }
+  log.info('sin flota remota, caché, ni agents.json legacy — un solo agente por defecto (env)')
+  return toState([synthesizeDefaultAgent(defaultAgentOpts())])
+}
 
-  const configDir = path.dirname(config.AGENTS_CONFIG)
-  const skillsDir = path.join(configDir, 'skills')
+/**
+ * Refresh (periódico, cada AGENTS_CONFIG_REFRESH_MS, o disparado por
+ * POST /agents/reload tras una mutación exitosa en la app): SOLO intenta el
+ * fetch remoto. Si falla (inalcanzable o forma inválida), deja el estado
+ * ACTUAL intacto y solo lo registra — un daemon ya corriendo con una flota
+ * válida no debe degradarse por un refresh fallido; ese fallback más agresivo
+ * solo tiene sentido en initialLoad(), donde no hay nada previo que preservar.
+ */
+async function refresh(): Promise<void> {
+  const remote = await fetchRemoteFleet()
+  if (remote.status !== 'ok') {
+    log.warn('refresh de la flota: app inalcanzable — se mantiene el estado actual')
+    return
+  }
+  const skillsDir = skillsDirFor()
+  const fallback = fallbackModelEffort()
   try {
-    parseAgentsConfig({ agents: patchedAgents }, configDir, skillsDir, fallbackModelEffort())
+    const coreList = remote.agents.length === 0
+      ? [synthesizeDefaultAgent(defaultAgentOpts())]
+      : parseFetchedFleet(remote.agents, skillsDir, fallback)
+    writeCachedFleet(remote.agents)
+    state = toState(coreList)
   } catch (err) {
-    const issues = err instanceof AgentRegistryError ? err.issues.join('; ') : err instanceof Error ? err.message : String(err)
-    return { ok: false, status: 400, error: issues }
+    log.error({ err }, 'refresh de la flota: forma inválida — se mantiene el estado actual')
   }
+}
 
-  writeAgentsConfig(patchedAgents as AgentConfigEntry[])
-  reload()
-  log.info({ id }, 'agente actualizado')
-  return { ok: true }
+// Carga perezosa por defecto (agente único) hasta que init() corra — nada de
+// esto exige red/IO al solo importar el módulo, igual que antes de PRP 13.
+let state: RegistryState | undefined
+let refreshTimer: ReturnType<typeof setInterval> | undefined
+
+/**
+ * Debe awaitearse UNA vez al boot (daemon/src/index.ts), antes de aceptar
+ * tráfico — resuelve la carga inicial y arranca el refresh periódico. Un
+ * daemon que nunca llama init() sigue funcionando (ensureLoaded() sintetiza
+ * el agente único por defecto como colchón), pero sin flota vía Supabase.
+ */
+export async function init(): Promise<void> {
+  state = await initialLoad()
+  if (refreshTimer) clearInterval(refreshTimer)
+  refreshTimer = setInterval(() => { void refresh() }, config.AGENTS_CONFIG_REFRESH_MS)
+  refreshTimer.unref?.()
+}
+
+function ensureLoaded(): RegistryState {
+  if (!state) {
+    log.warn('registry.ensureLoaded() llamado antes de init() — usando agente único por defecto (env) temporalmente')
+    state = toState([synthesizeDefaultAgent(defaultAgentOpts())])
+  }
+  return state
+}
+
+/** Fuerza un refresh inmediato — llamado por POST /agents/reload tras una mutación exitosa en la app. */
+async function reload(): Promise<void> {
+  await refresh()
 }
 
 export const registry = {
@@ -209,5 +205,5 @@ export const registry = {
     return ensureLoaded().byId.has(id)
   },
   reload,
-  update,
+  init,
 }

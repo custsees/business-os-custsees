@@ -99,58 +99,83 @@ result/error straight to every id in `TELEGRAM_ALLOWED_USER_IDS` — daemon-side
 no-ops if Telegram isn't configured (see `daemon/src/channels/telegram/bot.ts`'s
 `broadcastToAllowed`).
 
-## Agent fleet (multi-agent epic, PRP 01)
+## Agent fleet (multi-agent epic PRP 01, storage moved to Supabase in PRP 13)
 
 By default the daemon runs exactly **one** agent, built from `AGENT_NAME` +
-`AGENT_MODEL` + `AGENT_EFFORT` + optional `AGENT_MD` (unchanged from before this
-PRP). To declare a **fleet** of named agents instead:
+`AGENT_MODEL` + `AGENT_EFFORT` + optional `AGENT_MD`. To declare a **fleet** of
+named agents instead, create at least one row in this installation's
+`agent_fleet_config` Supabase table — the Settings → Agents tab's "+ Nuevo
+agente" does this for you; no file, no server access, no rebuild.
 
-```bash
-cp daemon/agents.example.json daemon/agents.json
-# and write daemon/agents/<name>.md for each systemPromptFile it references
-```
+Each row: `id, name, description?, persona?, model?, effort?, is_default,
+is_active, tools?, skills?, can_delegate_to?, visible_to_roles`. Exactly one
+**active** row should have `is_default: true` (enforced by a partial unique
+index at the DB level for "at most one"; "at least one" is enforced by
+`/api/settings/agents(/:id)` refusing to unset/disable the last one).
+`model`/`effort` fall back to `AGENT_MODEL`/`AGENT_EFFORT` when omitted.
+`tools`/`skills`/`canDelegateTo` are scoping — see "Tool scoping, skills,
+delegation" below. Deleting is always a **soft-disable** (`is_active: false`,
+via `DELETE /api/settings/agents/:id`) — never a hard delete, so cron jobs,
+`canDelegateTo` entries, and run-bus history referencing the id never dangle.
 
-`agents.json`: `{ agents: [{ id, name, description?, systemPromptFile?, model?,
-effort?, default, tools?, skills?, canDelegateTo? }] }`. Exactly one entry needs
-`default: true`. `model`/`effort` fall back to `AGENT_MODEL`/`AGENT_EFFORT` when
-omitted. `tools`/`skills`/`canDelegateTo` are scoping — see "Tool scoping,
-skills, delegation" below. Validation is **fail-fast**: an invalid `agents.json`
-(duplicate ids, zero or two `default`s, an unreadable `systemPromptFile` or
-`skills` entry) logs every issue and exits — a misconfigured fleet must not
-boot silently, unlike `crons.json`'s per-job skip-and-warn.
+### How the daemon loads it (`registry.ts`, `agents-config.ts`)
+
+`registry.init()` (awaited once at boot, `index.ts`) resolves the fleet through
+a fallback chain, each stage only reached if the one before it fails:
+
+1. **Live fetch** — `GET /api/openclaw/agents-config` (Bearer
+   `OPENCLAW_GATEWAY_TOKEN`, same as every other daemon↔app call), reading
+   active rows from `agent_fleet_config`. A reachable app with **zero** active
+   rows is an authoritative "nothing configured" — it does NOT fall through to
+   the stages below, it just means "one default agent from env," same as
+   today's zero-config story.
+2. **Local cache** (`DATA_DIR/agents-fleet-cache.json`, written on every
+   successful fetch) — used if the app is unreachable.
+3. **Legacy `daemon/agents.json`** (`AGENTS_CONFIG` env var, default
+   `./agents.json`) — the pre-PRP-13 mechanism, kept as a fallback for
+   installations that haven't migrated. `cp daemon/agents.example.json
+   daemon/agents.json` + write `daemon/agents/<name>.md` files still works
+   exactly as before; this file is git-ignored and only ever consulted when
+   both the remote fetch and the cache come up empty.
+4. **Single default agent from env** — the ultimate fallback, unchanged.
+
+Only the legacy-file stage is fail-fast (an invalid `agents.json` — duplicate
+ids, zero/two `default`s, an unreadable `systemPromptFile` — exits the
+process): that's the one stage a human edits by hand, so a shape error should
+crash loudly, exactly as before PRP 13. The remote/cache stages degrade
+instead of crashing — a live daemon shouldn't downgrade its whole fleet because
+one fetch attempt failed.
+
+After boot, `registry` refreshes on two triggers: a periodic timer
+(`AGENTS_CONFIG_REFRESH_MS`, default 5 min) and an immediate `POST
+/agents/reload` (Bearer-gated) that `/api/settings/agents(/:id)` calls right
+after every successful create/update/disable — so a new agent reaches the
+chat picker in roughly the time that request takes, not up to 5 minutes later.
+A refresh that fails (unreachable or malformed data) leaves the **current**
+in-memory fleet untouched and just logs — unlike the boot chain, there's
+already a good state to preserve.
 
 `GET /agents` lists the resolved fleet (`id, name, description, model, effort,
 default`) — what `src/app/api/chat/agents/route.ts` proxies (role-filtered) for
 the chat picker.
 
-### Editing the fleet from the app (PRP 10)
+### Editing the fleet from the app (PRP 10, rewired in PRP 13)
 
-`GET /agents/config` and `PUT /agents/:id` are a **separate, richer** surface —
-never proxied through `/api/chat/agents`, only through the app's owner/admin-gated
-`GET`/`PUT /api/settings/agents(/:id)` (Settings → Agents tab):
+`GET`/`POST`/`PATCH`/`DELETE /api/settings/agents(/:id)` (Settings → Agents
+tab, owner/admin-gated) read and write `agent_fleet_config` **directly** via
+the app's own service-role Supabase client — never proxied through the
+daemon, so Settings stays usable even if the daemon is down, and mutations are
+immediate rather than dependent on a file reaching the server. Persona text is
+a real, editable column now (`persona`), not a read-only file reference.
 
-- `GET /agents/config` — full detail per agent (`tools`, `skills`,
-  `canDelegateTo`, `effectiveAllowedTools` as a read-only preview, resolved
-  `persona` text) plus a `capabilities` catalog (`tools`/`skills`/`agentIds`
-  the UI can offer) and the same `models`/`efforts` catalogs `GET
-  /models`/`GET /efforts` already expose.
-- `PUT /agents/:id` — partial patch (`name, description, model, effort,
-  default, tools, skills, canDelegateTo`). `tools`/`skills` accept
-  `string[] | null` — an array replaces, `null` explicitly clears the field
-  (back to unrestricted/no-skills), omitted leaves it unchanged; a bare
-  `default: false` is rejected (400) — there's no direct "unset the default,"
-  only "assign it to another agent," which atomically clears the previous one.
-  Persona/system-prompt text is **not** patchable here — still a file edit
-  (`daemon/agents/<name>.md` or the equipped skill's `SKILL.md`).
-- Every successful `PUT` calls `registry.reload()` — **agents.json now
-  hot-reloads**, same as `crons.json` already did. Before this PRP, an
-  `agents.json` edit (by hand or otherwise) required a full daemon restart to
-  take effect; that gap is closed.
-- Mutations patch the **raw file** (`agents-config.ts`'s
-  `readRawAgentsConfig`/`writeAgentsConfig`), never the resolved in-memory
-  `AgentProfile` list — the resolved shape doesn't retain `systemPromptFile`
-  (only the already-read `personaFragment`), so reconstructing from it would
-  silently drop that reference on every edit.
+The daemon's own `GET /agents/config` shrank to just what only daemon code
+knows: the `capabilities` catalog (`tools`/`skills`/`agentIds`), the
+`models`/`efforts` catalogs, and each loaded agent's resolved
+`effectiveAllowedTools` — the app merges these onto its own Supabase-sourced
+rows. Keeping the raw agent fields (name/persona/tools/...) out of this
+response on purpose: agent_fleet_config is the single source of truth for
+that data, and duplicating it here risked showing a momentarily-stale copy
+right after a mutation, before a reload lands.
 
 ## Turn routing per agent (multi-agent epic, PRP 02)
 

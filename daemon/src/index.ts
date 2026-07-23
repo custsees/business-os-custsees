@@ -3,6 +3,7 @@ import { config } from './config.js'
 import { log } from './log.js'
 import { createServer } from './http/server.js'
 import { AGENT_HOME } from './agent/engine.js'
+import { registry } from './agent/registry.js'
 import { registerChatRoutes } from './http/routes/chat.js'
 import { registerModelRoutes } from './http/routes/models.js'
 import { registerAgentRoutes } from './http/routes/agents.js'
@@ -14,6 +15,11 @@ import { scheduler } from './scheduler/scheduler.js'
 import { telegramChannel } from './channels/telegram/bot.js'
 
 fs.mkdirSync(AGENT_HOME, { recursive: true })
+
+// Debe resolverse antes de aceptar tráfico (PRP 13): carga la flota
+// (Supabase vía la app → caché local → agents.json legacy → agente único por
+// defecto) y arranca su refresh periódico.
+await registry.init()
 
 registerChatRoutes()
 registerModelRoutes()

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parseAgentsConfig, synthesizeDefaultAgent, AgentRegistryError } from '../src/agent/registry-core.js'
+import { parseAgentsConfig, parseFetchedFleet, synthesizeDefaultAgent, AgentRegistryError } from '../src/agent/registry-core.js'
 
 // registry-core.ts deliberately does not import config.js (which requires
 // OPENCLAW_GATEWAY_TOKEN) — these tests exercise that pure core directly, no
@@ -122,4 +122,67 @@ test('rechaza systemPromptFile ilegible', () => {
 
 test('rechaza un shape que no cumple el schema (agents no es array)', () => {
   assert.throws(() => parseAgentsConfig({ agents: 'nope' }, daemonRoot, skillsDir, fallback), AgentRegistryError)
+})
+
+// parseFetchedFleet (PRP 13): flota vía Supabase — persona ya viene resuelta
+// como texto inline (nunca systemPromptFile), y NO es fail-fast sobre
+// cuántos default hay (una flota en vivo que un admin edita desde la UI
+// puede pasar por un momento transitorio sin uno, o con dos).
+
+test('parseFetchedFleet: persona inline, sin lectura de archivo', () => {
+  const rows = [{ id: 'a', name: 'A', default: true, persona: 'Eres A.' }]
+  const [agent] = parseFetchedFleet(rows, skillsDir, fallback)
+  assert.equal(agent.personaFragment, 'Eres A.')
+})
+
+test('parseFetchedFleet: filtra agentes inactivos (isActive: false)', () => {
+  const rows = [
+    { id: 'a', name: 'A', default: true, persona: 'Eres A.' },
+    { id: 'b', name: 'B', persona: 'Eres B.', isActive: false },
+  ]
+  const agents = parseFetchedFleet(rows, skillsDir, fallback)
+  assert.equal(agents.length, 1)
+  assert.equal(agents[0].id, 'a')
+})
+
+test('parseFetchedFleet: cero activos ⇒ AgentRegistryError (no hay nada que servir)', () => {
+  const rows = [{ id: 'a', name: 'A', default: true, persona: 'Eres A.', isActive: false }]
+  assert.throws(() => parseFetchedFleet(rows, skillsDir, fallback), AgentRegistryError)
+})
+
+test('parseFetchedFleet: sin ningún default ⇒ NO lanza, usa el primero como default (con warning)', () => {
+  const rows = [
+    { id: 'a', name: 'A', persona: 'Eres A.' },
+    { id: 'b', name: 'B', persona: 'Eres B.' },
+  ]
+  const agents = parseFetchedFleet(rows, skillsDir, fallback)
+  assert.equal(agents.length, 2)
+  assert.equal(agents.find((a) => a.id === 'a')!.isDefault, true)
+  assert.equal(agents.find((a) => a.id === 'b')!.isDefault, false)
+})
+
+test('parseFetchedFleet: dos agentes default ⇒ NO lanza, se queda con el primero', () => {
+  const rows = [
+    { id: 'a', name: 'A', default: true, persona: 'Eres A.' },
+    { id: 'b', name: 'B', default: true, persona: 'Eres B.' },
+  ]
+  const agents = parseFetchedFleet(rows, skillsDir, fallback)
+  assert.equal(agents.find((a) => a.id === 'a')!.isDefault, true)
+  assert.equal(agents.find((a) => a.id === 'b')!.isDefault, false)
+})
+
+test('parseFetchedFleet: sigue rechazando ids duplicados y skills inexistentes', () => {
+  assert.throws(
+    () => parseFetchedFleet([
+      { id: 'a', name: 'A', default: true, persona: 'x' },
+      { id: 'a', name: 'A2', persona: 'y' },
+    ], skillsDir, fallback),
+    AgentRegistryError,
+  )
+  assert.throws(
+    () => parseFetchedFleet([
+      { id: 'a', name: 'A', default: true, persona: 'x', skills: ['no-existe-de-verdad'] },
+    ], skillsDir, fallback),
+    AgentRegistryError,
+  )
 })

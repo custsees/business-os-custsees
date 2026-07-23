@@ -1,10 +1,11 @@
 'use client'
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Pencil, Loader2, FileText, Star, ChevronDown, ChevronUp } from 'lucide-react'
+import { Pencil, Loader2, FileText, Star, ChevronDown, ChevronUp, Ban } from 'lucide-react'
 import type { AgentDetail, AgentCapabilities, AgentOption, AgentPatch } from '../hooks/useAgentFleet'
 
 type MutationOutcome = { ok: true } | { ok: false; error: string }
+type Role = 'owner' | 'admin' | 'member'
 
 interface AgentCardProps {
   agent: AgentDetail
@@ -12,41 +13,47 @@ interface AgentCardProps {
   models: AgentOption[]
   efforts: AgentOption[]
   onUpdate: (id: string, patch: AgentPatch) => Promise<MutationOutcome>
+  onDisable: (id: string) => Promise<MutationOutcome>
 }
 
 function toggleInArray(arr: string[], value: string): string[] {
   return arr.includes(value) ? arr.filter((v) => v !== value) : [...arr, value]
 }
 
-export function AgentCard({ agent, capabilities, models, efforts, onUpdate }: AgentCardProps) {
+export function AgentCard({ agent, capabilities, models, efforts, onUpdate, onDisable }: AgentCardProps) {
   const t = useTranslations('settings.agents')
   const [editing, setEditing] = useState(false)
   const [showPersona, setShowPersona] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [makingDefault, setMakingDefault] = useState(false)
+  const [disabling, setDisabling] = useState(false)
 
   const [form, setForm] = useState(() => ({
     name: agent.name,
     description: agent.description ?? '',
+    persona: agent.persona,
     model: agent.model,
     effort: agent.effort,
     unrestricted: agent.tools === null,
     tools: agent.tools ?? [],
     skills: agent.skills ?? [],
     canDelegateTo: agent.canDelegateTo,
+    visibleToRoles: agent.visibleToRoles as Role[],
   }))
 
   const openEdit = () => {
     setForm({
       name: agent.name,
       description: agent.description ?? '',
+      persona: agent.persona,
       model: agent.model,
       effort: agent.effort,
       unrestricted: agent.tools === null,
       tools: agent.tools ?? [],
       skills: agent.skills ?? [],
       canDelegateTo: agent.canDelegateTo,
+      visibleToRoles: agent.visibleToRoles as Role[],
     })
     setSaveError(null)
     setEditing(true)
@@ -58,11 +65,13 @@ export function AgentCard({ agent, capabilities, models, efforts, onUpdate }: Ag
     const result = await onUpdate(agent.id, {
       name: form.name,
       description: form.description,
+      persona: form.persona,
       model: form.model,
       effort: form.effort,
       tools: form.unrestricted ? null : form.tools,
       skills: form.skills.length > 0 ? form.skills : null,
       canDelegateTo: form.canDelegateTo.length > 0 ? form.canDelegateTo : null,
+      visibleToRoles: form.visibleToRoles,
     })
     setSaving(false)
     if (!result.ok) {
@@ -79,10 +88,22 @@ export function AgentCard({ agent, capabilities, models, efforts, onUpdate }: Ag
     if (!result.ok) setSaveError(result.error)
   }
 
+  const handleDisable = async () => {
+    setDisabling(true)
+    const result = await onDisable(agent.id)
+    setDisabling(false)
+    if (!result.ok) setSaveError(result.error)
+  }
+
   const otherAgentIds = capabilities.agentIds.filter((id) => id !== agent.id)
+  const roleOptions: { value: Role; label: string }[] = [
+    { value: 'owner', label: t('roleOwner') },
+    { value: 'admin', label: t('roleAdmin') },
+    { value: 'member', label: t('roleMember') },
+  ]
 
   return (
-    <div className="bg-card backdrop-blur-xl border border-border rounded-xl p-4 space-y-3">
+    <div className={`bg-card backdrop-blur-xl border border-border rounded-xl p-4 space-y-3 ${!agent.isActive ? 'opacity-60' : ''}`}>
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -91,6 +112,12 @@ export function AgentCard({ agent, capabilities, models, efforts, onUpdate }: Ag
             <span className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-medium bg-primary/15 text-primary shrink-0">
               <Star size={10} />
               {t('default')}
+            </span>
+          )}
+          {!agent.isActive && (
+            <span className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-medium bg-card-hover text-muted shrink-0">
+              <Ban size={10} />
+              {t('disabled')}
             </span>
           )}
         </div>
@@ -127,6 +154,16 @@ export function AgentCard({ agent, capabilities, models, efforts, onUpdate }: Ag
           <Pencil size={12} />
           {t('edit')}
         </button>
+        {!agent.default && agent.isActive && (
+          <button
+            onClick={handleDisable}
+            disabled={disabling}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium text-muted hover:text-red-400/80 transition-colors disabled:opacity-50"
+          >
+            {disabling ? <Loader2 size={12} className="animate-spin" /> : <Ban size={12} />}
+            {t('disable')}
+          </button>
+        )}
         <button
           onClick={() => setShowPersona(!showPersona)}
           className={`ml-auto flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[10px] transition-colors ${
@@ -187,6 +224,18 @@ export function AgentCard({ agent, capabilities, models, efforts, onUpdate }: Ag
                 ))}
               </select>
             </div>
+          </div>
+
+          {/* Persona — editable (PRP 13: vive en agent_fleet_config, ya no en un archivo) */}
+          <div>
+            <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldPersona')}</label>
+            <textarea
+              value={form.persona}
+              onChange={(e) => setForm((f) => ({ ...f, persona: e.target.value }))}
+              placeholder={t('personaPlaceholder')}
+              rows={5}
+              className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 font-mono leading-relaxed focus:outline-none focus:ring-1 focus:ring-primary/50"
+            />
           </div>
 
           {/* Tools */}
@@ -253,6 +302,28 @@ export function AgentCard({ agent, capabilities, models, efforts, onUpdate }: Ag
             </div>
           )}
 
+          {/* Visible to roles */}
+          <div>
+            <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldVisibleToRoles')}</label>
+            <div className="mt-1.5 grid grid-cols-2 gap-1">
+              {roleOptions.map((r) => (
+                <label key={r.value} className="flex items-center gap-1.5 text-[11px] text-foreground/75">
+                  <input
+                    type="checkbox"
+                    checked={form.visibleToRoles.includes(r.value)}
+                    onChange={() => setForm((f) => ({
+                      ...f,
+                      visibleToRoles: f.visibleToRoles.includes(r.value)
+                        ? f.visibleToRoles.filter((v) => v !== r.value)
+                        : [...f.visibleToRoles, r.value],
+                    }))}
+                  />
+                  {r.label}
+                </label>
+              ))}
+            </div>
+          </div>
+
           <div className="flex items-center gap-2">
             <button
               onClick={handleSave}
@@ -281,12 +352,11 @@ export function AgentCard({ agent, capabilities, models, efforts, onUpdate }: Ag
         ))}
       </div>
 
-      {/* Persona — read-only */}
-      {showPersona && (
+      {/* Persona — read-only quick preview (edit it via "Editar" above) */}
+      {showPersona && !editing && (
         <div className="space-y-1.5 pt-1 border-t border-blue-400/10">
-          <p className="text-[10px] text-muted/60">{t('personaReadOnlyNote')}</p>
           <div className="text-[11px] text-muted bg-card/60 rounded-lg p-3 font-mono break-words whitespace-pre-wrap max-h-80 overflow-y-auto leading-relaxed">
-            {agent.persona || t('personaEmpty')}
+            {agent.persona || t('personaPlaceholder')}
           </div>
         </div>
       )}
