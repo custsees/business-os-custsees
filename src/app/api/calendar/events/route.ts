@@ -4,6 +4,7 @@ import { createServiceClient } from '@/lib/supabase/service'
 import { canUseAccount, logCalendarActivity, requireCalendarUser } from '@/lib/calendar/api-auth'
 import { createGoogleCalendarEvent, listCalendarEvents } from '@/lib/calendar/google-calendar'
 import { listMirrorCalendarEvents, listMirrorCalendarSources } from '@/lib/calendar/mirror'
+import type { CalendarEvent, CalendarSource, CalendarSyncHealth } from '@/features/calendar/types'
 
 export const runtime = 'nodejs'
 
@@ -44,6 +45,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Missing from/to' }, { status: 400 })
   }
 
+  let mirrorFallback: { events: CalendarEvent[]; sources: CalendarSource[]; syncHealth: CalendarSyncHealth } | null = null
+
   try {
     if (!fresh) {
       const [eventsData, sourcesData] = await Promise.all([
@@ -63,6 +66,10 @@ export async function GET(request: NextRequest) {
           syncHealth: eventsData.syncHealth,
         })
       }
+
+      // Stale but real — keep as a fallback so a failed live fetch below degrades
+      // to the last known mirror snapshot instead of wiping the screen to empty.
+      mirrorFallback = { events: eventsData.events, sources: sourcesData.sources, syncHealth: eventsData.syncHealth }
     }
 
     const data = await listCalendarEvents({
@@ -82,6 +89,19 @@ export async function GET(request: NextRequest) {
       },
     })
   } catch (error) {
+    if (mirrorFallback && mirrorFallback.events.length > 0) {
+      return NextResponse.json({
+        events: mirrorFallback.events,
+        sources: mirrorFallback.sources,
+        syncHealth: {
+          ...mirrorFallback.syncHealth,
+          message: error instanceof Error
+            ? `Live Google Calendar fetch failed, showing last synced mirror: ${error.message}`
+            : 'Live Google Calendar fetch failed, showing last synced mirror',
+        },
+      })
+    }
+
     return NextResponse.json({
       events: [],
       sources: [],
