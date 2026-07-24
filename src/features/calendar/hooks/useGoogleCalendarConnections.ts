@@ -46,14 +46,14 @@ export function useGoogleCalendarConnections() {
     window.location.href = `/api/calendar/oauth/start?type=${type}`
   }, [])
 
-  const disconnect = useCallback(async (type: CalendarAccountType) => {
+  const disconnect = useCallback(async (type: CalendarAccountType): Promise<boolean> => {
     setLoading(true)
     try {
       const supabase = createClient()
       const { data: { session } } = await supabase.auth.getSession()
-      if (!session) return
+      if (!session) return false
 
-      await fetch('/api/calendar/oauth/disconnect', {
+      const res = await fetch('/api/calendar/oauth/disconnect', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -62,6 +62,7 @@ export function useGoogleCalendarConnections() {
         body: JSON.stringify({ type }),
       })
       await refresh()
+      return res.ok
     } finally {
       setLoading(false)
     }

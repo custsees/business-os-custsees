@@ -78,4 +78,6 @@ export interface ScheduleTask {
   prompt: string
   /** Destinos de Telegram ya normalizados (la UI nunca recibe la unión cruda). */
   telegram: TelegramDestination[]
+  /** Agente del registro que corre este job (ver ../agent/registry.ts). Ausente ⇒ el agente por defecto. */
+  agentId?: string
 }

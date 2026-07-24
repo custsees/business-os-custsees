@@ -120,13 +120,15 @@ Your daemon owns a scheduler and exposes it over HTTP: the app can **monitor, tr
 manage** jobs through it, but the daemon is what actually ticks and runs them — the app never
 schedules anything itself. The app's `/ops?view=cron` and the calendar's **Cron Lens** read
 from this; the Cron Jobs tab is also where you create/edit/delete jobs (owner/admin) without
-touching `crons.json` by hand.
+touching `crons.json` by hand. Edit opens a modal (PRP 15) with a picker for which agent
+(from the Settings → Agentes fleet) runs the job, showing that agent's skills/tools as
+read-only info — skills live on the agent, so change them there, not per-job.
 
 ### Scheduler HTTP surface (the daemon implements)
 
 | Method | Purpose |
 |---|---|
-| `GET /schedule` | list jobs: `{ id, label?, prompt, schedule, next_run, last_run, last_result, status }` + `tz` — `next_run`/`last_run` are **ISO 8601 strings**, not epoch-seconds |
+| `GET /schedule` | list jobs: `{ id, label?, prompt, schedule, next_run, last_run, last_result, status, telegram, agentId? }` + `tz` — `next_run`/`last_run` are **ISO 8601 strings**, not epoch-seconds; `telegram` is already normalized to a destination array (never the raw union) |
 | `POST /schedule/:id/run` | run now |
 | `POST /schedule/:id/pause` / `.../resume` | pause / resume |
 | `POST /schedule` | create a job — body is the full job config (`id, schedule, prompt, label?, silent?, enabled?, model?, effort?, timeoutMs?, agentId?, telegram?`); `409` on a duplicate id, `400` on an invalid schedule/body (incl. a non-numeric Telegram `chatId` or non-positive `threadId`) |

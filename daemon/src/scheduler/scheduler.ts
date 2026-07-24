@@ -58,6 +58,7 @@ class Scheduler {
         status: isRunning(job.id) ? 'running' : st.paused ? 'paused' : 'active',
         prompt: job.prompt,
         telegram: telegramDestinations(job),
+        agentId: job.agentId,
       })
     }
     return { tasks, tz: config.CRON_TZ }

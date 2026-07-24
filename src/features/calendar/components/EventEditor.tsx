@@ -7,6 +7,7 @@ import { format } from 'date-fns'
 import type { CalendarEvent, CalendarSource } from '../types'
 import { isOnline, upsertLocalEvent } from '@/lib/local-first'
 import { calendarColorFor } from '@/lib/calendar/colors'
+import { useToast } from '@/shared/components/toast'
 
 // Selector de calendario con punto de color (la paleta de marca, igual que los eventos).
 // Reemplaza el <select> nativo, que no puede pintar color por opcion.
@@ -149,6 +150,8 @@ function rruleUntilFromDateInput(value: string) {
 
 export function EventEditor({ draft, sources, defaultSource, onClose, onSaved }: EventEditorProps) {
   const t = useTranslations('calendar.eventEditor')
+  const tCommon = useTranslations('common')
+  const toast = useToast()
   const editableSources = useMemo(() => sources.filter((source) => source.editable), [sources])
   const fallbackSource = defaultSource ?? editableSources[0]
 
@@ -277,6 +280,7 @@ export function EventEditor({ draft, sources, defaultSource, onClose, onSaved }:
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error ?? t('saveEventFailed'))
+      toast.success(tCommon('toast.saved'))
       onSaved()
       onClose()
     } catch (err) {
@@ -303,6 +307,7 @@ export function EventEditor({ draft, sources, defaultSource, onClose, onSaved }:
           deletedAt: null,
         }
         await upsertLocalEvent(localEvent, true)
+        toast.success(tCommon('toast.saved'))
         onSaved()
         onClose()
       } catch {
@@ -333,6 +338,7 @@ export function EventEditor({ draft, sources, defaultSource, onClose, onSaved }:
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error ?? t('deleteEventFailed'))
+      toast.success(tCommon('toast.deleted'))
       onSaved()
       onClose()
     } catch (err) {

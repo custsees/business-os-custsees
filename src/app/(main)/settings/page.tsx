@@ -35,6 +35,7 @@ import { usePushSubscription } from '@/features/notifications/hooks/usePushSubsc
 import { useGoogleCalendarConnections } from '@/features/calendar/hooks/useGoogleCalendarConnections'
 import { LocalEventsCard } from '@/features/local-events/components/LocalEventsCard'
 import { AgentsTab } from '@/features/agents-admin/components/AgentsTab'
+import { useToast } from '@/shared/components/toast'
 import { ThemeToggle } from '@/shared/components/ThemeToggle'
 import { LanguageSwitcher } from '@/shared/components/LanguageSwitcher'
 import { CANVAS_SHORTCUTS, shortcutsByCategory } from '@/features/draw3/shortcuts/registry'
@@ -67,8 +68,10 @@ const PRESET_COLORS = [
 
 function SettingsContent() {
   const t = useTranslations('settings')
+  const tCommon = useTranslations('common')
   const locale = useLocale() as Locale
   const { isOwner, profile, role } = useAuth()
+  const toast = useToast()
   const searchParams = useSearchParams()
   const viewParam = searchParams.get('view') as SettingsTab | null
   const initialTab: SettingsTab = viewParam && SETTINGS_TABS.includes(viewParam) ? viewParam : 'general'
@@ -78,7 +81,6 @@ function SettingsContent() {
   const { status: pushStatus, loading: pushLoading, subscribe, unsubscribe } = usePushSubscription()
   const isAdminOrOwner = role === 'owner' || role === 'admin'
   const { loading: gcalLoading, personal: gcalPersonal, business: gcalBusiness, connect: gcalConnect, disconnect: gcalDisconnect } = useGoogleCalendarConnections()
-  const [calendarMsg, setCalendarMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const [labels, setLabels] = useState<Label[]>([])
   const [newLabelName, setNewLabelName] = useState('')
   const [newLabelColor, setNewLabelColor] = useState(PRESET_COLORS[0])
@@ -114,7 +116,7 @@ function SettingsContent() {
       setProfileMsg({ type: 'error', text: result.error })
       setAvatarPreview(null)
     } else {
-      setProfileMsg({ type: 'success', text: t('profile.avatarUpdated') })
+      toast.success(t('profile.avatarUpdated'))
       if (result.avatar_url) setAvatarPreview(result.avatar_url)
     }
   }
@@ -129,7 +131,7 @@ function SettingsContent() {
     if (result.error) {
       setProfileMsg({ type: 'error', text: result.error })
     } else {
-      setProfileMsg({ type: 'success', text: t('profile.nameUpdated') })
+      toast.success(t('profile.nameUpdated'))
     }
   }
   const [editingLabel, setEditingLabel] = useState<string | null>(null)
@@ -174,16 +176,16 @@ function SettingsContent() {
     const error = searchParams.get('calendarError')
     if (connected) {
       setTab('integrations')
-      setCalendarMsg({ type: 'success', text: t('googleCalendar.connectedToast') })
+      toast.success(t('googleCalendar.connectedToast'))
     } else if (error) {
       setTab('integrations')
       const key = error === 'forbidden' ? 'errorForbidden'
         : error === 'access_denied' ? 'errorAccessDenied'
         : error === 'state_mismatch' ? 'errorStateMismatch'
         : 'errorGeneric'
-      setCalendarMsg({ type: 'error', text: t(`googleCalendar.${key}`) })
+      toast.error(t(`googleCalendar.${key}`))
     }
-  }, [searchParams, t])
+  }, [searchParams, t, toast])
 
   const handleCreateLabel = async () => {
     if (!newLabelName.trim()) return
@@ -196,6 +198,9 @@ function SettingsContent() {
       .single()
     if (data) {
       setLabels((prev) => [...prev, data as Label])
+      toast.success(tCommon('toast.saved'))
+    } else {
+      toast.error(tCommon('toast.saveFailed'))
     }
     setNewLabelName('')
     setNewLabelColor(PRESET_COLORS[Math.floor(Math.random() * PRESET_COLORS.length)])
@@ -206,21 +211,31 @@ function SettingsContent() {
     if (!editLabelName.trim()) return
     setSaving(true)
     const supabase = createClient()
-    await supabase
+    const { error } = await supabase
       .from('labels')
       .update({ name: editLabelName.trim(), color: editLabelColor })
       .eq('id', id)
-    setLabels((prev) =>
-      prev.map((l) => l.id === id ? { ...l, name: editLabelName.trim(), color: editLabelColor } : l)
-    )
+    if (error) {
+      toast.error(tCommon('toast.saveFailed'))
+    } else {
+      setLabels((prev) =>
+        prev.map((l) => l.id === id ? { ...l, name: editLabelName.trim(), color: editLabelColor } : l)
+      )
+      toast.success(tCommon('toast.saved'))
+    }
     setEditingLabel(null)
     setSaving(false)
   }
 
   const handleDeleteLabel = async (id: string) => {
     const supabase = createClient()
-    await supabase.from('labels').delete().eq('id', id)
+    const { error } = await supabase.from('labels').delete().eq('id', id)
+    if (error) {
+      toast.error(tCommon('toast.saveFailed'))
+      return
+    }
     setLabels((prev) => prev.filter((l) => l.id !== id))
+    toast.success(tCommon('toast.saved'))
   }
 
   const startEditLabel = (label: Label) => {
@@ -582,12 +597,6 @@ function SettingsContent() {
           <p className="text-xs text-muted/80 mt-1">{t('googleCalendar.subtitle')}</p>
         </div>
         <div className="p-5 space-y-3">
-          {calendarMsg && (
-            <div className={`text-xs rounded-lg px-3 py-2 ${calendarMsg.type === 'success' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-red-400/10 text-red-400/80'}`}>
-              {calendarMsg.text}
-            </div>
-          )}
-
           {gcalLoading ? (
             <div className="flex items-center gap-2 text-xs text-muted/80">
               <span className="w-3 h-3 border border-border-accent border-t-white/50 rounded-full animate-spin" />
@@ -603,7 +612,15 @@ function SettingsContent() {
                       <p className="text-xs text-muted/80 mt-0.5">{connection?.email ?? t('googleCalendar.notConnected')}</p>
                     </div>
                     <button
-                      onClick={() => (connection ? gcalDisconnect(type) : gcalConnect(type))}
+                      onClick={async () => {
+                        if (!connection) {
+                          gcalConnect(type)
+                          return
+                        }
+                        const ok = await gcalDisconnect(type)
+                        if (ok) toast.success(t('googleCalendar.disconnectedToast'))
+                        else toast.error(t('googleCalendar.errorGeneric'))
+                      }}
                       className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors
                         ${connection
                           ? 'bg-card-hover text-muted border border-border hover:bg-red-400/[0.08] hover:text-red-400/70 hover:border-red-400/20'

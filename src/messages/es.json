@@ -1,7 +1,14 @@
 {
   "common": {
     "save": "Guardar",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "dismiss": "Descartar",
+    "toast": {
+      "saved": "Cambio guardado",
+      "saveFailed": "No se pudo guardar",
+      "deleted": "Eliminado"
+    }
   },
   "nav": {
     "chat": "Chat",
@@ -934,6 +941,7 @@
       "refresh": "Refresh",
       "running": "Corriendo…",
       "edit": "Editar",
+      "editTitle": "Editar cron job",
       "delete": "Eliminar",
       "confirmDelete": "¿Eliminar \"{label}\"? No se puede deshacer.",
       "fieldLabel": "Nombre",
@@ -941,6 +949,12 @@
       "fieldSchedule": "Horario (expresión cron)",
       "fieldPrompt": "Prompt",
       "fieldPromptPlaceholder": "¿Qué debe hacer el agente cuando corra este job?",
+      "fieldAgent": "Agente que corre este job",
+      "agentDefaultOption": "por defecto",
+      "agentSkills": "Skills del agente",
+      "agentTools": "Tools del agente",
+      "toastSaved": "Cron job actualizado",
+      "toastDeleted": "Cron job eliminado",
       "deliveryTitle": "Entrega por Telegram",
       "deliveryAllowlist": "DMs al allowlist",
       "deliveryGroup": "Grupo / topic",
@@ -1041,6 +1055,7 @@
       "disconnect": "Desconectar",
       "checking": "Revisando estado de conexión...",
       "connectedToast": "Google Calendar conectado",
+      "disconnectedToast": "Google Calendar desconectado",
       "errorForbidden": "Solo el owner o un admin pueden conectar Google Calendar",
       "errorAccessDenied": "Se canceló el inicio de sesión con Google",
       "errorStateMismatch": "La solicitud de conexión expiró, intenta de nuevo",
@@ -1077,6 +1092,8 @@
       "default": "Por defecto",
       "makeDefault": "Hacer por defecto",
       "edit": "Editar",
+      "editTitle": "Editar agente",
+      "toastSaved": "Agente guardado",
       "persona": "Persona",
       "fieldName": "Nombre",
       "fieldId": "Id",

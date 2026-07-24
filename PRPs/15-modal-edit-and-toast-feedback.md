@@ -1,10 +1,14 @@
 # PRP 15 — Edición en modal + feedback de éxito estándar (toast), con agente/skills visibles en el cron
 
-> **Status: 🚧 Planeado.** Confirmado con el owner (2026-07-24): edición en
-> modal para crons y agentes, toast de éxito global reutilizable, y en el
-> modal del cron un selector de **agente** con las **skills/tools del agente
-> como info de solo lectura**. Alcance completo: cron + agentes + settings +
-> calendario/local-events. Feature genérico → PR al origin repo.
+> **Status: ✅ Implementado (2026-07-24).** `Modal` + `ToastProvider`/`useToast`
+> nuevos en `src/shared`; cron (`CronJobCard`, con selector de agente y sus
+> skills/tools en solo lectura) y agentes (`AgentCard`, `NewAgentForm`)
+> migrados a modal; toast cableado en cron, agentes, settings (perfil/labels/
+> Google Calendar), `EventEditor` y `LocalEventsCard`. `agentId` expuesto en
+> `ScheduleTask`/`scheduler.list()` (daemon) y `CronJob`/`CronJobInput` (app) —
+> mismo patrón que `telegram` en PRP 14, cero cambios en las rutas API (proxy
+> pass-through). `npm run typecheck` (app y daemon), `npm run build`, `npm run
+> i18n:lint` y `npm test -w daemon` (46/46) limpios.
 
 ## Goal
 
