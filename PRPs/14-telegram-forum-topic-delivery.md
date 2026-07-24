@@ -1,15 +1,27 @@
 # PRP 14 — Entrega de crons a grupos y forum topics de Telegram
 
-> **Status: ✅ Implementado (2026-07-24).** Daemon + UI de `/cron` + tests +
-> docs. `npm run typecheck` (app y daemon), `npm run build`, `npm run
-> i18n:lint` y `npm test -w daemon` (46/46, con 9 tests nuevos de
-> normalización de destinos y validación de schema) limpios. El destino
-> explícito reemplaza el broadcast; `telegram: true`/`false` legacy sigue
-> intacto. El fix del log `"enviado"` de `broadcastToAllowed` (que reportaba
-> éxito aunque todos los chunks fallaran) entró de paso al unificar la ruta
-> de envío en `sendTo()`. **Pendiente de test en vivo:** requiere agregar el
-> bot al supergrupo destino y dispararlo — se hará cuando el owner confirme
-> que el bot ya es miembro del grupo con permiso de publicar.
+> **Status: ✅ Implementado y verificado en vivo (2026-07-24).** Daemon + UI
+> de `/cron` + tests + docs. `npm run typecheck` (app y daemon), `npm run
+> build`, `npm run i18n:lint` y `npm test -w daemon` (46/46, con 9 tests
+> nuevos de normalización de destinos y validación de schema) limpios. El
+> destino explícito reemplaza el broadcast; `telegram: true`/`false` legacy
+> sigue intacto. El fix del log `"enviado"` de `broadcastToAllowed` (que
+> reportaba éxito aunque todos los chunks fallaran) entró de paso al unificar
+> la ruta de envío en `sendTo()`.
+>
+> **Test en vivo pasó** contra el supergrupo real `-1004328014268`, topic 2:
+> job efímero creado vía `POST /schedule` con `telegram: {chatId, threadId}`,
+> disparado con `POST /schedule/:id/run`, turno real del agente (10.6s,
+> `errored:false`), y el log confirmó
+> `{"chatId":"-1004328014268","threadId":2,"chunks":1,"msg":"sendTo:
+> enviado"}` — con **cero** líneas `broadcastToAllowed` para ese job, o sea
+> el destino explícito reemplazó el broadcast y NO se mandó ningún DM.
+> Además, el daemon recargó vía `tsx watch` y normalizó el `crons.json`
+> existente sin error (`false`→`[]`, `true`→`["allowlist"]`). Job de prueba
+> borrado tras el test.
+>
+> Mergeado a `main` del fork y PR al origin abierto:
+> `custsees/business-os-custsees#14`.
 
 ## Goal
 
