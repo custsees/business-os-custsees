@@ -1,8 +1,8 @@
 'use client'
 import { useState } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
-import { Play, Pause, RotateCw, ChevronDown, ChevronUp, AlertCircle, CheckCircle2, FileText, Loader2, Pencil, Trash2 } from 'lucide-react'
-import type { CronJob, CronJobInput, CronRun } from '../hooks/useCronJobs'
+import { Play, Pause, RotateCw, ChevronDown, ChevronUp, AlertCircle, CheckCircle2, FileText, Loader2, Pencil, Trash2, Send } from 'lucide-react'
+import type { CronJob, CronJobInput, CronRun, TelegramConfig, TelegramDestination, TelegramTarget } from '../hooks/useCronJobs'
 import { cronLabel } from '@/shared/constants/cron-taxonomy'
 import type { Locale } from '@/i18n/config'
 import { LOCALE_TAG } from '@/i18n/config'
@@ -96,6 +96,43 @@ function HistoryItem({ run }: { run: CronRun }) {
   )
 }
 
+// Mismo regex que el schema del daemon (telegramTargetSchema.chatId).
+const CHAT_ID_RE = /^-?\d+$/
+
+function isTarget(dest: TelegramDestination): dest is TelegramTarget {
+  return typeof dest === 'object'
+}
+
+// Estado de entrega derivado de job.telegram (lista ya normalizada por el
+// daemon). Soportamos un solo grupo en la UI; si el job trae varios targets
+// (editado a mano en crons.json), mostramos el primero.
+type DeliveryForm = { tgAllowlist: boolean; tgGroup: boolean; tgChatId: string; tgThreadId: string }
+
+function deriveDelivery(destinations: TelegramDestination[] | undefined): DeliveryForm {
+  const dests = destinations ?? []
+  const target = dests.find(isTarget)
+  return {
+    tgAllowlist: dests.includes('allowlist'),
+    tgGroup: Boolean(target),
+    tgChatId: target?.chatId ?? '',
+    tgThreadId: target?.threadId != null ? String(target.threadId) : '',
+  }
+}
+
+// Construye el valor `telegram` que el daemon acepta. Sin destinos ⇒ false
+// (el daemon rechaza el array vacío). Un target sin threadId válido va sin él.
+function buildTelegramConfig(f: DeliveryForm): TelegramConfig {
+  const dests: TelegramDestination[] = []
+  if (f.tgAllowlist) dests.push('allowlist')
+  if (f.tgGroup && f.tgChatId.trim()) {
+    const target: TelegramTarget = { chatId: f.tgChatId.trim() }
+    const thread = Number.parseInt(f.tgThreadId, 10)
+    if (f.tgThreadId.trim() && Number.isInteger(thread) && thread > 0) target.threadId = thread
+    dests.push(target)
+  }
+  return dests.length ? dests : false
+}
+
 export function CronJobCard({ job, history, onAction, onUpdate, onDelete }: CronJobCardProps) {
   const t = useTranslations('ops.cronJobs')
   const locale = useLocale() as Locale
@@ -104,7 +141,12 @@ export function CronJobCard({ job, history, onAction, onUpdate, onDelete }: Cron
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
-  const [form, setForm] = useState(() => ({ label: job.label ?? cronLabel(job.id), schedule: job.schedule, prompt: job.prompt }))
+  const [form, setForm] = useState(() => ({
+    label: job.label ?? cronLabel(job.id),
+    schedule: job.schedule,
+    prompt: job.prompt,
+    ...deriveDelivery(job.telegram),
+  }))
   const isPaused = job.status === 'paused'
   const isRunning = job.status === 'running'
   // job.label (crons.json) wins when set; CRON_LABELS covers the 2 built-in
@@ -119,15 +161,28 @@ export function CronJobCard({ job, history, onAction, onUpdate, onDelete }: Cron
   const hasHistory = history && history.length > 0
 
   const openEdit = () => {
-    setForm({ label, schedule: job.schedule, prompt: job.prompt })
+    setForm({ label, schedule: job.schedule, prompt: job.prompt, ...deriveDelivery(job.telegram) })
     setSaveError(null)
     setEditing(true)
   }
 
+  const chatIdInvalid = form.tgGroup && form.tgChatId.trim() !== '' && !CHAT_ID_RE.test(form.tgChatId.trim())
+
   const handleSave = async () => {
+    // Validación cliente en paralelo a la del daemon: evita un round-trip para
+    // el error más común (chat id no numérico).
+    if (chatIdInvalid) {
+      setSaveError(t('deliveryChatIdInvalid'))
+      return
+    }
     setSaving(true)
     setSaveError(null)
-    const result = await onUpdate(job.id, { label: form.label, schedule: form.schedule, prompt: form.prompt })
+    const result = await onUpdate(job.id, {
+      label: form.label,
+      schedule: form.schedule,
+      prompt: form.prompt,
+      telegram: buildTelegramConfig(form),
+    })
     setSaving(false)
     if (!result.ok) {
       setSaveError(result.error)
@@ -182,6 +237,25 @@ export function CronJobCard({ job, history, onAction, onUpdate, onDelete }: Cron
           <p className="text-foreground/70">{isPaused || !job.next_run ? '\u2014' : formatNextRun(t, locale, job.next_run)}</p>
         </div>
       </div>
+
+      {/* Telegram delivery badges */}
+      {job.telegram && job.telegram.length > 0 && (
+        <div className="flex items-center flex-wrap gap-1.5">
+          <Send size={11} className="text-muted/60 shrink-0" />
+          {job.telegram.includes('allowlist') && (
+            <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-sky-400/10 text-sky-400/80">
+              {t('deliveryBadgeDm')}
+            </span>
+          )}
+          {job.telegram.filter(isTarget).map((target, i) => (
+            <span key={i} className="text-[10px] px-1.5 py-0.5 rounded-md bg-indigo-400/10 text-indigo-400/80">
+              {target.threadId != null
+                ? t('deliveryBadgeTopic', { n: target.threadId })
+                : t('deliveryBadgeGroup')}
+            </span>
+          ))}
+        </div>
+      )}
 
       {/* Last result */}
       {lastResult && (
@@ -280,6 +354,57 @@ export function CronJobCard({ job, history, onAction, onUpdate, onDelete }: Cron
               className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 font-mono resize-y focus:outline-none focus:ring-1 focus:ring-primary/50"
             />
           </div>
+
+          {/* Telegram delivery */}
+          <div className="space-y-2 pt-1 border-t border-blue-400/10">
+            <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('deliveryTitle')}</label>
+            <label className="flex items-center gap-2 text-[11px] text-foreground/75 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.tgAllowlist}
+                onChange={(e) => setForm((f) => ({ ...f, tgAllowlist: e.target.checked }))}
+                className="accent-primary"
+              />
+              {t('deliveryAllowlist')}
+            </label>
+            <label className="flex items-center gap-2 text-[11px] text-foreground/75 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.tgGroup}
+                onChange={(e) => setForm((f) => ({ ...f, tgGroup: e.target.checked }))}
+                className="accent-primary"
+              />
+              {t('deliveryGroup')}
+            </label>
+            {form.tgGroup && (
+              <div className="grid grid-cols-2 gap-2 pl-6">
+                <div>
+                  <label className="text-[10px] text-muted/70">{t('deliveryChatId')}</label>
+                  <input
+                    type="text"
+                    value={form.tgChatId}
+                    onChange={(e) => setForm((f) => ({ ...f, tgChatId: e.target.value }))}
+                    placeholder={t('deliveryChatIdPlaceholder')}
+                    className={`mt-1 w-full text-[11px] font-mono bg-card/60 border rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 ${
+                      chatIdInvalid ? 'border-red-400/50 focus:ring-red-400/50' : 'border-border-subtle focus:ring-primary/50'
+                    }`}
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] text-muted/70">{t('deliveryThreadId')}</label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={form.tgThreadId}
+                    onChange={(e) => setForm((f) => ({ ...f, tgThreadId: e.target.value }))}
+                    placeholder={t('deliveryThreadIdPlaceholder')}
+                    className="mt-1 w-full text-[11px] font-mono bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
           {saveError && <p className="text-[11px] text-red-400/80">{saveError}</p>}
           <div className="flex items-center gap-2">
             <button

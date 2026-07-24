@@ -3,6 +3,15 @@ import { useState, useEffect, useCallback, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { cacheSnapshot, getCachedSnapshot } from '@/lib/local-first'
 
+// Espejo de daemon/src/scheduler/types.ts. 'allowlist' = DM a cada
+// TELEGRAM_ALLOWED_USER_IDS; un target = un grupo/supergrupo, con threadId
+// opcional para un forum topic.
+export interface TelegramTarget {
+  chatId: string
+  threadId?: number
+}
+export type TelegramDestination = 'allowlist' | TelegramTarget
+
 export interface CronJob {
   id: string
   label?: string
@@ -14,6 +23,8 @@ export interface CronJob {
   last_run: string | null
   last_result: string | null
   status: 'active' | 'paused' | 'running'
+  // Destinos ya normalizados por scheduler.list() (nunca la unión cruda).
+  telegram?: TelegramDestination[]
 }
 
 interface CronState {
@@ -195,6 +206,11 @@ export function useCronJobs() {
   return { ...state, refetch: fetchJobs, runAction, createJob, updateJob, removeJob }
 }
 
+// Lo que el daemon acepta en `telegram` (telegramConfigSchema). El UI envía la
+// forma de array normalizada, o `false` para desactivar (el daemon rechaza el
+// array vacío, por eso "sin destinos" se expresa como false).
+export type TelegramConfig = boolean | TelegramTarget | TelegramDestination[]
+
 export interface CronJobInput {
   id: string
   schedule: string
@@ -202,6 +218,7 @@ export interface CronJobInput {
   label?: string
   silent?: boolean
   enabled?: boolean
+  telegram?: TelegramConfig
 }
 
 // ---------------------------------------------------------------------------

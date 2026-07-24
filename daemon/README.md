@@ -94,10 +94,22 @@ The real boundary is the preamble + no destructive tools by default
 `id` is the immutable history key (`conversations.prompt === id`). Runs post to
 the app's run bus with `source:'cron'` and surface in `/ops`, the Automatizaciones
 thread, and the brain's Acciones room. `agentId` picks which agent (below) runs the
-job; omit it to use the registry default. `telegram: true` also pushes the run's
-result/error straight to every id in `TELEGRAM_ALLOWED_USER_IDS` — daemon-side only,
-no-ops if Telegram isn't configured (see `daemon/src/channels/telegram/bot.ts`'s
-`broadcastToAllowed`).
+job; omit it to use the registry default.
+
+`telegram` controls where the run's result/error is delivered (daemon-side only;
+no-ops if Telegram isn't configured). Backward-compatible union (PRP 14):
+
+- `true` → DM every id in `TELEGRAM_ALLOWED_USER_IDS` (legacy behavior).
+- `false` / omitted → no Telegram delivery.
+- `{ "chatId": "-100…", "threadId": 2 }` → post to a group/supergroup, optionally a
+  forum topic (`message_thread_id`). `chatId` must be numeric; `threadId` optional.
+- `[ "allowlist", { "chatId": "-100…" } ]` → any mix. **The explicit destination
+  replaces the broadcast** — a bare `{chatId}` does NOT also DM the allowlist.
+
+The bot must be a member of the target group with permission to post (and to post in
+the topic). Editable from Settings → `/cron` (owner/admin) or `crons.json` directly.
+See `daemon/src/channels/telegram/bot.ts`'s `sendTo`/`broadcastToAllowed` and
+`telegramDestinations` in `daemon/src/scheduler/types.ts`.
 
 ## Agent fleet (multi-agent epic PRP 01, storage moved to Supabase in PRP 13)
 
