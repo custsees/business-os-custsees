@@ -1,6 +1,13 @@
 # PRP-01 — Deck data layer: inventory scanner + APIs
 
-> **Status: DRAFT — awaiting owner review.**
+> **Status: DONE (2026-07-25).** Shipped on `deck-01-data-layer` → fork main →
+> origin PR #18. Deviations from the draft: transcript endpoint keys by
+> `sdkSessionId` (not chatKey — chatKey can be null); transcript location is
+> 100% the SDK's (`listSessions`/`getSessionMessages`), filtered to
+> `cwd === AGENT_HOME` so a dev machine's own Claude Code sessions never
+> pollute the inventory (found live: Bash x915 leaking in). Live-smoked against
+> the real daemon: 9 agent sessions, real tool usage, transcript guard 404s
+> foreign sessions.
 
 ## Goal
 

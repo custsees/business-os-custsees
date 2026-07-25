@@ -1,6 +1,9 @@
 # PRP-02 — Deck shell + Home dashboard
 
-> **Status: DRAFT — awaiting owner review. Depends on PRP-01.**
+> **Status: DONE (2026-07-25).** Shipped on `deck-02-shell-home` → fork main →
+> origin PR #19. Includes a demo-data mode (header toggle → `?mock=1`) beyond
+> the draft, so every widget can be reviewed fully populated. Owner visual
+> review pending — feedback may adjust styling in a follow-up.
 
 ## Goal
 
