@@ -12,6 +12,7 @@
   },
   "nav": {
     "chat": "Chat",
+    "deck": "Deck",
     "board": "Board",
     "calendar": "Calendar",
     "canvas": "Canvas",
