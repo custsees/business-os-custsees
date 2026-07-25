@@ -13,6 +13,8 @@ import { z } from 'zod'
 const skillManifestSchema = z.object({
   name: z.string().min(1),
   description: z.string().optional(),
+  /** Eje de agrupación para el Command Deck (filtros, gráficas por categoría). Ausente ⇒ 'general'. */
+  category: z.string().optional(),
   tools: z.array(z.string()).default([]),
   mcpServers: z.array(z.string()).optional(),
 })
@@ -22,6 +24,7 @@ export type SkillManifest = z.infer<typeof skillManifestSchema>
 export interface Skill {
   name: string
   description?: string
+  category?: string
   /** Contenido de SKILL.md — se añade al system prompt del agente que lo equipa. */
   promptFragment: string
   tools: string[]
@@ -60,6 +63,7 @@ export function loadSkill(skillsDir: string, name: string): Skill {
   return {
     name: parsed.data.name,
     description: parsed.data.description,
+    category: parsed.data.category,
     promptFragment,
     tools: parsed.data.tools,
   }

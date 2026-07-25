@@ -45,6 +45,7 @@ export interface DeckCronInfo {
   status: 'active' | 'paused' | 'running'
   nextRun: string | null
   lastRun: string | null
+  lastStatus: 'ok' | 'error' | null
   lastResultPreview: string | null
 }
 
