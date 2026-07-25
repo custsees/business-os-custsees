@@ -59,6 +59,24 @@
       "emptyAgents": "Sin flota configurada — crea agentes en Settings → Agentes.",
       "emptyProjects": "Sin proyectos en el board — créalos desde /board."
     },
+    "timeline": {
+      "series": {
+        "all": "Todo",
+        "conversations": "Conversaciones",
+        "tasksCompleted": "Tareas completadas",
+        "cronRuns": "Corridas de cron"
+      },
+      "weekday": {
+        "sun": "D", "mon": "L", "tue": "M", "wed": "M", "thu": "J", "fri": "V", "sat": "S"
+      },
+      "less": "menos",
+      "more": "más",
+      "empty": "Sin actividad en los últimos 90 días.",
+      "conversationsCount": "{count, plural, one {# conversación} other {# conversaciones}}",
+      "tasksCount": "{count, plural, one {# tarea completada} other {# tareas completadas}}",
+      "cronCount": "{count, plural, one {# corrida de cron} other {# corridas de cron}}",
+      "noSessionsThisDay": "Sin sesiones registradas ese día."
+    },
     "projects": {
       "activeProjects": "Proyectos activos",
       "noActiveProjects": "Sin proyectos activos.",

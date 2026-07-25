@@ -33,6 +33,7 @@ import { CronsView } from './library/CronsView'
 import { MapView } from './map/MapView'
 import { SessionsView } from './sessions/SessionsView'
 import { ProjectsView } from './projects/ProjectsView'
+import { TimelineView } from './timeline/TimelineView'
 
 interface RailItem {
   id: DeckViewId
@@ -199,7 +200,10 @@ export function DeckShell() {
             )
           )}
           {view === 'projects' && <ProjectsView demo={demo} />}
-          {view !== 'home' && view !== 'skills' && view !== 'agents' && view !== 'crons' && view !== 'map' && view !== 'sessions' && view !== 'projects' && <ComingSoon view={view} />}
+          {view === 'timeline' && (
+            overview ? <TimelineView overview={overview} /> : <div className="deck-card deck-skeleton h-[220px]" />
+          )}
+          {view !== 'home' && view !== 'skills' && view !== 'agents' && view !== 'crons' && view !== 'map' && view !== 'sessions' && view !== 'projects' && view !== 'timeline' && <ComingSoon view={view} />}
         </main>
       </div>
     </div>

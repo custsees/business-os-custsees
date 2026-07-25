@@ -2183,6 +2183,24 @@ nextjs-portal,
   pointer-events: none;
 }
 
+.deck-heat-cell {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  background: var(--card-hover);
+  border: 1px solid var(--border-subtle);
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+.deck-heat-cell:hover { transform: scale(1.25); }
+.deck-heat-l0 { background: var(--card-hover); }
+.deck-heat-l1 { background: rgba(var(--primary-rgb), 0.28); border-color: transparent; }
+.deck-heat-l2 { background: rgba(var(--primary-rgb), 0.5); border-color: transparent; }
+.deck-heat-l3 { background: rgba(var(--primary-rgb), 0.74); border-color: transparent; }
+.deck-heat-l4 { background: var(--primary); border-color: transparent; }
+.deck-heat-selected { outline: 2px solid var(--primary); outline-offset: 1px; }
+
 .deck-graph-legend {
   position: absolute;
   right: 10px;

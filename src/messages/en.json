@@ -59,6 +59,24 @@
       "emptyAgents": "No fleet configured — create agents in Settings → Agents.",
       "emptyProjects": "No projects on the board — create them from /board."
     },
+    "timeline": {
+      "series": {
+        "all": "All",
+        "conversations": "Conversations",
+        "tasksCompleted": "Tasks completed",
+        "cronRuns": "Cron runs"
+      },
+      "weekday": {
+        "sun": "S", "mon": "M", "tue": "T", "wed": "W", "thu": "T", "fri": "F", "sat": "S"
+      },
+      "less": "less",
+      "more": "more",
+      "empty": "No activity in the last 90 days.",
+      "conversationsCount": "{count, plural, one {# conversation} other {# conversations}}",
+      "tasksCount": "{count, plural, one {# task completed} other {# tasks completed}}",
+      "cronCount": "{count, plural, one {# cron run} other {# cron runs}}",
+      "noSessionsThisDay": "No sessions recorded that day."
+    },
     "projects": {
       "activeProjects": "Active projects",
       "noActiveProjects": "No active projects.",
