@@ -1,6 +1,29 @@
 # PRP-05 — Sessions, Projects, Timeline
 
-> **Status: DRAFT — awaiting owner review. Depends on PRP-01/02.**
+> **Status: DONE (2026-07-26).** Shipped on
+> `deck-05-sessions-projects-timeline` → fork main → origin PR #22.
+> Deviations from the draft, all corrections toward the real data model
+> (discovered while implementing, not scope cuts for convenience):
+> - **Sessions view reads `overview.inventory.sessions` directly** (already
+>   fetched by the daemon in PRP-01), not a new `/api/deck/sessions` query
+>   against the `conversations` table. `conversations` is a generic agent-run
+>   log (cron/telegram/web) with no `chatKey`/`resumable`/transcript link —
+>   it cannot back the transcript viewer or Resume. The route built in PRP-01
+>   for this purpose was removed before ever being used by UI, to avoid
+>   shipping dead/misleading code. Source/status filters from the original
+>   draft are dropped accordingly (not available on SDK-transcript sessions);
+>   agent + resumable-only filters ship instead.
+> - **Resume** required one small addition outside `features/deck`:
+>   `ChatPanel` gained `/chat?sessionId=<chatKey>` deep-link support, mirrored
+>   from its existing service-worker `open-chat-session` message handler.
+> - **Projects view has no time-series sparkline** (would need a new
+>   per-project daily-completion query) — a done/open ratio meter ships
+>   instead, reusing `/api/deck/map` (built in PRP-04) rather than a new route.
+> - **Timeline series are All/Conversations/Tasks/Cron-runs**, not
+>   per-project/per-agent as floated in the draft — those need new daily
+>   aggregation endpoints; the shipped set uses only `overview.activity`,
+>   already fetched. Day-click session matching is a UTC-prefix approximation
+>   (documented inline), not authoritative to the minute.
 
 ## Goal
 
