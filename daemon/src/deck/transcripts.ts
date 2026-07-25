@@ -1,0 +1,167 @@
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { listSessions, getSessionMessages } from '@anthropic-ai/claude-agent-sdk'
+import { config } from '../config.js'
+import { log } from '../log.js'
+
+/**
+ * Command Deck (PRP-01) — escaneo de transcripts SDK para estadísticas de uso.
+ * La ubicación/lectura de transcripts es 100% del SDK (listSessions /
+ * getSessionMessages, igual que sessions/transcripts.ts) — aquí solo se
+ * extraen conteos y se cachean incrementalmente por sesión.
+ */
+
+export interface SessionScanStats {
+  sessionId: string
+  turns: number
+  toolCalls: number
+  toolCounts: Record<string, number>
+  /** tool → timestamp ISO del último uso visto (mejor esfuerzo: timestamp de la entrada). */
+  toolLastUsed: Record<string, string>
+  firstAt: string | null
+  lastAt: string | null
+  firstPrompt: string
+  summary: string
+  lastModified: number
+}
+
+interface CacheEntry {
+  lastModified: number
+  fileSize: number
+  stats: SessionScanStats
+}
+
+type ScanCache = Record<string, CacheEntry>
+
+const CACHE_FILE = () => path.join(config.DATA_DIR, 'deck-scan-cache.json')
+
+/**
+ * Extracción pura sobre las entradas crudas del transcript (las mismas que
+ * devuelve getSessionMessages). Defensiva a propósito: el JSONL del SDK no es
+ * un contrato nuestro — cualquier entrada con forma inesperada se ignora.
+ */
+export function extractSessionStats(sessionId: string, entries: unknown[]): Omit<SessionScanStats, 'firstPrompt' | 'summary' | 'lastModified'> {
+  let turns = 0
+  let toolCalls = 0
+  const toolCounts: Record<string, number> = {}
+  const toolLastUsed: Record<string, string> = {}
+  let firstAt: string | null = null
+  let lastAt: string | null = null
+
+  for (const raw of entries) {
+    if (typeof raw !== 'object' || raw === null) continue
+    const entry = raw as { type?: unknown; timestamp?: unknown; message?: unknown }
+    const ts = typeof entry.timestamp === 'string' ? entry.timestamp : null
+    if (ts) {
+      if (!firstAt || ts < firstAt) firstAt = ts
+      if (!lastAt || ts > lastAt) lastAt = ts
+    }
+    const message = (typeof entry.message === 'object' && entry.message !== null)
+      ? entry.message as { role?: unknown; content?: unknown }
+      : undefined
+    const content = Array.isArray(message?.content) ? message.content : undefined
+
+    if (entry.type === 'user') {
+      // Un "turno" = mensaje del humano; los tool_result también llegan como
+      // type:'user', se distinguen por el contenido.
+      const isToolResult = content?.some((c) => typeof c === 'object' && c !== null && (c as { type?: unknown }).type === 'tool_result')
+      if (!isToolResult) turns += 1
+      continue
+    }
+    if (entry.type === 'assistant' && content) {
+      for (const block of content) {
+        if (typeof block !== 'object' || block === null) continue
+        const b = block as { type?: unknown; name?: unknown }
+        if (b.type === 'tool_use' && typeof b.name === 'string') {
+          toolCalls += 1
+          toolCounts[b.name] = (toolCounts[b.name] ?? 0) + 1
+          if (ts) toolLastUsed[b.name] = ts
+        }
+      }
+    }
+  }
+
+  return { sessionId, turns, toolCalls, toolCounts, toolLastUsed, firstAt, lastAt }
+}
+
+async function readCache(): Promise<ScanCache> {
+  try {
+    return JSON.parse(await fs.readFile(CACHE_FILE(), 'utf8')) as ScanCache
+  } catch {
+    return {}
+  }
+}
+
+async function writeCache(cache: ScanCache): Promise<void> {
+  const file = CACHE_FILE()
+  const tmp = `${file}.tmp`
+  try {
+    await fs.mkdir(path.dirname(file), { recursive: true })
+    await fs.writeFile(tmp, JSON.stringify(cache), 'utf8')
+    await fs.rename(tmp, file)
+  } catch (err) {
+    // La caché es solo una optimización — un fallo de escritura no rompe el scan.
+    log.warn({ err }, 'deck: no se pudo persistir deck-scan-cache.json')
+  }
+}
+
+export async function invalidateScanCache(): Promise<void> {
+  try {
+    await fs.rm(CACHE_FILE(), { force: true })
+  } catch {
+    /* ya no existe */
+  }
+}
+
+export interface TranscriptScan {
+  available: boolean
+  sessions: SessionScanStats[]
+}
+
+/**
+ * Escanea todos los transcripts SDK. Incremental: sesiones cuya
+ * (lastModified, fileSize) no cambió se sirven desde la caché; `force` ignora
+ * la caché por completo (botón Re-scan).
+ */
+export async function scanTranscripts(force = false): Promise<TranscriptScan> {
+  let listed
+  try {
+    listed = await listSessions()
+  } catch (err) {
+    log.warn({ err }, 'deck: listSessions() falló — transcripts no disponibles')
+    return { available: false, sessions: [] }
+  }
+
+  const cache = force ? {} : await readCache()
+  const next: ScanCache = {}
+  const sessions: SessionScanStats[] = []
+
+  for (const s of listed) {
+    const sessionId = s.sessionId
+    const lastModified = Number(s.lastModified ?? 0)
+    const fileSize = Number((s as { fileSize?: number }).fileSize ?? 0)
+    const cached = cache[sessionId]
+    if (cached && cached.lastModified === lastModified && cached.fileSize === fileSize) {
+      next[sessionId] = cached
+      sessions.push(cached.stats)
+      continue
+    }
+    try {
+      const entries = await getSessionMessages(sessionId)
+      const extracted = extractSessionStats(sessionId, entries)
+      const stats: SessionScanStats = {
+        ...extracted,
+        firstPrompt: s.firstPrompt ?? '',
+        summary: s.summary ?? s.firstPrompt ?? '',
+        lastModified,
+      }
+      next[sessionId] = { lastModified, fileSize, stats }
+      sessions.push(stats)
+    } catch (err) {
+      log.warn({ err, sessionId }, 'deck: no se pudo leer un transcript — se omite')
+    }
+  }
+
+  await writeCache(next)
+  return { available: true, sessions }
+}
