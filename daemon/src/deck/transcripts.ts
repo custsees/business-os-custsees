@@ -3,6 +3,7 @@ import path from 'node:path'
 import { listSessions, getSessionMessages } from '@anthropic-ai/claude-agent-sdk'
 import { config } from '../config.js'
 import { log } from '../log.js'
+import type { DeckTranscriptEntry } from './types.js'
 
 /**
  * Command Deck (PRP-01) — escaneo de transcripts SDK para estadísticas de uso.
@@ -82,6 +83,53 @@ export function extractSessionStats(sessionId: string, entries: unknown[]): Omit
   }
 
   return { sessionId, turns, toolCalls, toolCounts, toolLastUsed, firstAt, lastAt }
+}
+
+/**
+ * Normaliza entradas crudas del transcript al contrato del visor: solo
+ * user/assistant, texto plano + nombres de tools usadas. Entradas sin texto ni
+ * tools (p.ej. tool_results, metadatos del SDK) se omiten.
+ */
+export function normalizeTranscript(entries: unknown[]): DeckTranscriptEntry[] {
+  const out: DeckTranscriptEntry[] = []
+  for (const raw of entries) {
+    if (typeof raw !== 'object' || raw === null) continue
+    const entry = raw as { type?: unknown; timestamp?: unknown; message?: unknown }
+    if (entry.type !== 'user' && entry.type !== 'assistant') continue
+    const timestamp = typeof entry.timestamp === 'string' ? entry.timestamp : null
+    const message = (typeof entry.message === 'object' && entry.message !== null)
+      ? entry.message as { content?: unknown }
+      : undefined
+
+    let text = ''
+    const tools: string[] = []
+    if (typeof message?.content === 'string') {
+      text = message.content
+    } else if (Array.isArray(message?.content)) {
+      const parts: string[] = []
+      for (const block of message.content) {
+        if (typeof block !== 'object' || block === null) continue
+        const b = block as { type?: unknown; text?: unknown; name?: unknown }
+        if (b.type === 'text' && typeof b.text === 'string') parts.push(b.text)
+        else if (b.type === 'tool_use' && typeof b.name === 'string') tools.push(b.name)
+      }
+      text = parts.join('\n').trim()
+    }
+    if (!text && tools.length === 0) continue
+    out.push({ role: entry.type, text, tools, timestamp })
+  }
+  return out
+}
+
+/** Transcript normalizado de una sesión SDK — 'missing' si el SDK ya no la encuentra. */
+export async function readNormalizedTranscript(sdkSessionId: string): Promise<DeckTranscriptEntry[] | 'missing'> {
+  try {
+    const entries = await getSessionMessages(sdkSessionId)
+    return normalizeTranscript(entries)
+  } catch (err) {
+    log.warn({ err, sdkSessionId }, 'deck: transcript no encontrado')
+    return 'missing'
+  }
 }
 
 async function readCache(): Promise<ScanCache> {

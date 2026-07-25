@@ -72,6 +72,18 @@ export interface DeckToolUsage {
   byAgent: Record<string, number>
 }
 
+/**
+ * Entrada normalizada del visor de transcripts (PRP-05 la consume). A propósito
+ * SIN payloads crudos de tools — solo nombres: mantiene secretos/ruido fuera
+ * de la UI.
+ */
+export interface DeckTranscriptEntry {
+  role: 'user' | 'assistant'
+  text: string
+  tools: string[]
+  timestamp: string | null
+}
+
 export interface DeckInventory {
   scannedAt: string
   /** false ⇒ el SDK no encontró transcripts: conteos de uso en 0, jamás inventados. */

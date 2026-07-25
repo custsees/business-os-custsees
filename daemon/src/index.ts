@@ -11,6 +11,7 @@ import { registerAgentRoutes } from './http/routes/agents.js'
 import { registerSessionRoutes } from './http/routes/sessions.js'
 import { registerSynthesizeRoutes } from './http/routes/synthesize.js'
 import { registerScheduleRoutes } from './http/routes/schedule.js'
+import { registerDeckRoutes } from './http/routes/deck.js'
 import { registerTtsRoutes } from './http/routes/tts.js'
 import { scheduler } from './scheduler/scheduler.js'
 import { telegramChannel } from './channels/telegram/bot.js'
@@ -62,6 +63,7 @@ registerAgentRoutes()
 registerSessionRoutes()
 registerSynthesizeRoutes()
 registerScheduleRoutes()
+registerDeckRoutes()
 registerTtsRoutes()
 
 // El puerto HTTP es el segundo cinturón: se liga ANTES de prender el scheduler
