@@ -3,6 +3,7 @@ import path from 'node:path'
 import { listSessions, getSessionMessages } from '@anthropic-ai/claude-agent-sdk'
 import { config } from '../config.js'
 import { log } from '../log.js'
+import { AGENT_HOME } from '../agent/engine.js'
 import type { DeckTranscriptEntry } from './types.js'
 
 /**
@@ -121,9 +122,16 @@ export function normalizeTranscript(entries: unknown[]): DeckTranscriptEntry[] {
   return out
 }
 
-/** Transcript normalizado de una sesión SDK — 'missing' si el SDK ya no la encuentra. */
+/**
+ * Transcript normalizado de una sesión SDK — 'missing' si el SDK ya no la
+ * encuentra O si no es una sesión del agente (en dev, ~/.claude comparte las
+ * sesiones de Claude Code del humano: esas jamás se sirven por esta API).
+ */
 export async function readNormalizedTranscript(sdkSessionId: string): Promise<DeckTranscriptEntry[] | 'missing'> {
   try {
+    const listed = await listSessions()
+    const session = listed.find((s) => s.sessionId === sdkSessionId)
+    if (!session || !isAgentSession(session as { cwd?: string })) return 'missing'
     const entries = await getSessionMessages(sdkSessionId)
     return normalizeTranscript(entries)
   } catch (err) {
@@ -167,14 +175,30 @@ export interface TranscriptScan {
 }
 
 /**
- * Escanea todos los transcripts SDK. Incremental: sesiones cuya
+ * ¿Es una sesión DEL AGENTE de esta instalación? listSessions() devuelve TODO
+ * ~/.claude/projects — en una máquina de desarrollo eso incluye las sesiones
+ * de Claude Code del humano (visto en vivo: Bash x915 contaminando el
+ * inventario). El agente siempre corre con cwd = AGENT_HOME (engine.ts), así
+ * que se filtra por ese campo. Sin `cwd` ⇒ fuera (scoping honesto).
+ */
+function isAgentSession(s: { cwd?: string }): boolean {
+  if (typeof s.cwd !== 'string' || s.cwd.length === 0) return false
+  const a = path.resolve(s.cwd)
+  const b = path.resolve(AGENT_HOME)
+  if (a === b) return true
+  // Windows: rutas case-insensitive (C:\ vs c:\ visto en transcripts reales).
+  return process.platform === 'win32' && a.toLowerCase() === b.toLowerCase()
+}
+
+/**
+ * Escanea los transcripts SDK del agente. Incremental: sesiones cuya
  * (lastModified, fileSize) no cambió se sirven desde la caché; `force` ignora
  * la caché por completo (botón Re-scan).
  */
 export async function scanTranscripts(force = false): Promise<TranscriptScan> {
   let listed
   try {
-    listed = await listSessions()
+    listed = (await listSessions()).filter((s) => isAgentSession(s as { cwd?: string }))
   } catch (err) {
     log.warn({ err }, 'deck: listSessions() falló — transcripts no disponibles')
     return { available: false, sessions: [] }
