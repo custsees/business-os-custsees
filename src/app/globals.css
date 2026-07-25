@@ -2201,6 +2201,15 @@ nextjs-portal,
 .deck-heat-l4 { background: var(--primary); border-color: transparent; }
 .deck-heat-selected { outline: 2px solid var(--primary); outline-offset: 1px; }
 
+/* Command Deck — Recall (PRP-06) */
+.deck-mark {
+  background: rgba(var(--primary-rgb), 0.24);
+  color: var(--foreground);
+  border-radius: 3px;
+  padding: 0 0.15em;
+  font-weight: 600;
+}
+
 .deck-graph-legend {
   position: absolute;
   right: 10px;

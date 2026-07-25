@@ -2,23 +2,12 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { requireDeckAccess } from '@/lib/deck-auth'
 import { createServiceClient } from '@/lib/supabase/service'
+import type { RecallHit } from '@/features/deck/types'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
 const MAX_LIMIT = 20
-
-export interface RecallHit {
-  id: string
-  runId: string
-  agentId: string | null
-  source: string
-  status: string
-  createdAt: string
-  rank: number
-  promptSnippet: string
-  responseSnippet: string
-}
 
 /**
  * Recall keyword search (PRP-06). Dual auth: browser (owner/admin session,

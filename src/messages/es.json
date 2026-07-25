@@ -59,6 +59,25 @@
       "emptyAgents": "Sin flota configurada — crea agentes en Settings → Agentes.",
       "emptyProjects": "Sin proyectos en el board — créalos desde /board."
     },
+    "recall": {
+      "modeLabel": "Modo de Recall",
+      "modeKeyword": "Palabra clave",
+      "modeAsk": "Preguntar",
+      "keywordPlaceholder": "Buscar en todo el historial…",
+      "keywordHint": "Escribe para buscar en cada conversación de esta instalación (chat, Telegram, cron).",
+      "searchFailed": "No se pudo buscar — intenta de nuevo.",
+      "noHits": "Sin resultados para esa búsqueda.",
+      "prompt": "Pregunta",
+      "response": "Respuesta",
+      "askPlaceholder": "Pregunta en lenguaje natural, p. ej. \"¿cuándo decidimos el fallback del calendario?\"",
+      "ask": "Preguntar",
+      "stop": "Detener",
+      "searchingHistory": "Buscando en el historial…",
+      "thinking": "Pensando…",
+      "askError": "No se pudo generar una respuesta.",
+      "askEmpty": "El agente no devolvió una respuesta.",
+      "askHint": "El agente busca en tu historial completo y responde citando lo que encontró."
+    },
     "timeline": {
       "series": {
         "all": "Todo",

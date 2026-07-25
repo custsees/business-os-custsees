@@ -34,6 +34,7 @@ import { MapView } from './map/MapView'
 import { SessionsView } from './sessions/SessionsView'
 import { ProjectsView } from './projects/ProjectsView'
 import { TimelineView } from './timeline/TimelineView'
+import { RecallView } from './recall/RecallView'
 
 interface RailItem {
   id: DeckViewId
@@ -203,7 +204,8 @@ export function DeckShell() {
           {view === 'timeline' && (
             overview ? <TimelineView overview={overview} /> : <div className="deck-card deck-skeleton h-[220px]" />
           )}
-          {view !== 'home' && view !== 'skills' && view !== 'agents' && view !== 'crons' && view !== 'map' && view !== 'sessions' && view !== 'projects' && view !== 'timeline' && <ComingSoon view={view} />}
+          {view === 'recall' && <RecallView />}
+          {view !== 'home' && view !== 'skills' && view !== 'agents' && view !== 'crons' && view !== 'map' && view !== 'sessions' && view !== 'projects' && view !== 'timeline' && view !== 'recall' && <ComingSoon view={view} />}
         </main>
       </div>
     </div>

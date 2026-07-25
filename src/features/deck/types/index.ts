@@ -116,6 +116,20 @@ export interface DeckOverview {
   mock?: boolean
 }
 
+// ── Recall (PRP-06) ──────────────────────────────────────────────────────────
+
+export interface RecallHit {
+  id: string
+  runId: string
+  agentId: string | null
+  source: string
+  status: string
+  createdAt: string
+  rank: number
+  promptSnippet: string
+  responseSnippet: string
+}
+
 export type DeckViewId =
   | 'home'
   | 'skills'

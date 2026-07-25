@@ -59,6 +59,25 @@
       "emptyAgents": "No fleet configured — create agents in Settings → Agents.",
       "emptyProjects": "No projects on the board — create them from /board."
     },
+    "recall": {
+      "modeLabel": "Recall mode",
+      "modeKeyword": "Keyword",
+      "modeAsk": "Ask",
+      "keywordPlaceholder": "Search your whole history…",
+      "keywordHint": "Type to search every conversation in this installation (chat, Telegram, cron).",
+      "searchFailed": "Search failed — try again.",
+      "noHits": "No results for that search.",
+      "prompt": "Prompt",
+      "response": "Response",
+      "askPlaceholder": "Ask in plain language, e.g. \"when did we decide the calendar fallback?\"",
+      "ask": "Ask",
+      "stop": "Stop",
+      "searchingHistory": "Searching history…",
+      "thinking": "Thinking…",
+      "askError": "Could not generate an answer.",
+      "askEmpty": "The agent returned no answer.",
+      "askHint": "The agent searches your full history and answers citing what it found."
+    },
     "timeline": {
       "series": {
         "all": "All",
