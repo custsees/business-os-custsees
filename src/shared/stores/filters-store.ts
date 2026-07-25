@@ -10,6 +10,7 @@ export interface TaskFilters {
   assigneeId: string | null
   labelId: string | null
   status: TaskStatus | null
+  projectId: string | null
   dueHorizon: DueHorizon | null
   search: string
 }
@@ -26,6 +27,7 @@ const DEFAULT_FILTERS: TaskFilters = {
   assigneeId: null,
   labelId: null,
   status: null,
+  projectId: null,
   dueHorizon: null,
   search: '',
 }
@@ -38,6 +40,6 @@ export const useFiltersStore = create<FiltersState>((set, get) => ({
   resetFilters: () => set({ filters: { ...DEFAULT_FILTERS } }),
   hasActiveFilters: () => {
     const f = get().filters
-    return f.priority !== null || f.assigneeId !== null || f.labelId !== null || f.status !== null || f.dueHorizon !== null || f.search.length > 0
+    return f.priority !== null || f.assigneeId !== null || f.labelId !== null || f.status !== null || f.projectId !== null || f.dueHorizon !== null || f.search.length > 0
   },
 }))

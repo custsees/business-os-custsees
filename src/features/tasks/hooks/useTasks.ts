@@ -40,6 +40,8 @@ interface TaskRow {
   parent_task_id: string | null
   position: number
   used_coding_tools: boolean | null
+  project_id: string | null
+  completed_at: string | null
   tenant_id: string | null
   created_at: string | null
   updated_at: string | null
@@ -74,6 +76,8 @@ function transformTask(row: TaskRow): TaskWithAssignees {
     parent_task_id: row.id,
     position: 0,
     used_coding_tools: null,
+    project_id: null,
+    completed_at: null,
     tenant_id: null,
     created_at: null,
     updated_at: null,
@@ -96,6 +100,8 @@ function transformTask(row: TaskRow): TaskWithAssignees {
     parent_task_id: row.parent_task_id,
     position: row.position ?? 0,
     used_coding_tools: row.used_coding_tools,
+    project_id: row.project_id,
+    completed_at: row.completed_at,
     tenant_id: row.tenant_id,
     created_at: row.created_at,
     updated_at: row.updated_at,
@@ -214,6 +220,8 @@ export function useTasks() {
             parent_task_id: updated.parent_task_id as string | null,
             position: updated.position as number ?? 0,
             used_coding_tools: updated.used_coding_tools as boolean | null,
+            project_id: updated.project_id as string | null,
+            completed_at: updated.completed_at as string | null,
             tenant_id: updated.tenant_id as string | null,
             created_at: updated.created_at as string | null,
             updated_at: updated.updated_at as string | null,
