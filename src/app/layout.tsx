@@ -7,6 +7,7 @@ import { PWARegister } from '@/components/PWARegister'
 import { DesktopReloadShortcut } from '@/components/DesktopReloadShortcut'
 import { ThemeProvider } from '@/shared/contexts/theme-context'
 import { AuthProvider } from '@/shared/contexts/auth-context'
+import { ToastProvider } from '@/shared/components/toast'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -118,9 +119,11 @@ export default async function RootLayout({
         <NextIntlClientProvider locale={locale} messages={messages}>
           <ThemeProvider>
             <AuthProvider>
-              {children}
-              <PWARegister />
-              <DesktopReloadShortcut />
+              <ToastProvider>
+                {children}
+                <PWARegister />
+                <DesktopReloadShortcut />
+              </ToastProvider>
             </AuthProvider>
           </ThemeProvider>
         </NextIntlClientProvider>

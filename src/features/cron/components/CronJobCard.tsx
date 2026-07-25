@@ -1,17 +1,21 @@
 'use client'
 import { useState } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
-import { Play, Pause, RotateCw, ChevronDown, ChevronUp, AlertCircle, CheckCircle2, FileText, Loader2, Pencil, Trash2, Send } from 'lucide-react'
+import { Play, Pause, RotateCw, ChevronDown, ChevronUp, AlertCircle, CheckCircle2, FileText, Loader2, Pencil, Trash2, Send, Bot } from 'lucide-react'
 import type { CronJob, CronJobInput, CronRun, TelegramConfig, TelegramDestination, TelegramTarget } from '../hooks/useCronJobs'
+import type { AgentDetail } from '@/features/agents-admin/hooks/useAgentFleet'
 import { cronLabel } from '@/shared/constants/cron-taxonomy'
 import type { Locale } from '@/i18n/config'
 import { LOCALE_TAG } from '@/i18n/config'
+import { Modal } from '@/shared/components/Modal'
+import { useToast } from '@/shared/components/toast'
 
 type MutationOutcome = { ok: true } | { ok: false; error: string }
 
 interface CronJobCardProps {
   job: CronJob
   history?: CronRun[]
+  agents: AgentDetail[]
   onAction: (id: string, action: 'run' | 'pause' | 'resume') => void
   onUpdate: (id: string, patch: Partial<CronJobInput>) => Promise<MutationOutcome>
   onDelete: (id: string) => Promise<MutationOutcome>
@@ -133,9 +137,16 @@ function buildTelegramConfig(f: DeliveryForm): TelegramConfig {
   return dests.length ? dests : false
 }
 
-export function CronJobCard({ job, history, onAction, onUpdate, onDelete }: CronJobCardProps) {
+// Fleet default (etiquetado "(por defecto)" en el selector) — se guarda su id
+// concreto en el form para no tener que representar "sin agentId" en el UI.
+function defaultAgentId(agents: AgentDetail[]): string {
+  return agents.find((a) => a.default)?.id ?? agents[0]?.id ?? ''
+}
+
+export function CronJobCard({ job, history, agents, onAction, onUpdate, onDelete }: CronJobCardProps) {
   const t = useTranslations('ops.cronJobs')
   const locale = useLocale() as Locale
+  const toast = useToast()
   const [showHistory, setShowHistory] = useState(false)
   const [showPrompt, setShowPrompt] = useState(false)
   const [editing, setEditing] = useState(false)
@@ -145,6 +156,7 @@ export function CronJobCard({ job, history, onAction, onUpdate, onDelete }: Cron
     label: job.label ?? cronLabel(job.id),
     schedule: job.schedule,
     prompt: job.prompt,
+    agentId: job.agentId ?? defaultAgentId(agents),
     ...deriveDelivery(job.telegram),
   }))
   const isPaused = job.status === 'paused'
@@ -159,9 +171,18 @@ export function CronJobCard({ job, history, onAction, onUpdate, onDelete }: Cron
     : null
 
   const hasHistory = history && history.length > 0
+  // Agente que corre este job hoy (para el badge fuera de edición).
+  const currentAgent = agents.find((a) => a.id === (job.agentId ?? defaultAgentId(agents)))
+  const selectedAgent = agents.find((a) => a.id === form.agentId)
 
   const openEdit = () => {
-    setForm({ label, schedule: job.schedule, prompt: job.prompt, ...deriveDelivery(job.telegram) })
+    setForm({
+      label,
+      schedule: job.schedule,
+      prompt: job.prompt,
+      agentId: job.agentId ?? defaultAgentId(agents),
+      ...deriveDelivery(job.telegram),
+    })
     setSaveError(null)
     setEditing(true)
   }
@@ -182,19 +203,25 @@ export function CronJobCard({ job, history, onAction, onUpdate, onDelete }: Cron
       schedule: form.schedule,
       prompt: form.prompt,
       telegram: buildTelegramConfig(form),
+      ...(agents.length > 0 && { agentId: form.agentId }),
     })
     setSaving(false)
     if (!result.ok) {
       setSaveError(result.error)
       return
     }
+    toast.success(t('toastSaved'))
     setEditing(false)
   }
 
   const handleDelete = async () => {
     if (!window.confirm(t('confirmDelete', { label }))) return
     const result = await onDelete(job.id)
-    if (!result.ok) setSaveError(result.error)
+    if (!result.ok) {
+      setSaveError(result.error)
+      return
+    }
+    toast.success(t('toastDeleted'))
   }
 
   return (
@@ -238,22 +265,32 @@ export function CronJobCard({ job, history, onAction, onUpdate, onDelete }: Cron
         </div>
       </div>
 
-      {/* Telegram delivery badges */}
-      {job.telegram && job.telegram.length > 0 && (
+      {/* Agent + Telegram delivery badges */}
+      {(currentAgent || (job.telegram && job.telegram.length > 0)) && (
         <div className="flex items-center flex-wrap gap-1.5">
-          <Send size={11} className="text-muted/60 shrink-0" />
-          {job.telegram.includes('allowlist') && (
-            <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-sky-400/10 text-sky-400/80">
-              {t('deliveryBadgeDm')}
+          {currentAgent && (
+            <span className="flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-md bg-primary/10 text-primary/80">
+              <Bot size={10} />
+              {currentAgent.name}
             </span>
           )}
-          {job.telegram.filter(isTarget).map((target, i) => (
-            <span key={i} className="text-[10px] px-1.5 py-0.5 rounded-md bg-indigo-400/10 text-indigo-400/80">
-              {target.threadId != null
-                ? t('deliveryBadgeTopic', { n: target.threadId })
-                : t('deliveryBadgeGroup')}
-            </span>
-          ))}
+          {job.telegram && job.telegram.length > 0 && (
+            <>
+              <Send size={11} className="text-muted/60 shrink-0" />
+              {job.telegram.includes('allowlist') && (
+                <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-sky-400/10 text-sky-400/80">
+                  {t('deliveryBadgeDm')}
+                </span>
+              )}
+              {job.telegram.filter(isTarget).map((target, i) => (
+                <span key={i} className="text-[10px] px-1.5 py-0.5 rounded-md bg-indigo-400/10 text-indigo-400/80">
+                  {target.threadId != null
+                    ? t('deliveryBadgeTopic', { n: target.threadId })
+                    : t('deliveryBadgeGroup')}
+                </span>
+              ))}
+            </>
+          )}
         </div>
       )}
 
@@ -323,89 +360,12 @@ export function CronJobCard({ job, history, onAction, onUpdate, onDelete }: Cron
         )}
       </div>
 
-      {/* Edit form */}
-      {editing && (
-        <div className="space-y-2.5 pt-1 border-t border-blue-400/10">
-          <div>
-            <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldLabel')}</label>
-            <input
-              type="text"
-              value={form.label}
-              onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))}
-              className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
-            />
-          </div>
-          <div>
-            <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldSchedule')}</label>
-            <input
-              type="text"
-              value={form.schedule}
-              onChange={(e) => setForm((f) => ({ ...f, schedule: e.target.value }))}
-              placeholder="* * * * *"
-              className="mt-1 w-full text-[11px] font-mono bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
-            />
-          </div>
-          <div>
-            <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldPrompt')}</label>
-            <textarea
-              value={form.prompt}
-              onChange={(e) => setForm((f) => ({ ...f, prompt: e.target.value }))}
-              rows={4}
-              className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 font-mono resize-y focus:outline-none focus:ring-1 focus:ring-primary/50"
-            />
-          </div>
-
-          {/* Telegram delivery */}
-          <div className="space-y-2 pt-1 border-t border-blue-400/10">
-            <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('deliveryTitle')}</label>
-            <label className="flex items-center gap-2 text-[11px] text-foreground/75 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={form.tgAllowlist}
-                onChange={(e) => setForm((f) => ({ ...f, tgAllowlist: e.target.checked }))}
-                className="accent-primary"
-              />
-              {t('deliveryAllowlist')}
-            </label>
-            <label className="flex items-center gap-2 text-[11px] text-foreground/75 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={form.tgGroup}
-                onChange={(e) => setForm((f) => ({ ...f, tgGroup: e.target.checked }))}
-                className="accent-primary"
-              />
-              {t('deliveryGroup')}
-            </label>
-            {form.tgGroup && (
-              <div className="grid grid-cols-2 gap-2 pl-6">
-                <div>
-                  <label className="text-[10px] text-muted/70">{t('deliveryChatId')}</label>
-                  <input
-                    type="text"
-                    value={form.tgChatId}
-                    onChange={(e) => setForm((f) => ({ ...f, tgChatId: e.target.value }))}
-                    placeholder={t('deliveryChatIdPlaceholder')}
-                    className={`mt-1 w-full text-[11px] font-mono bg-card/60 border rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 ${
-                      chatIdInvalid ? 'border-red-400/50 focus:ring-red-400/50' : 'border-border-subtle focus:ring-primary/50'
-                    }`}
-                  />
-                </div>
-                <div>
-                  <label className="text-[10px] text-muted/70">{t('deliveryThreadId')}</label>
-                  <input
-                    type="number"
-                    min={1}
-                    value={form.tgThreadId}
-                    onChange={(e) => setForm((f) => ({ ...f, tgThreadId: e.target.value }))}
-                    placeholder={t('deliveryThreadIdPlaceholder')}
-                    className="mt-1 w-full text-[11px] font-mono bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-
-          {saveError && <p className="text-[11px] text-red-400/80">{saveError}</p>}
+      {/* Edit modal */}
+      <Modal
+        open={editing}
+        onClose={() => setEditing(false)}
+        title={t('editTitle')}
+        footer={
           <div className="flex items-center gap-2">
             <button
               onClick={handleSave}
@@ -422,8 +382,135 @@ export function CronJobCard({ job, history, onAction, onUpdate, onDelete }: Cron
               {t('cancel')}
             </button>
           </div>
+        }
+      >
+        <div>
+          <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldLabel')}</label>
+          <input
+            type="text"
+            value={form.label}
+            onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))}
+            className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
+          />
         </div>
-      )}
+        <div>
+          <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldSchedule')}</label>
+          <input
+            type="text"
+            value={form.schedule}
+            onChange={(e) => setForm((f) => ({ ...f, schedule: e.target.value }))}
+            placeholder="* * * * *"
+            className="mt-1 w-full text-[11px] font-mono bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
+          />
+        </div>
+        <div>
+          <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldPrompt')}</label>
+          <textarea
+            value={form.prompt}
+            onChange={(e) => setForm((f) => ({ ...f, prompt: e.target.value }))}
+            rows={4}
+            className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 font-mono resize-y focus:outline-none focus:ring-1 focus:ring-primary/50"
+          />
+        </div>
+
+        {/* Agente que corre el job — skills/tools son del agente (solo lectura aquí) */}
+        {agents.length > 0 && (
+          <div className="space-y-2 pt-1 border-t border-blue-400/10">
+            <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldAgent')}</label>
+            <select
+              value={form.agentId}
+              onChange={(e) => setForm((f) => ({ ...f, agentId: e.target.value }))}
+              className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
+            >
+              {agents.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}{a.default ? ` (${t('agentDefaultOption')})` : ''}
+                </option>
+              ))}
+            </select>
+            {selectedAgent && (
+              <div className="space-y-1.5 pt-1">
+                {selectedAgent.skills && selectedAgent.skills.length > 0 && (
+                  <div>
+                    <p className="text-[9.5px] text-muted/60 uppercase tracking-wider">{t('agentSkills')}</p>
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      {selectedAgent.skills.map((skill) => (
+                        <span key={skill} className="text-[10px] px-1.5 py-0.5 rounded-full bg-card-hover text-muted/80 font-mono">
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {selectedAgent.effectiveAllowedTools.length > 0 && (
+                  <div>
+                    <p className="text-[9.5px] text-muted/60 uppercase tracking-wider">{t('agentTools')}</p>
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      {selectedAgent.effectiveAllowedTools.map((tool) => (
+                        <span key={tool} className="text-[10px] px-1.5 py-0.5 rounded-full bg-card-hover text-muted/80 font-mono">
+                          {tool.replace('mcp__business-os__', '')}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Telegram delivery */}
+        <div className="space-y-2 pt-1 border-t border-blue-400/10">
+          <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('deliveryTitle')}</label>
+          <label className="flex items-center gap-2 text-[11px] text-foreground/75 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.tgAllowlist}
+              onChange={(e) => setForm((f) => ({ ...f, tgAllowlist: e.target.checked }))}
+              className="accent-primary"
+            />
+            {t('deliveryAllowlist')}
+          </label>
+          <label className="flex items-center gap-2 text-[11px] text-foreground/75 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.tgGroup}
+              onChange={(e) => setForm((f) => ({ ...f, tgGroup: e.target.checked }))}
+              className="accent-primary"
+            />
+            {t('deliveryGroup')}
+          </label>
+          {form.tgGroup && (
+            <div className="grid grid-cols-2 gap-2 pl-6">
+              <div>
+                <label className="text-[10px] text-muted/70">{t('deliveryChatId')}</label>
+                <input
+                  type="text"
+                  value={form.tgChatId}
+                  onChange={(e) => setForm((f) => ({ ...f, tgChatId: e.target.value }))}
+                  placeholder={t('deliveryChatIdPlaceholder')}
+                  className={`mt-1 w-full text-[11px] font-mono bg-card/60 border rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 ${
+                    chatIdInvalid ? 'border-red-400/50 focus:ring-red-400/50' : 'border-border-subtle focus:ring-primary/50'
+                  }`}
+                />
+              </div>
+              <div>
+                <label className="text-[10px] text-muted/70">{t('deliveryThreadId')}</label>
+                <input
+                  type="number"
+                  min={1}
+                  value={form.tgThreadId}
+                  onChange={(e) => setForm((f) => ({ ...f, tgThreadId: e.target.value }))}
+                  placeholder={t('deliveryThreadIdPlaceholder')}
+                  className="mt-1 w-full text-[11px] font-mono bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
+                />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {saveError && <p className="text-[11px] text-red-400/80">{saveError}</p>}
+      </Modal>
 
       {/* Prompt */}
       {showPrompt && job.prompt && (

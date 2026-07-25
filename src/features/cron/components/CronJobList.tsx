@@ -6,6 +6,7 @@ import { CronJobCard } from './CronJobCard'
 import { RefreshCw, WifiOff, MessageCircle, Plus, Loader2 } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useAskAgent } from '@/shared/hooks/useAskAgent'
+import { useAgentFleet } from '@/features/agents-admin/hooks/useAgentFleet'
 
 // "Briefing diario" -> "briefing-diario"; strips anything not alnum/space/dash.
 function slugify(label: string): string {
@@ -101,6 +102,7 @@ export function CronJobList() {
   const t = useTranslations('ops.cronJobs')
   const { jobs, loading, error, offline, offlineReason, configuredUrl, upstreamStatus, detail, refetch, runAction, createJob, updateJob, removeJob } = useCronJobs()
   const { historyByJob, loading: historyLoading, refetch: refetchHistory } = useCronHistory()
+  const { agents } = useAgentFleet()
   const { isOwner } = useAuth()
   const askAgent = useAskAgent()
   const [adding, setAdding] = useState(false)
@@ -221,6 +223,7 @@ export function CronJobList() {
           key={job.id}
           job={job}
           history={historyByJob[job.id]}
+          agents={agents}
           onAction={runAction}
           onUpdate={updateJob}
           onDelete={removeJob}

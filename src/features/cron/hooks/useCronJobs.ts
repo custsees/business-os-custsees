@@ -25,6 +25,8 @@ export interface CronJob {
   status: 'active' | 'paused' | 'running'
   // Destinos ya normalizados por scheduler.list() (nunca la unión cruda).
   telegram?: TelegramDestination[]
+  // Agente del registro que corre este job (ver daemon/src/agent/registry.ts). Ausente ⇒ el agente por defecto.
+  agentId?: string
 }
 
 interface CronState {
@@ -219,6 +221,7 @@ export interface CronJobInput {
   silent?: boolean
   enabled?: boolean
   telegram?: TelegramConfig
+  agentId?: string
 }
 
 // ---------------------------------------------------------------------------

@@ -94,7 +94,10 @@ The real boundary is the preamble + no destructive tools by default
 `id` is the immutable history key (`conversations.prompt === id`). Runs post to
 the app's run bus with `source:'cron'` and surface in `/ops`, the Automatizaciones
 thread, and the brain's Acciones room. `agentId` picks which agent (below) runs the
-job; omit it to use the registry default.
+job; omit it to use the registry default. Editable from `/cron` (owner/admin, PRP 15):
+the edit modal has an agent picker and shows that agent's skills/tools as read-only
+info — skills are a property of the agent, not the cron job, so to change them edit
+the agent in Settings → Agentes, not the cron.
 
 `telegram` controls where the run's result/error is delivered (daemon-side only;
 no-ops if Telegram isn't configured). Backward-compatible union (PRP 14):

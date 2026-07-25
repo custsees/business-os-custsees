@@ -1,8 +1,10 @@
 'use client'
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Loader2, Sparkles } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import type { AgentCapabilities, AgentOption, AgentCreatePayload } from '../hooks/useAgentFleet'
+import { Modal } from '@/shared/components/Modal'
+import { useToast } from '@/shared/components/toast'
 
 type MutationOutcome = { ok: true } | { ok: false; error: string }
 type Role = 'owner' | 'admin' | 'member'
@@ -35,6 +37,7 @@ const emptyForm = (defaultModel: string, defaultEffort: string) => ({
 
 export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }: NewAgentFormProps) {
   const t = useTranslations('settings.agents')
+  const toast = useToast()
   const [form, setForm] = useState(() => emptyForm(models[0]?.value ?? '', efforts[0]?.value ?? ''))
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -61,6 +64,7 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
       setError(result.error)
       return
     }
+    toast.success(t('toastSaved'))
     onDone()
   }
 
@@ -71,11 +75,29 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
   ]
 
   return (
-    <div className="bg-card backdrop-blur-xl border border-dashed border-primary/40 rounded-xl p-4 space-y-3">
-      <div className="flex items-center gap-2">
-        <Sparkles size={13} className="text-primary" />
-        <h3 className="text-sm font-medium text-foreground/85">{t('newAgentTitle')}</h3>
-      </div>
+    <Modal
+      open
+      onClose={onDone}
+      title={t('newAgentTitle')}
+      footer={
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleCreate}
+            disabled={saving || !form.name.trim() || !idValid}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium bg-primary/15 text-primary hover:bg-primary/20 transition-colors disabled:opacity-50 disabled:pointer-events-none"
+          >
+            {saving && <Loader2 size={12} className="animate-spin" />}
+            {t('create')}
+          </button>
+          <button
+            onClick={onDone}
+            className="px-3 py-1.5 rounded-lg text-[11px] font-medium text-muted hover:text-foreground/85 transition-colors"
+          >
+            {t('cancel')}
+          </button>
+        </div>
+      }
+    >
       <p className="text-[10px] text-muted/70">{t('newAgentHint')}</p>
 
       {error && <p className="text-[11px] text-red-400/80">{error}</p>}
@@ -234,23 +256,6 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
           ))}
         </div>
       </div>
-
-      <div className="flex items-center gap-2 pt-1">
-        <button
-          onClick={handleCreate}
-          disabled={saving || !form.name.trim() || !idValid}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium bg-primary/15 text-primary hover:bg-primary/20 transition-colors disabled:opacity-50 disabled:pointer-events-none"
-        >
-          {saving && <Loader2 size={12} className="animate-spin" />}
-          {t('create')}
-        </button>
-        <button
-          onClick={onDone}
-          className="px-3 py-1.5 rounded-lg text-[11px] font-medium text-muted hover:text-foreground/85 transition-colors"
-        >
-          {t('cancel')}
-        </button>
-      </div>
-    </div>
+    </Modal>
   )
 }

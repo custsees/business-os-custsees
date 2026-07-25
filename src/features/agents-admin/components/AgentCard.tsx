@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Pencil, Loader2, FileText, Star, ChevronDown, ChevronUp, Ban } from 'lucide-react'
 import type { AgentDetail, AgentCapabilities, AgentOption, AgentPatch } from '../hooks/useAgentFleet'
+import { Modal } from '@/shared/components/Modal'
+import { useToast } from '@/shared/components/toast'
 
 type MutationOutcome = { ok: true } | { ok: false; error: string }
 type Role = 'owner' | 'admin' | 'member'
@@ -22,6 +24,7 @@ function toggleInArray(arr: string[], value: string): string[] {
 
 export function AgentCard({ agent, capabilities, models, efforts, onUpdate, onDisable }: AgentCardProps) {
   const t = useTranslations('settings.agents')
+  const toast = useToast()
   const [editing, setEditing] = useState(false)
   const [showPersona, setShowPersona] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -78,6 +81,7 @@ export function AgentCard({ agent, capabilities, models, efforts, onUpdate, onDi
       setSaveError(result.error)
       return
     }
+    toast.success(t('toastSaved'))
     setEditing(false)
   }
 
@@ -85,14 +89,22 @@ export function AgentCard({ agent, capabilities, models, efforts, onUpdate, onDi
     setMakingDefault(true)
     const result = await onUpdate(agent.id, { default: true })
     setMakingDefault(false)
-    if (!result.ok) setSaveError(result.error)
+    if (!result.ok) {
+      setSaveError(result.error)
+      return
+    }
+    toast.success(t('toastSaved'))
   }
 
   const handleDisable = async () => {
     setDisabling(true)
     const result = await onDisable(agent.id)
     setDisabling(false)
-    if (!result.ok) setSaveError(result.error)
+    if (!result.ok) {
+      setSaveError(result.error)
+      return
+    }
+    toast.success(t('toastSaved'))
   }
 
   const otherAgentIds = capabilities.agentIds.filter((id) => id !== agent.id)
@@ -176,9 +188,30 @@ export function AgentCard({ agent, capabilities, models, efforts, onUpdate, onDi
         </button>
       </div>
 
-      {/* Edit form */}
-      {editing && (
-        <div className="space-y-2.5 pt-1 border-t border-blue-400/10">
+      {/* Edit modal */}
+      <Modal
+        open={editing}
+        onClose={() => setEditing(false)}
+        title={t('editTitle')}
+        footer={
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleSave}
+              disabled={saving || !form.name.trim()}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium bg-primary/15 text-primary hover:bg-primary/20 transition-colors disabled:opacity-50 disabled:pointer-events-none"
+            >
+              {saving && <Loader2 size={12} className="animate-spin" />}
+              {t('save')}
+            </button>
+            <button
+              onClick={() => setEditing(false)}
+              className="px-3 py-1.5 rounded-lg text-[11px] font-medium text-muted hover:text-foreground/85 transition-colors"
+            >
+              {t('cancel')}
+            </button>
+          </div>
+        }
+      >
           <div>
             <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldName')}</label>
             <input
@@ -324,24 +357,8 @@ export function AgentCard({ agent, capabilities, models, efforts, onUpdate, onDi
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handleSave}
-              disabled={saving || !form.name.trim()}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium bg-primary/15 text-primary hover:bg-primary/20 transition-colors disabled:opacity-50 disabled:pointer-events-none"
-            >
-              {saving && <Loader2 size={12} className="animate-spin" />}
-              {t('save')}
-            </button>
-            <button
-              onClick={() => setEditing(false)}
-              className="px-3 py-1.5 rounded-lg text-[11px] font-medium text-muted hover:text-foreground/85 transition-colors"
-            >
-              {t('cancel')}
-            </button>
-          </div>
-        </div>
-      )}
+          {saveError && <p className="text-[11px] text-red-400/80">{saveError}</p>}
+      </Modal>
 
       {/* Effective tools (read-only preview) */}
       <div className="flex flex-wrap gap-1 pt-1">

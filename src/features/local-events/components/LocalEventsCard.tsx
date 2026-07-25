@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { Newspaper, Plus, Trash2, Save } from 'lucide-react'
 import { useLocalEventSources } from '../hooks/useLocalEventSources'
 import { useLocalEventPreferences } from '../hooks/useLocalEventPreferences'
+import { useToast } from '@/shared/components/toast'
 
 function parseCsv(value: string): string[] {
   return value.split(',').map((s) => s.trim()).filter(Boolean)
@@ -15,6 +16,8 @@ function parseAges(value: string): number[] {
 
 export function LocalEventsCard() {
   const t = useTranslations('settings.localEvents')
+  const tCommon = useTranslations('common')
+  const toast = useToast()
   const { loading: sourcesLoading, sources, addSource, toggleSource, removeSource } = useLocalEventSources()
   const { loading: prefsLoading, preferences, save } = useLocalEventPreferences()
 
@@ -47,6 +50,7 @@ export function LocalEventsCard() {
       await addSource(newUrl.trim(), newLabel.trim() || undefined)
       setNewUrl('')
       setNewLabel('')
+      toast.success(tCommon('toast.saved'))
     } catch (err) {
       setSourceError(err instanceof Error ? err.message : t('addError'))
     } finally {
@@ -59,7 +63,7 @@ export function LocalEventsCard() {
     setPrefsMsg(null)
     try {
       await save({ location, interests: parseCsv(interests), ages: parseAges(ages), notes })
-      setPrefsMsg({ type: 'success', text: t('saved') })
+      toast.success(t('saved'))
     } catch (err) {
       setPrefsMsg({ type: 'error', text: err instanceof Error ? err.message : t('error') })
     } finally {

@@ -73,7 +73,7 @@ export async function GET() {
   }
 }
 
-// Crea un job nuevo. Body = { id, schedule, prompt, label?, silent?, enabled?, model?, effort?, timeoutMs?, agentId? }.
+// Crea un job nuevo. Body = { id, schedule, prompt, label?, silent?, enabled?, model?, effort?, timeoutMs?, agentId?, telegram? }.
 export async function POST(req: NextRequest) {
   if (!(await isCronOwnerOrAdmin())) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
