@@ -1,6 +1,30 @@
 # PRP-06 — Recall: search my whole history
 
-> **Status: DRAFT — awaiting owner review. Depends on PRP-01/02/05.**
+> **Status: DONE (2026-07-26).** Shipped on `deck-06-recall` → fork main →
+> origin PR #23. Deviations, both simplifications enabled by an existing
+> primitive the draft hadn't accounted for:
+> - **Ask mode needed no new daemon route.** The daemon already has
+>   `POST /synthesize` — a one-shot, ephemeral, non-session-persisted turn
+>   (`ephemeral: true` in `engine.ts`, used today by the Artificial Brain's
+>   synthesis panel). Ephemeral only skips session persistence; the resolved
+>   agent's full `effectiveAllowedTools` — including the new `search_history`
+>   — still applies. `/api/deck/ask` just proxies to it with a
+>   search-first-then-answer instruction wrapped around the question, mirroring
+>   `/api/cerebro/synthesize`'s SSE passthrough pattern exactly.
+> - **No citation deep-links into Sessions.** `search_history`/Keyword mode
+>   search the `conversations` table (the complete run log: web/cron/telegram);
+>   the Sessions view (PRP-05) is keyed by the daemon's SDK `sdkSessionId`.
+>   These are two honestly-different lenses over history with no shared key —
+>   forcing a link between them would fabricate a connection the data doesn't
+>   have. Ask mode's answer is the model's own prose (which already cites
+>   dates/content); a "searching history…" indicator shows when the tool
+>   fires, but tool *results* aren't independently re-rendered as clickable
+>   citations (the daemon's SSE translator has no `tool_result` event to hook).
+> - Migration ships as **two** files: the generated `fts` column (already
+>   planned) plus a small `search_conversations()` SQL function for
+>   `ts_rank`/`ts_headline` (PostgREST can't express those in an ad-hoc
+>   `.select()` string) — both applied to the live Supabase project and
+>   smoke-tested directly via `.rpc()` before wiring the route.
 
 ## Goal
 
