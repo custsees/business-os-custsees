@@ -30,6 +30,14 @@
       "silent": true,
       "telegram": true,
       "agentId": "events-scout"
+    },
+    {
+      "id": "reporte-topic-ejemplo",
+      "label": "Reporte a un forum topic (ejemplo)",
+      "schedule": "0 9 * * 1",
+      "prompt": "Arma el reporte semanal para el grupo. Usa **negritas** para los títulos. Sé breve.",
+      "silent": true,
+      "telegram": { "chatId": "-1004328014268", "threadId": 2 }
     }
   ]
 }

@@ -4,7 +4,7 @@ import { cronState } from './state.js'
 import { log } from '../log.js'
 import { registry } from '../agent/registry.js'
 import { telegramChannel } from '../channels/telegram/bot.js'
-import type { CronJobConfig } from './types.js'
+import { telegramDestinations, type CronJobConfig } from './types.js'
 
 // Guarda anti-solape: un job que sigue corriendo no dispara su siguiente fire.
 const running = new Set<string>()
@@ -14,17 +14,25 @@ export function isRunning(id: string): boolean {
 }
 
 /**
- * Envía el resultado (o error) a Telegram para jobs con `telegram: true`.
+ * Envía el resultado (o error) a cada destino de Telegram del job (DMs del
+ * allowlist y/o grupos/forum topics — ver telegramDestinations). El destino
+ * explícito reemplaza el broadcast; ambos comparten sendTo (chunking + HTML).
  * Fire-and-forget: nunca debe bloquear ni fallar el resto del run -- un
  * outage de Telegram no debe afectar el reporte a conversations/push.
  */
 function maybeSendTelegram(job: CronJobConfig, text: string, isError: boolean): void {
-  if (!job.telegram) return
-  // toTelegramChunks (llamado dentro de broadcastToAllowed) convierte markdown
-  // ligero -> HTML de Telegram -- usar **negritas** aquí, nunca HTML crudo
-  // (se escaparía literal, ver format.ts's escapeHtml).
+  const destinations = telegramDestinations(job)
+  if (destinations.length === 0) return
+  // sendTo/broadcastToAllowed convierten markdown ligero -> HTML de Telegram
+  // -- usar **negritas** aquí, nunca HTML crudo (se escaparía literal, ver
+  // format.ts's escapeHtml).
   const body = isError ? `⚠️ **${job.label ?? job.id}** falló:\n\n${text}` : text
-  void telegramChannel.broadcastToAllowed(body).catch((err) => log.warn({ err, jobId: job.id }, 'envío a telegram falló'))
+  for (const dest of destinations) {
+    const send = dest === 'allowlist'
+      ? telegramChannel.broadcastToAllowed(body)
+      : telegramChannel.sendTo(dest.chatId, body, { threadId: dest.threadId })
+    void Promise.resolve(send).catch((err) => log.warn({ err, jobId: job.id, dest }, 'envío a telegram falló'))
+  }
 }
 
 /**

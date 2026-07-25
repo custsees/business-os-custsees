@@ -4,7 +4,7 @@ import { log } from '../log.js'
 import { loadCronConfig, writeCronConfig } from './config.js'
 import { cronState } from './state.js'
 import { runJob, isRunning } from './run-job.js'
-import { cronJobSchema, type CronJobConfig, type ScheduleTask } from './types.js'
+import { cronJobSchema, telegramDestinations, type CronJobConfig, type ScheduleTask } from './types.js'
 
 export type MutationResult =
   | { ok: true }
@@ -57,6 +57,7 @@ class Scheduler {
         last_result: st.lastResult,
         status: isRunning(job.id) ? 'running' : st.paused ? 'paused' : 'active',
         prompt: job.prompt,
+        telegram: telegramDestinations(job),
       })
     }
     return { tasks, tz: config.CRON_TZ }

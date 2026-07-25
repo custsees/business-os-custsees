@@ -32,11 +32,45 @@ class TelegramChannel implements ChannelAdapter {
   }
 
   /**
-   * Envío proactivo (fuera de un update entrante) a cada chat de
-   * TELEGRAM_ALLOWED_USER_IDS -- usado por crons con `telegram: true`
-   * (ver scheduler/run-job.ts). No-op silencioso (solo log) si el canal
-   * nunca arrancó (sin TELEGRAM_BOT_TOKEN) o el allowlist está vacío --
-   * un cron nunca debe fallar porque Telegram no esté configurado.
+   * Envío proactivo a UN chat: DM, grupo o forum topic (message_thread_id).
+   * Usado por crons con destino Telegram (ver scheduler/run-job.ts). Parte el
+   * texto en chunks ≤4096 y convierte markdown ligero -> HTML. Reintenta cada
+   * chunk sin parse_mode si el parse HTML falla (paridad con handlers.ts).
+   * Devuelve true SOLO si todos los chunks llegaron -- no-op (false) si el
+   * canal nunca arrancó.
+   */
+  async sendTo(chatId: string, text: string, opts: { threadId?: number } = {}): Promise<boolean> {
+    if (!this.bot) {
+      log.info({ chatId }, 'sendTo: canal Telegram no iniciado — se omite')
+      return false
+    }
+    const base: Record<string, unknown> = {}
+    if (opts.threadId !== undefined) base.message_thread_id = opts.threadId
+    const chunks = toTelegramChunks(text)
+    let allSent = true
+    for (const chunk of chunks) {
+      try {
+        await this.bot.api.sendMessage(Number(chatId), chunk, { ...base, parse_mode: 'HTML' })
+      } catch (err) {
+        // Reintento sin HTML: un parse fallido no debe perder el mensaje entero.
+        try {
+          await this.bot.api.sendMessage(Number(chatId), chunk, base)
+        } catch (err2) {
+          allSent = false
+          log.warn({ err: err2, chatId, threadId: opts.threadId }, 'sendTo: envío de chunk falló')
+        }
+      }
+    }
+    if (allSent) log.info({ chatId, threadId: opts.threadId, chunks: chunks.length }, 'sendTo: enviado')
+    return allSent
+  }
+
+  /**
+   * Broadcast a cada chat de TELEGRAM_ALLOWED_USER_IDS (DMs) -- comportamiento
+   * legacy de `telegram: true`. No-op silencioso si el canal nunca arrancó o el
+   * allowlist está vacío: un cron nunca debe fallar porque Telegram no esté
+   * configurado. Una sola ruta de envío (sendTo), así el chunking, el retry sin
+   * HTML y el logging honesto de éxito/fallo aplican por igual a DMs y grupos.
    */
   async broadcastToAllowed(text: string): Promise<void> {
     if (!this.bot) {
@@ -47,17 +81,8 @@ class TelegramChannel implements ChannelAdapter {
       log.info('broadcastToAllowed: TELEGRAM_ALLOWED_USER_IDS vacío — se omite')
       return
     }
-    const chunks = toTelegramChunks(text)
     for (const chatId of allowedTelegramUserIds) {
-      for (const chunk of chunks) {
-        try {
-          await this.bot.api.sendMessage(Number(chatId), chunk, { parse_mode: 'HTML' })
-        } catch (err) {
-          log.warn({ err, chatId }, 'broadcastToAllowed: envío falló')
-          continue
-        }
-      }
-      log.info({ chatId, chunks: chunks.length }, 'broadcastToAllowed: enviado')
+      await this.sendTo(chatId, text)
     }
   }
 }

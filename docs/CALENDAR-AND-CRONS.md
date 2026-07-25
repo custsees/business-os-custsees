@@ -129,7 +129,7 @@ touching `crons.json` by hand.
 | `GET /schedule` | list jobs: `{ id, label?, prompt, schedule, next_run, last_run, last_result, status }` + `tz` — `next_run`/`last_run` are **ISO 8601 strings**, not epoch-seconds |
 | `POST /schedule/:id/run` | run now |
 | `POST /schedule/:id/pause` / `.../resume` | pause / resume |
-| `POST /schedule` | create a job — body is the full job config (`id, schedule, prompt, label?, silent?, enabled?, model?, effort?, timeoutMs?, agentId?, telegram?`); `409` on a duplicate id, `400` on an invalid schedule/body |
+| `POST /schedule` | create a job — body is the full job config (`id, schedule, prompt, label?, silent?, enabled?, model?, effort?, timeoutMs?, agentId?, telegram?`); `409` on a duplicate id, `400` on an invalid schedule/body (incl. a non-numeric Telegram `chatId` or non-positive `threadId`) |
 | `PUT /schedule/:id` | edit a job — body is a partial patch; the id is immutable (a body with a different `id` is rejected with `400`) |
 | `DELETE /schedule/:id` | delete a job — stops it and removes it from `crons.json`; does **not** erase its run history (ids stay queryable even after deletion) |
 
@@ -149,15 +149,33 @@ and — unless `silent` — is injected into the "Automatizaciones" chat thread 
 owner's phone with a deep-link. This is what feeds the **Acciones** room of the Artificial
 Brain and the **Cron History** panel.
 
-### Telegram delivery (`telegram: true`)
+### Telegram delivery (`telegram`)
 
-A job with `telegram: true` in its config also gets its result (or error) pushed straight to
-Telegram — to every chat id in `TELEGRAM_ALLOWED_USER_IDS` (same allowlist that already gates
-who can talk to the bot; set `TELEGRAM_BOT_TOKEN`/`TELEGRAM_ALLOWED_USER_IDS` in `daemon/.env`
-per `daemon/.env.example`, then message the bot `/chatid` to find your own id). This is
-entirely daemon-side (`daemon/src/channels/telegram/bot.ts`'s
-`broadcastToAllowed`) — the app is never involved, and it no-ops silently (just a log line) if
-Telegram isn't configured for this installation, so it's always safe to leave the flag on.
+A job's `telegram` field controls where its result (or error) gets pushed. It's a
+backward-compatible union (PRP 14):
+
+| Value | Delivers to |
+|---|---|
+| `true` | DM every id in `TELEGRAM_ALLOWED_USER_IDS` (legacy — the same allowlist that gates who can talk to the bot) |
+| `false` / omitted | nothing |
+| `{ "chatId": "-1004328014268", "threadId": 2 }` | a group/supergroup, optionally a forum topic (`message_thread_id`) |
+| `[ "allowlist", { "chatId": "-100…" } ]` | any mix of the above |
+
+**The explicit destination replaces the broadcast**: a bare `{chatId}` posts to that
+group and does *not* also DM the allowlist. To get both, list them explicitly. `chatId`
+must be numeric (a supergroup id like `-1004328014268`, not a `@username`); `threadId`
+is the topic's `message_thread_id`, omitted for the group's main chat.
+
+For a group/topic destination the bot must be **a member of that group with permission
+to post** (and to post in the topic). Find a supergroup's numeric id by adding the bot
+and checking the daemon logs, or via a Telegram client that exposes it.
+
+Delivery is entirely daemon-side (`daemon/src/channels/telegram/bot.ts`'s `sendTo` /
+`broadcastToAllowed`, fed by `telegramDestinations` in
+`daemon/src/scheduler/types.ts`) — the app is never involved, and it no-ops silently
+(just a log line) if Telegram isn't configured. The agent never sees the bot token or
+any chat id; the channel owns delivery. Editable from Settings → `/cron` (owner/admin,
+per-job "Telegram delivery" section) or by editing `crons.json` directly.
 
 The pushed text goes through the same markdown→Telegram-HTML formatter used for normal bot
 replies (`**bold**`, `` `code` ``, single `*` → italic — no tables/nested lists), so write the
