@@ -32,6 +32,7 @@ import { AgentsView } from './library/AgentsView'
 import { CronsView } from './library/CronsView'
 import { MapView } from './map/MapView'
 import { SessionsView } from './sessions/SessionsView'
+import { ProjectsView } from './projects/ProjectsView'
 
 interface RailItem {
   id: DeckViewId
@@ -197,7 +198,8 @@ export function DeckShell() {
               </div>
             )
           )}
-          {view !== 'home' && view !== 'skills' && view !== 'agents' && view !== 'crons' && view !== 'map' && view !== 'sessions' && <ComingSoon view={view} />}
+          {view === 'projects' && <ProjectsView demo={demo} />}
+          {view !== 'home' && view !== 'skills' && view !== 'agents' && view !== 'crons' && view !== 'map' && view !== 'sessions' && view !== 'projects' && <ComingSoon view={view} />}
         </main>
       </div>
     </div>

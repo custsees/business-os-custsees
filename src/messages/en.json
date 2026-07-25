@@ -59,6 +59,16 @@
       "emptyAgents": "No fleet configured — create agents in Settings → Agents.",
       "emptyProjects": "No projects on the board — create them from /board."
     },
+    "projects": {
+      "activeProjects": "Active projects",
+      "noActiveProjects": "No active projects.",
+      "closedProjects": "{count, plural, one {# closed project} other {# closed projects}}",
+      "closed": "Closed",
+      "openTasks": "{count, plural, one {# open task} other {# open tasks}}",
+      "doneTasks": "{count, plural, one {# done} other {# done}}",
+      "noProjects": "No projects — create them from /board.",
+      "loadFailed": "Could not load projects."
+    },
     "sessions": {
       "untitled": "Untitled",
       "resumable": "Resumable",

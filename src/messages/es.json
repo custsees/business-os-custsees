@@ -59,6 +59,16 @@
       "emptyAgents": "Sin flota configurada — crea agentes en Settings → Agentes.",
       "emptyProjects": "Sin proyectos en el board — créalos desde /board."
     },
+    "projects": {
+      "activeProjects": "Proyectos activos",
+      "noActiveProjects": "Sin proyectos activos.",
+      "closedProjects": "{count, plural, one {# proyecto cerrado} other {# proyectos cerrados}}",
+      "closed": "Cerrado",
+      "openTasks": "{count, plural, one {# tarea abierta} other {# tareas abiertas}}",
+      "doneTasks": "{count, plural, one {# completada} other {# completadas}}",
+      "noProjects": "Sin proyectos — créalos desde /board.",
+      "loadFailed": "No se pudieron cargar los proyectos."
+    },
     "sessions": {
       "untitled": "Sin título",
       "resumable": "Reanudable",
