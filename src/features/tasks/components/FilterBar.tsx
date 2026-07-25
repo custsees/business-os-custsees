@@ -5,13 +5,15 @@ import { createClient } from '@/lib/supabase/client'
 import { useFiltersStore, type TaskFilters } from '@/shared/stores/filters-store'
 import { PRIORITY_CONFIG, STATUS_CONFIG } from '../utils/priority'
 import { Filter, X, ChevronDown } from 'lucide-react'
-import type { TaskPriority, TaskStatus, Label, Profile } from '@/types/database'
+import type { TaskPriority, TaskStatus, Label, Profile, Project } from '@/types/database'
 
 export function FilterBar() {
   const t = useTranslations('tasks')
+  const tp = useTranslations('tasks.projects')
   const { filters, setFilter, resetFilters, hasActiveFilters } = useFiltersStore()
   const [labels, setLabels] = useState<Label[]>([])
   const [members, setMembers] = useState<Profile[]>([])
+  const [projects, setProjects] = useState<Project[]>([])
   const [dataLoaded, setDataLoaded] = useState(false)
 
   // Dropdowns
@@ -20,12 +22,14 @@ export function FilterBar() {
   const fetchData = useCallback(async () => {
     if (dataLoaded) return
     const supabase = createClient()
-    const [labelsRes, profilesRes] = await Promise.all([
+    const [labelsRes, profilesRes, projectsRes] = await Promise.all([
       supabase.from('labels').select('*').order('name'),
       supabase.from('profiles').select('*').order('full_name'),
+      supabase.from('projects').select('*').order('position'),
     ])
     if (labelsRes.data) setLabels(labelsRes.data as Label[])
     if (profilesRes.data) setMembers(profilesRes.data as Profile[])
+    if (projectsRes.data) setProjects(projectsRes.data as Project[])
     setDataLoaded(true)
   }, [dataLoaded])
 
@@ -65,6 +69,10 @@ export function FilterBar() {
   if (filters.status !== null) {
     const s = STATUS_CONFIG[filters.status]
     activePills.push({ key: 'status', label: `${s.icon} ${t(`status.${s.label}`)}` })
+  }
+  if (filters.projectId) {
+    const project = projects.find((p) => p.id === filters.projectId)
+    if (project) activePills.push({ key: 'projectId', label: tp('filterPill', { name: project.name }), color: project.color })
   }
   if (filters.search) {
     activePills.push({ key: 'search', label: `"${filters.search}"` })

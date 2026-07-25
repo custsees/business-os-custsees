@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { KanbanBoard, ListView } from '@/features/tasks/components'
+import { ProjectRail } from '@/features/projects/components'
 import { useTasks } from '@/features/tasks/hooks/useTasks'
 import { useLayoutStore } from '@/shared/stores/layout-store'
 import { useFiltersStore, type DueHorizon } from '@/shared/stores/filters-store'
@@ -103,6 +104,11 @@ export default function BoardPage() {
             </button>
           ))}
         </div>
+      </div>
+
+      {/* Project chip rail — filter the board by project (PRP 16) */}
+      <div className="px-4 pt-1">
+        <ProjectRail />
       </div>
 
       {/* View content */}

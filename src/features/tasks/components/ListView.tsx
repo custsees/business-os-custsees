@@ -50,6 +50,7 @@ export function ListView() {
       if (filters.assigneeId && !task.assignees.some((a) => a.id === filters.assigneeId)) return false
       if (filters.labelId && !(task.labels ?? []).some((l) => l.id === filters.labelId)) return false
       if (filters.status !== null && task.status !== filters.status) return false
+      if (filters.projectId && task.project_id !== filters.projectId) return false
       if (filters.search && !task.title.toLowerCase().includes(filters.search.toLowerCase())) return false
       return true
     })

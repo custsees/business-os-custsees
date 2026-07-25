@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { useProjectsStore } from '@/shared/stores/projects-store'
 import type { Project } from '@/types/database'
 
 // Project + its live open-task count (tasks not done/archived). The count comes
@@ -30,18 +31,23 @@ interface UpdateInput {
 export function useProjects() {
   const [projects, setProjects] = useState<ProjectWithCount[]>([])
   const [loading, setLoading] = useState(true)
+  const setStore = useProjectsStore((s) => s.setProjects)
 
   const refresh = useCallback(async () => {
     try {
       const res = await fetch('/api/projects', { cache: 'no-store' })
       const json = await res.json().catch(() => ({})) as { projects?: ProjectWithCount[]; error?: string }
-      if (res.ok && json.projects) setProjects(json.projects)
+      if (res.ok && json.projects) {
+        setProjects(json.projects)
+        // Feed the shared color lookup so TaskCards can render their dot.
+        setStore(json.projects.map((p) => ({ id: p.id, name: p.name, color: p.color, status: p.status })))
+      }
     } catch {
       // keep whatever we had; the rail just shows the last good state
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [setStore])
 
   useEffect(() => {
     refresh()
