@@ -68,3 +68,6 @@ supabase/.branches
 supabase/.temp
 *.tsbuildinfo
 .gstack/
+
+# Command Deck keep-alive (PRP-07) — per-installation runtime logs
+/logs/

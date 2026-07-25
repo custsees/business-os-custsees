@@ -21,7 +21,9 @@
     "desktop:smoke": "node scripts/desktop-smoke.mjs",
     "desktop:logs": "tail -f /tmp/business-os-desktop.log",
     "desktop:bundle": "tauri build",
-    "desktop:info": "tauri info"
+    "desktop:info": "tauri info",
+    "keepalive:register": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/keepalive/register-startup.ps1",
+    "keepalive:unregister": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/keepalive/unregister-startup.ps1"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
