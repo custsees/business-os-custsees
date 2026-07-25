@@ -1,6 +1,11 @@
 # PRP-04 — Map: the operation as an org chart
 
-> **Status: DRAFT — awaiting owner review. Depends on PRP-01/02 (PRP-03 for deep links).**
+> **Status: DONE (2026-07-25).** Shipped on `deck-04-map` → fork main →
+> origin PR #21. Took the PRP's sanctioned fallback: the deck has its own
+> `ForceGraph` (theme-aware, directed animated edges, HTML tooltips) built on
+> the cerebro engine's proven patterns — `/segundo-cerebro` untouched.
+> Unifying both engines stays a Future item. Projects-mode data comes from a
+> new `GET /api/deck/map` (projects + tasks, capped 400).
 
 ## Goal
 

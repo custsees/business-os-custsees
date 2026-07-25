@@ -1,6 +1,11 @@
 # PRP-03 — Library: Skills, Agents, Crons
 
-> **Status: DRAFT — awaiting owner review. Depends on PRP-01/02.**
+> **Status: DONE (2026-07-25).** Shipped on `deck-03-library` → fork main →
+> origin PR #20. Deviations: the Agents view reads the deck inventory only
+> (daemon registry truth) instead of merging `useAgentFleet()` — one data
+> path, same numbers everywhere in the deck. Card+modal live per-view
+> (`SkillsView/AgentsView/CronsView.tsx`) with a shared `CatalogToolbar`
+> instead of one generic `CatalogGrid`.
 
 ## Goal
 
