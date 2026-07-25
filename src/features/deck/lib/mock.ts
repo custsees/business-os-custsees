@@ -1,0 +1,186 @@
+import type {
+  DeckActivityDay,
+  DeckAgentInfo,
+  DeckCronInfo,
+  DeckInventory,
+  DeckOverview,
+  DeckSessionInfo,
+  DeckSkillInfo,
+  DeckToolUsage,
+} from '../types'
+import { computeStreak } from './stats'
+
+/**
+ * Datos de demostración del Command Deck (?mock=1) — para revisar el diseño
+ * con todos los widgets poblados aunque la instalación sea nueva o el daemon
+ * esté apagado. Determinista (semilla fija): cada recarga muestra lo mismo.
+ * Nunca se sirve sin sesión owner/admin; el payload se marca `mock: true`.
+ */
+
+function mulberry32(seed: number): () => number {
+  let a = seed
+  return () => {
+    a |= 0
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+const DAY_MS = 86_400_000
+
+function isoDaysAgo(days: number, hour = 12): string {
+  const d = new Date(Date.now() - days * DAY_MS)
+  d.setHours(hour, 15, 0, 0)
+  return d.toISOString()
+}
+
+function dateKey(daysAgo: number): string {
+  return new Date(Date.now() - daysAgo * DAY_MS).toISOString().slice(0, 10)
+}
+
+const MOCK_AGENTS: Array<Pick<DeckAgentInfo, 'id' | 'name' | 'model' | 'effort' | 'isDefault' | 'skills' | 'canDelegateTo'>> = [
+  { id: 'operator', name: 'Operator', model: 'claude-opus-4-8', effort: 'high', isDefault: true, skills: [], canDelegateTo: ['finance-analyst', 'events-scout', 'content-writer'] },
+  { id: 'finance-analyst', name: 'Finance Analyst', model: 'claude-opus-4-8', effort: 'high', isDefault: false, skills: ['finance-analyst'], canDelegateTo: [] },
+  { id: 'events-scout', name: 'Events Scout', model: 'claude-sonnet-5', effort: 'medium', isDefault: false, skills: ['local-events-scout'], canDelegateTo: [] },
+  { id: 'content-writer', name: 'Content Writer', model: 'claude-sonnet-5', effort: 'medium', isDefault: false, skills: ['social-poster'], canDelegateTo: [] },
+  { id: 'ops-sentinel', name: 'Ops Sentinel', model: 'claude-haiku-4-5', effort: 'low', isDefault: false, skills: ['weekly-review', 'inbox-triage'], canDelegateTo: ['operator'] },
+]
+
+const MOCK_SKILLS: Array<{ name: string; description: string; category: string; tools: string[]; source: 'shipped' | 'custom' }> = [
+  { name: 'finance-analyst', description: 'Análisis financiero: burn, runway, categorización de movimientos.', category: 'finance', tools: ['query_finanzas', 'add_movement'], source: 'shipped' },
+  { name: 'local-events-scout', description: 'Rastreo diario de eventos familiares cercanos.', category: 'family', tools: ['query_local_event_sources', 'store_local_events', 'WebFetch'], source: 'shipped' },
+  { name: 'deal-hunter', description: 'Caza de ofertas y seguimiento de precios.', category: 'growth', tools: ['WebFetch', 'WebSearch', 'create_task'], source: 'custom' },
+  { name: 'social-poster', description: 'Borradores de posts y calendario editorial.', category: 'growth', tools: ['create_task', 'query_tasks'], source: 'custom' },
+  { name: 'weekly-review', description: 'Revisión semanal: tablero, finanzas y calendario en un resumen.', category: 'ops', tools: ['query_tasks', 'query_finanzas', 'query_events'], source: 'custom' },
+  { name: 'inbox-triage', description: 'Triage de pendientes hacia el tablero.', category: 'ops', tools: ['create_task', 'update_task'], source: 'custom' },
+]
+
+const MOCK_CRONS: Array<Pick<DeckCronInfo, 'id' | 'label' | 'schedule' | 'agentId'>> = [
+  { id: 'daily-briefing', label: 'Briefing diario', schedule: '0 7 * * *', agentId: 'operator' },
+  { id: 'local-events-daily', label: 'Eventos locales', schedule: '0 6 * * *', agentId: 'events-scout' },
+  { id: 'finance-weekly', label: 'Cierre financiero semanal', schedule: '0 8 * * 1', agentId: 'finance-analyst' },
+  { id: 'content-calendar', label: 'Calendario editorial', schedule: '0 9 * * 2,4', agentId: 'content-writer' },
+  { id: 'weekly-review', label: 'Revisión semanal', schedule: '0 17 * * 5', agentId: 'ops-sentinel' },
+  { id: 'mirror-refresh', label: 'Refresh del espejo', schedule: '*/30 * * * *', agentId: 'operator' },
+]
+
+export function buildMockOverview(): DeckOverview {
+  const rand = mulberry32(20260725)
+  const days = 90
+
+  // Actividad: ritmo entre semana con picos, fines de semana suaves, huecos reales.
+  const activity: DeckActivityDay[] = []
+  for (let ago = days - 1; ago >= 0; ago--) {
+    const date = dateKey(ago)
+    const weekday = new Date(date).getUTCDay()
+    const weekend = weekday === 0 || weekday === 6
+    const skipped = rand() < (weekend ? 0.45 : 0.08)
+    activity.push({
+      date,
+      conversations: skipped ? 0 : Math.floor(rand() * (weekend ? 4 : 11)) + 1,
+      cronRuns: Math.floor(rand() * 3) + 3,
+      tasksCompleted: skipped ? 0 : Math.floor(rand() * (weekend ? 3 : 7)),
+    })
+  }
+
+  const toolPool = [
+    'mcp__business-os__query_tasks', 'mcp__business-os__create_task', 'mcp__business-os__query_finanzas',
+    'mcp__business-os__query_events', 'mcp__business-os__create_event', 'mcp__business-os__add_movement',
+    'mcp__business-os__query_local_event_sources', 'mcp__business-os__store_local_events',
+    'mcp__business-os__send_notification', 'WebFetch', 'WebSearch', 'Read',
+  ]
+  const toolUsage: DeckToolUsage[] = toolPool.map((tool, i) => {
+    const count = Math.floor(rand() * 140) + 20 - i * 6
+    const byAgent: Record<string, number> = {}
+    let remaining = count
+    for (const agent of MOCK_AGENTS) {
+      const share = Math.floor(remaining * rand() * 0.7)
+      if (share > 0) byAgent[agent.id] = share
+      remaining -= share
+    }
+    if (remaining > 0) byAgent.operator = (byAgent.operator ?? 0) + remaining
+    return { tool, count: Math.max(count, 5), lastUsedAt: isoDaysAgo(Math.floor(rand() * 6)), byAgent }
+  }).sort((a, b) => b.count - a.count)
+
+  const sessions: DeckSessionInfo[] = []
+  const prompts = [
+    'Prepara el briefing del lunes con foco en finanzas',
+    '¿Cómo cerramos el mes? Dame burn y runway',
+    'Agrega los eventos del festival al calendario',
+    'Crea un proyecto para la remodelación y sus tareas',
+    'Resume las conversaciones de esta semana',
+    'Publica el post del jueves y agenda el siguiente',
+    '¿Qué pendientes tengo vencidos?',
+    'Organiza el tablero: cierra lo terminado',
+  ]
+  for (let i = 0; i < 42; i++) {
+    const agent = MOCK_AGENTS[Math.floor(rand() * MOCK_AGENTS.length)]
+    const ago = Math.floor(rand() * days * 0.9)
+    sessions.push({
+      chatKey: i < 30 ? `mock-chat-${i}` : null,
+      sdkSessionId: `mock-sdk-${i}`,
+      agentId: agent.id,
+      turns: Math.floor(rand() * 18) + 1,
+      toolCalls: Math.floor(rand() * 30),
+      firstPrompt: prompts[i % prompts.length],
+      summary: prompts[i % prompts.length],
+      firstAt: isoDaysAgo(ago, 9),
+      lastAt: isoDaysAgo(ago, 18),
+      resumable: i < 30,
+    })
+  }
+  sessions.sort((a, b) => (b.lastAt ?? '').localeCompare(a.lastAt ?? ''))
+
+  const agents: DeckAgentInfo[] = MOCK_AGENTS.map((a) => ({
+    ...a,
+    description: undefined,
+    tools: toolPool.filter(() => rand() > 0.3),
+    sessions: sessions.filter((s) => s.agentId === a.id).length,
+    lastActiveAt: isoDaysAgo(Math.floor(rand() * 5)),
+  }))
+
+  const skills: DeckSkillInfo[] = MOCK_SKILLS.map((s, i) => ({
+    ...s,
+    usedByAgents: MOCK_AGENTS.filter((a) => a.skills.includes(s.name)).map((a) => a.id),
+    invocations: Math.floor(rand() * 90) + 10 - i * 4,
+    lastInvokedAt: isoDaysAgo(Math.floor(rand() * 7)),
+  })).sort((a, b) => b.invocations - a.invocations)
+
+  const crons: DeckCronInfo[] = MOCK_CRONS.map((c, i) => ({
+    ...c,
+    status: i === 5 ? 'paused' : 'active',
+    nextRun: isoDaysAgo(-1, 6 + i),
+    lastRun: isoDaysAgo(i === 4 ? 3 : 0, 6 + i),
+    lastStatus: i === 3 ? 'error' : 'ok',
+    lastResultPreview: i === 3
+      ? 'Error: el borrador excede el límite de la plataforma; se requiere revisión manual.'
+      : 'Completado sin novedades — resumen entregado a Telegram.',
+  }))
+
+  const inventory: DeckInventory = {
+    scannedAt: new Date().toISOString(),
+    transcriptsAvailable: true,
+    skills,
+    agents,
+    crons,
+    sessions,
+    toolUsage,
+  }
+
+  const todayKey = dateKey(0)
+  return {
+    generatedAt: new Date().toISOString(),
+    daemonOffline: false,
+    inventory,
+    activity,
+    streak: computeStreak(activity, todayKey),
+    sourceUsage: [
+      { source: 'business-os', count: 214 },
+      { source: 'cron', count: 388 },
+      { source: 'telegram', count: 57 },
+    ],
+    mock: true,
+  }
+}
