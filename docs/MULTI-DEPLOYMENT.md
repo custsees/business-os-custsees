@@ -129,6 +129,14 @@ installation to be able to pull framework updates later.)
 7. To pull framework improvements later: `git pull` (config-only path) or
    `git fetch upstream && git merge upstream/main` (graduated path).
 
+Because each installation has its own `DATA_DIR`, the daemon's single-instance
+lock (PRP 17, `daemon/src/lock.ts`) lets these clones coexist — it only refuses
+a **second daemon of the same installation** (same `DATA_DIR`), which is the
+footgun that fires crons and Telegram deliveries twice. Never run two
+`npm run dev -w daemon` (or two deploys) against the same checkout/`DATA_DIR`;
+if you must, `DAEMON_ALLOW_MULTIPLE=1` bypasses the lock (and you own the
+consequences). See `daemon/README.md` → "One instance per installation".
+
 ## Hard rule for this repo specifically
 
 This repo's own git history should only ever contain framework code and

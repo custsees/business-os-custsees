@@ -22,6 +22,25 @@ The daemon authenticates every request (both directions) with
 `OPENCLAW_GATEWAY_TOKEN`. Without `ANTHROPIC_API_KEY` it falls back to any local
 `ant auth login` profile.
 
+### One instance per installation (PRP 17)
+
+Exactly **one** daemon may run per installation — an installation is identified
+by its `DATA_DIR` (where cron state + the chatKey→session map live). On boot the
+daemon takes a lock at `DATA_DIR/daemon.lock`; a second process on the same
+`DATA_DIR` logs the holder's pid/port and exits **without** starting its
+scheduler or Telegram channel. This exists because the cron scheduler and the
+Telegram channel are outbound singletons: two daemons sharing one `crons.json` +
+`TELEGRAM_BOT_TOKEN` would each fire the same job and deliver it twice (the PRP
+17 incident). A crashed holder leaves a stale lock that the next boot reclaims
+automatically (it checks the recorded pid is still alive). The HTTP port is a
+second belt — `server.listen()` binds before the scheduler starts, so a process
+that loses the port never fires a cron.
+
+Different clones (multi-deployment, see `docs/MULTI-DEPLOYMENT.md`) have their
+own `DATA_DIR`/token/port and coexist fine — the lock only blocks two processes
+of the *same* installation. Set `DAEMON_ALLOW_MULTIPLE=1` to bypass the lock
+(e.g. a second read-only instance, or tests); off by default.
+
 ## What it serves (app → daemon)
 
 `POST /chat/stream` (SSE), `/chat`, `/newchat`, `/chat/live`, `/chat/ack`,

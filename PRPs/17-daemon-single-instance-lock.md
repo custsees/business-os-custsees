@@ -1,14 +1,24 @@
 # PRP 17 — Lock de instancia única del daemon (no más schedulers duplicados)
 
-> **Status: 🚧 Planeado.** Motivado por un incidente real (2026-07-25): cuatro
-> instancias del daemon `pedrod2g` corriendo a la vez (arranques repetidos de
-> `npm run dev -w daemon` nunca detenidos), todas con el MISMO `crons.json` y
-> el MISMO `TELEGRAM_BOT_TOKEN`. Cada una corre su propio scheduler y entrega
-> a Telegram por salida — así que el cron `local-events-daily` de las 6 AM se
-> disparó en las cuatro; las instancias con flota en memoria stale resolvían
-> `events-scout` sin las tools de su skill y publicaban un "no tengo la
-> herramienta `query_local_event_sources`" en el mismo topic. Diagnóstico
-> completo abajo. Feature genérico → PR al origin repo.
+> **Status: ✅ Implementado (2026-07-25).** `daemon/src/lock.ts` (lock por
+> `DATA_DIR`, stale-reclaim, release seguro) + wiring en `index.ts` (lock al
+> tope del boot, `server.listen()` antes del scheduler/telegram, handler
+> `EADDRINUSE`, release en shutdown) + flag `DAEMON_ALLOW_MULTIPLE` + 7 tests
+> nuevos (`npm test -w daemon`: 53/53) + docs. **Verificado en vivo**: un
+> segundo arranque fue rechazado por el lockfile ("otra instancia ya corre
+> pid X, puerto 3099. Saliendo.") sin prender su scheduler, y NO borró el
+> lockfile del dueño vivo. `npm run typecheck -w daemon` limpio. Mergeado por
+> fases; PR al origin `custsees/business-os-custsees#17`.
+>
+> **Incidente que lo motivó** (2026-07-25): cuatro instancias del daemon
+> `pedrod2g` corriendo a la vez (arranques repetidos de `npm run dev -w daemon`
+> nunca detenidos), todas con el MISMO `crons.json` y el MISMO
+> `TELEGRAM_BOT_TOKEN`. Cada una corre su propio scheduler y entrega a Telegram
+> por salida — así que el cron `local-events-daily` de las 6 AM se disparó en
+> las cuatro; las instancias con flota en memoria stale resolvían `events-scout`
+> sin las tools de su skill y publicaban un "no tengo la herramienta
+> `query_local_event_sources`" en el mismo topic. Diagnóstico completo abajo.
+> Feature genérico → PR al origin repo.
 
 ## Goal
 
