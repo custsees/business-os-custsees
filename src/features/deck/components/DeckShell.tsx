@@ -27,6 +27,9 @@ import { relativeTime } from '../lib/format'
 import type { DeckViewId } from '../types'
 import { HomeView } from './home/HomeView'
 import { ComingSoon } from './ComingSoon'
+import { SkillsView } from './library/SkillsView'
+import { AgentsView } from './library/AgentsView'
+import { CronsView } from './library/CronsView'
 
 interface RailItem {
   id: DeckViewId
@@ -165,11 +168,22 @@ export function DeckShell() {
 
         {/* Outlet */}
         <main className="min-h-0 flex-1 overflow-y-auto p-3 md:p-4">
-          {view === 'home' ? (
-            <HomeView overview={overview} loading={loading} error={error} onRetry={refresh} />
-          ) : (
-            <ComingSoon view={view} />
+          {view === 'home' && <HomeView overview={overview} loading={loading} error={error} onRetry={refresh} />}
+          {(view === 'skills' || view === 'agents' || view === 'crons') && (
+            overview ? (
+              view === 'skills' ? <SkillsView overview={overview} />
+                : view === 'agents' ? <AgentsView overview={overview} />
+                : <CronsView overview={overview} />
+            ) : (
+              // Misma geometría de carga que Home (sin brincos).
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <div key={i} className="deck-card deck-skeleton h-[130px]" />
+                ))}
+              </div>
+            )
           )}
+          {view !== 'home' && view !== 'skills' && view !== 'agents' && view !== 'crons' && <ComingSoon view={view} />}
         </main>
       </div>
     </div>

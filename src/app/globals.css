@@ -2150,3 +2150,19 @@ nextjs-portal,
 @media (prefers-reduced-motion: reduce) {
   .deck-fade-in, .deck-streak-flame, .deck-skeleton::after { animation: none; }
 }
+
+/* Command Deck — Library (PRP-03) */
+.deck-search {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 1;
+  min-width: 180px;
+  max-width: 340px;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  transition: border-color 0.15s ease;
+}
+.deck-search:focus-within { border-color: var(--border-accent); }
