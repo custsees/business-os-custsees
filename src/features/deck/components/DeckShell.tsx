@@ -30,6 +30,7 @@ import { ComingSoon } from './ComingSoon'
 import { SkillsView } from './library/SkillsView'
 import { AgentsView } from './library/AgentsView'
 import { CronsView } from './library/CronsView'
+import { MapView } from './map/MapView'
 
 interface RailItem {
   id: DeckViewId
@@ -183,7 +184,10 @@ export function DeckShell() {
               </div>
             )
           )}
-          {view !== 'home' && view !== 'skills' && view !== 'agents' && view !== 'crons' && <ComingSoon view={view} />}
+          {view === 'map' && (
+            overview ? <MapView overview={overview} /> : <div className="deck-card deck-skeleton h-full min-h-[420px]" />
+          )}
+          {view !== 'home' && view !== 'skills' && view !== 'agents' && view !== 'crons' && view !== 'map' && <ComingSoon view={view} />}
         </main>
       </div>
     </div>

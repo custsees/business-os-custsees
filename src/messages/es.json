@@ -40,6 +40,25 @@
       "rescanFailed": "No se pudo re-escanear (¿daemon apagado?)"
     },
     "comingSoon": "Esta vista llega en la fase PRP-{prp} del epic Command Deck. La navegación ya está lista.",
+    "map": {
+      "modeLabel": "Modo del mapa",
+      "modeAgents": "Agentes",
+      "modeProjects": "Proyectos",
+      "hint": "Arrastra nodos · rueda para zoom · doble clic re-encuadra · clic abre la ficha",
+      "legendAgent": "Agente",
+      "legendProject": "Proyecto",
+      "legendTask": "Tarea",
+      "legendDelegation": "línea punteada = delegación",
+      "unassigned": "Sin asignar",
+      "noProject": "Sin proyecto",
+      "tipSessions": "Sesiones",
+      "tipInvocations": "Usos",
+      "tipDefault": "Agente por defecto",
+      "tipOpenTasks": "Tareas abiertas",
+      "tipDone": "Completada",
+      "emptyAgents": "Sin flota configurada — crea agentes en Settings → Agentes.",
+      "emptyProjects": "Sin proyectos en el board — créalos desde /board."
+    },
     "library": {
       "searchPlaceholder": "Buscar…",
       "sortLabel": "Orden",

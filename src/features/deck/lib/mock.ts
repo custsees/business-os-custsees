@@ -191,3 +191,25 @@ export function buildMockOverview(): DeckOverview {
     mock: true,
   }
 }
+
+/** Proyectos + tareas de demostración para el modo Proyectos del Mapa. */
+export function buildMockMapData(): {
+  projects: Array<{ id: string; name: string; color: string; status: string }>
+  tasks: Array<{ id: string; title: string; status: string; project_id: string | null }>
+} {
+  const rand = mulberry32(20260726)
+  const projects = [
+    { id: 'p1', name: 'Remodelación casa', color: '#f59e0b', status: 'active' },
+    { id: 'p2', name: 'Lanzamiento tienda', color: '#38bdf8', status: 'active' },
+    { id: 'p3', name: 'Finanzas Q3', color: '#10b981', status: 'active' },
+    { id: 'p4', name: 'Verano familia', color: '#f472b6', status: 'active' },
+  ]
+  const titles = ['Cotizar materiales', 'Llamar proveedor', 'Preparar fotos', 'Revisar presupuesto', 'Agendar visita', 'Publicar anuncio', 'Pagar servicios', 'Plan de fin de semana', 'Comprar boletos', 'Documentar acuerdo']
+  const tasks = Array.from({ length: 26 }, (_, i) => ({
+    id: `t${i}`,
+    title: `${titles[i % titles.length]} ${i + 1}`,
+    status: rand() < 0.35 ? 'done' : 'todo',
+    project_id: rand() < 0.85 ? projects[Math.floor(rand() * projects.length)].id : null,
+  }))
+  return { projects, tasks }
+}

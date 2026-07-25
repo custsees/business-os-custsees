@@ -40,6 +40,25 @@
       "rescanFailed": "Re-scan failed (daemon down?)"
     },
     "comingSoon": "This view arrives in phase PRP-{prp} of the Command Deck epic. Navigation is already wired.",
+    "map": {
+      "modeLabel": "Map mode",
+      "modeAgents": "Agents",
+      "modeProjects": "Projects",
+      "hint": "Drag nodes · wheel to zoom · double-click refits · click opens the card",
+      "legendAgent": "Agent",
+      "legendProject": "Project",
+      "legendTask": "Task",
+      "legendDelegation": "dashed line = delegation",
+      "unassigned": "Unassigned",
+      "noProject": "No project",
+      "tipSessions": "Sessions",
+      "tipInvocations": "Uses",
+      "tipDefault": "Default agent",
+      "tipOpenTasks": "Open tasks",
+      "tipDone": "Done",
+      "emptyAgents": "No fleet configured — create agents in Settings → Agents.",
+      "emptyProjects": "No projects on the board — create them from /board."
+    },
     "library": {
       "searchPlaceholder": "Search…",
       "sortLabel": "Sort",
