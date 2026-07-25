@@ -39,7 +39,13 @@ export function ActivityChart({ activity }: { activity: DeckActivityDay[] }) {
         <div className="flex flex-1 items-center justify-center text-xs text-muted">{t('activityEmpty')}</div>
       ) : (
         <div className="min-h-[200px] flex-1">
-          <ResponsiveContainer width="100%" height="100%">
+          {/* minHeight: belt-and-suspenders for a real bug seen live (PRP-07
+              QA) — this chart's flex-1 wrapper sits one level deeper (inside
+              HomeView's md:col-span-2 div) than every other deck chart's, and
+              percentage height="100%" resolved to 0 there even though the
+              wrapper itself measured a real height. minHeight forces a floor
+              regardless of what the percentage chain resolves to. */}
+          <ResponsiveContainer width="100%" height="100%" minHeight={200}>
             <AreaChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -22 }}>
               <defs>
                 <linearGradient id="deckConv" x1="0" y1="0" x2="0" y2="1">
