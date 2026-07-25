@@ -24,6 +24,71 @@
     "settings": "Settings",
     "signOut": "Sign out"
   },
+  "deck": {
+    "title": "Command Deck",
+    "demoBadge": "Demo",
+    "demoToggle": "Demo",
+    "demoHint": "Alterna datos de demostración (todos los widgets poblados) para revisar el diseño",
+    "daemonOffline": "Daemon fuera de línea",
+    "daemonOfflineHint": "No se pudo alcanzar el daemon: se muestran solo los datos de Supabase",
+    "scannedAgo": "Escaneado {ago}",
+    "rescan": "Re-escanear",
+    "rescanning": "Escaneando…",
+    "rescanHint": "Vuelve a escanear skills, sesiones y crons del daemon",
+    "toast": {
+      "rescanDone": "Inventario actualizado",
+      "rescanFailed": "No se pudo re-escanear (¿daemon apagado?)"
+    },
+    "comingSoon": "Esta vista llega en la fase PRP-{prp} del epic Command Deck. La navegación ya está lista.",
+    "nav": {
+      "home": "Home",
+      "library": "Biblioteca",
+      "skills": "Skills",
+      "agents": "Agentes",
+      "crons": "Crons",
+      "map": "Mapa",
+      "projects": "Proyectos",
+      "sessions": "Sesiones",
+      "timeline": "Timeline",
+      "recall": "Recall"
+    },
+    "home": {
+      "stats": {
+        "agents": "Agentes",
+        "skills": "Skills",
+        "crons": "Cron jobs",
+        "sessions": "Sesiones"
+      },
+      "activityTitle": "Actividad en el tiempo",
+      "activityEmpty": "Sin actividad registrada aún — conversa con tu agente y esto cobra vida.",
+      "rangeDays": "{days} d",
+      "seriesConversations": "Conversaciones",
+      "seriesTasks": "Tareas completadas",
+      "seriesCronRuns": "Corridas de cron",
+      "streakTitle": "Racha",
+      "streakDays": "{days, plural, one {# día} other {# días}}",
+      "streakBest": "Mejor racha: {days, plural, one {# día} other {# días}}",
+      "streakHint": "Días consecutivos con conversaciones o tareas completadas (los crons no cuentan).",
+      "categoriesTitle": "Uso por categoría",
+      "categoriesEmpty": "Sin datos de uso todavía.",
+      "axis": {
+        "agent": "Agente",
+        "tool": "Tool",
+        "source": "Origen"
+      },
+      "axisCount": "Usos",
+      "topSkillsTitle": "Skills más usados",
+      "topSkillsEmpty": "Sin skills instalados — agrega uno en daemon/skills/.",
+      "invocations": "{count} usos",
+      "source": {
+        "shipped": "de fábrica",
+        "custom": "propio"
+      },
+      "loadError": "No se pudo cargar el deck: {error}",
+      "loadEmpty": "Sin datos aún.",
+      "retry": "Reintentar"
+    }
+  },
   "chat": {
     "tabs": {
       "liveTitle": "Command Center · Live",

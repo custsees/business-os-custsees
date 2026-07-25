@@ -24,6 +24,71 @@
     "settings": "Settings",
     "signOut": "Sign out"
   },
+  "deck": {
+    "title": "Command Deck",
+    "demoBadge": "Demo",
+    "demoToggle": "Demo",
+    "demoHint": "Toggle demo data (every widget populated) to review the design",
+    "daemonOffline": "Daemon offline",
+    "daemonOfflineHint": "Could not reach the daemon: showing Supabase data only",
+    "scannedAgo": "Scanned {ago}",
+    "rescan": "Re-scan",
+    "rescanning": "Scanning…",
+    "rescanHint": "Re-scan the daemon's skills, sessions and crons",
+    "toast": {
+      "rescanDone": "Inventory refreshed",
+      "rescanFailed": "Re-scan failed (daemon down?)"
+    },
+    "comingSoon": "This view arrives in phase PRP-{prp} of the Command Deck epic. Navigation is already wired.",
+    "nav": {
+      "home": "Home",
+      "library": "Library",
+      "skills": "Skills",
+      "agents": "Agents",
+      "crons": "Crons",
+      "map": "Map",
+      "projects": "Projects",
+      "sessions": "Sessions",
+      "timeline": "Timeline",
+      "recall": "Recall"
+    },
+    "home": {
+      "stats": {
+        "agents": "Agents",
+        "skills": "Skills",
+        "crons": "Cron jobs",
+        "sessions": "Sessions"
+      },
+      "activityTitle": "Activity over time",
+      "activityEmpty": "No activity recorded yet — chat with your agent and this comes alive.",
+      "rangeDays": "{days}d",
+      "seriesConversations": "Conversations",
+      "seriesTasks": "Tasks completed",
+      "seriesCronRuns": "Cron runs",
+      "streakTitle": "Streak",
+      "streakDays": "{days, plural, one {# day} other {# days}}",
+      "streakBest": "Best streak: {days, plural, one {# day} other {# days}}",
+      "streakHint": "Consecutive days with conversations or completed tasks (crons don't count).",
+      "categoriesTitle": "Usage by category",
+      "categoriesEmpty": "No usage data yet.",
+      "axis": {
+        "agent": "Agent",
+        "tool": "Tool",
+        "source": "Source"
+      },
+      "axisCount": "Uses",
+      "topSkillsTitle": "Most-used skills",
+      "topSkillsEmpty": "No skills installed — add one under daemon/skills/.",
+      "invocations": "{count} uses",
+      "source": {
+        "shipped": "shipped",
+        "custom": "custom"
+      },
+      "loadError": "Could not load the deck: {error}",
+      "loadEmpty": "No data yet.",
+      "retry": "Retry"
+    }
+  },
   "chat": {
     "tabs": {
       "liveTitle": "Command Center · Live",

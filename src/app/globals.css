@@ -1963,3 +1963,190 @@ nextjs-portal,
 .cerebro-md th { background: var(--card-hover); font-weight: 600; }
 .cerebro-md hr { border: none; border-top: 1px solid var(--border); margin: 1em 0; }
 .cerebro-md strong { color: var(--foreground); }
+
+/* ============================================================================
+   COMMAND DECK (epic command-deck) — superficie /deck
+   Estilo "OS futurista" sobre los tokens existentes: rejilla sutil de fondo,
+   cards con borde acento, chips y animaciones de entrada. Funciona en ambos
+   temas porque todo referencia variables (--card, --primary, etc.).
+   ========================================================================== */
+
+.deck-surface {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(var(--primary-rgb), 0.07), transparent),
+    repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(var(--primary-rgb), 0.025) 40px),
+    repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(var(--primary-rgb), 0.025) 40px),
+    var(--background);
+}
+
+.deck-title {
+  color: var(--foreground);
+  text-shadow: 0 0 18px rgba(var(--primary-rgb), 0.35);
+}
+
+.deck-card {
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.deck-card:hover {
+  border-color: var(--border-accent);
+  box-shadow: 0 2px 12px rgba(var(--primary-rgb), 0.08);
+}
+
+.deck-card-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.deck-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--card-hover);
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.deck-chip-demo {
+  border-color: var(--border-accent);
+  background: rgba(var(--primary-rgb), 0.10);
+  color: var(--primary);
+}
+.deck-chip-warn {
+  border-color: rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--warning);
+}
+
+.deck-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.deck-chip-btn:hover { color: var(--foreground); border-color: var(--border-accent); }
+.deck-chip-btn:disabled { opacity: 0.6; cursor: default; }
+.deck-chip-btn-active {
+  color: var(--primary);
+  border-color: var(--border-accent);
+  background: rgba(var(--primary-rgb), 0.10);
+}
+
+.deck-stat-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: var(--primary);
+  background: rgba(var(--primary-rgb), 0.10);
+  border: 1px solid var(--border-accent);
+  flex-shrink: 0;
+}
+
+.deck-stat-value {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.deck-streak-flame {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  color: var(--warning);
+  background: rgba(245, 158, 11, 0.10);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  animation: deck-flame-pulse 2.6s ease-in-out infinite;
+}
+@keyframes deck-flame-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.0); }
+  50% { box-shadow: 0 0 18px 2px rgba(245, 158, 11, 0.18); }
+}
+
+.deck-streak-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--card-hover);
+  border: 1px solid var(--border-subtle);
+}
+.deck-streak-dot-on {
+  background: rgba(var(--primary-rgb), 0.75);
+  border-color: transparent;
+}
+
+.deck-meter {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--card-hover);
+  overflow: hidden;
+}
+.deck-meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), var(--accent-purple));
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.deck-legend { display: inline-flex; align-items: center; gap: 0.3rem; }
+.deck-legend::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--legend, var(--primary));
+}
+
+.deck-fade-in {
+  animation: deck-fade-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes deck-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.deck-skeleton {
+  position: relative;
+  overflow: hidden;
+}
+.deck-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(var(--primary-rgb), 0.05), transparent);
+  animation: deck-shimmer 1.4s infinite;
+}
+@keyframes deck-shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-fade-in, .deck-streak-flame, .deck-skeleton::after { animation: none; }
+}
