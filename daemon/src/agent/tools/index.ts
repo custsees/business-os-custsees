@@ -1,5 +1,5 @@
 import { createSdkMcpServer } from '@anthropic-ai/claude-agent-sdk'
-import { createTaskTool, updateTaskTool, queryTasksTool } from './tasks.js'
+import { createTaskTool, updateTaskTool, queryTasksTool, createProjectTool, queryProjectsTool, updateProjectTool } from './tasks.js'
 import { queryEventsTool, createEventTool } from './calendar.js'
 import { addMovementTool, queryFinancesTool } from './finanzas.js'
 import { notifyOwnerTool } from './notify.js'
@@ -20,6 +20,9 @@ export const businessOsServer = createSdkMcpServer({
     createTaskTool,
     updateTaskTool,
     queryTasksTool,
+    createProjectTool,
+    queryProjectsTool,
+    updateProjectTool,
     queryEventsTool,
     createEventTool,
     addMovementTool,
@@ -34,6 +37,7 @@ export const businessOsServer = createSdkMcpServer({
 /** Ids sin cualificar de las tools business-os (para scoping por agente — ver ../registry.ts). */
 export const BUSINESS_OS_TOOL_IDS = [
   'create_task', 'update_task', 'query_tasks',
+  'create_project', 'query_projects', 'update_project',
   'query_events', 'create_event',
   'add_movement', 'query_finances',
   'notify_owner',
