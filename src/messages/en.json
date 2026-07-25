@@ -59,6 +59,21 @@
       "emptyAgents": "No fleet configured — create agents in Settings → Agents.",
       "emptyProjects": "No projects on the board — create them from /board."
     },
+    "sessions": {
+      "untitled": "Untitled",
+      "resumable": "Resumable",
+      "viewOnly": "View only",
+      "turnCount": "{count, plural, one {# turn} other {# turns}}",
+      "toolCallCount": "{count, plural, one {# tool use} other {# tool uses}}",
+      "resumeInChat": "Resume in Chat",
+      "transcriptUnavailable": "Could not load the transcript.",
+      "transcriptEmpty": "This transcript has no content to show.",
+      "sortRecent": "Recent",
+      "sortTurns": "Turns",
+      "noResults": "Nothing matches those filters.",
+      "noSessions": "No sessions recorded yet — chat with your agent.",
+      "transcriptsUnavailable": "The daemon found no transcripts in this environment."
+    },
     "library": {
       "searchPlaceholder": "Search…",
       "sortLabel": "Sort",

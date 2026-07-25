@@ -59,6 +59,21 @@
       "emptyAgents": "Sin flota configurada — crea agentes en Settings → Agentes.",
       "emptyProjects": "Sin proyectos en el board — créalos desde /board."
     },
+    "sessions": {
+      "untitled": "Sin título",
+      "resumable": "Reanudable",
+      "viewOnly": "Solo lectura",
+      "turnCount": "{count, plural, one {# turno} other {# turnos}}",
+      "toolCallCount": "{count, plural, one {# uso de tool} other {# usos de tools}}",
+      "resumeInChat": "Reanudar en Chat",
+      "transcriptUnavailable": "No se pudo cargar el transcript.",
+      "transcriptEmpty": "Este transcript no tiene contenido para mostrar.",
+      "sortRecent": "Reciente",
+      "sortTurns": "Turnos",
+      "noResults": "Nada coincide con esos filtros.",
+      "noSessions": "Sin sesiones registradas todavía — conversa con tu agente.",
+      "transcriptsUnavailable": "El daemon no encontró transcripts en este entorno."
+    },
     "library": {
       "searchPlaceholder": "Buscar…",
       "sortLabel": "Orden",

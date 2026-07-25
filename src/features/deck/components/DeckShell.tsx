@@ -31,6 +31,7 @@ import { SkillsView } from './library/SkillsView'
 import { AgentsView } from './library/AgentsView'
 import { CronsView } from './library/CronsView'
 import { MapView } from './map/MapView'
+import { SessionsView } from './sessions/SessionsView'
 
 interface RailItem {
   id: DeckViewId
@@ -187,7 +188,16 @@ export function DeckShell() {
           {view === 'map' && (
             overview ? <MapView overview={overview} /> : <div className="deck-card deck-skeleton h-full min-h-[420px]" />
           )}
-          {view !== 'home' && view !== 'skills' && view !== 'agents' && view !== 'crons' && view !== 'map' && <ComingSoon view={view} />}
+          {view === 'sessions' && (
+            overview ? <SessionsView overview={overview} /> : (
+              <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <div key={i} className="deck-card deck-skeleton h-[90px]" />
+                ))}
+              </div>
+            )
+          )}
+          {view !== 'home' && view !== 'skills' && view !== 'agents' && view !== 'crons' && view !== 'map' && view !== 'sessions' && <ComingSoon view={view} />}
         </main>
       </div>
     </div>
