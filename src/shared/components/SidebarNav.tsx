@@ -16,6 +16,7 @@ import {
   Brain,
   Wallet,
   Activity,
+  Radar,
 } from 'lucide-react'
 import { canAccessRoute } from '@/lib/permissions'
 import { useIsMobile } from '@/shared/hooks/useMediaQuery'
@@ -32,6 +33,7 @@ const NAV_LINKS = [
   // visible en el sidebar, no a 2 clics de distancia.
   // labelKey resolves against the 'nav' message namespace (see src/messages/*.json).
   { href: '/chat', labelKey: 'chat', icon: Bot },
+  { href: '/deck', labelKey: 'deck', icon: Radar },
   { href: '/board', labelKey: 'board', icon: LayoutGrid },
   { href: '/calendar', labelKey: 'calendar', icon: CalendarDays },
   { href: '/draw3', labelKey: 'canvas', icon: Sparkles },

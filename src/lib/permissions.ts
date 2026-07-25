@@ -8,6 +8,9 @@ const ROUTE_PERMISSIONS: Record<string, UserRole[]> = {
   // '/cron' redirects to '/ops?view=cron' (src/app/(main)/cron/page.tsx) — the
   // real gate lives on '/ops' below, keep only one entry to avoid drift.
   '/ops': ['owner', 'admin'],
+  // Command Deck (epic command-deck): expone toda la instalación (sesiones,
+  // crons, flota) — misma postura que /ops.
+  '/deck': ['owner', 'admin'],
   '/calendar': ['owner', 'admin', 'member'],
   '/draw3': ['owner', 'admin'],
   '/settings': ['owner', 'admin', 'member'],

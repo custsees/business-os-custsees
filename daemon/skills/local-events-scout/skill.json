@@ -1,5 +1,6 @@
 {
   "name": "local-events-scout",
   "description": "Rastrea páginas web configuradas para encontrar eventos locales relevantes según tus preferencias (ubicación, intereses, edades) y prepara un resumen listo para Telegram.",
+  "category": "family",
   "tools": ["query_local_event_sources", "store_local_events", "WebFetch"]
 }

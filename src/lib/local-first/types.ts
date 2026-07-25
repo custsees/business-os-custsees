@@ -37,6 +37,7 @@ export interface LocalTaskRecord {
   priority?: number | null
   dueAt?: string | null
   assigneeId?: string | null
+  projectId?: string | null
   updatedAt: string
   deletedAt?: string | null
   syncStatus?: EntitySyncStatus

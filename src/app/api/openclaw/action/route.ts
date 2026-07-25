@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { taskAssignedTitle } from '@/lib/notifications'
+import { PROJECT_COLOR_HEXES } from '@/features/projects/palette'
 import webpush from 'web-push'
 import { z } from 'zod'
 
@@ -38,6 +39,9 @@ const createTaskSchema = baseSchema.extend({
   status: z.enum(['backlog', 'todo', 'in_progress', 'done', 'archived']).optional().default('backlog'),
   tags: z.array(z.string()).optional().default([]),
   assignTo: z.string().optional(),
+  // Project name (case-insensitive, active projects only). Unknown ⇒ the handler
+  // returns an error listing the available names so the agent can decide.
+  project: z.string().optional(),
 })
 
 const updateTaskSchema = baseSchema.extend({
@@ -47,12 +51,34 @@ const updateTaskSchema = baseSchema.extend({
   description: z.string().optional(),
   status: z.enum(['backlog', 'todo', 'in_progress', 'done', 'archived']).optional(),
   tags: z.array(z.string()).optional(),
+  // Project name to (re)assign, or null to clear. Unknown name ⇒ error.
+  project: z.string().nullable().optional(),
 })
 
 const queryTasksSchema = baseSchema.extend({
   action: z.literal('query_tasks'),
   status: z.enum(['backlog', 'todo', 'in_progress', 'done', 'archived']).optional(),
+  project: z.string().optional(),
   limit: z.number().int().min(1).max(50).optional().default(20),
+})
+
+const createProjectSchema = baseSchema.extend({
+  action: z.literal('create_project'),
+  name: z.string().min(1),
+  color: z.string().optional(),
+})
+
+const queryProjectsSchema = baseSchema.extend({
+  action: z.literal('query_projects'),
+  includeClosed: z.boolean().optional().default(false),
+})
+
+const updateProjectSchema = baseSchema.extend({
+  action: z.literal('update_project'),
+  project: z.string().min(1), // name or id of the target
+  name: z.string().optional(),
+  color: z.string().optional(),
+  status: z.enum(['active', 'closed']).optional(),
 })
 
 const logActivitySchema = baseSchema.extend({
@@ -83,6 +109,9 @@ const actionSchema = z.discriminatedUnion('action', [
   createTaskSchema,
   updateTaskSchema,
   queryTasksSchema,
+  createProjectSchema,
+  queryProjectsSchema,
+  updateProjectSchema,
   logActivitySchema,
   updateAgentSchema,
   queryAgentsSchema,
@@ -124,6 +153,29 @@ async function resolveAgentId(
   return null
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+// Resolve a project name (case-insensitive, active only) or id to its id.
+// Returns { id } on hit, or { available } (the active project names) on miss so
+// the caller can build a helpful error and the agent can decide what to do.
+async function resolveProjectId(
+  supabase: ReturnType<typeof createServiceClient>,
+  key: string,
+): Promise<{ id: string } | { available: string[] }> {
+  if (UUID_RE.test(key)) {
+    const { data } = await supabase.from('projects').select('id').eq('id', key).limit(1).single()
+    if (data) return { id: data.id }
+  }
+  const { data: active } = await supabase
+    .from('projects')
+    .select('id, name')
+    .eq('status', 'active')
+    .order('position')
+  const match = (active ?? []).find((p) => p.name.toLowerCase() === key.trim().toLowerCase())
+  if (match) return { id: match.id }
+  return { available: (active ?? []).map((p) => p.name) }
+}
+
 // ---------------------------------------------------------------------------
 // Action handlers
 // ---------------------------------------------------------------------------
@@ -132,6 +184,15 @@ async function handleCreateTask(
   supabase: ReturnType<typeof createServiceClient>,
   payload: z.infer<typeof createTaskSchema>,
 ) {
+  let projectId: string | null = null
+  if (payload.project) {
+    const resolved = await resolveProjectId(supabase, payload.project)
+    if ('available' in resolved) {
+      return { error: `Project "${payload.project}" not found. Available: ${resolved.available.join(', ') || '(none)'}` }
+    }
+    projectId = resolved.id
+  }
+
   const { data: task, error } = await supabase
     .from('tasks')
     .insert({
@@ -139,6 +200,7 @@ async function handleCreateTask(
       description: payload.description,
       status: payload.status,
       tags: payload.tags,
+      project_id: projectId,
     })
     .select('id, title, status, created_at')
     .single()
@@ -220,6 +282,17 @@ async function handleUpdateTask(
   if (payload.description !== undefined) updates.description = payload.description
   if (payload.status !== undefined) updates.status = payload.status
   if (payload.tags !== undefined) updates.tags = payload.tags
+  if (payload.project !== undefined) {
+    if (payload.project === null) {
+      updates.project_id = null
+    } else {
+      const resolved = await resolveProjectId(supabase, payload.project)
+      if ('available' in resolved) {
+        return { error: `Project "${payload.project}" not found. Available: ${resolved.available.join(', ') || '(none)'}` }
+      }
+      updates.project_id = resolved.id
+    }
+  }
 
   if (Object.keys(updates).length === 0) {
     return { error: 'No fields to update' }
@@ -259,12 +332,20 @@ async function handleQueryTasks(
 ) {
   let query = supabase
     .from('tasks')
-    .select('id, title, status, tags, started_at, created_at, updated_at')
+    .select('id, title, status, tags, project_id, started_at, created_at, updated_at')
     .order('updated_at', { ascending: false })
     .limit(payload.limit)
 
   if (payload.status) {
     query = query.eq('status', payload.status)
+  }
+
+  if (payload.project) {
+    const resolved = await resolveProjectId(supabase, payload.project)
+    if ('available' in resolved) {
+      return { error: `Project "${payload.project}" not found. Available: ${resolved.available.join(', ') || '(none)'}` }
+    }
+    query = query.eq('project_id', resolved.id)
   }
 
   const { data: tasks, error } = await query
@@ -274,6 +355,99 @@ async function handleQueryTasks(
   }
 
   return { tasks: tasks ?? [] }
+}
+
+async function handleCreateProject(
+  supabase: ReturnType<typeof createServiceClient>,
+  payload: z.infer<typeof createProjectSchema>,
+) {
+  // Pick a palette color: honor an explicit valid one, else rotate by count.
+  const { count } = await supabase
+    .from('projects')
+    .select('id', { count: 'exact', head: true })
+    .eq('status', 'active')
+  const idx = (count ?? 0) % PROJECT_COLOR_HEXES.length
+  const color = payload.color && PROJECT_COLOR_HEXES.includes(payload.color)
+    ? payload.color
+    : PROJECT_COLOR_HEXES[idx]
+
+  const { data: project, error } = await supabase
+    .from('projects')
+    .insert({ name: payload.name, color, position: count ?? 0 })
+    .select('id, name, color, status')
+    .single()
+
+  if (error || !project) {
+    return { error: error?.message ?? 'Failed to create project' }
+  }
+  return { project }
+}
+
+async function handleQueryProjects(
+  supabase: ReturnType<typeof createServiceClient>,
+  payload: z.infer<typeof queryProjectsSchema>,
+) {
+  let query = supabase.from('projects').select('id, name, color, status, closed_at').order('position')
+  if (!payload.includeClosed) query = query.eq('status', 'active')
+  const { data: projects, error } = await query
+  if (error) return { error: error.message }
+
+  // Attach an open-task count per project (same rule as the app's GET).
+  const { data: taskRows } = await supabase
+    .from('tasks')
+    .select('project_id, status')
+    .not('project_id', 'is', null)
+  const openByProject = new Map<string, number>()
+  for (const row of taskRows ?? []) {
+    if (!row.project_id || row.status === 'done' || row.status === 'archived') continue
+    openByProject.set(row.project_id, (openByProject.get(row.project_id) ?? 0) + 1)
+  }
+  return {
+    projects: (projects ?? []).map((p) => ({ ...p, open_task_count: openByProject.get(p.id) ?? 0 })),
+  }
+}
+
+async function handleUpdateProject(
+  supabase: ReturnType<typeof createServiceClient>,
+  payload: z.infer<typeof updateProjectSchema>,
+) {
+  const resolved = await resolveProjectId(supabase, payload.project)
+  if ('available' in resolved) {
+    return { error: `Project "${payload.project}" not found. Available: ${resolved.available.join(', ') || '(none)'}` }
+  }
+
+  const updates: Record<string, unknown> = {}
+  if (payload.name !== undefined) updates.name = payload.name
+  if (payload.color !== undefined && PROJECT_COLOR_HEXES.includes(payload.color)) updates.color = payload.color
+  if (payload.status !== undefined) {
+    updates.status = payload.status
+    updates.closed_at = payload.status === 'closed' ? new Date().toISOString() : null
+  }
+  if (Object.keys(updates).length === 0) {
+    return { error: 'No fields to update' }
+  }
+
+  // Closing via the agent unassigns the project's still-open tasks (the fine
+  // per-task reassignment lives in the UI's close modal).
+  if (payload.status === 'closed') {
+    await supabase
+      .from('tasks')
+      .update({ project_id: null })
+      .eq('project_id', resolved.id)
+      .not('status', 'in', '("done","archived")')
+  }
+
+  const { data: project, error } = await supabase
+    .from('projects')
+    .update(updates)
+    .eq('id', resolved.id)
+    .select('id, name, color, status')
+    .single()
+
+  if (error || !project) {
+    return { error: error?.message ?? 'Failed to update project' }
+  }
+  return { project }
 }
 
 async function handleLogActivity(
@@ -424,6 +598,15 @@ export async function POST(request: Request) {
         break
       case 'query_tasks':
         result = await handleQueryTasks(supabase, payload)
+        break
+      case 'create_project':
+        result = await handleCreateProject(supabase, payload)
+        break
+      case 'query_projects':
+        result = await handleQueryProjects(supabase, payload)
+        break
+      case 'update_project':
+        result = await handleUpdateProject(supabase, payload)
         break
       case 'log_activity':
         result = await handleLogActivity(supabase, payload)

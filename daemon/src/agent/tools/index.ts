@@ -1,10 +1,11 @@
 import { createSdkMcpServer } from '@anthropic-ai/claude-agent-sdk'
-import { createTaskTool, updateTaskTool, queryTasksTool } from './tasks.js'
+import { createTaskTool, updateTaskTool, queryTasksTool, createProjectTool, queryProjectsTool, updateProjectTool } from './tasks.js'
 import { queryEventsTool, createEventTool } from './calendar.js'
 import { addMovementTool, queryFinancesTool } from './finanzas.js'
 import { notifyOwnerTool } from './notify.js'
 import { delegateToAgentTool } from './delegate.js'
 import { queryLocalEventSourcesTool, storeLocalEventsTool } from './local-events.js'
+import { searchHistoryTool } from './recall.js'
 
 /**
  * Servidor MCP in-process 'business-os'. Cada herramienta business-os es una
@@ -20,6 +21,9 @@ export const businessOsServer = createSdkMcpServer({
     createTaskTool,
     updateTaskTool,
     queryTasksTool,
+    createProjectTool,
+    queryProjectsTool,
+    updateProjectTool,
     queryEventsTool,
     createEventTool,
     addMovementTool,
@@ -28,16 +32,19 @@ export const businessOsServer = createSdkMcpServer({
     delegateToAgentTool,
     queryLocalEventSourcesTool,
     storeLocalEventsTool,
+    searchHistoryTool,
   ],
 })
 
 /** Ids sin cualificar de las tools business-os (para scoping por agente — ver ../registry.ts). */
 export const BUSINESS_OS_TOOL_IDS = [
   'create_task', 'update_task', 'query_tasks',
+  'create_project', 'query_projects', 'update_project',
   'query_events', 'create_event',
   'add_movement', 'query_finances',
   'notify_owner',
   'query_local_event_sources', 'store_local_events',
+  'search_history',
 ]
 
 // Nombres MCP totalmente cualificados para la allowlist (mcp__<server>__<tool>).

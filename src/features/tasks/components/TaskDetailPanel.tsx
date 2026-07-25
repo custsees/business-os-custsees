@@ -3,6 +3,8 @@ import { useEffect, useState, useCallback } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { useTasksStore } from '@/shared/stores/tasks-store'
+import { useProjectsStore } from '@/shared/stores/projects-store'
+import { useToast } from '@/shared/components/toast'
 import { useAuth } from '@/hooks/useAuth'
 import { useAskAgent } from '@/shared/hooks/useAskAgent'
 import { PRIORITY_CONFIG, STATUS_CONFIG, formatDueDate, getDueDateColor } from '../utils/priority'
@@ -69,6 +71,9 @@ export function TaskDetailPanel() {
   const tasks = useTasksStore((s) => s.tasks)
   const selectTask = useTasksStore((s) => s.selectTask)
   const updateTask = useTasksStore((s) => s.updateTask)
+  const tp = useTranslations('tasks.projects')
+  const toast = useToast()
+  const projectsById = useProjectsStore((s) => s.byId)
   const { isOwner } = useAuth()
   const askAgent = useAskAgent()
 
@@ -188,6 +193,20 @@ export function TaskDetailPanel() {
     const supabase = createClient()
     await supabase.from('tasks').update({ status: newStatus }).eq('id', task.id)
   }
+
+  // Assign / clear this task's project. Lightweight organizational edit — goes
+  // through /api/tasks so the same server rules (and completed_at trigger) apply.
+  const handleProjectChange = async (projectId: string | null) => {
+    updateTask(task.id, { project_id: projectId })
+    const res = await fetch('/api/tasks', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: task.id, project_id: projectId }),
+    })
+    if (res.ok) toast.success(tp('toastSaved'))
+  }
+
+  const activeProjects = Object.values(projectsById).filter((p) => p.status === 'active')
 
   // Toggle markdown checkboxes (- [ ] ↔ - [x]) directly in description
   const handleCheckboxToggle = async (checkboxIndex: number) => {
@@ -355,6 +374,21 @@ export function TaskDetailPanel() {
                   <span className="text-xs text-foreground/85 px-2.5 py-1.5">{t('estimatePts', { n: task.estimate })}</span>
                 </div>
               )}
+
+              {/* Project — editable (assigning a project is a light org action) */}
+              <div className="flex items-center gap-3">
+                <span className="text-[11px] uppercase tracking-widest text-muted w-20 flex-shrink-0">{tp('projectLabel')}</span>
+                <select
+                  value={task.project_id ?? ''}
+                  onChange={(e) => handleProjectChange(e.target.value || null)}
+                  className="text-xs bg-card/60 border border-border-subtle rounded-lg px-2 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
+                >
+                  <option value="">{tp('noProject')}</option>
+                  {activeProjects.map((p) => (
+                    <option key={p.id} value={p.id}>{p.name}</option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             {/* Labels */}

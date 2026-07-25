@@ -1,5 +1,6 @@
 {
   "name": "finance-analyst",
   "description": "Lee movimientos y snapshots financieros; explica tendencias de burn/runway.",
+  "category": "finance",
   "tools": ["query_finances"]
 }

@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import { config } from './config.js'
 import { log } from './log.js'
+import { acquireSingleInstanceLock } from './lock.js'
 import { createServer } from './http/server.js'
 import { AGENT_HOME } from './agent/engine.js'
 import { registry } from './agent/registry.js'
@@ -10,6 +11,7 @@ import { registerAgentRoutes } from './http/routes/agents.js'
 import { registerSessionRoutes } from './http/routes/sessions.js'
 import { registerSynthesizeRoutes } from './http/routes/synthesize.js'
 import { registerScheduleRoutes } from './http/routes/schedule.js'
+import { registerDeckRoutes } from './http/routes/deck.js'
 import { registerTtsRoutes } from './http/routes/tts.js'
 import { scheduler } from './scheduler/scheduler.js'
 import { telegramChannel } from './channels/telegram/bot.js'
@@ -31,6 +33,24 @@ process.on('unhandledRejection', (reason) => {
 })
 
 fs.mkdirSync(AGENT_HOME, { recursive: true })
+fs.mkdirSync(config.DATA_DIR, { recursive: true })
+
+// Lock de instancia única (PRP 17) ANTES de cualquier singleton con efectos.
+// Dos daemons sobre la misma instalación (mismo DATA_DIR) dispararían crons y
+// entregarían a Telegram por duplicado — el segundo se niega a arrancar.
+let releaseLock: () => void = () => {}
+if (!config.DAEMON_ALLOW_MULTIPLE) {
+  const lock = acquireSingleInstanceLock(config.DATA_DIR, { port: config.PORT })
+  if (!lock.ok) {
+    log.error(
+      { holder: lock.holder, dataDir: config.DATA_DIR },
+      `otra instancia del daemon ya corre para esta instalación (pid ${lock.holder.pid}, puerto ${lock.holder.port}). ` +
+        'Detén la otra, o usa DAEMON_ALLOW_MULTIPLE=1 si de verdad quieres dos. Saliendo.',
+    )
+    process.exit(1)
+  }
+  releaseLock = lock.release
+}
 
 // Debe resolverse antes de aceptar tráfico (PRP 13): carga la flota
 // (Supabase vía la app → caché local → agents.json legacy → agente único por
@@ -43,12 +63,27 @@ registerAgentRoutes()
 registerSessionRoutes()
 registerSynthesizeRoutes()
 registerScheduleRoutes()
+registerDeckRoutes()
 registerTtsRoutes()
-scheduler.start()
-void telegramChannel.start()
 
+// El puerto HTTP es el segundo cinturón: se liga ANTES de prender el scheduler
+// y el canal de Telegram. Así un proceso que no pudo ligar el puerto (otra
+// instancia) jamás dispara un cron ni conecta el bot (antes el orden era al
+// revés: el scheduler prendía primero y un duplicado ya disparaba crons antes
+// de chocar con EADDRINUSE — la causa del incidente de PRP 17).
 const server = createServer()
+server.on('error', (err: NodeJS.ErrnoException) => {
+  if (err.code === 'EADDRINUSE') {
+    log.error({ port: config.PORT }, `puerto ${config.PORT} ocupado — otra instancia ya corre. Saliendo sin arrancar el scheduler.`)
+    releaseLock()
+    process.exit(1)
+  }
+  throw err
+})
 server.listen(config.PORT, () => {
+  // Solo aquí, con lock + puerto nuestros, prendemos los singletons.
+  scheduler.start()
+  void telegramChannel.start()
   log.info(
     { port: config.PORT, model: config.AGENT_MODEL, missionControl: config.MISSION_CONTROL_URL, dataDir: config.DATA_DIR },
     'business-os daemon listening',
@@ -62,6 +97,7 @@ function shutdown(signal: string) {
   log.info({ signal }, 'shutting down')
   scheduler.stop()
   void telegramChannel.stop()
+  releaseLock()
   server.close(() => process.exit(0))
   // Salida dura si algo queda colgado (streams SSE abiertos, etc.)
   setTimeout(() => process.exit(0), 5_000).unref()

@@ -1963,3 +1963,267 @@ nextjs-portal,
 .cerebro-md th { background: var(--card-hover); font-weight: 600; }
 .cerebro-md hr { border: none; border-top: 1px solid var(--border); margin: 1em 0; }
 .cerebro-md strong { color: var(--foreground); }
+
+/* ============================================================================
+   COMMAND DECK (epic command-deck) — superficie /deck
+   Estilo "OS futurista" sobre los tokens existentes: rejilla sutil de fondo,
+   cards con borde acento, chips y animaciones de entrada. Funciona en ambos
+   temas porque todo referencia variables (--card, --primary, etc.).
+   ========================================================================== */
+
+.deck-surface {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(var(--primary-rgb), 0.07), transparent),
+    repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(var(--primary-rgb), 0.025) 40px),
+    repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(var(--primary-rgb), 0.025) 40px),
+    var(--background);
+}
+
+.deck-title {
+  color: var(--foreground);
+  text-shadow: 0 0 18px rgba(var(--primary-rgb), 0.35);
+}
+
+.deck-card {
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.deck-card:hover {
+  border-color: var(--border-accent);
+  box-shadow: 0 2px 12px rgba(var(--primary-rgb), 0.08);
+}
+
+.deck-card-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.deck-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--card-hover);
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.deck-chip-demo {
+  border-color: var(--border-accent);
+  background: rgba(var(--primary-rgb), 0.10);
+  color: var(--primary);
+}
+.deck-chip-warn {
+  border-color: rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--warning);
+}
+
+.deck-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.deck-chip-btn:hover { color: var(--foreground); border-color: var(--border-accent); }
+.deck-chip-btn:disabled { opacity: 0.6; cursor: default; }
+.deck-chip-btn-active {
+  color: var(--primary);
+  border-color: var(--border-accent);
+  background: rgba(var(--primary-rgb), 0.10);
+}
+
+.deck-stat-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: var(--primary);
+  background: rgba(var(--primary-rgb), 0.10);
+  border: 1px solid var(--border-accent);
+  flex-shrink: 0;
+}
+
+.deck-stat-value {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.deck-streak-flame {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  color: var(--warning);
+  background: rgba(245, 158, 11, 0.10);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  animation: deck-flame-pulse 2.6s ease-in-out infinite;
+}
+@keyframes deck-flame-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.0); }
+  50% { box-shadow: 0 0 18px 2px rgba(245, 158, 11, 0.18); }
+}
+
+.deck-streak-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--card-hover);
+  border: 1px solid var(--border-subtle);
+}
+.deck-streak-dot-on {
+  background: rgba(var(--primary-rgb), 0.75);
+  border-color: transparent;
+}
+
+.deck-meter {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--card-hover);
+  overflow: hidden;
+}
+.deck-meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), var(--accent-purple));
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.deck-legend { display: inline-flex; align-items: center; gap: 0.3rem; }
+.deck-legend::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--legend, var(--primary));
+}
+
+.deck-fade-in {
+  animation: deck-fade-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes deck-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.deck-skeleton {
+  position: relative;
+  overflow: hidden;
+}
+.deck-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(var(--primary-rgb), 0.05), transparent);
+  animation: deck-shimmer 1.4s infinite;
+}
+@keyframes deck-shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-fade-in, .deck-streak-flame, .deck-skeleton::after { animation: none; }
+}
+
+/* Command Deck — Library (PRP-03) */
+.deck-search {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 1;
+  min-width: 180px;
+  max-width: 340px;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  transition: border-color 0.15s ease;
+}
+.deck-search:focus-within { border-color: var(--border-accent); }
+
+/* Command Deck — Mapa (PRP-04) */
+.deck-graph-tooltip {
+  position: absolute;
+  z-index: 20;
+  max-width: 200px;
+  padding: 0.4rem 0.6rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--card) 96%, transparent);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--foreground);
+  pointer-events: none;
+}
+
+.deck-heat-cell {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  background: var(--card-hover);
+  border: 1px solid var(--border-subtle);
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+.deck-heat-cell:hover { transform: scale(1.25); }
+.deck-heat-l0 { background: var(--card-hover); }
+.deck-heat-l1 { background: rgba(var(--primary-rgb), 0.28); border-color: transparent; }
+.deck-heat-l2 { background: rgba(var(--primary-rgb), 0.5); border-color: transparent; }
+.deck-heat-l3 { background: rgba(var(--primary-rgb), 0.74); border-color: transparent; }
+.deck-heat-l4 { background: var(--primary); border-color: transparent; }
+.deck-heat-selected { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+/* Command Deck — Recall (PRP-06) */
+.deck-mark {
+  background: rgba(var(--primary-rgb), 0.24);
+  color: var(--foreground);
+  border-radius: 3px;
+  padding: 0 0.15em;
+  font-weight: 600;
+}
+
+.deck-graph-legend {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  backdrop-filter: blur(6px);
+  font-size: 10px;
+  color: var(--foreground);
+  pointer-events: none;
+}

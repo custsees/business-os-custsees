@@ -128,6 +128,8 @@ export type Database = {
           parent_task_id: string | null
           position: number
           used_coding_tools: boolean | null
+          project_id: string | null
+          completed_at: string | null
           tenant_id: string | null
           created_at: string | null
           updated_at: string | null
@@ -149,6 +151,8 @@ export type Database = {
           parent_task_id?: string | null
           position?: number
           used_coding_tools?: boolean | null
+          project_id?: string | null
+          completed_at?: string | null
           tenant_id?: string | null
           created_at?: string | null
           updated_at?: string | null
@@ -170,6 +174,44 @@ export type Database = {
           parent_task_id?: string | null
           position?: number
           used_coding_tools?: boolean | null
+          project_id?: string | null
+          completed_at?: string | null
+          tenant_id?: string | null
+          created_at?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      projects: {
+        Row: {
+          id: string
+          name: string
+          color: string
+          position: number
+          status: string
+          closed_at: string | null
+          tenant_id: string | null
+          created_at: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          id?: string
+          name: string
+          color?: string
+          position?: number
+          status?: string
+          closed_at?: string | null
+          tenant_id?: string | null
+          created_at?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          id?: string
+          name?: string
+          color?: string
+          position?: number
+          status?: string
+          closed_at?: string | null
           tenant_id?: string | null
           created_at?: string | null
           updated_at?: string | null
@@ -492,6 +534,22 @@ export interface Task {
   parent_task_id: string | null
   position: number
   used_coding_tools: boolean | null
+  project_id: string | null
+  completed_at: string | null
+  tenant_id: string | null
+  created_at: string | null
+  updated_at: string | null
+}
+
+export type ProjectStatus = 'active' | 'closed'
+
+export interface Project {
+  id: string
+  name: string
+  color: string
+  position: number
+  status: ProjectStatus
+  closed_at: string | null
   tenant_id: string | null
   created_at: string | null
   updated_at: string | null

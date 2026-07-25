@@ -1,9 +1,13 @@
 'use client'
+import { useState } from 'react'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useTranslations } from 'next-intl'
+import { Plus, Loader2 } from 'lucide-react'
 import { TaskCard } from './TaskCard'
 import { STATUS_CONFIG } from '../utils/priority'
+import { useFiltersStore } from '@/shared/stores/filters-store'
+import { useToast } from '@/shared/components/toast'
 import type { TaskStatus, TaskWithAssignees } from '@/types/database'
 
 // Reuses the same tasks.status.* keys as priority.ts's STATUS_CONFIG (duplicated
@@ -33,10 +37,45 @@ interface KanbanColumnProps {
 
 export function KanbanColumn({ status, tasks }: KanbanColumnProps) {
   const t = useTranslations('tasks')
+  const tp = useTranslations('tasks.projects')
+  const tCommon = useTranslations('common')
+  const toast = useToast()
+  // Quick-add preselects the active project chip (if any) so a task created on
+  // the board lands in the project you're already looking at.
+  const activeProjectId = useFiltersStore((s) => s.filters.projectId)
   const { setNodeRef, isOver } = useDroppable({
     id: status,
     data: { type: 'column', status },
   })
+
+  const [adding, setAdding] = useState(false)
+  const [title, setTitle] = useState('')
+  const [creating, setCreating] = useState(false)
+
+  const submitQuickAdd = async () => {
+    const trimmed = title.trim()
+    if (!trimmed || creating) return
+    setCreating(true)
+    try {
+      const res = await fetch('/api/tasks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: trimmed, status, project_id: activeProjectId ?? null }),
+      })
+      if (res.ok) {
+        // The board's realtime INSERT subscription hydrates the new card.
+        toast.success(tp('toastTaskCreated'))
+        setTitle('')
+      } else {
+        const json = await res.json().catch(() => ({})) as { error?: string }
+        toast.error(json.error ?? tCommon('toast.saveFailed'))
+      }
+    } catch {
+      toast.error(tCommon('toast.saveFailed'))
+    } finally {
+      setCreating(false)
+    }
+  }
 
   const taskIds = tasks.map((t) => t.id)
 
@@ -64,11 +103,43 @@ export function KanbanColumn({ status, tasks }: KanbanColumnProps) {
               {tasks.length}
             </span>
           </div>
+          <button
+            onClick={() => setAdding((v) => !v)}
+            className="text-muted/60 hover:text-primary transition-colors"
+            aria-label={tp('quickAdd')}
+            title={tp('quickAdd')}
+          >
+            <Plus size={14} />
+          </button>
         </div>
       </div>
 
       {/* Task List */}
       <div className="flex-1 overflow-y-auto p-2 space-y-2 min-h-0">
+        {adding && (
+          <div className="flex items-center gap-1.5 px-0.5">
+            <input
+              autoFocus
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') submitQuickAdd()
+                if (e.key === 'Escape') { setAdding(false); setTitle('') }
+              }}
+              placeholder={tp('quickAddPlaceholder')}
+              className="flex-1 min-w-0 text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
+            />
+            <button
+              onClick={submitQuickAdd}
+              disabled={creating || !title.trim()}
+              className="shrink-0 p-1.5 rounded-lg bg-primary/15 text-primary hover:bg-primary/20 transition-colors disabled:opacity-50 disabled:pointer-events-none"
+              aria-label={tp('quickAdd')}
+            >
+              {creating ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />}
+            </button>
+          </div>
+        )}
         <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
           {tasks.length > 0 ? (
             tasks.map((task) => <TaskCard key={task.id} task={task} />)

@@ -20,6 +20,8 @@ export function localTaskToTaskWithAssignees(task: LocalTaskRecord): TaskWithAss
     parent_task_id: null,
     position: 0,
     used_coding_tools: null,
+    project_id: task.projectId ?? null,
+    completed_at: null,
     tenant_id: null,
     created_at: task.updatedAt,
     updated_at: task.updatedAt,

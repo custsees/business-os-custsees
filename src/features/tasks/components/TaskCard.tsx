@@ -5,6 +5,7 @@ import { useTranslations, useLocale } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { useAuth } from '@/hooks/useAuth'
 import { useTasksStore } from '@/shared/stores/tasks-store'
+import { useProjectsStore } from '@/shared/stores/projects-store'
 import { PRIORITY_CONFIG, STATUS_CONFIG, formatDueDate, getDueDateColor } from '../utils/priority'
 import type { TaskWithAssignees } from '@/types/database'
 import type { Locale } from '@/i18n/config'
@@ -29,6 +30,7 @@ export function TaskCard({ task, isDragOverlay }: TaskCardProps) {
   const selectTask = useTasksStore((s) => s.selectTask)
   const selectedTaskId = useTasksStore((s) => s.selectedTaskId)
   const updateTask = useTasksStore((s) => s.updateTask)
+  const projectsById = useProjectsStore((s) => s.byId)
 
   const {
     attributes,
@@ -69,6 +71,7 @@ export function TaskCard({ task, isDragOverlay }: TaskCardProps) {
   const dueDateStr = formatDueDate(task.due_at, (key, vars) => t(`dueDate.${key}`, vars), locale)
   const dueDateColor = getDueDateColor(task.due_at)
   const labels = task.labels ?? []
+  const project = task.project_id ? projectsById[task.project_id] : undefined
   const taskId = `MC-${task.sequence_number}`
   const subtaskCount = task.subtasks?.length ?? 0
   const subtaskDone = task.subtasks?.filter((s) => s.status === 'done').length ?? 0
@@ -110,6 +113,12 @@ export function TaskCard({ task, isDragOverlay }: TaskCardProps) {
         ))}
         {labels.length > 2 && (
           <span className="text-[9px] text-muted/80">+{labels.length - 2}</span>
+        )}
+        {project && (
+          <span className="flex items-center gap-1 text-[9px] text-muted/80" title={project.name}>
+            <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: project.color }} />
+            {project.name}
+          </span>
         )}
       </div>
 

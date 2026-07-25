@@ -60,7 +60,9 @@ These are **deliberate**, not gaps — don't "fix" them without a reason:
   `sentinel-engine.ts`, `post-validator.ts` belong to that operation, not to a
   white-label product. Model such things as cron jobs in `daemon/crons.json`.
 
-Surfaces: `/chat` (+ Live voice tab), `/board`, `/calendar`, `/draw3` (canvas),
+Surfaces: `/chat` (+ Live voice tab), `/deck` (Command Deck — the fleet's
+observatory: skills/agents/crons/sessions/timeline/recall, see
+`docs/COMMAND-DECK.md`), `/board`, `/calendar`, `/draw3` (canvas),
 `/segundo-cerebro` (Artificial Brain), `/finanzas`, `/ops`, `/conversations`,
 `/settings`. `/command-center` redirects to `/chat?tab=live`.
 
@@ -106,7 +108,8 @@ All server-to-server calls authenticate with `Authorization: Bearer $OPENCLAW_GA
 
 | You want to | Do this |
 |---|---|
-| Create/update/query tasks | `POST /api/openclaw/action` with `{action: "create_task" \| "update_task" \| "query_tasks" \| "log_activity", ...}` (contract in `docs/AGENT-SERVER.md`) |
+| Create/update/query tasks | `POST /api/openclaw/action` with `{action: "create_task" \| "update_task" \| "query_tasks" \| "log_activity", ...}` (contract in `docs/AGENT-SERVER.md`). Task actions accept a `project` name to file the task under a board project — `docs/PROJECTS.md` |
+| Group tasks into a project | `POST /api/openclaw/action` with `{action: "create_project" \| "query_projects" \| "update_project", ...}` — projects are colored buckets on `/board` with an open/closed lifecycle; closing one unassigns its still-open tasks — `docs/PROJECTS.md` |
 | Put something on the calendar | `python3 integrations/calendar/agent-event.py create --calendar primary --title ... --start ... --end ...` — NEVER write to Google directly; this pen updates Google + the local mirror in one move |
 | Record money in/out | `POST /api/finanzas` with `{action: "add_movement", movement: {...}}` (also `add_snapshot` for monthly closes, `add_recurring` for fixed charges) — `docs/FINANCES.md` |
 | Draw/edit on the canvas | `POST /api/draw3/<pageId>/ops` with an ops batch (create/update/delete shapes, connectors) using optimistic concurrency via `agent_version` — `docs/CANVAS.md` |
@@ -115,6 +118,8 @@ All server-to-server calls authenticate with `Authorization: Bearer $OPENCLAW_GA
 | Emit lifecycle/activity events | `POST /api/openclaw/event` |
 | Answer in the chat | You ARE the daemon side: implement/serve `POST /chat/stream` (SSE) per `docs/AGENT-SERVER.md` |
 | Read/synthesize the human's knowledge | Brain APIs under `/api/cerebro/*` (graph, synthesis) — they read from `MEMORY_ROOT` |
+| Search the whole conversation history | You already have this as a tool: `search_history` (granted to every agent by default) — same endpoint the Command Deck's Recall view uses, `POST /api/deck/recall` — `docs/COMMAND-DECK.md` |
+| Inspect the fleet's own skills/agents/crons/sessions | `GET /api/deck/overview` (owner/admin session only — not a bearer route, this one's for the human via the browser) — `docs/COMMAND-DECK.md` |
 
 Sync tasks to the human's phone: add the Todoist label (`TODOIST_SYNC_LABEL`,
 default `business-os`) — only labeled tasks cross. Completing on either side
@@ -178,3 +183,17 @@ closes the other.
   turn, and no live Supabase project to exercise the new RLS policies against
   real rows) — a real multi-user smoke test is the next thing to run before
   trusting this in production.
+- **Command Deck epic** (`PRPs/epics/command-deck/`) is done — `/deck`:
+  Home dashboard, Skills/Agents/Crons library, fleet+projects Map, Sessions
+  (with transcript viewer + resume), Projects, Timeline heatmap, Recall
+  (keyword search + an Ask mode that reuses the daemon's existing ephemeral
+  `/synthesize` turn). Full write-up, including every deliberate scope
+  correction made while implementing (e.g. why Recall doesn't deep-link into
+  Sessions), lives in `docs/COMMAND-DECK.md` and each PRP's status block.
+  Two things a live session couldn't verify: the Windows Task Scheduler
+  keep-alive scripts (`scripts/keepalive/`) reach the actual registration
+  call cleanly but fail on "Access is denied" from this sandboxed shell —
+  register them from the owner's own terminal and confirm with a real
+  reboot; and the full click-through QA pass (both themes, both locales,
+  mobile width) is scripted but needs a human with a browser to actually
+  watch it render.

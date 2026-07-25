@@ -17,6 +17,11 @@ const envSchema = z.object({
   AGENTS_CONFIG_REFRESH_MS: z.coerce.number().default(300_000),
   DEFAULT_LOCALE: z.enum(['es', 'en']).default('es'),
   ALLOW_CODING_TOOLS: z.coerce.boolean().default(false),
+  // Salta el lock de instancia única (PRP 17). Por defecto false: dos daemons
+  // sobre la MISMA instalación (mismo DATA_DIR) es el footgun que dispara crons
+  // duplicados. Ponlo en 1 solo si sabes lo que haces (segunda instancia sin
+  // scheduler, o tests).
+  DAEMON_ALLOW_MULTIPLE: z.coerce.boolean().default(false),
   DATA_DIR: z.string().default('./data'),
   ACK_GRACE_MS: z.coerce.number().default(8_000),
   CRON_TZ: z.string().default('America/Mexico_City'),

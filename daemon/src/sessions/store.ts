@@ -61,6 +61,12 @@ class SessionStore {
     }
   }
 
+  /** Snapshot completo del mapa — para el inventario del Command Deck (deck/inventory.ts). */
+  async all(): Promise<Record<string, SessionEntry>> {
+    const map = await this.load()
+    return { ...map }
+  }
+
   /** Lookup inverso: chatSessionId de la app vinculado a una sesión SDK. */
   async linkedChatSessionId(sdkSessionId: string): Promise<string | null> {
     const map = await this.load()

@@ -29,8 +29,9 @@ En la práctica:
 | Módulo | Ruta | Qué hace |
 |--------|------|----------|
 | **Chat** | `/chat` | La cabina real: chat streaming (SSE) con tu agente/daemon, tool-calls visibles, TODOs en vivo, preguntas interactivas tocables, audio |
+| **Command Deck** | `/deck` | El observatorio de tu flota: skills, agentes, crons, sesiones (con transcript + reanudar), proyectos, timeline y Recall (búsqueda + preguntas en lenguaje natural sobre tu historial completo). Solo owner/admin. Ver [`docs/COMMAND-DECK.md`](docs/COMMAND-DECK.md) |
 | **Command Center / Live (voz)** | `/chat` (tab Live) | HUD de voz: orbe, waveform, wake word ("Oye <tu agente>"), STT (Groq Whisper), TTS (daemon o ElevenLabs), push-to-talk con ESPACIO. `/command-center` redirige aquí |
-| **Board** | `/board` | Kanban + lista de tareas con prioridades, labels, assignees, horizonte día/semana/mes |
+| **Board** | `/board` | Kanban + lista de tareas con prioridades, labels, assignees, horizonte día/semana/mes y **proyectos** (agrupar/filtrar/cerrar con métricas — `docs/PROJECTS.md`) |
 | **Calendar** | `/calendar` | Calendario con espejo de Google Calendar + capa de crons proyectados sobre el timeline |
 | **Canvas** | `/draw3` | Whiteboard colaborativo (motor v3): shapes, conectores, comentarios, presencia, API agéntica |
 | **Ops** | `/ops` | Monitor operativo: eventos del daemon, sesiones de agentes, historial |
@@ -165,7 +166,7 @@ tu máquina (o servidor) y que es dueño del loop agéntico.
 | Endpoint de la app | Para |
 |--------------------|------|
 | `POST /api/openclaw/event` | Bus de eventos: lifecycle de agentes, actividades, watchdogs → tasks/activities/push |
-| `POST /api/openclaw/action` | Herramienta del agente: `create_task`, `update_task`, `query_tasks`, `log_activity`… (así el agente OPERA el board) |
+| `POST /api/openclaw/action` | Herramienta del agente: `create_task`, `update_task`, `query_tasks`, `create_project`, `query_projects`, `update_project`, `log_activity`… (así el agente OPERA el board) |
 | `POST /api/chat/complete` | Fin de turno: persiste el mensaje y manda push si el cliente se desconectó a media respuesta |
 | `POST /api/calendar/agent` | La pluma del calendario (ver abajo) |
 | `POST /api/notifications/send` | Push directo a tus dispositivos |
@@ -354,6 +355,14 @@ VAPID keys configuradas, el agente te manda push al teléfono (iOS: agrega la
 app a la pantalla de inicio primero). Para usar el chat desde el teléfono
 contra un daemon en tu máquina, apunta `CLAUDECLAW_URL` a un túnel.
 
+## Mantenerlo encendido (Windows)
+
+Para que la app y el daemon arranquen solos después de reiniciar (en vez de
+correr `npm run dev` a mano cada vez): `npm run keepalive:register` — build
+de producción + dos tareas de Task Scheduler con reinicio automático. Ver
+[`scripts/keepalive/README.md`](scripts/keepalive/README.md). macOS/Linux:
+no hecho todavía (`launchd`/`systemd --user` serían el equivalente).
+
 ## Comandos
 
 ```bash
@@ -362,6 +371,7 @@ npm run build            # build de producción
 npm run typecheck        # TypeScript
 npm run i18n:lint        # guard contra strings de UI hardcodeados (ver docs/I18N.md)
 npm run desktop:install  # desktop app (macOS)
+npm run keepalive:register    # Windows: auto-arranque + auto-restart (ver arriba)
 ```
 
 `typecheck`, `i18n:lint` y `build` corren en CI en cada push/PR a `main`

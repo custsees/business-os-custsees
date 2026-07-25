@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useLayoutEffect, useRef, useState, KeyboardEvent, useCallback, memo, startTransition, useMemo, type ReactNode } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Plus, ArrowUp, AlertCircle, MessageSquare, Copy, Check, Clock, ChevronDown, ImageIcon, X, FileText, FileCode, Download, File, Wrench, BookOpen, ShieldAlert, Bot as BotIcon, Users } from 'lucide-react'
 import { useTranslations, useLocale } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
@@ -476,6 +477,8 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
   const t = useTranslations('chat')
   const { profile } = useAuth()
   const history = useChatHistory()
+  const router = useRouter()
+  const searchParams = useSearchParams()
   const [activeSession, setActiveSession] = useState<ChatSession | null>(null)
   const [loadingSession, setLoadingSession] = useState(false)
 
@@ -1603,6 +1606,22 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
     navigator.serviceWorker.addEventListener('message', handler)
     return () => navigator.serviceWorker.removeEventListener('message', handler)
   }, [history.sessions, handleSelectSession])
+
+  // Deep-link resume — Command Deck's Sessions view (PRP-05) links here as
+  // /chat?sessionId=<chatKey>. Same shape as the SW handler above, but driven
+  // by the URL instead of a postMessage; consumed once (ref guard) so a later
+  // in-app session switch doesn't get overridden by a stale query param, and
+  // the param is stripped immediately so back/forward doesn't re-trigger it.
+  const resumedFromUrlRef = useRef(false)
+  useEffect(() => {
+    if (resumedFromUrlRef.current) return
+    const wanted = searchParams.get('sessionId')
+    if (!wanted || history.loading) return
+    resumedFromUrlRef.current = true
+    const target = history.sessions.find((s) => s.id === wanted)
+    if (target) handleSelectSession(target)
+    router.replace('/chat', { scroll: false })
+  }, [searchParams, history.loading, history.sessions, handleSelectSession, router])
 
   // Realtime subscription: listen for new chat_messages on the active session
   useEffect(() => {
