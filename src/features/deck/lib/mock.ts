@@ -136,6 +136,7 @@ export function buildMockOverview(): DeckOverview {
   const agents: DeckAgentInfo[] = MOCK_AGENTS.map((a) => ({
     ...a,
     description: undefined,
+    personaExcerpt: `Eres ${a.name}, parte de la flota de esta instalación. Operas con foco, reportas con claridad y nunca inventas datos. (Persona de demostración.)`,
     tools: toolPool.filter(() => rand() > 0.3),
     sessions: sessions.filter((s) => s.agentId === a.id).length,
     lastActiveAt: isoDaysAgo(Math.floor(rand() * 5)),
@@ -143,21 +144,27 @@ export function buildMockOverview(): DeckOverview {
 
   const skills: DeckSkillInfo[] = MOCK_SKILLS.map((s, i) => ({
     ...s,
+    prompt: `# ${s.name}\n\n${s.description}\n\n- Cuándo usarlo: cuando la conversación toca ${s.category}.\n- Cómo: usa las tools otorgadas y reporta en el idioma del humano.\n\n(Guía de demostración.)`,
     usedByAgents: MOCK_AGENTS.filter((a) => a.skills.includes(s.name)).map((a) => a.id),
     invocations: Math.floor(rand() * 90) + 10 - i * 4,
     lastInvokedAt: isoDaysAgo(Math.floor(rand() * 7)),
   })).sort((a, b) => b.invocations - a.invocations)
 
-  const crons: DeckCronInfo[] = MOCK_CRONS.map((c, i) => ({
-    ...c,
-    status: i === 5 ? 'paused' : 'active',
-    nextRun: isoDaysAgo(-1, 6 + i),
-    lastRun: isoDaysAgo(i === 4 ? 3 : 0, 6 + i),
-    lastStatus: i === 3 ? 'error' : 'ok',
-    lastResultPreview: i === 3
-      ? 'Error: el borrador excede el límite de la plataforma; se requiere revisión manual.'
-      : 'Completado sin novedades — resumen entregado a Telegram.',
-  }))
+  const crons: DeckCronInfo[] = MOCK_CRONS.map((c, i) => {
+    const lastResult = i === 3
+      ? 'Error: el borrador excede el límite de la plataforma; se requiere revisión manual.\n\nDetalle: el post programado del jueves supera los 3000 caracteres permitidos. Sugerencia: dividirlo en un hilo de 2 partes.'
+      : `Completado sin novedades — resumen entregado a Telegram.\n\n1. Revisión de fuentes: OK\n2. Elementos nuevos: ${Math.floor(rand() * 5)}\n3. Notificaciones enviadas: 1\n\n(Resultado de demostración.)`
+    return {
+      ...c,
+      status: i === 5 ? 'paused' as const : 'active' as const,
+      prompt: `Ejecuta "${c.label}" siguiendo el flujo documentado: revisa las fuentes, arma el resumen y entrégalo por Telegram. No inventes datos.`,
+      nextRun: isoDaysAgo(-1, 6 + i),
+      lastRun: isoDaysAgo(i === 4 ? 3 : 0, 6 + i),
+      lastStatus: i === 3 ? 'error' as const : 'ok' as const,
+      lastResultPreview: lastResult.slice(0, 280),
+      lastResult,
+    }
+  })
 
   const inventory: DeckInventory = {
     scannedAt: new Date().toISOString(),

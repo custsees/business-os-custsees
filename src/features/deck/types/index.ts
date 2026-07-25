@@ -9,6 +9,8 @@ export interface DeckSkillInfo {
   description?: string
   category: string
   tools: string[]
+  /** Contenido de SKILL.md — la guía que recibe el agente equipado. */
+  prompt: string
   source: 'shipped' | 'custom'
   usedByAgents: string[]
   invocations: number
@@ -22,6 +24,7 @@ export interface DeckAgentInfo {
   model: string
   effort: string
   isDefault: boolean
+  personaExcerpt: string
   skills: string[]
   tools: string[]
   canDelegateTo: string[]
@@ -35,10 +38,12 @@ export interface DeckCronInfo {
   schedule: string
   agentId?: string
   status: 'active' | 'paused' | 'running'
+  prompt: string
   nextRun: string | null
   lastRun: string | null
   lastStatus: 'ok' | 'error' | null
   lastResultPreview: string | null
+  lastResult: string | null
 }
 
 export interface DeckSessionInfo {

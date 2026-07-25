@@ -10,6 +10,8 @@ export interface DeckSkillInfo {
   /** Campo opcional de skill.json; ausente ⇒ 'general'. Eje para filtros/gráficas. */
   category: string
   tools: string[]
+  /** Contenido de SKILL.md — lo que el agente equipado recibe como guía (modal de la Library). */
+  prompt: string
   /** 'shipped' = viene con el repo (ejemplos committeados); 'custom' = agregado por esta instalación. */
   source: 'shipped' | 'custom'
   usedByAgents: string[]
@@ -29,6 +31,8 @@ export interface DeckAgentInfo {
   model: string
   effort: string
   isDefault: boolean
+  /** Primeros ~400 chars de la persona — suficiente para el modal sin arrastrar prompts completos. */
+  personaExcerpt: string
   skills: string[]
   /** effectiveAllowedTools ya resueltas (registry.ts) — la verdad operativa, no la declaración cruda. */
   tools: string[]
@@ -43,10 +47,14 @@ export interface DeckCronInfo {
   schedule: string
   agentId?: string
   status: 'active' | 'paused' | 'running'
+  /** Instrucción que corre el job (modal de la Library). */
+  prompt: string
   nextRun: string | null
   lastRun: string | null
   lastStatus: 'ok' | 'error' | null
   lastResultPreview: string | null
+  /** Resultado completo del último run (capado a 4000 chars para el modal). */
+  lastResult: string | null
 }
 
 export interface DeckSessionInfo {

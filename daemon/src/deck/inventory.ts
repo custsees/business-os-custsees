@@ -31,6 +31,8 @@ import type {
 const SHIPPED_SKILLS = new Set(['finance-analyst', 'local-events-scout'])
 
 const RESULT_PREVIEW_CHARS = 280
+const RESULT_FULL_CHARS = 4000
+const PERSONA_EXCERPT_CHARS = 400
 
 function skillsDir(): string {
   return path.join(path.dirname(config.AGENTS_CONFIG), 'skills')
@@ -50,6 +52,7 @@ function buildAgents(sessions: DeckSessionInfo[]): DeckAgentInfo[] {
       model: agent.model,
       effort: agent.effort,
       isDefault: agent.isDefault,
+      personaExcerpt: agent.personaFragment.slice(0, PERSONA_EXCERPT_CHARS),
       skills: agent.skills ?? [],
       tools: agent.effectiveAllowedTools,
       canDelegateTo: agent.canDelegateTo ?? [],
@@ -68,10 +71,12 @@ function buildCrons(): DeckCronInfo[] {
       schedule: task.schedule,
       agentId: task.agentId,
       status: task.status,
+      prompt: task.prompt,
       nextRun: task.next_run,
       lastRun: task.last_run,
       lastStatus: st.lastStatus,
       lastResultPreview: task.last_result ? task.last_result.slice(0, RESULT_PREVIEW_CHARS) : null,
+      lastResult: task.last_result ? task.last_result.slice(0, RESULT_FULL_CHARS) : null,
     }
   })
 }
@@ -115,6 +120,7 @@ function buildSkills(agents: DeckAgentInfo[], toolUsage: DeckToolUsage[]): DeckS
         description: undefined,
         category: 'general',
         tools: [],
+        prompt: '',
         source: SHIPPED_SKILLS.has(name) ? 'shipped' : 'custom',
         usedByAgents: [],
         invocations: 0,
@@ -142,6 +148,7 @@ function buildSkills(agents: DeckAgentInfo[], toolUsage: DeckToolUsage[]): DeckS
       description: skill.description,
       category: skill.category ?? 'general',
       tools: skill.tools,
+      prompt: skill.promptFragment,
       source: SHIPPED_SKILLS.has(name) ? 'shipped' : 'custom',
       usedByAgents,
       invocations,
