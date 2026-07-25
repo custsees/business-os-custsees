@@ -47,6 +47,7 @@ export async function POST(request: Request) {
     due_at?: string | null
     assignee_id?: string | null
     label_ids?: string[]
+    project_id?: string | null
   }
 
   if (!body.title?.trim()) {
@@ -62,6 +63,7 @@ export async function POST(request: Request) {
       status: body.status ?? 'backlog',
       priority: body.priority ?? 0,
       due_at: body.due_at ?? null,
+      project_id: body.project_id ?? null,
     })
     .select('*')
     .single()
@@ -97,21 +99,37 @@ export async function PATCH(request: Request) {
   const body = await request.json().catch(() => ({})) as {
     id?: string
     status?: string | null
+    // `project_id` present (incl. null) reassigns the task's project. undefined
+    // = leave unchanged. So a status-only PATCH and a project-only PATCH both work.
+    project_id?: string | null
   }
 
   if (!body.id) {
     return NextResponse.json({ error: 'Task id is required' }, { status: 400 })
   }
 
-  const allowedStatuses = new Set(['backlog', 'todo', 'in_progress', 'review', 'done', 'archived'])
-  if (!body.status || !allowedStatuses.has(body.status)) {
-    return NextResponse.json({ error: 'Valid task status is required' }, { status: 400 })
+  const update: Record<string, unknown> = {}
+
+  if (body.status !== undefined && body.status !== null) {
+    const allowedStatuses = new Set(['backlog', 'todo', 'in_progress', 'review', 'done', 'archived'])
+    if (!allowedStatuses.has(body.status)) {
+      return NextResponse.json({ error: 'Valid task status is required' }, { status: 400 })
+    }
+    update.status = body.status
+  }
+
+  if ('project_id' in body) {
+    update.project_id = body.project_id ?? null
+  }
+
+  if (Object.keys(update).length === 0) {
+    return NextResponse.json({ error: 'Nothing to update (status or project_id required)' }, { status: 400 })
   }
 
   const service = createServiceClient()
   const { data, error } = await service
     .from('tasks')
-    .update({ status: body.status })
+    .update(update)
     .eq('id', body.id)
     .select('*, task_assignees(*, profiles(*)), task_labels(labels(*)), subtasks:tasks!parent_task_id(id, status)')
     .single()
