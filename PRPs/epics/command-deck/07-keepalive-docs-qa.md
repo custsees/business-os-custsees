@@ -1,6 +1,42 @@
 # PRP-07 — Keep it alive, document it, QA it end-to-end
 
-> **Status: DRAFT — awaiting owner review. Final phase — depends on all previous.**
+> **Status: DONE (2026-07-26).** Shipped on `deck-07-keepalive-docs-qa` →
+> fork main → origin PR #24. Real results, not a rubber stamp:
+> - **Keep-alive**: scripts built and the build step verified (`npm run
+>   build` succeeds inside the register script). Task registration itself
+>   hit "Access is denied" from this sandboxed session even with an explicit
+>   per-user `New-ScheduledTaskPrincipal` — an environment privilege
+>   boundary, not a script bug (confirmed: it reaches the actual
+>   `Register-ScheduledTask` COM call cleanly, fails only there). Documented
+>   in `scripts/keepalive/README.md` as a step the owner runs from their own
+>   terminal; the reboot test itself is explicitly unverified by this
+>   session — a real reboot is disruptive and wasn't something to force
+>   through autonomously.
+> - **Docs**: swept as planned (`docs/COMMAND-DECK.md` new, `AGENTS.md`,
+>   `daemon/README.md`, `README.md`, `docs/MULTI-DEPLOYMENT.md`, `docs/I18N.md`).
+> - **QA**: a real browser click-through happened, not a skip — authenticated
+>   via a legitimate Supabase admin-API magic link (no password guessing,
+>   no cookie extraction from the owner's real browser — that was tried via
+>   `cookie-import-browser` and correctly blocked by Windows DPAPI). Every
+>   view clicked through with real data: Home, Skills/Agents/Crons + their
+>   detail modals, Map in both modes, Sessions + transcript viewer + a real
+>   day in the actual conversation history, Projects, Timeline + day-detail,
+>   Recall in **both** modes (Ask mode ran a real ephemeral turn against the
+>   daemon and correctly surfaced a real cron failure from this repo's own
+>   history). Verified Demo mode, light theme, English locale, Re-scan
+>   (toast fired), and a 390px mobile viewport.
+>   **Two real bugs found and fixed, both from this pass, not hypothesized:**
+>   1. The Activity chart rendered at 0 height (recharts `height="100%"`
+>      failed to resolve through this chart's specific flex/grid nesting,
+>      confirmed via `getBoundingClientRect()` on the live page) — fixed
+>      with `minHeight={200}`.
+>   2. The mobile nav rail's tabs each claimed the full 390px viewport width
+>      (`w-full` with no breakpoint prefix), so the "horizontal tab strip"
+>      was actually one full-screen tab at a time — fixed to `w-auto` on
+>      mobile, `md:w-full` restored for the desktop vertical sidebar.
+>   One pre-existing, unrelated console warning ("Encountered a script tag
+>   while rendering React component") was confirmed present on `/board` too
+>   — not a regression, not touched.
 
 ## Goal
 

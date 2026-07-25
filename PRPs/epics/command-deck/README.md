@@ -1,6 +1,13 @@
 # Epic: Command Deck — the operation's observatory
 
-> **Status: DRAFT — awaiting owner review. Do not implement until approved.**
+> **Status: DONE (2026-07-26).** All 7 PRPs shipped, each on its own branch,
+> merged to fork `main`, and PR'd to `custsees/business-os-custsees`
+> (#18–#24). Read each PRP's own status blockquote for what changed from the
+> original plan while building it — the interesting deviations are the
+> honest ones: PRP-01's transcript scoping fix, PRP-05's correction that
+> Sessions reads the daemon's own inventory rather than the `conversations`
+> table, PRP-06's discovery that Ask mode needed no new daemon route, and
+> PRP-07's real bugs found in a live browser QA pass (not simulated).
 
 One surface where the owner finally **sees** the entire operation: every skill,
 agent, cron job, session, and project this installation owns — with live charts,
