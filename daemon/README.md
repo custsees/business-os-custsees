@@ -46,7 +46,11 @@ of the *same* installation. Set `DAEMON_ALLOW_MULTIPLE=1` to bypass the lock
 `POST /chat/stream` (SSE), `/chat`, `/newchat`, `/chat/live`, `/chat/ack`,
 `/chat/answer`, `/chat/interrupt`, `GET /model|/models|/efforts`,
 `GET /agents`, `GET /sessions(/:id/messages)`, `POST /tts`, `POST /synthesize`,
-`GET /schedule` + `POST /schedule/:id/{run|pause|resume}`, `GET /healthz`.
+`GET /schedule` + `POST /schedule/:id/{run|pause|resume}`,
+`GET /deck/inventory` + `POST /deck/scan` + `GET /deck/sessions/:id/transcript`
+(Command Deck, `docs/COMMAND-DECK.md` — skills/agents/crons/sessions snapshot
++ transcript viewer, scoped to sessions with `cwd === AGENT_HOME` so a dev
+machine's own Claude Code sessions never leak in), `GET /healthz`.
 
 ## What it calls back (daemon → app)
 
@@ -252,13 +256,16 @@ Each agent's `allowedTools` is scoped, not a single daemon-wide set:
   business-os tool + `WebSearch`/`WebFetch`/`Read`/`TodoWrite`) — unchanged
   behavior for any agent that doesn't opt into scoping.
 - **`skills`** (agents.json, per agent): named bundles under
-  `daemon/skills/<name>/` — `skill.json` (`{name, description?, tools[],
-  mcpServers?}`) + `SKILL.md` (a prompt fragment appended to the agent's
-  persona). A skill's `tools` get UNIONED into the agent's effective set; its
-  `SKILL.md` guidance gets appended to the composed system prompt. Authored
-  once, equipped by many agents. `cp` isn't needed — skills ship committed
-  (unlike `agents.json`/`crons.json`, which are per-deployment); see
-  `daemon/skills/finance-analyst/` for the shipped example.
+  `daemon/skills/<name>/` — `skill.json` (`{name, description?, category?,
+  tools[], mcpServers?}`) + `SKILL.md` (a prompt fragment appended to the
+  agent's persona). A skill's `tools` get UNIONED into the agent's effective
+  set; its `SKILL.md` guidance gets appended to the composed system prompt.
+  Authored once, equipped by many agents. `cp` isn't needed — skills ship
+  committed (unlike `agents.json`/`crons.json`, which are per-deployment);
+  see `daemon/skills/finance-analyst/` for the shipped example. `category`
+  is optional and purely cosmetic — it's the grouping axis the Command
+  Deck's Skills library and Map view use (`docs/COMMAND-DECK.md`); omit it
+  and the skill just shows up under "general".
 - **The ceiling**: whatever `tools ∪ skills' tools` resolves to is always
   intersected with the daemon-wide allowlist (`tools/index.ts`'s
   `DAEMON_ALLOWLIST_IDS`) — an agent's declared scope can only **narrow**, it

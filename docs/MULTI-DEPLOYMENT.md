@@ -128,6 +128,18 @@ installation to be able to pull framework updates later.)
 6. Never `git push` a real `daemon/agents.json`/`daemon/crons.json` back to `custsees/business-os-custsees`.
 7. To pull framework improvements later: `git pull` (config-only path) or
    `git fetch upstream && git merge upstream/main` (graduated path).
+8. Optional, local Windows installs: `npm run keepalive:register` so the app
+   and daemon survive a reboot on their own — see
+   `scripts/keepalive/README.md`. Nothing to configure per-installation
+   beyond running it; task names are already suffixed with the checkout's
+   folder name (step 1 says never reuse a checkout, so this always resolves
+   uniquely). VPS installs already get this for free from Docker's
+   `restart: unless-stopped`.
+
+The **Command Deck** (`/deck`, `docs/COMMAND-DECK.md`) needs nothing from
+this checklist either — it reads this installation's own daemon and Supabase
+project like everything else, so it's correct from the first `npm run dev`
+with no extra config.
 
 Because each installation has its own `DATA_DIR`, the daemon's single-instance
 lock (PRP 17, `daemon/src/lock.ts`) lets these clones coexist — it only refuses
