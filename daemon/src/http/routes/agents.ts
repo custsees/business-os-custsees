@@ -15,11 +15,11 @@ function localeFromQuery(req: IncomingMessage): Locale {
 
 export function registerAgentRoutes(): void {
   // Flota resuelta (Supabase vía la app, o daemon/agents.json legacy — ver
-  // PRPs/13-agent-fleet-supabase-config.md) — usada por el picker de chat.
+  // PRPs/completed/13-agent-fleet-supabase-config.md) — usada por el picker de chat.
   // Deliberadamente delgado: id/name/description/model/effort/default nada
   // más. El detalle completo vive en agent_fleet_config, leído directamente
   // por la app — nunca a través de esto, para que un member no vea config de
-  // otros agentes por este camino (ver PRPs/10-settings-tabs-and-agents-config.md).
+  // otros agentes por este camino (ver PRPs/completed/10-settings-tabs-and-agents-config.md).
   route('GET', '/agents', (_req, res) => {
     const agents = registry.list().map((a) => ({
       id: a.id,

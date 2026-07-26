@@ -88,7 +88,7 @@ function readPersonaFile(configDir: string, file: string | undefined): string {
  * `systemPromptFile` (ruta legacy), solo resoluble cuando hay un `configDir`
  * — la flota fetcheada de la app nunca trae `systemPromptFile` poblado
  * (ese campo es puramente informativo/de migración en la fila; ver
- * PRPs/13-agent-fleet-supabase-config.md).
+ * PRPs/completed/13-agent-fleet-supabase-config.md).
  */
 function resolveOwnPersona(e: AgentConfigEntry, configDir: string | null): string {
   if (e.persona !== undefined && e.persona.trim().length > 0) return e.persona.trim()

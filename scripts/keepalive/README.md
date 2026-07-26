@@ -76,4 +76,4 @@ npm run keepalive:unregister
 Not built yet (this installation's owner runs Windows) — the equivalent
 would be a `launchd` plist (macOS) or a `systemd --user` unit (Linux), same
 shape: production build, restart-on-failure, one unit per server. Tracked as
-future work in `PRPs/epics/command-deck/README.md`.
+future work in `PRPs/completed/epics/command-deck/README.md`.

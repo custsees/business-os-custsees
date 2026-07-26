@@ -53,6 +53,6 @@ The daemon exposes these as the `create_project` / `query_projects` /
   "avg days/task" is computed from. Because it's a trigger, it's correct no
   matter who flipped the status — the board drag, the agent, or the Todoist sync.
 
-See PRP 16 (`PRPs/16-board-projects.md`) for the full rationale, including why
+See PRP 16 (`PRPs/completed/16-board-projects.md`) for the full rationale, including why
 this app groups tasks under projects rather than adopting per-project custom
 Kanban columns.

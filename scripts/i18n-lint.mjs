@@ -3,7 +3,7 @@
 // display text that should be flowing through next-intl's t()/t.rich() instead.
 // This is deliberately NOT a full JSX/TS parser: it is a fast, greppable check
 // meant to catch NEW hardcoded strings introduced after the i18n migration
-// (PRPs/epics/i18n/02-string-externalization.md), not to prove a file is 100%
+// (PRPs/completed/epics/i18n/02-string-externalization.md), not to prove a file is 100%
 // clean. Expect some false positives on acronyms/technical tokens — extend
 // ALLOWLIST_VALUES or ALLOWLIST_FILES below when a flagged string is
 // genuinely not translatable, rather than loosening the core patterns.

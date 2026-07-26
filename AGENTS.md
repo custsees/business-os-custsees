@@ -173,7 +173,7 @@ closes the other.
   round-trip (needs the chat UI) and the Telegram channel + voice (needs a bot
   token + Groq/ElevenLabs keys). Docker images build per `DEPLOY.md` but the full
   `docker compose up` has not been run on a clean VPS yet.
-- **Multi-agent epic** (`PRPs/epics/multi-agent/`) is done: a declarative agent
+- **Multi-agent epic** (`PRPs/completed/epics/multi-agent/`) is done: a declarative agent
   fleet (`daemon/agents.json`, see `daemon/README.md`) with per-agent persona/
   model/effort/tool-scoping/skills/delegation, and the app opens `/chat` to
   `member`/`admin` with server-enforced per-role agent access
@@ -183,7 +183,7 @@ closes the other.
   turn, and no live Supabase project to exercise the new RLS policies against
   real rows) — a real multi-user smoke test is the next thing to run before
   trusting this in production.
-- **Command Deck epic** (`PRPs/epics/command-deck/`) is done — `/deck`:
+- **Command Deck epic** (`PRPs/completed/epics/command-deck/`) is done — `/deck`:
   Home dashboard, Skills/Agents/Crons library, fleet+projects Map, Sessions
   (with transcript viewer + resume), Projects, Timeline heatmap, Recall
   (keyword search + an Ask mode that reuses the daemon's existing ephemeral

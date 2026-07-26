@@ -8,7 +8,7 @@ and pushes just the **new** events to Telegram. Config lives entirely in the app
 (Settings → Local Events, owner/admin only) — nothing here assumes a specific
 household shape or business type, so no code changes are needed to point this at a
 different installation's sources, whether that's a family, a single person, or a
-company. See `PRPs/09-local-events-digest.md` for the full design rationale.
+company. See `PRPs/completed/09-local-events-digest.md` for the full design rationale.
 
 ## Data model (3 tables)
 

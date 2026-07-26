@@ -10,7 +10,7 @@ repeatably, plus the exact commands per target (local machine, fresh VPS).
 
 | Lives in this repo (shared, versioned, never client-specific) | Lives only on the installation (never committed here) |
 |---|---|
-| `src/`, `daemon/src/`, `supabase/migrations/`, `docs/`, `PRPs/`, `daemon/skills/` (product code — see `PRPs/epics/multi-agent/03-tools-skills-delegation.md`'s status note on why skills are committed, unlike cron config) | `.env.local` (app), `daemon/.env` (daemon dev), root `.env` (docker) |
+| `src/`, `daemon/src/`, `supabase/migrations/`, `docs/`, `PRPs/`, `daemon/skills/` (product code — see `PRPs/completed/epics/multi-agent/03-tools-skills-delegation.md`'s status note on why skills are committed, unlike cron config) | `.env.local` (app), `daemon/.env` (daemon dev), root `.env` (docker) |
 | `.env.example`, `daemon/.env.example` | The Supabase **project** itself — its own URL/keys, its own data, its own copy of the schema (via `db push`), **including** this installation's real agent fleet (PRP 13 — see below) |
 | `daemon/crons.example.json` (demo/reference jobs) | `daemon/crons.json` — this installation's real cron jobs (git-ignored) |
 | `daemon/agents.example.json` (legacy reference fleet, see below) | `daemon/agents.json` — legacy per-installation fleet file (git-ignored), only relevant if you haven't migrated to PRP 13 |
