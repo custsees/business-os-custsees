@@ -8,6 +8,9 @@ import { NotificationBell } from '@/features/notifications/components/Notificati
 import { ThemeToggle } from '@/shared/components/ThemeToggle'
 import { useIsMobile } from '@/shared/hooks/useMediaQuery'
 import { useModelStore, modelDisplayName } from '@/features/chat/stores/model-store'
+import { useAgents } from '@/features/chat/hooks/useAgents'
+import { useAgentStore } from '@/features/chat/stores/agent-store'
+import { AgentAvatar } from '@/shared/components/AgentAvatar'
 
 export function Header() {
   const { toggleLeftSidebar, toggleChatSessionsPanel, toggleDrawSidebar } = useLayoutStore()
@@ -18,6 +21,15 @@ export function Header() {
   // Modelo real detrás del agente (lo alimenta useChat: fetch al montar + SSE)
   const model = useModelStore((s) => s.model)
   const modelLabel = modelDisplayName(model)
+  // PRP 22: identidad del agente ACTIVO para el chip móvil de /chat. Con 0-1
+  // agentes disponibles (caso común) esto no cambia el comportamiento de hoy
+  // — currentAgent queda undefined y el chip sigue mostrando la marca estática.
+  const { agents } = useAgents()
+  const selectedAgentId = useAgentStore((s) => s.agentId)
+  const hasMultipleAgents = agents.length > 1
+  const currentAgent = hasMultipleAgents
+    ? (agents.find((a) => a.id === selectedAgentId) ?? agents.find((a) => a.default) ?? agents[0])
+    : undefined
 
   const handleNewChat = () => {
     window.dispatchEvent(new CustomEvent('openclaw:new-chat'))
@@ -29,6 +41,10 @@ export function Header() {
 
   const handleOpenModelPicker = () => {
     window.dispatchEvent(new CustomEvent('openclaw:open-model-picker'))
+  }
+
+  const handleOpenAgentPanel = () => {
+    window.dispatchEvent(new CustomEvent('openclaw:open-agent-panel'))
   }
 
   return (
@@ -71,18 +87,25 @@ export function Header() {
         {isChatPage ? (
           <>
             <div className="md:hidden flex items-center gap-2">
-              <span className="relative flex w-7 h-7 items-center justify-center rounded-full bg-card border border-primary/40">
-                <Bot size={15} className="text-primary" aria-hidden />
-                <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-success border border-background" />
-              </span>
-              {/* Nombre + MODELO real (verdad del daemon vía model-store). Tap → selector. */}
+              {currentAgent ? (
+                <AgentAvatar agent={currentAgent} size={28} />
+              ) : (
+                <span className="relative flex w-7 h-7 items-center justify-center rounded-full bg-card border border-primary/40">
+                  <Bot size={15} className="text-primary" aria-hidden />
+                  <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-success border border-background" />
+                </span>
+              )}
+              {/* Con >1 agente: tap abre el AgentPanel (PRP 22). Con 0-1 (caso
+                  común): comportamiento sin cambios — tap abre el selector de
+                  modelo, como siempre. El modelo sigue accesible vía /model
+                  aunque haya >1 agente. */}
               <button
-                onClick={handleOpenModelPicker}
+                onClick={hasMultipleAgents ? handleOpenAgentPanel : handleOpenModelPicker}
                 className="select-none text-left rounded-lg px-1.5 py-1 -my-1 active:bg-card-hover transition-colors"
-                title="Cambiar modelo"
-                aria-label="Cambiar modelo de IA"
+                title={hasMultipleAgents ? 'Cambiar agente' : 'Cambiar modelo'}
+                aria-label={hasMultipleAgents ? 'Cambiar agente' : 'Cambiar modelo de IA'}
               >
-                <p className="text-sm font-semibold text-foreground leading-none">{AGENT_NAME}</p>
+                <p className="text-sm font-semibold text-foreground leading-none">{currentAgent?.name ?? AGENT_NAME}</p>
                 <p className="text-[10px] text-muted mt-0.5 flex items-center gap-0.5">
                   {modelLabel ?? AGENT_NAME}
                   <ChevronDown size={9} className="text-muted/70" />
