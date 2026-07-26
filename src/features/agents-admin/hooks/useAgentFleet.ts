@@ -24,6 +24,9 @@ export interface AgentDetail {
   canDelegateTo: string[]
   visibleToRoles: string[]
   effectiveAllowedTools: string[]
+  /** Visual identity in the /chat agent panel (PRP 22) — undefined ⇒ client derives a fallback. */
+  avatar?: string
+  color?: string
 }
 
 export interface AgentCapabilities {
@@ -45,6 +48,9 @@ export interface AgentPatch {
   skills?: string[] | null
   canDelegateTo?: string[] | null
   visibleToRoles?: string[]
+  /** `null` explicitly clears back to the derived fallback; omit to leave unchanged. */
+  avatar?: string | null
+  color?: string | null
 }
 
 export interface AgentCreatePayload {
@@ -58,6 +64,8 @@ export interface AgentCreatePayload {
   skills?: string[] | null
   canDelegateTo?: string[]
   visibleToRoles?: string[]
+  avatar?: string
+  color?: string
 }
 
 type MutationOutcome = { ok: true } | { ok: false; error: string }

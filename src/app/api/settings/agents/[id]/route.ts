@@ -17,6 +17,9 @@ const patchAgentSchema = z.object({
   skills: z.array(z.string()).nullable().optional(),
   canDelegateTo: z.array(z.string()).nullable().optional(),
   visibleToRoles: z.array(z.enum(['owner', 'admin', 'member'])).optional(),
+  /** `null` explicitly clears back to the derived fallback; omit to leave unchanged. */
+  avatar: z.string().max(8).nullable().optional(),
+  color: z.string().max(32).nullable().optional(),
 })
 
 // PATCH /api/settings/agents/:id — partial patch, straight to Supabase
@@ -78,6 +81,8 @@ export async function PATCH(
   if ('skills' in parsed.data) updates.skills = parsed.data.skills
   if ('canDelegateTo' in parsed.data) updates.can_delegate_to = parsed.data.canDelegateTo ?? []
   if (parsed.data.visibleToRoles !== undefined) updates.visible_to_roles = parsed.data.visibleToRoles
+  if ('avatar' in parsed.data) updates.avatar = parsed.data.avatar
+  if ('color' in parsed.data) updates.color = parsed.data.color
 
   if (Object.keys(updates).length === 0) {
     return NextResponse.json({ error: 'No fields to update' }, { status: 400 })

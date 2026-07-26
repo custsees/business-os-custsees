@@ -23,7 +23,7 @@ export async function GET() {
   const supabase = createServiceClient()
   const { data: rows, error } = await supabase
     .from('agent_fleet_config')
-    .select('id, name, description, persona, model, effort, is_default, is_active, tools, skills, can_delegate_to, visible_to_roles')
+    .select('id, name, description, persona, model, effort, is_default, is_active, tools, skills, can_delegate_to, visible_to_roles, avatar, color')
     .order('created_at', { ascending: true })
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 })
@@ -52,6 +52,8 @@ export async function GET() {
     canDelegateTo: (row.can_delegate_to as string[] | null) ?? [],
     visibleToRoles: (row.visible_to_roles as string[] | null) ?? [],
     effectiveAllowedTools: effectiveById.get(row.id as string) ?? [],
+    avatar: (row.avatar as string | null) ?? undefined,
+    color: (row.color as string | null) ?? undefined,
   }))
 
   return NextResponse.json({
@@ -73,6 +75,8 @@ const createAgentSchema = z.object({
   skills: z.array(z.string()).nullable().optional(),
   canDelegateTo: z.array(z.string()).optional(),
   visibleToRoles: z.array(z.enum(['owner', 'admin', 'member'])).optional(),
+  avatar: z.string().max(8).optional(),
+  color: z.string().max(32).optional(),
 })
 
 // POST /api/settings/agents — create a new agent. Never accepts `default` or
@@ -118,6 +122,8 @@ export async function POST(request: Request) {
     skills: parsed.data.skills ?? null,
     can_delegate_to: parsed.data.canDelegateTo ?? [],
     visible_to_roles: parsed.data.visibleToRoles ?? ['owner', 'admin'],
+    avatar: parsed.data.avatar,
+    color: parsed.data.color,
   })
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 400 })
