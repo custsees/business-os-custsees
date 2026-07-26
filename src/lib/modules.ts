@@ -1,0 +1,127 @@
+/**
+ * Per-installation module configuration (family-finance epic, PRP 01).
+ *
+ * A second, ORTHOGONAL axis to role gating (`src/lib/permissions.ts`):
+ *   - roles answer "may this user see it"
+ *   - modules answer "is this surface part of this installation at all"
+ *
+ * Backed by `installation_modules`. An absent row means enabled + default
+ * mode, so an installation that never touches Settings behaves exactly as it
+ * did before this table existed.
+ *
+ * Cache idiom mirrors `src/lib/calendar/config.ts` (30s in-process cache with
+ * explicit invalidation from the write route), so a Settings change lands
+ * immediately instead of waiting out the TTL.
+ */
+import { createServiceClient } from '@/lib/supabase/service'
+
+/** Modules that have opted into gating. Extend as others adopt it. */
+export type ModuleId = 'finances'
+
+/** Currencies aggregates can be computed in (matches the finance schema's CHECK). */
+export const BASE_CURRENCIES = ['MXN', 'USD', 'EUR'] as const
+export type BaseCurrency = (typeof BASE_CURRENCIES)[number]
+
+export const FINANCE_MODES = ['family', 'business'] as const
+export type FinanceMode = (typeof FINANCE_MODES)[number]
+
+export interface ModuleState {
+  moduleId: ModuleId
+  enabled: boolean
+  mode: string | null
+  settings: Record<string, unknown>
+}
+
+/** What a module looks like when it has no row: on, with its defaults. */
+const DEFAULTS: Record<ModuleId, Omit<ModuleState, 'moduleId'>> = {
+  finances: { enabled: true, mode: 'family', settings: {} },
+}
+
+export const MODULE_IDS = Object.keys(DEFAULTS) as ModuleId[]
+
+const CACHE_TTL_MS = 30_000
+let cache: { data: Record<ModuleId, ModuleState>; expires: number } | null = null
+
+/** Called from the Settings write route so a just-changed module is visible immediately. */
+export function invalidateModulesCache(): void {
+  cache = null
+}
+
+function defaultsFor(moduleId: ModuleId): ModuleState {
+  return { moduleId, ...DEFAULTS[moduleId] }
+}
+
+/**
+ * Every known module's state, defaults filled in for modules with no row.
+ * A read failure degrades to defaults (everything enabled) rather than
+ * hiding surfaces — a transient DB blip should not make the app look broken.
+ */
+export async function getModuleStates(): Promise<Record<ModuleId, ModuleState>> {
+  if (cache && cache.expires > Date.now()) return cache.data
+
+  const resolved = Object.fromEntries(
+    MODULE_IDS.map((id) => [id, defaultsFor(id)]),
+  ) as Record<ModuleId, ModuleState>
+
+  const service = createServiceClient()
+  const { data, error } = await service
+    .from('installation_modules')
+    .select('module_id, enabled, mode, settings')
+
+  if (!error && data) {
+    for (const row of data) {
+      const id = row.module_id as ModuleId
+      if (!MODULE_IDS.includes(id)) continue // a row for a module this build doesn't know about
+      resolved[id] = {
+        moduleId: id,
+        enabled: row.enabled as boolean,
+        mode: (row.mode as string | null) ?? DEFAULTS[id].mode,
+        settings: (row.settings as Record<string, unknown> | null) ?? {},
+      }
+    }
+  }
+
+  cache = { data: resolved, expires: Date.now() + CACHE_TTL_MS }
+  return resolved
+}
+
+export async function getModuleState(moduleId: ModuleId): Promise<ModuleState> {
+  return (await getModuleStates())[moduleId]
+}
+
+/** Thrown by `requireModule`; callers turn it into a 404. */
+export class ModuleDisabledError extends Error {
+  constructor(public readonly moduleId: ModuleId) {
+    super(`Module "${moduleId}" is disabled for this installation`)
+    this.name = 'ModuleDisabledError'
+  }
+}
+
+/**
+ * Guard for API routes. Throws `ModuleDisabledError` when the module is off —
+ * route handlers translate that into a 404 (not a 403: a disabled module
+ * should look absent, not forbidden).
+ */
+export async function requireModule(moduleId: ModuleId): Promise<ModuleState> {
+  const state = await getModuleState(moduleId)
+  if (!state.enabled) throw new ModuleDisabledError(moduleId)
+  return state
+}
+
+/**
+ * The currency finance aggregates are COMPUTED in — not a display preference.
+ * Defaults to MXN so pre-epic installations keep their existing math.
+ */
+export async function getFinanceBaseCurrency(): Promise<BaseCurrency> {
+  const { settings } = await getModuleState('finances')
+  const value = settings.base_currency
+  return isBaseCurrency(value) ? value : 'MXN'
+}
+
+export function isBaseCurrency(value: unknown): value is BaseCurrency {
+  return typeof value === 'string' && (BASE_CURRENCIES as readonly string[]).includes(value)
+}
+
+export function isFinanceMode(value: unknown): value is FinanceMode {
+  return typeof value === 'string' && (FINANCE_MODES as readonly string[]).includes(value)
+}
