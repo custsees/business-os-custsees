@@ -67,6 +67,12 @@ until it's fully done, then moves into `completed/epics/` like these.
 | [epics/i18n/](completed/epics/i18n/) | Internationalization: `next-intl` foundation, string externalization, and locale for the agent/formatting/notifications. Spanish stays the default. |
 | [epics/command-deck/](completed/epics/command-deck/) | `/deck` — Home dashboard, Skills/Agents/Crons library, fleet+projects Map, Sessions (transcript viewer + resume), Projects, Timeline heatmap, Recall (keyword + Ask mode). |
 
+## Proposed epics (not yet started)
+
+| Epic | Goal |
+|---|---|
+| [epics/family-finance/](epics/family-finance/) | **Proposed.** Statement-driven household finances: upload PDF statements (bank/investment/mortgage/car-loan) into a private bucket, a dedicated `finance` agent extracts each into a document record + deduped ledger movements + a brain memory (`MEMORY_ROOT`, new app-side write endpoint), liabilities enter net-worth math, and a new generic `installation_modules` config gates the whole surface per installation (off / family / business modes) and carries a **configurable base currency** (MXN is hardcoded structurally today — 40 `_mxn` fields holding normalized values; this becomes `*_base` with historical conversion). Also restructures `/finanzas` into a rail-navigated surface (Deck pattern, mobile-safe) so the page survives the new sections, and adds a comparison/forecast layer — category movers, upcoming commitments, net worth over time, debt payoff, annualized subscriptions — with anomalies (subscription drift, undeclared recurring charges) **pushed** via a monthly Telegram digest rather than buried in a dashboard. 8 PRPs; Deck picks up the new agent/skills/crons automatically. |
+
 ## Completed standalone PRPs
 
 Single-package fixes/extensions to the v1 daemon that don't warrant their own epic folder. All shipped — see `PRPs/completed/`.
