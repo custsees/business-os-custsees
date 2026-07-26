@@ -1,9 +1,18 @@
 # PRP 22 — A persistent agent-selection panel in /chat
 
-> **Status: READY TO IMPLEMENT — all four decisions locked with the owner
-> (2026-07-26).** Written from the owner's ask: "in /chat I want a panel like the
-> Command Deck's (Library, Map…) that shows the different agents so I can pick
-> which one to chat with — must look good on web and mobile."
+> **Status: ✅ Implemented (2026-07-26).** All 7 phases landed on
+> `chat-agent-panel`: migration → daemon + app API threading → Settings
+> avatar/color editor → the AgentPanel + mobile header chip → i18n. Verified:
+> `npm run typecheck` (app + daemon), `npm run build`, `npm run i18n:lint`, and
+> `npm test -w daemon` (57/57) all clean. One deliberate deviation from the
+> original file list: `AgentAvatar`/`agent-visual.ts` live in `src/shared/`
+> (not `src/features/chat/`) since the Settings Agents editor (a different
+> feature) needed them too — cross-feature utility belongs in `shared/` per
+> house convention, not duplicated per-feature.
+>
+> Written from the owner's ask: "in /chat I want a panel like the Command
+> Deck's (Library, Map…) that shows the different agents so I can pick which
+> one to chat with — must look good on web and mobile."
 >
 > **Locked decisions:**
 > 1. Desktop → **two-tier sidebar** (agents pinned above conversations in the
