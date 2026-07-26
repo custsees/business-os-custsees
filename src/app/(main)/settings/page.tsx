@@ -35,6 +35,7 @@ import { usePushSubscription } from '@/features/notifications/hooks/usePushSubsc
 import { useGoogleCalendarConnections } from '@/features/calendar/hooks/useGoogleCalendarConnections'
 import { LocalEventsCard } from '@/features/local-events/components/LocalEventsCard'
 import { AgentsTab } from '@/features/agents-admin/components/AgentsTab'
+import { ModulesSection } from '@/features/modules-admin/components/ModulesSection'
 import { useToast } from '@/shared/components/toast'
 import { ThemeToggle } from '@/shared/components/ThemeToggle'
 import { LanguageSwitcher } from '@/shared/components/LanguageSwitcher'
@@ -388,6 +389,11 @@ function SettingsContent() {
       )}
 
       {/* Labels Management — Owner only */}
+      {/* Módulos: qué superficies corre esta instalación (PRP 01). Vive dentro
+          del tab workspace — ya es owner-only y ya significa "qué ES esta
+          instalación" — en vez de como quinto tab propio. */}
+      {tab === 'workspace' && isOwner && <ModulesSection />}
+
       {tab === 'workspace' && isOwner && (
       <section ref={labelsRef} className="bg-card border border-border rounded-xl overflow-hidden">
         <div className="px-5 py-4 border-b border-border-subtle">
