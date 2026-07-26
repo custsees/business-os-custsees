@@ -221,7 +221,6 @@
     "header": {
       "conversations": "Conversations",
       "changeModel": "Change model",
-      "changeAgent": "Switch agent",
       "newConversation": "New conversation"
     },
     "close": "Close",
@@ -310,10 +309,9 @@
       "defaultRowName": "Default",
       "defaultRowDescription": "Resets to the model's default effort (high)."
     },
-    "agentPicker": {
-      "title": "Agent",
-      "loading": "Loading agents...",
-      "loadFailed": "Couldn't load agents",
+    "agentPanel": {
+      "title": "Agents",
+      "talkingTo": "Talking to",
       "activeAgent": "Active agent"
     },
     "commandPalette": {
@@ -1331,6 +1329,10 @@
       "fieldId": "Id",
       "fieldIdHint": "lowercase, numbers, and hyphens — can't be changed later",
       "fieldDescription": "Description",
+      "fieldAvatar": "Avatar",
+      "fieldAvatarPlaceholder": "e.g. 🤖",
+      "fieldColor": "Color",
+      "fieldColorPlaceholder": "e.g. #3b82f6",
       "fieldPersona": "Persona",
       "personaPlaceholder": "Describe this agent's role...",
       "fieldModel": "Model",
