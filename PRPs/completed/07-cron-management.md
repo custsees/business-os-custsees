@@ -36,7 +36,7 @@ full app→daemon cron path and exercising it live (both servers running locally
   Prompt-toggle** buttons — no edit form exists, and `src/features/cron/components/CronJobList.tsx`
   has no "add job" affordance.
 - Confirmed this is deliberate v1 scoping, not drift: both `docs/CALENDAR-AND-CRONS.md`
-  ("Scheduler HTTP surface") and `PRPs/04-cron-scheduler.md` document **only**
+  ("Scheduler HTTP surface") and `PRPs/completed/04-cron-scheduler.md` document **only**
   `run`/`pause`/`resume` as the contract. Nobody ever built the edit path.
 - Today the *only* way to change a job's schedule/prompt/label is to hand-edit
   `daemon/crons.json` (undocumented in the UI) and fully restart the daemon — invisible
@@ -95,7 +95,7 @@ anything happened:
   the card visually never changes.
 - The daemon **already computes and returns** a transient `status: 'running'` while a job
   executes (`scheduler.ts` `list()`: `isRunning(job.id) ? 'running' : ...`), and this is
-  the **documented contract** — `PRPs/04-cron-scheduler.md` line 14: `` status ∈
+  the **documented contract** — `PRPs/completed/04-cron-scheduler.md` line 14: `` status ∈
   active|paused|running ``. But the frontend type only declares
   `status: 'active' | 'paused'` (`useCronJobs.ts:15`), and `CronJobCard` only branches on
   `isPaused = job.status === 'paused'` — there is no rendering path for `'running'` at
@@ -142,7 +142,7 @@ broken. This will reproduce identically on every fork, not just this installatio
 | No edit/create UI anywhere | `src/features/cron/components/CronJobCard.tsx`, `CronJobList.tsx` |
 | Role-check pattern to reuse for the new routes (`getUserRole` + owner/admin check) | `src/lib/auth-utils.ts` (`getUserRole`), used e.g. in `src/app/api/calendar/oauth/start/route.ts:17-20`, and already correctly applied in `src/app/api/cron/runs/route.ts` |
 | Desktop-app auth already works transparently for cron (verified, not a gap) | `src/lib/supabase/server.ts:40-61` patches `auth.getUser()` to the synthetic desktop owner; `getUserRole()` special-cases that id to `'owner'` — no per-route bypass needed |
-| Job ids are documented as immutable keys (history join key) | `PRPs/04-cron-scheduler.md:21-22`, `src/app/api/cron/runs/route.ts` (`conversations.prompt === jobId`) |
+| Job ids are documented as immutable keys (history join key) | `PRPs/completed/04-cron-scheduler.md:21-22`, `src/app/api/cron/runs/route.ts` (`conversations.prompt === jobId`) |
 | Dead `/cron` permission entry, real gate lives on `/ops` | `src/lib/permissions.ts:8` vs `:9` (`/ops`) |
 
 ## Fixed decisions
@@ -181,7 +181,7 @@ src/messages/en.json, es.json         # new i18n strings (edit form labels, vali
 **Docs (must land for this to be "seamless for the origin repo," not just this fork):**
 ```
 docs/CALENDAR-AND-CRONS.md            # update "Scheduler HTTP surface" table: add PUT/POST/DELETE
-PRPs/04-cron-scheduler.md             # note the surface was extended; point to this PRP
+PRPs/completed/04-cron-scheduler.md             # note the surface was extended; point to this PRP
 PRPs/README.md                        # add row 07 to the execution/epics table
 ```
 

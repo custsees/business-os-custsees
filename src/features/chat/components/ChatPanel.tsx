@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useLayoutEffect, useRef, useState, KeyboardEvent, useCallback, memo, startTransition, useMemo, type ReactNode } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Plus, ArrowUp, AlertCircle, MessageSquare, Copy, Check, Clock, ChevronDown, ImageIcon, X, FileText, FileCode, Download, File, Wrench, BookOpen, ShieldAlert, Bot as BotIcon, Users } from 'lucide-react'
+import { Plus, ArrowUp, AlertCircle, MessageSquare, Copy, Check, Clock, ChevronDown, ImageIcon, X, FileText, FileCode, Download, File, Wrench, BookOpen, ShieldAlert, Bot as BotIcon } from 'lucide-react'
 import { useTranslations, useLocale } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { formatDate } from '@/lib/format/date'
@@ -27,8 +27,6 @@ import { GlobalAudioBar } from './GlobalAudioBar'
 import { CommandPalette, SLASH_COMMANDS } from './CommandPalette'
 import { ModelPicker } from './ModelPicker'
 import { EffortPicker } from './EffortPicker'
-import { AgentPicker } from './AgentPicker'
-import { useAgents } from '../hooks/useAgents'
 import { useAgentStore } from '../stores/agent-store'
 import { CompactSeparator } from './CompactSeparator'
 import { DateSeparator } from './DateSeparator'
@@ -496,11 +494,10 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
   const [paletteSelectedIndex, setPaletteSelectedIndex] = useState(0)
   const [showModelPicker, setShowModelPicker] = useState(false)
   const [showEffortPicker, setShowEffortPicker] = useState(false)
-  const [showAgentPicker, setShowAgentPicker] = useState(false)
-  // Multi-agent epic PRP 04: 0-1 agentes visibles para este rol (el caso común
-  // — sin agents.json, o un member con un solo agente permitido) ⇒ nada que
-  // elegir, el botón/picker se ocultan.
-  const { agents: availableAgents } = useAgents()
+  // Multi-agent epic PRP 04 / PRP 22: 0-1 agentes visibles para este rol (el
+  // caso común — sin agents.json, o un member con un solo agente permitido)
+  // ⇒ el AgentPanel (dentro de ChatSessions) se degrada a una etiqueta
+  // estática en vez de un chooser — ver ese componente.
   const selectedAgentId = useAgentStore((s) => s.agentId)
   const setSelectedAgentId = useAgentStore((s) => s.setAgentId)
 
@@ -1458,15 +1455,16 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
     sendMessage(`/model ${modelValue}`, { chatSessionId: activeSession?.id })
   }
 
-  // A diferencia de /model /effort, elegir agente NO manda un turno inmediato —
-  // solo recuerda la selección (agent-store.ts); el próximo mensaje real la
-  // incluye como agentId (ver handleSend). El server SIEMPRE re-valida contra
-  // el rol (src/lib/agent-access.ts) — esta selección es solo la preferencia
-  // del cliente, nunca la autoridad final.
-  const handleAgentSelect = (agentId: string) => {
-    setShowAgentPicker(false)
+  // PRP 22, decision 3: elegir agente en el AgentPanel arranca una
+  // conversación NUEVA con él (a diferencia del viejo dropdown oculto, que
+  // solo recordaba la selección para el próximo mensaje de la conversación
+  // actual). El server SIEMPRE re-valida el agentId contra el rol
+  // (src/lib/agent-access.ts) — esta selección es solo la preferencia del
+  // cliente, nunca la autoridad final.
+  const handleSelectAgentAndNewChat = useCallback((agentId: string) => {
     setSelectedAgentId(agentId)
-  }
+    handleNewChat()
+  }, [setSelectedAgentId, handleNewChat])
 
   const handleVoiceNote = useCallback((transcription: string, audioUrl: string) => {
     isAtBottomRef.current = true
@@ -1591,6 +1589,18 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
     window.addEventListener('openclaw:open-model-picker', handler)
     return () => window.removeEventListener('openclaw:open-model-picker', handler)
   }, [])
+
+  // Header móvil (PRP 22): tap en el chip de agente actual, cuando hay >1
+  // agente disponible → abre el drawer de conversaciones (el AgentPanel vive
+  // pineado arriba de la lista, ver ChatSessions.tsx). No lo cierra si ya
+  // estaba abierto.
+  useEffect(() => {
+    const handler = () => {
+      if (!useLayoutStore.getState().chatSessionsPanelOpen) toggleChatSessionsPanel()
+    }
+    window.addEventListener('openclaw:open-agent-panel', handler)
+    return () => window.removeEventListener('openclaw:open-agent-panel', handler)
+  }, [toggleChatSessionsPanel])
 
   // Listen for service worker messages — when user taps a push notification while
   // the app is already open on /chat, client.navigate() to the same route doesn't
@@ -1759,6 +1769,8 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
           onDelete={handleDeleteSession}
           onToggleFavorite={handleToggleFavorite}
           onRename={handleRename}
+          currentAgentId={selectedAgentId}
+          onSelectAgent={(agentId) => { handleSelectAgentAndNewChat(agentId); closeChatSessionsPanel() }}
         />
       </div>
 
@@ -1796,17 +1808,10 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
             </div>
           </button>
 
-          {/* Right zone: agent picker (solo si hay >1 agente para este rol) + mode toggle (Live) + new chat */}
+          {/* Right zone: mode toggle (Live) + new chat — el agent switcher
+              vive en el AgentPanel del drawer de conversaciones (PRP 22),
+              ya no en un botón/dropdown propio de este header. */}
           <div className="ml-auto flex items-center gap-1.5">
-            {availableAgents.length > 1 && (
-              <button
-                onClick={() => setShowAgentPicker(true)}
-                title={tHeader('changeAgent')}
-                className="icon-btn size-8"
-              >
-                <Users size={14} />
-              </button>
-            )}
             {headerAction}
             <button
               onClick={handleNewChat}
@@ -1966,14 +1971,6 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
                   onClose={() => setShowEffortPicker(false)}
                 />
               )}
-              {showAgentPicker && (
-                <AgentPicker
-                  currentAgentId={selectedAgentId}
-                  onSelect={handleAgentSelect}
-                  onClose={() => setShowAgentPicker(false)}
-                />
-              )}
-
               {/* Pending images preview */}
               {pendingImages.length > 0 && (
                 <div className="mb-2 flex flex-wrap items-start gap-2">

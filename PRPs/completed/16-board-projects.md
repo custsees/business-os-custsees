@@ -1,11 +1,16 @@
 # PRP 16 — Proyectos en /board: agrupar, filtrar, cerrar con métricas
 
-> **Status: 🚧 Planeado.** Confirmado con el owner (2026-07-24): proyectos
-> como dimensión de agrupación sobre el board existente (chips arriba del
-> kanban), cierre con estadísticas + reabrir, el agente opera proyectos por
-> completo vía chat, y quick-add de tareas en el board. Inspirado en el spec
-> de otra app del owner (`PRPs/project_and_task_specification.md`) — se toma
-> la **idea**, no la implementación. Feature genérico → PR al origin repo.
+> **Status: ✅ Implementado.** Todas las fases landed (migración → API →
+> feature hook/UI → integración en board → contrato del agente → docs, ver
+> commits `7a3f612`..`5359cdf`). Proyectos como dimensión de agrupación sobre
+> el board existente (chips arriba del kanban), cierre con estadísticas +
+> reabrir, el agente opera proyectos por completo vía chat, y quick-add de
+> tareas en el board. Inspirado en el spec de otra app del owner
+> (`PRPs/project_and_task_specification.md`) — se tomó la **idea**, no la
+> implementación. La vista de Proyectos del Command Deck (epic command-deck,
+> PRP 05) se construye encima de esta base. Este status quedó desactualizado
+> hasta esta reorganización de carpetas (2026-07-26) — el código y
+> `docs/PROJECTS.md` ya reflejaban la implementación.
 
 ## Goal
 

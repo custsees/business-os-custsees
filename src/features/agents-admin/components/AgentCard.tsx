@@ -5,6 +5,7 @@ import { Pencil, Loader2, FileText, Star, ChevronDown, ChevronUp, Ban } from 'lu
 import type { AgentDetail, AgentCapabilities, AgentOption, AgentPatch } from '../hooks/useAgentFleet'
 import { Modal } from '@/shared/components/Modal'
 import { useToast } from '@/shared/components/toast'
+import { AgentAvatar } from '@/shared/components/AgentAvatar'
 
 type MutationOutcome = { ok: true } | { ok: false; error: string }
 type Role = 'owner' | 'admin' | 'member'
@@ -43,6 +44,8 @@ export function AgentCard({ agent, capabilities, models, efforts, onUpdate, onDi
     skills: agent.skills ?? [],
     canDelegateTo: agent.canDelegateTo,
     visibleToRoles: agent.visibleToRoles as Role[],
+    avatar: agent.avatar ?? '',
+    color: agent.color ?? '',
   }))
 
   const openEdit = () => {
@@ -57,6 +60,8 @@ export function AgentCard({ agent, capabilities, models, efforts, onUpdate, onDi
       skills: agent.skills ?? [],
       canDelegateTo: agent.canDelegateTo,
       visibleToRoles: agent.visibleToRoles as Role[],
+      avatar: agent.avatar ?? '',
+      color: agent.color ?? '',
     })
     setSaveError(null)
     setEditing(true)
@@ -75,6 +80,8 @@ export function AgentCard({ agent, capabilities, models, efforts, onUpdate, onDi
       skills: form.skills.length > 0 ? form.skills : null,
       canDelegateTo: form.canDelegateTo.length > 0 ? form.canDelegateTo : null,
       visibleToRoles: form.visibleToRoles,
+      avatar: form.avatar.trim() || null,
+      color: form.color.trim() || null,
     })
     setSaving(false)
     if (!result.ok) {
@@ -119,6 +126,7 @@ export function AgentCard({ agent, capabilities, models, efforts, onUpdate, onDi
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
+          <AgentAvatar agent={agent} size={28} />
           <h3 className="text-sm font-medium text-foreground/85 truncate">{agent.name}</h3>
           {agent.default && (
             <span className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-medium bg-primary/15 text-primary shrink-0">
@@ -230,6 +238,32 @@ export function AgentCard({ agent, capabilities, models, efforts, onUpdate, onDi
               className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
             />
           </div>
+          <div className="grid grid-cols-[auto_1fr_1fr] items-end gap-2">
+            <AgentAvatar agent={{ id: agent.id, name: form.name, avatar: form.avatar || undefined, color: form.color || undefined }} size={36} />
+            <div>
+              <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldAvatar')}</label>
+              <input
+                type="text"
+                value={form.avatar}
+                onChange={(e) => setForm((f) => ({ ...f, avatar: e.target.value }))}
+                placeholder={t('fieldAvatarPlaceholder')}
+                maxLength={8}
+                className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
+              />
+            </div>
+            <div>
+              <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldColor')}</label>
+              <input
+                type="text"
+                value={form.color}
+                onChange={(e) => setForm((f) => ({ ...f, color: e.target.value }))}
+                placeholder={t('fieldColorPlaceholder')}
+                maxLength={32}
+                className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 font-mono focus:outline-none focus:ring-1 focus:ring-primary/50"
+              />
+            </div>
+          </div>
+
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldModel')}</label>

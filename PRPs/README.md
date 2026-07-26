@@ -32,40 +32,67 @@ locally, then on a client-owned VPS via docker-compose.
 
 | PRP | Package | Depends on |
 |---|---|---|
-| [01-daemon-core-chat.md](01-daemon-core-chat.md) | Skeleton + agent engine + `/chat/stream` SSE core | — |
-| [02-turn-lifecycle.md](02-turn-lifecycle.md) | Delivery guarantees: resume, ack/complete, interrupt, interactive questions | 01 |
-| [03-tools-security-synthesize.md](03-tools-security-synthesize.md) | Agent tools (tasks/calendar/finances/notify) + security layer + `/synthesize` | 01, 02 |
-| [04-cron-scheduler.md](04-cron-scheduler.md) | Declarative cron scheduler + `/schedule` surface | 01–03 |
-| [05-telegram-voice-media.md](05-telegram-voice-media.md) | Telegram channel + voice I/O + media + `/tts` | 01–03 |
-| [06-deploy-vps.md](06-deploy-vps.md) | Docker, compose, VPS bootstrap, observability hardening | 01–05 |
+| [01-daemon-core-chat.md](completed/01-daemon-core-chat.md) | Skeleton + agent engine + `/chat/stream` SSE core | — |
+| [02-turn-lifecycle.md](completed/02-turn-lifecycle.md) | Delivery guarantees: resume, ack/complete, interrupt, interactive questions | 01 |
+| [03-tools-security-synthesize.md](completed/03-tools-security-synthesize.md) | Agent tools (tasks/calendar/finances/notify) + security layer + `/synthesize` | 01, 02 |
+| [04-cron-scheduler.md](completed/04-cron-scheduler.md) | Declarative cron scheduler + `/schedule` surface | 01–03 |
+| [05-telegram-voice-media.md](completed/05-telegram-voice-media.md) | Telegram channel + voice I/O + media + `/tts` | 01–03 |
+| [06-deploy-vps.md](completed/06-deploy-vps.md) | Docker, compose, VPS bootstrap, observability hardening | 01–05 |
 
 Each package leaves the combined system runnable: app (`npm run dev`) + daemon
 (`npm run dev -w daemon`) and verifiable end-to-end per its acceptance section.
 
-## Epics (post-v1, grouped under `epics/`)
+## Folder layout
+
+- `PRPs/*.md` at the top level — **not yet implemented** (proposed/planned).
+- `PRPs/completed/` — every PRP and epic that has fully shipped, kept for
+  historical reference and cross-linking. Moving a PRP here is just
+  bookkeeping — it doesn't change its content beyond fixing an occasional
+  stale status line found during the move (see PRP 16's history for an
+  example: shipped across 6 commits but the file's own status blockquote was
+  never updated until this reorganization).
+- `PRPs/completed/epics/` — closed epics (see below), each still in its own
+  subfolder with its own `README.md` + ordered sub-PRPs.
+
+## Epics (post-v1, grouped under `completed/epics/`)
 
 Larger bodies of work that build on the v1 daemon. Each epic folder has its own
 `README.md` (goal, verified ground truth, fixed decisions) plus ordered sub-PRPs.
+All three below are closed — a new epic starts at the top level (`PRPs/epics/`)
+until it's fully done, then moves into `completed/epics/` like these.
 
 | Epic | Goal |
 |---|---|
-| [epics/multi-agent/](epics/multi-agent/) | A fleet of named agents (scoped tools/skills, agent→agent delegation) + multi-user access so members/family can chat with a scoped agent. Stays single-tenant. |
-| [epics/i18n/](epics/i18n/) | Internationalization: `next-intl` foundation, string externalization, and locale for the agent/formatting/notifications. Spanish stays the default. |
+| [epics/multi-agent/](completed/epics/multi-agent/) | A fleet of named agents (scoped tools/skills, agent→agent delegation) + multi-user access so members/family can chat with a scoped agent. Stays single-tenant. |
+| [epics/i18n/](completed/epics/i18n/) | Internationalization: `next-intl` foundation, string externalization, and locale for the agent/formatting/notifications. Spanish stays the default. |
+| [epics/command-deck/](completed/epics/command-deck/) | `/deck` — Home dashboard, Skills/Agents/Crons library, fleet+projects Map, Sessions (transcript viewer + resume), Projects, Timeline heatmap, Recall (keyword + Ask mode). |
 
-## Post-v1 standalone PRPs
+## Completed standalone PRPs
 
-Single-package fixes/extensions to the v1 daemon that don't warrant their own epic folder.
+Single-package fixes/extensions to the v1 daemon that don't warrant their own epic folder. All shipped — see `PRPs/completed/`.
 
 | PRP | Goal |
 |---|---|
-| [07-cron-management.md](07-cron-management.md) | Fix "Run" giving no feedback (missing `running` status handling + premature refetch) and add the runtime edit/create/delete capability PRP 04 never built — cron jobs are currently only editable by hand-editing `daemon/crons.json` and restarting the daemon. |
-| [08-telegram-daily-briefing.md](08-telegram-daily-briefing.md) | A new daily cron job pushes a tasks/calendar/finances digest straight to Telegram (reusing `TELEGRAM_ALLOWED_USER_IDS`), independent of the existing chat-thread/push-notification `daily-briefing` job. Daemon-only change, no app-side work. |
-| [09-local-events-digest.md](09-local-events-digest.md) | A daily cron job scrapes app-configured webpages (WebFetch) for local events, dedups against a new table, and pushes new events to Telegram via a new scoped `events-scout` agent + `local-events-scout` skill. New Supabase tables + Settings UI for configuring URLs/interests/location/ages — generic across installation types (family, individual, or business), not just households with kids. |
-| [10-settings-tabs-and-agents-config.md](10-settings-tabs-and-agents-config.md) | Reorganizes `/settings` into tabs (general/workspace/integrations/agents) and adds a new Agents tab: edit an existing agent's model/effort/default/tools/skills/delegation from the UI, backed by new daemon `GET /agents/config` + `PUT /agents/:id` endpoints and a registry hot-reload (agents.json never hot-reloaded before this). Persona text stays read-only; create/delete agents and per-member agent access are explicitly future phases. |
-| [11-brain-cron-ingestion-bug.md](11-brain-cron-ingestion-bug.md) | Fixes the Artificial Brain (Acciones room) showing every cron organ as "no corrió" despite crons actually running: `/api/openclaw/event`'s agent-resolution hard-fails and silently drops the `conversations` row when the unrelated legacy `public.agents` (Kanban teammates) table is empty, even though cron/chat logging never needed a resolved agent (`conversations.agent_id` is nullable). Also logs the swallowed daemon-side failure reason and de-hardcodes a permanently-stale "since 6 jul 2026" cost string. Shared-code bug — affects every installation. |
-| [12-neuronas-claude-memory-format.md](12-neuronas-claude-memory-format.md) | Teaches the Neuronas room's parser (`graph.ts`) a second, auto-detected root shape matching Claude Code's real, already-in-use auto-memory format (flat directory, `metadata.type` in nested frontmatter, `MEMORY.md` index, `[[wiki]]` links keyed by a `name:` slug that can differ from the filename) — the documented `.claude/memory/{type}/*.md` subfolder layout never matched what the actual feature writes to disk. Existing nested-subfolder/knowledge-compiler mode untouched. |
-| [13-agent-fleet-supabase-config.md](13-agent-fleet-supabase-config.md) | Moves the agent fleet's source of truth from the git-ignored, rebuild-only `daemon/agents.json` to a new `agent_fleet_config` Supabase table, so an owner/admin can create/edit/disable agents (including persona text, previously read-only) from Settings with no file edit, server access, or daemon rebuild — a newly created agent reaches the chat picker via a near-instant reload signal. Folds the hardcoded `src/lib/agent-access.ts` role→agent map into the same table. Amends the closed multi-agent epic's file-based fixed decision; fully backward-compatible (zero rows ⇒ today's single-default-agent behavior; legacy `agents.json` still works as a fallback). |
-| [18-deck-library-nav-indent-fix.md](18-deck-library-nav-indent-fix.md) | Fixes the Command Deck rail's collapsible Library group (Skills/Agents/Crons) rendering with no visible indent despite the `nested`/`pl-7` code already being there — `globals.css`'s `.nav-item` padding shorthand was silently overriding the Tailwind utility via cascade order. Replaces it with a dedicated `.nav-item-nested` class that wins on specificity. |
+| [07-cron-management.md](completed/07-cron-management.md) | Fix "Run" giving no feedback (missing `running` status handling + premature refetch) and add the runtime edit/create/delete capability PRP 04 never built — cron jobs are currently only editable by hand-editing `daemon/crons.json` and restarting the daemon. |
+| [08-telegram-daily-briefing.md](completed/08-telegram-daily-briefing.md) | A new daily cron job pushes a tasks/calendar/finances digest straight to Telegram (reusing `TELEGRAM_ALLOWED_USER_IDS`), independent of the existing chat-thread/push-notification `daily-briefing` job. Daemon-only change, no app-side work. |
+| [09-local-events-digest.md](completed/09-local-events-digest.md) | A daily cron job scrapes app-configured webpages (WebFetch) for local events, dedups against a new table, and pushes new events to Telegram via a new scoped `events-scout` agent + `local-events-scout` skill. New Supabase tables + Settings UI for configuring URLs/interests/location/ages — generic across installation types (family, individual, or business), not just households with kids. |
+| [10-settings-tabs-and-agents-config.md](completed/10-settings-tabs-and-agents-config.md) | Reorganizes `/settings` into tabs (general/workspace/integrations/agents) and adds a new Agents tab: edit an existing agent's model/effort/default/tools/skills/delegation from the UI, backed by new daemon `GET /agents/config` + `PUT /agents/:id` endpoints and a registry hot-reload (agents.json never hot-reloaded before this). Persona text stays read-only; create/delete agents and per-member agent access are explicitly future phases. |
+| [11-brain-cron-ingestion-bug.md](completed/11-brain-cron-ingestion-bug.md) | Fixes the Artificial Brain (Acciones room) showing every cron organ as "no corrió" despite crons actually running: `/api/openclaw/event`'s agent-resolution hard-fails and silently drops the `conversations` row when the unrelated legacy `public.agents` (Kanban teammates) table is empty, even though cron/chat logging never needed a resolved agent (`conversations.agent_id` is nullable). Also logs the swallowed daemon-side failure reason and de-hardcodes a permanently-stale "since 6 jul 2026" cost string. Shared-code bug — affects every installation. |
+| [12-neuronas-claude-memory-format.md](completed/12-neuronas-claude-memory-format.md) | Teaches the Neuronas room's parser (`graph.ts`) a second, auto-detected root shape matching Claude Code's real, already-in-use auto-memory format (flat directory, `metadata.type` in nested frontmatter, `MEMORY.md` index, `[[wiki]]` links keyed by a `name:` slug that can differ from the filename) — the documented `.claude/memory/{type}/*.md` subfolder layout never matched what the actual feature writes to disk. Existing nested-subfolder/knowledge-compiler mode untouched. |
+| [13-agent-fleet-supabase-config.md](completed/13-agent-fleet-supabase-config.md) | Moves the agent fleet's source of truth from the git-ignored, rebuild-only `daemon/agents.json` to a new `agent_fleet_config` Supabase table, so an owner/admin can create/edit/disable agents (including persona text, previously read-only) from Settings with no file edit, server access, or daemon rebuild — a newly created agent reaches the chat picker via a near-instant reload signal. Folds the hardcoded `src/lib/agent-access.ts` role→agent map into the same table. Amends the closed multi-agent epic's file-based fixed decision; fully backward-compatible (zero rows ⇒ today's single-default-agent behavior; legacy `agents.json` still works as a fallback). |
+| [14-telegram-forum-topic-delivery.md](completed/14-telegram-forum-topic-delivery.md) | Lets a cron job publish to a Telegram group/supergroup — including a specific forum topic (`message_thread_id`) — instead of (or in addition to) DMs to the allowlist. Declarative per-job config (`telegram: {chatId, threadId}`), editable from `/cron`; explicit destination replaces the DM broadcast. Live-verified against a real supergroup + topic. |
+| [15-modal-edit-and-toast-feedback.md](completed/15-modal-edit-and-toast-feedback.md) | Adds a reusable `Modal` + `ToastProvider`/`useToast` so edit flows and background actions get consistent confirm/cancel dialogs and success/error feedback instead of silent no-ops or `window.confirm`. |
+| [16-board-projects.md](completed/16-board-projects.md) | Adds projects as a grouping dimension over `/board`: create/filter/close-with-metrics from the UI, quick-add tasks, and the agent can operate projects entirely via chat. The Command Deck's Projects view (epic `command-deck`, PRP 05) builds on this. |
+| [17-daemon-single-instance-lock.md](completed/17-daemon-single-instance-lock.md) | Adds a lock file so a second daemon process (e.g. an accidental double-start) refuses to run against the same data dir instead of silently corrupting cron/session state. |
+| [18-deck-library-nav-indent-fix.md](completed/18-deck-library-nav-indent-fix.md) | Fixes the Command Deck rail's collapsible Library group (Skills/Agents/Crons) rendering with no visible indent despite the `nested`/`pl-7` code already being there — `globals.css`'s `.nav-item` padding shorthand was silently overriding the Tailwind utility via cascade order. Replaces it with a dedicated `.nav-item-nested` class that wins on specificity. |
+| [22-chat-agent-panel.md](completed/22-chat-agent-panel.md) | Promotes agent selection in `/chat` from a hidden `Users`-icon dropdown to a persistent, Command-Deck-style panel: a two-tier left sidebar (agents pinned above conversations) on desktop, a drawer section + agent-aware header chip on mobile, selecting an agent starts a new conversation with it, and config-editable per-agent avatars/colors (`agent_fleet_config` → daemon `/agents` → `/api/chat/agents` → Settings editor) with a derived color+initial fallback. |
+
+## Proposed standalone PRPs (not yet started)
+
+Written and ready to hand to an agent, but not yet implemented — kept at the top level of `PRPs/` until they ship, then they move into `completed/`.
+
+| PRP | Goal |
+|---|---|
 | [19-family-scouts-school-comms.md](19-family-scouts-school-comms.md) | **Proposed.** Generalizes PRP 09's scout pattern into a reusable `scouts` module (N watchers, each with its own URLs, context, dedup namespace, and Telegram group/topic destination via PRP 14), with a school-communications scout for one of the kids as the first instance. Blocked on two owner inputs: the school URL(s) + whether they're login-gated, and the target chat id. |
 | [20-health-appointments-digest.md](20-health-appointments-digest.md) | **Proposed.** Upcoming doctor-visit digest + day-before reminders for a kid, delivered to a Telegram group. Track A (core, zero new schema): a `health-aide` agent + `health-appointments` skill reading the existing calendar mirror by title convention, two cron jobs. Track B (optional, config-only once PRP 19 lands): a portal scout if the clinic exposes a public page. |
 | [21-family-os-discovery.md](21-family-os-discovery.md) | **Proposed.** Discovery/docs PRP: map the framework's primitives (agents/crons/skills/board/calendar/finances/brain/Telegram topics/Deck) onto 9 family-management areas, producing `docs/FAMILY-PLAYBOOK.md` (works-today / config-away / needs-PRP verdict per area), a prioritized S/M/L backlog agreed with the owner, and example fleet config for anything that's pure configuration. |

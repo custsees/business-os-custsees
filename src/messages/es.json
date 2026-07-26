@@ -221,7 +221,6 @@
     "header": {
       "conversations": "Conversaciones",
       "changeModel": "Cambiar modelo",
-      "changeAgent": "Cambiar de agente",
       "newConversation": "Nueva conversación"
     },
     "close": "Cerrar",
@@ -310,10 +309,9 @@
       "defaultRowName": "Default",
       "defaultRowDescription": "Resetea al esfuerzo por defecto del modelo (high)."
     },
-    "agentPicker": {
-      "title": "Agente",
-      "loading": "Cargando agentes...",
-      "loadFailed": "No se pudieron cargar los agentes",
+    "agentPanel": {
+      "title": "Agentes",
+      "talkingTo": "Hablando con",
       "activeAgent": "Agente activo"
     },
     "commandPalette": {
@@ -1331,6 +1329,10 @@
       "fieldId": "Id",
       "fieldIdHint": "minúsculas, números y guiones — no se puede cambiar después",
       "fieldDescription": "Descripción",
+      "fieldAvatar": "Avatar",
+      "fieldAvatarPlaceholder": "p.ej. 🤖",
+      "fieldColor": "Color",
+      "fieldColorPlaceholder": "p.ej. #3b82f6",
       "fieldPersona": "Persona",
       "personaPlaceholder": "Describe el rol de este agente...",
       "fieldModel": "Modelo",

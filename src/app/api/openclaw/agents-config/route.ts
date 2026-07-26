@@ -21,7 +21,7 @@ export async function GET(request: Request) {
   const supabase = createServiceClient()
   const { data, error } = await supabase
     .from('agent_fleet_config')
-    .select('id, name, description, persona, model, effort, is_default, tools, skills, can_delegate_to')
+    .select('id, name, description, persona, model, effort, is_default, tools, skills, can_delegate_to, avatar, color')
     .eq('is_active', true)
 
   if (error) {
@@ -40,6 +40,8 @@ export async function GET(request: Request) {
     tools: row.tools ?? undefined,
     skills: row.skills ?? undefined,
     canDelegateTo: row.can_delegate_to ?? [],
+    avatar: row.avatar ?? undefined,
+    color: row.color ?? undefined,
   }))
 
   return NextResponse.json({ agents })

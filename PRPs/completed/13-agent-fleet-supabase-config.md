@@ -33,7 +33,7 @@
 > cleanup; a real "restore" affordance is future work.
 
 > Amends a fixed decision from the closed multi-agent epic
-> (`PRPs/epics/multi-agent/README.md`: *"Agent definition: declarative
+> (`PRPs/completed/epics/multi-agent/README.md`: *"Agent definition: declarative
 > `daemon/agents.json` (like `crons.json`), zod-validated, hot-reloadable"*).
 > That decision was correct for v1 (ship a fleet at all) but the storage
 > choice created friction the epic didn't anticipate: `agents.json` is
@@ -76,7 +76,7 @@ fixed decisions). Concretely, after this PRP:
 | `GET/PUT /api/settings/agents(/:id)` are owner/admin-gated app routes that just forward to the daemon's own file-backed `GET /agents/config` / `PUT /agents/:id` | `src/app/api/settings/agents/route.ts`, `src/app/api/settings/agents/[id]/route.ts`, `daemon/src/http/routes/agents.ts` |
 | Role→agent access is a **second**, separately hardcoded config surface that must be hand-edited to match the fleet | `src/lib/agent-access.ts` (`ROLE_AGENT_ACCESS`), consumed by `src/app/api/chat/stream/route.ts:103` and `src/app/api/chat/agents/route.ts:43` |
 | The daemon already has a ready-made, retrying, Bearer-authenticated HTTP client for calling back into the app, distinguishing "unreachable" (`status: 0`) from a real HTTP response | `daemon/src/mc/client.ts`'s `mcFetch()`, using `config.MISSION_CONTROL_URL`/`MISSION_CONTROL_TOKEN` |
-| A pre-existing, differently-shaped `public.agents` table already exists (Kanban AI-teammate roster, uuid PK) — unrelated, and a past source of bugs when confused with the daemon's fleet (`PRPs/11-brain-cron-ingestion-bug.md`) | `supabase/migrations/00000000000000_base_schema.sql`, `supabase/migrations/20260719000000_agent_access.sql`'s own comment explaining why `chat_sessions.agent_id` is a **text** id, deliberately not an FK to `public.agents` |
+| A pre-existing, differently-shaped `public.agents` table already exists (Kanban AI-teammate roster, uuid PK) — unrelated, and a past source of bugs when confused with the daemon's fleet (`PRPs/completed/11-brain-cron-ingestion-bug.md`) | `supabase/migrations/00000000000000_base_schema.sql`, `supabase/migrations/20260719000000_agent_access.sql`'s own comment explaining why `chat_sessions.agent_id` is a **text** id, deliberately not an FK to `public.agents` |
 
 ## Fixed decisions (agreed with the repo owner, 2026-07-21)
 

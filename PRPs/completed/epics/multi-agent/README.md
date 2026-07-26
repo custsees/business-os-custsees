@@ -38,7 +38,7 @@ as one epic:
 | All tools live in one in-process MCP server + one flat allowlist | `daemon/src/agent/tools/index.ts` |
 | `chatKey = chatSessionId ?? 'mc-web'` (web) \| `tg:<telegramChatId>` — no agent dimension | `daemon/src/http/routes/chat.ts:23-25`, `daemon/src/sessions/store.ts:16` |
 | Global model/effort picker (`currentModel`) — one active model daemon-wide | `daemon/src/agent/commands.ts:33-56` |
-| Cron jobs **already** carry per-job `model?`/`effort?` — precedent for per-agent overrides | `daemon/src/scheduler/types.ts`, `PRPs/04-cron-scheduler.md` |
+| Cron jobs **already** carry per-job `model?`/`effort?` — precedent for per-agent overrides | `daemon/src/scheduler/types.ts`, `PRPs/completed/04-cron-scheduler.md` |
 | App gates chat/brain/finances to `owner` only | `src/lib/permissions.ts:3-17` |
 | `agents`, `conversations`, `chat_sessions`, `chat_messages`, `profiles` tables exist | `supabase/migrations/00000000000000_base_schema.sql` |
 | App↔daemon contract | `docs/AGENT-SERVER.md` |

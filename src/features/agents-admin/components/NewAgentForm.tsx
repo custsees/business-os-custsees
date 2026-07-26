@@ -5,6 +5,7 @@ import { Loader2 } from 'lucide-react'
 import type { AgentCapabilities, AgentOption, AgentCreatePayload } from '../hooks/useAgentFleet'
 import { Modal } from '@/shared/components/Modal'
 import { useToast } from '@/shared/components/toast'
+import { AgentAvatar } from '@/shared/components/AgentAvatar'
 
 type MutationOutcome = { ok: true } | { ok: false; error: string }
 type Role = 'owner' | 'admin' | 'member'
@@ -33,6 +34,8 @@ const emptyForm = (defaultModel: string, defaultEffort: string) => ({
   skills: [] as string[],
   canDelegateTo: [] as string[],
   visibleToRoles: ['owner', 'admin'] as Role[],
+  avatar: '',
+  color: '',
 })
 
 export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }: NewAgentFormProps) {
@@ -58,6 +61,8 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
       skills: form.skills.length > 0 ? form.skills : null,
       canDelegateTo: form.canDelegateTo,
       visibleToRoles: form.visibleToRoles,
+      avatar: form.avatar.trim() || undefined,
+      color: form.color.trim() || undefined,
     })
     setSaving(false)
     if (!result.ok) {
@@ -135,6 +140,32 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
           onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
           className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
         />
+      </div>
+
+      <div className="grid grid-cols-[auto_1fr_1fr] items-end gap-2">
+        <AgentAvatar agent={{ id: form.id || 'preview', name: form.name, avatar: form.avatar || undefined, color: form.color || undefined }} size={36} />
+        <div>
+          <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldAvatar')}</label>
+          <input
+            type="text"
+            value={form.avatar}
+            onChange={(e) => setForm((f) => ({ ...f, avatar: e.target.value }))}
+            placeholder={t('fieldAvatarPlaceholder')}
+            maxLength={8}
+            className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
+          />
+        </div>
+        <div>
+          <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldColor')}</label>
+          <input
+            type="text"
+            value={form.color}
+            onChange={(e) => setForm((f) => ({ ...f, color: e.target.value }))}
+            placeholder={t('fieldColorPlaceholder')}
+            maxLength={32}
+            className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 font-mono focus:outline-none focus:ring-1 focus:ring-primary/50"
+          />
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
