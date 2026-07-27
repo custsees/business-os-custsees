@@ -1,6 +1,21 @@
+import type { BaseCurrency } from '@/lib/modules'
+
 type FinanceCurrency = 'MXN' | 'USD' | 'EUR'
-type FinanceAccountKind = 'banco' | 'credito' | 'wallet' | 'efectivo' | 'revenue' | 'por_cobrar'
+type FinanceAccountKind =
+  | 'banco'
+  | 'credito'
+  | 'wallet'
+  | 'efectivo'
+  | 'revenue'
+  | 'por_cobrar'
+  | 'inversion'
+  | 'hipoteca'
+  | 'credito_auto'
 type FinanceMovementType = 'gasto' | 'ingreso' | 'transferencia' | 'prestamo' | 'pago_deuda' | 'ajuste'
+
+/** Kinds whose balance is money OWED, not money held. Mirrors the generated
+ *  `is_liability` column — keep the two in sync if either changes. */
+export const LIABILITY_KINDS: FinanceAccountKind[] = ['credito', 'hipoteca', 'credito_auto']
 
 // Categorías canónicas de gasto. Edítalas a tu gusto: el API valida contra esta
 // lista, así que agente y UI siempre hablan el mismo vocabulario.
@@ -16,6 +31,11 @@ export const EXPENSE_CATEGORIES = [
   'educacion',
   'familia',
   'negocio-ops',
+  // Statement-driven categories (PRP 02/03): loan statements split a payment
+  // into interest (an expense) and principal (a debt payment, not an expense).
+  'intereses',
+  'comisiones',
+  'inversiones',
   'otros',
 ] as const
 
@@ -29,6 +49,10 @@ export interface FinanceAccount {
   kind: FinanceAccountKind
   currency: FinanceCurrency
   is_active: boolean
+  /** Generated in Postgres from `kind`; read-only here. */
+  is_liability?: boolean
+  /** Masked identifier — last 4 digits only, never the full account number. */
+  account_last4?: string | null
   notes: string | null
   created_at: string
   updated_at: string
@@ -49,6 +73,10 @@ export interface FinanceMovement {
   registered_by: string
   is_correction: boolean
   corrects_movement_id: string | null
+  /** Set when this row was imported from a statement (PRP 03) — the provenance
+   *  that makes an import traceable and correctable. */
+  source_document_id?: string | null
+  external_ref?: string | null
   created_at: string
   // joined server-side
   account_name?: string
@@ -61,10 +89,22 @@ export interface SnapshotBalance {
   balance: number
 }
 
+/**
+ * Exchange rates for one point in time, keyed BY CURRENCY against the base.
+ * `rates[c]` = how many base units one unit of `c` is worth, so the base's own
+ * rate is always 1.
+ *
+ * Rows written before PRP 02 carry the old MXN-shaped object
+ * ({usd_mxn, eur_mxn, eur_usd}); read those through `normalizeFx` rather than
+ * rewriting history's rate records.
+ */
 export interface FinanceFx {
-  usd_mxn: number
-  eur_mxn: number
-  eur_usd: number
+  base: BaseCurrency
+  rates: Record<string, number>
+  /** Legacy MXN-shaped fields, still present on pre-PRP-02 snapshot rows. */
+  usd_mxn?: number
+  eur_mxn?: number
+  eur_usd?: number
 }
 
 export interface FinanceSnapshot {
@@ -72,12 +112,15 @@ export interface FinanceSnapshot {
   snapshot_date: string
   balances: SnapshotBalance[]
   fx: FinanceFx
-  liquid_mxn: number | null
-  liquid_usd: number | null
-  net_worth_mxn: number | null
-  net_worth_usd: number | null
-  delta_liquid_mxn: number | null
-  delta_net_worth_mxn: number | null
+  /** Which currency this row's `*_base` figures are denominated in. */
+  base_currency: BaseCurrency
+  liquid_base: number | null
+  liquid_secondary: number | null
+  net_worth_base: number | null
+  net_worth_secondary: number | null
+  debt_total_base: number
+  delta_liquid_base: number | null
+  delta_net_worth_base: number | null
   notes: string | null
   created_at: string
 }
@@ -99,9 +142,65 @@ export interface FinanceRecurring {
   account_name?: string
 }
 
+// ─── Statement documents (PRP 02) ───────────────────────────────────────────
+
+export type FinanceDocumentStatus = 'uploaded' | 'processing' | 'processed' | 'error'
+export type FinanceDocumentType = 'estado_cuenta' | 'inversion' | 'credito' | 'otro'
+
+/**
+ * Where a document is in the ingestion pipeline. DERIVED server-side from data
+ * the pipeline already writes (no stage column, no event bus) — see
+ * `deriveStage` in the API route.
+ *
+ * The memory-write step (PRP 04) is deliberately absent: it happens outside
+ * this table and isn't observable here, and rendering a step we can't track
+ * would be worse than omitting it.
+ */
+export type FinanceDocumentStage =
+  | 'queued'
+  | 'rendering'
+  | 'extracting'
+  | 'importing'
+  | 'done'
+  | 'failed'
+
+export interface FinanceDocument {
+  id: string
+  account_id: string | null
+  account_name?: string
+  doc_type: FinanceDocumentType
+  storage_path: string
+  file_name: string
+  file_hash: string
+  account_last4: string | null
+  period_start: string | null
+  period_end: string | null
+  opening_balance: number | null
+  closing_balance: number | null
+  currency: FinanceCurrency | null
+  extracted: Record<string, unknown> | null
+  status: FinanceDocumentStatus
+  error: string | null
+  uploaded_by: string
+  created_at: string
+  updated_at: string
+  markdown_generated_at: string | null
+
+  // ── Derived, never stored ──
+  stage: FinanceDocumentStage
+  /** For a failed document: the last stage that COMPLETED, so the UI can say
+   *  where it broke rather than a bare "failed". */
+  failed_after?: FinanceDocumentStage
+  /** Movements currently referencing this document — climbs during import. */
+  imported_count: number
+  /** Present on detail reads only; the list route never returns markdown. */
+  markdown?: string | null
+  has_markdown: boolean
+}
+
 export interface CategoryTotal {
   category: string
-  total_mxn: number
+  total_base: number
   count: number
 }
 
@@ -110,26 +209,34 @@ export type FinanceRange = '30d' | '3m' | '6m' | '12m'
 // Punto de la curva: ingresos y gastos ACUMULADOS al día `date` dentro del rango.
 export interface SeriesPoint {
   date: string // YYYY-MM-DD
-  income_mxn: number // acumulado
-  expense_mxn: number // acumulado
+  income_base: number // acumulado
+  expense_base: number // acumulado
 }
 
 export interface FinanceSummary {
   range: FinanceRange
   days: number
+  /** The currency every `*_base` figure below is computed in. */
+  base_currency: BaseCurrency
   fx: FinanceFx
   fx_at: string | null // ISO timestamp del FX usado (null = fallback)
   fx_stale: boolean // true si se cayó al FX de respaldo (no vivo)
-  burn_range_mxn: number
-  income_range_mxn: number
-  cashflow_range_mxn: number
+  burn_range_base: number
+  income_range_base: number
+  cashflow_range_base: number
   burn_by_category: CategoryTotal[]
   income_by_source: CategoryTotal[]
   series: SeriesPoint[] // curva diaria acumulada del rango
-  monthly_burn_mxn: number // tasa de burn mensual proyectada del rango
+  monthly_burn_base: number // tasa de burn mensual proyectada del rango
   runway_months: number | null
   runway_low_confidence: boolean // true si el runway se calculó con pocos datos
-  recurring_monthly_mxn: number
+  recurring_monthly_base: number
+  /** Total owed across liability accounts, from the latest close. */
+  debt_total_base: number
+  /** Per-liability-account balances from the latest close, for the debts view. */
+  debts: { account: string; kind: FinanceAccountKind; balance_base: number }[]
+  /** Investment-account balances from the latest close. */
+  investments: { account: string; balance_base: number }[]
 }
 
 export interface FinancesPayload {
