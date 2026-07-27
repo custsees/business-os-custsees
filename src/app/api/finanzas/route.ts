@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { getUserRole } from '@/lib/auth-utils'
-import { getModuleState, type BaseCurrency } from '@/lib/modules'
+import { getModuleState, getFinanceBaseCurrency, type BaseCurrency } from '@/lib/modules'
 import { checkTransition } from '@/features/finances/lib/document-stage'
 import { merchantKey, merchantDisplayName } from '@/features/finances/lib/merchant-key'
 import { expandUpcoming, committedWithin, daysBetween } from '@/features/finances/lib/upcoming'
@@ -54,14 +54,14 @@ async function moduleEnabled(): Promise<boolean> {
   return (await getModuleState('finances')).enabled
 }
 
-/** La moneda en la que se COMPUTA todo (no cómo se muestra). PRP 01/02. */
-async function financeBaseCurrency(): Promise<BaseCurrency> {
-  const { settings } = await getModuleState('finances')
-  const value = settings.base_currency
-  return typeof value === 'string' && (SUPPORTED_CURRENCIES as readonly string[]).includes(value)
-    ? (value as BaseCurrency)
-    : 'MXN'
-}
+/**
+ * La moneda en la que se COMPUTA todo (no cómo se muestra). PRP 01/02.
+ *
+ * Delega en `getFinanceBaseCurrency()` en vez de reimplementar el fallback:
+ * había DOS copias de "base ausente ⇒ X" y basta con que una cambie para que
+ * el GET y el resto de la app calculen en monedas distintas sin que nada falle.
+ */
+const financeBaseCurrency = getFinanceBaseCurrency
 
 async function isAuthorized(request: Request): Promise<boolean> {
   const authHeader = request.headers.get('authorization')
@@ -177,6 +177,19 @@ function computeSnapshotTotals(
   return { liquid, netWorth: liquid + nonLiquidAssets - debt, debt }
 }
 
+/**
+ * La cifra "en la otra moneda", o null cuando no hay otra que valga la pena.
+ *
+ * Bajo base USD `secondaryCurrencyFor` devuelve null (todo se muestra en
+ * dólares), y entonces la columna secundaria se guarda/entrega vacía en vez de
+ * arrastrar una conversión que nadie va a leer.
+ */
+function secondaryAmount(amountBase: number | null, base: BaseCurrency, fx: FinanceFx): number | null {
+  const secondary = secondaryCurrencyFor(base)
+  if (secondary === null || amountBase == null) return null
+  return Math.round(fromBase(amountBase, secondary, fx))
+}
+
 /** First numeric value among `keys`. Absent/garbage reads as null, never 0. */
 function pickNumber(source: Record<string, unknown> | undefined, keys: string[]): number | null {
   if (!source) return null
@@ -259,8 +272,8 @@ export async function GET(request: Request) {
     if (r.account_id) r.account_name = nameById.get(r.account_id)
   }
 
-  // La moneda BASE de esta instalación (PRP 01). Ausente ⇒ MXN, así que una
-  // instalación que nunca tocó Settings ve exactamente los mismos números.
+  // La moneda BASE de esta instalación (PRP 01). Ausente ⇒ USD
+  // (`DEFAULT_BASE_CURRENCY`), no MXN: ver el comentario en `src/lib/modules.ts`.
   const base = await financeBaseCurrency()
   const latestFx = snapshots[0]?.fx ?? null
   const fxResult = await getLiveFx(latestFx, base)
@@ -504,9 +517,7 @@ export async function GET(request: Request) {
             liquid_base: latestSnapshotLiquidBase,
             net_worth_base: latestNetWorthBase,
             delta_liquid_base: latestDeltaLiquidBase,
-            liquid_secondary: latestSnapshotLiquidBase != null
-              ? Math.round(fromBase(latestSnapshotLiquidBase, secondaryCurrencyFor(base), fx))
-              : null,
+            liquid_secondary: secondaryAmount(latestSnapshotLiquidBase, base, fx),
             secondary_currency: secondaryCurrencyFor(base),
           }
         : null,
@@ -744,9 +755,9 @@ export async function POST(request: Request) {
           fx,
           base_currency: base,
           liquid_base: Math.round(totals.liquid),
-          liquid_secondary: Math.round(fromBase(totals.liquid, secondaryCurrencyFor(base), fx)),
+          liquid_secondary: secondaryAmount(totals.liquid, base, fx),
           net_worth_base: Math.round(totals.netWorth),
-          net_worth_secondary: Math.round(fromBase(totals.netWorth, secondaryCurrencyFor(base), fx)),
+          net_worth_secondary: secondaryAmount(totals.netWorth, base, fx),
           debt_total_base: Math.round(totals.debt),
           delta_liquid_base: prevTotals ? Math.round(totals.liquid - prevTotals.liquid) : null,
           delta_net_worth_base: prevTotals ? Math.round(totals.netWorth - prevTotals.netWorth) : null,
@@ -1458,9 +1469,9 @@ export async function POST(request: Request) {
         .update({
           base_currency: base,
           liquid_base: Math.round(totals.liquid),
-          liquid_secondary: Math.round(fromBase(totals.liquid, secondaryCurrencyFor(base), rowFx)),
+          liquid_secondary: secondaryAmount(totals.liquid, base, rowFx),
           net_worth_base: Math.round(totals.netWorth),
-          net_worth_secondary: Math.round(fromBase(totals.netWorth, secondaryCurrencyFor(base), rowFx)),
+          net_worth_secondary: secondaryAmount(totals.netWorth, base, rowFx),
           debt_total_base: Math.round(totals.debt),
           delta_liquid_base: prevTotals ? Math.round(totals.liquid - prevTotals.liquid) : null,
           delta_net_worth_base: prevTotals ? Math.round(totals.netWorth - prevTotals.netWorth) : null,

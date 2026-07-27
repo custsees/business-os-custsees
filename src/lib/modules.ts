@@ -110,12 +110,21 @@ export async function requireModule(moduleId: ModuleId): Promise<ModuleState> {
 
 /**
  * The currency finance aggregates are COMPUTED in — not a display preference.
- * Defaults to MXN so pre-epic installations keep their existing math.
+ *
+ * Defaults to USD when the installation has no `base_currency` set. This used
+ * to fall back to MXN, and that fallback bit a real installation: every account
+ * and every imported movement was USD, `installation_modules` had no row at
+ * all, and so the whole surface silently multiplied by the USD→MXN rate — 3,508
+ * dollars of income rendered as `MX$61,223`, correct arithmetic under a base
+ * nobody chose. An unset base has to fail toward the currency the money is
+ * actually denominated in, not toward whichever one shipped first.
  */
+export const DEFAULT_BASE_CURRENCY: BaseCurrency = 'USD'
+
 export async function getFinanceBaseCurrency(): Promise<BaseCurrency> {
   const { settings } = await getModuleState('finances')
   const value = settings.base_currency
-  return isBaseCurrency(value) ? value : 'MXN'
+  return isBaseCurrency(value) ? value : DEFAULT_BASE_CURRENCY
 }
 
 export function isBaseCurrency(value: unknown): value is BaseCurrency {

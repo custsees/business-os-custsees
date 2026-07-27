@@ -24,7 +24,7 @@ export function ResumenView({ data }: { data: FinancesPayload }) {
         <KpiCard
           label={t('kpi.netWorth')} edu={t('edu.netWorth')}
           value={close?.liquid_base != null ? fmt(close.liquid_base, locale, baseCurrency) : '—'}
-          sub={close?.liquid_secondary != null
+          sub={close?.liquid_secondary != null && close.secondary_currency
             ? `${fmt(close.liquid_secondary, locale, close.secondary_currency)} ${close.secondary_currency}`
             : t('noClose')}
           delta={close?.delta_liquid_base}

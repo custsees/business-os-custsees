@@ -83,9 +83,18 @@ export function toBase(amount: number, currency: string, fx: FinanceFx): number 
   return typeof rate === 'number' && rate > 0 ? amount * rate : amount
 }
 
-/** The "other currency" shown alongside the base (USD, unless the base IS USD). */
-export function secondaryCurrencyFor(base: BaseCurrency): BaseCurrency {
-  return base === 'USD' ? 'MXN' : 'USD'
+/**
+ * The "other currency" shown alongside the base — or `null` when there isn't
+ * a meaningful one.
+ *
+ * A non-USD base gets USD as its reference: that's the currency the rest of
+ * the world quotes against, so "how much is that really" has one answer. A USD
+ * base gets `null` instead of the old hardcoded `'MXN'`, which was arbitrary
+ * (why MXN and not EUR?) and put a second, non-dollar figure under every
+ * dollar KPI. Callers must handle `null` by showing the base figure alone.
+ */
+export function secondaryCurrencyFor(base: BaseCurrency): BaseCurrency | null {
+  return base === 'USD' ? null : 'USD'
 }
 
 /** Convert a base-denominated amount into the secondary display currency. */
