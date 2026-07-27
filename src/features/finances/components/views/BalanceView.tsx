@@ -1,12 +1,14 @@
 'use client'
 
 import { useTranslations, useLocale } from 'next-intl'
-import { Landmark, TrendingDown, PiggyBank } from 'lucide-react'
+import { Landmark, TrendingDown, PiggyBank, CalendarCheck } from 'lucide-react'
 import { accountColor } from '../../lib/financeColors'
 import { InfoTip } from '../InfoTip'
+import { formatDate } from '@/lib/format/date'
+import { NetWorthChart } from '../FinanceCharts'
 import { SECTION_TITLE, EmptyHint, fmt, fmtDate } from './shared'
 import type { Locale } from '@/i18n/config'
-import { LIABILITY_KINDS, type FinanceAccount, type FinancesPayload, type SnapshotBalance } from '../../types/finances'
+import { LIABILITY_KINDS, type DebtPayoff, type FinanceAccount, type FinancesPayload, type SnapshotBalance } from '../../types/finances'
 
 /**
  * What the family HAS and OWES, as of the latest close.
@@ -53,6 +55,15 @@ export function BalanceView({ data, showDebts = true }: { data: FinancesPayload;
         </div>
       )}
 
+      {/* Net worth over time. Composition, not just the total: net worth rising
+          because the mortgage shrank is a different month from net worth rising
+          because they saved, and a single line hides which one happened. */}
+      {showDebts && (
+        <NetWorthChart snapshots={data.snapshots} accounts={data.accounts} baseCurrency={base} />
+      )}
+
+      {showDebts && summary.payoffs.length > 0 && <PayoffCards payoffs={summary.payoffs} base={base} />}
+
       {showDebts && summary.debts.length > 0 && (
         <section className="titanium-panel rounded-2xl p-4 space-y-3">
           <h2 className={SECTION_TITLE}><TrendingDown size={13} className="text-error" /> {tD('debtsTitle')}</h2>
@@ -94,6 +105,54 @@ export function BalanceView({ data, showDebts = true }: { data: FinancesPayload;
           : <EmptyHint title={t('noClosesYet')} body={t('noClosesYetBody')} />}
       </section>
     </div>
+  )
+}
+
+/**
+ * When each debt is actually gone.
+ *
+ * Rendered ONLY where a statement supplied the rate and the payment. There is
+ * deliberately no "estimated" mode: a payoff date computed from a guessed rate
+ * looks exactly as authoritative as a real one and is wrong by years. Missing
+ * inputs say so and name which one.
+ */
+function PayoffCards({ payoffs, base }: { payoffs: DebtPayoff[]; base: string }) {
+  const t = useTranslations('finances.insights')
+  const locale = useLocale() as Locale
+  return (
+    <section className="titanium-panel rounded-2xl p-4 space-y-3">
+      <h2 className={SECTION_TITLE}><CalendarCheck size={13} /> {t('payoffTitle')}</h2>
+      <div className="space-y-2">
+        {payoffs.map((p) => (
+          <div key={p.account} className="border-b border-border-subtle last:border-0 pb-2 last:pb-0">
+            <div className="flex items-center justify-between gap-2 text-sm">
+              <span className="text-foreground/85 truncate">{p.account}</span>
+              <span className="tabular-nums text-muted shrink-0">{fmt(p.balance_base, locale, base)}</span>
+            </div>
+            {p.missing ? (
+              <p className="text-[11px] text-warning mt-0.5">{t(p.missing === 'rate' ? 'payoffNoRate' : 'payoffNoPayment')}</p>
+            ) : p.never ? (
+              <p className="text-[11px] text-error mt-0.5">
+                {t('payoffNever', { payment: fmt(p.payment_base ?? 0, locale, base), rate: p.annual_rate_pct ?? 0 })}
+              </p>
+            ) : (
+              <p className="text-[11px] text-muted mt-0.5 tabular-nums">
+                {t('payoffLine', {
+                  // Formatted, not the raw ISO string: "2039-05-26" in a
+                  // Spanish sentence reads like a database field, not a date.
+                  date: p.payoff_date
+                    ? formatDate(new Date(`${p.payoff_date}T12:00:00`), locale, { month: 'long', year: 'numeric' })
+                    : '',
+                  months: p.months ?? 0,
+                  interest: fmt(p.total_interest_base ?? 0, locale, base),
+                  rate: p.annual_rate_pct ?? 0,
+                })}
+              </p>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
   )
 }
 

@@ -77,6 +77,9 @@ export interface FinanceMovement {
    *  that makes an import traceable and correctable. */
   source_document_id?: string | null
   external_ref?: string | null
+  /** The merchant key the categorization rule was filed under (PRP 06). Only
+   *  imports write it; a user correction backfills it for captured rows. */
+  merchant_key?: string | null
   created_at: string
   // joined server-side
   account_name?: string
@@ -284,6 +287,21 @@ export interface FinanceSummary {
   debts: { account: string; kind: FinanceAccountKind; balance_base: number }[]
   /** Investment-account balances from the latest close. */
   investments: { account: string; balance_base: number }[]
+  // ── PRP 07: comparison, commitments, savings rate, payoff ──
+  /** Same shape as `burn_by_category`, for the PRECEDING equal-length window. */
+  burn_by_category_prev: CategoryTotal[]
+  burn_prev_range_base: number
+  income_prev_range_base: number
+  /** `(income − expense) / income`. NULL when income is zero — never 0%. */
+  savings_rate: number | null
+  savings_rate_prev: number | null
+  /** Recurring charges expanded against FINANCE_TZ "today", up to 90 days out. */
+  upcoming_charges: UpcomingChargeDto[]
+  committed_30_base: number
+  committed_60_base: number
+  /** One entry per liability account; `missing` when the statement never said. */
+  payoffs: DebtPayoff[]
+
   /**
    * Latest close, RECOMPUTED in the current base from its raw balances.
    * The UI reads these rather than the stored `*_base` columns: a close
@@ -299,6 +317,36 @@ export interface FinanceSummary {
     liquid_secondary: number | null
     secondary_currency: BaseCurrency
   } | null
+}
+
+export interface UpcomingChargeDto {
+  date: string
+  name: string
+  amount: number
+  amount_base: number
+  currency: string
+  account?: string
+  category?: string
+  source: 'recurring' | 'statement'
+}
+
+/**
+ * A payoff projection, or an honest statement of what's missing. There is no
+ * "estimated" variant on purpose: a projection from a guessed rate looks
+ * authoritative and is wrong by years.
+ */
+export interface DebtPayoff {
+  account: string
+  balance_base: number
+  annual_rate_pct?: number
+  payment_base?: number
+  months?: number
+  payoff_date?: string
+  total_interest_base?: number
+  /** The payment doesn't cover the interest — at this rate it never amortizes. */
+  never?: boolean
+  /** Which input the statement didn't supply. */
+  missing?: 'rate' | 'payment'
 }
 
 export interface FinancesPayload {

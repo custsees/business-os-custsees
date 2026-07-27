@@ -9,7 +9,9 @@ import { Activity } from 'lucide-react'
 import { formatCurrency } from '@/lib/format/currency'
 import { formatDate } from '@/lib/format/date'
 import { LOCALE_TAG, type Locale } from '@/i18n/config'
-import type { SeriesPoint } from '../types/finances'
+import type { FinanceAccount, FinanceSnapshot, SeriesPoint } from '../types/finances'
+import { LIABILITY_KINDS } from '../types/finances'
+import { normalizeFx, toBase } from '../lib/fx'
 
 // Tooltip unificado al design system.
 const CHART_TOOLTIP: React.CSSProperties = {
@@ -111,5 +113,117 @@ export function IncomeExpenseCurve({
         </ResponsiveContainer>
       )}
     </section>
+  )
+}
+
+
+// ─── Net worth over time (PRP 07) ───────────────────────────────────────────
+
+const LIQUID = '#3B82F6'
+const INVEST = '#8B5CF6'
+const RECEIVABLE = '#14B8A6'
+const DEBT = '#EF4444'
+const NET = '#F59E0B'
+
+/**
+ * Net worth across every close, as a stacked area with **debts below the
+ * axis**.
+ *
+ * A single net-worth line hides the composition, and composition is the whole
+ * story for a family: net worth climbing because the mortgage is shrinking is
+ * a completely different month from net worth climbing because they saved.
+ * Debts render negative for the same reason they do everywhere else in this
+ * epic — a 1.8M bar pointing up would say the opposite of the truth.
+ *
+ * Every point is recomputed from that snapshot's OWN raw balances and fx, so a
+ * close written under a previous base currency plots in today's base instead
+ * of as a 17x spike.
+ */
+export function NetWorthChart({
+  snapshots,
+  accounts,
+  baseCurrency,
+}: {
+  snapshots: FinanceSnapshot[]
+  accounts: FinanceAccount[]
+  baseCurrency: string
+}) {
+  const t = useTranslations('finances.chart')
+  const locale = useLocale() as Locale
+  const kindByName = useMemo(() => new Map(accounts.map((a) => [a.name, a.kind as string])), [accounts])
+
+  const data = useMemo(() => {
+    return [...snapshots]
+      .sort((a, b) => (a.snapshot_date < b.snapshot_date ? -1 : 1))
+      .map((snap) => {
+        const fx = normalizeFx(snap.fx, baseCurrency as never)
+        let liquid = 0, invest = 0, receivable = 0, debt = 0
+        for (const b of snap.balances ?? []) {
+          const kind = kindByName.get(b.account)
+          const amount = toBase(b.balance, b.currency, fx)
+          if (kind && (LIABILITY_KINDS as readonly string[]).includes(kind)) debt += amount
+          else if (kind === 'inversion') invest += amount
+          else if (kind === 'por_cobrar') receivable += amount
+          else liquid += amount
+        }
+        return {
+          date: snap.snapshot_date,
+          liquid: Math.round(liquid),
+          invest: Math.round(invest),
+          receivable: Math.round(receivable),
+          debt: -Math.round(debt),
+          net: Math.round(liquid + invest + receivable - debt),
+        }
+      })
+  }, [snapshots, accounts, baseCurrency, kindByName])
+
+  const fmtAxis = makeAxisFormatter(LOCALE_TAG[locale], baseCurrency)
+  const fmtValue = (v: number) => formatCurrency(Math.abs(v), locale, baseCurrency)
+
+  // Two closes is the minimum that shows a direction; one point is a dot.
+  if (data.length < 2) {
+    return (
+      <div className="titanium-panel rounded-2xl p-4">
+        <h2 className="text-xs uppercase tracking-widest text-muted font-semibold flex items-center gap-2">
+          <Activity size={13} /> {t('netWorthTitle')}
+        </h2>
+        <p className="text-[11px] text-muted mt-2 leading-snug">{t('netWorthNeedsCloses')}</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="titanium-panel rounded-2xl p-4">
+      <h2 className="text-xs uppercase tracking-widest text-muted font-semibold flex items-center gap-2 mb-3">
+        <Activity size={13} /> {t('netWorthTitle')}
+      </h2>
+      <div className="h-64 md:h-72">
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={data} margin={{ top: 4, right: 6, bottom: 0, left: 0 }}>
+            <CartesianGrid stroke={GRID_STROKE} vertical={false} />
+            <XAxis
+              dataKey="date"
+              tick={AXIS_TICK}
+              tickLine={false}
+              axisLine={false}
+              tickFormatter={(d) => formatDate(new Date(`${String(d)}T12:00:00`), locale, { month: 'short', year: '2-digit' })}
+            />
+            <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={fmtAxis} width={52} />
+            <Tooltip
+              contentStyle={CHART_TOOLTIP}
+              labelStyle={CHART_TOOLTIP_LABEL}
+              formatter={(value, name) => [fmtValue(Number(value)), t(`netWorthSeries.${String(name)}`)]}
+              labelFormatter={(label) => formatDate(new Date(`${String(label)}T12:00:00`), locale, { day: 'numeric', month: 'long', year: 'numeric' })}
+            />
+            <Legend iconType="circle" wrapperStyle={{ fontSize: 11 }} formatter={(name) => t(`netWorthSeries.${String(name)}`)} />
+            <Area type="monotone" dataKey="liquid" stackId="assets" stroke={LIQUID} fill={LIQUID} fillOpacity={0.35} />
+            <Area type="monotone" dataKey="invest" stackId="assets" stroke={INVEST} fill={INVEST} fillOpacity={0.35} />
+            <Area type="monotone" dataKey="receivable" stackId="assets" stroke={RECEIVABLE} fill={RECEIVABLE} fillOpacity={0.35} />
+            <Area type="monotone" dataKey="debt" stackId="debt" stroke={DEBT} fill={DEBT} fillOpacity={0.28} />
+            <Area type="monotone" dataKey="net" stroke={NET} strokeWidth={2} fill="none" />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
   )
 }

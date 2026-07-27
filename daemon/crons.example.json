@@ -49,12 +49,32 @@
       "agentId": "finance"
     },
     {
+      "id": "finance-digest",
+      "label": "Digest financiero mensual",
+      "schedule": "0 9 2 * *",
+      "prompt": "Arma el digest financiero del mes que acaba de cerrar, siguiendo el orden de tu skill de analisis: ingresos vs gastos contra el mes anterior, tasa de ahorro, las tres categorias que mas se movieron, deriva y cargos zombi (query_finance_signals), lo ya comprometido del mes que entra, y cualquier hito de deuda. Usa **negritas** para los titulos. Maximo ~15 lineas. Omite los bloques vacios en vez de escribir \"sin novedades\".",
+      "silent": true,
+      "telegram": true,
+      "agentId": "finance"
+    },
+    {
+      "id": "finance-calendar-sync",
+      "label": "Fechas financieras al calendario (requiere una corrida supervisada antes de habilitar)",
+      "schedule": "0 7 1 * *",
+      "prompt": "Escribe en el calendario de la casa las fechas financieras del mes que entra. NO hay calendario financiero aparte: van al calendario real de la familia, con la misma pluma que todo lo demas.\n\nIDEMPOTENCIA — esto corre cada mes y NO puede duplicar eventos:\n1. PRIMERO consulta el rango del mes con la herramienta de calendario y anota que eventos ya existen.\n2. Cada cargo lleva una llave estable `fin:<id-del-cobro-fijo>:<yyyy-mm>` en --task-id.\n3. Si ya existe un evento con esa llave, NO lo vuelvas a crear. Si cambio el monto, actualizalo; si no cambio nada, no toques nada.\n4. Si no puedes leer las llaves existentes por cualquier motivo, NO crees nada y reporta el problema. Un duplicado en el calendario de la familia es peor que una fecha faltante.\n\nQue escribir: los cargos de `upcoming_charges` de query_finances para los proximos 31 dias, mas las fechas limite de pago de tarjetas y creditos que aparezcan en los estados de cuenta procesados. Titulo corto y el monto en la descripcion. Nunca el numero de cuenta completo.",
+      "silent": true,
+      "agentId": "finance"
+    },
+    {
       "id": "reporte-topic-ejemplo",
       "label": "Reporte a un forum topic (ejemplo)",
       "schedule": "0 9 * * 1",
       "prompt": "Arma el reporte semanal para el grupo. Usa **negritas** para los títulos. Sé breve.",
       "silent": true,
-      "telegram": { "chatId": "-1004328014268", "threadId": 2 }
+      "telegram": {
+        "chatId": "-1004328014268",
+        "threadId": 2
+      }
     }
   ]
 }

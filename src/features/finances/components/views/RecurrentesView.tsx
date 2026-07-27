@@ -17,10 +17,17 @@ export function RecurrentesView({ data }: { data: FinancesPayload }) {
   const t = useTranslations('finances.recurring')
   const locale = useLocale() as Locale
   const { recurring, accounts, summary } = data
-  const monthly = recurring.filter((r) => r.periodicity === 'mensual').sort((a, b) => a.charge_day - b.charge_day)
+  // Sorted by ANNUAL cost, not by charge day. "$299/mo" does not land;
+  // "$3,588/yr" does, and the ordering is what makes the expensive habit
+  // obvious instead of whatever happens to be billed on the 1st.
+  const annualCost = (r: FinanceRecurring) => (r.periodicity === 'anual' ? r.amount : r.amount * 12)
+  const monthly = recurring
+    .filter((r) => r.periodicity === 'mensual')
+    .sort((a, b) => annualCost(b) - annualCost(a))
   const annual = recurring
     .filter((r) => r.periodicity === 'anual')
-    .sort((a, b) => (a.charge_month ?? 0) - (b.charge_month ?? 0))
+    .sort((a, b) => annualCost(b) - annualCost(a))
+  const yearlyTotal = recurring.reduce((sum, r) => sum + annualCost(r), 0)
 
   return (
     <div className="space-y-4">
@@ -32,6 +39,10 @@ export function RecurrentesView({ data }: { data: FinancesPayload }) {
             {fmt(summary.recurring_monthly_base, locale, summary.base_currency)}
           </p>
           <p className="text-[10px] text-muted">{t('monthlyProrated')}</p>
+          {/* The number that actually changes behaviour. */}
+          <p className="text-[11px] text-warning mt-1 tabular-nums">
+            {t('perYear', { amount: fmt(yearlyTotal, locale, summary.base_currency) })}
+          </p>
         </div>
       </div>
 
@@ -78,8 +89,11 @@ function RecurringList({ items, accounts }: { items: FinanceRecurring[]; account
               {r.name}
               <span className="text-[10px] text-muted"> · {categoryLabel(r.category, tFinances)}</span>
             </span>
-            <span className="tabular-nums font-medium shrink-0">
+            <span className="tabular-nums font-medium shrink-0 text-right">
               {fmt(r.amount, locale, r.currency)} <span className="text-[10px] text-muted">{r.currency}</span>
+              <span className="block text-[10px] text-muted">
+                {t('annualized', { amount: fmt(r.periodicity === 'anual' ? r.amount : r.amount * 12, locale, r.currency) })}
+              </span>
             </span>
           </div>
         )

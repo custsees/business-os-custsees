@@ -5,6 +5,8 @@ import { getUserRole } from '@/lib/auth-utils'
 import { getModuleState, type BaseCurrency } from '@/lib/modules'
 import { checkTransition } from '@/features/finances/lib/document-stage'
 import { merchantKey, merchantDisplayName } from '@/features/finances/lib/merchant-key'
+import { expandUpcoming, committedWithin, daysBetween } from '@/features/finances/lib/upcoming'
+import { amortize, addMonths } from '@/features/finances/lib/amortization'
 import { assignOrdinals, movementFingerprint } from '@/features/finances/lib/import-fingerprint'
 import { toDocumentPayload } from './documents/route'
 import {
@@ -27,6 +29,7 @@ import {
   type FinanceSnapshot,
   type CategoryTotal,
   type SeriesPoint,
+  type FinanceSummary,
   type FinanceDocumentStatus,
 } from '@/features/finances/types/finances'
 
@@ -166,6 +169,16 @@ function computeSnapshotTotals(
   return { liquid, netWorth: liquid + nonLiquidAssets - debt, debt }
 }
 
+/** First numeric value among `keys`. Absent/garbage reads as null, never 0. */
+function pickNumber(source: Record<string, unknown> | undefined, keys: string[]): number | null {
+  if (!source) return null
+  for (const key of keys) {
+    const v = source[key]
+    if (typeof v === 'number' && Number.isFinite(v) && v > 0) return v
+  }
+  return null
+}
+
 // ─── GET ─────────────────────────────────────────────────────────────────────
 
 export async function GET(request: Request) {
@@ -195,12 +208,20 @@ export async function GET(request: Request) {
   windowStart.setUTCDate(windowStart.getUTCDate() - (days - 1))
   const fromISO = windowStart.toISOString().slice(0, 10)
 
+  // The PRECEDING window of equal length, for "is this normal?" (PRP 07).
+  // Same arithmetic as above rather than a second date-window implementation —
+  // two of those drifting apart is how a comparison starts lying.
+  const prevStart = new Date(`${fromISO}T12:00:00Z`)
+  prevStart.setUTCDate(prevStart.getUTCDate() - days)
+  const prevFromISO = prevStart.toISOString().slice(0, 10)
+  const prevToISO = new Date(Date.parse(`${fromISO}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
+
   const [accountsRes, movementsRes, snapshotsRes, recurringRes] = await Promise.all([
     service.from('finance_accounts').select('*').order('created_at'),
     service
       .from('finance_movements')
       .select('*')
-      .gte('date', fromISO)
+      .gte('date', prevFromISO)
       .order('date', { ascending: false })
       .order('created_at', { ascending: false }),
     service.from('finance_snapshots').select('*').order('snapshot_date', { ascending: false }).limit(24),
@@ -213,7 +234,11 @@ export async function GET(request: Request) {
   }
 
   const accounts = (accountsRes.data ?? []) as FinanceAccount[]
-  const rangeMovements = (movementsRes.data ?? []) as FinanceMovement[]
+  const allMovements = (movementsRes.data ?? []) as FinanceMovement[]
+  // The query spans BOTH windows; split them here so every existing aggregate
+  // below keeps seeing exactly the current range it always saw.
+  const rangeMovements = allMovements.filter((m) => m.date >= fromISO)
+  const prevMovements = allMovements.filter((m) => m.date >= prevFromISO && m.date <= prevToISO)
   const snapshots = (snapshotsRes.data ?? []) as FinanceSnapshot[]
   const recurring = (recurringRes.data ?? []) as FinanceRecurring[]
 
@@ -327,6 +352,87 @@ export async function GET(request: Request) {
     series.push({ date: key, income_base: Math.round(cumIncome), expense_base: Math.round(cumExpense) })
   }
 
+  // ── PRP 07: comparison, commitments, savings rate, payoff ────────────────
+
+  // Prior window, same shape. Sorted by largest CHANGE downstream: a category
+  // that is always big is not news; the mover is the story.
+  const prevByCategory = new Map<string, CategoryTotal>()
+  let burnPrevRange = 0
+  let incomePrevRange = 0
+  for (const m of prevMovements) {
+    if (m.is_correction) continue
+    const amt = toBase(m.amount, m.currency, fx)
+    if (m.type === 'gasto') {
+      burnPrevRange += amt
+      const key = m.category ?? 'otros'
+      const entry = prevByCategory.get(key) ?? { category: key, total_base: 0, count: 0 }
+      entry.total_base += amt
+      entry.count += 1
+      prevByCategory.set(key, entry)
+    } else if (m.type === 'ingreso') {
+      incomePrevRange += amt
+    }
+  }
+
+  // Savings rate. `null` (rendered as "—") when there is no income: a
+  // divide-by-zero must never reach the screen as a real-looking 0%.
+  const savingsRate = incomeRange > 0 ? (incomeRange - burnRange) / incomeRange : null
+  const savingsRatePrev = incomePrevRange > 0 ? (incomePrevRange - burnPrevRange) / incomePrevRange : null
+
+  // What is already committed. Pure expansion of the recurring rows against
+  // FINANCE_TZ "today" — see upcoming.ts for the month-length trap.
+  const accountNameById = new Map(accounts.map((a) => [a.id, a.name]))
+  const upcoming = expandUpcoming(recurring, todayISO, 90, accountNameById)
+  const toBaseFn = (amount: number, currency: string) => toBase(amount, currency, fx)
+  const committed30 = committedWithin(upcoming, todayISO, 30, toBaseFn)
+  const committed60 = committedWithin(upcoming, todayISO, 60, toBaseFn)
+
+  // Debt payoff, only where a statement actually supplied the numbers. A
+  // projection built on a guessed rate looks authoritative and is off by years,
+  // so a missing rate stays missing.
+  const payoffs: FinanceSummary['payoffs'] = []
+  if (latest) {
+    const { data: docRows } = await service
+      .from('finance_documents')
+      .select('account_id, extracted, period_end')
+      .eq('status', 'processed')
+      .not('account_id', 'is', null)
+      .order('period_end', { ascending: false })
+    const latestDocByAccount = new Map<string, Record<string, unknown>>()
+    for (const d of docRows ?? []) {
+      const id = d.account_id as string
+      if (!latestDocByAccount.has(id)) latestDocByAccount.set(id, (d.extracted as Record<string, unknown>) ?? {})
+    }
+    const idByName = new Map(accounts.map((a) => [a.name, a.id]))
+    for (const debt of debts) {
+      const accountId = idByName.get(debt.account)
+      const extracted = accountId ? latestDocByAccount.get(accountId) : undefined
+      // Accept the canonical keys and the Spanish ones the ingestion skill
+      // emits today; a rate under an unexpected key reads as absent, which is
+      // the safe direction.
+      const rate = pickNumber(extracted, ['rate_annual_pct', 'tasa_anual_ordinaria', 'tasa_anual_fija', 'tasa_anual'])
+      const payment = pickNumber(extracted, ['payment', 'pago_minimo', 'total_mensualidad', 'mensualidad'])
+      if (rate == null || payment == null) {
+        payoffs.push({ account: debt.account, balance_base: debt.balance_base, missing: rate == null ? 'rate' : 'payment' })
+        continue
+      }
+      const result = amortize({ balance: debt.balance_base, annualRatePct: rate, payment })
+      if (!result.ok) {
+        payoffs.push({ account: debt.account, balance_base: debt.balance_base, annual_rate_pct: rate, payment_base: payment, never: true })
+        continue
+      }
+      payoffs.push({
+        account: debt.account,
+        balance_base: debt.balance_base,
+        annual_rate_pct: rate,
+        payment_base: payment,
+        months: result.periods,
+        payoff_date: addMonths(todayISO, result.periods),
+        total_interest_base: Math.round(result.totalInterest),
+      })
+    }
+  }
+
   // Recurrentes prorrateados a MXN/mes: la base FIJA del burn (renta, nómina, software).
   const recurringMonthlyBase = recurring.reduce((sum, r) => {
     const amt = toBase(r.amount, r.currency, fx)
@@ -361,6 +467,15 @@ export async function GET(request: Request) {
       income_range_base: Math.round(incomeRange),
       cashflow_range_base: Math.round(incomeRange - burnRange),
       burn_by_category: [...burnByCategory.values()].sort((a, b) => b.total_base - a.total_base),
+      burn_by_category_prev: [...prevByCategory.values()].sort((a, b) => b.total_base - a.total_base),
+      burn_prev_range_base: Math.round(burnPrevRange),
+      income_prev_range_base: Math.round(incomePrevRange),
+      savings_rate: savingsRate,
+      savings_rate_prev: savingsRatePrev,
+      upcoming_charges: upcoming.map((c) => ({ ...c, amount_base: Math.round(toBaseFn(c.amount, c.currency)) })),
+      committed_30_base: Math.round(committed30),
+      committed_60_base: Math.round(committed60),
+      payoffs,
       income_by_source: [...incomeBySource.values()].sort((a, b) => b.total_base - a.total_base),
       series,
       monthly_burn_base: Math.round(monthlyBurn),
