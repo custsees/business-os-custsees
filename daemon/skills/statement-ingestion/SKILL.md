@@ -55,12 +55,28 @@ Lee el markdown guardado (`read_finance_document`) y de ahí saca:
 1. Institución, tipo de documento, últimos 4 dígitos, periodo, saldo inicial y
    final, moneda.
 2. **La cuenta.** Empata contra las cuentas existentes (nombre, últimos 4
-   dígitos). Si no puedes identificarla con certeza:
-   - en chat: **pregunta**;
-   - en cron: guarda el documento con `account: null` y una nota honesta.
+   dígitos).
 
-   **Nunca adivines.** Un estado de cuenta importado en la cuenta equivocada es
-   peor que uno sin importar.
+   **Si NO existe ninguna cuenta todavía** — el caso de primera vez — no te
+   quedes esperando: **créala** con `create_finance_account` usando el nombre,
+   los últimos 4 dígitos y la moneda que dice el propio estado de cuenta, y
+   sigue. Sin cuenta no hay a dónde importar.
+
+   **Si existen cuentas pero ninguna empata con certeza:**
+   - en chat: **pregunta** cuál es, o si quieres darla de alta;
+   - en cron: da de alta la cuenta con lo que dice el documento y **dilo
+     explícitamente** en tu reporte, para que el humano la renombre o la
+     corrija si no era.
+
+   **Nunca adivines a CUÁL de las cuentas existentes pertenece.** Un estado de
+   cuenta importado en la cuenta equivocada es peor que uno sin importar. Crear
+   una cuenta nueva y decirlo es reversible; mezclar dos cuentas reales no.
+
+   **Y pase lo que pase, NUNCA dejes el documento en `processing` sin salida.**
+   Si de plano no puedes resolver la cuenta, ciérralo con
+   `update_finance_document({ status: "error", error: "<qué falta exactamente>" })`.
+   Un documento atorado en silencio es peor que uno marcado como error: el
+   humano ve una barra girando y no sabe que le toca hacer algo.
 3. Guarda el resumen con `update_finance_document` **antes** de las
    transacciones. En `extracted` mete todo lo que el ledger no guarda (tasas,
    comisiones, pago mínimo, avisos).

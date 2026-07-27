@@ -76,12 +76,20 @@ async function isAuthorized(request: Request): Promise<boolean> {
   return role === 'owner' || role === 'admin'
 }
 
+/** Account kinds the schema accepts. Mirrors the migration's check constraint. */
+const VALID_ACCOUNT_KINDS = [
+  'banco', 'credito', 'wallet', 'efectivo', 'revenue', 'por_cobrar',
+  'inversion', 'hipoteca', 'credito_auto',
+]
+
 /** Hard cap per import call. See the comment at the call site: this is a
  *  correctness bound (ordinal scoping), not a throughput one. */
 const IMPORT_MAX_ROWS = 500
 
 /** How long a document may sit in `processing` before the sweep reclaims it. */
 const STALE_CLAIM_MINUTES = 30
+/** Never reclaim faster than this, whatever the caller asks for. */
+const MIN_STALE_CLAIM_MINUTES = 5
 
 // Zona horaria para "hoy" (fechas de movimientos/cierres). Configurable via env.
 const FINANCE_TZ = process.env.FINANCE_TZ ?? 'America/Mexico_City'
@@ -599,6 +607,7 @@ export async function POST(request: Request) {
     document_id?: string
     older_than_minutes?: number
     rule?: { movement_id?: string; merchant_key?: string; category: string; apply_to_past?: boolean }
+    account?: { name?: string; owner?: string; kind?: string; currency?: string; account_last4?: string; notes?: string }
   }
   try {
     body = await request.json()
@@ -903,10 +912,17 @@ export async function POST(request: Request) {
   // this first, and the response names what it reset so the run can say so out
   // loud instead of silently rewriting state.
   if (body.action === 'release_stale_documents') {
-    const minutes =
+    // Floor of 5 minutes, not 1. A tiny threshold doesn't "recover faster" — it
+    // yanks a document out from under a turn that is still working on it, and
+    // the second worker then races the first. Demonstrated the hard way while
+    // debugging a stuck import: a 1-minute release reset a document mid-run.
+    // Anything under 5 minutes is a mistake, so it is clamped rather than
+    // honoured.
+    const requested =
       typeof body.older_than_minutes === 'number' && body.older_than_minutes > 0
         ? Math.floor(body.older_than_minutes)
         : STALE_CLAIM_MINUTES
+    const minutes = Math.max(requested, MIN_STALE_CLAIM_MINUTES)
     const { data, error } = await service.rpc('release_stale_finance_documents', {
       p_older_than_minutes: minutes,
     })
@@ -916,6 +932,7 @@ export async function POST(request: Request) {
       ok: true,
       released: rows.length,
       older_than_minutes: minutes,
+      ...(requested < minutes ? { clamped_from: requested } : {}),
       documents: rows.map((r) => ({ id: r.id as string, file_name: r.file_name as string })),
     })
   }
@@ -1071,12 +1088,17 @@ export async function POST(request: Request) {
     const ordinals = assignOrdinals(fpInputs)
     const refs = fpInputs.map((input, i) => movementFingerprint(input, ordinals[i]))
 
+    // Cross-document dedup only: this document's own prior rows are cleared
+    // above on a re-import, so what remains here is genuinely "another
+    // statement already recorded this charge" (overlapping periods, a reissued
+    // statement).
     let existingRefs = new Set<string>()
     if (refs.length > 0) {
       const { data: dupRows, error: dupErr } = await service
         .from('finance_movements')
         .select('external_ref')
         .in('external_ref', refs)
+        .neq('source_document_id', imp.document_id)
       if (dupErr) return NextResponse.json({ error: dupErr.message }, { status: 500 })
       existingRefs = new Set((dupRows ?? []).map((r) => r.external_ref as string))
     }
@@ -1176,6 +1198,37 @@ export async function POST(request: Request) {
       external_ref: refByIndex.get(p.index),
     }))
 
+    // ── Re-import replaces this document's rows ────────────────────────────
+    // Dedup fingerprints the LITERAL description, on purpose. But a re-run
+    // re-reads the PDF, and the model can describe the same line differently
+    // between passes — seen live: one pass wrote "Real Time Payment Credit Recd
+    // From Aba/Contr Bnk-114094384", the next wrote "...From Xoom Ref:
+    // 78DC55D2Ed7011F" for the same 0.01 deposit. Different descriptions,
+    // different fingerprints, so dedup let both in and the statement no longer
+    // reconciled.
+    //
+    // Loosening the fingerprint is the wrong fix: it would re-break the case
+    // the ordinal exists for (two genuinely identical same-day charges must
+    // BOTH import). The right fix is scope. A document's movements are wholly
+    // derived from that document, so re-importing it should make the ledger
+    // MATCH the new parse rather than union two parses of the same page.
+    //
+    // Safe because the one-call contract already forbids splitting a document
+    // across calls, and category corrections survive: they live as `user` rules
+    // and are re-applied on the way back in.
+    const alreadyImported = (docRow.extracted as Record<string, unknown> | null)?.import_result != null
+    let replaced = 0
+    if (alreadyImported) {
+      const { data: old } = await service
+        .from('finance_movements')
+        .select('id')
+        .eq('source_document_id', imp.document_id)
+      replaced = old?.length ?? 0
+      if (replaced > 0) {
+        await service.from('finance_movements').delete().eq('source_document_id', imp.document_id)
+      }
+    }
+
     let imported = 0
     if (rows.length > 0) {
       const { data: inserted, error: insertErr } = await service
@@ -1201,6 +1254,7 @@ export async function POST(request: Request) {
     // simply asserting it was.
     const importResult = {
       imported,
+      replaced,
       skipped_duplicates: skippedDuplicates,
       errors: errors.length,
       warnings: warnings.length,
@@ -1219,6 +1273,8 @@ export async function POST(request: Request) {
       document_id: imp.document_id,
       account: account.name,
       imported,
+      /** Rows this document had before a re-import, now superseded. */
+      replaced,
       skipped_duplicates: skippedDuplicates,
       rules_applied: rulesApplied,
       rules_created: newRules.length,
@@ -1315,6 +1371,51 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, merchant_key: key, category: rule.category, updated_movements: updated })
   }
 
+  // ── create_account ──
+  // Accounts used to be creatable only by hand in the SQL editor, which turned
+  // out to be a dead end for the whole pipeline: with zero accounts, the agent
+  // correctly refuses to guess which account a statement belongs to, and
+  // import_movements correctly refuses to import without one — so a perfectly
+  // extracted statement had nowhere to go and no way for the agent to fix it.
+  // "The agent is the operator" has to include creating the thing it operates.
+  if (body.action === 'create_account') {
+    const acc = body.account
+    if (!acc?.name?.trim()) return NextResponse.json({ error: 'Missing account.name' }, { status: 400 })
+    if (!VALID_ACCOUNT_KINDS.includes(acc.kind ?? '')) {
+      return NextResponse.json(
+        { error: `Tipo de cuenta inválido: "${acc.kind}". Válidos: ${VALID_ACCOUNT_KINDS.join(', ')}` },
+        { status: 400 },
+      )
+    }
+    if (!SUPPORTED_CURRENCIES.includes((acc.currency ?? '') as never)) {
+      return NextResponse.json({ error: `Divisa inválida: "${acc.currency}"` }, { status: 400 })
+    }
+    // Only the last four, ever. The full number must not reach this table.
+    const last4 = acc.account_last4?.replace(/\D/g, '').slice(-4) || null
+
+    const existing = byName.get(acc.name.trim().toLowerCase())
+    if (existing) {
+      // Not an error: an agent re-running an ingest shouldn't fail because the
+      // account it needs already exists.
+      return NextResponse.json({ ok: true, created: false, account: existing })
+    }
+
+    const { data, error } = await service
+      .from('finance_accounts')
+      .insert({
+        name: acc.name.trim(),
+        owner: acc.owner?.trim() || 'familia',
+        kind: acc.kind,
+        currency: acc.currency,
+        account_last4: last4,
+        notes: acc.notes ?? null,
+      })
+      .select()
+      .single()
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ ok: true, created: true, account: data })
+  }
+
   // ── recompute_snapshots ──
   // Rebuilds every derived column on every close from that row's OWN raw
   // `balances` + `fx`. This is the single implementation of "re-denominate
@@ -1391,7 +1492,7 @@ export async function POST(request: Request) {
       error:
         `Acción desconocida: "${body.action}". Válidas: add_movement, add_snapshot, add_recurring, ` +
         `update_document, claim_document, release_stale_documents, import_movements, ` +
-        `set_category_rule, recompute_snapshots`,
+        `set_category_rule, create_account, recompute_snapshots`,
     },
     { status: 400 },
   )
