@@ -946,7 +946,19 @@
       "annual": "Anuales",
       "noAnnual": "Sin cobros anuales.",
       "dayOfMonth": "día {day}"
-    }
+    },
+    "rail": {
+      "resumen": "Resumen",
+      "movimientos": "Movimientos",
+      "documentos": "Documentos",
+      "balance": "Balance",
+      "cierres": "Cierres",
+      "recurrentes": "Cobros fijos",
+      "documentosSoonTitle": "Aún no hay estados de cuenta aquí",
+      "documentosSoonBody": "Aquí vas a poder subir los PDF de tus bancos, tarjetas y créditos para que el agente los convierta en movimientos. Por ahora, pídeselo por chat."
+    },
+    "fxRate": "FX 1 {secondary} = {rate} {base}",
+    "debtsOwed": "Deudas (lo que se debe)"
   },
   "cerebro": {
     "title": "Artificial Brain",
