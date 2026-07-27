@@ -315,7 +315,8 @@ export interface FinanceSummary {
     net_worth_base: number | null
     delta_liquid_base: number | null
     liquid_secondary: number | null
-    secondary_currency: BaseCurrency
+    /** null bajo base USD: no hay "otra moneda" que mostrar, todo va en dólares. */
+    secondary_currency: BaseCurrency | null
   } | null
 }
 

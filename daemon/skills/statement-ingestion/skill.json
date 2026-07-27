@@ -6,6 +6,7 @@
     "list_finance_documents",
     "read_finance_document",
     "fetch_finance_document",
+    "create_finance_account",
     "update_finance_document",
     "import_movements",
     "release_stale_finance_documents",

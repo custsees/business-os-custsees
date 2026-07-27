@@ -2,13 +2,13 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { getUserRole } from '@/lib/auth-utils'
-import { getModuleState, type BaseCurrency } from '@/lib/modules'
+import { getModuleState, getFinanceBaseCurrency, type BaseCurrency } from '@/lib/modules'
 import { checkTransition } from '@/features/finances/lib/document-stage'
 import { merchantKey, merchantDisplayName } from '@/features/finances/lib/merchant-key'
 import { expandUpcoming, committedWithin, daysBetween } from '@/features/finances/lib/upcoming'
 import { amortize, addMonths } from '@/features/finances/lib/amortization'
 import { assignOrdinals, movementFingerprint } from '@/features/finances/lib/import-fingerprint'
-import { toDocumentPayload } from './documents/route'
+import { toDocumentPayload, chainIngest } from './documents/route'
 import {
   fallbackFx,
   fxFromUsdRates,
@@ -54,14 +54,14 @@ async function moduleEnabled(): Promise<boolean> {
   return (await getModuleState('finances')).enabled
 }
 
-/** La moneda en la que se COMPUTA todo (no cómo se muestra). PRP 01/02. */
-async function financeBaseCurrency(): Promise<BaseCurrency> {
-  const { settings } = await getModuleState('finances')
-  const value = settings.base_currency
-  return typeof value === 'string' && (SUPPORTED_CURRENCIES as readonly string[]).includes(value)
-    ? (value as BaseCurrency)
-    : 'MXN'
-}
+/**
+ * La moneda en la que se COMPUTA todo (no cómo se muestra). PRP 01/02.
+ *
+ * Delega en `getFinanceBaseCurrency()` en vez de reimplementar el fallback:
+ * había DOS copias de "base ausente ⇒ X" y basta con que una cambie para que
+ * el GET y el resto de la app calculen en monedas distintas sin que nada falle.
+ */
+const financeBaseCurrency = getFinanceBaseCurrency
 
 async function isAuthorized(request: Request): Promise<boolean> {
   const authHeader = request.headers.get('authorization')
@@ -76,12 +76,20 @@ async function isAuthorized(request: Request): Promise<boolean> {
   return role === 'owner' || role === 'admin'
 }
 
+/** Account kinds the schema accepts. Mirrors the migration's check constraint. */
+const VALID_ACCOUNT_KINDS = [
+  'banco', 'credito', 'wallet', 'efectivo', 'revenue', 'por_cobrar',
+  'inversion', 'hipoteca', 'credito_auto',
+]
+
 /** Hard cap per import call. See the comment at the call site: this is a
  *  correctness bound (ordinal scoping), not a throughput one. */
 const IMPORT_MAX_ROWS = 500
 
 /** How long a document may sit in `processing` before the sweep reclaims it. */
 const STALE_CLAIM_MINUTES = 30
+/** Never reclaim faster than this, whatever the caller asks for. */
+const MIN_STALE_CLAIM_MINUTES = 5
 
 // Zona horaria para "hoy" (fechas de movimientos/cierres). Configurable via env.
 const FINANCE_TZ = process.env.FINANCE_TZ ?? 'America/Mexico_City'
@@ -169,6 +177,19 @@ function computeSnapshotTotals(
   return { liquid, netWorth: liquid + nonLiquidAssets - debt, debt }
 }
 
+/**
+ * La cifra "en la otra moneda", o null cuando no hay otra que valga la pena.
+ *
+ * Bajo base USD `secondaryCurrencyFor` devuelve null (todo se muestra en
+ * dólares), y entonces la columna secundaria se guarda/entrega vacía en vez de
+ * arrastrar una conversión que nadie va a leer.
+ */
+function secondaryAmount(amountBase: number | null, base: BaseCurrency, fx: FinanceFx): number | null {
+  const secondary = secondaryCurrencyFor(base)
+  if (secondary === null || amountBase == null) return null
+  return Math.round(fromBase(amountBase, secondary, fx))
+}
+
 /** First numeric value among `keys`. Absent/garbage reads as null, never 0. */
 function pickNumber(source: Record<string, unknown> | undefined, keys: string[]): number | null {
   if (!source) return null
@@ -251,8 +272,8 @@ export async function GET(request: Request) {
     if (r.account_id) r.account_name = nameById.get(r.account_id)
   }
 
-  // La moneda BASE de esta instalación (PRP 01). Ausente ⇒ MXN, así que una
-  // instalación que nunca tocó Settings ve exactamente los mismos números.
+  // La moneda BASE de esta instalación (PRP 01). Ausente ⇒ USD
+  // (`DEFAULT_BASE_CURRENCY`), no MXN: ver el comentario en `src/lib/modules.ts`.
   const base = await financeBaseCurrency()
   const latestFx = snapshots[0]?.fx ?? null
   const fxResult = await getLiveFx(latestFx, base)
@@ -496,9 +517,7 @@ export async function GET(request: Request) {
             liquid_base: latestSnapshotLiquidBase,
             net_worth_base: latestNetWorthBase,
             delta_liquid_base: latestDeltaLiquidBase,
-            liquid_secondary: latestSnapshotLiquidBase != null
-              ? Math.round(fromBase(latestSnapshotLiquidBase, secondaryCurrencyFor(base), fx))
-              : null,
+            liquid_secondary: secondaryAmount(latestSnapshotLiquidBase, base, fx),
             secondary_currency: secondaryCurrencyFor(base),
           }
         : null,
@@ -599,6 +618,7 @@ export async function POST(request: Request) {
     document_id?: string
     older_than_minutes?: number
     rule?: { movement_id?: string; merchant_key?: string; category: string; apply_to_past?: boolean }
+    account?: { name?: string; owner?: string; kind?: string; currency?: string; account_last4?: string; notes?: string }
   }
   try {
     body = await request.json()
@@ -735,9 +755,9 @@ export async function POST(request: Request) {
           fx,
           base_currency: base,
           liquid_base: Math.round(totals.liquid),
-          liquid_secondary: Math.round(fromBase(totals.liquid, secondaryCurrencyFor(base), fx)),
+          liquid_secondary: secondaryAmount(totals.liquid, base, fx),
           net_worth_base: Math.round(totals.netWorth),
-          net_worth_secondary: Math.round(fromBase(totals.netWorth, secondaryCurrencyFor(base), fx)),
+          net_worth_secondary: secondaryAmount(totals.netWorth, base, fx),
           debt_total_base: Math.round(totals.debt),
           delta_liquid_base: prevTotals ? Math.round(totals.liquid - prevTotals.liquid) : null,
           delta_net_worth_base: prevTotals ? Math.round(totals.netWorth - prevTotals.netWorth) : null,
@@ -861,6 +881,21 @@ export async function POST(request: Request) {
       .select('*', { count: 'exact', head: true })
       .eq('source_document_id', doc.id)
 
+    // ── Chain to the next document ────────────────────────────────────────
+    // The skill deliberately processes ONE document per turn, because a turn
+    // that loops over five statements exceeds its timeout and dies partway,
+    // orphaning rows in `processing`. That bound only works if something fires
+    // the next turn — otherwise a batch drains at one document per sweep.
+    // PRP 03 specified this and it was missed; found when seven real statements
+    // stalled six deep behind one processed document.
+    if (updates.status === 'processed' || updates.status === 'error') {
+      const { count: pending } = await service
+        .from('finance_documents')
+        .select('*', { count: 'exact', head: true })
+        .eq('status', 'uploaded')
+      if ((pending ?? 0) > 0) chainIngest()
+    }
+
     return NextResponse.json({ ok: true, document: toDocumentPayload(data, count ?? 0) })
   }
 
@@ -903,10 +938,17 @@ export async function POST(request: Request) {
   // this first, and the response names what it reset so the run can say so out
   // loud instead of silently rewriting state.
   if (body.action === 'release_stale_documents') {
-    const minutes =
+    // Floor of 5 minutes, not 1. A tiny threshold doesn't "recover faster" — it
+    // yanks a document out from under a turn that is still working on it, and
+    // the second worker then races the first. Demonstrated the hard way while
+    // debugging a stuck import: a 1-minute release reset a document mid-run.
+    // Anything under 5 minutes is a mistake, so it is clamped rather than
+    // honoured.
+    const requested =
       typeof body.older_than_minutes === 'number' && body.older_than_minutes > 0
         ? Math.floor(body.older_than_minutes)
         : STALE_CLAIM_MINUTES
+    const minutes = Math.max(requested, MIN_STALE_CLAIM_MINUTES)
     const { data, error } = await service.rpc('release_stale_finance_documents', {
       p_older_than_minutes: minutes,
     })
@@ -916,6 +958,7 @@ export async function POST(request: Request) {
       ok: true,
       released: rows.length,
       older_than_minutes: minutes,
+      ...(requested < minutes ? { clamped_from: requested } : {}),
       documents: rows.map((r) => ({ id: r.id as string, file_name: r.file_name as string })),
     })
   }
@@ -1071,12 +1114,17 @@ export async function POST(request: Request) {
     const ordinals = assignOrdinals(fpInputs)
     const refs = fpInputs.map((input, i) => movementFingerprint(input, ordinals[i]))
 
+    // Cross-document dedup only: this document's own prior rows are cleared
+    // above on a re-import, so what remains here is genuinely "another
+    // statement already recorded this charge" (overlapping periods, a reissued
+    // statement).
     let existingRefs = new Set<string>()
     if (refs.length > 0) {
       const { data: dupRows, error: dupErr } = await service
         .from('finance_movements')
         .select('external_ref')
         .in('external_ref', refs)
+        .neq('source_document_id', imp.document_id)
       if (dupErr) return NextResponse.json({ error: dupErr.message }, { status: 500 })
       existingRefs = new Set((dupRows ?? []).map((r) => r.external_ref as string))
     }
@@ -1176,6 +1224,37 @@ export async function POST(request: Request) {
       external_ref: refByIndex.get(p.index),
     }))
 
+    // ── Re-import replaces this document's rows ────────────────────────────
+    // Dedup fingerprints the LITERAL description, on purpose. But a re-run
+    // re-reads the PDF, and the model can describe the same line differently
+    // between passes — seen live: one pass wrote "Real Time Payment Credit Recd
+    // From Aba/Contr Bnk-114094384", the next wrote "...From Xoom Ref:
+    // 78DC55D2Ed7011F" for the same 0.01 deposit. Different descriptions,
+    // different fingerprints, so dedup let both in and the statement no longer
+    // reconciled.
+    //
+    // Loosening the fingerprint is the wrong fix: it would re-break the case
+    // the ordinal exists for (two genuinely identical same-day charges must
+    // BOTH import). The right fix is scope. A document's movements are wholly
+    // derived from that document, so re-importing it should make the ledger
+    // MATCH the new parse rather than union two parses of the same page.
+    //
+    // Safe because the one-call contract already forbids splitting a document
+    // across calls, and category corrections survive: they live as `user` rules
+    // and are re-applied on the way back in.
+    const alreadyImported = (docRow.extracted as Record<string, unknown> | null)?.import_result != null
+    let replaced = 0
+    if (alreadyImported) {
+      const { data: old } = await service
+        .from('finance_movements')
+        .select('id')
+        .eq('source_document_id', imp.document_id)
+      replaced = old?.length ?? 0
+      if (replaced > 0) {
+        await service.from('finance_movements').delete().eq('source_document_id', imp.document_id)
+      }
+    }
+
     let imported = 0
     if (rows.length > 0) {
       const { data: inserted, error: insertErr } = await service
@@ -1201,6 +1280,7 @@ export async function POST(request: Request) {
     // simply asserting it was.
     const importResult = {
       imported,
+      replaced,
       skipped_duplicates: skippedDuplicates,
       errors: errors.length,
       warnings: warnings.length,
@@ -1219,6 +1299,8 @@ export async function POST(request: Request) {
       document_id: imp.document_id,
       account: account.name,
       imported,
+      /** Rows this document had before a re-import, now superseded. */
+      replaced,
       skipped_duplicates: skippedDuplicates,
       rules_applied: rulesApplied,
       rules_created: newRules.length,
@@ -1315,6 +1397,51 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, merchant_key: key, category: rule.category, updated_movements: updated })
   }
 
+  // ── create_account ──
+  // Accounts used to be creatable only by hand in the SQL editor, which turned
+  // out to be a dead end for the whole pipeline: with zero accounts, the agent
+  // correctly refuses to guess which account a statement belongs to, and
+  // import_movements correctly refuses to import without one — so a perfectly
+  // extracted statement had nowhere to go and no way for the agent to fix it.
+  // "The agent is the operator" has to include creating the thing it operates.
+  if (body.action === 'create_account') {
+    const acc = body.account
+    if (!acc?.name?.trim()) return NextResponse.json({ error: 'Missing account.name' }, { status: 400 })
+    if (!VALID_ACCOUNT_KINDS.includes(acc.kind ?? '')) {
+      return NextResponse.json(
+        { error: `Tipo de cuenta inválido: "${acc.kind}". Válidos: ${VALID_ACCOUNT_KINDS.join(', ')}` },
+        { status: 400 },
+      )
+    }
+    if (!SUPPORTED_CURRENCIES.includes((acc.currency ?? '') as never)) {
+      return NextResponse.json({ error: `Divisa inválida: "${acc.currency}"` }, { status: 400 })
+    }
+    // Only the last four, ever. The full number must not reach this table.
+    const last4 = acc.account_last4?.replace(/\D/g, '').slice(-4) || null
+
+    const existing = byName.get(acc.name.trim().toLowerCase())
+    if (existing) {
+      // Not an error: an agent re-running an ingest shouldn't fail because the
+      // account it needs already exists.
+      return NextResponse.json({ ok: true, created: false, account: existing })
+    }
+
+    const { data, error } = await service
+      .from('finance_accounts')
+      .insert({
+        name: acc.name.trim(),
+        owner: acc.owner?.trim() || 'familia',
+        kind: acc.kind,
+        currency: acc.currency,
+        account_last4: last4,
+        notes: acc.notes ?? null,
+      })
+      .select()
+      .single()
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ ok: true, created: true, account: data })
+  }
+
   // ── recompute_snapshots ──
   // Rebuilds every derived column on every close from that row's OWN raw
   // `balances` + `fx`. This is the single implementation of "re-denominate
@@ -1342,9 +1469,9 @@ export async function POST(request: Request) {
         .update({
           base_currency: base,
           liquid_base: Math.round(totals.liquid),
-          liquid_secondary: Math.round(fromBase(totals.liquid, secondaryCurrencyFor(base), rowFx)),
+          liquid_secondary: secondaryAmount(totals.liquid, base, rowFx),
           net_worth_base: Math.round(totals.netWorth),
-          net_worth_secondary: Math.round(fromBase(totals.netWorth, secondaryCurrencyFor(base), rowFx)),
+          net_worth_secondary: secondaryAmount(totals.netWorth, base, rowFx),
           debt_total_base: Math.round(totals.debt),
           delta_liquid_base: prevTotals ? Math.round(totals.liquid - prevTotals.liquid) : null,
           delta_net_worth_base: prevTotals ? Math.round(totals.netWorth - prevTotals.netWorth) : null,
@@ -1391,7 +1518,7 @@ export async function POST(request: Request) {
       error:
         `Acción desconocida: "${body.action}". Válidas: add_movement, add_snapshot, add_recurring, ` +
         `update_document, claim_document, release_stale_documents, import_movements, ` +
-        `set_category_rule, recompute_snapshots`,
+        `set_category_rule, create_account, recompute_snapshots`,
     },
     { status: 400 },
   )

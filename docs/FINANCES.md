@@ -54,7 +54,16 @@ Owner-only settings live at **Settings → Módulos**.
 ## Base currency is configurable — and it converts, it doesn't relabel
 
 `installation_modules.settings.base_currency` (`MXN` | `USD` | `EUR`, default
-`MXN`).
+**`USD`**).
+
+> The default used to be `MXN`, and it caused exactly the bug this section warns
+> about — just from the other direction. A live installation whose accounts and
+> movements were **all USD** had no `installation_modules` row at all, so the
+> fallback base applied and every aggregate got multiplied by the USD→MXN rate:
+> 3,508 dollars of income rendered as `MX$61,223`. Correct arithmetic, wrong
+> base, nothing on screen to say so. An unset base now falls back to USD — and
+> if your money isn't in dollars, set it explicitly at **Settings → Módulos**
+> rather than relying on the fallback.
 
 Every aggregate field ends in **`_base`**, meaning "in this installation's base
 currency". They were called `*_mxn` before PRP 02, and that rename was the point:
@@ -69,6 +78,13 @@ plausible — which is exactly the failure mode this design exists to prevent.
 Live FX from open.er-api.com, cached 1h **per base currency**, falling back to
 the last snapshot's stored FX and then to a hardcoded table
 (`src/features/finances/lib/fx.ts`). `summary.fx_stale` says which.
+
+Under a **USD base there is no secondary currency**: `secondary_currency` and
+`liquid_secondary`/`net_worth_secondary` come back `null`, and the UI shows the
+dollar figure alone. Non-USD bases still get USD as their reference figure,
+because "how much is that really" has one widely-understood answer. The old
+behaviour paired a USD base with an MXN sub-figure, which was arbitrary — MXN
+was simply the currency that shipped first.
 
 ### Changing the base later
 
@@ -89,7 +105,7 @@ would drift.
 **Math currency vs. display locale** (`docs/I18N.md`): the base-currency math is
 an invariant, independent of the viewer's locale. What follows locale is
 *formatting* — separators, via `formatCurrency(amount, locale, currency)`. An
-`en` user reads the same MXN amount, formatted `en-US`-style.
+`en` user reads the same base-currency amount, formatted `en-US`-style.
 
 `FINANCE_TZ` (default `America/Mexico_City`) defines "today" for movement dates,
 closes and upcoming-charge expansion. Not the server's clock — a job running at

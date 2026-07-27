@@ -292,3 +292,24 @@ export const queryFinanceSignalsTool = tool(
   },
   { annotations: { title: 'Senales financieras', readOnlyHint: true } },
 )
+
+export const createFinanceAccountTool = tool(
+  'create_finance_account',
+  'Da de alta una cuenta financiera (banco, tarjeta, inversion, hipoteca, credito de auto). Usala cuando un estado de cuenta pertenezca a una cuenta que TODAVIA no existe: sin cuenta no hay a donde importar. Si ya existe una con ese nombre, no falla — la devuelve.',
+  {
+    name: z.string().describe('Nombre corto y reconocible para el humano. Ej: "Chase Total Checking".'),
+    kind: z.enum(['banco', 'credito', 'wallet', 'efectivo', 'revenue', 'por_cobrar', 'inversion', 'hipoteca', 'credito_auto'])
+      .describe('banco/wallet/efectivo cuentan como liquido; inversion y por_cobrar cuentan en patrimonio pero NO en liquido; credito/hipoteca/credito_auto son DEUDA y restan.'),
+    currency: z.enum(['MXN', 'USD', 'EUR']),
+    account_last4: z.string().optional().describe('SOLO los ultimos 4 digitos. Nunca el numero completo.'),
+    owner: z.string().optional().describe('De quien es la cuenta (texto libre).'),
+    notes: z.string().optional(),
+  },
+  async (args) => {
+    const res = await mcFetch<Record<string, unknown>>('/api/finanzas', {
+      body: { action: 'create_account', account: args },
+    })
+    return ok(res.body)
+  },
+  { annotations: { title: 'Crear cuenta financiera' } },
+)

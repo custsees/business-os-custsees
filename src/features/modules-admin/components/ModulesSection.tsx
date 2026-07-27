@@ -5,7 +5,13 @@ import { useTranslations } from 'next-intl'
 import { Blocks, Loader2 } from 'lucide-react'
 import { Modal } from '@/shared/components/Modal'
 import { useToast } from '@/shared/components/toast'
-import { BASE_CURRENCIES, FINANCE_MODES, type ModuleId, type ModuleState } from '@/lib/modules'
+import {
+  BASE_CURRENCIES,
+  DEFAULT_BASE_CURRENCY,
+  FINANCE_MODES,
+  type ModuleId,
+  type ModuleState,
+} from '@/lib/modules'
 import { useInstallationModules } from '../hooks/useInstallationModules'
 
 /**
@@ -112,8 +118,12 @@ export function ModulesSection() {
 
                 <label className="block">
                   <span className="text-xs text-muted/80">{t('fieldBaseCurrency')}</span>
+                  {/* El fallback tiene que ser el MISMO que usa el backend: si
+                      el selector mostrara una moneda distinta de aquella en la
+                      que se está calculando, Settings mentiría sobre la
+                      instalación. */}
                   <select
-                    value={(mod.settings.base_currency as string) ?? 'MXN'}
+                    value={(mod.settings.base_currency as string) ?? DEFAULT_BASE_CURRENCY}
                     disabled={busy === mod.moduleId}
                     onChange={(e) => setConfirming({ kind: 'currency', moduleId: mod.moduleId, value: e.target.value })}
                     className="mt-1 w-full bg-card border border-border rounded-lg px-2 py-1.5 text-sm text-foreground disabled:opacity-50"

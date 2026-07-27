@@ -380,3 +380,23 @@ test('deriveStage refleja el avance real del pipeline', () => {
   assert.equal(stage({ status: 'processed', hasMarkdown: true, hasPeriod: true, hasImportResult: true }), 'done')
   assert.equal(stage({ status: 'error' }), 'failed')
 })
+
+// ─── Reimportación: reemplaza, no acumula ────────────────────────────────────
+
+test('el fingerprint depende de la descripción LITERAL, no del merchant', () => {
+  // Esto es a propósito y es también la razón por la que reimportar tiene que
+  // REEMPLAZAR: si el modelo describe la misma línea distinto en dos pasadas,
+  // la huella cambia y el dedup no la ve. Visto en vivo con un depósito de 0.01
+  // descrito como "...From Aba/Contr Bnk-114094384" en una corrida y
+  // "...From Xoom Ref: 78DC55D2Ed7011F" en la siguiente.
+  const a = { accountId: ACCOUNT, date: '2026-01-09', amount: 0.01, description: 'Real Time Payment Credit Recd From Aba/Contr Bnk-114094384' }
+  const b = { accountId: ACCOUNT, date: '2026-01-09', amount: 0.01, description: 'Real Time Payment Credit Recd From Xoom Ref: 78DC55D2Ed7011F' }
+  assert.notEqual(movementFingerprint(a, 1), movementFingerprint(b, 1))
+
+  // Aflojar la huella NO es la solución: rompería el caso que justifica el
+  // ordinal — dos cargos genuinamente idénticos el mismo día deben entrar los
+  // DOS. La solución es de alcance (el documento reemplaza sus propias filas),
+  // y vive en import_movements, no aquí.
+  const coffee = { accountId: ACCOUNT, date: '2026-03-11', amount: 85, description: 'STARBUCKS #1234' }
+  assert.notEqual(movementFingerprint(coffee, 1), movementFingerprint(coffee, 2))
+})

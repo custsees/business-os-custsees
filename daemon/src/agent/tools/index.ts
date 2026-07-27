@@ -10,6 +10,7 @@ import {
   importMovementsTool,
   releaseStaleFinanceDocumentsTool,
   queryFinanceSignalsTool,
+  createFinanceAccountTool,
 } from './finance-docs.js'
 import { notifyOwnerTool } from './notify.js'
 import { delegateToAgentTool } from './delegate.js'
@@ -45,6 +46,7 @@ export const businessOsServer = createSdkMcpServer({
     importMovementsTool,
     releaseStaleFinanceDocumentsTool,
     queryFinanceSignalsTool,
+    createFinanceAccountTool,
     notifyOwnerTool,
     delegateToAgentTool,
     queryLocalEventSourcesTool,
@@ -62,7 +64,7 @@ export const BUSINESS_OS_TOOL_IDS = [
   'add_movement', 'query_finances',
   'list_finance_documents', 'read_finance_document', 'fetch_finance_document',
   'update_finance_document', 'import_movements', 'release_stale_finance_documents',
-  'query_finance_signals',
+  'query_finance_signals', 'create_finance_account',
   'notify_owner',
   'query_local_event_sources', 'store_local_events',
   'search_history',
