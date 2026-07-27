@@ -8,7 +8,7 @@ import {
 import { Activity } from 'lucide-react'
 import { formatCurrency } from '@/lib/format/currency'
 import { formatDate } from '@/lib/format/date'
-import type { Locale } from '@/i18n/config'
+import { LOCALE_TAG, type Locale } from '@/i18n/config'
 import type { SeriesPoint } from '../types/finances'
 
 // Tooltip unificado al design system.
@@ -27,7 +27,15 @@ const GRID_STROKE = 'rgba(255,255,255,0.04)'
 const INCOME = '#10B981' // verde
 const EXPENSE = '#EF4444' // rojo
 
-const kfmt = (v: number) => (Math.abs(v) >= 1000 ? `$${(v / 1000).toFixed(0)}k` : `$${v}`)
+/** Etiqueta corta del eje Y. El símbolo sale de Intl para la moneda real en
+ *  vez de un '$' fijo — con base EUR un '$' sería sencillamente falso. */
+function makeAxisFormatter(locale: string, currency: string) {
+  const symbol =
+    new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0 })
+      .formatToParts(0)
+      .find((part) => part.type === 'currency')?.value ?? ''
+  return (v: number) => (Math.abs(v) >= 1000 ? `${symbol}${(v / 1000).toFixed(0)}k` : `${symbol}${v}`)
+}
 
 /**
  * La ÚNICA gráfica del dashboard: curva de INGRESOS (verde) vs GASTOS (rojo) ACUMULADOS
@@ -36,21 +44,33 @@ const kfmt = (v: number) => (Math.abs(v) >= 1000 ? `$${(v / 1000).toFixed(0)}k` 
  * Los dataKeys "Ingresos"/"Gastos" quedan literales (Recharts los usa como identidad de
  * serie) — solo la ETIQUETA mostrada (leyenda/tooltip) se traduce, via los formatters.
  */
-export function IncomeExpenseCurve({ series, days }: { series: SeriesPoint[]; days: number }) {
+export function IncomeExpenseCurve({
+  series,
+  days,
+  baseCurrency,
+}: {
+  series: SeriesPoint[]
+  days: number
+  /** La moneda en que vienen las cifras. Requerida: la gráfica solía asumir
+   *  MXN y rotular '$' encima de matemática MXN — con base configurable eso
+   *  sería un número correcto con el símbolo equivocado. */
+  baseCurrency: string
+}) {
   const t = useTranslations('finances.chart')
   const locale = useLocale() as Locale
   const seriesLabel = (name: string) => (name === 'Ingresos' ? t('income') : name === 'Gastos' ? t('expenses') : name)
-  const fullMxn = (v: number) => formatCurrency(Math.round(v), locale, 'MXN', { maximumFractionDigits: 0 })
+  const fullAmount = (v: number) => formatCurrency(Math.round(v), locale, baseCurrency, { maximumFractionDigits: 0 })
   const shortDate = (iso: string) => formatDate(new Date(`${iso}T12:00:00`), locale, { day: 'numeric', month: 'short' })
+  const kfmt = makeAxisFormatter(LOCALE_TAG[locale], baseCurrency)
 
   const data = useMemo(
-    () => series.map((p) => ({ date: shortDate(p.date), Ingresos: p.income_mxn, Gastos: p.expense_mxn })),
+    () => series.map((p) => ({ date: shortDate(p.date), Ingresos: p.income_base, Gastos: p.expense_base })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [series, locale],
   )
   // Con muchos puntos (rangos largos) espaciamos los ticks del eje X.
   const tickInterval = days <= 31 ? 4 : days <= 92 ? 12 : Math.floor(days / 8)
-  const hasData = series.some((p) => p.income_mxn > 0 || p.expense_mxn > 0)
+  const hasData = series.some((p) => p.income_base > 0 || p.expense_base > 0)
 
   return (
     <section className="titanium-panel rounded-2xl p-4 space-y-3">
@@ -82,7 +102,7 @@ export function IncomeExpenseCurve({ series, days }: { series: SeriesPoint[]; da
             <Tooltip
               contentStyle={CHART_TOOLTIP}
               labelStyle={CHART_TOOLTIP_LABEL}
-              formatter={(value, name) => [fullMxn(Number(value)), seriesLabel(String(name))]}
+              formatter={(value, name) => [fullAmount(Number(value)), seriesLabel(String(name))]}
             />
             <Legend iconType="circle" wrapperStyle={{ fontSize: 11 }} formatter={(name) => seriesLabel(String(name))} />
             <Area type="monotone" dataKey="Ingresos" stroke={INCOME} fill="url(#incGrad)" strokeWidth={2.5} />
