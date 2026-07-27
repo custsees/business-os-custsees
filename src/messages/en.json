@@ -946,7 +946,19 @@
       "annual": "Annual",
       "noAnnual": "No annual charges.",
       "dayOfMonth": "day {day}"
-    }
+    },
+    "rail": {
+      "resumen": "Overview",
+      "movimientos": "Movements",
+      "documentos": "Documents",
+      "balance": "Balance",
+      "cierres": "Closes",
+      "recurrentes": "Fixed charges",
+      "documentosSoonTitle": "No statements here yet",
+      "documentosSoonBody": "This is where you’ll drop your bank, card and loan PDFs for the agent to turn into movements. For now, ask it in chat."
+    },
+    "fxRate": "FX 1 {secondary} = {rate} {base}",
+    "debtsOwed": "Debts (what is owed)"
   },
   "cerebro": {
     "title": "Artificial Brain",

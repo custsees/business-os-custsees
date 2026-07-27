@@ -1,9 +1,56 @@
 # PRP 05 — `/finanzas` shell: rail navigation for web + mobile
 
-> **Status: PROPOSED.** Part of the family-finance epic (see `README.md`).
-> Independent of PRPs 01–04 (pure IA/layout work on existing data), but
-> **must land before PRP 06** so the new sections mount into an existing
-> structure instead of being built into a long scroll and then restructured.
+> **Status: ✅ IMPLEMENTED** (2026-07-27). Part of the family-finance epic
+> (see `README.md`). Landed before PRP 06 as intended, so its sections mount
+> into an existing structure.
+>
+> ### Verified in a real browser (logged in, seeded data, both themes)
+>
+> - All six views render; every section from the old page is reachable in
+>   exactly one of them.
+> - **Deep links**: `?view=<id>` opens each view directly and marks the right
+>   rail item `aria-current="page"`; `?view=nonsense` falls back to Resumen
+>   with no error.
+> - **No refetch on view switch**: clicked through five views with the network
+>   log cleared → **0** requests to `/api/finanzas`. The hook lives at shell
+>   level, as designed.
+> - **Mobile (375/390px)**: rail is a horizontal strip (`scrollWidth` 787 vs
+>   `clientWidth` 375, all six reachable); `document.body` and
+>   `documentElement` show **no** horizontal overflow at either width.
+> - `/finanzas/cobros` → `/finanzas?view=recurrentes`; the buried header link
+>   is gone.
+> - Both themes render correctly; `typecheck`, `i18n:lint`, `build` clean.
+>
+> ### Two bugs the move surfaced, both fixed here
+>
+> 1. **The FX line was broken and had been since PRP 02.** The header read
+>    `FX {summary.fx.usd_mxn} MXN/USD` — a hardcoded pair from before the base
+>    currency was configurable. `usd_mxn` is now a legacy optional field, so
+>    under any modern payload it rendered blank ("FX  MXN/USD"). Derived from
+>    the rate table now: **"FX 1 USD = 17.4500 MXN"**, correct for any base.
+> 2. **A mortgage was displayed as if it were money you HAVE.** The accounts
+>    list showed `Hipoteca Ejemplo $1,838,145` in the same column, same colour,
+>    same sign as a chequing account. That was survivable buried in a long
+>    scroll; in a dedicated view **named "Balance"** it is the headline, and it
+>    states the opposite of the truth. Liabilities are now a separate,
+>    negatively-signed group. This is the one place the "no visual change"
+>    scope was deliberately broken — shipping a balance screen that reads
+>    1.8M as an asset is a correctness problem, not a cosmetic one.
+>
+> ### Deviations from the plan above
+>
+> - **Fixed charges live in `recurrentes`, not `balance`.** The plan's table
+>   listed recurring charges in both. They are the same thing (cobros fijos =
+>   recurring), so putting them in both would have duplicated the section;
+>   `balance` keeps accounts + (PRP 06) debts/investments.
+> - **`cierres` shows all closes, not 6.** The old cap existed because that
+>   section competed for scroll space with everything else; in its own view it
+>   would just hide history. The payload already caps at 24 server-side.
+> - **`movimientos` keeps its 40-row cap** — filtering and search for that view
+>   are PRP 06's scope, and raising the cap without them would just make a
+>   longer unfiltered list.
+> - `FinancesPage` wraps the shell in `<Suspense>`: `useSearchParams` requires
+>   it, and the build fails without it.
 
 ## Goal
 

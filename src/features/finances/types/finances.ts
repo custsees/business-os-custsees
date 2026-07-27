@@ -237,6 +237,22 @@ export interface CategoryTotal {
 
 export type FinanceRange = '30d' | '3m' | '6m' | '12m'
 
+/**
+ * The six views of `/finanzas` (PRP 05). The id doubles as the `?view=` param
+ * and as the i18n key under `finances.rail.*`, so adding a view is one entry
+ * here plus one string per locale.
+ */
+export const FINANCE_VIEWS = [
+  'resumen',
+  'movimientos',
+  'documentos',
+  'balance',
+  'cierres',
+  'recurrentes',
+] as const
+export type FinanceViewId = (typeof FINANCE_VIEWS)[number]
+export const DEFAULT_FINANCE_VIEW: FinanceViewId = 'resumen'
+
 // Punto de la curva: ingresos y gastos ACUMULADOS al día `date` dentro del rango.
 export interface SeriesPoint {
   date: string // YYYY-MM-DD
