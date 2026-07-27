@@ -973,7 +973,8 @@
       "cierres": "Closes",
       "recurrentes": "Fixed charges",
       "documentosSoonTitle": "No statements here yet",
-      "documentosSoonBody": "This is where you’ll drop your bank, card and loan PDFs for the agent to turn into movements. For now, ask it in chat."
+      "documentosSoonBody": "This is where you’ll drop your bank, card and loan PDFs for the agent to turn into movements. For now, ask it in chat.",
+      "gastos": "Spending"
     },
     "fxRate": "FX 1 {secondary} = {rate} {base}",
     "debtsOwed": "Debts (what is owed)",
@@ -1077,6 +1078,58 @@
       "payoffNoRate": "The statement did not give a rate, so no date is projected from a guessed one.",
       "payoffNoPayment": "The statement did not give a monthly payment, so the term cannot be projected.",
       "payoffNever": "At {payment} a month and {rate}% a year the balance does not fall: the payment does not cover the interest."
+    },
+    "period": {
+      "pick": "Period",
+      "years": "Years",
+      "months": "Months this year",
+      "soFar": "so far",
+      "monthShort": {
+        "1": "Jan",
+        "2": "Feb",
+        "3": "Mar",
+        "4": "Apr",
+        "5": "May",
+        "6": "Jun",
+        "7": "Jul",
+        "8": "Aug",
+        "9": "Sep",
+        "10": "Oct",
+        "11": "Nov",
+        "12": "Dec"
+      }
+    },
+    "gastos": {
+      "byCategory": "Spending by category",
+      "byYear": "Spending by year",
+      "colCategory": "Category",
+      "colAmount": "Amount spent",
+      "colPercent": "Percent of total",
+      "colVsPrev": "vs. prior",
+      "colTotal": "Total",
+      "new": "new",
+      "average": "Average",
+      "restSlice": "Rest",
+      "back": "Back",
+      "searchPlaceholder": "Search merchant…",
+      "allAccounts": "All accounts",
+      "emptyTitle": "No spending in this period yet",
+      "emptyBody": "Spending comes from movements of type \"expense\". If you have only imported bank statements, the purchases live on the CARD statements: import those and this screen fills in.",
+      "outflow": {
+        "spending": "Spending",
+        "debt": "Debt payments",
+        "transfers": "Transfers"
+      },
+      "outflowHint": {
+        "spending": "What was consumed: purchases, bills, subscriptions.",
+        "debt": "Payments to cards and loans. Not spending — the spending was the purchases those cards paid for.",
+        "transfers": "Money moved between your own accounts. It never leaves your net worth."
+      },
+      "neverSummed": "These three figures are deliberately NOT added up: a card payment and the purchases that card paid for are the same money counted twice.",
+      "partialPeriod": "Incomplete period: data runs {from} to {to} ({covered} of {total} days). The figures above are \"so far\", not the whole period.",
+      "mostlyUncategorized": "{pct}% of spending is uncategorized. Until that changes the breakdown below describes very little: open \"other\", correct one category, and the rule sticks to that merchant for good.",
+      "hatchedMeans": "Hatched bars ({years}) are years with incomplete data — not comparable to a full year.",
+      "noAverageYet": "The average line needs at least two complete years."
     }
   },
   "cerebro": {

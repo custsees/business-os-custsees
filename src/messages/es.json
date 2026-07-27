@@ -973,7 +973,8 @@
       "cierres": "Cierres",
       "recurrentes": "Cobros fijos",
       "documentosSoonTitle": "Aún no hay estados de cuenta aquí",
-      "documentosSoonBody": "Aquí vas a poder subir los PDF de tus bancos, tarjetas y créditos para que el agente los convierta en movimientos. Por ahora, pídeselo por chat."
+      "documentosSoonBody": "Aquí vas a poder subir los PDF de tus bancos, tarjetas y créditos para que el agente los convierta en movimientos. Por ahora, pídeselo por chat.",
+      "gastos": "Gastos"
     },
     "fxRate": "FX 1 {secondary} = {rate} {base}",
     "debtsOwed": "Deudas (lo que se debe)",
@@ -1077,6 +1078,58 @@
       "payoffNoRate": "Falta la tasa en el estado de cuenta: no se proyecta una fecha con una tasa inventada.",
       "payoffNoPayment": "Falta el pago mensual en el estado de cuenta: no se puede proyectar el plazo.",
       "payoffNever": "Con un pago de {payment} al {rate}% anual el saldo no baja: el pago no alcanza a cubrir el interes."
+    },
+    "period": {
+      "pick": "Periodo",
+      "years": "Años",
+      "months": "Meses de este año",
+      "soFar": "en curso",
+      "monthShort": {
+        "1": "ene",
+        "2": "feb",
+        "3": "mar",
+        "4": "abr",
+        "5": "may",
+        "6": "jun",
+        "7": "jul",
+        "8": "ago",
+        "9": "sep",
+        "10": "oct",
+        "11": "nov",
+        "12": "dic"
+      }
+    },
+    "gastos": {
+      "byCategory": "Gasto por categoría",
+      "byYear": "Gasto por año",
+      "colCategory": "Categoría",
+      "colAmount": "Monto",
+      "colPercent": "% del total",
+      "colVsPrev": "vs. anterior",
+      "colTotal": "Total",
+      "new": "nueva",
+      "average": "Promedio",
+      "restSlice": "Resto",
+      "back": "Volver",
+      "searchPlaceholder": "Buscar comercio…",
+      "allAccounts": "Todas las cuentas",
+      "emptyTitle": "Todavía no hay gasto en este periodo",
+      "emptyBody": "El gasto sale de los movimientos tipo «gasto». Si sólo has importado estados de cuenta bancarios, las compras viven en los estados de las TARJETAS: impórtalos y esta pantalla se llena.",
+      "outflow": {
+        "spending": "Gasto",
+        "debt": "Pago de deudas",
+        "transfers": "Traspasos"
+      },
+      "outflowHint": {
+        "spending": "Lo que se consumió: compras, servicios, suscripciones.",
+        "debt": "Abonos a tarjetas y préstamos. No es gasto: el gasto fueron las compras que esas tarjetas pagaron.",
+        "transfers": "Dinero movido entre cuentas propias. No sale del patrimonio."
+      },
+      "neverSummed": "Estas tres cifras NO se suman a propósito: un pago a la tarjeta y las compras que esa tarjeta pagó son el mismo dinero contado dos veces.",
+      "partialPeriod": "Periodo incompleto: hay datos del {from} al {to} ({covered} de {total} días). Lo de arriba es «hasta ahora», no el periodo entero.",
+      "mostlyUncategorized": "El {pct}% del gasto está sin categorizar. Mientras eso siga así, el reparto de abajo no describe gran cosa: entra a «otros», corrige una categoría y la regla se aplica a ese comercio para siempre.",
+      "hatchedMeans": "Las barras rayadas ({years}) son años con datos incompletos: no son comparables con un año entero.",
+      "noAverageYet": "La línea de promedio necesita al menos dos años completos."
     }
   },
   "cerebro": {

@@ -81,7 +81,7 @@ export function MovimientosView({ data, range, onGoToDocuments, onChanged }: {
  * never overwrites a `user` rule. The copy says so, because a user who thinks
  * they're fixing one row will come back and re-fix it every month.
  */
-function CategoryRuleModal({ movement, onClose, onSaved }: {
+export function CategoryRuleModal({ movement, onClose, onSaved }: {
   movement: FinanceMovement | null
   onClose: () => void
   onSaved?: () => void
@@ -178,7 +178,10 @@ function ExportButton({ range, source }: { range: FinanceRange; source: Source }
   )
 }
 
-function MovementsList({ movements, onGoToDocuments, onEditCategory }: {
+/** Exported for the Gastos drill-down (PRP 23): one list rendering, one set of
+ *  row affordances. A second implementation would drift in what it lets you do
+ *  to a row — and correcting a category is exactly what the drill-down is for. */
+export function MovementsList({ movements, onGoToDocuments, onEditCategory }: {
   movements: FinanceMovement[]
   onGoToDocuments?: (documentId: string) => void
   onEditCategory?: (m: FinanceMovement) => void

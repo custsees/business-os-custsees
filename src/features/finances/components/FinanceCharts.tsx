@@ -4,14 +4,17 @@ import { useMemo } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
+  PieChart, Pie, Cell, BarChart, Bar, ReferenceLine,
 } from 'recharts'
 import { Activity } from 'lucide-react'
 import { formatCurrency } from '@/lib/format/currency'
 import { formatDate } from '@/lib/format/date'
 import { LOCALE_TAG, type Locale } from '@/i18n/config'
-import type { FinanceAccount, FinanceSnapshot, SeriesPoint } from '../types/finances'
+import type { FinanceAccount, FinanceSnapshot, SeriesPoint, YearSpending } from '../types/finances'
 import { LIABILITY_KINDS } from '../types/finances'
 import { normalizeFx, toBase } from '../lib/fx'
+import { categoryColor } from '../lib/financeColors'
+import { categoryLabel } from '../lib/financeCategoryLabels'
 
 // Tooltip unificado al design system.
 const CHART_TOOLTIP: React.CSSProperties = {
@@ -225,5 +228,172 @@ export function NetWorthChart({
         </ResponsiveContainer>
       </div>
     </div>
+  )
+}
+
+// ─── PRP 23: the spending pair (donut + year-over-year) ─────────────────────
+
+/**
+ * The donut, as a SECOND view of the category table's data — never a source.
+ *
+ * `aria-hidden`: it renders nothing the table doesn't, and the table already
+ * reads perfectly to a screen reader. Slices below `minShare` collapse into one
+ * "rest" wedge because a ring of fourteen 1% slivers is decoration, not
+ * information — the table, which collapses nothing, stays the place you go to
+ * find a small category.
+ */
+export function CategoryDonut({ rows, total, base, minShare }: {
+  rows: { category: string; total: number; share: number }[]
+  total: number
+  base: string
+  minShare: number
+}) {
+  const t = useTranslations('finances')
+  const locale = useLocale() as Locale
+
+  const slices = useMemo(() => {
+    const big = rows.filter((r) => r.share >= minShare)
+    const restTotal = rows.filter((r) => r.share < minShare).reduce((s, r) => s + r.total, 0)
+    const out = big.map((r) => ({
+      key: r.category,
+      name: categoryLabel(r.category, t),
+      value: Math.round(r.total),
+      fill: categoryColor(r.category),
+    }))
+    if (restTotal > 0) {
+      out.push({ key: '__rest', name: t('gastos.restSlice'), value: Math.round(restTotal), fill: 'rgba(148,163,184,0.5)' })
+    }
+    return out
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rows, minShare, locale])
+
+  if (total <= 0) return null
+
+  return (
+    <div className="relative" aria-hidden="true">
+      <ResponsiveContainer width="100%" height={230}>
+        <PieChart>
+          <Pie
+            data={slices}
+            dataKey="value"
+            nameKey="name"
+            innerRadius="62%"
+            outerRadius="92%"
+            paddingAngle={1.5}
+            stroke="none"
+            isAnimationActive={false}
+          >
+            {slices.map((s) => <Cell key={s.key} fill={s.fill} />)}
+          </Pie>
+          <Tooltip
+            contentStyle={CHART_TOOLTIP}
+            labelStyle={CHART_TOOLTIP_LABEL}
+            formatter={(value, name) => [formatCurrency(Number(value), locale, base), String(name)]}
+          />
+        </PieChart>
+      </ResponsiveContainer>
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+        <p className="text-[10px] uppercase tracking-widest text-muted font-semibold">{t('gastos.colTotal')}</p>
+        <p className="text-lg font-bold tabular-nums">{formatCurrency(total, locale, base)}</p>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Spending per calendar year, with Chase's dashed average line.
+ *
+ * The whole reason this component is more than five lines: **a partial year
+ * must not look like a complete one.** This ledger's 2025 holds 16 days of
+ * data; drawn as a plain bar beside 2026 it reads as a 110x jump in spending.
+ * So partial years render hatched and carry a note, and the average line is
+ * computed over COMPLETE years only — with fewer than two of those it doesn't
+ * render at all, because a mean through one point is just that point wearing a
+ * dashed line.
+ */
+export function YearComparison({ data, period, onPickYear }: {
+  data: { summary: { spending_by_year: YearSpending[]; base_currency: string } }
+  period: { kind: string; year?: number }
+  onPickYear: (year: number) => void
+}) {
+  const t = useTranslations('finances')
+  const locale = useLocale() as Locale
+  const years = data.summary.spending_by_year
+  const base = data.summary.base_currency
+  const kfmt = makeAxisFormatter(LOCALE_TAG[locale], base)
+
+  const complete = years.filter((y) => !y.partial)
+  const average = complete.length >= 2
+    ? complete.reduce((s, y) => s + y.spending_base, 0) / complete.length
+    : null
+
+  const chartData = years.map((y) => ({
+    year: String(y.year),
+    spending: y.spending_base,
+    partial: y.partial,
+  }))
+  const anyPartial = years.some((y) => y.partial)
+  const selected = period.kind === 'year' ? period.year : undefined
+
+  return (
+    <section className="titanium-panel rounded-2xl p-4 space-y-3">
+      <h2 className="text-xs uppercase tracking-widest text-muted font-semibold flex items-center gap-2">
+        <Activity size={13} /> {t('gastos.byYear')}
+      </h2>
+      {years.length === 0 ? (
+        <p className="text-xs text-muted py-10 text-center">{t('gastos.emptyTitle')}</p>
+      ) : (
+        <>
+          <ResponsiveContainer width="100%" height={220}>
+            <BarChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+              <defs>
+                {/* Hatch: the visual grammar for "this bar is not comparable". */}
+                <pattern id="partialYear" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <rect width="6" height="6" fill={EXPENSE} fillOpacity={0.22} />
+                  <line x1="0" y1="0" x2="0" y2="6" stroke={EXPENSE} strokeWidth="2.5" strokeOpacity={0.85} />
+                </pattern>
+              </defs>
+              <CartesianGrid stroke={GRID_STROKE} vertical={false} />
+              <XAxis dataKey="year" tick={AXIS_TICK} />
+              <YAxis tick={AXIS_TICK} tickFormatter={kfmt} width={46} />
+              <Tooltip
+                contentStyle={CHART_TOOLTIP}
+                labelStyle={CHART_TOOLTIP_LABEL}
+                formatter={(value) => [formatCurrency(Number(value), locale, base), t('gastos.outflow.spending')]}
+              />
+              {average != null && (
+                <ReferenceLine
+                  y={average}
+                  stroke="rgba(255,255,255,0.45)"
+                  strokeDasharray="4 4"
+                  label={{ value: t('gastos.average'), fill: 'rgba(255,255,255,0.5)', fontSize: 10, position: 'insideTopRight' }}
+                />
+              )}
+              <Bar dataKey="spending" radius={[4, 4, 0, 0]} isAnimationActive={false}>
+                {chartData.map((d) => (
+                  <Cell
+                    key={d.year}
+                    cursor="pointer"
+                    onClick={() => onPickYear(Number(d.year))}
+                    fill={d.partial ? 'url(#partialYear)' : EXPENSE}
+                    fillOpacity={selected != null && String(selected) !== d.year ? 0.45 : 1}
+                  />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+          {anyPartial && (
+            <p className="text-[11px] text-warning leading-snug">
+              {t('gastos.hatchedMeans', {
+                years: years.filter((y) => y.partial).map((y) => y.year).join(', '),
+              })}
+            </p>
+          )}
+          {average == null && years.length > 0 && (
+            <p className="text-[11px] text-muted leading-snug">{t('gastos.noAverageYet')}</p>
+          )}
+        </>
+      )}
+    </section>
   )
 }

@@ -252,7 +252,7 @@ export async function GET(request: Request) {
     ? new Set(accountsParam.split(',').map((s) => s.trim()).filter(Boolean))
     : null
 
-  const [accountsRes, movementsRes, snapshotsRes, recurringRes, firstMovementRes] = await Promise.all([
+  const [accountsRes, movementsRes, snapshotsRes, recurringRes, ledgerRes] = await Promise.all([
     service.from('finance_accounts').select('*').order('created_at'),
     service
       .from('finance_movements')
@@ -263,10 +263,17 @@ export async function GET(request: Request) {
       .order('created_at', { ascending: false }),
     service.from('finance_snapshots').select('*').order('snapshot_date', { ascending: false }).limit(24),
     service.from('finance_recurring').select('*').eq('is_active', true).order('charge_day'),
-    // El primer movimiento de TODO el ledger, para saber desde cuándo hay
-    // datos de verdad. Sin esto no hay forma de distinguir "2025 fueron 28
-    // dólares" de "de 2025 sólo tenemos 16 días".
-    service.from('finance_movements').select('date').order('date', { ascending: true }).limit(1),
+    // Todo el ledger, reducido a lo mínimo, para los totales por AÑO de la
+    // comparación anual (PRP 23). Va aparte de la consulta del periodo porque
+    // esa está acotada a dos ventanas: pedir "2026 vs 2025" desde ella
+    // devolvería años vacíos que se dibujarían como años sin gasto.
+    //
+    // También da el primer movimiento del ledger, que es lo que distingue
+    // "en 2025 se gastaron 28 dólares" de "de 2025 sólo tenemos 16 días".
+    service
+      .from('finance_movements')
+      .select('date, type, amount, currency, is_correction, account_id, counter_account_id')
+      .order('date', { ascending: true }),
   ])
 
   const firstError = accountsRes.error || movementsRes.error || snapshotsRes.error || recurringRes.error
@@ -309,6 +316,42 @@ export async function GET(request: Request) {
   const latestFx = snapshots[0]?.fx ?? null
   const fxResult = await getLiveFx(latestFx, base)
   const fx = fxResult.fx
+
+  // ── Totales por AÑO CALENDARIO (PRP 23) ──────────────────────────────────
+  // Para la comparación anual. Cada año lleva SU PROPIA cobertura: 2025 tiene
+  // 16 días de datos, y dibujarlo como una barra normal junto a 2026 se lee
+  // como un salto de 110x en el gasto. La barra parcial es el punto, no un
+  // detalle de estilo — por eso la cobertura viaja con el dato y no se
+  // recalcula en el cliente.
+  const ledgerRows = (ledgerRes.data ?? []) as FinanceMovement[]
+  const ledgerInFilter = ledgerRows.filter(inFilter)
+  const firstMovement = ledgerRows[0]?.date ?? null
+  const yearAgg = new Map<number, { spending: number; debt: number; transfers: number }>()
+  for (const m of ledgerInFilter) {
+    if (m.is_correction) continue
+    const year = Number(m.date.slice(0, 4))
+    const entry = yearAgg.get(year) ?? { spending: 0, debt: 0, transfers: 0 }
+    const amt = toBase(m.amount, m.currency, fx)
+    if (m.type === 'gasto') entry.spending += amt
+    else if (m.type === 'pago_deuda') entry.debt += amt
+    else if (m.type === 'transferencia' || m.type === 'prestamo') entry.transfers += amt
+    yearAgg.set(year, entry)
+  }
+  const spendingByYear = [...yearAgg.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([year, v]) => {
+      const yearPeriod = resolvePeriod({ year: String(year) }, todayISO)
+      const cov = periodCoverage(yearPeriod, firstMovement)
+      return {
+        year,
+        spending_base: Math.round(v.spending),
+        debt_payments_base: Math.round(v.debt),
+        transfers_base: Math.round(v.transfers),
+        covered_days: cov.covered_days,
+        period_days: cov.period_days,
+        partial: cov.partial,
+      }
+    })
 
   // ── Balance del último cierre: deuda, inversiones, líquido ────────────────
   // Los cierres guardan cifras YA calculadas en la base que estaba vigente
@@ -525,7 +568,8 @@ export async function GET(request: Request) {
       /** El periodo resuelto tal cual (PRP 23) — el cliente etiqueta con esto. */
       period,
       /** Hasta dónde llega el ledger dentro de ese periodo. */
-      coverage: periodCoverage(period, (firstMovementRes.data?.[0]?.date as string | undefined) ?? null),
+      coverage: periodCoverage(period, firstMovement),
+      spending_by_year: spendingByYear,
       /** Las cuentas por las que se filtró, o null = todas. */
       account_filter: accountFilter ? [...accountFilter] : null,
       fx,

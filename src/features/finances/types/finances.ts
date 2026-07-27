@@ -242,12 +242,13 @@ export interface CategoryTotal {
 export type FinanceRange = '30d' | '3m' | '6m' | '12m'
 
 /**
- * The six views of `/finanzas` (PRP 05). The id doubles as the `?view=` param
- * and as the i18n key under `finances.rail.*`, so adding a view is one entry
- * here plus one string per locale.
+ * The views of `/finanzas` (PRP 05; `gastos` added by PRP 23). The id doubles
+ * as the `?view=` param and as the i18n key under `finances.rail.*`, so adding
+ * a view is one entry here plus one string per locale.
  */
 export const FINANCE_VIEWS = [
   'resumen',
+  'gastos',
   'movimientos',
   'documentos',
   'balance',
@@ -262,6 +263,16 @@ export interface SeriesPoint {
   date: string // YYYY-MM-DD
   income_base: number // acumulado
   expense_base: number // acumulado
+}
+
+export interface YearSpending {
+  year: number
+  spending_base: number
+  debt_payments_base: number
+  transfers_base: number
+  covered_days: number
+  period_days: number
+  partial: boolean
 }
 
 export interface FinanceSummary {
@@ -281,6 +292,13 @@ export interface FinanceSummary {
    */
   debt_payments_range_base: number
   transfers_range_base: number
+  /**
+   * One entry per calendar year present in the ledger, for the year-over-year
+   * comparison. Coverage travels WITH each year rather than being re-derived
+   * client-side: a year with 16 days of data must never be drawn as a plain
+   * bar beside a complete one, and that rule can't live in two places.
+   */
+  spending_by_year: YearSpending[]
   /** The currency every `*_base` figure below is computed in. */
   base_currency: BaseCurrency
   fx: FinanceFx

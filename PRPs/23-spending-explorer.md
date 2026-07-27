@@ -1,6 +1,30 @@
 # PRP 23 — Spending explorer: calendar periods, a category table, and real filters
 
-> **Status: IN PROGRESS (2026-07-27).**
+> **Status: ✅ IMPLEMENTED (2026-07-27).** All six phases landed on
+> `feat/spending-explorer`. Verified: `npm run typecheck`, `npm run build`,
+> `npm run i18n:lint` clean, `npm test -w daemon` 118/118 (20 new period tests),
+> and the live API answering `?year=2026` / `?year=2025` / `?year=2026&month=7`
+> with the coverage and prior-period semantics below.
+>
+> **Deviations from the plan, all deliberate:**
+> - **Phase 3 shipped with phase 1**, not separately: the account filter has to
+>   run inside the same aggregate pass, so splitting them would have meant
+>   writing the pass twice.
+> - **`spending_by_year` is a new summary field** the plan didn't call for. The
+>   year-over-year bars need per-year totals across the WHOLE ledger, and the
+>   period query is bounded to two windows — asking it for "2026 vs 2025" would
+>   have returned empty years that draw as years with no spending.
+> - The account filter matches **either side** of a movement. Matching only
+>   `account_id` would empty out any card's view, since a card payment lives on
+>   the checking account with the card as counterparty.
+> - The **CSV filename carries the resolved window** (`2026-01-01_2026-07-27`)
+>   rather than the period label: two exports of "2026" taken months apart cover
+>   different data, and one would overwrite the other in Downloads.
+>
+> **Still pending, not code:** the 28 card/savings statements were uploaded with
+> this work and are draining through the ingest chain at ~4 min each. Until they
+> finish, this screen still shows the pre-ingestion picture it was designed to
+> explain.
 >
 > Written from the owner's ask, with a screenshot of Chase's "2026 spending" /
 > "2026 spending by category" pair: *"we need something like this… check if we
