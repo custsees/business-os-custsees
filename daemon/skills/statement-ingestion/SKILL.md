@@ -72,6 +72,14 @@ Lee el markdown guardado (`read_finance_document`) y de ahí saca:
    cuenta importado en la cuenta equivocada es peor que uno sin importar. Crear
    una cuenta nueva y decirlo es reversible; mezclar dos cuentas reales no.
 
+   **Antes de crear una contraparte, busca esa institución en la lista con OTRO
+   nombre.** Los `counter_account` de los pagos los vas inventando tú a partir
+   de la línea del estado, y una misma institución se te ocurre distinta en cada
+   corrida: `"Csr Royal CU Web Pmnt"` produjo `Royal CU` en un documento y
+   `Royal Credit Union` en otro — la misma deuda real partida en dos cuentas,
+   con los pagos repartidos entre ambas. Reutiliza el nombre que ya existe
+   aunque no sea el que tú habrías escogido; renombrar después es del humano.
+
    **Y pase lo que pase, NUNCA dejes el documento en `processing` sin salida.**
    Si de plano no puedes resolver la cuenta, ciérralo con
    `update_finance_document({ status: "error", error: "<qué falta exactamente>" })`.
@@ -135,6 +143,22 @@ hipoteca trae capital + interés (+ seguro + comisión). Sepáralos: el interés
 infla el burn y esconde que la deuda bajó.
 
 `amount` siempre **positivo**: el signo lo determina `type`.
+
+**La dirección la determina el par `account` / `counter_account`, no la cuenta
+del estado de cuenta.** En `transferencia`, `prestamo` y `pago_deuda` el dinero
+**SALE de `account` y ENTRA a `counter_account`**. Estás leyendo el estado de
+UNA cuenta, así que la tentación es poner siempre esa cuenta en `account` — y
+para una transferencia **entrante** eso invierte el movimiento.
+
+> Pasó de verdad: `"Online Transfer From Sav ...3066"` por 2,500 se guardó como
+> `account: cheques → counter_account: ahorros`. El dinero había entrado, así
+> que el estado quedó descuadrado por 5,000 (dos veces el monto) y no falló
+> nada: el importe era correcto, las dos cuentas existían, la fecha estaba bien.
+
+Si la línea dice **From / Desde / recibida**, la cuenta del estado va en
+`counter_account` y el origen en `account`. Si dice **To / A / enviada**, al
+revés. Cuando la contraparte no es una cuenta propia (un depósito de un
+tercero), no es `transferencia`: es `ingreso`.
 
 ### `description` y `merchant` son dos campos distintos, y ambos importan
 
