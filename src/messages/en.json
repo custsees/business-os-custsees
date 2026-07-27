@@ -927,7 +927,9 @@
       "salario": "Salary",
       "freelance": "Freelance",
       "inversiones": "Investments",
-      "otros": "Other"
+      "otros": "Other",
+      "intereses": "Interest",
+      "comisiones": "Fees"
     },
     "chart": {
       "income": "Income",
@@ -998,7 +1000,7 @@
       "batchCounts": "{ok} queued / {dupes} duplicate(s) / {failed} failed",
       "dismiss": "Dismiss",
       "importingCount": "{n} movements imported...",
-      "importResult": "{imported} imported / {skipped} duplicates skipped",
+      "importResult": "{imported} movement(s) in the ledger / {skipped} duplicate(s) skipped on the last run",
       "stalledQueued": "Still queued. The processor may be down.",
       "stalledProcessing": "It has been processing too long; it looks stuck.",
       "stalledHint": "The sweep will reclaim it, or you can trigger it yourself with \"Process now\".",
@@ -1039,7 +1041,17 @@
       "inversion": "Investment",
       "hipoteca": "Mortgage",
       "credito_auto": "Car loan"
-    }
+    },
+    "ruleTitle": "Fix this merchant category",
+    "ruleBody": "You are setting the category for \"{note}\".",
+    "ruleApplyPast": "Also apply to earlier movements from this merchant",
+    "rulePermanent": "This correction is permanent: the agent never overwrites it. From now on this merchant always lands in this category without being told again.",
+    "ruleSave": "Save rule",
+    "ruleCancel": "Cancel",
+    "ruleSaved": "Rule saved ({n} movement(s) updated)",
+    "ruleFailed": "Could not save the rule",
+    "ruleEdit": "category",
+    "ruleEditHint": "Fix this merchant category permanently"
   },
   "cerebro": {
     "title": "Artificial Brain",

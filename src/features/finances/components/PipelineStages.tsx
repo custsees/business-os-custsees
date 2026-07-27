@@ -89,8 +89,13 @@ export function PipelineStages({ doc }: { doc: FinanceDocument }) {
       )}
       {doc.stage === 'done' && result && (
         <p className="text-[11px] text-muted tabular-nums">
+          {/* `imported_count` is how many movements this document HAS in the
+              ledger; `import_result.imported` is only what the LAST import call
+              inserted. They differ after a re-run, and showing the run figure
+              made a document with 3 movements read "1 imported". The count the
+              user is actually asking about is the total. */}
           {t('importResult', {
-            imported: result.imported ?? 0,
+            imported: doc.imported_count,
             skipped: result.skipped_duplicates ?? 0,
           })}
         </p>

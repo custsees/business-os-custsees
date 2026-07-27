@@ -6,6 +6,8 @@ const KNOWN_CATEGORIES = [
   'vivienda', 'comida', 'despensa', 'transporte', 'viajes', 'salud',
   'suscripciones', 'equipo-tech', 'educacion', 'familia', 'negocio-ops',
   'ventas', 'salario', 'freelance', 'inversiones', 'otros',
+  // Statement-driven (PRP 03) — without these they render as raw slugs.
+  'intereses', 'comisiones',
 ] as const
 
 export function categoryLabel(category: string, t: (key: string) => string): string {

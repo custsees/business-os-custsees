@@ -1,9 +1,83 @@
 # PRP 06 — Family finances UI + chat PDF uploads
 
-> **Status: PROPOSED.** Part of the family-finance epic (see `README.md`).
-> Depends on PRP 02 (documents API) and **PRP 05 (the shell)** — the sections
-> below mount as views in the rail, they are not appended to a scroll. Best
-> QA'd after PRP 03 so the pipeline is live.
+> **Status: ✅ IMPLEMENTED** (2026-07-27). Part of the family-finance epic
+> (see `README.md`). Mounted into PRP 05's rail as planned.
+>
+> ### Verified in a real browser, against the live pipeline
+>
+> - **Upload → processed, no cron wait.** A PDF dropped on the real dropzone
+>   appeared at `EN COLA` with the spinner on that stage only, and the daemon
+>   picked it up within seconds.
+> - **Failure names its stage.** A deliberately-empty PDF rendered
+>   `EN COLA ✓ › TRANSCRIBIENDO ✕` with the agent's actual reason beside it.
+>   Later stages stayed inert. That is "failed with a location", not a bare
+>   "failed".
+> - **Chat PDFs** land as `uploaded_by: chat`; the composer shows a file chip
+>   (not a broken image thumb), the sent message names the file, and the agent
+>   turn started on it. Images untouched.
+> - **Provenance**: imported rows badged, hand-captured rows not; the
+>   imported/captured filter works.
+> - **CSV**: correct header + rows, `?source=imported` excludes captured rows,
+>   real UTF-8 BOM (`EF BB BF`) at the byte level, and a row whose description
+>   was `=SUM(A1:A9)+HYPERLINK` exported as `'=SUM(...` — the formula guard
+>   firing on real data.
+> - **Search** finds a statement by a word only in its body; no-match shows the
+>   empty state.
+> - **Delete** names the count: *"Se elimina «tarjeta-marzo.pdf» y los 3
+>   movimiento(s) que generó."*
+> - **Balance math** matches the API exactly: 65,024 liquid + 331,872
+>   investments − 1,851,144 debt = **−1,454,248** net worth.
+> - **The user-rule loop closes**: correcting Starbucks to `viajes` made the
+>   NEXT import of a different Starbucks branch land in `viajes` despite the
+>   agent suggesting `comida`, and the rule stayed `source: user`.
+> - Mobile 390px: dropzone is a tap target, stages wrap, no horizontal overflow.
+>   Both themes. `typecheck` / `i18n:lint` / `build` clean.
+>
+> ### Three bugs found by QA, all fixed here
+>
+> 1. **A correction from a captured movement silently did nothing.** Only
+>    imports write `merchant_key`, so a rule made from a conversationally-
+>    captured row matched no movements: the user ticked "apply to past", got
+>    "0 updated", and the rule never governed that row again either. Setting a
+>    rule now backfills `merchant_key` onto every unkeyed movement whose
+>    description normalizes to it.
+> 2. **A completed document read "1 importado" while holding 3 movements.**
+>    `import_result.imported` is what the LAST run inserted; the number a person
+>    is asking about is the total in the ledger. Now uses `imported_count`.
+> 3. **PRP 03's new categories rendered as raw slugs** (`intereses`,
+>    `comisiones`) — added in the API but never given labels or colours. Both
+>    added, deliberately red-ish: interest and fees are the spending a family
+>    most wants to see, not blend into the palette.
+>
+> Also: PRP 05's liability split inside the accounts snapshot is now suppressed
+> when the dedicated Debts section renders, which QA caught as the same debts
+> listed twice on one screen.
+>
+> ### Deviations from the plan above
+>
+> - **New migration** `20260727040000_movement_merchant_key.sql`. Not in the
+>   plan, but PRP 06's own fix (rules keyed on the model-named merchant) means
+>   the key can no longer be re-derived from anything stored on a movement:
+>   `note` holds the raw statement line, which normalizes to a *different* key.
+>   Without storing the key that was applied, corrections file themselves under
+>   a key no future import looks up.
+> - **`ts_headline` snippets are not rendered.** The list route returns matching
+>   rows; highlighting the matched phrase needs the headline computed server-
+>   side, which the PRP 02 route doesn't do. Search is fully functional without
+>   it, and adding a column to the list payload for cosmetics wasn't worth it.
+> - **The movements cap went 40 → 200**, not unlimited: with a filter present a
+>   40-row cap hides rows the filter was meant to reveal, but an unbounded list
+>   is a different problem.
+> - **`business` mode hides only the `documentos` rail item and the
+>   debts/investments cards**, as specified; a deep link to `?view=documentos`
+>   in that mode falls back to Resumen rather than rendering an empty pane.
+>
+> ### Not verified here
+>
+> - A real `member` session hitting the chat PDF path (the 403 branch is coded
+>   and the route is owner/admin; no second user exists to sign in as).
+> - The batch summary with >1 file in one drop (single-file uploads were tested;
+>   the summary only renders for batches).
 
 ## Goal
 

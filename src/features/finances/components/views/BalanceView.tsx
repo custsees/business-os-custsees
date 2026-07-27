@@ -90,7 +90,7 @@ export function BalanceView({ data, showDebts = true }: { data: FinancesPayload;
           <Landmark size={13} /> {t('accountsSnapshot', { date: latest ? fmtDate(latest.snapshot_date, locale) : '—' })}
         </h2>
         {latest
-          ? <AccountBalances balances={latest.balances} accounts={data.accounts} />
+          ? <AccountBalances balances={latest.balances} accounts={data.accounts} debtsShownAbove={showDebts && summary.debts.length > 0} />
           : <EmptyHint title={t('noClosesYet')} body={t('noClosesYetBody')} />}
       </section>
     </div>
@@ -107,7 +107,12 @@ function SummaryCard({ label, value, sub, tone }: { label: string; value: string
   )
 }
 
-function AccountBalances({ balances, accounts }: { balances: SnapshotBalance[]; accounts: FinanceAccount[] }) {
+function AccountBalances({ balances, accounts, debtsShownAbove }: {
+  balances: SnapshotBalance[]
+  accounts: FinanceAccount[]
+  /** The dedicated Debts section is already rendering them — don't say it twice. */
+  debtsShownAbove: boolean
+}) {
   const t = useTranslations('finances')
   const locale = useLocale() as Locale
   const kindByName = new Map(accounts.map((a) => [a.name, a.kind]))
@@ -152,7 +157,7 @@ function AccountBalances({ balances, accounts }: { balances: SnapshotBalance[]; 
             {receivables.map((b) => <Row key={b.account} b={b} />)}
           </>
         )}
-        {debts.length > 0 && (
+        {debts.length > 0 && !debtsShownAbove && (
           <>
             <GroupTitle>{t('debtsOwed')}</GroupTitle>
             {debts.map((b) => <Row key={b.account} b={b} owed />)}

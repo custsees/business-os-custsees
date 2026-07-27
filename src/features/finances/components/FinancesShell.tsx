@@ -165,6 +165,7 @@ export function FinancesShell() {
                   data={data}
                   range={range}
                   onGoToDocuments={() => navigate('documentos')}
+                  onChanged={refetch}
                 />
               )}
               {view === 'documentos' && <DocumentosView isOwner={isOwner} />}
