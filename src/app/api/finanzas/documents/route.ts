@@ -65,14 +65,41 @@ function throttled(): boolean {
 // running, so this is belt-and-braces — but doing it here avoids five pointless
 // round trips.)
 //
+// Exported because the ingest CHAIN needs the same nudge: the skill processes
+// one document per turn (a turn that loops over five statements exceeds its
+// timeout and dies partway), so something has to fire the next one. Without it,
+// seven statements drain at one per sweep — 36+ hours.
+//
 // Best-effort by construction: fired AFTER the row is committed, and
 // forwardToDaemon never throws. A daemon that's down means the document waits
 // for the sweep — exactly the old behavior — and the upload still succeeds.
 const INGEST_JOB_ID = 'finance-ingest'
 const TRIGGER_DEBOUNCE_MS = 3000
-let pendingTrigger: ReturnType<typeof setTimeout> | null = null
 
-function triggerIngest(): void {
+/**
+ * The CHAIN is slower than the upload trigger on purpose, and it retries.
+ *
+ * The skill processes one document per turn (a turn that loops over five
+ * statements exceeds its timeout and dies partway, orphaning rows). So closing
+ * a document has to start the next one — but firing 3 seconds later doesn't
+ * work: the turn that just closed it is still alive writing its report, the
+ * daemon refuses to start a job already running, and the request is dropped
+ * SILENTLY (`/schedule/:id/run` answers ok either way, so the caller can't
+ * tell). Measured live: document closed at 12:47:20, nudge at 12:47:23,
+ * dropped, and five statements sat untouched behind it.
+ *
+ * Hence: wait a minute, then re-check whether anything is still pending and
+ * nudge again. Self-terminating — an empty queue stops the chain — and bounded
+ * so a stuck document can't nudge forever.
+ */
+const CHAIN_DELAY_MS = 60_000
+const CHAIN_MAX_NUDGES = 30
+
+let pendingTrigger: ReturnType<typeof setTimeout> | null = null
+let chainTimer: ReturnType<typeof setTimeout> | null = null
+let chainNudges = 0
+
+export function triggerIngest(): void {
   if (pendingTrigger) return
   pendingTrigger = setTimeout(() => {
     pendingTrigger = null
@@ -80,6 +107,34 @@ function triggerIngest(): void {
   }, TRIGGER_DEBOUNCE_MS)
   // Never keep the process alive just to nudge the daemon.
   pendingTrigger.unref?.()
+}
+
+/** Called when a document reaches a terminal state. Starts (or extends) the chain. */
+export function chainIngest(): void {
+  chainNudges = 0
+  scheduleChainNudge()
+}
+
+function scheduleChainNudge(): void {
+  if (chainTimer) return
+  chainTimer = setTimeout(async () => {
+    chainTimer = null
+    if (chainNudges >= CHAIN_MAX_NUDGES) return
+    chainNudges += 1
+    try {
+      const service = createServiceClient()
+      const { count } = await service
+        .from('finance_documents')
+        .select('*', { count: 'exact', head: true })
+        .eq('status', 'uploaded')
+      if ((count ?? 0) === 0) return // queue drained: stop chaining
+      await forwardToDaemon(`/schedule/${INGEST_JOB_ID}/run`, { method: 'POST' })
+    } catch {
+      // Best-effort: the 6-hourly sweep is the backstop.
+    }
+    scheduleChainNudge()
+  }, CHAIN_DELAY_MS)
+  chainTimer.unref?.()
 }
 
 /** Row → API shape: derived stage, imported count, and NO markdown body. */

@@ -8,7 +8,7 @@ import { merchantKey, merchantDisplayName } from '@/features/finances/lib/mercha
 import { expandUpcoming, committedWithin, daysBetween } from '@/features/finances/lib/upcoming'
 import { amortize, addMonths } from '@/features/finances/lib/amortization'
 import { assignOrdinals, movementFingerprint } from '@/features/finances/lib/import-fingerprint'
-import { toDocumentPayload } from './documents/route'
+import { toDocumentPayload, chainIngest } from './documents/route'
 import {
   fallbackFx,
   fxFromUsdRates,
@@ -869,6 +869,21 @@ export async function POST(request: Request) {
       .from('finance_movements')
       .select('*', { count: 'exact', head: true })
       .eq('source_document_id', doc.id)
+
+    // ── Chain to the next document ────────────────────────────────────────
+    // The skill deliberately processes ONE document per turn, because a turn
+    // that loops over five statements exceeds its timeout and dies partway,
+    // orphaning rows in `processing`. That bound only works if something fires
+    // the next turn — otherwise a batch drains at one document per sweep.
+    // PRP 03 specified this and it was missed; found when seven real statements
+    // stalled six deep behind one processed document.
+    if (updates.status === 'processed' || updates.status === 'error') {
+      const { count: pending } = await service
+        .from('finance_documents')
+        .select('*', { count: 'exact', head: true })
+        .eq('status', 'uploaded')
+      if ((pending ?? 0) > 0) chainIngest()
+    }
 
     return NextResponse.json({ ok: true, document: toDocumentPayload(data, count ?? 0) })
   }
