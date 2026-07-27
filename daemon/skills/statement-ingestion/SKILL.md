@@ -89,14 +89,40 @@ infla el burn y esconde que la deuda bajó.
 
 `amount` siempre **positivo**: el signo lo determina `type`.
 
-`description` va **tal cual aparece** en el estado de cuenta. El servidor la
-normaliza para deduplicar y para recordar la categoría del comercio; si la
-"limpias" tú, rompes las dos cosas.
+### `description` y `merchant` son dos campos distintos, y ambos importan
+
+- **`description`**: la línea **tal cual aparece** en el estado de cuenta, con
+  su número de tienda, su folio y su ciudad. El servidor la usa para
+  deduplicar; si la "limpias", una reimportación duplica el mes entero.
+- **`merchant`**: la **marca** detrás de esa línea. `"Starbucks"`, no
+  `"STARBUCKS #9987 POLANCO"`. Sin sucursal, sin ciudad, sin número.
+
+Esto no es redundancia. Un mismo comercio aparece cada mes con sucursal y folio
+distintos, así que la descripción cambia aunque el negocio sea el mismo. El
+`merchant` es la llave con la que se recuerda su categoría: si lo omites o le
+metes la sucursal, Starbucks cae en `comida` en marzo y en `otros` en abril, y
+toda comparación mes a mes se degrada en silencio.
+
+| Descripción en el estado de cuenta | `merchant` correcto |
+|---|---|
+| `STARBUCKS #9987 POLANCO` | `Starbucks` |
+| `OXXO GAS 4471` | `Oxxo Gas` |
+| `AMZN MKTP MX*2H34FG` | `Amazon` |
+| `UBER TRIP 24/03 REF 778899` | `Uber` |
+| `UBER EATS MX` | `Uber Eats` |
+
+Las dos últimas son **negocios distintos** y deben tener `merchant` distinto —
+comparten marca pero no categoría. Cuando dudes, sé más específico, no menos:
+fusionar dos comercios es peor que separar uno.
+
+Para intereses, comisiones y cargos propios del banco, usa el concepto como
+marca (`Intereses`, `Comisión anualidad`): son recurrentes y también conviene
+que su categoría se recuerde.
 
 ### Categorías
 
 Sugiere una `category` para cada transacción, pero **el servidor decide**: si ya
-existe una regla para ese comercio, esa manda y tu sugerencia se ignora. Así el
+existe una regla para ese `merchant`, esa manda y tu sugerencia se ignora. Así el
 mismo comercio cae en la misma categoría todos los meses. La respuesta te dice
 cuántas reglas se aplicaron y cuántas se crearon.
 

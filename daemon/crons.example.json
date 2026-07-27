@@ -34,7 +34,7 @@
     {
       "id": "finance-ingest",
       "label": "Procesar estados de cuenta pendientes",
-      "schedule": "*/30 * * * *",
+      "schedule": "0 */6 * * *",
       "prompt": "Usa tu skill de ingesta de estados de cuenta. Primero libera los documentos atorados (release_stale_finance_documents), luego lista los pendientes (status uploaded) y procesa UNO solo de principio a fin. Al terminar di cuántos quedan pendientes. Si no hay ninguno, dilo en una línea y termina.",
       "silent": true,
       "agentId": "finance"

@@ -1,7 +1,90 @@
 # PRP 03 — Statement ingestion pipeline (PDF → ledger)
 
-> **Status: PROPOSED.** Part of the family-finance epic (see `README.md`).
-> Depends on PRP 02 (documents table + routes); PRP 01's gating is orthogonal.
+> **Status: ✅ IMPLEMENTED** (2026-07-27). Part of the family-finance epic
+> (see `README.md`). Depends on PRP 02 (documents table + routes); PRP 01's
+> gating is orthogonal.
+>
+> ### Verified live, against the real Supabase project + a real model turn
+>
+> - **Auto-start end to end.** Upload at `01:08:17` → `finance-ingest` run
+>   started at `01:08:21` (the 3 s debounce plus latency). The agent released
+>   stale claims (0), listed pending (1), claimed it, downloaded the PDF, read
+>   it, and closed it — with no cron wait and no chat visit.
+> - **Unreadable PDF → honest failure.** The QA fixture was a truncated PDF. The
+>   agent marked it `error` with a specific human-readable reason, stored a
+>   markdown rendition of what it *could* see, imported nothing, and said so
+>   ("no inventé datos"). Nothing fabricated for the pages it couldn't read.
+> - **Atomic claim.** Three concurrent `claim_document` calls against one
+>   document: exactly one `claimed: true`, two `claimed: false` with the reason.
+> - **Stale recovery.** A document orphaned in `processing` 45 min earlier was
+>   reset to `uploaded`; one claimed seconds earlier was left alone.
+> - **The ordinal case.** Two identical same-day 85.00 charges both imported
+>   with distinct fingerprints; re-importing the same statement yielded
+>   `imported: 0, skipped_duplicates: 11`.
+> - **User rules win.** A rule flipped to `source: 'user'` survived the next
+>   import and overrode the model's suggestion for that merchant.
+> - **Row cap.** 501 rows → 400 with the "one call per document" explanation.
+> - **errors vs warnings are different things.** A bad date, a negative amount
+>   and a `pago_deuda` without a counter-account were REJECTED (in `errors`, not
+>   in the ledger); a non-canonical category was IMPORTED with a warning.
+> - **State machine.** `processed` without an import result → 409, and the
+>   fields sent alongside were still saved (`fields_saved`), so the retry
+>   succeeded in one step. `error` without a reason → refused.
+> - **No signed URL** appears anywhere in what was persisted to Supabase.
+> - **Temp files.** `DATA_DIR/tmp/finance` was empty after the run.
+> - **Search + hygiene.** FTS finds a document by body text only; the list route
+>   returns no markdown.
+> - `npm test -w daemon` 82/82, both typechecks, `npm run build`, `i18n:lint`.
+>
+> ### Bug this PRP's own QA found and fixed
+>
+> **Categorization still drifted — keying rules on the description doesn't
+> work.** Live, `STARBUCKS #1234 CDMX` (February) and `STARBUCKS #9987 POLANCO`
+> (March) normalized to *different* merchant keys, because real statements
+> append the branch. Starbucks landed in `comida` one month and `otros` the
+> next: precisely the failure this table exists to prevent, reached through the
+> table itself.
+>
+> No normalizer can fix this. Nothing structural separates that pair from
+> `UBER TRIP` / `UBER EATS`, which must **not** merge — only knowledge of the
+> brand does, and the model reading the statement has it. So `import_movements`
+> gained a per-row **`merchant`** field: the rule key is
+> `merchantKey(merchant ?? description)`, while the dedup fingerprint keeps
+> using the literal description. That divergence is deliberate and is the only
+> one: dedup must be tied to what the statement actually says, never to a model
+> judgment that could vary between runs and silently re-import a month.
+> Re-verified: March's different-branch Starbucks landed in `comida` despite the
+> model suggesting `otros`, while `Uber` and `Uber Eats` stayed separate.
+>
+> ### Deviations from the plan above
+>
+> - **Six tools, not five.** Stale-claim recovery is its own tool rather than a
+>   side effect of `list_finance_documents`. Making a `readOnlyHint` tool
+>   quietly rewrite status would be worse than one more allowlist entry.
+> - **Fixtures are markdown + expected JSON, not PDFs.** Pass 1 is a model
+>   reading a document; there is no way to assert anything about it in a unit
+>   test without running the model, so a committed PDF would only exercise code
+>   we don't own. Everything after it is deterministic and *is* covered.
+> - **Masked account numbers are NOT redacted.** The plan said to add both the
+>   full and the `••••1234` form to the redaction set. Only full runs (10-22
+>   digits) are: the masked form is exactly what the skill is told to quote, and
+>   redacting it would be security theater that removes the one useful
+>   identifier. Full numbers keep their LAST 4, not the first 8 the credential
+>   path keeps — on an account number those are the digits that must not survive.
+> - **Sweep cadence is 6 h, not 30 min.** With auto-start as the primary path
+>   the sweep is recovery, and 30-minute polling would be ~1,400 model turns a
+>   month to find nothing. Six hours still recovers a stuck document same-day.
+> - **`import_movements` writes `extracted.import_result` itself**, so the
+>   "processed needs an import result" gate can't be satisfied by an agent
+>   merely asserting it was.
+>
+> ### Not verified here
+>
+> - Fidelity of a **real** multi-page statement rendition (needs a real PDF and
+>   a human reading it side by side), and the re-run-skips-pass-1 saving on one.
+> - The injection-probe PDF.
+> - Concurrency between the trigger and the sweep *in the same instant* — the
+>   claim itself is proven, the two-trigger race is not.
 
 ## Goal
 

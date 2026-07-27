@@ -249,7 +249,9 @@ export const importMovementsTool = tool(
         type: z.enum(['gasto', 'ingreso', 'transferencia', 'prestamo', 'pago_deuda', 'ajuste']),
         amount: z.number().describe('Monto POSITIVO — el signo lo determina `type`.'),
         currency: z.enum(['MXN', 'USD', 'EUR']).optional(),
-        description: z.string().optional().describe('La descripción tal cual aparece en el estado de cuenta.'),
+        description: z.string().optional().describe('La descripción TAL CUAL aparece en el estado de cuenta. No la limpies.'),
+        merchant: z.string().optional()
+          .describe('La MARCA detrás de la línea, sin sucursal, ciudad ni número: "Starbucks", no "STARBUCKS #9987 POLANCO". Es la llave con la que se recuerda su categoría entre meses.'),
         category: z.string().optional().describe('Sugerencia; una regla existente para ese comercio manda sobre esto.'),
         counter_account: z.string().optional().describe('Requerido para transferencia / prestamo / pago_deuda.'),
       }),

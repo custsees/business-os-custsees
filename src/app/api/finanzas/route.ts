@@ -434,6 +434,8 @@ interface ImportMovementRow {
   amount?: number
   currency?: string
   description?: string
+  /** The brand behind the line, named by the model — see the rule-key comment. */
+  merchant?: string
   category?: string
   counter_account?: string
 }
@@ -872,7 +874,10 @@ export async function POST(request: Request) {
       description: string | null
       category: string | null
       counterAccountId: string | null
+      /** Rule key — see the block comment above the rules section. */
       key: string
+      /** Label for a newly created rule. */
+      label: string
     }
 
     const prepared: PreparedRow[] = []
@@ -930,7 +935,11 @@ export async function POST(request: Request) {
         description: description || null,
         category,
         counterAccountId,
-        key: merchantKey(description),
+        // The rule key comes from the MERCHANT when the caller named one, and
+        // falls back to the description otherwise. See the rules block below
+        // for why this is not the same input as the dedup fingerprint's.
+        key: merchantKey(row.merchant?.trim() || description),
+        label: row.merchant?.trim() || merchantDisplayName(merchantKey(description)),
       })
     })
 
@@ -960,6 +969,22 @@ export async function POST(request: Request) {
     const skippedDuplicates = prepared.length - fresh.length
 
     // ── Categorization rules: decide once per merchant, not once per statement.
+    //
+    // The rule key is keyed on the MERCHANT the caller named, not on the raw
+    // statement line — and this is the one place where the rule key and the
+    // dedup fingerprint deliberately take different inputs.
+    //
+    // Found in live QA: "STARBUCKS #1234 CDMX" and "STARBUCKS #9987 POLANCO"
+    // normalize to different keys, because real statements append the branch.
+    // Result was Starbucks in `comida` one month and `otros` the next — exactly
+    // the drift this table exists to prevent. No normalizer can fix it: nothing
+    // structural separates that pair from "UBER TRIP" / "UBER EATS", which must
+    // NOT merge. Only knowledge of the brand does, and the model reading the
+    // statement has it.
+    //
+    // The fingerprint keeps using the literal description, because dedup must
+    // be tied to what the statement actually says — never to a model judgment
+    // that could vary between runs and silently re-import a month.
     const keys = [...new Set(fresh.map((p) => p.key).filter(Boolean))]
     const ruleByKey = new Map<string, { category: string; source: string; hit_count: number }>()
     if (keys.length > 0) {
@@ -994,7 +1019,7 @@ export async function POST(request: Request) {
       } else if (p.category) {
         newRules.push({
           merchant_key: p.key,
-          display_name: merchantDisplayName(p.key),
+          display_name: p.label,
           category: p.category,
           source: 'agent',
         })

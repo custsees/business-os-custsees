@@ -254,34 +254,39 @@ test('cleanupFinanceTmp y sweepFinanceTmp borran el PDF descargado', async () =>
   // config.ts exige token/URL; se fijan antes de importar el módulo.
   process.env.OPENCLAW_GATEWAY_TOKEN ??= 'test-token-for-unit-tests'
   process.env.MISSION_CONTROL_URL ??= 'http://example.invalid'
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bos-finance-tmp-'))
-  process.env.DATA_DIR = dataDir
+  process.env.DATA_DIR ??= fs.mkdtempSync(path.join(os.tmpdir(), 'bos-finance-tmp-'))
 
   const { financeTmpDir, cleanupFinanceTmp, sweepFinanceTmp } = await import('../src/agent/tools/finance-docs.js')
+  // config.ts congela DATA_DIR en su primer import, que puede haber ocurrido ya
+  // en otra prueba de este archivo — así que el directorio real puede ser el de
+  // la instalación. Por eso la prueba limpia SIEMPRE lo que crea: dejar basura
+  // en DATA_DIR sería justo el fallo que esta prueba existe para prevenir.
   const dir = financeTmpDir()
   fs.mkdirSync(dir, { recursive: true })
+  const okFile = path.join(dir, 'test-doc-ok.pdf')
+  const orphan = path.join(dir, 'test-doc-crashed.pdf')
+  const fresh = path.join(dir, 'test-doc-running.pdf')
 
-  // Camino feliz: cerrar el documento borra su archivo.
-  const okFile = path.join(dir, 'doc-ok.pdf')
-  fs.writeFileSync(okFile, '%PDF-1.4 fake')
-  cleanupFinanceTmp('doc-ok')
-  assert.equal(fs.existsSync(okFile), false)
+  try {
+    // Camino feliz: cerrar el documento borra su archivo.
+    fs.writeFileSync(okFile, '%PDF-1.4 fake')
+    cleanupFinanceTmp('test-doc-ok')
+    assert.equal(fs.existsSync(okFile), false)
 
-  // Camino de caída: nadie llamó a cleanup, la barrida por antigüedad lo cubre.
-  const orphan = path.join(dir, 'doc-crashed.pdf')
-  fs.writeFileSync(orphan, '%PDF-1.4 fake')
-  const old = Date.now() - 2 * 60 * 60 * 1000
-  fs.utimesSync(orphan, new Date(old), new Date(old))
-  assert.equal(sweepFinanceTmp(60 * 60 * 1000), 1)
-  assert.equal(fs.existsSync(orphan), false)
+    // Camino de caída: nadie llamó a cleanup, la barrida por antigüedad lo cubre.
+    fs.writeFileSync(orphan, '%PDF-1.4 fake')
+    const old = Date.now() - 2 * 60 * 60 * 1000
+    fs.utimesSync(orphan, new Date(old), new Date(old))
+    assert.ok(sweepFinanceTmp(60 * 60 * 1000) >= 1)
+    assert.equal(fs.existsSync(orphan), false)
 
-  // Un archivo reciente NO se barre: podría ser el de la corrida en curso.
-  const fresh = path.join(dir, 'doc-running.pdf')
-  fs.writeFileSync(fresh, '%PDF-1.4 fake')
-  assert.equal(sweepFinanceTmp(60 * 60 * 1000), 0)
-  assert.equal(fs.existsSync(fresh), true)
-
-  fs.rmSync(dataDir, { recursive: true, force: true })
+    // Un archivo reciente NO se barre: podría ser el de la corrida en curso.
+    fs.writeFileSync(fresh, '%PDF-1.4 fake')
+    assert.equal(sweepFinanceTmp(60 * 60 * 1000), 0)
+    assert.equal(fs.existsSync(fresh), true)
+  } finally {
+    for (const f of [okFile, orphan, fresh]) fs.rmSync(f, { force: true })
+  }
 })
 
 // ─── Redacción ───────────────────────────────────────────────────────────────
