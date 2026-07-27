@@ -97,7 +97,10 @@ an existing installation later) before standing up a new one.
      on a 5-min launchd/cron.
    - Artificial Brain: `docs/ARTIFICIAL-BRAIN.md` — point `MEMORY_ROOT` at the
      human's curated markdown (`.claude/memory`, `.claude/knowledge`).
-   - Finances: `docs/FINANCES.md` — you capture by POSTing; the page just mirrors.
+   - Finances: `docs/FINANCES.md` — you capture by POSTing and by ingesting
+     statement PDFs; the page just mirrors. Which modules this installation runs
+     (and the base currency) live in `installation_modules`, edited at
+     **Settings → Módulos**; an absent row means enabled with defaults.
    - Local events digest: `docs/LOCAL-EVENTS.md` — configure URLs/interests/location/
      kid ages in Settings, a daily `events-scout` cron scrapes them (WebFetch) and
      pushes new nearby events to Telegram.
@@ -112,6 +115,9 @@ All server-to-server calls authenticate with `Authorization: Bearer $OPENCLAW_GA
 | Group tasks into a project | `POST /api/openclaw/action` with `{action: "create_project" \| "query_projects" \| "update_project", ...}` — projects are colored buckets on `/board` with an open/closed lifecycle; closing one unassigns its still-open tasks — `docs/PROJECTS.md` |
 | Put something on the calendar | `python3 integrations/calendar/agent-event.py create --calendar primary --title ... --start ... --end ...` — NEVER write to Google directly; this pen updates Google + the local mirror in one move |
 | Record money in/out | `POST /api/finanzas` with `{action: "add_movement", movement: {...}}` (also `add_snapshot` for monthly closes, `add_recurring` for fixed charges) — `docs/FINANCES.md` |
+| Turn a statement PDF into ledger rows | Upload to `POST /api/finanzas/documents`, then work it with the `statement-ingestion` skill: claim + fetch, transcribe to markdown, `update_document`, `import_movements` (ALL of a document's rows in ONE call — the dedup ordinal is scoped to the call). Honest counts come back; report them verbatim — `docs/FINANCES.md` |
+| Remember something past this conversation | `POST /api/cerebro/memory` with `{name, description, type, content, links?}`. Same `name` overwrites, so re-processing refreshes a node instead of duplicating it. `MEMORY_ROOT` unset → 503: say memory was skipped and carry on — `docs/ARTIFICIAL-BRAIN.md` |
+| Check whether a module is even part of this installation | `GET /api/modules`. A disabled module answers **404, not 403**, everywhere — it should look absent, not forbidden |
 | Draw/edit on the canvas | `POST /api/draw3/<pageId>/ops` with an ops batch (create/update/delete shapes, connectors) using optimistic concurrency via `agent_version` — `docs/CANVAS.md` |
 | Read/store local family events | `POST /api/local-events/agent` with `{action: "query_config" \| "store_events", ...}` — the daily `events-scout` cron/agent uses this; config (URLs, interests, location, kid ages) is set from Settings — `docs/LOCAL-EVENTS.md` |
 | Push a notification to the human's devices | `POST /api/notifications/send` |
@@ -160,7 +166,18 @@ closes the other.
   `docs/ARTIFICIAL-BRAIN.md`); the daemon can host their nightly crons (add jobs
   to `daemon/crons.json`), but the "organ" prompts that populate
   `plasticidad_*` / `metabolismo_*` still need writing.
-- Finances aggregates use MXN as base currency (documented in `docs/FINANCES.md`).
+- **Family-finance epic** (`PRPs/completed/epics/family-finance/`) is done: statement
+  PDFs (bank/card/investment/mortgage/car loan) become deduped ledger movements
+  and brain memories, the surface is gated per installation by
+  `installation_modules` (off / `family` / `business`) with a **configurable base
+  currency**, `/finanzas` is rail-navigated, and a comparison/forecast layer
+  landed. Four things a live session could NOT verify, all needing the owner:
+  the **calendar-sync cron ships unregistered** (its acceptance is "run twice,
+  zero duplicate events", and testing that writes into the family's real Google
+  Calendar); the **fidelity of a real multi-page statement** read against its
+  PDF; a genuine **`member` session** (the policy functions are unit-verified but
+  no second user exists); and the **Telegram finance digest** as an actual
+  message from a real month of data.
 - i18n's UI sweep (PRP-02) covers 8 surfaces (Chat, Board/Tasks, Calendar,
   Finances, Brain, Ops/Cron, Settings, Auth) — see `docs/I18N.md` for exactly
   what's left (Canvas/Draw3, Command Center voice HUD, Notifications, Search,

@@ -58,7 +58,7 @@ Each package leaves the combined system runnable: app (`npm run dev`) + daemon
 
 Larger bodies of work that build on the v1 daemon. Each epic folder has its own
 `README.md` (goal, verified ground truth, fixed decisions) plus ordered sub-PRPs.
-All three below are closed — a new epic starts at the top level (`PRPs/epics/`)
+All four below are closed — a new epic starts at the top level (`PRPs/epics/`)
 until it's fully done, then moves into `completed/epics/` like these.
 
 | Epic | Goal |
@@ -66,12 +66,7 @@ until it's fully done, then moves into `completed/epics/` like these.
 | [epics/multi-agent/](completed/epics/multi-agent/) | A fleet of named agents (scoped tools/skills, agent→agent delegation) + multi-user access so members/family can chat with a scoped agent. Stays single-tenant. |
 | [epics/i18n/](completed/epics/i18n/) | Internationalization: `next-intl` foundation, string externalization, and locale for the agent/formatting/notifications. Spanish stays the default. |
 | [epics/command-deck/](completed/epics/command-deck/) | `/deck` — Home dashboard, Skills/Agents/Crons library, fleet+projects Map, Sessions (transcript viewer + resume), Projects, Timeline heatmap, Recall (keyword + Ask mode). |
-
-## Proposed epics (not yet started)
-
-| Epic | Goal |
-|---|---|
-| [epics/family-finance/](epics/family-finance/) | **Proposed.** Statement-driven household finances: upload PDF statements (bank/investment/mortgage/car-loan) into a private bucket, a dedicated `finance` agent extracts each into a document record + deduped ledger movements + a brain memory (`MEMORY_ROOT`, new app-side write endpoint), liabilities enter net-worth math, and a new generic `installation_modules` config gates the whole surface per installation (off / family / business modes) and carries a **configurable base currency** (MXN is hardcoded structurally today — 40 `_mxn` fields holding normalized values; this becomes `*_base` with historical conversion). Also restructures `/finanzas` into a rail-navigated surface (Deck pattern, mobile-safe) so the page survives the new sections, and adds a comparison/forecast layer — category movers, upcoming commitments, net worth over time, debt payoff, annualized subscriptions — with anomalies (subscription drift, undeclared recurring charges) **pushed** via a monthly Telegram digest rather than buried in a dashboard. 8 PRPs; Deck picks up the new agent/skills/crons automatically. |
+| [epics/family-finance/](completed/epics/family-finance/) | Statement-driven household finances: drop a PDF (bank/card/investment/mortgage/car loan) and a dedicated `finance` agent turns it into a document record, deduped ledger movements and a brain memory. Liabilities enter net-worth math, a generic `installation_modules` table gates the surface per installation (off / family / business) and carries a **configurable base currency** (the old `*_mxn` fields were MXN-normalized values, not just labels). `/finanzas` became rail-navigated, and a comparison/forecast layer landed — category movers, upcoming commitments, net worth over time, debt payoff — with subscription drift **pushed** via a monthly Telegram digest rather than buried in a dashboard. 8 PRPs, PRs #2-#9. |
 
 ## Completed standalone PRPs
 

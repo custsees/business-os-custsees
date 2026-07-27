@@ -156,3 +156,15 @@ This repo's own git history should only ever contain framework code and
 ref, or a specific family/company's actual `agents.json`/`crons.json`. If you
 ever need to test something live against this checkout, use disposable/dummy
 credentials and don't commit the result.
+
+## Per-installation, never in the template
+
+`installation_modules` is **installation data, not framework data**: which
+modules this family or company runs, and the base currency their money is
+computed in. It never belongs in the template repo, for the same reason
+`agents.json` and `crons.json` don't — a template that ships someone's module
+config makes the next installation inherit decisions nobody made for it.
+
+An absent row means "enabled, with defaults", so a fresh clone works with no
+seeding at all. See `docs/FINANCES.md` for what the `family` / `business` modes
+change.
