@@ -1105,6 +1105,16 @@ html, body {
     transition: all var(--duration-fast) var(--ease-out-expo);
   }
 
+  /* Two-class specificity beats .nav-item's own padding shorthand above
+     regardless of stylesheet order — a same-specificity Tailwind pl-* utility
+     was silently losing to it. Desktop-only, matching the vertical rail
+     (mobile's horizontal strip doesn't nest). */
+  @media (min-width: 768px) {
+    .nav-item.nav-item-nested {
+      padding-left: 1.75rem;
+    }
+  }
+
   .nav-item:hover,
   .titanium-menu-item:hover {
     color: var(--foreground);

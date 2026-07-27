@@ -94,7 +94,7 @@ export function DeckShell() {
         key={item.id}
         type="button"
         onClick={() => navigate(item.id)}
-        className={`nav-item w-auto shrink-0 whitespace-nowrap text-sm md:w-full md:text-xs ${nested ? 'md:pl-7' : ''} ${isActive ? 'nav-item-active' : ''}`}
+        className={`nav-item w-auto shrink-0 whitespace-nowrap text-sm md:w-full md:text-xs ${nested ? 'nav-item-nested' : ''} ${isActive ? 'nav-item-active' : ''}`}
         aria-current={isActive ? 'page' : undefined}
       >
         <Icon className="size-5 md:size-[15px]" />
