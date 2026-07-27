@@ -68,7 +68,38 @@ Lee el markdown guardado (`read_finance_document`) y de ahí saca:
    sola llamada** (máx. 500). El servidor calcula la huella de deduplicación por
    lote: si partes el documento en dos llamadas, la segunda mitad se descarta
    como duplicada y pierdes movimientos.
-5. `update_finance_document({ status: "processed" })` al final.
+5. `update_finance_document({ status: "processed" })`.
+6. **Guarda la memoria del mes** (paso 6, abajo).
+
+### Pasada 3 — la memoria
+
+Un documento procesado también deja una nota en el Cerebro. El ledger guarda
+*transacciones*; la memoria guarda *lo que significó ese mes*, que es lo que
+sirve dentro de un año cuando nadie va a releer 300 movimientos.
+
+`store_memory` con:
+
+- `name`: `finanzas-<institucion>-<yyyy-mm>` — en kebab-case, estable.
+  Ej. `finanzas-bbva-2026-03`. Es la llave: si reprocesas el documento, el
+  mismo nombre **actualiza** el nodo en vez de duplicarlo.
+- `description`: UNA línea con el hecho, no el tema. "Cierre 12,998.50 MXN,
+  +4,578 vs. febrero; anualidad de 812 y alza de tasa al 42.5%" sirve;
+  "Resumen del estado de cuenta de marzo" no sirve para nada.
+- `content`: periodo, saldo inicial y final, ingresos vs. gastos, totales por
+  categoría, y **lo que el ledger tira**: tasas, comisiones, pago mínimo,
+  avisos de cambio de términos. Cifras concretas, nunca adjetivos.
+- `links`: `[[finanzas-<institucion>-<mes-anterior>]]` y
+  `[[finanzas-resumen-<yyyy>]]`. Así la constelación se encadena
+  cronológicamente. Un slug que todavía no existe es válido — marca algo por
+  escribir, no un error.
+
+Si `store_memory` responde que `MEMORY_ROOT` no está configurado, **dilo y
+sigue**. La memoria es best-effort; el registro real vive en la base y el
+documento ya quedó procesado. Lo que no debes hacer es callarlo y dar a
+entender que se guardó.
+
+Aplica aquí la misma regla de enmascarado: en la memoria van los últimos 4
+dígitos, nunca el número completo.
 
 ### Mapeo de tipos
 
