@@ -1,6 +1,8 @@
 # Epic: Family Finance — statement-driven household finances
 
-> **Status: PROPOSED (2026-07-26). Not started.** Written from the owner's ask:
+> **Status: ✅ DONE (2026-07-27).** All eight PRPs implemented, QA'd against a
+> live Supabase project and a real browser, and merged to `main` as PRs #2-#9.
+> Written from the owner's ask:
 > make `/finanzas` fit a family — upload PDF statements from bank accounts,
 > investments, home loans, car loans, etc.; a dedicated finance agent processes
 > them into the ledger AND into brain memories so finances are trackable across
@@ -34,6 +36,46 @@ per-installation module system.
 | Ingest model | **PDF statements, not bank aggregation** (Plaid/Belvo). Deliberate: LatAm aggregator coverage is patchy, and aggregation means custodying bank credentials or tokens — a categorically larger liability than storing PDFs. **The consequence to accept up front: data arrives monthly, so burn and runway always reflect last month, not today.** Documented as a characteristic, not discovered later as a disappointment. |
 | Categorization | A persisted **merchant→category rules** table (PRP 03), not per-statement model judgement. Without it the same merchant drifts between categories across months and silently corrupts every trend — invisible until months of data exist. The model decides once per *merchant*; user corrections are permanent and never overwritten. |
 | Base currency | **Configurable per installation** (`installation_modules.settings.base_currency`, Settings-editable), because MXN is currently hardcoded structurally — 40 `_mxn` fields holding MXN-*normalized values*, an MXN-shaped FX object, and a hardcoded fallback rate. This installation runs **USD**. Every `*_mxn` identifier is renamed to `*_base` (a field named `_mxn` holding USD is how a real financial bug gets written later), historical snapshots are converted at *their own* stored FX so charts have no step discontinuity, and absent config still defaults to MXN so existing installations are unaffected. Landed in PRP 02 alongside the liability math, since both rewrite the same function. |
+
+## What actually shipped (and what QA changed along the way)
+
+| PRP | PR | The thing worth knowing |
+|---|---|---|
+| 01 Modules config | #2 | Disabled modules answer **404, not 403** — including to bearer callers, so an agent reports the real reason instead of hallucinating around a silent failure. Settings' `settings` jsonb is **merged**, so a partial PATCH can't drop `base_currency`. |
+| 02 Money math | #3 | MXN was **structural, not cosmetic**: 26 `_mxn` refs in one route, an MXN-shaped FX object, a hardcoded fallback. Renaming to `*_base` made the typechecker find every call site — dropping `formatCurrency`'s `'MXN'` default alone surfaced 13 stale ones. Live: a 3,400 MXN expense reads `3400` under MXN and **`194`** under USD. |
+| 03 Ingestion pipeline | #4 | **QA found the drift the epic was designed to prevent, in the fix itself.** `STARBUCKS #1234 CDMX` and `STARBUCKS #9987 POLANCO` normalize differently, so Starbucks was `comida` one month and `otros` the next. No normalizer fixes it — nothing structural separates that pair from `UBER TRIP`/`UBER EATS`. Rules are now keyed on the merchant the **model names**; dedup keeps the literal line. |
+| 04 Agent + memory | #5 | The brain became read/write. Agent-written memories carry `metadata.source: agent` — a folder holding both curated and generated notes, where you can't tell which is which, stops being trustworthy as a record of what its owner thinks. Also found: `visibleToRoles` in `agents.example.json` is documentation, not enforcement — the daemon's file schema doesn't parse it. |
+| 05 Rail shell | #6 | The move surfaced two live bugs: the FX line had rendered **blank** since PRP 02 (`fx.usd_mxn` is legacy-optional), and a **mortgage was displayed as money you have** — same column, same sign as a chequing account. Survivable buried in a scroll; in a view named "Balance" it is the headline and it is backwards. |
+| 06 Documents UI + chat | #7 | The stage indicator's one job: **never animate a stage that isn't running**, because a progress bar that lies converts "something is wrong" into "be patient". QA found a category correction from a captured movement silently matching nothing — fixed by backfilling `merchant_key`. |
+| 07 Insights | #8 | Two libraries whose failure modes produce *plausible wrong answers*: a 31st charge rolling into the next month (`new Date(2026,3,31)` is May 1st), and a payment that never amortizes reported as "100 years" instead of "never". Both unit-tested; payoff verified against an independently written amortization loop (154 payments, 846,741 interest — identical). |
+| 08 Docs + QA | #9 | `docs/FINANCES.md` rewritten around the pipeline, including a **"what leaves this installation"** section an owner can hand to their family. Deck picked up the agent, both skills and both crons with **zero deck code touched**. |
+
+### Verified live, end to end
+
+Upload at `01:08:17` → ingest run at `01:08:21`. The agent released stale claims,
+claimed the document, downloaded it, read it, and — the fixture being a truncated
+PDF — marked it `error` with a specific reason, imported nothing, and said so.
+Also verified against the real project: three-way claim races (one winner), a
+45-minute orphan reclaimed while a fresh claim was untouched, the ordinal case
+(two identical same-day charges both import; re-import yields zero duplicates),
+user rules beating the agent on the next import, module-off returning 404 from a
+real session on every finance route, `business` mode dropping the documents view,
+and a privacy sweep finding no signed URL and no statement text anywhere the docs
+don't say it can be.
+
+### Not verified here — needs the owner
+
+1. **Calendar sync** (PRP 07, item 9) ships as an example cron, **unregistered**.
+   The acceptance is "running twice creates zero duplicates", and verifying it
+   means writing real events into the family's Google Calendar, where a failed
+   test leaves duplicates somewhere a person looks daily. One supervised run,
+   then it's a one-line copy from `crons.example.json`.
+2. **Fidelity of a real multi-page statement** read against its PDF side by side,
+   and the injection-probe PDF.
+3. **A genuine `member` session** — the policy functions are verified, but no
+   second user exists to sign in as.
+4. **The Telegram digest as a real message** — the cron and skill are in place;
+   nobody has read one from a real month of data yet.
 
 ## Verified ground truth (what exists — reuse, don't rebuild)
 

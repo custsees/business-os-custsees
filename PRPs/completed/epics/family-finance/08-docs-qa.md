@@ -1,7 +1,65 @@
 # PRP 08 — Docs + end-to-end QA
 
-> **Status: PROPOSED.** Part of the family-finance epic (see `README.md`).
-> Closes the epic; depends on 01–07.
+> **Status: ✅ IMPLEMENTED** (2026-07-27). Closes the epic.
+>
+> ### Docs
+>
+> - **`docs/FINANCES.md` rewritten** around the pipeline. Leads with the
+>   characteristic rather than burying it: *"burn and runway reflect the last
+>   statement you uploaded, not today"* — the main functional difference from an
+>   aggregation app, and the thing a family would otherwise misread the page over.
+>   Carries the three representations, the ordinal, the categorization carve-out
+>   from append-only, and a **"what leaves this installation"** section an owner
+>   can hand to their family: statement contents go to the Anthropic API, persist
+>   in the private bucket, Supabase `conversations`, and the Deck's transcripts —
+>   and what is NOT stored (full account numbers, raw statement text in
+>   `MEMORY_ROOT`, temp PDFs). Every `*_mxn` reference purged except the one
+>   sentence explaining the rename.
+> - `AGENTS.md`: three new operating-manual rows (ingest a statement, store a
+>   memory, check a module), the modules note in setup, and the alpha-gaps entry
+>   replacing the stale "aggregates use MXN" line.
+> - `README.md`, `docs/MULTI-DEPLOYMENT.md` (`installation_modules` is
+>   per-installation data, never in the template).
+>
+> ### Deck verification — zero code touched, as predicted
+>
+> `/deck` → Agents shows **Finanzas** with 13 tools and both skills; Aria's card
+> reads *"Delega en: assistant, events-scout, finance"*; Skills lists
+> `finance-analyst` and `statement-ingestion` both under the `finance` category;
+> Crons lists `finance-ingest` and `finance-monthly-memory`.
+>
+> One thing checked rather than assumed: the 💰 avatar does **not** render in the
+> Deck. That is correct — `AgentsView` never referenced `avatar`; it's a chat
+> agent-panel feature (PRP 22), and it does render there.
+>
+> ### QA executed
+>
+> Most of the script ran incrementally inside PRPs 01–07 (each has its own
+> verification block). Run in this pass:
+>
+> - **Module off**: from a real owner session, `/api/finanzas`,
+>   `/documents`, `/export`, `/documents/process` and `/signals` all return
+>   **404**; the route redirects to `/board`; the nav hides the entry. (A bearer
+>   token gets 403 on the session-only routes — correct, it isn't a session.)
+> - **`business` mode**: rail drops to five items with no Documentos, and a deep
+>   link to `?view=documentos` falls back to Resumen instead of an empty pane.
+> - **Restored to default**: deleting the row returns all six views — absent row
+>   = enabled with defaults, as designed.
+> - **Privacy sweep**: `MEMORY_ROOT` holds only the pre-existing memory;
+>   `DATA_DIR/tmp/finance` empty; zero `object/sign` occurrences in
+>   `conversations` or the daemon's transcripts; all finance tables back to zero
+>   rows.
+> - Full suites: app + daemon typecheck, `npm test -w daemon` 97/97,
+>   `npm run build`, `npm run i18n:lint`.
+>
+> ### Deviations
+>
+> - **The "Proposed epics" section was removed from `PRPs/README.md`** rather
+>   than left with an empty table — an empty table reads as a bug, not as "none".
+> - The QA script's items 14, 16 and 17 (monthly rollup, Telegram digest,
+>   calendar sync) are **not** ticked: they need real Telegram delivery and the
+>   family's real calendar. Listed in the epic README's "needs the owner"
+>   section and in `AGENTS.md`'s alpha gaps rather than quietly marked done.
 
 ## Goal
 

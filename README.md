@@ -41,7 +41,7 @@ En la práctica:
 | **Conversations** | `/conversations` | Feed en vivo de las conversaciones de tus agentes |
 | **Settings** | `/settings` | Perfil, push, atajos, tema, **idioma** (es/en, ver [`docs/I18N.md`](docs/I18N.md)), ops |
 | **Artificial Brain** | `/segundo-cerebro` | Segundo cerebro: Neuronas (grafo de tu conocimiento curado + síntesis) + Acciones (actividad y costo de tus crons). Ver [`docs/ARTIFICIAL-BRAIN.md`](docs/ARTIFICIAL-BRAIN.md) |
-| **Finanzas** | `/finanzas` | Finanzas personales AI-first: capturas HABLANDO con tu agente (API), la UI es espejo de solo lectura (net worth, burn, runway, cierres). Ver [`docs/FINANCES.md`](docs/FINANCES.md) |
+| **Finanzas** | `/finanzas` | Finanzas familiares AI-first, con dos puertas de entrada: le HABLAS a tu agente, o le sueltas el **PDF del estado de cuenta** (banco, tarjeta, inversion, hipoteca, credito de auto) y el agente lo convierte en movimientos. La UI es espejo de solo lectura, navegada por rieles: resumen, movimientos, documentos, balance, cierres y cobros fijos. Se puede **apagar por instalacion** y su moneda base es configurable. Ver [`docs/FINANCES.md`](docs/FINANCES.md) |
 
 Todo corre también **offline-first** en la desktop (Tauri): snapshot local +
 sync al reconectar.
@@ -281,7 +281,7 @@ Guías por integración, con contratos y ejemplos:
 - [`docs/TODOIST.md`](docs/TODOIST.md) — sync bidireccional del board con Todoist, gated por label.
 - [`docs/CANVAS.md`](docs/CANVAS.md) — el canvas `/draw3` y su API agéntica de ops (cómo un agente dibuja/edita).
 - [`docs/ARTIFICIAL-BRAIN.md`](docs/ARTIFICIAL-BRAIN.md) — el segundo cerebro: las salas, `MEMORY_ROOT`, y el contrato de Plasticidad/Metabolismo.
-- [`docs/FINANCES.md`](docs/FINANCES.md) — finanzas personales: schema, contrato del API (`add_movement`/`add_snapshot`/`add_recurring`) y el loop operativo para tu agente.
+- [`docs/FINANCES.md`](docs/FINANCES.md) — finanzas familiares: schema, el pipeline de ingesta de estados de cuenta (PDF -> markdown -> ledger), contrato del API, la capa de insights, y **una seccion de "que sale de esta instalacion"** con a donde viaja la informacion de tu banco.
 - [`docs/I18N.md`](docs/I18N.md) — la app es bilingüe (es/en) vía `next-intl`: cómo agregar un string o un idioma nuevo, y el guard `npm run i18n:lint`.
 
 ## Desktop (Tauri, opcional)
