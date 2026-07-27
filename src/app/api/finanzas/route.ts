@@ -674,7 +674,26 @@ export async function POST(request: Request) {
         hasErrorText: typeof merged.error === 'string' && (merged.error as string).trim().length > 0,
       })
       if (!check.ok) {
-        return NextResponse.json({ error: check.reason, from: current.status, to: doc.status }, { status: 409 })
+        // Reject ONLY the transition — the field updates sent alongside it are
+        // still applied. Discarding them looked atomic and safe, but it makes
+        // the agent loop: it sends {period, status:processed}, gets refused,
+        // does the import, retries with {status:processed}, and now fails for
+        // a *different* reason because the period it already extracted was
+        // thrown away. Saving the work and refusing only the premature status
+        // is what lets the agent recover in one step.
+        const fieldUpdates = { ...updates }
+        if (Object.keys(fieldUpdates).length > 0) {
+          await service.from('finance_documents').update(fieldUpdates).eq('id', doc.id)
+        }
+        return NextResponse.json(
+          {
+            error: check.reason,
+            from: current.status,
+            to: doc.status,
+            fields_saved: Object.keys(fieldUpdates),
+          },
+          { status: 409 },
+        )
       }
       updates.status = doc.status
     }
