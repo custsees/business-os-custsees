@@ -1,7 +1,65 @@
 # PRP 04 — Finance agent + brain memory
 
-> **Status: PROPOSED.** Part of the family-finance epic (see `README.md`).
-> Depends on PRP 03 (skill/tools exist to equip).
+> **Status: ✅ IMPLEMENTED** (2026-07-27). Part of the family-finance epic
+> (see `README.md`). Depends on PRP 03 (skill/tools exist to equip).
+>
+> ### Verified live
+>
+> - **Memory write path.** `POST /api/cerebro/memory` wrote into the real
+>   `MEMORY_ROOT`; frontmatter parses, `MEMORY.md` gained exactly one line (the
+>   existing hand-written line untouched), and re-posting the same `name`
+>   returned `created: false` with still one index line — idempotent per memory.
+> - **The brain renders them.** Building the graph directly against the folder:
+>   3 QA nodes with correct `type`/`description`, and the `[[wiki]]` link between
+>   consecutive months resolved into a real edge. A link to a not-yet-written
+>   month surfaced under `meta.brokenRefs` — the intended dangling thread, not an
+>   error. (Note: the graph dedups edges by *unordered* pair, so a mutual link is
+>   one edge, not two. Pre-existing behavior.)
+> - **Traversal and slug validation.** `../../escape`, `not a slug`,
+>   `Upper-Case`, `finanzas/bbva` and `""` all refused; bad `type` refused; empty
+>   `description` refused with the reason (it is what recall matches on).
+> - **`MEMORY_ROOT` unset → 503** with a message telling the caller to say memory
+>   was skipped and carry on.
+> - **The `finance` agent** resolved in the daemon with exactly its 12 tools —
+>   no board, calendar or canvas tool in the set.
+> - **Role gating.** `allowedAgentIds('member', fleet)` → `[]`; a member forging
+>   `agentId: 'finance'` resolves to `undefined`, and to the member-visible agent
+>   when one exists — never to `finance`.
+> - `npm test -w daemon` 85/85, both typechecks, build, `i18n:lint`.
+> - All QA memories deleted and `MEMORY.md` restored to its original content.
+>
+> ### Deviations from the plan above
+>
+> - **The finance agent gets 12 tools, not the "four PRP 03 doc tools".** The
+>   pipeline has six document tools, and it also needs `Read` (to read the PDF at
+>   all) and `notify_owner` (the monthly rollup's whole point is telling the owner
+>   a close is missing). Still least-privilege — the test asserts no board,
+>   calendar or canvas tool can reach it.
+> - **`visibleToRoles` in `agents.example.json` is documentation, not
+>   enforcement.** Found while writing the test: the daemon's file-based schema
+>   doesn't parse that field at all — role gating is app-side
+>   (`src/lib/agent-access.ts`) and only exists for Supabase-backed fleets. The
+>   example carries it because it describes the row to create; an installation
+>   running purely from `agents.json` has no per-agent role filter. Called out
+>   in the test rather than left as a false impression.
+> - **Memory frontmatter carries `source: agent` / `written_by` / `updated_at`**,
+>   beyond the shape the plan specified. Once a folder holds both curated and
+>   generated notes, being unable to tell them apart is what would make the brain
+>   untrustworthy as a record of what its owner thinks.
+> - **`resolveMemoryRoot()` is exported from the reader** rather than the writer
+>   re-deriving the layout. Two resolvers that disagree would write files the
+>   graph silently never renders.
+> - **The seed row was inserted directly** (service-role) plus a daemon reload,
+>   rather than through the Settings UI — same table, same shape, and it can be
+>   edited from Settings from now on.
+>
+> ### Not verified here
+>
+> - Delegation actually firing (`operator` → `finance`) in a live turn, and the
+>   monthly rollup cron's real run — both need model turns this pass didn't spend.
+> - A real `member` session against `/api/chat/agents` (needs a second user; the
+>   policy function itself is verified).
+> - The chat agent panel / Settings / Deck rendering the new agent's avatar+color.
 
 ## Goal
 

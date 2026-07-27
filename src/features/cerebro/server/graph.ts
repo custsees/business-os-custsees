@@ -23,9 +23,9 @@ const ROOT_CANDIDATES = [
   process.env.BUSINESS_OS_ROOT,
 ].filter(Boolean) as string[]
 
-type CerebroRootMode = 'nested' | 'flat'
+export type CerebroRootMode = 'nested' | 'flat'
 
-interface ResolvedRoot {
+export interface ResolvedRoot {
   root: string
   mode: CerebroRootMode
 }
@@ -37,6 +37,15 @@ interface ResolvedRoot {
 // - 'flat': MEMORY_ROOT ES la carpeta de memoria real de Claude Code
 //   (~/.claude/projects/<slug>/memory) — archivos .md sueltos (sin
 //   subcarpetas por tipo), MEMORY.md como índice en la raíz misma.
+/**
+ * Exported for the write path (`memory-write.ts`, PRP 04): a memory written
+ * into the wrong layout is a file Neuronas will never render, so writing must
+ * resolve the root exactly the way reading does — not with a second guess.
+ */
+export function resolveMemoryRoot(): ResolvedRoot | null {
+  return resolveRoot()
+}
+
 function resolveRoot(): ResolvedRoot | null {
   // path.normalize (no solo path.join en cada uso) para que comparaciones tipo
   // `absPath.startsWith(root + path.sep)` no fallen si MEMORY_ROOT trae

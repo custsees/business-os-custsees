@@ -91,6 +91,24 @@ test('SKILL.md exige las invariantes que sostienen la ingesta', () => {
   assert.match(md, /••••/)
 })
 
+test('el skill incluye el paso de memoria y su tool', () => {
+  const skill = loadSkill(skillsDir, 'statement-ingestion')
+  assert.ok(skill.tools.includes('store_memory'))
+  const md = skill.promptFragment
+  // El nombre de la memoria es la llave de idempotencia: sin un slug estable,
+  // reprocesar un documento duplica el nodo en vez de actualizarlo.
+  assert.match(md, /finanzas-<institucion>-<yyyy-mm>/)
+  // MEMORY_ROOT sin configurar no puede quedarse callado.
+  assert.match(md, /MEMORY_ROOT/)
+  assert.match(md, /best-effort/i)
+})
+
+test('store_memory está registrado en el servidor MCP y en el allowlist', async () => {
+  const { BUSINESS_OS_TOOL_IDS, DAEMON_ALLOWLIST_IDS } = await import('../src/agent/tools/index.js')
+  assert.ok(BUSINESS_OS_TOOL_IDS.includes('store_memory'))
+  assert.ok(DAEMON_ALLOWLIST_IDS.includes('store_memory'))
+})
+
 test('las tools de finance-docs están en el allowlist del daemon', async () => {
   const { DAEMON_ALLOWLIST_IDS, BUSINESS_OS_TOOL_IDS } = await import('../src/agent/tools/index.js')
   const skill = loadSkill(skillsDir, 'statement-ingestion')
