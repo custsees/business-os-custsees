@@ -1,4 +1,5 @@
 import type { BaseCurrency } from '@/lib/modules'
+import type { ResolvedPeriod, PeriodCoverage } from '../lib/period'
 
 type FinanceCurrency = 'MXN' | 'USD' | 'EUR'
 type FinanceAccountKind =
@@ -264,8 +265,22 @@ export interface SeriesPoint {
 }
 
 export interface FinanceSummary {
-  range: FinanceRange
+  /** `'30d' | '3m' | '6m' | '12m' | 'year' | 'month' | 'custom'` (PRP 23). */
+  range: string
   days: number
+  /** The resolved period — kind, clamped window, nominal span, prior window. */
+  period: ResolvedPeriod
+  /** How much of that period the ledger can actually speak for. */
+  coverage: PeriodCoverage
+  /** Account ids the aggregates were restricted to; null = every account. */
+  account_filter: string[] | null
+  /**
+   * The other two thirds of the outflow band (PRP 23). Separate fields rather
+   * than one `outflows` object on purpose: they are three different kinds of
+   * money leaving and summing them double-counts once card statements land.
+   */
+  debt_payments_range_base: number
+  transfers_range_base: number
   /** The currency every `*_base` figure below is computed in. */
   base_currency: BaseCurrency
   fx: FinanceFx

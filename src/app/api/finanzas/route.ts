@@ -6,6 +6,7 @@ import { getModuleState, getFinanceBaseCurrency, type BaseCurrency } from '@/lib
 import { checkTransition } from '@/features/finances/lib/document-stage'
 import { merchantKey, merchantDisplayName } from '@/features/finances/lib/merchant-key'
 import { expandUpcoming, committedWithin, daysBetween } from '@/features/finances/lib/upcoming'
+import { resolvePeriod, periodCoverage, addDays } from '@/features/finances/lib/period'
 import { amortize, addMonths } from '@/features/finances/lib/amortization'
 import { assignOrdinals, movementFingerprint } from '@/features/finances/lib/import-fingerprint'
 import { toDocumentPayload, chainIngest } from './documents/route'
@@ -215,38 +216,57 @@ export async function GET(request: Request) {
   }
 
   const { searchParams } = new URL(request.url)
-  // Rango GLOBAL: recalcula toda la página (curva, KPIs, runway). Default: últimos 30 días.
-  const RANGE_DAYS: Record<string, number> = { '30d': 30, '3m': 90, '6m': 180, '12m': 365 }
-  const rangeParam = searchParams.get('range') ?? '30d'
-  const range = rangeParam in RANGE_DAYS ? rangeParam : '30d'
-  const days = RANGE_DAYS[range]
-
+  // Periodo GLOBAL: recalcula toda la página (curva, KPIs, runway).
+  //
+  // PRP 23 le añadió periodos de CALENDARIO (?year=/&month=, ?from=&to=) al
+  // rango rodante que existía (?range=30d|3m|6m|12m, que sigue siendo el
+  // default). Toda la aritmética vive en `lib/period.ts` — incluyendo el
+  // recorte a hoy y qué significa "el periodo anterior" según el tipo — para
+  // que no haya dos implementaciones de la ventana que puedan separarse.
   const service = createServiceClient()
 
-  // Ventana del rango: `days` días hacia atrás desde hoy (tz FINANCE_TZ).
   const todayISO = localTodayISO()
-  const windowStart = new Date(`${todayISO}T12:00:00Z`)
-  windowStart.setUTCDate(windowStart.getUTCDate() - (days - 1))
-  const fromISO = windowStart.toISOString().slice(0, 10)
+  const period = resolvePeriod(
+    {
+      range: searchParams.get('range'),
+      year: searchParams.get('year'),
+      month: searchParams.get('month'),
+      from: searchParams.get('from'),
+      to: searchParams.get('to'),
+    },
+    todayISO,
+  )
+  const range = period.range
+  const days = period.days
+  const fromISO = period.from
+  const toISO = period.to
+  const prevFromISO = period.prev_from
+  const prevToISO = period.prev_to
 
-  // The PRECEDING window of equal length, for "is this normal?" (PRP 07).
-  // Same arithmetic as above rather than a second date-window implementation —
-  // two of those drifting apart is how a comparison starts lying.
-  const prevStart = new Date(`${fromISO}T12:00:00Z`)
-  prevStart.setUTCDate(prevStart.getUTCDate() - days)
-  const prevFromISO = prevStart.toISOString().slice(0, 10)
-  const prevToISO = new Date(Date.parse(`${fromISO}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
+  // Filtro por cuenta (PRP 23). Server-side porque los agregados se calculan
+  // AQUÍ: filtrar en el cliente dejaría los totales, la curva y el burn
+  // hablando de todas las cuentas mientras la lista muestra una — la clase de
+  // desacuerdo que se lee como un bug de datos.
+  const accountsParam = searchParams.get('accounts')?.trim()
+  const accountFilter = accountsParam
+    ? new Set(accountsParam.split(',').map((s) => s.trim()).filter(Boolean))
+    : null
 
-  const [accountsRes, movementsRes, snapshotsRes, recurringRes] = await Promise.all([
+  const [accountsRes, movementsRes, snapshotsRes, recurringRes, firstMovementRes] = await Promise.all([
     service.from('finance_accounts').select('*').order('created_at'),
     service
       .from('finance_movements')
       .select('*')
       .gte('date', prevFromISO)
+      .lte('date', toISO)
       .order('date', { ascending: false })
       .order('created_at', { ascending: false }),
     service.from('finance_snapshots').select('*').order('snapshot_date', { ascending: false }).limit(24),
     service.from('finance_recurring').select('*').eq('is_active', true).order('charge_day'),
+    // El primer movimiento de TODO el ledger, para saber desde cuándo hay
+    // datos de verdad. Sin esto no hay forma de distinguir "2025 fueron 28
+    // dólares" de "de 2025 sólo tenemos 16 días".
+    service.from('finance_movements').select('date').order('date', { ascending: true }).limit(1),
   ])
 
   const firstError = accountsRes.error || movementsRes.error || snapshotsRes.error || recurringRes.error
@@ -258,8 +278,19 @@ export async function GET(request: Request) {
   const allMovements = (movementsRes.data ?? []) as FinanceMovement[]
   // The query spans BOTH windows; split them here so every existing aggregate
   // below keeps seeing exactly the current range it always saw.
-  const rangeMovements = allMovements.filter((m) => m.date >= fromISO)
-  const prevMovements = allMovements.filter((m) => m.date >= prevFromISO && m.date <= prevToISO)
+  //
+  // `inFilter` mira las DOS cuentas: un pago de tarjeta vive en el checking con
+  // la tarjeta como contraparte, así que filtrar sólo por `account_id` haría
+  // desaparecer del todo la vista de una tarjeta.
+  const inFilter = (m: FinanceMovement) =>
+    !accountFilter
+    || accountFilter.has(m.account_id)
+    || (!!m.counter_account_id && accountFilter.has(m.counter_account_id))
+
+  const rangeMovements = allMovements.filter((m) => m.date >= fromISO && m.date <= toISO && inFilter(m))
+  const prevMovements = allMovements.filter(
+    (m) => m.date >= prevFromISO && m.date <= prevToISO && inFilter(m),
+  )
   const snapshots = (snapshotsRes.data ?? []) as FinanceSnapshot[]
   const recurring = (recurringRes.data ?? []) as FinanceRecurring[]
 
@@ -336,10 +367,20 @@ export async function GET(request: Request) {
   let burnRange = 0
   let incomeRange = 0
   let expenseMovementCount = 0
+  // La banda de salidas (PRP 23): tres clases de dinero que sale, contadas por
+  // separado y NUNCA sumadas. Un pago a la tarjeta no es gasto — el gasto son
+  // las compras que esa tarjeta pagó, y cuando el estado de la tarjeta también
+  // esté importado, sumarlas contaría el mismo dinero dos veces. Pero tampoco
+  // se puede esconder: en esta instalación el 94% de lo que sale es pago de
+  // deuda, y una pantalla que sólo enseña "gasto" describe el 6% del dinero.
+  let debtPaymentsRange = 0
+  let transfersRange = 0
 
   for (const m of rangeMovements) {
     if (m.is_correction) continue
     const amt = toBase(m.amount, m.currency, fx)
+    if (m.type === 'pago_deuda') debtPaymentsRange += amt
+    else if (m.type === 'transferencia' || m.type === 'prestamo') transfersRange += amt
     if (m.type === 'gasto') {
       burnRange += amt
       expenseMovementCount += 1
@@ -361,13 +402,14 @@ export async function GET(request: Request) {
   }
 
   // Serie diaria ACUMULADA sobre la ventana: dos curvas suaves (ingresos vs gastos).
+  // Recorre `days` desde `fromISO`, que ya viene recortado a hoy: un año en
+  // curso dibuja hasta hoy, no 365 puntos con cinco meses planos que se leen
+  // como "dejé de gastar en agosto".
   const series: SeriesPoint[] = []
   let cumIncome = 0
   let cumExpense = 0
   for (let i = 0; i < days; i++) {
-    const d = new Date(windowStart)
-    d.setUTCDate(d.getUTCDate() + i)
-    const key = d.toISOString().slice(0, 10)
+    const key = addDays(fromISO, i)
     cumIncome += incomeByDay.get(key) ?? 0
     cumExpense += expenseByDay.get(key) ?? 0
     series.push({ date: key, income_base: Math.round(cumIncome), expense_base: Math.round(cumExpense) })
@@ -480,6 +522,12 @@ export async function GET(request: Request) {
     summary: {
       range,
       days,
+      /** El periodo resuelto tal cual (PRP 23) — el cliente etiqueta con esto. */
+      period,
+      /** Hasta dónde llega el ledger dentro de ese periodo. */
+      coverage: periodCoverage(period, (firstMovementRes.data?.[0]?.date as string | undefined) ?? null),
+      /** Las cuentas por las que se filtró, o null = todas. */
+      account_filter: accountFilter ? [...accountFilter] : null,
       fx,
       fx_at: fxResult.at,
       fx_stale: fxResult.stale,
@@ -487,6 +535,10 @@ export async function GET(request: Request) {
       burn_range_base: Math.round(burnRange),
       income_range_base: Math.round(incomeRange),
       cashflow_range_base: Math.round(incomeRange - burnRange),
+      // Los otros dos tercios de la banda de salidas. Van sueltos, no dentro de
+      // un objeto "outflows" junto a burn, justamente para que nadie los sume.
+      debt_payments_range_base: Math.round(debtPaymentsRange),
+      transfers_range_base: Math.round(transfersRange),
       burn_by_category: [...burnByCategory.values()].sort((a, b) => b.total_base - a.total_base),
       burn_by_category_prev: [...prevByCategory.values()].sort((a, b) => b.total_base - a.total_base),
       burn_prev_range_base: Math.round(burnPrevRange),
