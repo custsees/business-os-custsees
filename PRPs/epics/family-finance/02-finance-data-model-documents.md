@@ -1,7 +1,55 @@
 # PRP 02 — Money math: base currency, liabilities & statement documents
 
-> **Status: PROPOSED.** Part of the family-finance epic (see `README.md`).
-> **Needs PRP 01** for `settings.base_currency`; unblocks PRP 03.
+> **Status: ✅ IMPLEMENTED (2026-07-27).** Part of the family-finance epic
+> (see `README.md`). Built on PRP 01's `settings.base_currency`; unblocks
+> PRP 03.
+>
+> **Verified live** against the real linked Supabase project:
+> - **Currency actually converts, not relabels** — the acceptance criterion
+>   that mattered most. A 3,400 MXN expense reads `burn_range_base: 3400`
+>   under an MXN base and `194` under a USD base at the live rate
+>   (0.057201). A figure that merely changed symbol would have been a failure.
+> - **Liabilities**: a `hipoteca` account reports `is_liability: true` from
+>   the generated column; a close with 10,000 liquid + 200,000 mortgage gives
+>   `liquid_base: 10000`, `debt_total_base: 200000`,
+>   `net_worth_base: -190000` — debt subtracts and never counts as liquid.
+> - **State machine**: `uploaded → processed` refused (409, actionable
+>   message); `processed` without an attempted import refused; the legal path
+>   `queued → rendering → extracting → done` walks correctly.
+> - **Storage really is private**: the signed URL fetches 200; the same object
+>   via the public URL and via a direct authenticated (anon-key) request both
+>   return 400.
+> - **List route leaks no markdown** (verified on the response body), and FTS
+>   finds a statement by a phrase present only in its body text.
+> - `recompute_snapshots` re-denominated history and reported
+>   `{base_currency: 'USD', recomputed: 1}`; DELETE removed the document and
+>   reported its movement count.
+> - `npx supabase db push`, `npm run typecheck`, `npm run build`,
+>   `npm run i18n:lint` all clean. Test data removed afterwards.
+>
+> **One real bug found by QA and fixed** (`fix(finance): keep field updates
+> when a transition is refused`): rejecting an illegal transition also
+> discarded the valid fields sent alongside it, which made the agent loop —
+> it saves the period, gets refused for not having imported yet, imports,
+> retries, and now fails for a *different* reason because the period was
+> thrown away. Field updates now apply while only the premature status is
+> refused, with `fields_saved` in the response.
+>
+> **Deviations from the plan below:**
+> - The base-currency migration does **not** convert history. Converting needs
+>   the target base from `installation_modules`, which is application state a
+>   migration shouldn't reach into (and which the owner may not have set yet).
+>   Existing rows are instead labelled `base_currency = 'MXN'` — true at the
+>   time — and the conversion runs through the app's `recompute_snapshots`
+>   action, so there is exactly ONE implementation of "re-denominate history"
+>   rather than one in SQL and a different one in TypeScript.
+> - Added a `base_currency` column on `finance_snapshots`, not in the original
+>   plan: without it there is no way to tell a stale figure from a correct one
+>   after the base changes, and the snapshot list would silently render old-base
+>   numbers with today's symbol.
+> - `GET` recomputes the latest close from raw balances and exposes it as
+>   `summary.latest_close`; the UI reads that instead of the stored columns,
+>   for the same reason.
 
 ## Goal
 
