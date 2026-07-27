@@ -1,0 +1,56 @@
+{
+  "_synthetic": "Datos inventados. Ninguna institución real emitió este documento.",
+  "account": "Hipoteca Ejemplo",
+  "doc_type": "credito",
+  "account_last4": "7788",
+  "currency": "MXN",
+  "period_start": "2026-03-01",
+  "period_end": "2026-03-31",
+  "opening_balance": 1842300.0,
+  "closing_balance": 1838145.2,
+  "notes": "Una mensualidad de 21,899.20 son CINCO movimientos, no uno. Sólo el abono a capital (4,154.80) baja la deuda; registrar el total como un gasto único infla el burn en ~17,700 y esconde que el saldo insoluto bajó.",
+  "extracted": {
+    "tasa_anual_fija": 10.75,
+    "plazo_meses": 240,
+    "mensualidades_pagadas": 63,
+    "proximo_pago": "2026-04-05",
+    "total_mensualidad": 21899.2
+  },
+  "transactions": [
+    {
+      "date": "2026-03-05",
+      "type": "pago_deuda",
+      "amount": 4154.8,
+      "description": "ABONO A CAPITAL MENSUALIDAD 063",
+      "counter_account": "Cuenta Ejemplo"
+    },
+    {
+      "date": "2026-03-05",
+      "type": "gasto",
+      "amount": 16503.1,
+      "description": "INTERESES ORDINARIOS DEL PERIODO",
+      "category": "intereses"
+    },
+    {
+      "date": "2026-03-05",
+      "type": "gasto",
+      "amount": 612.4,
+      "description": "SEGURO DE VIDA E INCAPACIDAD",
+      "category": "vivienda"
+    },
+    {
+      "date": "2026-03-05",
+      "type": "gasto",
+      "amount": 448.9,
+      "description": "SEGURO DE DANOS AL INMUEBLE",
+      "category": "vivienda"
+    },
+    {
+      "date": "2026-03-05",
+      "type": "gasto",
+      "amount": 180.0,
+      "description": "COMISION POR ADMINISTRACION",
+      "category": "comisiones"
+    }
+  ]
+}

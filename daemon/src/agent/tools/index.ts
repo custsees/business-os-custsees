@@ -2,6 +2,14 @@ import { createSdkMcpServer } from '@anthropic-ai/claude-agent-sdk'
 import { createTaskTool, updateTaskTool, queryTasksTool, createProjectTool, queryProjectsTool, updateProjectTool } from './tasks.js'
 import { queryEventsTool, createEventTool } from './calendar.js'
 import { addMovementTool, queryFinancesTool } from './finanzas.js'
+import {
+  listFinanceDocumentsTool,
+  readFinanceDocumentTool,
+  fetchFinanceDocumentTool,
+  updateFinanceDocumentTool,
+  importMovementsTool,
+  releaseStaleFinanceDocumentsTool,
+} from './finance-docs.js'
 import { notifyOwnerTool } from './notify.js'
 import { delegateToAgentTool } from './delegate.js'
 import { queryLocalEventSourcesTool, storeLocalEventsTool } from './local-events.js'
@@ -28,6 +36,12 @@ export const businessOsServer = createSdkMcpServer({
     createEventTool,
     addMovementTool,
     queryFinancesTool,
+    listFinanceDocumentsTool,
+    readFinanceDocumentTool,
+    fetchFinanceDocumentTool,
+    updateFinanceDocumentTool,
+    importMovementsTool,
+    releaseStaleFinanceDocumentsTool,
     notifyOwnerTool,
     delegateToAgentTool,
     queryLocalEventSourcesTool,
@@ -42,6 +56,8 @@ export const BUSINESS_OS_TOOL_IDS = [
   'create_project', 'query_projects', 'update_project',
   'query_events', 'create_event',
   'add_movement', 'query_finances',
+  'list_finance_documents', 'read_finance_document', 'fetch_finance_document',
+  'update_finance_document', 'import_movements', 'release_stale_finance_documents',
   'notify_owner',
   'query_local_event_sources', 'store_local_events',
   'search_history',

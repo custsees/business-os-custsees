@@ -132,6 +132,21 @@ const SECRET_PATTERNS = [
 ]
 
 /**
+ * Números de cuenta / tarjeta: 10-22 dígitos, con o sin separadores.
+ *
+ * Los patrones de arriba SOLO reconocen formas de credencial (TOKEN=, Bearer,
+ * sk-ant-, base64 largo) — ninguno tocaría jamás un número de cuenta. Desde que
+ * el agente lee estados de cuenta (PRP 03), su salida se persiste en Supabase
+ * (`conversations`) y se renderiza en el visor de transcripciones del Deck, así
+ * que un número completo ahí queda escrito para siempre.
+ *
+ * Cubre CLABE (18), tarjetas (13-19) y cuentas bancarias (10-16). NO redacta la
+ * forma enmascarada (••••1234): esa es exactamente la que el skill debe citar,
+ * y borrarla sería teatro de seguridad que elimina el único identificador útil.
+ */
+const ACCOUNT_NUMBER_PATTERN = /\b\d(?:[ -]?\d){9,21}\b/g
+
+/**
  * Redacta posibles credenciales del texto del agente ANTES de persistirlo
  * (chat/complete, run bus). Evita que un token acabe guardado en Supabase.
  */
@@ -145,5 +160,18 @@ export function redactSecrets(text: string): string {
       return `${match.slice(0, 8)}[REDACTED]`
     })
   }
+
+  // Pasada aparte, con su propio reemplazo: el de arriba conserva los primeros
+  // 8 caracteres (útil para identificar QUÉ token se filtró), que en un número
+  // de cuenta serían justo los dígitos que no deben quedar escritos. Aquí se
+  // conservan los ÚLTIMOS 4 — la parte que sí sirve y que ya es pública.
+  ACCOUNT_NUMBER_PATTERN.lastIndex = 0
+  redacted = redacted.replace(ACCOUNT_NUMBER_PATTERN, (match) => {
+    const digits = match.replace(/\D/g, '')
+    if (digits.length < 10) return match
+    log.warn({ digits: digits.length }, 'SECURITY: posible número de cuenta enmascarado en la salida del agente')
+    return `••••${digits.slice(-4)}`
+  })
+
   return redacted
 }

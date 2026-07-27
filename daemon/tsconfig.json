@@ -9,7 +9,15 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
-    "types": ["node"]
+    "types": ["node"],
+    // El daemon nunca usa el alias `@/` en su propio código. Está aquí porque
+    // daemon/test importa lógica PURA de la app (normalizador de comercios,
+    // huella de deduplicación, máquina de estados de documentos) para probarla
+    // en un solo lugar en vez de duplicarla — y esos archivos sí usan el alias.
+    // Duplicar el normalizador para no tocar este tsconfig sería exactamente la
+    // divergencia que ese archivo existe para evitar.
+    "baseUrl": ".",
+    "paths": { "@/*": ["../src/*"] }
   },
   "include": ["src", "test"]
 }
