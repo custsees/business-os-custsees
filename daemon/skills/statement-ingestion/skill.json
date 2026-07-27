@@ -1,0 +1,15 @@
+{
+  "name": "statement-ingestion",
+  "description": "Convierte estados de cuenta en PDF (banco, tarjeta, inversión, hipoteca, crédito de auto) en movimientos del ledger, en dos pasadas: rendición a markdown y luego estructuración.",
+  "category": "finance",
+  "tools": [
+    "list_finance_documents",
+    "read_finance_document",
+    "fetch_finance_document",
+    "update_finance_document",
+    "import_movements",
+    "release_stale_finance_documents",
+    "query_finances",
+    "Read"
+  ]
+}

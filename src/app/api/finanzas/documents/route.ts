@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { getUserRole } from '@/lib/auth-utils'
 import { getModuleState } from '@/lib/modules'
+import { forwardToDaemon } from '@/lib/daemon-proxy'
 import { deriveStage, deriveFailedAfter } from '@/features/finances/lib/document-stage'
 import type { FinanceDocument } from '@/features/finances/types/finances'
 
@@ -51,6 +52,34 @@ function throttled(): boolean {
   if (uploadHits.length >= UPLOAD_MAX_PER_WINDOW) return true
   uploadHits.push(now)
   return false
+}
+
+// ─── Auto-start ──────────────────────────────────────────────────────────────
+// Uploading a PDF should start processing in seconds, not whenever the sweep
+// next wakes. No new daemon endpoint is needed: the daemon already exposes
+// POST /schedule/:id/run, so the job's own prompt and agent are reused verbatim
+// and there is exactly one definition of "process pending documents".
+//
+// Coalesced with a short trailing debounce so dropping five PDFs produces ONE
+// run rather than five. (The daemon also refuses to start a job that's already
+// running, so this is belt-and-braces — but doing it here avoids five pointless
+// round trips.)
+//
+// Best-effort by construction: fired AFTER the row is committed, and
+// forwardToDaemon never throws. A daemon that's down means the document waits
+// for the sweep — exactly the old behavior — and the upload still succeeds.
+const INGEST_JOB_ID = 'finance-ingest'
+const TRIGGER_DEBOUNCE_MS = 3000
+let pendingTrigger: ReturnType<typeof setTimeout> | null = null
+
+function triggerIngest(): void {
+  if (pendingTrigger) return
+  pendingTrigger = setTimeout(() => {
+    pendingTrigger = null
+    void forwardToDaemon(`/schedule/${INGEST_JOB_ID}/run`, { method: 'POST' }).catch(() => {})
+  }, TRIGGER_DEBOUNCE_MS)
+  // Never keep the process alive just to nudge the daemon.
+  pendingTrigger.unref?.()
 }
 
 /** Row → API shape: derived stage, imported count, and NO markdown body. */
@@ -225,6 +254,8 @@ export async function POST(request: NextRequest) {
     await service.storage.from(BUCKET).remove([storagePath])
     return NextResponse.json({ error: insertError.message }, { status: 500 })
   }
+
+  triggerIngest()
 
   return NextResponse.json({ ok: true, document: toDocumentPayload(row, 0) }, { status: 201 })
 }
