@@ -1,0 +1,37 @@
+{
+  "_synthetic": "Datos inventados. Ninguna institución real emitió este documento.",
+  "account": "Tarjeta Ejemplo",
+  "doc_type": "credito",
+  "account_last4": "4471",
+  "currency": "MXN",
+  "period_start": "2026-02-11",
+  "period_end": "2026-03-10",
+  "opening_balance": 8420.0,
+  "closing_balance": 12998.5,
+  "notes": "Dos cargos IDÉNTICOS el 2026-02-11 (STARBUCKS #1234, 85.00). Ambos deben importarse: es el caso que justifica el ordinal en la huella de deduplicación.",
+  "extracted": {
+    "tasa_anual_ordinaria": 42.5,
+    "cat_sin_iva": 68.9,
+    "pago_minimo": 1300.0,
+    "pago_no_generar_intereses": 12998.5,
+    "fecha_limite_pago": "2026-03-28",
+    "limite_credito": 45000.0,
+    "credito_disponible": 32001.5,
+    "avisos": [
+      "A partir del 2026-05-01 la comisión por disposición de efectivo cambia de 4.5% a 6.0%."
+    ]
+  },
+  "transactions": [
+    { "date": "2026-02-11", "type": "gasto", "amount": 85.0, "description": "STARBUCKS #1234 CDMX", "category": "comida" },
+    { "date": "2026-02-11", "type": "gasto", "amount": 85.0, "description": "STARBUCKS #1234 CDMX", "category": "comida" },
+    { "date": "2026-02-13", "type": "gasto", "amount": 145.0, "description": "UBER TRIP 12/02 REF 889900", "category": "transporte" },
+    { "date": "2026-02-17", "type": "gasto", "amount": 1240.0, "description": "AMZN MKTP MX*2H34FG", "category": "otros" },
+    { "date": "2026-02-22", "type": "gasto", "amount": 320.0, "description": "FARMACIA SAN PABLO 8812", "category": "salud" },
+    { "date": "2026-02-28", "type": "gasto", "amount": 780.0, "description": "OXXO GAS 4471", "category": "transporte" },
+    { "date": "2026-03-05", "type": "gasto", "amount": 400.0, "description": "UBER EATS MX", "category": "comida" },
+    { "date": "2026-03-08", "type": "gasto", "amount": 299.0, "description": "NETFLIX.COM", "category": "suscripciones" },
+    { "date": "2026-03-10", "type": "gasto", "amount": 412.5, "description": "INTERES ORDINARIO DEL PERIODO", "category": "intereses" },
+    { "date": "2026-03-10", "type": "gasto", "amount": 700.0, "description": "COMISION ANUALIDAD TARJETA", "category": "comisiones" },
+    { "date": "2026-03-10", "type": "gasto", "amount": 112.0, "description": "IVA COMISION ANUALIDAD", "category": "comisiones" }
+  ]
+}
