@@ -237,6 +237,21 @@ export interface FinanceSummary {
   debts: { account: string; kind: FinanceAccountKind; balance_base: number }[]
   /** Investment-account balances from the latest close. */
   investments: { account: string; balance_base: number }[]
+  /**
+   * Latest close, RECOMPUTED in the current base from its raw balances.
+   * The UI reads these rather than the stored `*_base` columns: a close
+   * written before a base change is still denominated in the old base until
+   * `recompute_snapshots` runs, and rendering it with today's symbol would be
+   * a correct number labelled with the wrong currency.
+   */
+  latest_close: {
+    date: string
+    liquid_base: number | null
+    net_worth_base: number | null
+    delta_liquid_base: number | null
+    liquid_secondary: number | null
+    secondary_currency: BaseCurrency
+  } | null
 }
 
 export interface FinancesPayload {

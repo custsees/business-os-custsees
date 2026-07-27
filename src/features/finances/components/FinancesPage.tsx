@@ -28,7 +28,9 @@ const RANGES: { id: FinanceRange; label: string; word: string }[] = [
 
 const SECTION_TITLE = 'text-xs uppercase tracking-widest text-muted font-semibold flex items-center gap-2'
 
-function fmt(n: number, locale: Locale, currency = 'MXN') {
+// `currency` es obligatoria: antes era `= 'MXN'`, y ese default es como MXN
+// dejó de ser una elección de configuración para volverse un supuesto fijo.
+function fmt(n: number, locale: Locale, currency: string) {
   return formatCurrency(n, locale, currency)
 }
 function fmtDate(iso: string, locale: Locale) {
@@ -76,6 +78,11 @@ export function FinancesPage() {
 
   const { summary, snapshots, movements, accounts } = data
   const latest = snapshots[0] ?? null
+  // La base en la que vienen TODAS las cifras `*_base` del payload, y el
+  // cierre más reciente ya recalculado en esa base (el API no confía en las
+  // columnas guardadas, que pueden estar en una base anterior).
+  const baseCurrency = summary.base_currency
+  const close = summary.latest_close
 
   return (
     <div className="h-full overflow-y-auto p-4 md:p-6 space-y-5">
@@ -109,30 +116,31 @@ export function FinancesPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <KpiCard
           label={t('kpi.netWorth')} edu={t('edu.netWorth')}
-          value={latest?.liquid_mxn != null ? fmt(latest.liquid_mxn, locale) : '—'}
-          sub={latest?.liquid_usd != null ? `${fmt(latest.liquid_usd, locale, 'USD')} USD` : t('noClose')}
-          delta={latest?.delta_liquid_mxn}
+          value={close?.liquid_base != null ? fmt(close.liquid_base, locale, baseCurrency) : '—'}
+          sub={close?.liquid_secondary != null ? `${fmt(close.liquid_secondary, locale, close.secondary_currency)} ${close.secondary_currency}` : t('noClose')}
+          delta={close?.delta_liquid_base}
+          deltaCurrency={baseCurrency}
         />
         <KpiCard
           label={t('kpi.income')} edu={t('edu.income')} valueTone="text-success"
-          value={fmt(summary.income_range_mxn, locale)}
-          sub={summary.cashflow_range_mxn >= 0 ? t('cashFlowPositive', { amount: fmt(summary.cashflow_range_mxn, locale) }) : t('cashFlowNegative', { amount: fmt(summary.cashflow_range_mxn, locale) })}
+          value={fmt(summary.income_range_base, locale, baseCurrency)}
+          sub={summary.cashflow_range_base >= 0 ? t('cashFlowPositive', { amount: fmt(summary.cashflow_range_base, locale, baseCurrency) }) : t('cashFlowNegative', { amount: fmt(summary.cashflow_range_base, locale, baseCurrency) })}
         />
         <KpiCard
           label={t('kpi.expenses')} edu={t('edu.expenses')} valueTone="text-error"
-          value={fmt(summary.burn_range_mxn, locale)}
+          value={fmt(summary.burn_range_base, locale, baseCurrency)}
           sub={t('expensesRecorded', { count: movements.filter((m) => m.type === 'gasto').length })}
         />
         <KpiCard
           label={t('kpi.runway')} edu={t('edu.runway')}
           value={summary.runway_months != null ? t('runwayMonths', { n: summary.runway_months }) : '—'}
-          sub={summary.monthly_burn_mxn > 0 ? t('burnAverage', { amount: fmt(summary.monthly_burn_mxn, locale) }) : t('noBurnInRange')}
+          sub={summary.monthly_burn_base > 0 ? t('burnAverage', { amount: fmt(summary.monthly_burn_base, locale, baseCurrency) }) : t('noBurnInRange')}
           warn={summary.runway_low_confidence && summary.runway_months != null ? t('lowConfidenceEstimate') : undefined}
         />
       </div>
 
       {/* La ÚNICA gráfica */}
-      <IncomeExpenseCurve series={summary.series} days={summary.days} />
+      <IncomeExpenseCurve series={summary.series} days={summary.days} baseCurrency={summary.base_currency} />
 
       {/* Cuentas */}
       <section className="titanium-panel rounded-2xl p-4 space-y-3">
@@ -192,8 +200,11 @@ function RangeToggle({ value, onChange }: { value: FinanceRange; onChange: (r: F
   )
 }
 
-function KpiCard({ label, value, sub, delta, edu, warn, valueTone }: {
-  label: string; value: string; sub?: string; delta?: number | null; edu?: string; warn?: string; valueTone?: string
+function KpiCard({ label, value, sub, delta, deltaCurrency, edu, warn, valueTone }: {
+  label: string; value: string; sub?: string; delta?: number | null
+  /** Requerida cuando hay `delta`: la cifra viene en la base, no siempre MXN. */
+  deltaCurrency?: string
+  edu?: string; warn?: string; valueTone?: string
 }) {
   const t = useTranslations('finances')
   const locale = useLocale() as Locale
@@ -206,7 +217,7 @@ function KpiCard({ label, value, sub, delta, edu, warn, valueTone }: {
       <p className="text-[11px] text-muted mt-0.5 tabular-nums">
         {delta != null && (
           <span className={delta >= 0 ? 'text-success' : 'text-error'}>
-            {delta >= 0 ? '+' : ''}{fmt(delta, locale)} {t('vsPrevious')} ·{' '}
+            {delta >= 0 ? '+' : ''}{fmt(delta, locale, deltaCurrency ?? 'USD')} {t('vsPrevious')} ·{' '}
           </span>
         )}
         {sub}
@@ -261,17 +272,17 @@ function CategoryBars({ summary }: { summary: FinanceSummary }) {
   if (!cats.length) {
     return <EmptyHint title={t('noExpensesInRange')} body={t('noExpensesInRangeBody')} />
   }
-  const max = cats[0].total_mxn
+  const max = cats[0].total_base
   return (
     <div className="space-y-2">
       {cats.map((c) => (
         <div key={c.category}>
           <div className="flex items-center justify-between text-xs mb-0.5">
             <span className="text-foreground/80">{categoryLabel(c.category, t)}</span>
-            <span className="tabular-nums text-muted">{fmt(c.total_mxn, locale)} · {c.count}</span>
+            <span className="tabular-nums text-muted">{fmt(c.total_base, locale, summary.base_currency)} · {c.count}</span>
           </div>
           <div className="h-1.5 rounded-full bg-card overflow-hidden">
-            <div className="h-full rounded-full" style={{ width: `${Math.max(4, (c.total_mxn / max) * 100)}%`, backgroundColor: categoryColor(c.category) }} />
+            <div className="h-full rounded-full" style={{ width: `${Math.max(4, (c.total_base / max) * 100)}%`, backgroundColor: categoryColor(c.category) }} />
           </div>
         </div>
       ))}
@@ -286,17 +297,17 @@ function IncomeBars({ summary }: { summary: FinanceSummary }) {
   if (!src.length) {
     return <EmptyHint title={t('noIncomeInRange')} body={t('noIncomeInRangeBody')} />
   }
-  const max = src[0].total_mxn
+  const max = src[0].total_base
   return (
     <div className="space-y-2">
       {src.map((s) => (
         <div key={s.category}>
           <div className="flex items-center justify-between text-xs mb-0.5">
             <span className="text-foreground/80">{categoryLabel(s.category, t)}</span>
-            <span className="tabular-nums text-muted">{fmt(s.total_mxn, locale)} · {s.count}</span>
+            <span className="tabular-nums text-muted">{fmt(s.total_base, locale, summary.base_currency)} · {s.count}</span>
           </div>
           <div className="h-1.5 rounded-full bg-card overflow-hidden">
-            <div className="h-full rounded-full" style={{ width: `${Math.max(4, (s.total_mxn / max) * 100)}%`, backgroundColor: incomeColor(s.category) }} />
+            <div className="h-full rounded-full" style={{ width: `${Math.max(4, (s.total_base / max) * 100)}%`, backgroundColor: incomeColor(s.category) }} />
           </div>
         </div>
       ))}
@@ -354,14 +365,14 @@ function SnapshotRow({ snapshot }: { snapshot: FinanceSnapshot }) {
       <span className="text-[11px] text-muted tabular-nums w-14 shrink-0">{fmtDate(snapshot.snapshot_date, locale)}</span>
       <span className="flex-1 min-w-0 truncate text-foreground/85">
         {t('liquidNetWorth', {
-          liquid: snapshot.liquid_mxn != null ? fmt(snapshot.liquid_mxn, locale) : '—',
-          netWorth: snapshot.net_worth_mxn != null ? fmt(snapshot.net_worth_mxn, locale) : '—',
+          liquid: snapshot.liquid_base != null ? fmt(snapshot.liquid_base, locale, snapshot.base_currency) : '—',
+          netWorth: snapshot.net_worth_base != null ? fmt(snapshot.net_worth_base, locale, snapshot.base_currency) : '—',
         })}
         {snapshot.notes && <span className="text-muted"> · {snapshot.notes}</span>}
       </span>
-      {snapshot.delta_liquid_mxn != null && (
-        <span className={`tabular-nums text-xs shrink-0 ${snapshot.delta_liquid_mxn >= 0 ? 'text-success' : 'text-error'}`}>
-          {snapshot.delta_liquid_mxn >= 0 ? '+' : ''}{fmt(snapshot.delta_liquid_mxn, locale)}
+      {snapshot.delta_liquid_base != null && (
+        <span className={`tabular-nums text-xs shrink-0 ${snapshot.delta_liquid_base >= 0 ? 'text-success' : 'text-error'}`}>
+          {snapshot.delta_liquid_base >= 0 ? '+' : ''}{fmt(snapshot.delta_liquid_base, locale, snapshot.base_currency)}
         </span>
       )}
     </div>

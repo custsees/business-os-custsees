@@ -11,7 +11,7 @@ import { formatDate } from '@/lib/format/date'
 import type { Locale } from '@/i18n/config'
 import type { FinanceAccount, FinanceRecurring } from '../types/finances'
 
-function fmt(n: number, locale: Locale, currency = 'MXN') {
+function fmt(n: number, locale: Locale, currency: string) {
   return formatCurrency(n, locale, currency)
 }
 
@@ -63,7 +63,7 @@ export function CobrosPage() {
         </div>
         <div className="text-right">
           <p className="text-[10px] uppercase tracking-widest text-muted font-semibold">{t('totalMonthly')}</p>
-          <p className="text-xl font-bold tabular-nums">{fmt(summary.recurring_monthly_mxn, locale)}</p>
+          <p className="text-xl font-bold tabular-nums">{fmt(summary.recurring_monthly_base, locale, summary.base_currency)}</p>
           <p className="text-[10px] text-muted">{t('monthlyProrated')}</p>
         </div>
       </div>
