@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { getUserRole } from '@/lib/auth-utils'
+import { getModuleState } from '@/lib/modules'
 import {
   EXPENSE_CATEGORIES,
   INCOME_SOURCES,
@@ -27,6 +28,13 @@ import {
  * Auth (ambos métodos): sesión Supabase con rol owner/admin, O bearer
  * OPENCLAW_GATEWAY_TOKEN (agentes headless).
  */
+
+/** Message the disabled-module 404 carries, so an agent can report the real reason. */
+const MODULE_DISABLED_MESSAGE = 'The finances module is disabled for this installation'
+
+async function moduleEnabled(): Promise<boolean> {
+  return (await getModuleState('finances')).enabled
+}
 
 async function isAuthorized(request: Request): Promise<boolean> {
   const authHeader = request.headers.get('authorization')
@@ -98,6 +106,13 @@ async function getLiveFx(latestSnapshotFx: FinanceFx | null): Promise<FxResult> 
 export async function GET(request: Request) {
   if (!(await isAuthorized(request))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+  // 404 (not 403) when the installation doesn't run finances: a module that
+  // isn't part of this installation should look absent, not forbidden. Applies
+  // to bearer callers too, so the agent's tools report it honestly instead of
+  // hallucinating around a silent failure (PRP 01).
+  if (!(await moduleEnabled())) {
+    return NextResponse.json({ error: MODULE_DISABLED_MESSAGE }, { status: 404 })
   }
 
   const { searchParams } = new URL(request.url)
@@ -278,6 +293,13 @@ interface AddRecurringBody {
 export async function POST(request: Request) {
   if (!(await isAuthorized(request))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+  // 404 (not 403) when the installation doesn't run finances: a module that
+  // isn't part of this installation should look absent, not forbidden. Applies
+  // to bearer callers too, so the agent's tools report it honestly instead of
+  // hallucinating around a silent failure (PRP 01).
+  if (!(await moduleEnabled())) {
+    return NextResponse.json({ error: MODULE_DISABLED_MESSAGE }, { status: 404 })
   }
 
   let body: { action?: string; movement?: AddMovementBody; snapshot?: AddSnapshotBody; recurring?: AddRecurringBody }

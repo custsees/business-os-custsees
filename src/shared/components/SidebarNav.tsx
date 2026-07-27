@@ -19,6 +19,8 @@ import {
   Radar,
 } from 'lucide-react'
 import { canAccessRoute } from '@/lib/permissions'
+import { useModules } from '@/shared/hooks/useModules'
+import type { ModuleId } from '@/lib/modules'
 import { useIsMobile } from '@/shared/hooks/useMediaQuery'
 import { useDrawStore } from '@/features/draw/stores/draw-store'
 import { useSearchStore } from '@/features/search/components'
@@ -32,15 +34,18 @@ const NAV_LINKS = [
   // Settings (para descubribilidad), pero owner/admin lo quieren siempre
   // visible en el sidebar, no a 2 clics de distancia.
   // labelKey resolves against the 'nav' message namespace (see src/messages/*.json).
+  // `module` (optional) gates the entry on installation_modules — a surface
+  // this installation doesn't run is hidden entirely (PRP 01). Entries with no
+  // `module` are always present.
   { href: '/chat', labelKey: 'chat', icon: Bot },
   { href: '/deck', labelKey: 'deck', icon: Radar },
   { href: '/board', labelKey: 'board', icon: LayoutGrid },
   { href: '/calendar', labelKey: 'calendar', icon: CalendarDays },
   { href: '/draw3', labelKey: 'canvas', icon: Sparkles },
   { href: '/segundo-cerebro', labelKey: 'brain', icon: Brain },
-  { href: '/finanzas', labelKey: 'finances', icon: Wallet },
+  { href: '/finanzas', labelKey: 'finances', icon: Wallet, module: 'finances' },
   { href: '/ops', labelKey: 'ops', icon: Activity },
-] as const
+] as const satisfies readonly { href: string; labelKey: string; icon: unknown; module?: ModuleId }[]
 
 interface SidebarNavProps {
   members?: Profile[]
@@ -55,6 +60,9 @@ export function SidebarNav({ collapsed = false }: SidebarNavProps) {
   const isMobile = useIsMobile()
   const closeLeftSidebar = useLayoutStore((s) => s.closeLeftSidebar)
   const lastPageId = useDrawStore((s) => s.lastPageId)
+  // Hides surfaces this installation doesn't run (PRP 01). Optimistic-visible
+  // while loading — the real gate is server-side, so this is cosmetic only.
+  const { isEnabled: isModuleEnabled } = useModules()
 
   // En móvil el sidebar es un overlay: al elegir cualquier sección debe
   // cerrarse solo (antes quedaba abierto tapando la página elegida). En
@@ -100,7 +108,10 @@ export function SidebarNav({ collapsed = false }: SidebarNavProps) {
 
       {/* Navigation Links (grouped by section) */}
       <div className={collapsed ? 'flex w-full flex-col items-center gap-1 px-2 pt-2 pb-2' : 'px-3 pt-2 pb-2 space-y-2'}>
-        {NAV_LINKS.filter(({ href }) => canAccessRoute(href, role)).map(({ href: rawHref, labelKey, icon: Icon }) => {
+        {NAV_LINKS
+          .filter(({ href }) => canAccessRoute(href, role))
+          .filter((link) => !('module' in link) || isModuleEnabled(link.module))
+          .map(({ href: rawHref, labelKey, icon: Icon }) => {
           const href =
             rawHref === '/draw3' && lastPageId ? `${rawHref}/${lastPageId}` : rawHref
           const isActive = pathname === rawHref || pathname.startsWith(`${rawHref}/`)

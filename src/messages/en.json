@@ -86,7 +86,13 @@
         "cronRuns": "Cron runs"
       },
       "weekday": {
-        "sun": "S", "mon": "M", "tue": "T", "wed": "W", "thu": "T", "fri": "F", "sat": "S"
+        "sun": "S",
+        "mon": "M",
+        "tue": "T",
+        "wed": "W",
+        "thu": "T",
+        "fri": "F",
+        "sat": "S"
       },
       "less": "less",
       "more": "more",
@@ -246,10 +252,22 @@
       "greeting": "Hi{name}",
       "subtitle": "What are we working on today?",
       "starters": {
-        "board": { "label": "Board pending tasks", "prompt": "What tasks do I have pending on the board?" },
-        "calendar": { "label": "My calendar", "prompt": "What do I have scheduled this week?" },
-        "newTask": { "label": "Create a task", "prompt": "Create a task: " },
-        "planWeek": { "label": "Plan my week", "prompt": "Help me plan and prioritize my week" }
+        "board": {
+          "label": "Board pending tasks",
+          "prompt": "What tasks do I have pending on the board?"
+        },
+        "calendar": {
+          "label": "My calendar",
+          "prompt": "What do I have scheduled this week?"
+        },
+        "newTask": {
+          "label": "Create a task",
+          "prompt": "Create a task: "
+        },
+        "planWeek": {
+          "label": "Plan my week",
+          "prompt": "Help me plan and prioritize my week"
+        }
       }
     },
     "composer": {
@@ -933,8 +951,14 @@
   "cerebro": {
     "title": "Artificial Brain",
     "rooms": {
-      "neuronas": { "label": "Neuronas", "hint": "What it knows (KNOWS)" },
-      "acciones": { "label": "Acciones", "hint": "What it does & what it costs (OPERATES)" }
+      "neuronas": {
+        "label": "Neuronas",
+        "hint": "What it knows (KNOWS)"
+      },
+      "acciones": {
+        "label": "Acciones",
+        "hint": "What it does & what it costs (OPERATES)"
+      }
     },
     "graphStats": "{nodes} nodes · {links} links · {isolated} isolated",
     "searchPlaceholder": "Search the brain…",
@@ -955,9 +979,18 @@
       "connection": "Connections"
     },
     "synthesisModes": {
-      "brief": { "label": "Decision brief", "hint": "Context → options → recommendation → next action" },
-      "simple": { "label": "Explained simply", "hint": "Navigable HTML a beginner could understand" },
-      "journey": { "label": "Journey", "hint": "Chronological story across the chosen nodes" }
+      "brief": {
+        "label": "Decision brief",
+        "hint": "Context → options → recommendation → next action"
+      },
+      "simple": {
+        "label": "Explained simply",
+        "hint": "Navigable HTML a beginner could understand"
+      },
+      "journey": {
+        "label": "Journey",
+        "hint": "Chronological story across the chosen nodes"
+      }
     },
     "backInChain": "Back in chain",
     "daysUntouched": "{n}d untouched",
@@ -1059,12 +1092,30 @@
       "infra": "Infra"
     },
     "anatomia": {
-      "sintesis": { "label": "Synthesis", "descripcion": "The brain's voice: they distill everything and talk to you" },
-      "sentidos": { "label": "Senses", "descripcion": "They perceive the world and the state of the business" },
-      "reflejos": { "label": "Reflexes", "descripcion": "They act on a stimulus without going through the cortex" },
-      "aprendizaje": { "label": "Learning", "descripcion": "They rewrite and train themselves (plasticity)" },
-      "centinelas": { "label": "Sentinels", "descripcion": "They watch; judged by standing risk, not by frequency" },
-      "personal": { "label": "Personal", "descripcion": "They shape the owner, not the business" }
+      "sintesis": {
+        "label": "Synthesis",
+        "descripcion": "The brain's voice: they distill everything and talk to you"
+      },
+      "sentidos": {
+        "label": "Senses",
+        "descripcion": "They perceive the world and the state of the business"
+      },
+      "reflejos": {
+        "label": "Reflexes",
+        "descripcion": "They act on a stimulus without going through the cortex"
+      },
+      "aprendizaje": {
+        "label": "Learning",
+        "descripcion": "They rewrite and train themselves (plasticity)"
+      },
+      "centinelas": {
+        "label": "Sentinels",
+        "descripcion": "They watch; judged by standing risk, not by frequency"
+      },
+      "personal": {
+        "label": "Personal",
+        "descripcion": "They shape the owner, not the business"
+      }
     }
   },
   "ops": {
@@ -1412,6 +1463,33 @@
         "constrainProportions": "Constrain proportions",
         "duplicateByDragging": "Duplicate by dragging"
       }
+    },
+    "modules": {
+      "title": "Modules",
+      "subtitle": "Which surfaces this installation runs. Turning one off hides it everywhere — nav, page and API.",
+      "loading": "Loading modules…",
+      "loadError": "Could not load modules: {error}",
+      "saveError": "Could not save the change",
+      "confirm": "Confirm",
+      "toggleAria": "Enable or disable {module}",
+      "names": {
+        "finances": "Finances"
+      },
+      "descriptions": {
+        "finances": "Household money: accounts, movements, statements and monthly closes."
+      },
+      "modes": {
+        "family": "Family",
+        "business": "Business"
+      },
+      "fieldMode": "Mode",
+      "fieldModeHint": "Family adds statements and the balance sheet. Business keeps the plain ledger.",
+      "fieldBaseCurrency": "Base currency",
+      "fieldBaseCurrencyHint": "The currency every total is calculated in — not just how amounts are displayed.",
+      "confirmDisableTitle": "Turn off this module?",
+      "confirmDisableBody": "{module} will disappear from the sidebar, its page will redirect and its API will stop responding. Nothing is deleted — turning it back on restores everything.",
+      "confirmCurrencyTitle": "Change the base currency?",
+      "confirmCurrencyBody": "Every total will be recalculated in {currency}. This changes the numbers themselves, not only the symbol shown."
     }
   },
   "shared": {

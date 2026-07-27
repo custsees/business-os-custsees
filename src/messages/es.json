@@ -86,7 +86,13 @@
         "cronRuns": "Corridas de cron"
       },
       "weekday": {
-        "sun": "D", "mon": "L", "tue": "M", "wed": "M", "thu": "J", "fri": "V", "sat": "S"
+        "sun": "D",
+        "mon": "L",
+        "tue": "M",
+        "wed": "M",
+        "thu": "J",
+        "fri": "V",
+        "sat": "S"
       },
       "less": "menos",
       "more": "más",
@@ -246,10 +252,22 @@
       "greeting": "Hola{name}",
       "subtitle": "¿En qué trabajamos hoy?",
       "starters": {
-        "board": { "label": "Pendientes del board", "prompt": "¿Qué tareas tengo pendientes en el board?" },
-        "calendar": { "label": "Mi calendario", "prompt": "¿Qué tengo agendado esta semana?" },
-        "newTask": { "label": "Crear una tarea", "prompt": "Crea una tarea: " },
-        "planWeek": { "label": "Organiza mi semana", "prompt": "Ayúdame a planear y priorizar mi semana" }
+        "board": {
+          "label": "Pendientes del board",
+          "prompt": "¿Qué tareas tengo pendientes en el board?"
+        },
+        "calendar": {
+          "label": "Mi calendario",
+          "prompt": "¿Qué tengo agendado esta semana?"
+        },
+        "newTask": {
+          "label": "Crear una tarea",
+          "prompt": "Crea una tarea: "
+        },
+        "planWeek": {
+          "label": "Organiza mi semana",
+          "prompt": "Ayúdame a planear y priorizar mi semana"
+        }
       }
     },
     "composer": {
@@ -933,8 +951,14 @@
   "cerebro": {
     "title": "Artificial Brain",
     "rooms": {
-      "neuronas": { "label": "Neuronas", "hint": "What it knows (KNOWS)" },
-      "acciones": { "label": "Acciones", "hint": "What it does & what it costs (OPERATES)" }
+      "neuronas": {
+        "label": "Neuronas",
+        "hint": "What it knows (KNOWS)"
+      },
+      "acciones": {
+        "label": "Acciones",
+        "hint": "What it does & what it costs (OPERATES)"
+      }
     },
     "graphStats": "{nodes} nodes · {links} links · {isolated} isolated",
     "searchPlaceholder": "Search the brain…",
@@ -955,9 +979,18 @@
       "connection": "Conexiones"
     },
     "synthesisModes": {
-      "brief": { "label": "Brief de decisión", "hint": "Contexto → opciones → recomendación → siguiente acción" },
-      "simple": { "label": "Explicado simple", "hint": "HTML navegable para que un principiante lo entienda" },
-      "journey": { "label": "Journey", "hint": "Historia cronológica que cruza los nodos elegidos" }
+      "brief": {
+        "label": "Brief de decisión",
+        "hint": "Contexto → opciones → recomendación → siguiente acción"
+      },
+      "simple": {
+        "label": "Explicado simple",
+        "hint": "HTML navegable para que un principiante lo entienda"
+      },
+      "journey": {
+        "label": "Journey",
+        "hint": "Historia cronológica que cruza los nodos elegidos"
+      }
     },
     "backInChain": "Atrás en la cadena",
     "daysUntouched": "{n}d sin tocar",
@@ -1059,12 +1092,30 @@
       "infra": "Infra"
     },
     "anatomia": {
-      "sintesis": { "label": "Síntesis", "descripcion": "La voz del cerebro: destilan todo y te hablan" },
-      "sentidos": { "label": "Sentidos", "descripcion": "Perciben el mundo y el estado del negocio" },
-      "reflejos": { "label": "Reflejos", "descripcion": "Actúan ante un estímulo sin pasar por la corteza" },
-      "aprendizaje": { "label": "Aprendizaje", "descripcion": "Se reescriben y se entrenan a sí mismos (plasticidad)" },
-      "centinelas": { "label": "Centinelas", "descripcion": "Vigilan; se juzgan por el riesgo latente, no por frecuencia" },
-      "personal": { "label": "Personal", "descripcion": "Moldean al dueño, no al negocio" }
+      "sintesis": {
+        "label": "Síntesis",
+        "descripcion": "La voz del cerebro: destilan todo y te hablan"
+      },
+      "sentidos": {
+        "label": "Sentidos",
+        "descripcion": "Perciben el mundo y el estado del negocio"
+      },
+      "reflejos": {
+        "label": "Reflejos",
+        "descripcion": "Actúan ante un estímulo sin pasar por la corteza"
+      },
+      "aprendizaje": {
+        "label": "Aprendizaje",
+        "descripcion": "Se reescriben y se entrenan a sí mismos (plasticidad)"
+      },
+      "centinelas": {
+        "label": "Centinelas",
+        "descripcion": "Vigilan; se juzgan por el riesgo latente, no por frecuencia"
+      },
+      "personal": {
+        "label": "Personal",
+        "descripcion": "Moldean al dueño, no al negocio"
+      }
     }
   },
   "ops": {
@@ -1412,6 +1463,33 @@
         "constrainProportions": "Restringir proporciones",
         "duplicateByDragging": "Duplicar arrastrando"
       }
+    },
+    "modules": {
+      "title": "Módulos",
+      "subtitle": "Qué superficies corre esta instalación. Apagar una la oculta en todos lados: menú, página y API.",
+      "loading": "Cargando módulos…",
+      "loadError": "No se pudieron cargar los módulos: {error}",
+      "saveError": "No se pudo guardar el cambio",
+      "confirm": "Confirmar",
+      "toggleAria": "Activar o desactivar {module}",
+      "names": {
+        "finances": "Finanzas"
+      },
+      "descriptions": {
+        "finances": "Dinero del hogar: cuentas, movimientos, estados de cuenta y cierres mensuales."
+      },
+      "modes": {
+        "family": "Familia",
+        "business": "Negocio"
+      },
+      "fieldMode": "Modo",
+      "fieldModeHint": "Familia agrega estados de cuenta y balance. Negocio deja el registro simple.",
+      "fieldBaseCurrency": "Moneda base",
+      "fieldBaseCurrencyHint": "La moneda en la que se calculan todos los totales, no solo cómo se muestran.",
+      "confirmDisableTitle": "¿Apagar este módulo?",
+      "confirmDisableBody": "{module} desaparecerá del menú, su página redirigirá y su API dejará de responder. No se borra nada: al volver a encenderlo todo regresa.",
+      "confirmCurrencyTitle": "¿Cambiar la moneda base?",
+      "confirmCurrencyBody": "Todos los totales se recalcularán en {currency}. Esto cambia los números mismos, no solo el símbolo que se muestra."
     }
   },
   "shared": {
