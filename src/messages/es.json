@@ -285,7 +285,12 @@
       "stopTitle": "Detener (Esc)",
       "stopAria": "Detener respuesta",
       "sendMessage": "Enviar mensaje",
-      "footerHint": "Enter enviar · Shift+Enter nueva linea · Esc detener · / comandos"
+      "footerHint": "Enter enviar · Shift+Enter nueva linea · Esc detener · / comandos",
+      "statementsAttached": "(Adjunte estos estados de cuenta: {files}. Ya estan subidos y en la cola de procesamiento.)",
+      "statementsForbidden": "Las finanzas son solo para el dueno y administradores, asi que no pude subir ese estado de cuenta.",
+      "statementsFailed": "No se pudieron subir: {files}",
+      "processStatements": "Procesa los {count} estado(s) de cuenta que acabo de subir.",
+      "removeAttachment": "Quitar adjunto"
     },
     "sessions": {
       "title": "Conversaciones",
@@ -958,7 +963,83 @@
       "documentosSoonBody": "Aquí vas a poder subir los PDF de tus bancos, tarjetas y créditos para que el agente los convierta en movimientos. Por ahora, pídeselo por chat."
     },
     "fxRate": "FX 1 {secondary} = {rate} {base}",
-    "debtsOwed": "Deudas (lo que se debe)"
+    "debtsOwed": "Deudas (lo que se debe)",
+    "documents": {
+      "dropTitle": "Arrastra tus estados de cuenta en PDF",
+      "dropBody": "Banco, tarjeta, inversion, hipoteca o credito de auto. El agente los lee y los convierte en movimientos: tu no capturas nada.",
+      "uploading": "Subiendo...",
+      "uploadedN": "{n} archivo(s) en cola",
+      "duplicateN": "{n} ya estaba(n) subido(s)",
+      "onlyPdf": "{n} archivo(s) ignorado(s): solo se aceptan PDF",
+      "searchPlaceholder": "Busca dentro del texto de tus estados de cuenta...",
+      "noMatches": "Ningun estado de cuenta coincide",
+      "noMatchesBody": "La busqueda mira dentro del texto transcrito, no solo los nombres de archivo.",
+      "emptyTitle": "Todavia no subes ningun estado de cuenta",
+      "emptyBody": "Arrastra un PDF aqui arriba, o mandaselo al agente por chat. En segundos empieza a procesarse.",
+      "noAccount": "Cuenta sin identificar",
+      "viewText": "Ver texto",
+      "openPdf": "Abrir PDF",
+      "delete": "Eliminar",
+      "cancel": "Cancelar",
+      "renditionWarning": "Esto es la transcripcion que hizo el modelo, no el documento original. Ante cualquier duda, abre el PDF.",
+      "noText": "Este documento todavia no tiene transcripcion.",
+      "deleteTitle": "Eliminar este estado de cuenta?",
+      "deleteBody": "Se elimina \"{file}\" y los {n} movimiento(s) que genero. Esto no se puede deshacer.",
+      "deleteConfirm": "Eliminar",
+      "deleted": "\"{file}\" eliminado junto con {n} movimiento(s)",
+      "deleteFailed": "No se pudo eliminar",
+      "retry": "Procesar ahora",
+      "retryHint": "Vuelve a disparar el procesamiento. Normalmente arranca solo al subir.",
+      "retryQueued": "Procesamiento disparado",
+      "retryFailed": "No se pudo disparar el procesamiento",
+      "pdfFailed": "No se pudo abrir el PDF",
+      "textFailed": "No se pudo cargar la transcripcion",
+      "batchTitle": "{n} archivos subidos",
+      "batchCounts": "{ok} en cola / {dupes} duplicado(s) / {failed} con error",
+      "dismiss": "Ocultar",
+      "importingCount": "{n} movimientos importados...",
+      "importResult": "{imported} importados / {skipped} duplicados omitidos",
+      "stalledQueued": "Sigue en cola. Puede que el procesador este apagado.",
+      "stalledProcessing": "Lleva demasiado tiempo procesando; parece atorado.",
+      "stalledHint": "El barrido lo va a recuperar, o puedes dispararlo tu con \"Procesar ahora\".",
+      "stage": {
+        "queued": "En cola",
+        "rendering": "Transcribiendo",
+        "extracting": "Extrayendo",
+        "importing": "Importando",
+        "done": "Listo"
+      }
+    },
+    "debts": {
+      "netWorth": "Patrimonio neto",
+      "netWorthSub": "Liquido + inversiones - deudas",
+      "debtTotal": "Deuda total",
+      "debtSub": "{n} cuenta(s) de deuda",
+      "investments": "Inversiones",
+      "investmentsSub": "{n} cuenta(s)",
+      "debtsTitle": "Deudas",
+      "investmentsTitle": "Inversiones"
+    },
+    "export": "CSV",
+    "exportHint": "Descarga estos movimientos en CSV",
+    "fromStatement": "de estado de cuenta",
+    "fromStatementHint": "Importado de un PDF: abre Documentos para ver cual",
+    "sourceFilter": {
+      "all": "Todos",
+      "imported": "Importados",
+      "captured": "Capturados"
+    },
+    "accountKind": {
+      "banco": "Banco",
+      "credito": "Tarjeta",
+      "wallet": "Wallet",
+      "efectivo": "Efectivo",
+      "revenue": "Ingresos",
+      "por_cobrar": "Por cobrar",
+      "inversion": "Inversion",
+      "hipoteca": "Hipoteca",
+      "credito_auto": "Credito auto"
+    }
   },
   "cerebro": {
     "title": "Artificial Brain",

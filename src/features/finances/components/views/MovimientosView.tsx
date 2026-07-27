@@ -1,8 +1,10 @@
 'use client'
 
+import { useState } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import {
   Wallet, TrendingDown, TrendingUp, HandCoins, ArrowLeftRight, RefreshCw,
+  FileText, Download,
 } from 'lucide-react'
 import { accountColor } from '../../lib/financeColors'
 import { categoryLabel } from '../../lib/financeCategoryLabels'
@@ -24,25 +26,80 @@ const RANGE_WORD: Record<FinanceRange, string> = {
   '30d': 'days30', '3m': 'months3', '6m': 'months6', '12m': 'months12',
 }
 
-export function MovimientosView({ data, range }: { data: FinancesPayload; range: FinanceRange }) {
+type Source = 'all' | 'imported' | 'captured'
+
+export function MovimientosView({ data, range, onGoToDocuments }: {
+  data: FinancesPayload
+  range: FinanceRange
+  onGoToDocuments?: (documentId: string) => void
+}) {
   const t = useTranslations('finances')
+  const [source, setSource] = useState<Source>('all')
+
+  // An import silently moves net worth, category totals and the curve, so the
+  // two provenance stories — a number the human dictated vs. one a model read
+  // off a PDF — have to be separable when something looks wrong.
+  const filtered = data.movements.filter((m) =>
+    source === 'all' ? true
+      : source === 'imported' ? !!m.source_document_id
+        : !m.source_document_id,
+  )
+
   return (
     <section className="titanium-panel rounded-2xl p-4 space-y-3">
-      <h2 className={SECTION_TITLE}>{t('movementsLast', { range: t(`ranges.${RANGE_WORD[range]}`) })}</h2>
-      <MovementsList movements={data.movements} />
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <h2 className={SECTION_TITLE}>{t('movementsLast', { range: t(`ranges.${RANGE_WORD[range]}`) })}</h2>
+        <div className="flex items-center gap-2">
+          <div className="flex gap-0.5 rounded-lg bg-card p-0.5">
+            {(['all', 'imported', 'captured'] as Source[]).map((s) => (
+              <button
+                key={s}
+                onClick={() => setSource(s)}
+                className={`px-2 py-1 rounded-md text-[11px] font-medium transition-colors ${
+                  source === s ? 'bg-primary/20 text-primary' : 'text-muted hover:text-foreground'
+                }`}
+              >
+                {t(`sourceFilter.${s}`)}
+              </button>
+            ))}
+          </div>
+          <ExportButton range={range} source={source} />
+        </div>
+      </div>
+      <MovementsList movements={filtered} onGoToDocuments={onGoToDocuments} />
     </section>
   )
 }
 
-function MovementsList({ movements }: { movements: FinanceMovement[] }) {
+/**
+ * CSV of the current range and filter. Financial records with no export is
+ * lock-in on the family's own data — and it's the cheapest trust-builder here.
+ */
+function ExportButton({ range, source }: { range: FinanceRange; source: Source }) {
+  const t = useTranslations('finances')
+  const href = `/api/finanzas/export?range=${range}${source !== 'all' ? `&source=${source}` : ''}`
+  return (
+    <a
+      href={href}
+      download
+      className="nav-item text-[11px] border border-border-subtle px-2.5 py-1 rounded-lg"
+      title={t('exportHint')}
+    >
+      <Download size={12} /> {t('export')}
+    </a>
+  )
+}
+
+function MovementsList({ movements, onGoToDocuments }: {
+  movements: FinanceMovement[]
+  onGoToDocuments?: (documentId: string) => void
+}) {
   const t = useTranslations('finances')
   const locale = useLocale() as Locale
   if (!movements.length) return <EmptyHint title={t('noMovementsInRange')} body={t('noMovementsInRangeBody')} />
   return (
     <div className="space-y-1">
-      {/* Cap kept from the pre-rail page on purpose: PRP 05 is a MOVE, and
-          filtering/search for this view is PRP 06's scope. */}
-      {movements.slice(0, 40).map((m) => {
+      {movements.slice(0, 200).map((m) => {
         const meta = MOVEMENT_META[m.type] ?? MOVEMENT_META.ajuste
         const Icon = meta.icon
         return (
@@ -57,6 +114,19 @@ function MovementsList({ movements }: { movements: FinanceMovement[] }) {
                 {m.type === 'ajuste' && t('movementType.adjustment')}
                 {m.note && <span className="text-muted"> · {m.note}</span>}
               </span>
+              {/* Where this row came from. Clickable when it came from a
+                  statement, so "where did this come from?" is one click and
+                  the original PDF is one more. */}
+              {m.source_document_id && (
+                <button
+                  type="button"
+                  onClick={() => onGoToDocuments?.(m.source_document_id!)}
+                  className="mt-0.5 inline-flex items-center gap-1 rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] text-primary hover:bg-primary/20"
+                  title={t('fromStatementHint')}
+                >
+                  <FileText size={9} /> {t('fromStatement')}
+                </button>
+              )}
               {m.account_name && (
                 <span className="inline-flex md:hidden items-center gap-1 mt-0.5 text-[10px] text-muted">
                   <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: accountColor(m.account_name) }} />

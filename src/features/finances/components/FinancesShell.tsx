@@ -7,6 +7,8 @@ import {
   Wallet, RefreshCw, LayoutDashboard, ArrowLeftRight, FileText, Landmark,
   CalendarCheck, CalendarClock, type LucideIcon,
 } from 'lucide-react'
+import { useModules } from '@/shared/hooks/useModules'
+import { useAuth } from '@/hooks/useAuth'
 import { useFinances } from '../hooks/useFinances'
 import { secondaryCurrencyFor, normalizeFx } from '../lib/fx'
 import { ResumenView } from './views/ResumenView'
@@ -49,6 +51,14 @@ const RAIL: { id: FinanceViewId; icon: LucideIcon }[] = [
 
 const ALL_VIEWS = new Set<string>(FINANCE_VIEWS)
 
+/**
+ * Views that only exist in `family` mode (PRP 01's module setting). A company
+ * handles statements and household debt completely differently, so rather than
+ * show a half-fitting screen, `business` mode simply doesn't carry these —
+ * a future epic gives that mode its own treatment.
+ */
+const FAMILY_ONLY: FinanceViewId[] = ['documentos']
+
 // `word` is a suffix into finances.ranges.* — not literal text.
 const RANGES: { id: FinanceRange; label: string; word: string }[] = [
   { id: '30d', label: '30D', word: 'days30' },
@@ -65,8 +75,18 @@ export function FinancesShell() {
   const searchParams = useSearchParams()
   const { data, range, setRange, loading, error, refetch } = useFinances()
 
+  const { moduleState } = useModules()
+  const { isOwner } = useAuth()
+  const familyMode = (moduleState('finances')?.mode ?? 'family') === 'family'
+  const rail = familyMode ? RAIL : RAIL.filter((r) => !FAMILY_ONLY.includes(r.id))
+
   const rawView = searchParams.get('view') ?? DEFAULT_FINANCE_VIEW
-  const view: FinanceViewId = ALL_VIEWS.has(rawView) ? (rawView as FinanceViewId) : DEFAULT_FINANCE_VIEW
+  const candidate: FinanceViewId = ALL_VIEWS.has(rawView) ? (rawView as FinanceViewId) : DEFAULT_FINANCE_VIEW
+  // A deep link to a view this mode doesn't have falls back rather than
+  // rendering an empty pane: the URL may be a bookmark from a family-mode
+  // installation, and a blank screen would read as a bug.
+  const view: FinanceViewId =
+    !familyMode && FAMILY_ONLY.includes(candidate) ? DEFAULT_FINANCE_VIEW : candidate
 
   const navigate = useCallback(
     (next: FinanceViewId) => {
@@ -117,7 +137,7 @@ export function FinancesShell() {
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         {/* Rail: horizontal strip on mobile, column on desktop. */}
         <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-border-subtle px-2 py-1.5 md:w-44 md:flex-col md:overflow-y-auto md:border-b-0 md:border-r md:px-2 md:py-3">
-          {RAIL.map(({ id, icon: Icon }) => {
+          {rail.map(({ id, icon: Icon }) => {
             const isActive = view === id
             return (
               <button
@@ -140,9 +160,15 @@ export function FinancesShell() {
           {data && (
             <>
               {view === 'resumen' && <ResumenView data={data} />}
-              {view === 'movimientos' && <MovimientosView data={data} range={range} />}
-              {view === 'documentos' && <DocumentosView />}
-              {view === 'balance' && <BalanceView data={data} />}
+              {view === 'movimientos' && (
+                <MovimientosView
+                  data={data}
+                  range={range}
+                  onGoToDocuments={() => navigate('documentos')}
+                />
+              )}
+              {view === 'documentos' && <DocumentosView isOwner={isOwner} />}
+              {view === 'balance' && <BalanceView data={data} showDebts={familyMode} />}
               {view === 'cierres' && <CierresView data={data} />}
               {view === 'recurrentes' && <RecurrentesView data={data} />}
             </>

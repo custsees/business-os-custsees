@@ -17,7 +17,12 @@ const ROUTE_PERMISSIONS: Record<string, UserRole[]> = {
   '/command-center': ['owner'],
   '/conversations': ['owner', 'admin', 'member'],
   '/segundo-cerebro': ['owner'],
-  '/finanzas': ['owner'],
+  // owner + admin: the RLS policies and every /api/finanzas route already
+  // accept admin, so owner-only here was a gate that only hid the page from
+  // someone who could reach the data anyway (docs/FINANCES.md states the
+  // owner/admin posture). Members are still excluded — the family's money is
+  // never member-visible.
+  '/finanzas': ['owner', 'admin'],
 }
 
 export function canAccessRoute(pathname: string, role: UserRole): boolean {
