@@ -3,6 +3,8 @@ import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { getUserRole } from '@/lib/auth-utils'
 import { getModuleState, type BaseCurrency } from '@/lib/modules'
+import { checkTransition } from '@/features/finances/lib/document-stage'
+import { toDocumentPayload } from './documents/route'
 import {
   fallbackFx,
   fxFromUsdRates,
@@ -23,6 +25,7 @@ import {
   type FinanceSnapshot,
   type CategoryTotal,
   type SeriesPoint,
+  type FinanceDocumentStatus,
 } from '@/features/finances/types/finances'
 
 /**
@@ -416,6 +419,22 @@ interface AddRecurringBody {
   notes?: string
 }
 
+interface UpdateDocumentBody {
+  id: string
+  status?: string
+  account?: string | null
+  doc_type?: string
+  account_last4?: string | null
+  period_start?: string | null
+  period_end?: string | null
+  opening_balance?: number | null
+  closing_balance?: number | null
+  currency?: string | null
+  extracted?: Record<string, unknown>
+  markdown?: string | null
+  error?: string | null
+}
+
 export async function POST(request: Request) {
   if (!(await isAuthorized(request))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -428,7 +447,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: MODULE_DISABLED_MESSAGE }, { status: 404 })
   }
 
-  let body: { action?: string; movement?: AddMovementBody; snapshot?: AddSnapshotBody; recurring?: AddRecurringBody }
+  let body: {
+    action?: string
+    movement?: AddMovementBody
+    snapshot?: AddSnapshotBody
+    recurring?: AddRecurringBody
+    document?: UpdateDocumentBody
+  }
   try {
     body = await request.json()
   } catch {
@@ -579,6 +604,99 @@ export async function POST(request: Request) {
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
     return NextResponse.json({ ok: true, snapshot: data })
+  }
+
+  // ── update_document ──
+  // The extraction agent (PRP 03) writes summary fields, the markdown
+  // rendition, and terminal status here. Transitions are VALIDATED, not
+  // trusted: the pipeline is agent-orchestrated, so without a server-side
+  // machine an agent that skips import_movements would report a green "Done"
+  // over zero rows. See document-stage.ts's checkTransition.
+  if (body.action === 'update_document') {
+    const doc = body.document
+    if (!doc?.id) return NextResponse.json({ error: 'Missing document.id' }, { status: 400 })
+
+    const { data: current, error: readErr } = await service
+      .from('finance_documents')
+      .select('*')
+      .eq('id', doc.id)
+      .maybeSingle()
+    if (readErr) return NextResponse.json({ error: readErr.message }, { status: 500 })
+    if (!current) return NextResponse.json({ error: `Unknown document id: ${doc.id}` }, { status: 404 })
+
+    const updates: Record<string, unknown> = {}
+
+    if (doc.account !== undefined) {
+      if (doc.account === null) {
+        updates.account_id = null
+      } else {
+        const account = byName.get(doc.account.toLowerCase())
+        if (!account) {
+          return NextResponse.json(
+            { error: `Cuenta desconocida: "${doc.account}". Cuentas válidas: ${accounts.map((a) => a.name).join(', ')}` },
+            { status: 400 },
+          )
+        }
+        updates.account_id = account.id
+      }
+    }
+    for (const field of ['period_start', 'period_end', 'opening_balance', 'closing_balance', 'doc_type', 'account_last4'] as const) {
+      if (doc[field] !== undefined) updates[field] = doc[field]
+    }
+    if (doc.currency !== undefined) {
+      if (doc.currency !== null && !SUPPORTED_CURRENCIES.includes(doc.currency as never)) {
+        return NextResponse.json({ error: `Divisa inválida: "${doc.currency}"` }, { status: 400 })
+      }
+      updates.currency = doc.currency
+    }
+    if (doc.extracted !== undefined) {
+      // Merge so writing import_result doesn't discard the summary payload
+      // extracted earlier in the same run (and vice versa).
+      updates.extracted = { ...((current.extracted as Record<string, unknown> | null) ?? {}), ...doc.extracted }
+    }
+    if (doc.markdown !== undefined) {
+      updates.markdown = doc.markdown
+      // Stamped server-side: the client never sets this, so it can't claim a
+      // rendition is fresher than it is.
+      updates.markdown_generated_at = new Date().toISOString()
+    }
+    if (doc.error !== undefined) updates.error = doc.error
+
+    if (doc.status !== undefined && doc.status !== current.status) {
+      const merged = { ...current, ...updates } as Record<string, unknown>
+      const mergedExtracted = (merged.extracted as Record<string, unknown> | null) ?? null
+      const check = checkTransition({
+        from: current.status as FinanceDocumentStatus,
+        to: doc.status as FinanceDocumentStatus,
+        willHavePeriod:
+          !!merged.period_start && !!merged.period_end && merged.closing_balance != null && !!merged.currency,
+        willHaveImportResult: !!mergedExtracted && 'import_result' in mergedExtracted,
+        hasErrorText: typeof merged.error === 'string' && (merged.error as string).trim().length > 0,
+      })
+      if (!check.ok) {
+        return NextResponse.json({ error: check.reason, from: current.status, to: doc.status }, { status: 409 })
+      }
+      updates.status = doc.status
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return NextResponse.json({ error: 'No fields to update' }, { status: 400 })
+    }
+
+    const { data, error } = await service
+      .from('finance_documents')
+      .update(updates)
+      .eq('id', doc.id)
+      .select()
+      .single()
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+    const { count } = await service
+      .from('finance_movements')
+      .select('*', { count: 'exact', head: true })
+      .eq('source_document_id', doc.id)
+
+    return NextResponse.json({ ok: true, document: toDocumentPayload(data, count ?? 0) })
   }
 
   // ── recompute_snapshots ──
