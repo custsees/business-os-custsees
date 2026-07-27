@@ -28,10 +28,13 @@ test('sin agents.json: un agente por defecto derivado del env', () => {
   assert.equal(agent.resolvedToolIds, undefined)
 })
 
-test('agents.example.json: se resuelve a 3 perfiles, cada uno con su persona', () => {
+test('agents.example.json: cada perfil se resuelve con su persona', () => {
   const raw = JSON.parse(fs.readFileSync(path.join(daemonRoot, 'agents.example.json'), 'utf8'))
   const agents = parseAgentsConfig(raw, daemonRoot, skillsDir, fallback)
-  assert.equal(agents.length, 3)
+  // Se afirma el CONTENIDO, no el conteo: agregar un agente al ejemplo es algo
+  // que va a pasar (pasó con `finance`, PRP 04) y no debería romper esta prueba.
+  assert.ok(agents.length >= 3)
+  assert.equal(agents.filter((a) => a.isDefault).length, 1, 'exactamente un agente por defecto')
 
   const operator = agents.find((a) => a.id === 'operator')
   const assistant = agents.find((a) => a.id === 'assistant')
@@ -54,7 +57,10 @@ test('agents.example.json: se resuelve a 3 perfiles, cada uno con su persona', (
 
   // operator no declara `tools` ⇒ sin restricción (undefined, compat hacia atrás).
   assert.equal(operator!.resolvedToolIds, undefined)
-  assert.deepEqual(operator!.canDelegateTo, ['assistant'])
+  // La delegación es opt-in en QUIEN llama: sin `finance` aquí, el asistente por
+  // defecto no puede pasarle una pregunta de dinero al especialista.
+  assert.ok(operator!.canDelegateTo!.includes('assistant'))
+  assert.ok(operator!.canDelegateTo!.includes('finance'))
 
   // assistant declara tools SIN query_finances — lo obtiene solo vía el skill
   // finance-analyst (que este test también resuelve, prueba real de la unión).
@@ -74,6 +80,33 @@ test('agents.example.json: se resuelve a 3 perfiles, cada uno con su persona', (
     ['WebFetch', 'query_local_event_sources', 'store_local_events'].sort(),
   )
   assert.ok(eventsScout!.personaFragment.includes('eventos locales'), 'la persona debe incluir la guía del skill local-events-scout')
+})
+
+test('agents.example.json: el agente finance es least-privilege y ve el dinero de nadie más', () => {
+  const raw = JSON.parse(fs.readFileSync(path.join(daemonRoot, 'agents.example.json'), 'utf8'))
+  const finance = parseAgentsConfig(raw, daemonRoot, skillsDir, fallback).find((a) => a.id === 'finance')
+  assert.ok(finance, 'debe existir el agente finance')
+
+  // Nada de tablero, calendario ni canvas: un agente que procesa estados de
+  // cuenta no tiene por qué poder mover una tarea.
+  for (const forbidden of ['create_task', 'update_task', 'create_event', 'query_tasks', 'query_events']) {
+    assert.ok(!finance!.resolvedToolIds!.includes(forbidden), `${forbidden} no debería estar en el set de finance`)
+  }
+  // Y sí todo el pipeline + la escritura en el Cerebro.
+  for (const needed of ['import_movements', 'fetch_finance_document', 'store_memory', 'Read']) {
+    assert.ok(finance!.resolvedToolIds!.includes(needed), `falta ${needed}`)
+  }
+  // Los dos skills se unen en la persona (guía de análisis + procedimiento de ingesta).
+  assert.deepEqual([...finance!.skills!].sort(), ['finance-analyst', 'statement-ingestion'])
+  assert.match(finance!.personaFragment, /Nunca inventes una cifra/)
+  assert.match(finance!.personaFragment, /statement-ingestion/)
+  // Miembros nunca ven las finanzas de la familia. Ojo: el daemon NO conoce
+  // `visibleToRoles` — el filtro por rol es app-side (src/lib/agent-access.ts)
+  // y sólo existe para flotas en Supabase. Aquí se afirma sobre el JSON crudo,
+  // que es lo que documenta la fila a crear; una instalación que corra sólo con
+  // agents.json no tiene ese filtro.
+  const entry = (raw.agents as { id: string; visibleToRoles?: string[] }[]).find((a) => a.id === 'finance')
+  assert.deepEqual(entry!.visibleToRoles, ['owner', 'admin'])
 })
 
 test('agente sin model/effort propio cae al fallback', () => {
