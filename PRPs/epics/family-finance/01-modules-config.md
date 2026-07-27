@@ -1,7 +1,41 @@
 # PRP 01 — Generic per-installation modules config
 
-> **Status: PROPOSED.** Part of the family-finance epic (see `README.md`).
-> Independent of PRP 02; both unblock PRP 03.
+> **Status: ✅ IMPLEMENTED (2026-07-27).** Part of the family-finance epic
+> (see `README.md`). Unblocks PRP 02 (which consumes
+> `settings.base_currency`) and PRP 03.
+>
+> **Verified live** against the real linked Supabase project and a real
+> browser session, not just typecheck/build:
+> - Migration applied via `npx supabase db push`; table starts **empty**
+>   (no seed rows), and RLS proven by inserting a row that the service role
+>   reads and the anon key cannot see.
+> - Bearer `GET`/`POST /api/finanzas` → **404** with an honest message while
+>   disabled, 200 when enabled. Deleting the row entirely also yields 200 —
+>   the backward-compatibility guarantee holds.
+> - Full UI round trip: toggle off → confirm dialog → row persisted → nav
+>   entry gone → `/finanzas` redirected to `/board` → toggle back on →
+>   everything restored.
+> - Base currency set to USD through the select; the settings **merge**
+>   preserved `mode: family` rather than dropping it.
+> - Validation: bad currency, bad mode, and unknown module all 400 with
+>   actionable messages; unauthenticated write 403.
+>
+> **Deviations from the plan below**, both deliberate:
+> - The section component lives at
+>   `src/features/modules-admin/components/ModulesSection.tsx` (a new
+>   feature folder) rather than a `src/features/settings/` one — no
+>   `settings` feature folder exists in this repo; admin surfaces follow the
+>   `agents-admin` / `local-events` pattern instead.
+> - Added `isOwnerSession()` and `hasSession()` to `src/lib/role-auth.ts`:
+>   the file only had `isOwnerOrAdmin()`, and this PRP needs a strict-owner
+>   gate for writes plus an any-role gate for the nav read.
+>
+> **Known pre-existing behavior noticed during QA (not introduced here):**
+> during the profile-loading window `useAuth` reports `role: 'member'`
+> (`auth-context.tsx:126` defaults `profile?.role ?? 'member'`), so the
+> sidebar briefly renders the member set before settling. The file's own
+> comments already document this hazard. It makes module-gated nav entries
+> flicker in exactly the same way every other role-gated entry already does.
 
 ## Goal
 
