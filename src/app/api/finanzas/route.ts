@@ -4,6 +4,8 @@ import { createServiceClient } from '@/lib/supabase/service'
 import { getUserRole } from '@/lib/auth-utils'
 import { getModuleState, type BaseCurrency } from '@/lib/modules'
 import { checkTransition } from '@/features/finances/lib/document-stage'
+import { merchantKey, merchantDisplayName } from '@/features/finances/lib/merchant-key'
+import { assignOrdinals, movementFingerprint } from '@/features/finances/lib/import-fingerprint'
 import { toDocumentPayload } from './documents/route'
 import {
   fallbackFx,
@@ -70,6 +72,13 @@ async function isAuthorized(request: Request): Promise<boolean> {
   const role = await getUserRole(user.id)
   return role === 'owner' || role === 'admin'
 }
+
+/** Hard cap per import call. See the comment at the call site: this is a
+ *  correctness bound (ordinal scoping), not a throughput one. */
+const IMPORT_MAX_ROWS = 500
+
+/** How long a document may sit in `processing` before the sweep reclaims it. */
+const STALE_CLAIM_MINUTES = 30
 
 // Zona horaria para "hoy" (fechas de movimientos/cierres). Configurable via env.
 const FINANCE_TZ = process.env.FINANCE_TZ ?? 'America/Mexico_City'
@@ -419,6 +428,22 @@ interface AddRecurringBody {
   notes?: string
 }
 
+interface ImportMovementRow {
+  date?: string
+  type?: string
+  amount?: number
+  currency?: string
+  description?: string
+  category?: string
+  counter_account?: string
+}
+
+interface ImportMovementsBody {
+  document_id: string
+  account?: string
+  movements: ImportMovementRow[]
+}
+
 interface UpdateDocumentBody {
   id: string
   status?: string
@@ -453,6 +478,9 @@ export async function POST(request: Request) {
     snapshot?: AddSnapshotBody
     recurring?: AddRecurringBody
     document?: UpdateDocumentBody
+    import?: ImportMovementsBody
+    document_id?: string
+    older_than_minutes?: number
   }
   try {
     body = await request.json()
@@ -718,6 +746,342 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, document: toDocumentPayload(data, count ?? 0) })
   }
 
+  // ── claim_document ──
+  // "One worker per document", enforced by the database rather than hoped for.
+  // Two triggers exist (auto-start on upload + the sweep cron), so an upload
+  // arriving mid-sweep can hand the same document to two turns. Reading the
+  // list and then writing status='processing' from here leaves a gap both
+  // workers pass through; the SQL function's own WHERE clause is the mutual
+  // exclusion. The loser gets `claimed: false` and moves on — deliberately not
+  // an error, because losing a race is normal, not a failure.
+  if (body.action === 'claim_document') {
+    if (!body.document_id) return NextResponse.json({ error: 'Missing document_id' }, { status: 400 })
+    const { data, error } = await service.rpc('claim_finance_document', { p_id: body.document_id })
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    const row = Array.isArray(data) ? data[0] : null
+    if (!row) {
+      const { data: current } = await service
+        .from('finance_documents')
+        .select('id, status')
+        .eq('id', body.document_id)
+        .maybeSingle()
+      return NextResponse.json({
+        ok: true,
+        claimed: false,
+        reason: current
+          ? `Document is "${current.status}", not "uploaded" — another worker claimed it or it is already done.`
+          : 'Document not found.',
+        status: current?.status ?? null,
+      })
+    }
+    return NextResponse.json({ ok: true, claimed: true, document: toDocumentPayload(row, 0, undefined, true) })
+  }
+
+  // ── release_stale_documents ──
+  // A document that reached `processing` and then lost its turn — daemon
+  // restart, turn timeout, redeploy mid-run — is in a state nothing reclaims,
+  // because the sweep only looks for `uploaded`. Without this, one crash
+  // orphans a statement permanently and the UI spins forever. The sweep calls
+  // this first, and the response names what it reset so the run can say so out
+  // loud instead of silently rewriting state.
+  if (body.action === 'release_stale_documents') {
+    const minutes =
+      typeof body.older_than_minutes === 'number' && body.older_than_minutes > 0
+        ? Math.floor(body.older_than_minutes)
+        : STALE_CLAIM_MINUTES
+    const { data, error } = await service.rpc('release_stale_finance_documents', {
+      p_older_than_minutes: minutes,
+    })
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    const rows = (Array.isArray(data) ? data : []) as Record<string, unknown>[]
+    return NextResponse.json({
+      ok: true,
+      released: rows.length,
+      older_than_minutes: minutes,
+      documents: rows.map((r) => ({ id: r.id as string, file_name: r.file_name as string })),
+    })
+  }
+
+  // ── import_movements ──
+  // A statement's transactions become ledger rows here (PRP 03). Three things
+  // this owns that the agent must NOT: the dedup fingerprint, the ordinal
+  // inside it, and the merchant→category decision. Each of them is a place
+  // where trusting the model would produce plausible wrong numbers.
+  if (body.action === 'import_movements') {
+    const imp = body.import
+    if (!imp?.document_id) return NextResponse.json({ error: 'Missing import.document_id' }, { status: 400 })
+    if (!Array.isArray(imp.movements)) {
+      return NextResponse.json({ error: 'import.movements must be an array' }, { status: 400 })
+    }
+    if (imp.movements.length > IMPORT_MAX_ROWS) {
+      // Not a throughput limit — a correctness one. Ordinals are scoped to one
+      // call (see import-fingerprint.ts), so splitting a document across calls
+      // would restart them and make the continuation look like a re-send, whose
+      // identical rows get skipped as duplicates. Fail loudly instead.
+      return NextResponse.json(
+        {
+          error:
+            `Too many rows (${imp.movements.length}). A document's transactions must arrive in ONE call ` +
+            `(max ${IMPORT_MAX_ROWS}) so duplicate detection stays correct. Split the statement into ` +
+            `separate documents instead of splitting the import.`,
+        },
+        { status: 400 },
+      )
+    }
+
+    const { data: docRow, error: docErr } = await service
+      .from('finance_documents')
+      .select('id, account_id, currency, extracted')
+      .eq('id', imp.document_id)
+      .maybeSingle()
+    if (docErr) return NextResponse.json({ error: docErr.message }, { status: 500 })
+    if (!docRow) return NextResponse.json({ error: `Unknown document id: ${imp.document_id}` }, { status: 404 })
+
+    let account: FinanceAccount | null = null
+    if (imp.account) {
+      account = byName.get(imp.account.toLowerCase()) ?? null
+      if (!account) {
+        return NextResponse.json(
+          { error: `Cuenta desconocida: "${imp.account}". Cuentas válidas: ${accounts.map((a) => a.name).join(', ')}` },
+          { status: 400 },
+        )
+      }
+    } else if (docRow.account_id) {
+      account = accounts.find((a) => a.id === docRow.account_id) ?? null
+    }
+    if (!account) {
+      return NextResponse.json(
+        {
+          error:
+            'This import needs an account. Pass `account` by name, or set the document\'s account first ' +
+            'with update_document. Never guess — an import filed under the wrong account is worse than none.',
+        },
+        { status: 400 },
+      )
+    }
+
+    const defaultCurrency = (docRow.currency as string | null) ?? account.currency
+    const validTypes = ['gasto', 'ingreso', 'transferencia', 'prestamo', 'pago_deuda', 'ajuste']
+
+    interface PreparedRow {
+      index: number
+      date: string
+      type: string
+      amount: number
+      currency: string
+      description: string | null
+      category: string | null
+      counterAccountId: string | null
+      key: string
+    }
+
+    const prepared: PreparedRow[] = []
+    /** Row rejected: it is NOT in the ledger. */
+    const errors: { row: number; description?: string; reason: string }[] = []
+    /** Row imported, but with something the caller should know about. */
+    const warnings: { row: number; description?: string; note: string }[] = []
+
+    imp.movements.forEach((row, index) => {
+      const description = typeof row.description === 'string' ? row.description.trim() : ''
+      const reject = (reason: string) => errors.push({ row: index, description: description || undefined, reason })
+
+      const date = typeof row.date === 'string' ? row.date.slice(0, 10) : ''
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return reject(`Fecha inválida: "${row.date}" (se espera YYYY-MM-DD)`)
+      const type = row.type ?? ''
+      if (!validTypes.includes(type)) return reject(`Tipo inválido: "${type}". Válidos: ${validTypes.join(', ')}`)
+      if (!(typeof row.amount === 'number' && Number.isFinite(row.amount) && row.amount > 0)) {
+        return reject('amount debe ser número > 0 (el signo lo determina `type`, no el monto)')
+      }
+      const currency = row.currency ?? defaultCurrency
+      if (!SUPPORTED_CURRENCIES.includes(currency as never)) return reject(`Divisa inválida: "${currency}"`)
+
+      let counterAccountId: string | null = null
+      if (row.counter_account) {
+        const counter = byName.get(row.counter_account.toLowerCase())
+        if (!counter) return reject(`Cuenta contraparte desconocida: "${row.counter_account}"`)
+        counterAccountId = counter.id
+      }
+      if (['transferencia', 'prestamo', 'pago_deuda'].includes(type) && !counterAccountId) {
+        return reject(`Tipo "${type}" requiere counter_account (la cuenta del otro lado del movimiento)`)
+      }
+
+      // An unknown category costs the row its classification, never its place
+      // in the ledger: dropping a real transaction over a taxonomy mismatch
+      // would silently understate spending.
+      let category = row.category ?? null
+      if (category) {
+        const canon = type === 'ingreso' ? INCOME_SOURCES : EXPENSE_CATEGORIES
+        if (!(canon as readonly string[]).includes(category)) {
+          warnings.push({
+            row: index,
+            description: description || undefined,
+            note: `Categoría "${category}" no es canónica; se importó sin categoría. Válidas: ${canon.join(', ')}`,
+          })
+          category = null
+        }
+      }
+
+      prepared.push({
+        index,
+        date,
+        type,
+        amount: row.amount as number,
+        currency,
+        description: description || null,
+        category,
+        counterAccountId,
+        key: merchantKey(description),
+      })
+    })
+
+    // Ordinals, then fingerprints. Computed here and never accepted from the
+    // caller: an agent that re-parses a PDF and reorders rows would otherwise
+    // break idempotency.
+    const fpInputs = prepared.map((p) => ({
+      accountId: account.id,
+      date: p.date,
+      amount: p.amount,
+      description: p.description,
+    }))
+    const ordinals = assignOrdinals(fpInputs)
+    const refs = fpInputs.map((input, i) => movementFingerprint(input, ordinals[i]))
+
+    let existingRefs = new Set<string>()
+    if (refs.length > 0) {
+      const { data: dupRows, error: dupErr } = await service
+        .from('finance_movements')
+        .select('external_ref')
+        .in('external_ref', refs)
+      if (dupErr) return NextResponse.json({ error: dupErr.message }, { status: 500 })
+      existingRefs = new Set((dupRows ?? []).map((r) => r.external_ref as string))
+    }
+
+    const fresh = prepared.filter((_, i) => !existingRefs.has(refs[i]))
+    const skippedDuplicates = prepared.length - fresh.length
+
+    // ── Categorization rules: decide once per merchant, not once per statement.
+    const keys = [...new Set(fresh.map((p) => p.key).filter(Boolean))]
+    const ruleByKey = new Map<string, { category: string; source: string; hit_count: number }>()
+    if (keys.length > 0) {
+      const { data: ruleRows, error: ruleErr } = await service
+        .from('finance_category_rules')
+        .select('merchant_key, category, source, hit_count')
+        .in('merchant_key', keys)
+      if (ruleErr) return NextResponse.json({ error: ruleErr.message }, { status: 500 })
+      for (const r of ruleRows ?? []) {
+        ruleByKey.set(r.merchant_key as string, {
+          category: r.category as string,
+          source: r.source as string,
+          hit_count: (r.hit_count as number) ?? 0,
+        })
+      }
+    }
+
+    const newRules: { merchant_key: string; display_name: string; category: string; source: string }[] = []
+    const ruleHits = new Map<string, number>()
+    let rulesApplied = 0
+
+    for (const p of fresh) {
+      if (!p.key) continue
+      const rule = ruleByKey.get(p.key)
+      if (rule) {
+        // Deterministic: the stored decision wins over this run's suggestion.
+        // A 'user' rule especially — a human correction is the end of the
+        // discussion for that merchant.
+        p.category = rule.category
+        rulesApplied += 1
+        ruleHits.set(p.key, (ruleHits.get(p.key) ?? 0) + 1)
+      } else if (p.category) {
+        newRules.push({
+          merchant_key: p.key,
+          display_name: merchantDisplayName(p.key),
+          category: p.category,
+          source: 'agent',
+        })
+        // Seed the map so a second row for the same merchant in this batch
+        // reuses the decision instead of queueing a duplicate rule.
+        ruleByKey.set(p.key, { category: p.category, source: 'agent', hit_count: 0 })
+      }
+      // No rule and no suggested category ⇒ imported uncategorized. We do NOT
+      // invent a rule from nothing; an empty guess remembered forever is worse
+      // than an empty category.
+    }
+
+    if (newRules.length > 0) {
+      // ignoreDuplicates so a concurrent import (or an existing 'user' rule
+      // that appeared between the read and here) is never overwritten.
+      const { error: ruleInsertErr } = await service
+        .from('finance_category_rules')
+        .upsert(newRules, { onConflict: 'merchant_key', ignoreDuplicates: true })
+      if (ruleInsertErr) return NextResponse.json({ error: ruleInsertErr.message }, { status: 500 })
+    }
+
+    const refByIndex = new Map(prepared.map((p, i) => [p.index, refs[i]]))
+    const rows = fresh.map((p) => ({
+      date: p.date,
+      type: p.type,
+      account_id: account.id,
+      counter_account_id: p.counterAccountId,
+      currency: p.currency,
+      amount: p.amount,
+      category: p.category,
+      note: p.description,
+      registered_by: 'import',
+      source_document_id: imp.document_id,
+      external_ref: refByIndex.get(p.index),
+    }))
+
+    let imported = 0
+    if (rows.length > 0) {
+      const { data: inserted, error: insertErr } = await service
+        .from('finance_movements')
+        .insert(rows)
+        .select('id')
+      if (insertErr) return NextResponse.json({ error: insertErr.message }, { status: 500 })
+      imported = inserted?.length ?? 0
+    }
+
+    // Counter bumps are best-effort read-modify-write. A lost increment under
+    // concurrency costs an analytics number, not a ledger fact.
+    for (const [key, hits] of ruleHits) {
+      const current = ruleByKey.get(key)
+      await service
+        .from('finance_category_rules')
+        .update({ hit_count: (current?.hit_count ?? 0) + hits, last_applied_at: new Date().toISOString() })
+        .eq('merchant_key', key)
+    }
+
+    // The server records what actually happened, so the state machine's
+    // "processed needs an import result" gate can't be satisfied by an agent
+    // simply asserting it was.
+    const importResult = {
+      imported,
+      skipped_duplicates: skippedDuplicates,
+      errors: errors.length,
+      warnings: warnings.length,
+      at: new Date().toISOString(),
+    }
+    await service
+      .from('finance_documents')
+      .update({
+        extracted: { ...((docRow.extracted as Record<string, unknown> | null) ?? {}), import_result: importResult },
+        ...(docRow.account_id ? {} : { account_id: account.id }),
+      })
+      .eq('id', imp.document_id)
+
+    return NextResponse.json({
+      ok: true,
+      document_id: imp.document_id,
+      account: account.name,
+      imported,
+      skipped_duplicates: skippedDuplicates,
+      rules_applied: rulesApplied,
+      rules_created: newRules.length,
+      errors,
+      warnings,
+    })
+  }
+
   // ── recompute_snapshots ──
   // Rebuilds every derived column on every close from that row's OWN raw
   // `balances` + `fx`. This is the single implementation of "re-denominate
@@ -790,7 +1154,11 @@ export async function POST(request: Request) {
   }
 
   return NextResponse.json(
-    { error: `Acción desconocida: "${body.action}". Válidas: add_movement, add_snapshot, add_recurring` },
+    {
+      error:
+        `Acción desconocida: "${body.action}". Válidas: add_movement, add_snapshot, add_recurring, ` +
+        `update_document, claim_document, release_stale_documents, import_movements, recompute_snapshots`,
+    },
     { status: 400 },
   )
 }

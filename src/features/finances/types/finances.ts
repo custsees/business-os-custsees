@@ -198,6 +198,37 @@ export interface FinanceDocument {
   has_markdown: boolean
 }
 
+/**
+ * A remembered merchant→category decision (PRP 03). Exists so the same
+ * merchant lands in the same category every month: without it the model
+ * re-decides per statement and every trend degrades silently.
+ *
+ * `source: 'user'` rules always win and are never overwritten by an agent rule.
+ */
+export interface FinanceCategoryRule {
+  id: string
+  merchant_key: string
+  display_name: string | null
+  category: string
+  source: 'agent' | 'user'
+  hit_count: number
+  last_applied_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+/** What `import_movements` reports back — honest counts, not a bare "ok". */
+export interface FinanceImportResult {
+  imported: number
+  skipped_duplicates: number
+  rules_applied: number
+  rules_created: number
+  /** Rows REJECTED — not in the ledger. */
+  errors: { row: number; description?: string; reason: string }[]
+  /** Rows imported, with something the caller should know about. */
+  warnings: { row: number; description?: string; note: string }[]
+}
+
 export interface CategoryTotal {
   category: string
   total_base: number
