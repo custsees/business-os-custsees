@@ -1,10 +1,46 @@
 # PRP 23 — Spending explorer: calendar periods, a category table, and real filters
 
-> **Status: PROPOSED (2026-07-27).** Not started.
+> **Status: ✅ IMPLEMENTED (2026-07-27).** All six phases landed on
+> `feat/spending-explorer`. Verified: `npm run typecheck`, `npm run build`,
+> `npm run i18n:lint` clean, `npm test -w daemon` 118/118 (20 new period tests),
+> and the live API answering `?year=2026` / `?year=2025` / `?year=2026&month=7`
+> with the coverage and prior-period semantics below.
+>
+> **Deviations from the plan, all deliberate:**
+> - **Phase 3 shipped with phase 1**, not separately: the account filter has to
+>   run inside the same aggregate pass, so splitting them would have meant
+>   writing the pass twice.
+> - **`spending_by_year` is a new summary field** the plan didn't call for. The
+>   year-over-year bars need per-year totals across the WHOLE ledger, and the
+>   period query is bounded to two windows — asking it for "2026 vs 2025" would
+>   have returned empty years that draw as years with no spending.
+> - The account filter matches **either side** of a movement. Matching only
+>   `account_id` would empty out any card's view, since a card payment lives on
+>   the checking account with the card as counterparty.
+> - The **CSV filename carries the resolved window** (`2026-01-01_2026-07-27`)
+>   rather than the period label: two exports of "2026" taken months apart cover
+>   different data, and one would overwrite the other in Downloads.
+>
+> **Still pending, not code:** the 28 card/savings statements were uploaded with
+> this work and are draining through the ingest chain at ~4 min each. Until they
+> finish, this screen still shows the pre-ingestion picture it was designed to
+> explain.
 >
 > Written from the owner's ask, with a screenshot of Chase's "2026 spending" /
 > "2026 spending by category" pair: *"we need something like this… check if we
 > have something and if we can filter by different things."*
+>
+> **Locked decisions** (owner, 2026-07-27 — the three questions at the bottom
+> of this file):
+> 1. **The three-figure outflow band**, not Chase's spending-only headline.
+>    Spending / debt payments / transfers, side by side, never summed.
+> 2. **Ingest the card statements.** The 28 missing PDFs (Chase cards ••••3008,
+>    ••••3232, ••••5909 and savings ••••3066, seven months each) are being
+>    ingested alongside this work. Every "on today's data" figure below is a
+>    **pre-ingestion** measurement and is expected to change — the shape of the
+>    problem it documents is what matters, not the amounts.
+> 3. **Default period**: `/finanzas` keeps rolling 30 days; the new `gastos`
+>    view defaults to the **calendar year**.
 
 ## Goal
 
@@ -313,15 +349,16 @@ Phases 1-3 are the plumbing and are independently useful (a calendar-year
 - **Income by source getting the same treatment.** Same shapes, and it can
   follow — but income here is one employer and this screen is about spending.
 
-## Decisions the owner should make before phase 4
+## Decisions the owner made (all three, 2026-07-27)
 
-1. **Is the outflow band right?** (§3) The alternative is Chase's literal
-   design — spending only, debt payments nowhere on the screen. Given that 94%
-   of this household's outflow is debt payment, I think hiding it would make a
-   very pretty and very misleading page. But it is your money and your call.
-2. **Ingest the card statements?** Without them this view describes $3,184 of a
-   household that moved $57,000. It is an ingestion run, not code, and it is
-   what makes the difference between a real Chase-style screen and an empty one.
-3. **Default period.** Today's default is rolling 30 days. Chase's screen
-   defaults to the calendar year. I'd keep 30d as `/finanzas`'s default and
-   make **calendar year** the default of the new `gastos` view only.
+1. **The outflow band** (§3) — three figures, never summed. The alternative was
+   Chase's literal design, spending only, debt payments nowhere on the screen.
+   With 94% of this household's outflow being debt payment, that would have been
+   a very pretty and very misleading page.
+2. **Ingest the card statements** — yes. All 28 were on disk and are being
+   ingested with this PRP. This is what turns the view from a description of
+   $3,184 into a description of the household's actual spending, and it is why
+   §"one grey wedge" is written as a *measurement of a moment*, not a permanent
+   property of the data.
+3. **Default period** — 30d stays the default of `/finanzas`; the `gastos` view
+   defaults to the calendar year.

@@ -2,9 +2,12 @@ import { NextResponse } from 'next/server'
 import { isOwnerOrAdmin } from '@/lib/role-auth'
 import { createServiceClient } from '@/lib/supabase/service'
 import { getModuleState } from '@/lib/modules'
+import { resolvePeriod } from '@/features/finances/lib/period'
 import type { FinanceAccount, FinanceMovement } from '@/features/finances/types/finances'
 
 // GET /api/finanzas/export?range=30d|3m|6m|12m&source=imported|captured (PRP 06)
+// Also accepts the calendar-period + account params of /api/finanzas (PRP 23):
+//   ?year=2026 | ?year=2026&month=7 | ?from=&to=   and   ?accounts=id,id
 //
 // Financial records with no export is lock-in on the family's own data. This is
 // deliberately the plainest possible CSV: one row per movement, no pivots, no
@@ -14,7 +17,6 @@ import type { FinanceAccount, FinanceMovement } from '@/features/finances/types/
 // Session-only (no bearer): this is a human pressing "export" in a browser.
 // An agent that wants the data already has /api/finanzas.
 
-const RANGE_DAYS: Record<string, number> = { '30d': 30, '3m': 90, '6m': 180, '12m': 365 }
 const FINANCE_TZ = process.env.FINANCE_TZ ?? 'America/Mexico_City'
 
 /**
@@ -40,18 +42,36 @@ export async function GET(request: Request) {
   }
 
   const { searchParams } = new URL(request.url)
-  const rangeParam = searchParams.get('range') ?? '30d'
-  const range = rangeParam in RANGE_DAYS ? rangeParam : '30d'
   const source = searchParams.get('source')
 
+  // Same period resolution as /api/finanzas (PRP 23), so a CSV exported from a
+  // screen contains exactly the rows that were ON that screen. An export that
+  // quietly ignores the period or the account filter produces a file the user
+  // has no way to reconcile against what they were looking at.
   const todayISO = new Date().toLocaleDateString('en-CA', { timeZone: FINANCE_TZ })
-  const start = new Date(`${todayISO}T12:00:00Z`)
-  start.setUTCDate(start.getUTCDate() - (RANGE_DAYS[range] - 1))
-  const fromISO = start.toISOString().slice(0, 10)
+  const period = resolvePeriod(
+    {
+      range: searchParams.get('range'),
+      year: searchParams.get('year'),
+      month: searchParams.get('month'),
+      from: searchParams.get('from'),
+      to: searchParams.get('to'),
+    },
+    todayISO,
+  )
+  const accountsParam = searchParams.get('accounts')?.trim()
+  const accountFilter = accountsParam
+    ? new Set(accountsParam.split(',').map((s) => s.trim()).filter(Boolean))
+    : null
 
   const service = createServiceClient()
   const [{ data: rows, error }, { data: accountRows }] = await Promise.all([
-    service.from('finance_movements').select('*').gte('date', fromISO).order('date', { ascending: false }),
+    service
+      .from('finance_movements')
+      .select('*')
+      .gte('date', period.from)
+      .lte('date', period.to)
+      .order('date', { ascending: false }),
     service.from('finance_accounts').select('id, name, kind, currency'),
   ])
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
@@ -61,6 +81,14 @@ export async function GET(request: Request) {
   let movements = (rows ?? []) as FinanceMovement[]
   if (source === 'imported') movements = movements.filter((m) => m.source_document_id)
   if (source === 'captured') movements = movements.filter((m) => !m.source_document_id)
+  // Either side, matching the aggregates: a card payment lives on the checking
+  // account with the card as counterparty.
+  if (accountFilter) {
+    movements = movements.filter(
+      (m) => accountFilter.has(m.account_id)
+        || (!!m.counter_account_id && accountFilter.has(m.counter_account_id)),
+    )
+  }
 
   const header = [
     'date', 'type', 'account', 'counter_account', 'currency', 'amount',
@@ -92,7 +120,10 @@ export async function GET(request: Request) {
   return new NextResponse(csv, {
     headers: {
       'content-type': 'text/csv; charset=utf-8',
-      'content-disposition': `attachment; filename="movimientos-${range}${source ? `-${source}` : ''}-${todayISO}.csv"`,
+      // El nombre del archivo lleva la VENTANA real, no la etiqueta del rango:
+      // dos exports de "2026" hechos en meses distintos cubren periodos
+      // distintos, y con el mismo nombre uno pisaría al otro en Descargas.
+      'content-disposition': `attachment; filename="movimientos-${period.from}_${period.to}${source ? `-${source}` : ''}.csv"`,
       'cache-control': 'no-store',
     },
   })

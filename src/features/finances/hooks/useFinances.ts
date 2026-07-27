@@ -1,22 +1,38 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { periodToQuery, DEFAULT_PERIOD, type FinancePeriod } from '../lib/period-client'
 import type { FinancesPayload, FinanceRange } from '../types/finances'
 
-// Rango GLOBAL: manejar el rango recalcula TODA la página (curva, KPIs, runway).
-export function useFinances(initialRange: FinanceRange = '30d') {
+/**
+ * Periodo GLOBAL: manejarlo recalcula TODA la página (curva, KPIs, runway).
+ *
+ * PRP 23 lo generalizó de un `FinanceRange` rodante a un `FinancePeriod`
+ * (rodante | año | mes | personalizado) y añadió el filtro por cuenta. `range`
+ * y `setRange` siguen existiendo como atajo del caso rodante para no reescribir
+ * los llamadores que sólo quieren "30d".
+ */
+export function useFinances(initialPeriod: FinancePeriod = DEFAULT_PERIOD) {
   const t = useTranslations('finances')
   const [data, setData] = useState<FinancesPayload | null>(null)
-  const [range, setRange] = useState<FinanceRange>(initialRange)
+  const [period, setPeriod] = useState<FinancePeriod>(initialPeriod)
+  const [accounts, setAccounts] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const fetchData = useCallback(async (targetRange: FinanceRange) => {
+  // Serializado, no el objeto: `period` es un literal nuevo en cada render del
+  // padre, y como dependencia de efecto dispararía un fetch por render.
+  const query = useMemo(() => {
+    const accountsParam = accounts.length > 0 ? `&accounts=${accounts.join(',')}` : ''
+    return `${periodToQuery(period)}${accountsParam}`
+  }, [period, accounts])
+
+  const fetchData = useCallback(async (qs: string) => {
     setLoading(true)
     setError(null)
     try {
-      const res = await fetch(`/api/finanzas?range=${targetRange}`, { cache: 'no-store' })
+      const res = await fetch(`/api/finanzas?${qs}`, { cache: 'no-store' })
       if (!res.ok) {
         const body = (await res.json().catch(() => null)) as { error?: string } | null
         throw new Error(body?.error ?? `Error ${res.status}`)
@@ -30,8 +46,18 @@ export function useFinances(initialRange: FinanceRange = '30d') {
   }, [t])
 
   useEffect(() => {
-    fetchData(range)
-  }, [fetchData, range])
+    fetchData(query)
+  }, [fetchData, query])
 
-  return { data, range, setRange, loading, error, refetch: () => fetchData(range) }
+  const range: FinanceRange = period.kind === 'rolling' ? period.range : '30d'
+  const setRange = useCallback((r: FinanceRange) => setPeriod({ kind: 'rolling', range: r }), [])
+
+  return {
+    data,
+    period, setPeriod,
+    range, setRange,
+    accounts, setAccounts,
+    loading, error,
+    refetch: () => fetchData(query),
+  }
 }

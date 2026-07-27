@@ -1,4 +1,5 @@
 import type { BaseCurrency } from '@/lib/modules'
+import type { ResolvedPeriod, PeriodCoverage } from '../lib/period'
 
 type FinanceCurrency = 'MXN' | 'USD' | 'EUR'
 type FinanceAccountKind =
@@ -241,12 +242,13 @@ export interface CategoryTotal {
 export type FinanceRange = '30d' | '3m' | '6m' | '12m'
 
 /**
- * The six views of `/finanzas` (PRP 05). The id doubles as the `?view=` param
- * and as the i18n key under `finances.rail.*`, so adding a view is one entry
- * here plus one string per locale.
+ * The views of `/finanzas` (PRP 05; `gastos` added by PRP 23). The id doubles
+ * as the `?view=` param and as the i18n key under `finances.rail.*`, so adding
+ * a view is one entry here plus one string per locale.
  */
 export const FINANCE_VIEWS = [
   'resumen',
+  'gastos',
   'movimientos',
   'documentos',
   'balance',
@@ -263,9 +265,40 @@ export interface SeriesPoint {
   expense_base: number // acumulado
 }
 
+export interface YearSpending {
+  year: number
+  spending_base: number
+  debt_payments_base: number
+  transfers_base: number
+  covered_days: number
+  period_days: number
+  partial: boolean
+}
+
 export interface FinanceSummary {
-  range: FinanceRange
+  /** `'30d' | '3m' | '6m' | '12m' | 'year' | 'month' | 'custom'` (PRP 23). */
+  range: string
   days: number
+  /** The resolved period — kind, clamped window, nominal span, prior window. */
+  period: ResolvedPeriod
+  /** How much of that period the ledger can actually speak for. */
+  coverage: PeriodCoverage
+  /** Account ids the aggregates were restricted to; null = every account. */
+  account_filter: string[] | null
+  /**
+   * The other two thirds of the outflow band (PRP 23). Separate fields rather
+   * than one `outflows` object on purpose: they are three different kinds of
+   * money leaving and summing them double-counts once card statements land.
+   */
+  debt_payments_range_base: number
+  transfers_range_base: number
+  /**
+   * One entry per calendar year present in the ledger, for the year-over-year
+   * comparison. Coverage travels WITH each year rather than being re-derived
+   * client-side: a year with 16 days of data must never be drawn as a plain
+   * bar beside a complete one, and that rule can't live in two places.
+   */
+  spending_by_year: YearSpending[]
   /** The currency every `*_base` figure below is computed in. */
   base_currency: BaseCurrency
   fx: FinanceFx

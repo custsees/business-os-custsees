@@ -5,13 +5,18 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations, useLocale } from 'next-intl'
 import {
   Wallet, RefreshCw, LayoutDashboard, ArrowLeftRight, FileText, Landmark,
-  CalendarCheck, CalendarClock, type LucideIcon,
+  CalendarCheck, CalendarClock, PieChart, type LucideIcon,
 } from 'lucide-react'
 import { useModules } from '@/shared/hooks/useModules'
 import { useAuth } from '@/hooks/useAuth'
 import { useFinances } from '../hooks/useFinances'
 import { secondaryCurrencyFor, normalizeFx } from '../lib/fx'
+import {
+  periodFromParam, periodToParam, DEFAULT_PERIOD, type FinancePeriod,
+} from '../lib/period-client'
+import { PeriodPicker } from './PeriodPicker'
 import { ResumenView } from './views/ResumenView'
+import { GastosView } from './views/GastosView'
 import { MovimientosView } from './views/MovimientosView'
 import { DocumentosView } from './views/DocumentosView'
 import { BalanceView } from './views/BalanceView'
@@ -19,10 +24,7 @@ import { CierresView } from './views/CierresView'
 import { RecurrentesView } from './views/RecurrentesView'
 import { fmtDate } from './views/shared'
 import type { Locale } from '@/i18n/config'
-import {
-  FINANCE_VIEWS, DEFAULT_FINANCE_VIEW,
-  type FinanceRange, type FinanceViewId,
-} from '../types/finances'
+import { FINANCE_VIEWS, DEFAULT_FINANCE_VIEW, type FinanceViewId } from '../types/finances'
 
 /**
  * The `/finanzas` shell (PRP 05): header + rail + content pane.
@@ -42,6 +44,7 @@ import {
 
 const RAIL: { id: FinanceViewId; icon: LucideIcon }[] = [
   { id: 'resumen', icon: LayoutDashboard },
+  { id: 'gastos', icon: PieChart },
   { id: 'movimientos', icon: ArrowLeftRight },
   { id: 'documentos', icon: FileText },
   { id: 'balance', icon: Landmark },
@@ -59,13 +62,15 @@ const ALL_VIEWS = new Set<string>(FINANCE_VIEWS)
  */
 const FAMILY_ONLY: FinanceViewId[] = ['documentos']
 
-// `word` is a suffix into finances.ranges.* — not literal text.
-const RANGES: { id: FinanceRange; label: string; word: string }[] = [
-  { id: '30d', label: '30D', word: 'days30' },
-  { id: '3m', label: '3M', word: 'months3' },
-  { id: '6m', label: '6M', word: 'months6' },
-  { id: '12m', label: '12M', word: 'months12' },
-]
+/**
+ * The `gastos` view answers a calendar question ("where did 2026 go"), so it
+ * opens on the calendar year while `/finanzas` keeps its rolling 30 days.
+ * Only applied when the URL carries no period of its own — a shared link always
+ * wins over a per-view default, or the link wouldn't mean what it showed.
+ */
+const VIEW_DEFAULT_PERIOD: Partial<Record<FinanceViewId, (today: string) => FinancePeriod>> = {
+  gastos: (today) => ({ kind: 'year', year: Number(today.slice(0, 4)) }),
+}
 
 export function FinancesShell() {
   const t = useTranslations('finances')
@@ -73,26 +78,63 @@ export function FinancesShell() {
   const locale = useLocale() as Locale
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { data, range, setRange, loading, error, refetch } = useFinances()
+
+  const rawView = searchParams.get('view') ?? DEFAULT_FINANCE_VIEW
+  const candidate: FinanceViewId = ALL_VIEWS.has(rawView) ? (rawView as FinanceViewId) : DEFAULT_FINANCE_VIEW
+  const periodParam = searchParams.get('period')
+  const initialPeriod = periodParam
+    ? periodFromParam(periodParam)
+    : (VIEW_DEFAULT_PERIOD[candidate]?.(todayISO()) ?? DEFAULT_PERIOD)
+
+  const {
+    data, period, setPeriod, range, accounts, setAccounts, loading, error, refetch,
+  } = useFinances(initialPeriod)
 
   const { moduleState } = useModules()
   const { isOwner } = useAuth()
   const familyMode = (moduleState('finances')?.mode ?? 'family') === 'family'
   const rail = familyMode ? RAIL : RAIL.filter((r) => !FAMILY_ONLY.includes(r.id))
-
-  const rawView = searchParams.get('view') ?? DEFAULT_FINANCE_VIEW
-  const candidate: FinanceViewId = ALL_VIEWS.has(rawView) ? (rawView as FinanceViewId) : DEFAULT_FINANCE_VIEW
   // A deep link to a view this mode doesn't have falls back rather than
   // rendering an empty pane: the URL may be a bookmark from a family-mode
   // installation, and a blank screen would read as a bug.
   const view: FinanceViewId =
     !familyMode && FAMILY_ONLY.includes(candidate) ? DEFAULT_FINANCE_VIEW : candidate
 
-  const navigate = useCallback(
-    (next: FinanceViewId) => {
-      router.replace(next === DEFAULT_FINANCE_VIEW ? '/finanzas' : `/finanzas?view=${next}`, { scroll: false })
+  /**
+   * View and period both live in the URL, so "spending in 2026" is a link.
+   * Written together in one `replace` — two separate writes would race and the
+   * second would clobber the first's param.
+   */
+  const writeUrl = useCallback(
+    (nextView: FinanceViewId, nextPeriod: FinancePeriod) => {
+      const params = new URLSearchParams()
+      if (nextView !== DEFAULT_FINANCE_VIEW) params.set('view', nextView)
+      params.set('period', periodToParam(nextPeriod))
+      const qs = params.toString()
+      router.replace(qs ? `/finanzas?${qs}` : '/finanzas', { scroll: false })
     },
     [router],
+  )
+
+  const navigate = useCallback(
+    (next: FinanceViewId) => {
+      // Switching INTO a view with its own default period adopts it, unless the
+      // user has already chosen one — changing someone's explicit selection
+      // because they clicked a rail item is the kind of "helpful" that loses work.
+      const viewDefault = VIEW_DEFAULT_PERIOD[next]?.(todayISO())
+      const nextPeriod = viewDefault && !periodParam ? viewDefault : period
+      if (nextPeriod !== period) setPeriod(nextPeriod)
+      writeUrl(next, nextPeriod)
+    },
+    [period, periodParam, setPeriod, writeUrl],
+  )
+
+  const changePeriod = useCallback(
+    (p: FinancePeriod) => {
+      setPeriod(p)
+      writeUrl(candidate, p)
+    },
+    [candidate, setPeriod, writeUrl],
   )
 
   const latest = data?.snapshots[0] ?? null
@@ -123,7 +165,12 @@ export function FinancesShell() {
           )}
         </div>
         <div className="flex items-center gap-2">
-          <RangeToggle value={range} onChange={setRange} />
+          <PeriodPicker
+            value={period}
+            onChange={changePeriod}
+            firstMovement={data?.summary.coverage.first_movement ?? null}
+            today={todayISO()}
+          />
           <button
             onClick={refetch}
             className="nav-item text-xs border border-border-subtle px-3 py-1.5 rounded-lg"
@@ -160,6 +207,16 @@ export function FinancesShell() {
           {data && (
             <>
               {view === 'resumen' && <ResumenView data={data} />}
+              {view === 'gastos' && (
+                <GastosView
+                  data={data}
+                  period={period}
+                  onPeriodChange={changePeriod}
+                  accountFilter={accounts}
+                  onAccountFilterChange={setAccounts}
+                  onChanged={refetch}
+                />
+              )}
               {view === 'movimientos' && (
                 <MovimientosView
                   data={data}
@@ -180,24 +237,15 @@ export function FinancesShell() {
   )
 }
 
-function RangeToggle({ value, onChange }: { value: FinanceRange; onChange: (r: FinanceRange) => void }) {
-  const t = useTranslations('finances')
-  return (
-    <div className="flex gap-0.5 rounded-lg bg-card p-0.5">
-      {RANGES.map((r) => (
-        <button
-          key={r.id}
-          onClick={() => onChange(r.id)}
-          className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors ${
-            value === r.id ? 'bg-primary/20 text-primary' : 'text-muted hover:text-foreground'
-          }`}
-          title={t(`ranges.${r.word}`)}
-        >
-          {r.label}
-        </button>
-      ))}
-    </div>
-  )
+/**
+ * "Today" in the browser's own zone. Only used to bound the period PICKER (no
+ * future months, which year to open on) — never for math. Every figure on the
+ * page is computed server-side against `FINANCE_TZ`, and a client whose clock
+ * disagrees would otherwise quietly produce a different window than the one
+ * the numbers came from.
+ */
+function todayISO(): string {
+  return new Date().toLocaleDateString('en-CA')
 }
 
 function LoadingSkeleton() {
