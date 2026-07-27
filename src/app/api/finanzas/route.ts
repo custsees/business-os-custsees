@@ -483,6 +483,7 @@ export async function POST(request: Request) {
     import?: ImportMovementsBody
     document_id?: string
     older_than_minutes?: number
+    rule?: { movement_id?: string; merchant_key?: string; category: string; apply_to_past?: boolean }
   }
   try {
     body = await request.json()
@@ -1052,6 +1053,10 @@ export async function POST(request: Request) {
       category: p.category,
       note: p.description,
       registered_by: 'import',
+      // The key the rule was actually filed under. Stored because it can no
+      // longer be re-derived: `note` holds the raw statement line, and
+      // normalizing that gives a different key than the merchant name did.
+      merchant_key: p.key || null,
       source_document_id: imp.document_id,
       external_ref: refByIndex.get(p.index),
     }))
@@ -1105,6 +1110,94 @@ export async function POST(request: Request) {
       errors,
       warnings,
     })
+  }
+
+  // ── set_category_rule ──
+  // The human half of PRP 03's categorization rules. A correction here is
+  // permanent for that merchant — the agent never overwrites a `user` rule —
+  // so one fix settles the merchant instead of one row. The UI says so, because
+  // a user who thinks they're fixing a single row will re-fix it every month.
+  if (body.action === 'set_category_rule') {
+    const rule = body.rule
+    if (!rule?.category) return NextResponse.json({ error: 'Missing rule.category' }, { status: 400 })
+
+    let key = rule.merchant_key?.trim() ?? ''
+    let movementType = 'gasto'
+    if (!key && rule.movement_id) {
+      const { data: mv } = await service
+        .from('finance_movements')
+        .select('merchant_key, note, type')
+        .eq('id', rule.movement_id)
+        .maybeSingle()
+      if (!mv) return NextResponse.json({ error: `Unknown movement id: ${rule.movement_id}` }, { status: 404 })
+      movementType = (mv.type as string) ?? 'gasto'
+      // Prefer the key the import actually applied; fall back to normalizing
+      // the description for rows captured conversationally (which have none).
+      key = (mv.merchant_key as string | null) ?? merchantKey(mv.note as string | null)
+    }
+    if (!key) {
+      return NextResponse.json(
+        { error: 'Could not determine which merchant this rule is for. Pass merchant_key or a movement_id.' },
+        { status: 400 },
+      )
+    }
+
+    const canon = movementType === 'ingreso' ? INCOME_SOURCES : EXPENSE_CATEGORIES
+    if (!(canon as readonly string[]).includes(rule.category)) {
+      return NextResponse.json(
+        { error: `Categoría inválida: "${rule.category}". Canónicas: ${canon.join(', ')}` },
+        { status: 400 },
+      )
+    }
+
+    const { error: upErr } = await service
+      .from('finance_category_rules')
+      .upsert(
+        {
+          merchant_key: key,
+          display_name: merchantDisplayName(key),
+          category: rule.category,
+          source: 'user',
+          last_applied_at: new Date().toISOString(),
+        },
+        { onConflict: 'merchant_key' },
+      )
+    if (upErr) return NextResponse.json({ error: upErr.message }, { status: 500 })
+
+    // Conversationally-captured movements carry no `merchant_key` — only
+    // imports write it. Without backfilling it here, a correction made from
+    // such a row matches nothing: the user ticks "apply to past", sees
+    // "0 updated", and the rule never governs that row again either. Found in
+    // QA doing exactly that. So: stamp the key onto every unkeyed movement
+    // whose description normalizes to it, which also lines those rows up with
+    // future imports.
+    const { data: unkeyed } = await service
+      .from('finance_movements')
+      .select('id, note')
+      .is('merchant_key', null)
+    const backfillIds = (unkeyed ?? [])
+      .filter((m) => merchantKey(m.note as string | null) === key)
+      .map((m) => m.id as string)
+    if (backfillIds.length > 0) {
+      await service.from('finance_movements').update({ merchant_key: key }).in('id', backfillIds)
+    }
+
+    // Re-categorizing PAST movements is offered, never automatic. It's a
+    // deliberate carve-out from append-only: `category` is classification
+    // metadata, not money — amount, date, account and type are untouched, and
+    // corrections to THOSE still go through is_correction. See docs/FINANCES.md.
+    let updated = 0
+    if (rule.apply_to_past) {
+      const { data: rows, error: reErr } = await service
+        .from('finance_movements')
+        .update({ category: rule.category })
+        .eq('merchant_key', key)
+        .select('id')
+      if (reErr) return NextResponse.json({ error: reErr.message }, { status: 500 })
+      updated = rows?.length ?? 0
+    }
+
+    return NextResponse.json({ ok: true, merchant_key: key, category: rule.category, updated_movements: updated })
   }
 
   // ── recompute_snapshots ──
@@ -1182,7 +1275,8 @@ export async function POST(request: Request) {
     {
       error:
         `Acción desconocida: "${body.action}". Válidas: add_movement, add_snapshot, add_recurring, ` +
-        `update_document, claim_document, release_stale_documents, import_movements, recompute_snapshots`,
+        `update_document, claim_document, release_stale_documents, import_movements, ` +
+        `set_category_rule, recompute_snapshots`,
     },
     { status: 400 },
   )

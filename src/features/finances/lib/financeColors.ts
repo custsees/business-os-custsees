@@ -30,6 +30,11 @@ const CATEGORY_COLORS: Record<string, string> = {
   educacion: '#14B8A6',
   familia: '#FB923C',
   'negocio-ops': '#6366F1',
+  // Statement-driven (PRP 03). Deliberately red-ish: interest and fees are the
+  // spending a family most wants to SEE, not blend into the palette.
+  intereses: '#EF4444',
+  comisiones: '#F87171',
+  inversiones: '#F59E0B',
   otros: '#64748B',
 }
 
