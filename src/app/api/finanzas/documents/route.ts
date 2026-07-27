@@ -89,15 +89,23 @@ const TRIGGER_DEBOUNCE_MS = 3000
  * dropped, and five statements sat untouched behind it.
  *
  * Hence: wait a minute, then re-check whether anything is still pending and
- * nudge again. Self-terminating — an empty queue stops the chain — and bounded
- * so a stuck document can't nudge forever.
+ * nudge again. Self-terminating — an empty queue stops the chain.
+ *
+ * Bounded by ELAPSED TIME, not by a nudge count. A fixed count of 30 (30
+ * minutes) was sized for the 7-document batch this was built against, at
+ * roughly one document every 4 minutes — and broke the first time a bigger
+ * batch landed: 28 statements need ~2 hours, the chain gave up at 30 minutes
+ * with 26 still queued, and nothing else was watching until the 6-hourly
+ * sweep. The bound is now 6 hours — the sweep's own cadence — so the chain
+ * always hands off to something that keeps checking, however large the batch,
+ * rather than going quiet mid-batch.
  */
 const CHAIN_DELAY_MS = 60_000
-const CHAIN_MAX_NUDGES = 30
+const CHAIN_MAX_DURATION_MS = 6 * 60 * 60 * 1000
 
 let pendingTrigger: ReturnType<typeof setTimeout> | null = null
 let chainTimer: ReturnType<typeof setTimeout> | null = null
-let chainNudges = 0
+let chainStartedAt: number | null = null
 
 export function triggerIngest(): void {
   if (pendingTrigger) return
@@ -109,9 +117,16 @@ export function triggerIngest(): void {
   pendingTrigger.unref?.()
 }
 
-/** Called when a document reaches a terminal state. Starts (or extends) the chain. */
+/**
+ * Called when a document reaches a terminal state. Starts the chain, or — if
+ * one is already running — leaves its clock alone. Resetting the start time on
+ * every terminal document would mean a chain processing steadily never hits
+ * its bound at all, which defeats the point of having one: this is a
+ * best-effort nudger with a real backstop (the sweep), not the only path to
+ * a processed document.
+ */
 export function chainIngest(): void {
-  chainNudges = 0
+  if (chainStartedAt == null) chainStartedAt = Date.now()
   scheduleChainNudge()
 }
 
@@ -119,15 +134,20 @@ function scheduleChainNudge(): void {
   if (chainTimer) return
   chainTimer = setTimeout(async () => {
     chainTimer = null
-    if (chainNudges >= CHAIN_MAX_NUDGES) return
-    chainNudges += 1
+    if (chainStartedAt != null && Date.now() - chainStartedAt > CHAIN_MAX_DURATION_MS) {
+      chainStartedAt = null
+      return // handed off to the 6-hourly sweep
+    }
     try {
       const service = createServiceClient()
       const { count } = await service
         .from('finance_documents')
         .select('*', { count: 'exact', head: true })
         .eq('status', 'uploaded')
-      if ((count ?? 0) === 0) return // queue drained: stop chaining
+      if ((count ?? 0) === 0) {
+        chainStartedAt = null
+        return // queue drained: stop chaining
+      }
       await forwardToDaemon(`/schedule/${INGEST_JOB_ID}/run`, { method: 'POST' })
     } catch {
       // Best-effort: the 6-hourly sweep is the backstop.
