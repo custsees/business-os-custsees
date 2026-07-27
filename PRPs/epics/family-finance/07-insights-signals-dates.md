@@ -1,9 +1,86 @@
 # PRP 07 — Insights, signals & dates
 
-> **Status: PROPOSED.** Part of the family-finance epic (see `README.md`).
-> Depends on PRP 05 (views to mount into), PRP 06 (balance/documents views),
-> and PRP 03 (statement-imported movements are what drift/zombie detection
-> reads). PRP 04's agent is what carries the pushed signals.
+> **Status: ✅ IMPLEMENTED** (2026-07-27), with **one item deferred** — see
+> "Calendar sync" below. Part of the family-finance epic (see `README.md`).
+>
+> ### Every new number reconciled against hand computation
+>
+> Seeded a two-window dataset and checked the API against arithmetic done on
+> paper first:
+>
+> | Figure | By hand | API |
+> |---|---|---|
+> | burn / prev | 21,000 / 19,000 | 21,000 / 19,000 |
+> | income / prev | 40,000 / 30,000 | 40,000 / 30,000 |
+> | savings rate / prev | 0.4750 / 0.3667 | 0.4750 / 0.3667 |
+> | committed 30d | 18,000 + 299 = 18,299 | 18,299 |
+> | committed 60d | + 18,000 + 14,200 + 299 = 50,798 | 50,798 |
+>
+> - **The month-length trap is live-verified**: a charge on the **31st** landed
+>   on `2026-09-30`, not a rolled-over October 1st.
+> - **The annual renewal appears exactly once** in the window (`2026-09-03`).
+> - **Sorted by largest change**: Comida `+$2,000 (+200%)` renders above
+>   Vivienda, which is 6× larger but didn't move.
+> - **Savings rate with zero income returns `null`**, rendered `—`. Never `0%`.
+> - **Payoff matches an independent amortization exactly**: 1,000,000 at 10.75%
+>   paying 12,000/mo → **154 payments, 846,741 total interest**, both figures
+>   identical to a separately-written loop.
+> - **A statement with no rate reports `missing: 'rate'`** and the card says so
+>   rather than projecting from a guess.
+> - **Signals produce both cases**: Netflix over 4 months `139 → 169` with
+>   `declared_as` set (drift), and a stable 450 charge over 4 months with
+>   `declared_as: null` (zombie).
+> - Net-worth stacked area renders with debts below the axis; annualized
+>   subscriptions total `216,000 + 3,588 + 14,200 = 233,788/yr`.
+> - `npm test -w daemon` 97/97 (12 new pure-function tests), both typechecks,
+>   build, `i18n:lint`. All QA data removed.
+>
+> ### The two tests worth reading
+>
+> Both cover failures that produce *plausible wrong answers* rather than errors:
+>
+> - **"un cargo el día 31 NO se desborda al mes siguiente"** — `new Date(2026,
+>   3, 31)` is May 1st. The charge silently moves months and the 30-day total is
+>   wrong by a rent payment.
+> - **"un pago que no cubre el interés se reporta como *nunca*"** — iterating to
+>   a cap would answer "100 years", which is technically bounded and tells the
+>   family entirely the wrong story.
+>
+> ### Deferred: calendar sync (item 9)
+>
+> Built as an **example cron only**, deliberately not registered in this
+> installation's `crons.json`.
+>
+> The mechanism exists: the pen's `--task-id` reaches
+> `extendedProperties.private.mc_task_id`, so a `fin:<recurring_id>:<yyyy-mm>`
+> key can be written and read back. The job's prompt spells out the
+> query-then-create procedure, including "if you cannot read the existing keys,
+> create nothing and report it".
+>
+> It is not enabled because the PRP's own acceptance is *"running the job twice
+> creates zero duplicate events"*, and verifying that means writing real events
+> into the family's actual Google Calendar — and a failed test leaves duplicates
+> behind in a place a person looks every day. That needs one supervised run by
+> the owner, not an unattended one from here. Enabling it is a one-line copy
+> from `crons.example.json` once that run is clean.
+>
+> One caveat to check in that run: `mc_task_id` is read back as `taskId` by the
+> calendar mirror, so a `fin:` key will appear there. It should be inert (the
+> `task_calendar_links` index is written by a different path), but confirm
+> nothing renders it as a broken task link.
+>
+> ### Other deviations
+>
+> - **Savings rate is a 5th KPI card**, so the grid is `md:grid-cols-5`.
+> - **Payoff reads rates from `extracted` under several key names** — the
+>   canonical English ones plus the Spanish ones the ingestion skill emits
+>   today. A rate under an unexpected key reads as *absent*, which is the safe
+>   direction: it produces "the statement didn't say" rather than a projection
+>   from the wrong number.
+> - **`finance-analyst` gained the drift/zombie procedure and
+>   `query_finance_signals`**, rather than a new skill: it's the same analytical
+>   job, and a second finance-reading skill would just have to be equipped
+>   everywhere the first one already is.
 
 ## Goal
 

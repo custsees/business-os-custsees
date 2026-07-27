@@ -937,7 +937,16 @@
       "incomeVsExpenses": "Income vs expenses",
       "emptyStatePrefix": "No movements in this range yet. As you capture them with your agent, you'll see your",
       "emptyStateAnd": "and your",
-      "emptyStateSuffix": "add up day by day."
+      "emptyStateSuffix": "add up day by day.",
+      "netWorthTitle": "Net worth over time",
+      "netWorthNeedsCloses": "At least two monthly closes are needed to draw a trend. Ask your agent to record this month closing balances.",
+      "netWorthSeries": {
+        "liquid": "Liquid",
+        "invest": "Investments",
+        "receivable": "Receivable",
+        "debt": "Debts",
+        "net": "Net worth"
+      }
     },
     "recurring": {
       "loadFailed": "Could not load recurring charges{error}",
@@ -952,7 +961,9 @@
       "monthly": "Monthly",
       "annual": "Annual",
       "noAnnual": "No annual charges.",
-      "dayOfMonth": "day {day}"
+      "dayOfMonth": "day {day}",
+      "perYear": "{amount} a year",
+      "annualized": "{amount}/yr"
     },
     "rail": {
       "resumen": "Overview",
@@ -1051,7 +1062,22 @@
     "ruleSaved": "Rule saved ({n} movement(s) updated)",
     "ruleFailed": "Could not save the rule",
     "ruleEdit": "category",
-    "ruleEditHint": "Fix this merchant category permanently"
+    "ruleEditHint": "Fix this merchant category permanently",
+    "insights": {
+      "savingsRate": "Savings rate",
+      "savingsRateEdu": "What share of income was NOT spent in the period. It is the number that summarizes all the others: negative means more went out than came in.",
+      "savingsRatePrev": "prior period: {pct}%",
+      "noPriorPeriod": "no prior period with income",
+      "upcomingTitle": "Already committed",
+      "next30": "next 30 days",
+      "next60": "next 60 days",
+      "vsPriorWindow": "Compared against the preceding window of the same length ({amount} spent). Sorted by largest CHANGE, not largest total.",
+      "payoffTitle": "When it is paid off",
+      "payoffLine": "Clear on {date} ({months} payments) / {interest} interest remaining at {rate}% a year",
+      "payoffNoRate": "The statement did not give a rate, so no date is projected from a guessed one.",
+      "payoffNoPayment": "The statement did not give a monthly payment, so the term cannot be projected.",
+      "payoffNever": "At {payment} a month and {rate}% a year the balance does not fall: the payment does not cover the interest."
+    }
   },
   "cerebro": {
     "title": "Artificial Brain",

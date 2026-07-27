@@ -937,7 +937,16 @@
       "incomeVsExpenses": "Ingresos vs gastos",
       "emptyStatePrefix": "Sin movimientos en este rango todavía. Conforme captures con tu agente, aquí verás tus",
       "emptyStateAnd": "y tus",
-      "emptyStateSuffix": "acumularse día a día."
+      "emptyStateSuffix": "acumularse día a día.",
+      "netWorthTitle": "Patrimonio en el tiempo",
+      "netWorthNeedsCloses": "Hacen falta al menos dos cierres mensuales para dibujar una tendencia. Pidele a tu agente que registre el cierre del mes.",
+      "netWorthSeries": {
+        "liquid": "Liquido",
+        "invest": "Inversiones",
+        "receivable": "Por cobrar",
+        "debt": "Deudas",
+        "net": "Patrimonio neto"
+      }
     },
     "recurring": {
       "loadFailed": "No se pudieron cargar los cobros{error}",
@@ -952,7 +961,9 @@
       "monthly": "Mensuales",
       "annual": "Anuales",
       "noAnnual": "Sin cobros anuales.",
-      "dayOfMonth": "día {day}"
+      "dayOfMonth": "día {day}",
+      "perYear": "{amount} al ano",
+      "annualized": "{amount}/ano"
     },
     "rail": {
       "resumen": "Resumen",
@@ -1051,7 +1062,22 @@
     "ruleSaved": "Regla guardada ({n} movimiento(s) actualizado(s))",
     "ruleFailed": "No se pudo guardar la regla",
     "ruleEdit": "categoria",
-    "ruleEditHint": "Corregir la categoria de este comercio para siempre"
+    "ruleEditHint": "Corregir la categoria de este comercio para siempre",
+    "insights": {
+      "savingsRate": "Tasa de ahorro",
+      "savingsRateEdu": "Que porcentaje de lo que entro NO se gasto en el periodo. Es el numero que resume a todos los demas: si es negativo, se gasto mas de lo que entro.",
+      "savingsRatePrev": "periodo anterior: {pct}%",
+      "noPriorPeriod": "sin periodo anterior con ingresos",
+      "upcomingTitle": "Ya comprometido",
+      "next30": "proximos 30 dias",
+      "next60": "proximos 60 dias",
+      "vsPriorWindow": "Comparado contra el periodo anterior de la misma duracion ({amount} de gasto). Ordenado por el mayor CAMBIO, no por el mayor total.",
+      "payoffTitle": "Cuando se termina de pagar",
+      "payoffLine": "Libre el {date} ({months} pagos) / {interest} de interes restante a {rate}% anual",
+      "payoffNoRate": "Falta la tasa en el estado de cuenta: no se proyecta una fecha con una tasa inventada.",
+      "payoffNoPayment": "Falta el pago mensual en el estado de cuenta: no se puede proyectar el plazo.",
+      "payoffNever": "Con un pago de {payment} al {rate}% anual el saldo no baja: el pago no alcanza a cubrir el interes."
+    }
   },
   "cerebro": {
     "title": "Artificial Brain",

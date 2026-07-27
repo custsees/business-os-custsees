@@ -281,3 +281,14 @@ export const releaseStaleFinanceDocumentsTool = tool(
   },
   { annotations: { title: 'Liberar documentos atorados' } },
 )
+
+export const queryFinanceSignalsTool = tool(
+  'query_finance_signals',
+  'Devuelve CANDIDATOS de cargos recurrentes detectados en los estados de cuenta importados: comercios que se repiten en 3+ meses distintos, con su monto mas viejo y el mas reciente, y si empatan con un cobro fijo ya declarado. Es AGRUPACION, no un veredicto: decidir si un cambio es un aumento de precio, o si un cargo no declarado es una suscripcion olvidada, te toca a ti.',
+  {},
+  async () => {
+    const res = await mcFetch<Record<string, unknown>>('/api/finanzas/signals', { method: 'GET' })
+    return ok(res.body)
+  },
+  { annotations: { title: 'Senales financieras', readOnlyHint: true } },
+)
