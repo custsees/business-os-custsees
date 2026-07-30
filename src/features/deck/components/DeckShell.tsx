@@ -25,7 +25,6 @@ import { useDeckOverview } from '../hooks/useDeckOverview'
 import { relativeTime } from '../lib/format'
 import type { DeckViewId } from '../types'
 import { HomeView } from './home/HomeView'
-import { ComingSoon } from './ComingSoon'
 import { MapView } from './map/MapView'
 import { SessionsView } from './sessions/SessionsView'
 import { ProjectsView } from './projects/ProjectsView'
@@ -183,8 +182,6 @@ export function DeckShell() {
             overview ? <TimelineView overview={overview} /> : <div className="deck-card deck-skeleton h-[220px]" />
           )}
           {view === 'recall' && <RecallView />}
-          {view !== 'home' && view !== 'map' && view !== 'sessions' && view !== 'conversations' && view !== 'logs'
-            && view !== 'projects' && view !== 'timeline' && view !== 'recall' && <ComingSoon view={view} />}
         </main>
       </div>
     </div>

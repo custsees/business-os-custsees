@@ -12,6 +12,7 @@ import { SkillsTab } from './tabs/SkillsTab'
 import { AgentsTab } from '@/features/agents-admin/components/AgentsTab'
 import { CronJobList } from '@/features/cron/components'
 import { CredentialsTab } from './tabs/CredentialsTab'
+import { McpTab } from './tabs/McpTab'
 
 /**
  * `/capabilities` shell (PRP 25): tabs across the top, not a side rail — six
@@ -83,20 +84,10 @@ export function CapabilitiesShell() {
         {tab === 'integrations' && <IntegrationsTab />}
         {tab === 'skills' && <SkillsTab />}
         {tab === 'agents' && <AgentsTab />}
-        {tab === 'mcp' && <PendingTab id="mcp" />}
+        {tab === 'mcp' && <McpTab />}
         {tab === 'automations' && <CronJobList />}
         {tab === 'credentials' && <CredentialsTab />}
       </main>
-    </div>
-  )
-}
-
-/** Placeholder swapped for real content one phase at a time (PRP 25). */
-function PendingTab({ id }: { id: CapabilitiesTabId }) {
-  const t = useTranslations('capabilities')
-  return (
-    <div className="flex h-full min-h-[240px] items-center justify-center">
-      <p className="text-xs text-muted">{t(`tabs.${id}`)}</p>
     </div>
   )
 }
