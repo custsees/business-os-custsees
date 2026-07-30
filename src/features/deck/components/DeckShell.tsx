@@ -8,6 +8,8 @@ import {
   Network,
   FolderKanban,
   MessagesSquare,
+  MessageCircle,
+  Terminal,
   CalendarRange,
   Telescope,
   RefreshCw,
@@ -17,6 +19,8 @@ import {
 } from 'lucide-react'
 import { ThemeToggle } from '@/shared/components/ThemeToggle'
 import { useToast } from '@/shared/components/toast'
+import { SessionsMonitor } from '@/features/activity/components'
+import { AgentLogs } from '@/features/ops/components'
 import { useDeckOverview } from '../hooks/useDeckOverview'
 import { relativeTime } from '../lib/format'
 import type { DeckViewId } from '../types'
@@ -34,17 +38,24 @@ interface RailItem {
 }
 
 const TOP_ITEMS: RailItem[] = [{ id: 'home', icon: Home }]
-// El grupo "Library" (Skills/Agents/Crons) se mudó a /capabilities en PRP 25
-// — Deck se queda con lo que se OBSERVA, no con lo que se configura.
-const BOTTOM_ITEMS: RailItem[] = [
-  { id: 'map', icon: Network },
-  { id: 'projects', icon: FolderKanban },
+// PRP 25: "Sesiones" (runtime del agente — turnos, transcripción, reanudable)
+// y "Conversaciones" (la tabla `conversations`, movida aquí desde /ops) son
+// datos DISTINTOS que comparten sustantivo en español — de ahí los dos
+// grupos, no uno solo, para no volverlos la misma cosa por accidente. Logs
+// viene de /ops también. Skills/Agents/Crons se mudaron a /capabilities.
+const ACTIVITY_ITEMS: RailItem[] = [
   { id: 'sessions', icon: MessagesSquare },
+  { id: 'conversations', icon: MessageCircle },
+  { id: 'logs', icon: Terminal },
   { id: 'timeline', icon: CalendarRange },
+]
+const EXPLORE_ITEMS: RailItem[] = [
+  { id: 'map', icon: Network },
   { id: 'recall', icon: Telescope },
+  { id: 'projects', icon: FolderKanban },
 ]
 
-const ALL_VIEWS = new Set<string>([...TOP_ITEMS, ...BOTTOM_ITEMS].map((i) => i.id))
+const ALL_VIEWS = new Set<string>([...TOP_ITEMS, ...ACTIVITY_ITEMS, ...EXPLORE_ITEMS].map((i) => i.id))
 
 export function DeckShell() {
   const t = useTranslations('deck')
@@ -140,7 +151,14 @@ export function DeckShell() {
         {/* Rail: strip horizontal en móvil, columna en desktop */}
         <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-border-subtle px-2 py-1.5 md:w-44 md:flex-col md:overflow-y-auto md:border-b-0 md:border-r md:px-2 md:py-3">
           {TOP_ITEMS.map((i) => renderItem(i))}
-          {BOTTOM_ITEMS.map((i) => renderItem(i))}
+          <span className="mt-1 hidden px-2.5 text-[10px] font-semibold uppercase tracking-wider text-muted/70 md:block">
+            {t('nav.groupActivity')}
+          </span>
+          {ACTIVITY_ITEMS.map((i) => renderItem(i))}
+          <span className="mt-1 hidden px-2.5 text-[10px] font-semibold uppercase tracking-wider text-muted/70 md:block">
+            {t('nav.groupExplore')}
+          </span>
+          {EXPLORE_ITEMS.map((i) => renderItem(i))}
         </nav>
 
         {/* Outlet */}
@@ -158,12 +176,15 @@ export function DeckShell() {
               </div>
             )
           )}
+          {view === 'conversations' && <SessionsMonitor />}
+          {view === 'logs' && <AgentLogs />}
           {view === 'projects' && <ProjectsView demo={demo} />}
           {view === 'timeline' && (
             overview ? <TimelineView overview={overview} /> : <div className="deck-card deck-skeleton h-[220px]" />
           )}
           {view === 'recall' && <RecallView />}
-          {view !== 'home' && view !== 'map' && view !== 'sessions' && view !== 'projects' && view !== 'timeline' && view !== 'recall' && <ComingSoon view={view} />}
+          {view !== 'home' && view !== 'map' && view !== 'sessions' && view !== 'conversations' && view !== 'logs'
+            && view !== 'projects' && view !== 'timeline' && view !== 'recall' && <ComingSoon view={view} />}
         </main>
       </div>
     </div>

@@ -1,11 +1,8 @@
-import { ConversationFeed } from '@/features/conversations/components/ConversationFeed'
+import { redirect } from 'next/navigation'
 
+// Merged into /deck's Conversations view in PRP 25 — this route was an
+// orphan (nothing in the app linked here) duplicating the same
+// `conversations` table /ops already showed with search/favorites/sort.
 export default function ConversationsPage() {
-  return (
-    <div className="h-full p-4">
-      <div className="h-full rounded-2xl border border-border-subtle bg-card/40 overflow-hidden">
-        <ConversationFeed />
-      </div>
-    </div>
-  )
+  redirect('/deck?view=conversations')
 }

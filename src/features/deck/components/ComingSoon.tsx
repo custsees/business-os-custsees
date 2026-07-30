@@ -7,12 +7,11 @@ import type { DeckViewId } from '../types'
 // Placeholder de las vistas que llegan en fases posteriores del epic — la
 // navegación completa existe desde el día uno (PRP-02), el contenido llega por PRP.
 const PRP_BY_VIEW: Partial<Record<DeckViewId, string>> = {
-  skills: '03',
-  agents: '03',
-  crons: '03',
   map: '04',
   projects: '05',
   sessions: '05',
+  conversations: '25',
+  logs: '25',
   timeline: '05',
   recall: '06',
 }

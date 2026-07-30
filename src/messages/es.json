@@ -171,15 +171,15 @@
     },
     "nav": {
       "home": "Home",
-      "library": "Biblioteca",
-      "skills": "Skills",
-      "agents": "Agentes",
-      "crons": "Crons",
-      "map": "Mapa",
-      "projects": "Proyectos",
+      "groupActivity": "Actividad",
+      "groupExplore": "Explorar",
       "sessions": "Sesiones",
+      "conversations": "Conversaciones",
+      "logs": "Logs",
       "timeline": "Timeline",
-      "recall": "Recall"
+      "map": "Mapa",
+      "recall": "Recall",
+      "projects": "Proyectos"
     },
     "home": {
       "stats": {

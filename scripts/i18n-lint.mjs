@@ -27,7 +27,6 @@ const ALLOWLIST_FILES = [
   'src/features/draw/',
   'src/features/draw3/',
   'src/features/command-center/',
-  'src/features/conversations/',
   'src/features/notifications/components/NotificationBell.tsx',
   'src/features/search/components/SearchDialog.tsx',
   'src/shared/components/Header.tsx',
