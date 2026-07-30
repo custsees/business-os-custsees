@@ -61,10 +61,15 @@ These are **deliberate**, not gaps — don't "fix" them without a reason:
   white-label product. Model such things as cron jobs in `daemon/crons.json`.
 
 Surfaces: `/chat` (+ Live voice tab), `/deck` (Command Deck — the fleet's
-observatory: skills/agents/crons/sessions/timeline/recall, see
-`docs/COMMAND-DECK.md`), `/board`, `/calendar`, `/draw3` (canvas),
-`/segundo-cerebro` (Artificial Brain), `/finanzas`, `/ops`, `/conversations`,
-`/settings`. `/command-center` redirects to `/chat?tab=live`.
+observatory: sessions/conversations/logs/timeline/map/recall/projects, see
+`docs/COMMAND-DECK.md`), `/capabilities` (Integrations/Skills/Agents/MCP/
+Automations/Credentials — where you configure the fleet, see
+`docs/CAPABILITIES.md`), `/board`, `/calendar`, `/draw3` (canvas),
+`/segundo-cerebro` (Artificial Brain), `/finanzas`, `/settings`.
+`/command-center` redirects to `/chat?tab=live`; `/ops`, `/cron` and
+`/conversations` are legacy redirects into `/deck` or `/capabilities`
+(PRP 25) — nothing links to them anymore, but old bookmarks still land
+somewhere real.
 
 ## Reusing this repo across installations
 
@@ -90,8 +95,9 @@ an existing installation later) before standing up a new one.
 4. Optional wiring, each with its own guide:
    - Your daemon (chat brain): `docs/AGENT-SERVER.md` — implement `POST /chat/stream`
      (SSE) minimum; share `OPENCLAW_GATEWAY_TOKEN` both directions.
-   - Google Calendar: `docs/CALENDAR-AND-CRONS.md` — self-service OAuth (Settings →
-     Google Calendar → Connect, owner/admin) + the single-pen script
+   - Google Calendar: `docs/CALENDAR-AND-CRONS.md` — self-service OAuth
+     (Capabilities → Integrations → Google Calendar → Connect, owner/admin,
+     see `docs/CAPABILITIES.md`) + the single-pen script
      `integrations/calendar/agent-event.py`.
    - Todoist: `docs/TODOIST.md` — label-gated two-way sync, `integrations/todoist/sync.py`
      on a 5-min launchd/cron.
@@ -102,8 +108,8 @@ an existing installation later) before standing up a new one.
      (and the base currency) live in `installation_modules`, edited at
      **Settings → Módulos**; an absent row means enabled with defaults.
    - Local events digest: `docs/LOCAL-EVENTS.md` — configure URLs/interests/location/
-     kid ages in Settings, a daily `events-scout` cron scrapes them (WebFetch) and
-     pushes new nearby events to Telegram.
+     kid ages in Capabilities → Integrations, a daily `events-scout` cron scrapes
+     them (WebFetch) and pushes new nearby events to Telegram.
 
 ## How YOU operate each module (API, not UI)
 
@@ -119,7 +125,7 @@ All server-to-server calls authenticate with `Authorization: Bearer $OPENCLAW_GA
 | Remember something past this conversation | `POST /api/cerebro/memory` with `{name, description, type, content, links?}`. Same `name` overwrites, so re-processing refreshes a node instead of duplicating it. `MEMORY_ROOT` unset → 503: say memory was skipped and carry on — `docs/ARTIFICIAL-BRAIN.md` |
 | Check whether a module is even part of this installation | `GET /api/modules`. A disabled module answers **404, not 403**, everywhere — it should look absent, not forbidden |
 | Draw/edit on the canvas | `POST /api/draw3/<pageId>/ops` with an ops batch (create/update/delete shapes, connectors) using optimistic concurrency via `agent_version` — `docs/CANVAS.md` |
-| Read/store local family events | `POST /api/local-events/agent` with `{action: "query_config" \| "store_events", ...}` — the daily `events-scout` cron/agent uses this; config (URLs, interests, location, kid ages) is set from Settings — `docs/LOCAL-EVENTS.md` |
+| Read/store local family events | `POST /api/local-events/agent` with `{action: "query_config" \| "store_events", ...}` — the daily `events-scout` cron/agent uses this; config (URLs, interests, location, kid ages) is set from Capabilities → Integrations — `docs/LOCAL-EVENTS.md` |
 | Push a notification to the human's devices | `POST /api/notifications/send` |
 | Emit lifecycle/activity events | `POST /api/openclaw/event` |
 | Answer in the chat | You ARE the daemon side: implement/serve `POST /chat/stream` (SSE) per `docs/AGENT-SERVER.md` |

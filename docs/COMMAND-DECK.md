@@ -2,41 +2,51 @@
 
 **The whole idea in three lines:**
 
-1. Everything your agent fleet owns — skills, agents, cron jobs, sessions,
-   projects — lives at `/deck`, one screen, always current.
+1. Everything your agent fleet *did* — sessions, conversations, logs, cron
+   runs, activity over time — lives at `/deck`, one screen, always current.
 2. It reads what already exists (the daemon's own files, your Supabase data)
    — nothing new to maintain, nothing that can drift from reality.
 3. If a number looks wrong, it's either stale (hit **Re-scan**) or the
    daemon is offline (there's a chip for that) — never a guess.
 
-Owner/admin only (`src/lib/permissions.ts`), same posture as `/ops`: the deck
-shows the whole installation, not a member's own slice.
+Owner/admin only (`src/lib/permissions.ts`).
+
+> **Deck vs. Capabilities (PRP 25).** Skills, Agents and Automations (crons)
+> used to live here as read-only mirrors of editors that lived elsewhere —
+> `/deck` showed them, `/settings` and `/ops` let you change them, and nobody
+> could tell which list was the real one. They moved to
+> [`/capabilities`](CAPABILITIES.md) in full: Deck is now strictly the
+> **observatory** (what happened), Capabilities is where you **configure**
+> anything (what the fleet can do). If you're looking for the skills catalog,
+> the agent editor, or the cron list, that's where they are now.
 
 ---
 
 ## Views
 
-The rail on the left (a horizontal strip on mobile) has seven stops:
+The rail (a horizontal strip on mobile) groups eight stops under Home,
+Activity, and Explore:
 
 | View | What it shows |
 |---|---|
 | **Home** | KPI strip (agents/skills/crons/sessions), a 30/90-day activity chart, your streak, usage by category, top skills |
-| **Skills** | Every skill in `daemon/skills/`, searchable/filterable (shipped vs. custom, category), each card opens the full `SKILL.md` guide + usage stats |
-| **Agents** | Your fleet — persona, model, effort, tools, skills, delegation, session counts. Read-only; "Manage in Settings" links to the real editor |
-| **Crons** | Every scheduled job, status, schedule, last result. "Manage in Ops" links to the real editor |
-| **Map** | The fleet as an org-chart (agents → skills, delegation arrows) — or toggle to Projects mode (projects → tasks) |
-| **Projects** | Board projects with a done/open ratio and a link to `/board` |
-| **Sessions** | Every conversation the daemon has on disk, with a transcript viewer and a **Resume in Chat** button |
+| **Sessions** | Every SDK conversation the daemon has on disk, with a transcript viewer and a **Resume in Chat** button |
+| **Conversations** | The `conversations` table (every source: web chat, Telegram, cron) with search, favorites, and sortable columns — folded in from `/ops` in PRP 25 |
+| **Logs** | The daemon's lifecycle event stream (turn start/end, tool calls, errors) — folded in from `/ops` |
 | **Timeline** | A GitHub-style heatmap of the last 90 days — conversations, tasks completed, cron runs |
+| **Map** | The fleet as an org-chart (agents → skills, delegation arrows) — or toggle to Projects mode (projects → tasks). Clicking an agent/skill node now sends you to its tab in Capabilities |
 | **Recall** | Search your whole history by keyword, or ask a plain-language question and let the agent search it for you |
+| **Projects** | Board projects with a done/open ratio and a link to `/board` |
+
+**Sessions vs. Conversations is the one pair worth pausing on** — same noun
+in Spanish, genuinely different data. Sessions are SDK runtime sessions
+(`sdkSessionId`, resumable, transcript files under `AGENT_HOME`). Conversations
+are Supabase's `conversations` table (every channel, not just the SDK). Two
+views, two names, on purpose — see the FAQ below for exactly where each one
+stops overlapping the other.
 
 ## What the numbers actually mean
 
-- **Invocations** (Skills view) — how many times the daemon saw one of that
-  skill's tools called, counted from the Agent SDK's own transcript files
-  (`tool_use` blocks). This is a real count of tool calls, not skill
-  "activations" — the daemon doesn't have a separate concept of "the skill
-  itself" firing, only the tools it grants being used.
 - **Sessions** (per agent) — conversations where the daemon's session map
   (`daemon/data/sessions.json`) still remembers which agent ran it. A
   transcript the SDK still has but the map has forgotten shows up with no
@@ -44,16 +54,17 @@ The rail on the left (a horizontal strip on mobile) has seven stops:
 - **Streak** — consecutive days (in the daemon's `CRON_TZ`) with at least one
   conversation or completed task. **Cron runs don't count toward a streak** —
   a scheduler that keeps itself alive isn't the same as you doing something.
-- **Shipped vs. custom** (Skills) — "shipped" means the skill's folder name
-  matches what ships committed in `daemon/skills/` in this repo; anything
-  else is "custom" — something this installation added.
 - **Resumable** (Sessions) — the daemon's `sessions.json` still maps that
   transcript to a live chat key. If a mapping was pruned or the transcript
   predates it, the session is "view only": you can read it, but Resume has
   nowhere to send you.
 - **Daemon offline** — the app tried to reach the daemon and got nothing
-  back. Every number that depends on the daemon (skills, agents, crons,
-  sessions) is simply absent, not guessed at zero.
+  back. Every number that depends on the daemon (the Home KPI strip, Sessions,
+  Map) is simply absent, not guessed at zero. Conversations and Logs read
+  Supabase directly, so they keep working even if the daemon is down.
+
+For what "Invocations" and "shipped vs. custom" mean on a skill, see
+[`CAPABILITIES.md`](CAPABILITIES.md) — that's the Skills tab's own doc now.
 
 ## Data flow
 
@@ -81,6 +92,17 @@ endpoints server-to-server (`OPENCLAW_GATEWAY_TOKEN`) and merges the result
 with what only Supabase knows (conversation timestamps for the activity
 chart/streak, board projects/tasks, the full-text search index). Every
 `/api/deck/*` route requires an owner/admin session — see `src/lib/deck-auth.ts`.
+
+**This contract didn't change in PRP 25** — `/deck/inventory` still returns
+skills/agents/crons alongside sessions, and `/api/deck/overview` is still the
+one place that data gets fetched. What moved is only which UI *consumes*
+which slice of it: the Home KPI strip and Map still read `inventory.agents`/
+`.skills`/`.crons` for counts and the org-chart, but the actual Skills
+catalog UI (search/filter/detail cards) now lives in Capabilities, reading
+the exact same `overview.inventory.skills` array from there instead. Agents'
+real editor (`AgentsTab`) was never sourced from this endpoint at all — it
+always read `/api/settings/agents` directly; only Deck's now-deleted
+read-only mirror used the inventory's `agents[]`.
 
 **Transcript scoping**: the SDK's `listSessions()` returns every transcript
 under the daemon's home directory. On a developer machine where that happens
@@ -117,21 +139,26 @@ daemon start on their own after a reboot, production builds only.
 
 **Why don't Recall's search results link to a session in the Sessions view?**
 They're built on two different, non-overlapping stores. Recall (Keyword and
-Ask) searches Supabase's `conversations` table — the complete run log across
-every source (web chat, Telegram, cron). Sessions reads the daemon's own SDK
-transcripts, keyed by `sdkSessionId`. Neither store references the other's
-key, so a link between them would be fabricated, not real — Recall results
-show their own snippet/date/agent/source instead.
+Ask) searches Supabase's `conversations` table — the same table the
+Conversations view reads (PRP 25) — the complete run log across every source
+(web chat, Telegram, cron). Sessions reads the daemon's own SDK transcripts,
+keyed by `sdkSessionId`. Neither store references the other's key, so a link
+between Recall and *Sessions* would be fabricated, not real — Recall results
+show their own snippet/date/agent/source instead. A link between Recall and
+*Conversations* would be real (same table) but wasn't built in this PRP —
+tracked as future work.
 
 **Why does the Timeline only offer All/Conversations/Tasks/Cron-runs, not
 per-project or per-agent series?** Those would need new daily-aggregation
 queries this epic didn't build yet — the shipped series use only data
 `/api/deck/overview` already fetches. Tracked as future work.
 
-**A skill/agent/cron I know exists isn't showing up.** Hit Re-scan first — if
-it still doesn't appear, check that the daemon can actually see it (a
-`skill.json`/`SKILL.md` pair for skills, a valid `crons.json` entry for
-crons) and that the daemon is reachable (`GET /healthz`).
+**A skill/agent/cron I know exists isn't showing up.** That's now
+[`/capabilities`](CAPABILITIES.md), not `/deck` — Skills has its own Re-scan
+equivalent (same daemon inventory, refreshed on load); Agents and Automations
+read live from Supabase/`crons.json` on every visit, no re-scan needed. If a
+skill specifically doesn't appear, check the daemon can see it (a
+`skill.json`/`SKILL.md` pair) and that it's reachable (`GET /healthz`).
 
 **Does the deck work on a fresh VPS install with no history?** Yes — every
 widget has a designed empty state, and everything reads from this

@@ -137,37 +137,12 @@
       "sortUsage": "Usage",
       "sortName": "Name",
       "sortRecent": "Recent",
-      "sortSessions": "Sessions",
       "toolCount": "{count, plural, one {# tool} other {# tools}}",
-      "sessionCount": "{count, plural, one {# session} other {# sessions}}",
       "noAgents": "no agents",
-      "noAgentsConfigured": "No fleet configured — create agents in Settings → Agents.",
-      "noSkills": "No skills equipped.",
       "noTools": "Grants no tools.",
       "toolsGranted": "Tools granted",
       "usedBy": "Equipped by",
-      "skillGuide": "Guide (SKILL.md)",
-      "defaultAgent": "Default",
-      "personaExcerpt": "Persona (excerpt)",
-      "skillsEquipped": "Skills equipped",
-      "businessTools": "Business OS tools ({count})",
-      "builtinTools": "Built-in tools ({count})",
-      "delegation": "Delegation",
-      "delegatesTo": "Delegates to: {agents}",
-      "delegatedFrom": "Receives delegation from: {agents}",
-      "lastActive": "active {ago}",
-      "manageInSettings": "Manage in Settings",
-      "manageInOps": "Manage in Ops",
-      "noCrons": "No cron jobs — create them from /ops or ask your agent.",
-      "statusActive": "Active",
-      "statusPaused": "Paused",
-      "statusRunning": "Running",
-      "lastRunOk": "Last: OK",
-      "lastRunError": "Last: error",
-      "lastRun": "Last run: {ago}",
-      "nextRun": "Next: {in}",
-      "cronPrompt": "Instruction",
-      "lastResult": "Last result"
+      "skillGuide": "Guide (SKILL.md)"
     },
     "nav": {
       "home": "Home",
@@ -1385,13 +1360,6 @@
     }
   },
   "ops": {
-    "page": {
-      "title": "Ops",
-      "subtitle": "sessions · cron · agent logs",
-      "tabSessions": "Sessions",
-      "tabCronJobs": "Cron Jobs",
-      "tabAgentLogs": "Agent Logs"
-    },
     "logs": {
       "events": {
         "sessionStart": "Session",
@@ -1546,9 +1514,7 @@
     "subtitle": "profile · labels · notifications",
     "tabs": {
       "general": "General",
-      "workspace": "Workspace",
-      "integrations": "Integrations",
-      "agents": "Agents"
+      "workspace": "Workspace"
     },
     "theme": {
       "title": "Theme",
@@ -1669,11 +1635,6 @@
       "create": "Create agent",
       "disable": "Disable",
       "disabled": "Disabled"
-    },
-    "ops": {
-      "title": "Ops · system events",
-      "subtitle": "Operations monitor, cron jobs, and activity (used to live in the sidebar)",
-      "openOps": "Open Ops →"
     },
     "canvasShortcuts": {
       "title": "Canvas Shortcuts",

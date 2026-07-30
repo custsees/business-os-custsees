@@ -20,7 +20,7 @@ repeatably, plus the exact commands per target (local machine, fresh VPS).
 repo, no matter which clone you're standing in.
 
 **Agent fleet (PRP 13): now Supabase, not a file.** The primary way to declare
-a fleet is Settings → Agents → "+ Nuevo agente" in the running app, or any
+a fleet is Capabilities → Agents → "+ Nuevo agente" in the running app, or any
 direct write to this installation's own `agent_fleet_config` table — both are
 already per-installation by construction (it's *that installation's* Supabase
 project), so there's nothing to git-ignore anymore for a fresh setup. The
@@ -50,7 +50,7 @@ bash deploy/vps-bootstrap.sh   # asks for Supabase/Anthropic/etc, writes .env, d
 `deploy/vps-bootstrap.sh` won't overwrite an existing `.env` (safe to re-run)
 and auto-creates `daemon/crons.json` from the example if missing. Once
 `supabase db push` has applied the `agent_fleet_config` migration, your agent
-fleet needs nothing from this script at all — create it from Settings → Agents
+fleet needs nothing from this script at all — create it from Capabilities → Agents
 in the running app, no rebuild, no restart. `daemon/agents.json` stays
 unmentioned by the bootstrap script on purpose (leaving it absent preserves
 the "no fleet configured ⇒ one default agent from your `.env`" behavior); it's
@@ -118,7 +118,7 @@ installation to be able to pull framework updates later.)
    Either way: this installation's own `OWNER_EMAIL`, own
    `OPENCLAW_GATEWAY_TOKEN`, own `ANTHROPIC_API_KEY`.
 4. Optional: create this family/company's own agent fleet and personas from
-   Settings → Agents in the running app (step 2's `db push` already applied
+   Capabilities → Agents in the running app (step 2's `db push` already applied
    the `agent_fleet_config` migration) — nothing to `cp` or git-ignore, it's
    already this installation's own Supabase project. `cp
    daemon/agents.example.json daemon/agents.json` is still there as a legacy,
