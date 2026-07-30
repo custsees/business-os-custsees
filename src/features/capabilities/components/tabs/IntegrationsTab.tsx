@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import {
   Search, Send, Bell, BellOff, AlertTriangle, Mail, CalendarDays,
@@ -42,14 +42,21 @@ function ChannelRow({
   )
 }
 
-function TelegramRow() {
+function TelegramRow({ onCheckCredentials }: { onCheckCredentials: () => void }) {
   const t = useTranslations('capabilities.integrations')
   return (
     <ChannelRow
       icon={Send}
       name="Telegram"
       description={t('telegramDescription')}
-      status={<span className="deck-chip">{t('envConfigured')}</span>}
+      status={
+        // Whether TELEGRAM_BOT_TOKEN is actually set lives on the daemon, not
+        // here — asserting "configured" without checking would be exactly
+        // the kind of claim this PRP's Credentials tab exists to replace.
+        <button onClick={onCheckCredentials} className="deck-chip hover:border-border-accent transition-colors">
+          {t('checkCredentials')}
+        </button>
+      }
     />
   )
 }
@@ -179,7 +186,10 @@ function TodoistCard() {
         <h3 className="text-sm font-semibold text-foreground/85">Todoist</h3>
       </div>
       <p className="text-xs text-muted">{t('todoistDescription')}</p>
-      <span className="deck-chip">{t('envConfigured')}</span>
+      {/* Its token lives only in integrations/todoist/sync.py's own env — a
+          standalone script, invisible to both the app and the daemon. No
+          checkmark to show here without inventing one. */}
+      <span className="deck-chip">{t('notCheckable')}</span>
     </div>
   )
 }
@@ -217,6 +227,7 @@ function BacklogCard({ entry }: { entry: BacklogEntry }) {
 
 export function IntegrationsTab() {
   const t = useTranslations('capabilities.integrations')
+  const router = useRouter()
   const [q, setQ] = useState('')
 
   const needle = q.trim().toLowerCase()
@@ -235,7 +246,7 @@ export function IntegrationsTab() {
       <section className="space-y-2">
         <h2 className="text-xs uppercase tracking-widest text-muted font-semibold">{t('channelTitle')}</h2>
         <div className="space-y-2">
-          <TelegramRow />
+          <TelegramRow onCheckCredentials={() => router.push('/capabilities?tab=credentials')} />
           <PushRow />
           <EmailRow />
         </div>

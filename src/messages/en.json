@@ -248,6 +248,8 @@
       "daemonUnreachable": "Couldn't reach the daemon",
       "daemonUnreachableBody": "The daemon didn't respond — this doesn't mean credentials are missing, it means we couldn't ask.",
       "oauthConnections": "OAuth connections",
+      "todoistExternal": "Not checkable from here",
+      "todoistExternalBody": "Used by a script outside the app and the daemon (integrations/todoist/sync.py) — no process running here can see whether it's set.",
       "groups": {
         "core": "Core",
         "agent": "Agent",
@@ -269,7 +271,8 @@
       "connect": "Connect",
       "disconnect": "Disconnect",
       "manage": "Manage",
-      "envConfigured": "Configured via environment variable",
+      "checkCredentials": "See in Credentials",
+      "notCheckable": "Not checkable from here",
       "telegramDescription": "The agent replies and sends digests over Telegram.",
       "emailDescription": "Send job results by email.",
       "todoistDescription": "Syncs tasks carrying the configured label, both ways."

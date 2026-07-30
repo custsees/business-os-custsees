@@ -248,6 +248,8 @@
       "daemonUnreachable": "No se pudo consultar el daemon",
       "daemonUnreachableBody": "El daemon no respondió — esto no significa que falten las credenciales, significa que no se pudo preguntar.",
       "oauthConnections": "Conexiones OAuth",
+      "todoistExternal": "No verificable desde aquí",
+      "todoistExternalBody": "Se usa en un script fuera de la app y el daemon (integrations/todoist/sync.py) — ningún proceso que corre aquí puede ver si está puesta.",
       "groups": {
         "core": "Núcleo",
         "agent": "Agente",
@@ -269,7 +271,8 @@
       "connect": "Conectar",
       "disconnect": "Desconectar",
       "manage": "Administrar",
-      "envConfigured": "Configurado por variable de entorno",
+      "checkCredentials": "Ver en Credentials",
+      "notCheckable": "No verificable desde aquí",
       "telegramDescription": "El agente responde y envía digests por Telegram.",
       "emailDescription": "Enviar resultados de trabajos por correo.",
       "todoistDescription": "Sincroniza tareas con la etiqueta configurada, en ambas direcciones."
