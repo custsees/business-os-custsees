@@ -1,0 +1,459 @@
+'use client'
+
+import { useState } from 'react'
+import { useTranslations } from 'next-intl'
+import { Pencil, Loader2, Star, Ban, Bot, Wrench, Zap, Eye, Code } from 'lucide-react'
+import type { AgentDetail, AgentCapabilities, AgentOption, AgentPatch } from '../hooks/useAgentFleet'
+import { Modal } from '@/shared/components/Modal'
+import { useToast } from '@/shared/components/toast'
+import { AgentAvatar } from '@/shared/components/AgentAvatar'
+
+type MutationOutcome = { ok: true } | { ok: false; error: string }
+type Role = 'owner' | 'admin' | 'member'
+
+interface AgentDetailModalProps {
+  agent: AgentDetail
+  capabilities: AgentCapabilities
+  models: AgentOption[]
+  efforts: AgentOption[]
+  onClose: () => void
+  onUpdate: (id: string, patch: AgentPatch) => Promise<MutationOutcome>
+  onDisable: (id: string) => Promise<MutationOutcome>
+}
+
+function toggleInArray(arr: string[], value: string): string[] {
+  return arr.includes(value) ? arr.filter((v) => v !== value) : [...arr, value]
+}
+
+export function AgentDetailModal({
+  agent,
+  capabilities,
+  models,
+  efforts,
+  onClose,
+  onUpdate,
+  onDisable,
+}: AgentDetailModalProps) {
+  const t = useTranslations('settings.agents')
+  const toast = useToast()
+
+  const [mode, setMode] = useState<'view' | 'edit'>('view')
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [makingDefault, setMakingDefault] = useState(false)
+  const [disabling, setDisabling] = useState(false)
+
+  const [form, setForm] = useState(() => ({
+    name: agent.name,
+    description: agent.description ?? '',
+    persona: agent.persona,
+    model: agent.model,
+    effort: agent.effort,
+    unrestricted: agent.tools === null,
+    tools: agent.tools ?? [],
+    skills: agent.skills ?? [],
+    canDelegateTo: agent.canDelegateTo,
+    visibleToRoles: agent.visibleToRoles as Role[],
+    avatar: agent.avatar ?? '',
+    color: agent.color ?? '',
+  }))
+
+  const handleSave = async () => {
+    setSaving(true)
+    setSaveError(null)
+    const result = await onUpdate(agent.id, {
+      name: form.name,
+      description: form.description,
+      persona: form.persona,
+      model: form.model,
+      effort: form.effort,
+      tools: form.unrestricted ? null : form.tools,
+      skills: form.skills.length > 0 ? form.skills : null,
+      canDelegateTo: form.canDelegateTo.length > 0 ? form.canDelegateTo : null,
+      visibleToRoles: form.visibleToRoles,
+      avatar: form.avatar.trim() || null,
+      color: form.color.trim() || null,
+    })
+    setSaving(false)
+    if (!result.ok) {
+      setSaveError(result.error)
+      return
+    }
+    toast.success(t('toastSaved'))
+    setMode('view')
+  }
+
+  const handleMakeDefault = async () => {
+    setMakingDefault(true)
+    const result = await onUpdate(agent.id, { default: true })
+    setMakingDefault(false)
+    if (!result.ok) {
+      setSaveError(result.error)
+      return
+    }
+    toast.success(t('toastSaved'))
+  }
+
+  const handleDisable = async () => {
+    setDisabling(true)
+    const result = await onDisable(agent.id)
+    setDisabling(false)
+    if (!result.ok) {
+      setSaveError(result.error)
+      return
+    }
+    toast.success(t('toastSaved'))
+    onClose()
+  }
+
+  const otherAgentIds = capabilities.agentIds.filter((id) => id !== agent.id)
+  const roleOptions: { value: Role; label: string }[] = [
+    { value: 'owner', label: t('roleOwner') },
+    { value: 'admin', label: t('roleAdmin') },
+    { value: 'member', label: t('roleMember') },
+  ]
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={mode === 'edit' ? `${t('editTitle')}: ${agent.name}` : agent.name}
+      footer={
+        mode === 'edit' ? (
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleSave}
+              disabled={saving || !form.name.trim()}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
+            >
+              {saving && <Loader2 size={12} className="animate-spin" />}
+              {t('save')}
+            </button>
+            <button
+              onClick={() => setMode('view')}
+              className="px-3 py-1.5 rounded-lg text-xs font-medium text-muted hover:text-foreground transition-colors"
+            >
+              {t('cancel')}
+            </button>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between w-full gap-2">
+            <div className="flex items-center gap-1.5">
+              {!agent.default && (
+                <button
+                  onClick={handleMakeDefault}
+                  disabled={makingDefault}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-card-hover hover:bg-card-active text-foreground/80 transition-colors disabled:opacity-50"
+                >
+                  {makingDefault ? <Loader2 size={12} className="animate-spin" /> : <Star size={12} className="text-amber-400" />}
+                  {t('makeDefault')}
+                </button>
+              )}
+              {!agent.default && agent.isActive && (
+                <button
+                  onClick={handleDisable}
+                  disabled={disabling}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-red-400/80 hover:bg-red-500/10 transition-colors disabled:opacity-50"
+                >
+                  {disabling ? <Loader2 size={12} className="animate-spin" /> : <Ban size={12} />}
+                  {t('disable')}
+                </button>
+              )}
+            </div>
+            <button
+              onClick={() => setMode('edit')}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-primary/15 text-primary hover:bg-primary/25 transition-colors"
+            >
+              <Pencil size={12} />
+              {t('edit')}
+            </button>
+          </div>
+        )
+      }
+    >
+      <div className="space-y-4">
+        {/* Card Header & Badges */}
+        <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-border-subtle">
+          <AgentAvatar agent={agent} size={32} />
+          <div className="flex flex-wrap items-center gap-1.5">
+            {agent.default && (
+              <span className="deck-chip deck-chip-demo flex items-center gap-1">
+                <Star size={10} className="fill-current text-amber-400" />
+                {t('default')}
+              </span>
+            )}
+            <span className={`deck-chip ${agent.isActive ? '' : 'opacity-60'}`}>
+              {agent.isActive ? 'Activo' : t('disabled')}
+            </span>
+            <span className="deck-chip">{agent.model}</span>
+            <span className="deck-chip">{agent.effort}</span>
+          </div>
+        </div>
+
+        {saveError && <p className="text-xs text-red-400 bg-red-500/10 p-2.5 rounded-lg border border-red-500/20">{saveError}</p>}
+
+        {mode === 'view' ? (
+          <div className="space-y-4 text-xs">
+            {agent.description && (
+              <div>
+                <h3 className="deck-card-title mb-1">{t('fieldDescription')}</h3>
+                <p className="text-muted leading-relaxed">{agent.description}</p>
+              </div>
+            )}
+
+            <div>
+              <h3 className="deck-card-title mb-1.5 flex items-center gap-1.5">
+                <Code className="size-3.5 text-primary" /> {t('persona')}
+              </h3>
+              <div className="cerebro-md max-h-56 overflow-y-auto rounded-lg border border-border-subtle bg-card-hover/50 p-3 font-mono text-[11px] leading-relaxed whitespace-pre-wrap">
+                {agent.persona || t('personaPlaceholder')}
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div>
+                <h3 className="deck-card-title mb-1.5 flex items-center gap-1.5">
+                  <Wrench className="size-3.5 text-primary" /> Tools permitidas
+                </h3>
+                {agent.tools === null ? (
+                  <span className="deck-chip deck-chip-demo">{t('fieldUnrestricted')}</span>
+                ) : (
+                  <div className="flex flex-wrap gap-1 max-h-32 overflow-y-auto">
+                    {agent.effectiveAllowedTools.length === 0 ? (
+                      <span className="text-muted">{t('noToolsAllowed')}</span>
+                    ) : (
+                      agent.effectiveAllowedTools.map((tool) => (
+                        <span key={tool} className="deck-chip font-mono text-[10px]">
+                          {tool.replace('mcp__business-os__', '')}
+                        </span>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <h3 className="deck-card-title mb-1.5 flex items-center gap-1.5">
+                  <Zap className="size-3.5 text-primary" /> Skills equipadas
+                </h3>
+                <div className="flex flex-wrap gap-1">
+                  {!agent.skills || agent.skills.length === 0 ? (
+                    <span className="text-muted">{t('noSkillsGranted')}</span>
+                  ) : (
+                    agent.skills.map((skill) => (
+                      <span key={skill} className="deck-chip">
+                        {skill}
+                      </span>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div>
+                <h3 className="deck-card-title mb-1.5 flex items-center gap-1.5">
+                  <Bot className="size-3.5 text-primary" /> Delegación
+                </h3>
+                <div className="flex flex-wrap gap-1">
+                  {agent.canDelegateTo.length === 0 ? (
+                    <span className="text-muted">{t('noDelegation')}</span>
+                  ) : (
+                    agent.canDelegateTo.map((id) => (
+                      <span key={id} className="deck-chip">
+                        {id}
+                      </span>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <h3 className="deck-card-title mb-1.5 flex items-center gap-1.5">
+                  <Eye className="size-3.5 text-primary" /> Visibilidad por Rol
+                </h3>
+                <div className="flex flex-wrap gap-1">
+                  {agent.visibleToRoles.map((r) => (
+                    <span key={r} className="deck-chip capitalize">
+                      {r}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          /* EDIT MODE FORM */
+          <div className="space-y-3">
+            <div>
+              <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldName')}</label>
+              <input
+                type="text"
+                value={form.name}
+                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                className="mt-1 w-full text-xs bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+            </div>
+            <div>
+              <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldDescription')}</label>
+              <input
+                type="text"
+                value={form.description}
+                onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+                className="mt-1 w-full text-xs bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+            </div>
+
+            <div className="grid grid-cols-[auto_1fr_1fr] items-end gap-2">
+              <AgentAvatar agent={{ id: agent.id, name: form.name, avatar: form.avatar || undefined, color: form.color || undefined }} size={36} />
+              <div>
+                <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldAvatar')}</label>
+                <input
+                  type="text"
+                  value={form.avatar}
+                  onChange={(e) => setForm((f) => ({ ...f, avatar: e.target.value }))}
+                  placeholder={t('fieldAvatarPlaceholder')}
+                  maxLength={8}
+                  className="mt-1 w-full text-xs bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldColor')}</label>
+                <input
+                  type="text"
+                  value={form.color}
+                  onChange={(e) => setForm((f) => ({ ...f, color: e.target.value }))}
+                  placeholder={t('fieldColorPlaceholder')}
+                  maxLength={32}
+                  className="mt-1 w-full text-xs bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground font-mono focus:outline-none focus:ring-1 focus:ring-primary"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldModel')}</label>
+                <select
+                  value={form.model}
+                  onChange={(e) => setForm((f) => ({ ...f, model: e.target.value }))}
+                  className="mt-1 w-full text-xs bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                >
+                  {models.map((m) => (
+                    <option key={m.value} value={m.value}>{m.displayName}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldEffort')}</label>
+                <select
+                  value={form.effort}
+                  onChange={(e) => setForm((f) => ({ ...f, effort: e.target.value }))}
+                  className="mt-1 w-full text-xs bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                >
+                  {efforts.map((e) => (
+                    <option key={e.value} value={e.value}>{e.displayName}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldPersona')}</label>
+              <textarea
+                value={form.persona}
+                onChange={(e) => setForm((f) => ({ ...f, persona: e.target.value }))}
+                placeholder={t('personaPlaceholder')}
+                rows={4}
+                className="mt-1 w-full text-xs bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground font-mono leading-relaxed focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+            </div>
+
+            <div>
+              <label className="flex items-center gap-2 text-[10px] text-primary font-medium uppercase tracking-wider cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.unrestricted}
+                  onChange={(e) => setForm((f) => ({ ...f, unrestricted: e.target.checked }))}
+                />
+                {t('fieldUnrestricted')}
+              </label>
+              {!form.unrestricted && (
+                <div className="mt-1.5 grid grid-cols-2 gap-1 max-h-36 overflow-y-auto p-1.5 border border-border-subtle rounded-lg">
+                  {capabilities.tools.map((tool) => (
+                    <label key={tool} className="flex items-center gap-1.5 text-[11px] text-foreground/80 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={form.tools.includes(tool)}
+                        onChange={() => setForm((f) => ({ ...f, tools: toggleInArray(f.tools, tool) }))}
+                      />
+                      <span className="truncate">{tool}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {capabilities.skills.length > 0 && (
+              <div>
+                <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldSkills')}</label>
+                <div className="mt-1.5 grid grid-cols-2 gap-1 max-h-28 overflow-y-auto p-1.5 border border-border-subtle rounded-lg">
+                  {capabilities.skills.map((skill) => (
+                    <label key={skill} className="flex items-center gap-1.5 text-[11px] text-foreground/80 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={form.skills.includes(skill)}
+                        onChange={() => setForm((f) => ({ ...f, skills: toggleInArray(f.skills, skill) }))}
+                      />
+                      <span className="truncate">{skill}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {otherAgentIds.length > 0 && (
+              <div>
+                <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldDelegation')}</label>
+                <div className="mt-1.5 grid grid-cols-2 gap-1 p-1.5 border border-border-subtle rounded-lg">
+                  {otherAgentIds.map((id) => (
+                    <label key={id} className="flex items-center gap-1.5 text-[11px] text-foreground/80 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={form.canDelegateTo.includes(id)}
+                        onChange={() => setForm((f) => ({ ...f, canDelegateTo: toggleInArray(f.canDelegateTo, id) }))}
+                      />
+                      <span className="truncate">{id}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div>
+              <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldVisibleToRoles')}</label>
+              <div className="mt-1.5 flex flex-wrap gap-3 p-1.5 border border-border-subtle rounded-lg">
+                {roleOptions.map((r) => (
+                  <label key={r.value} className="flex items-center gap-1.5 text-[11px] text-foreground/80 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={form.visibleToRoles.includes(r.value)}
+                      onChange={() =>
+                        setForm((f) => ({
+                          ...f,
+                          visibleToRoles: f.visibleToRoles.includes(r.value)
+                            ? f.visibleToRoles.filter((v) => v !== r.value)
+                            : [...f.visibleToRoles, r.value],
+                        }))
+                      }
+                    />
+                    <span>{r.label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </Modal>
+  )
+}
