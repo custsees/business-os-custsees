@@ -1,111 +1,56 @@
 'use client'
-import { useState } from 'react'
+
+import { useMemo } from 'react'
 import { useTranslations } from 'next-intl'
 import { useCronJobs, useCronHistory } from '../hooks/useCronJobs'
 import { CronJobCard } from './CronJobCard'
-import { RefreshCw, WifiOff, MessageCircle, Plus, Loader2 } from 'lucide-react'
+import { CronJobDetailModal } from './CronJobDetailModal'
+import { NewCronJobModal } from './NewCronJobModal'
+import { RefreshCw, WifiOff, MessageCircle, Plus } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useAskAgent } from '@/shared/hooks/useAskAgent'
 import { useAgentFleet } from '@/features/agents-admin/hooks/useAgentFleet'
-
-// "Briefing diario" -> "briefing-diario"; strips anything not alnum/space/dash.
-function slugify(label: string): string {
-  return label
-    .toLowerCase()
-    .normalize('NFD').replace(/[̀-ͯ]/g, '') // strip accents
-    .replace(/[^a-z0-9\s-]/g, '')
-    .trim()
-    .replace(/\s+/g, '-')
-    .slice(0, 40) || 'job'
-}
-
-function newJobId(label: string): string {
-  const hash = Math.random().toString(36).slice(2, 8)
-  return `custom-${slugify(label)}-${hash}`
-}
-
-function AddJobForm({ onCreate, onDone }: { onCreate: ReturnType<typeof useCronJobs>['createJob']; onDone: () => void }) {
-  const t = useTranslations('ops.cronJobs')
-  const [label, setLabel] = useState('')
-  const [schedule, setSchedule] = useState('')
-  const [prompt, setPrompt] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  const handleCreate = async () => {
-    setSaving(true)
-    setError(null)
-    const result = await onCreate({ id: newJobId(label), label, schedule, prompt })
-    setSaving(false)
-    if (!result.ok) {
-      setError(result.error)
-      return
-    }
-    onDone()
-  }
-
-  return (
-    <div className="bg-card backdrop-blur-xl border border-border rounded-xl p-4 space-y-2.5">
-      <p className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('newJob')}</p>
-      <div>
-        <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldLabel')}</label>
-        <input
-          type="text"
-          value={label}
-          onChange={(e) => setLabel(e.target.value)}
-          placeholder={t('fieldLabelPlaceholder')}
-          className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
-        />
-      </div>
-      <div>
-        <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldSchedule')}</label>
-        <input
-          type="text"
-          value={schedule}
-          onChange={(e) => setSchedule(e.target.value)}
-          placeholder="*/30 * * * *"
-          className="mt-1 w-full text-[11px] font-mono bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
-        />
-      </div>
-      <div>
-        <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldPrompt')}</label>
-        <textarea
-          value={prompt}
-          onChange={(e) => setPrompt(e.target.value)}
-          rows={4}
-          placeholder={t('fieldPromptPlaceholder')}
-          className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 font-mono resize-y focus:outline-none focus:ring-1 focus:ring-primary/50"
-        />
-      </div>
-      {error && <p className="text-[11px] text-red-400/80">{error}</p>}
-      <div className="flex items-center gap-2">
-        <button
-          onClick={handleCreate}
-          disabled={saving || !label.trim() || !schedule.trim() || !prompt.trim()}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium bg-primary/15 text-primary hover:bg-primary/20 transition-colors disabled:opacity-50 disabled:pointer-events-none"
-        >
-          {saving && <Loader2 size={12} className="animate-spin" />}
-          {t('create')}
-        </button>
-        <button
-          onClick={onDone}
-          className="px-3 py-1.5 rounded-lg text-[11px] font-medium text-muted hover:text-foreground/85 transition-colors"
-        >
-          {t('cancel')}
-        </button>
-      </div>
-    </div>
-  )
-}
+import { CatalogToolbar } from '@/features/deck/components/library/CatalogToolbar'
+import { EmptyCatalog } from '@/features/deck/components/library/EmptyCatalog'
+import { useCapabilitiesParams } from '@/features/capabilities/hooks/useCapabilitiesParams'
+import { cronLabel } from '@/shared/constants/cron-taxonomy'
 
 export function CronJobList() {
   const t = useTranslations('ops.cronJobs')
+  const tLib = useTranslations('deck.library')
   const { jobs, loading, error, offline, offlineReason, configuredUrl, upstreamStatus, detail, refetch, runAction, createJob, updateJob, removeJob } = useCronJobs()
-  const { historyByJob, loading: historyLoading, refetch: refetchHistory } = useCronHistory()
+  const { historyByJob, refetch: refetchHistory } = useCronHistory()
   const { agents } = useAgentFleet()
   const { isOwner } = useAuth()
   const askAgent = useAskAgent()
-  const [adding, setAdding] = useState(false)
+  const { params, setParams } = useCapabilitiesParams('automations')
+
+  const q = params.get('q') ?? ''
+  const status = params.get('status')
+  const agentFilter = params.get('agent')
+  const sort = params.get('sort') ?? 'name'
+  const item = params.get('item')
+  const isCreating = params.get('action') === 'new'
+
+  const agentOptions = useMemo(() => agents.map((a) => ({ id: a.id, label: a.name })), [agents])
+
+  const filtered = useMemo(() => {
+    const needle = q.trim().toLowerCase()
+    const list = jobs.filter((j) => {
+      if (status && j.status !== status) return false
+      if (agentFilter && (j.agentId ?? 'default') !== agentFilter) return false
+      if (!needle) return true
+      const label = j.label ?? cronLabel(j.id)
+      return `${label} ${j.id} ${j.prompt} ${j.schedule}`.toLowerCase().includes(needle)
+    })
+
+    if (sort === 'schedule') list.sort((a, b) => a.schedule.localeCompare(b.schedule))
+    else if (sort === 'status') list.sort((a, b) => a.status.localeCompare(b.status))
+    else list.sort((a, b) => (a.label ?? cronLabel(a.id)).localeCompare(b.label ?? cronLabel(b.id)))
+    return list
+  }, [jobs, q, status, agentFilter, sort])
+
+  const openJob = item ? jobs.find((j) => j.id === item) : undefined
 
   const handleRefresh = () => {
     refetch()
@@ -114,9 +59,9 @@ export function CronJobList() {
 
   if (loading) {
     return (
-      <div className="space-y-3">
-        {[1, 2, 3].map((i) => (
-          <div key={i} className="h-36 rounded-xl bg-card animate-pulse" />
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <div key={i} className="deck-card deck-skeleton h-[150px]" />
         ))}
       </div>
     )
@@ -188,47 +133,113 @@ export function CronJobList() {
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between mb-2">
-        <p className="text-xs text-muted/80">
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <p className="text-xs text-muted">
           {jobs.length > 0
-            ? <>
-                {t('jobsSummary', { jobs: jobs.length, active: jobs.filter((j) => j.status === 'active').length })}
-                {!historyLoading && Object.keys(historyByJob).length > 0 && (
-                  <span className="text-muted/60"> — {t('historyLoaded')}</span>
-                )}
-              </>
+            ? t('jobsSummary', { jobs: jobs.length, active: jobs.filter((j) => j.status === 'active').length })
             : t('noJobsConfigured')}
         </p>
-        <div className="flex items-center gap-3">
+
+        <div className="flex items-center gap-2">
           <button
-            onClick={() => setAdding(!adding)}
-            className={`flex items-center gap-1.5 text-xs transition-colors ${adding ? 'text-primary' : 'text-muted/80 hover:text-foreground/70'}`}
+            type="button"
+            onClick={handleRefresh}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-card-hover hover:bg-card-active text-muted hover:text-foreground transition-colors"
           >
-            <Plus size={12} />
-            {t('addJob')}
+            <RefreshCw size={12} />
+            {t('refresh')}
           </button>
           <button
-            onClick={handleRefresh}
-            className="text-xs text-muted/80 hover:text-foreground/70 flex items-center gap-1.5 transition-colors"
+            type="button"
+            onClick={() => setParams({ action: 'new' })}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm shrink-0"
           >
-            <RefreshCw size={11} />
-            {t('refresh')}
+            <Plus size={14} />
+            {t('addJob')}
           </button>
         </div>
       </div>
-      {adding && <AddJobForm onCreate={createJob} onDone={() => setAdding(false)} />}
-      {jobs.map((job) => (
-        <CronJobCard
-          key={job.id}
-          job={job}
-          history={historyByJob[job.id]}
+
+      {jobs.length === 0 ? (
+        <EmptyCatalog message={t('noJobsConfigured')} />
+      ) : (
+        <>
+          <CatalogToolbar
+            search={q}
+            onSearch={(v) => setParams({ q: v })}
+            count={filtered.length}
+            groups={[
+              {
+                id: 'status',
+                options: [
+                  { id: 'active', label: t('active') },
+                  { id: 'paused', label: t('paused') },
+                  { id: 'running', label: t('running') },
+                ],
+                value: status,
+                onChange: (v) => setParams({ status: v }),
+              },
+              ...(agentOptions.length > 0
+                ? [
+                    {
+                      id: 'agent',
+                      options: agentOptions,
+                      value: agentFilter,
+                      onChange: (v: string | null) => setParams({ agent: v }),
+                    },
+                  ]
+                : []),
+            ]}
+            sort={{
+              options: [
+                { id: 'name', label: tLib('sortName') },
+                { id: 'schedule', label: t('schedule') },
+                { id: 'status', label: 'Estado' },
+              ],
+              value: sort,
+              onChange: (v) => setParams({ sort: v }),
+            }}
+          />
+
+          {filtered.length === 0 ? (
+            <EmptyCatalog message={tLib('noResults')} />
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {filtered.map((job, i) => (
+                <CronJobCard
+                  key={job.id}
+                  job={job}
+                  history={historyByJob[job.id]}
+                  agents={agents}
+                  delay={i * 40}
+                  onOpen={() => setParams({ item: job.id })}
+                  onAction={runAction}
+                />
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
+      {openJob && (
+        <CronJobDetailModal
+          job={openJob}
+          history={historyByJob[openJob.id]}
           agents={agents}
+          onClose={() => setParams({ item: null })}
           onAction={runAction}
           onUpdate={updateJob}
           onDelete={removeJob}
         />
-      ))}
+      )}
+
+      {isCreating && (
+        <NewCronJobModal
+          onCreate={createJob}
+          onDone={() => setParams({ action: null })}
+        />
+      )}
     </div>
   )
 }
