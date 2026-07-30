@@ -15,11 +15,14 @@ function localeFromQuery(req: IncomingMessage): Locale {
 
 export function registerAgentRoutes(): void {
   // Flota resuelta (Supabase vía la app, o daemon/agents.json legacy — ver
-  // PRPs/13-agent-fleet-supabase-config.md) — usada por el picker de chat.
-  // Deliberadamente delgado: id/name/description/model/effort/default nada
-  // más. El detalle completo vive en agent_fleet_config, leído directamente
-  // por la app — nunca a través de esto, para que un member no vea config de
-  // otros agentes por este camino (ver PRPs/10-settings-tabs-and-agents-config.md).
+  // PRPs/completed/13-agent-fleet-supabase-config.md) — usada por el picker de chat.
+  // Deliberadamente delgado: id/name/description/model/effort/default/avatar/
+  // color nada más. El detalle completo vive en agent_fleet_config, leído
+  // directamente por la app — nunca a través de esto, para que un member no
+  // vea config de otros agentes por este camino (ver
+  // PRPs/completed/10-settings-tabs-and-agents-config.md). avatar/color (PRP
+  // 22) se incluyen porque son identidad visual pública del agente en el
+  // panel de /chat, no configuración sensible.
   route('GET', '/agents', (_req, res) => {
     const agents = registry.list().map((a) => ({
       id: a.id,
@@ -28,6 +31,8 @@ export function registerAgentRoutes(): void {
       model: a.model,
       effort: a.effort,
       default: a.isDefault,
+      avatar: a.avatar,
+      color: a.color,
     }))
     json(res, 200, { agents })
   })

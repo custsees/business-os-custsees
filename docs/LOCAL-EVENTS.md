@@ -5,10 +5,10 @@ city/town events calendar, a library page, a community board, an industry meetup
 page — whatever you point it at), extracts what's happening today or soon, filters
 it for relevance to your preferences (location, interests, ages — all optional),
 and pushes just the **new** events to Telegram. Config lives entirely in the app
-(Settings → Local Events, owner/admin only) — nothing here assumes a specific
+(Capabilities → Integrations, owner/admin only) — nothing here assumes a specific
 household shape or business type, so no code changes are needed to point this at a
 different installation's sources, whether that's a family, a single person, or a
-company. See `PRPs/09-local-events-digest.md` for the full design rationale.
+company. See `PRPs/completed/09-local-events-digest.md` for the full design rationale.
 
 ## Data model (3 tables)
 
@@ -54,7 +54,7 @@ action-discriminated shape as `/api/finanzas` / `/api/calendar/agent`:
 - `{ "action": "query_config" }` → `{ sources: [{url, label}], preferences: {location, interests, ages, notes} }` (only `enabled` sources).
 - `{ "action": "store_events", "events": [{sourceUrl, title, eventDate?, description?, location?, url?}] }` → `{ newEvents: [...] }` — only the events that weren't already fingerprinted.
 
-## Settings-facing routes (owner/admin, session auth)
+## Capabilities-facing routes (owner/admin, session auth)
 
 | Route | Purpose |
 |---|---|
@@ -68,7 +68,7 @@ re-export).
 
 ## Setting it up
 
-1. **Settings → Local Events** (owner/admin): add one or more URLs (a label helps
+1. **Capabilities → Integrations → Local Events** (owner/admin): add one or more URLs (a label helps
    you recognize them later), set your location, interests, and any ages worth
    filtering for (optional).
 2. Make sure `TELEGRAM_BOT_TOKEN` / `TELEGRAM_ALLOWED_USER_IDS` are configured

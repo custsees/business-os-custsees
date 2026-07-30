@@ -12,6 +12,8 @@ interface DaemonAgent {
   model: string
   effort: string
   default: boolean
+  avatar?: string
+  color?: string
 }
 
 // GET /api/chat/agents — la lista de agentes que el usuario ACTUAL puede usar

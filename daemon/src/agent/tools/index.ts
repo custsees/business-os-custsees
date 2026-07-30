@@ -1,11 +1,22 @@
 import { createSdkMcpServer } from '@anthropic-ai/claude-agent-sdk'
 import { createTaskTool, updateTaskTool, queryTasksTool, createProjectTool, queryProjectsTool, updateProjectTool } from './tasks.js'
 import { queryEventsTool, createEventTool } from './calendar.js'
-import { addMovementTool, queryFinancesTool } from './finanzas.js'
+import { addMovementTool, queryFinancesTool, addSnapshotTool, addRecurringTool } from './finanzas.js'
+import {
+  listFinanceDocumentsTool,
+  readFinanceDocumentTool,
+  fetchFinanceDocumentTool,
+  updateFinanceDocumentTool,
+  importMovementsTool,
+  releaseStaleFinanceDocumentsTool,
+  queryFinanceSignalsTool,
+  createFinanceAccountTool,
+} from './finance-docs.js'
 import { notifyOwnerTool } from './notify.js'
 import { delegateToAgentTool } from './delegate.js'
 import { queryLocalEventSourcesTool, storeLocalEventsTool } from './local-events.js'
 import { searchHistoryTool } from './recall.js'
+import { storeMemoryTool } from './memory.js'
 
 /**
  * Servidor MCP in-process 'business-os'. Cada herramienta business-os es una
@@ -28,11 +39,22 @@ export const businessOsServer = createSdkMcpServer({
     createEventTool,
     addMovementTool,
     queryFinancesTool,
+    addSnapshotTool,
+    addRecurringTool,
+    listFinanceDocumentsTool,
+    readFinanceDocumentTool,
+    fetchFinanceDocumentTool,
+    updateFinanceDocumentTool,
+    importMovementsTool,
+    releaseStaleFinanceDocumentsTool,
+    queryFinanceSignalsTool,
+    createFinanceAccountTool,
     notifyOwnerTool,
     delegateToAgentTool,
     queryLocalEventSourcesTool,
     storeLocalEventsTool,
     searchHistoryTool,
+    storeMemoryTool,
   ],
 })
 
@@ -41,10 +63,14 @@ export const BUSINESS_OS_TOOL_IDS = [
   'create_task', 'update_task', 'query_tasks',
   'create_project', 'query_projects', 'update_project',
   'query_events', 'create_event',
-  'add_movement', 'query_finances',
+  'add_movement', 'query_finances', 'add_snapshot', 'add_recurring',
+  'list_finance_documents', 'read_finance_document', 'fetch_finance_document',
+  'update_finance_document', 'import_movements', 'release_stale_finance_documents',
+  'query_finance_signals', 'create_finance_account',
   'notify_owner',
   'query_local_event_sources', 'store_local_events',
   'search_history',
+  'store_memory',
 ]
 
 // Nombres MCP totalmente cualificados para la allowlist (mcp__<server>__<tool>).

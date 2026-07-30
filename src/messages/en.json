@@ -19,6 +19,7 @@
     "brain": "Brain",
     "finances": "Finances",
     "ops": "Ops",
+    "capabilities": "Capabilities",
     "search": "Search",
     "searchShortcut": "Search (Cmd+K)",
     "settings": "Settings",
@@ -86,7 +87,13 @@
         "cronRuns": "Cron runs"
       },
       "weekday": {
-        "sun": "S", "mon": "M", "tue": "T", "wed": "W", "thu": "T", "fri": "F", "sat": "S"
+        "sun": "S",
+        "mon": "M",
+        "tue": "T",
+        "wed": "W",
+        "thu": "T",
+        "fri": "F",
+        "sat": "S"
       },
       "less": "less",
       "more": "more",
@@ -130,49 +137,24 @@
       "sortUsage": "Usage",
       "sortName": "Name",
       "sortRecent": "Recent",
-      "sortSessions": "Sessions",
       "toolCount": "{count, plural, one {# tool} other {# tools}}",
-      "sessionCount": "{count, plural, one {# session} other {# sessions}}",
       "noAgents": "no agents",
-      "noAgentsConfigured": "No fleet configured — create agents in Settings → Agents.",
-      "noSkills": "No skills equipped.",
       "noTools": "Grants no tools.",
       "toolsGranted": "Tools granted",
       "usedBy": "Equipped by",
-      "skillGuide": "Guide (SKILL.md)",
-      "defaultAgent": "Default",
-      "personaExcerpt": "Persona (excerpt)",
-      "skillsEquipped": "Skills equipped",
-      "businessTools": "Business OS tools ({count})",
-      "builtinTools": "Built-in tools ({count})",
-      "delegation": "Delegation",
-      "delegatesTo": "Delegates to: {agents}",
-      "delegatedFrom": "Receives delegation from: {agents}",
-      "lastActive": "active {ago}",
-      "manageInSettings": "Manage in Settings",
-      "manageInOps": "Manage in Ops",
-      "noCrons": "No cron jobs — create them from /ops or ask your agent.",
-      "statusActive": "Active",
-      "statusPaused": "Paused",
-      "statusRunning": "Running",
-      "lastRunOk": "Last: OK",
-      "lastRunError": "Last: error",
-      "lastRun": "Last run: {ago}",
-      "nextRun": "Next: {in}",
-      "cronPrompt": "Instruction",
-      "lastResult": "Last result"
+      "skillGuide": "Guide (SKILL.md)"
     },
     "nav": {
       "home": "Home",
-      "library": "Library",
-      "skills": "Skills",
-      "agents": "Agents",
-      "crons": "Crons",
-      "map": "Map",
-      "projects": "Projects",
+      "groupActivity": "Activity",
+      "groupExplore": "Explore",
       "sessions": "Sessions",
+      "conversations": "Conversations",
+      "logs": "Logs",
       "timeline": "Timeline",
-      "recall": "Recall"
+      "map": "Map",
+      "recall": "Recall",
+      "projects": "Projects"
     },
     "home": {
       "stats": {
@@ -211,6 +193,66 @@
       "retry": "Retry"
     }
   },
+  "capabilities": {
+    "title": "Capabilities",
+    "subtitle": "What your fleet can do: integrations, skills, agents, MCP, automations and credentials.",
+    "tabs": {
+      "integrations": "Integrations",
+      "skills": "Skills",
+      "agents": "Agents",
+      "mcp": "MCP",
+      "automations": "Automations",
+      "credentials": "Credentials"
+    },
+    "skills": {
+      "readOnlyNote": "Skills are edited in the daemon (files on disk), not from here — see daemon/README.md."
+    },
+    "mcp": {
+      "title": "MCP servers",
+      "body": "Connecting external MCP servers isn't available yet.",
+      "internalNote": "This installation does run an internal MCP server ({name}, {count} tools) — that's how the agent operates the board, calendar and finances. What's missing is adding external ones."
+    },
+    "credentials": {
+      "title": "Credentials",
+      "subtitle": "What's configured and what's missing. A credential's value is never shown.",
+      "set": "Set",
+      "missing": "Missing",
+      "optional": "optional",
+      "appGroup": "App",
+      "daemonGroup": "Daemon",
+      "daemonUnreachable": "Couldn't reach the daemon",
+      "daemonUnreachableBody": "The daemon didn't respond — this doesn't mean credentials are missing, it means we couldn't ask.",
+      "oauthConnections": "OAuth connections",
+      "todoistExternal": "Not checkable from here",
+      "todoistExternalBody": "Used by a script outside the app and the daemon (integrations/todoist/sync.py) — no process running here can see whether it's set.",
+      "groups": {
+        "core": "Core",
+        "agent": "Agent",
+        "notifications": "Notifications",
+        "calendar": "Calendar",
+        "telegram": "Telegram",
+        "voice": "Voice",
+        "brain": "Brain",
+        "todoist": "Todoist"
+      }
+    },
+    "integrations": {
+      "channelTitle": "Channel Integrations",
+      "appTitle": "App Integrations",
+      "searchPlaceholder": "Search integrations...",
+      "backlogBadge": "Coming soon",
+      "configured": "Configured",
+      "notConfigured": "Not configured",
+      "connect": "Connect",
+      "disconnect": "Disconnect",
+      "manage": "Manage",
+      "checkCredentials": "See in Credentials",
+      "notCheckable": "Not checkable from here",
+      "telegramDescription": "The agent replies and sends digests over Telegram.",
+      "emailDescription": "Send job results by email.",
+      "todoistDescription": "Syncs tasks carrying the configured label, both ways."
+    }
+  },
   "chat": {
     "tabs": {
       "liveTitle": "Command Center · Live",
@@ -221,7 +263,6 @@
     "header": {
       "conversations": "Conversations",
       "changeModel": "Change model",
-      "changeAgent": "Switch agent",
       "newConversation": "New conversation"
     },
     "close": "Close",
@@ -247,10 +288,22 @@
       "greeting": "Hi{name}",
       "subtitle": "What are we working on today?",
       "starters": {
-        "board": { "label": "Board pending tasks", "prompt": "What tasks do I have pending on the board?" },
-        "calendar": { "label": "My calendar", "prompt": "What do I have scheduled this week?" },
-        "newTask": { "label": "Create a task", "prompt": "Create a task: " },
-        "planWeek": { "label": "Plan my week", "prompt": "Help me plan and prioritize my week" }
+        "board": {
+          "label": "Board pending tasks",
+          "prompt": "What tasks do I have pending on the board?"
+        },
+        "calendar": {
+          "label": "My calendar",
+          "prompt": "What do I have scheduled this week?"
+        },
+        "newTask": {
+          "label": "Create a task",
+          "prompt": "Create a task: "
+        },
+        "planWeek": {
+          "label": "Plan my week",
+          "prompt": "Help me plan and prioritize my week"
+        }
       }
     },
     "composer": {
@@ -268,7 +321,12 @@
       "stopTitle": "Stop (Esc)",
       "stopAria": "Stop response",
       "sendMessage": "Send message",
-      "footerHint": "Enter to send · Shift+Enter new line · Esc to stop · / commands"
+      "footerHint": "Enter to send · Shift+Enter new line · Esc to stop · / commands",
+      "statementsAttached": "(I attached these statements: {files}. They are uploaded and queued for processing.)",
+      "statementsForbidden": "Finances are owner/admin only, so that statement could not be uploaded.",
+      "statementsFailed": "Could not upload: {files}",
+      "processStatements": "Process the {count} statement(s) I just uploaded.",
+      "removeAttachment": "Remove attachment"
     },
     "sessions": {
       "title": "Conversations",
@@ -310,10 +368,9 @@
       "defaultRowName": "Default",
       "defaultRowDescription": "Resets to the model's default effort (high)."
     },
-    "agentPicker": {
-      "title": "Agent",
-      "loading": "Loading agents...",
-      "loadFailed": "Couldn't load agents",
+    "agentPanel": {
+      "title": "Agents",
+      "talkingTo": "Talking to",
       "activeAgent": "Active agent"
     },
     "commandPalette": {
@@ -906,7 +963,9 @@
       "salario": "Salary",
       "freelance": "Freelance",
       "inversiones": "Investments",
-      "otros": "Other"
+      "otros": "Other",
+      "intereses": "Interest",
+      "comisiones": "Fees"
     },
     "chart": {
       "income": "Income",
@@ -914,7 +973,16 @@
       "incomeVsExpenses": "Income vs expenses",
       "emptyStatePrefix": "No movements in this range yet. As you capture them with your agent, you'll see your",
       "emptyStateAnd": "and your",
-      "emptyStateSuffix": "add up day by day."
+      "emptyStateSuffix": "add up day by day.",
+      "netWorthTitle": "Net worth over time",
+      "netWorthNeedsCloses": "At least two monthly closes are needed to draw a trend. Ask your agent to record this month closing balances.",
+      "netWorthSeries": {
+        "liquid": "Liquid",
+        "invest": "Investments",
+        "receivable": "Receivable",
+        "debt": "Debts",
+        "net": "Net worth"
+      }
     },
     "recurring": {
       "loadFailed": "Could not load recurring charges{error}",
@@ -929,14 +997,209 @@
       "monthly": "Monthly",
       "annual": "Annual",
       "noAnnual": "No annual charges.",
-      "dayOfMonth": "day {day}"
+      "dayOfMonth": "day {day}",
+      "perYear": "{amount} a year",
+      "annualized": "{amount}/yr"
+    },
+    "rail": {
+      "resumen": "Overview",
+      "movimientos": "Movements",
+      "documentos": "Documents",
+      "balance": "Balance",
+      "inversiones": "Investments",
+      "cierres": "Closes",
+      "recurrentes": "Fixed charges",
+      "documentosSoonTitle": "No statements here yet",
+      "documentosSoonBody": "This is where you’ll drop your bank, card and loan PDFs for the agent to turn into movements. For now, ask it in chat.",
+      "gastos": "Spending"
+    },
+    "fxRate": "FX 1 {secondary} = {rate} {base}",
+    "debtsOwed": "Debts (what is owed)",
+    "documents": {
+      "dropTitle": "Drop your statement PDFs here",
+      "dropBody": "Bank, card, investment, mortgage or car loan. The agent reads them and turns them into movements: you type nothing.",
+      "uploading": "Uploading...",
+      "uploadedN": "{n} file(s) queued",
+      "duplicateN": "{n} already uploaded",
+      "onlyPdf": "{n} file(s) ignored: PDFs only",
+      "searchPlaceholder": "Search inside your statements...",
+      "noMatches": "No statement matches",
+      "noMatchesBody": "Search looks inside the transcribed text, not just file names.",
+      "emptyTitle": "No statements uploaded yet",
+      "emptyBody": "Drop a PDF above, or send one to the agent in chat. Processing starts within seconds.",
+      "noAccount": "Account not identified",
+      "viewText": "View text",
+      "openPdf": "Open PDF",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "renditionWarning": "This is the model transcription, not the original document. When in doubt, open the PDF.",
+      "noText": "This document has no transcription yet.",
+      "deleteTitle": "Delete this statement?",
+      "deleteBody": "This removes \"{file}\" and the {n} movement(s) it produced. It cannot be undone.",
+      "deleteConfirm": "Delete",
+      "deleted": "\"{file}\" deleted along with {n} movement(s)",
+      "deleteFailed": "Could not delete",
+      "retry": "Process now",
+      "retryHint": "Re-fire processing. It normally starts on its own at upload.",
+      "retryQueued": "Processing triggered",
+      "retryFailed": "Could not trigger processing",
+      "pdfFailed": "Could not open the PDF",
+      "textFailed": "Could not load the transcription",
+      "batchTitle": "{n} files uploaded",
+      "batchCounts": "{ok} queued / {dupes} duplicate(s) / {failed} failed",
+      "dismiss": "Dismiss",
+      "importingCount": "{n} movements imported...",
+      "importResult": "{imported} movement(s) in the ledger / {skipped} duplicate(s) skipped on the last run",
+      "stalledQueued": "Still queued. The processor may be down.",
+      "stalledProcessing": "It has been processing too long; it looks stuck.",
+      "stalledHint": "The sweep will reclaim it, or you can trigger it yourself with \"Process now\".",
+      "stage": {
+        "queued": "Queued",
+        "rendering": "Rendering",
+        "extracting": "Extracting",
+        "importing": "Importing",
+        "done": "Done"
+      }
+    },
+    "debts": {
+      "netWorth": "Net worth",
+      "netWorthSub": "Liquid + investments - debts",
+      "debtTotal": "Total debt",
+      "debtSub": "{n} debt account(s)",
+      "investments": "Investments",
+      "investmentsSub": "{n} account(s)",
+      "debtsTitle": "Debts",
+      "investmentsTitle": "Investments"
+    },
+    "investments": {
+      "total": "Total invested",
+      "bySubtype": "Breakdown by type",
+      "accountCount": "{n} account(s)",
+      "asOf": "As of {date}",
+      "noAccounts": "No investment accounts on file",
+      "noAccountsBody": "Tell your agent which investment accounts you have (401k, HSA, Roth, brokerage, crypto...) and it'll set them up.",
+      "noClose": "You have {n} investment account(s) but no close on file",
+      "noCloseBody": "Balances show up once a close is recorded — ask your agent to record one."
+    },
+    "investmentSubtype": {
+      "401k": "401(k)",
+      "roth_401k": "Roth 401(k)",
+      "ira": "IRA",
+      "roth_ira": "Roth IRA",
+      "hsa": "HSA",
+      "brokerage": "Brokerage",
+      "crypto": "Crypto",
+      "otro": "Other"
+    },
+    "export": "CSV",
+    "exportHint": "Download these movements as CSV",
+    "fromStatement": "from statement",
+    "fromStatementHint": "Imported from a PDF: open Documents to see which",
+    "sourceFilter": {
+      "all": "All",
+      "imported": "Imported",
+      "captured": "Captured"
+    },
+    "accountKind": {
+      "banco": "Bank",
+      "credito": "Card",
+      "wallet": "Wallet",
+      "efectivo": "Cash",
+      "revenue": "Revenue",
+      "por_cobrar": "Receivable",
+      "inversion": "Investment",
+      "hipoteca": "Mortgage",
+      "credito_auto": "Car loan"
+    },
+    "ruleTitle": "Fix this merchant category",
+    "ruleBody": "You are setting the category for \"{note}\".",
+    "ruleApplyPast": "Also apply to earlier movements from this merchant",
+    "rulePermanent": "This correction is permanent: the agent never overwrites it. From now on this merchant always lands in this category without being told again.",
+    "ruleSave": "Save rule",
+    "ruleCancel": "Cancel",
+    "ruleSaved": "Rule saved ({n} movement(s) updated)",
+    "ruleFailed": "Could not save the rule",
+    "ruleEdit": "category",
+    "ruleEditHint": "Fix this merchant category permanently",
+    "insights": {
+      "savingsRate": "Savings rate",
+      "savingsRateEdu": "What share of income was NOT spent in the period. It is the number that summarizes all the others: negative means more went out than came in.",
+      "savingsRatePrev": "prior period: {pct}%",
+      "noPriorPeriod": "no prior period with income",
+      "upcomingTitle": "Already committed",
+      "next30": "next 30 days",
+      "next60": "next 60 days",
+      "vsPriorWindow": "Compared against the preceding window of the same length ({amount} spent). Sorted by largest CHANGE, not largest total.",
+      "payoffTitle": "When it is paid off",
+      "payoffLine": "Clear on {date} ({months} payments) / {interest} interest remaining at {rate}% a year",
+      "payoffNoRate": "The statement did not give a rate, so no date is projected from a guessed one.",
+      "payoffNoPayment": "The statement did not give a monthly payment, so the term cannot be projected.",
+      "payoffNever": "At {payment} a month and {rate}% a year the balance does not fall: the payment does not cover the interest."
+    },
+    "period": {
+      "pick": "Period",
+      "years": "Years",
+      "months": "Months this year",
+      "soFar": "so far",
+      "monthShort": {
+        "1": "Jan",
+        "2": "Feb",
+        "3": "Mar",
+        "4": "Apr",
+        "5": "May",
+        "6": "Jun",
+        "7": "Jul",
+        "8": "Aug",
+        "9": "Sep",
+        "10": "Oct",
+        "11": "Nov",
+        "12": "Dec"
+      }
+    },
+    "gastos": {
+      "byCategory": "Spending by category",
+      "byYear": "Spending by year",
+      "colCategory": "Category",
+      "colAmount": "Amount spent",
+      "colPercent": "Percent of total",
+      "colVsPrev": "vs. prior",
+      "colTotal": "Total",
+      "new": "new",
+      "average": "Average",
+      "restSlice": "Rest",
+      "back": "Back",
+      "searchPlaceholder": "Search merchant…",
+      "allAccounts": "All accounts",
+      "emptyTitle": "No spending in this period yet",
+      "emptyBody": "Spending comes from movements of type \"expense\". If you have only imported bank statements, the purchases live on the CARD statements: import those and this screen fills in.",
+      "outflow": {
+        "spending": "Spending",
+        "debt": "Debt payments",
+        "transfers": "Transfers"
+      },
+      "outflowHint": {
+        "spending": "What was consumed: purchases, bills, subscriptions.",
+        "debt": "Payments to cards and loans. Not spending — the spending was the purchases those cards paid for.",
+        "transfers": "Money moved between your own accounts. It never leaves your net worth."
+      },
+      "neverSummed": "These three figures are deliberately NOT added up: a card payment and the purchases that card paid for are the same money counted twice.",
+      "partialPeriod": "Incomplete period: data runs {from} to {to} ({covered} of {total} days). The figures above are \"so far\", not the whole period.",
+      "mostlyUncategorized": "{pct}% of spending is uncategorized. Until that changes the breakdown below describes very little: open \"other\", correct one category, and the rule sticks to that merchant for good.",
+      "hatchedMeans": "Hatched bars ({years}) are years with incomplete data — not comparable to a full year.",
+      "noAverageYet": "The average line needs at least two complete years."
     }
   },
   "cerebro": {
     "title": "Artificial Brain",
     "rooms": {
-      "neuronas": { "label": "Neuronas", "hint": "What it knows (KNOWS)" },
-      "acciones": { "label": "Acciones", "hint": "What it does & what it costs (OPERATES)" }
+      "neuronas": {
+        "label": "Neuronas",
+        "hint": "What it knows (KNOWS)"
+      },
+      "acciones": {
+        "label": "Acciones",
+        "hint": "What it does & what it costs (OPERATES)"
+      }
     },
     "graphStats": "{nodes} nodes · {links} links · {isolated} isolated",
     "searchPlaceholder": "Search the brain…",
@@ -957,9 +1220,18 @@
       "connection": "Connections"
     },
     "synthesisModes": {
-      "brief": { "label": "Decision brief", "hint": "Context → options → recommendation → next action" },
-      "simple": { "label": "Explained simply", "hint": "Navigable HTML a beginner could understand" },
-      "journey": { "label": "Journey", "hint": "Chronological story across the chosen nodes" }
+      "brief": {
+        "label": "Decision brief",
+        "hint": "Context → options → recommendation → next action"
+      },
+      "simple": {
+        "label": "Explained simply",
+        "hint": "Navigable HTML a beginner could understand"
+      },
+      "journey": {
+        "label": "Journey",
+        "hint": "Chronological story across the chosen nodes"
+      }
     },
     "backInChain": "Back in chain",
     "daysUntouched": "{n}d untouched",
@@ -1061,22 +1333,33 @@
       "infra": "Infra"
     },
     "anatomia": {
-      "sintesis": { "label": "Synthesis", "descripcion": "The brain's voice: they distill everything and talk to you" },
-      "sentidos": { "label": "Senses", "descripcion": "They perceive the world and the state of the business" },
-      "reflejos": { "label": "Reflexes", "descripcion": "They act on a stimulus without going through the cortex" },
-      "aprendizaje": { "label": "Learning", "descripcion": "They rewrite and train themselves (plasticity)" },
-      "centinelas": { "label": "Sentinels", "descripcion": "They watch; judged by standing risk, not by frequency" },
-      "personal": { "label": "Personal", "descripcion": "They shape the owner, not the business" }
+      "sintesis": {
+        "label": "Synthesis",
+        "descripcion": "The brain's voice: they distill everything and talk to you"
+      },
+      "sentidos": {
+        "label": "Senses",
+        "descripcion": "They perceive the world and the state of the business"
+      },
+      "reflejos": {
+        "label": "Reflexes",
+        "descripcion": "They act on a stimulus without going through the cortex"
+      },
+      "aprendizaje": {
+        "label": "Learning",
+        "descripcion": "They rewrite and train themselves (plasticity)"
+      },
+      "centinelas": {
+        "label": "Sentinels",
+        "descripcion": "They watch; judged by standing risk, not by frequency"
+      },
+      "personal": {
+        "label": "Personal",
+        "descripcion": "They shape the owner, not the business"
+      }
     }
   },
   "ops": {
-    "page": {
-      "title": "Ops",
-      "subtitle": "sessions · cron · agent logs",
-      "tabSessions": "Sessions",
-      "tabCronJobs": "Cron Jobs",
-      "tabAgentLogs": "Agent Logs"
-    },
     "logs": {
       "events": {
         "sessionStart": "Session",
@@ -1231,9 +1514,7 @@
     "subtitle": "profile · labels · notifications",
     "tabs": {
       "general": "General",
-      "workspace": "Workspace",
-      "integrations": "Integrations",
-      "agents": "Agents"
+      "workspace": "Workspace"
     },
     "theme": {
       "title": "Theme",
@@ -1331,6 +1612,10 @@
       "fieldId": "Id",
       "fieldIdHint": "lowercase, numbers, and hyphens — can't be changed later",
       "fieldDescription": "Description",
+      "fieldAvatar": "Avatar",
+      "fieldAvatarPlaceholder": "e.g. 🤖",
+      "fieldColor": "Color",
+      "fieldColorPlaceholder": "e.g. #3b82f6",
       "fieldPersona": "Persona",
       "personaPlaceholder": "Describe this agent's role...",
       "fieldModel": "Model",
@@ -1349,12 +1634,10 @@
       "newAgentHint": "No file, no daemon restart — saved straight to the database.",
       "create": "Create agent",
       "disable": "Disable",
-      "disabled": "Disabled"
-    },
-    "ops": {
-      "title": "Ops · system events",
-      "subtitle": "Operations monitor, cron jobs, and activity (used to live in the sidebar)",
-      "openOps": "Open Ops →"
+      "disabled": "Disabled",
+      "noToolsAllowed": "None",
+      "noSkillsGranted": "No specific skills",
+      "noDelegation": "Does not delegate to other agents"
     },
     "canvasShortcuts": {
       "title": "Canvas Shortcuts",
@@ -1410,6 +1693,33 @@
         "constrainProportions": "Constrain proportions",
         "duplicateByDragging": "Duplicate by dragging"
       }
+    },
+    "modules": {
+      "title": "Modules",
+      "subtitle": "Which surfaces this installation runs. Turning one off hides it everywhere — nav, page and API.",
+      "loading": "Loading modules…",
+      "loadError": "Could not load modules: {error}",
+      "saveError": "Could not save the change",
+      "confirm": "Confirm",
+      "toggleAria": "Enable or disable {module}",
+      "names": {
+        "finances": "Finances"
+      },
+      "descriptions": {
+        "finances": "Household money: accounts, movements, statements and monthly closes."
+      },
+      "modes": {
+        "family": "Family",
+        "business": "Business"
+      },
+      "fieldMode": "Mode",
+      "fieldModeHint": "Family adds statements and the balance sheet. Business keeps the plain ledger.",
+      "fieldBaseCurrency": "Base currency",
+      "fieldBaseCurrencyHint": "The currency every total is calculated in — not just how amounts are displayed.",
+      "confirmDisableTitle": "Turn off this module?",
+      "confirmDisableBody": "{module} will disappear from the sidebar, its page will redirect and its API will stop responding. Nothing is deleted — turning it back on restores everything.",
+      "confirmCurrencyTitle": "Change the base currency?",
+      "confirmCurrencyBody": "Every total will be recalculated in {currency}. This changes the numbers themselves, not only the symbol shown."
     }
   },
   "shared": {

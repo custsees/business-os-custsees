@@ -20,9 +20,10 @@ data — shipping them as empty UI would be dishonest.
 
 ## Neuronas (KNOWS) — the knowledge atlas
 
-A 2D constellation of your **curated** markdown. It reads, server-side and
-**read-only**, the folder in your `MEMORY_ROOT` env var, auto-detecting which of
-two shapes it finds there:
+A 2D constellation of your markdown — mostly **curated by you**, and (since the
+family-finance epic, PRP 04) partly **written by agents**. It reads the folder in
+your `MEMORY_ROOT` env var server-side, auto-detecting which of two shapes it
+finds there:
 
 - **Your Claude Code project memory (the common case)** — point `MEMORY_ROOT`
   directly at `~/.claude/projects/<project-slug>/memory` (the exact folder Claude
@@ -58,7 +59,58 @@ unset, the room shows an honest empty state. It's also honestly empty right
 after setup if the target folder has no memories yet — that's not a bug, it
 fills in as you keep working with Claude Code on this project.
 
-API: `GET /api/cerebro/graph`, `GET /api/cerebro/node?id=`, `POST /api/cerebro/synthesize`.
+### Writing to it (`POST /api/cerebro/memory`)
+
+The room used to be strictly read-only. It isn't any more, and that is a real
+change in what it is — so the framing here stays honest: **this folder now holds
+both your notes and your agents'.**
+
+`POST /api/cerebro/memory` (owner/admin session, or the gateway bearer token so
+the daemon can call it) writes one memory:
+
+```jsonc
+{
+  "name": "finanzas-bbva-2026-03",   // kebab-case slug; the key [[links]] resolve against
+  "description": "Cierre 12,998.50 MXN, +4,578 vs. febrero",  // one line — what the graph shows
+  "type": "reference",               // user | project | feedback | reference
+  "content": "## Periodo\n…",        // markdown body
+  "links": ["finanzas-bbva-2026-02"] // appended as [[wiki]] links
+}
+```
+
+Four things worth knowing:
+
+- **It writes the layout the reader resolves.** Flat installation → a flat file;
+  nested → `.claude/memory/<type>/`. The writer calls the reader's own
+  `resolveMemoryRoot()`, because a memory written into the wrong shape is a file
+  the graph silently never renders.
+- **Agent-written memories are stamped.** Every file gets
+  `metadata.source: agent` (plus `written_by` and `updated_at`) in its
+  frontmatter, so you can always tell which notes are yours. The graph renders
+  both identically today; the stamp is there so the distinction is never lost.
+- **The same `name` overwrites.** Statement memories are idempotent per
+  statement — reprocessing refreshes the node instead of growing a second one.
+- **`MEMORY.md` gains one line, and only that line.** A hand-written index
+  survives; the endpoint upserts the pointer for this memory and touches nothing
+  else.
+
+A `[[link]]` to a memory that doesn't exist yet is fine and deliberate — it
+shows up under `meta.brokenRefs` as a dangling thread, which is how a chain like
+`finanzas-bbva-2026-01 → -02 → -03` reads before the next month lands.
+
+With `MEMORY_ROOT` unset the endpoint returns **503**, and callers are expected
+to say memory was skipped and carry on: memory is best-effort, and the module's
+own database stays the source of truth.
+
+**Where statement contents can end up.** Processing a bank statement writes its
+summary here, and the agent's own turn output persists to Supabase
+`conversations` and renders in the Deck's transcript viewer. Both surfaces are
+owner/admin, so this is data *spread*, not a privilege leak — but it should be a
+decision you made, not a surprise. Account numbers are masked (`••••1234`) by the
+skill and by the daemon's redaction pass; full numbers are not written.
+
+API: `GET /api/cerebro/graph`, `GET /api/cerebro/node?id=`,
+`POST /api/cerebro/synthesize`, `POST /api/cerebro/memory` (write).
 
 ---
 

@@ -61,10 +61,15 @@ These are **deliberate**, not gaps — don't "fix" them without a reason:
   white-label product. Model such things as cron jobs in `daemon/crons.json`.
 
 Surfaces: `/chat` (+ Live voice tab), `/deck` (Command Deck — the fleet's
-observatory: skills/agents/crons/sessions/timeline/recall, see
-`docs/COMMAND-DECK.md`), `/board`, `/calendar`, `/draw3` (canvas),
-`/segundo-cerebro` (Artificial Brain), `/finanzas`, `/ops`, `/conversations`,
-`/settings`. `/command-center` redirects to `/chat?tab=live`.
+observatory: sessions/conversations/logs/timeline/map/recall/projects, see
+`docs/COMMAND-DECK.md`), `/capabilities` (Integrations/Skills/Agents/MCP/
+Automations/Credentials — where you configure the fleet, see
+`docs/CAPABILITIES.md`), `/board`, `/calendar`, `/draw3` (canvas),
+`/segundo-cerebro` (Artificial Brain), `/finanzas`, `/settings`.
+`/command-center` redirects to `/chat?tab=live`; `/ops`, `/cron` and
+`/conversations` are legacy redirects into `/deck` or `/capabilities`
+(PRP 25) — nothing links to them anymore, but old bookmarks still land
+somewhere real.
 
 ## Reusing this repo across installations
 
@@ -90,17 +95,21 @@ an existing installation later) before standing up a new one.
 4. Optional wiring, each with its own guide:
    - Your daemon (chat brain): `docs/AGENT-SERVER.md` — implement `POST /chat/stream`
      (SSE) minimum; share `OPENCLAW_GATEWAY_TOKEN` both directions.
-   - Google Calendar: `docs/CALENDAR-AND-CRONS.md` — self-service OAuth (Settings →
-     Google Calendar → Connect, owner/admin) + the single-pen script
+   - Google Calendar: `docs/CALENDAR-AND-CRONS.md` — self-service OAuth
+     (Capabilities → Integrations → Google Calendar → Connect, owner/admin,
+     see `docs/CAPABILITIES.md`) + the single-pen script
      `integrations/calendar/agent-event.py`.
    - Todoist: `docs/TODOIST.md` — label-gated two-way sync, `integrations/todoist/sync.py`
      on a 5-min launchd/cron.
    - Artificial Brain: `docs/ARTIFICIAL-BRAIN.md` — point `MEMORY_ROOT` at the
      human's curated markdown (`.claude/memory`, `.claude/knowledge`).
-   - Finances: `docs/FINANCES.md` — you capture by POSTing; the page just mirrors.
+   - Finances: `docs/FINANCES.md` — you capture by POSTing and by ingesting
+     statement PDFs; the page just mirrors. Which modules this installation runs
+     (and the base currency) live in `installation_modules`, edited at
+     **Settings → Módulos**; an absent row means enabled with defaults.
    - Local events digest: `docs/LOCAL-EVENTS.md` — configure URLs/interests/location/
-     kid ages in Settings, a daily `events-scout` cron scrapes them (WebFetch) and
-     pushes new nearby events to Telegram.
+     kid ages in Capabilities → Integrations, a daily `events-scout` cron scrapes
+     them (WebFetch) and pushes new nearby events to Telegram.
 
 ## How YOU operate each module (API, not UI)
 
@@ -112,8 +121,11 @@ All server-to-server calls authenticate with `Authorization: Bearer $OPENCLAW_GA
 | Group tasks into a project | `POST /api/openclaw/action` with `{action: "create_project" \| "query_projects" \| "update_project", ...}` — projects are colored buckets on `/board` with an open/closed lifecycle; closing one unassigns its still-open tasks — `docs/PROJECTS.md` |
 | Put something on the calendar | `python3 integrations/calendar/agent-event.py create --calendar primary --title ... --start ... --end ...` — NEVER write to Google directly; this pen updates Google + the local mirror in one move |
 | Record money in/out | `POST /api/finanzas` with `{action: "add_movement", movement: {...}}` (also `add_snapshot` for monthly closes, `add_recurring` for fixed charges) — `docs/FINANCES.md` |
+| Turn a statement PDF into ledger rows | Upload to `POST /api/finanzas/documents`, then work it with the `statement-ingestion` skill: claim + fetch, transcribe to markdown, `update_document`, `import_movements` (ALL of a document's rows in ONE call — the dedup ordinal is scoped to the call). Honest counts come back; report them verbatim — `docs/FINANCES.md` |
+| Remember something past this conversation | `POST /api/cerebro/memory` with `{name, description, type, content, links?}`. Same `name` overwrites, so re-processing refreshes a node instead of duplicating it. `MEMORY_ROOT` unset → 503: say memory was skipped and carry on — `docs/ARTIFICIAL-BRAIN.md` |
+| Check whether a module is even part of this installation | `GET /api/modules`. A disabled module answers **404, not 403**, everywhere — it should look absent, not forbidden |
 | Draw/edit on the canvas | `POST /api/draw3/<pageId>/ops` with an ops batch (create/update/delete shapes, connectors) using optimistic concurrency via `agent_version` — `docs/CANVAS.md` |
-| Read/store local family events | `POST /api/local-events/agent` with `{action: "query_config" \| "store_events", ...}` — the daily `events-scout` cron/agent uses this; config (URLs, interests, location, kid ages) is set from Settings — `docs/LOCAL-EVENTS.md` |
+| Read/store local family events | `POST /api/local-events/agent` with `{action: "query_config" \| "store_events", ...}` — the daily `events-scout` cron/agent uses this; config (URLs, interests, location, kid ages) is set from Capabilities → Integrations — `docs/LOCAL-EVENTS.md` |
 | Push a notification to the human's devices | `POST /api/notifications/send` |
 | Emit lifecycle/activity events | `POST /api/openclaw/event` |
 | Answer in the chat | You ARE the daemon side: implement/serve `POST /chat/stream` (SSE) per `docs/AGENT-SERVER.md` |
@@ -160,7 +172,18 @@ closes the other.
   `docs/ARTIFICIAL-BRAIN.md`); the daemon can host their nightly crons (add jobs
   to `daemon/crons.json`), but the "organ" prompts that populate
   `plasticidad_*` / `metabolismo_*` still need writing.
-- Finances aggregates use MXN as base currency (documented in `docs/FINANCES.md`).
+- **Family-finance epic** (`PRPs/completed/epics/family-finance/`) is done: statement
+  PDFs (bank/card/investment/mortgage/car loan) become deduped ledger movements
+  and brain memories, the surface is gated per installation by
+  `installation_modules` (off / `family` / `business`) with a **configurable base
+  currency**, `/finanzas` is rail-navigated, and a comparison/forecast layer
+  landed. Four things a live session could NOT verify, all needing the owner:
+  the **calendar-sync cron ships unregistered** (its acceptance is "run twice,
+  zero duplicate events", and testing that writes into the family's real Google
+  Calendar); the **fidelity of a real multi-page statement** read against its
+  PDF; a genuine **`member` session** (the policy functions are unit-verified but
+  no second user exists); and the **Telegram finance digest** as an actual
+  message from a real month of data.
 - i18n's UI sweep (PRP-02) covers 8 surfaces (Chat, Board/Tasks, Calendar,
   Finances, Brain, Ops/Cron, Settings, Auth) — see `docs/I18N.md` for exactly
   what's left (Canvas/Draw3, Command Center voice HUD, Notifications, Search,
@@ -173,7 +196,7 @@ closes the other.
   round-trip (needs the chat UI) and the Telegram channel + voice (needs a bot
   token + Groq/ElevenLabs keys). Docker images build per `DEPLOY.md` but the full
   `docker compose up` has not been run on a clean VPS yet.
-- **Multi-agent epic** (`PRPs/epics/multi-agent/`) is done: a declarative agent
+- **Multi-agent epic** (`PRPs/completed/epics/multi-agent/`) is done: a declarative agent
   fleet (`daemon/agents.json`, see `daemon/README.md`) with per-agent persona/
   model/effort/tool-scoping/skills/delegation, and the app opens `/chat` to
   `member`/`admin` with server-enforced per-role agent access
@@ -183,7 +206,7 @@ closes the other.
   turn, and no live Supabase project to exercise the new RLS policies against
   real rows) — a real multi-user smoke test is the next thing to run before
   trusting this in production.
-- **Command Deck epic** (`PRPs/epics/command-deck/`) is done — `/deck`:
+- **Command Deck epic** (`PRPs/completed/epics/command-deck/`) is done — `/deck`:
   Home dashboard, Skills/Agents/Crons library, fleet+projects Map, Sessions
   (with transcript viewer + resume), Projects, Timeline heatmap, Recall
   (keyword search + an Ask mode that reuses the daemon's existing ephemeral

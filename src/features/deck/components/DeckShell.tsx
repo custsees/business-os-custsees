@@ -1,35 +1,30 @@
 'use client'
 
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import {
   Home,
-  Zap,
-  Bot,
-  Clock3,
   Network,
   FolderKanban,
   MessagesSquare,
+  MessageCircle,
+  Terminal,
   CalendarRange,
   Telescope,
   RefreshCw,
   FlaskConical,
-  ChevronDown,
-  Library,
   WifiOff,
   type LucideIcon,
 } from 'lucide-react'
 import { ThemeToggle } from '@/shared/components/ThemeToggle'
 import { useToast } from '@/shared/components/toast'
+import { SessionsMonitor } from '@/features/activity/components'
+import { AgentLogs } from '@/features/ops/components'
 import { useDeckOverview } from '../hooks/useDeckOverview'
 import { relativeTime } from '../lib/format'
 import type { DeckViewId } from '../types'
 import { HomeView } from './home/HomeView'
-import { ComingSoon } from './ComingSoon'
-import { SkillsView } from './library/SkillsView'
-import { AgentsView } from './library/AgentsView'
-import { CronsView } from './library/CronsView'
 import { MapView } from './map/MapView'
 import { SessionsView } from './sessions/SessionsView'
 import { ProjectsView } from './projects/ProjectsView'
@@ -42,22 +37,24 @@ interface RailItem {
 }
 
 const TOP_ITEMS: RailItem[] = [{ id: 'home', icon: Home }]
-// Grupo colapsable "Library" — la organización de referencia del epic:
-// una sección con vistas hijas relacionadas.
-const LIBRARY_ITEMS: RailItem[] = [
-  { id: 'skills', icon: Zap },
-  { id: 'agents', icon: Bot },
-  { id: 'crons', icon: Clock3 },
-]
-const BOTTOM_ITEMS: RailItem[] = [
-  { id: 'map', icon: Network },
-  { id: 'projects', icon: FolderKanban },
+// PRP 25: "Sesiones" (runtime del agente — turnos, transcripción, reanudable)
+// y "Conversaciones" (la tabla `conversations`, movida aquí desde /ops) son
+// datos DISTINTOS que comparten sustantivo en español — de ahí los dos
+// grupos, no uno solo, para no volverlos la misma cosa por accidente. Logs
+// viene de /ops también. Skills/Agents/Crons se mudaron a /capabilities.
+const ACTIVITY_ITEMS: RailItem[] = [
   { id: 'sessions', icon: MessagesSquare },
+  { id: 'conversations', icon: MessageCircle },
+  { id: 'logs', icon: Terminal },
   { id: 'timeline', icon: CalendarRange },
+]
+const EXPLORE_ITEMS: RailItem[] = [
+  { id: 'map', icon: Network },
   { id: 'recall', icon: Telescope },
+  { id: 'projects', icon: FolderKanban },
 ]
 
-const ALL_VIEWS = new Set<string>([...TOP_ITEMS, ...LIBRARY_ITEMS, ...BOTTOM_ITEMS].map((i) => i.id))
+const ALL_VIEWS = new Set<string>([...TOP_ITEMS, ...ACTIVITY_ITEMS, ...EXPLORE_ITEMS].map((i) => i.id))
 
 export function DeckShell() {
   const t = useTranslations('deck')
@@ -66,7 +63,6 @@ export function DeckShell() {
   const searchParams = useSearchParams()
   const toast = useToast()
   const { overview, loading, scanning, error, demo, refresh, rescan, toggleDemo } = useDeckOverview()
-  const [libraryOpen, setLibraryOpen] = useState(true)
 
   const rawView = searchParams.get('view') ?? 'home'
   const view: DeckViewId = ALL_VIEWS.has(rawView) ? (rawView as DeckViewId) : 'home'
@@ -86,7 +82,7 @@ export function DeckShell() {
 
   const scannedAgo = relativeTime(overview?.inventory?.scannedAt, locale)
 
-  const renderItem = (item: RailItem, nested = false) => {
+  const renderItem = (item: RailItem) => {
     const Icon = item.icon
     const isActive = view === item.id
     return (
@@ -94,7 +90,7 @@ export function DeckShell() {
         key={item.id}
         type="button"
         onClick={() => navigate(item.id)}
-        className={`nav-item w-auto shrink-0 whitespace-nowrap text-sm md:w-full md:text-xs ${nested ? 'nav-item-nested' : ''} ${isActive ? 'nav-item-active' : ''}`}
+        className={`nav-item w-auto shrink-0 whitespace-nowrap text-sm md:w-full md:text-xs ${isActive ? 'nav-item-active' : ''}`}
         aria-current={isActive ? 'page' : undefined}
       >
         <Icon className="size-5 md:size-[15px]" />
@@ -154,40 +150,19 @@ export function DeckShell() {
         {/* Rail: strip horizontal en móvil, columna en desktop */}
         <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-border-subtle px-2 py-1.5 md:w-44 md:flex-col md:overflow-y-auto md:border-b-0 md:border-r md:px-2 md:py-3">
           {TOP_ITEMS.map((i) => renderItem(i))}
-          <button
-            type="button"
-            onClick={() => setLibraryOpen((v) => !v)}
-            className="nav-item hidden w-full shrink-0 text-sm text-muted md:flex md:text-xs"
-            aria-expanded={libraryOpen}
-          >
-            <Library className="size-[15px]" />
-            <span className="flex-1 text-left">{t('nav.library')}</span>
-            <ChevronDown className={`size-3.5 transition-transform ${libraryOpen ? '' : '-rotate-90'}`} />
-          </button>
-          {/* En móvil el grupo no colapsa (el strip ya es compacto). */}
-          <div className={`contents ${libraryOpen ? '' : 'md:hidden'}`}>
-            {LIBRARY_ITEMS.map((i) => renderItem(i, true))}
-          </div>
-          {BOTTOM_ITEMS.map((i) => renderItem(i))}
+          <span className="mt-1 hidden px-2.5 text-[10px] font-semibold uppercase tracking-wider text-muted/70 md:block">
+            {t('nav.groupActivity')}
+          </span>
+          {ACTIVITY_ITEMS.map((i) => renderItem(i))}
+          <span className="mt-1 hidden px-2.5 text-[10px] font-semibold uppercase tracking-wider text-muted/70 md:block">
+            {t('nav.groupExplore')}
+          </span>
+          {EXPLORE_ITEMS.map((i) => renderItem(i))}
         </nav>
 
         {/* Outlet */}
         <main className="min-h-0 flex-1 overflow-y-auto p-3 md:p-4">
           {view === 'home' && <HomeView overview={overview} loading={loading} error={error} onRetry={refresh} />}
-          {(view === 'skills' || view === 'agents' || view === 'crons') && (
-            overview ? (
-              view === 'skills' ? <SkillsView overview={overview} />
-                : view === 'agents' ? <AgentsView overview={overview} />
-                : <CronsView overview={overview} />
-            ) : (
-              // Misma geometría de carga que Home (sin brincos).
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {[0, 1, 2, 3, 4, 5].map((i) => (
-                  <div key={i} className="deck-card deck-skeleton h-[130px]" />
-                ))}
-              </div>
-            )
-          )}
           {view === 'map' && (
             overview ? <MapView overview={overview} /> : <div className="deck-card deck-skeleton h-full min-h-[420px]" />
           )}
@@ -200,12 +175,13 @@ export function DeckShell() {
               </div>
             )
           )}
+          {view === 'conversations' && <SessionsMonitor />}
+          {view === 'logs' && <AgentLogs />}
           {view === 'projects' && <ProjectsView demo={demo} />}
           {view === 'timeline' && (
             overview ? <TimelineView overview={overview} /> : <div className="deck-card deck-skeleton h-[220px]" />
           )}
           {view === 'recall' && <RecallView />}
-          {view !== 'home' && view !== 'skills' && view !== 'agents' && view !== 'crons' && view !== 'map' && view !== 'sessions' && view !== 'projects' && view !== 'timeline' && view !== 'recall' && <ComingSoon view={view} />}
         </main>
       </div>
     </div>

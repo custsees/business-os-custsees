@@ -19,6 +19,7 @@
     "brain": "Brain",
     "finances": "Finanzas",
     "ops": "Ops",
+    "capabilities": "Capabilities",
     "search": "Buscar",
     "searchShortcut": "Buscar (Cmd+K)",
     "settings": "Settings",
@@ -86,7 +87,13 @@
         "cronRuns": "Corridas de cron"
       },
       "weekday": {
-        "sun": "D", "mon": "L", "tue": "M", "wed": "M", "thu": "J", "fri": "V", "sat": "S"
+        "sun": "D",
+        "mon": "L",
+        "tue": "M",
+        "wed": "M",
+        "thu": "J",
+        "fri": "V",
+        "sat": "S"
       },
       "less": "menos",
       "more": "más",
@@ -130,49 +137,24 @@
       "sortUsage": "Uso",
       "sortName": "Nombre",
       "sortRecent": "Reciente",
-      "sortSessions": "Sesiones",
       "toolCount": "{count, plural, one {# tool} other {# tools}}",
-      "sessionCount": "{count, plural, one {# sesión} other {# sesiones}}",
       "noAgents": "sin agentes",
-      "noAgentsConfigured": "Sin flota configurada — crea agentes en Settings → Agentes.",
-      "noSkills": "Sin skills equipados.",
       "noTools": "No otorga tools.",
       "toolsGranted": "Tools que otorga",
       "usedBy": "Equipado por",
-      "skillGuide": "Guía (SKILL.md)",
-      "defaultAgent": "Default",
-      "personaExcerpt": "Persona (extracto)",
-      "skillsEquipped": "Skills equipados",
-      "businessTools": "Tools de Business OS ({count})",
-      "builtinTools": "Tools integradas ({count})",
-      "delegation": "Delegación",
-      "delegatesTo": "Delega en: {agents}",
-      "delegatedFrom": "Recibe delegación de: {agents}",
-      "lastActive": "activo {ago}",
-      "manageInSettings": "Administrar en Settings",
-      "manageInOps": "Administrar en Ops",
-      "noCrons": "Sin cron jobs — créalos desde /ops o pídeselo a tu agente.",
-      "statusActive": "Activo",
-      "statusPaused": "Pausado",
-      "statusRunning": "Corriendo",
-      "lastRunOk": "Último: OK",
-      "lastRunError": "Último: error",
-      "lastRun": "Última corrida: {ago}",
-      "nextRun": "Próxima: {in}",
-      "cronPrompt": "Instrucción",
-      "lastResult": "Último resultado"
+      "skillGuide": "Guía (SKILL.md)"
     },
     "nav": {
       "home": "Home",
-      "library": "Biblioteca",
-      "skills": "Skills",
-      "agents": "Agentes",
-      "crons": "Crons",
-      "map": "Mapa",
-      "projects": "Proyectos",
+      "groupActivity": "Actividad",
+      "groupExplore": "Explorar",
       "sessions": "Sesiones",
+      "conversations": "Conversaciones",
+      "logs": "Logs",
       "timeline": "Timeline",
-      "recall": "Recall"
+      "map": "Mapa",
+      "recall": "Recall",
+      "projects": "Proyectos"
     },
     "home": {
       "stats": {
@@ -211,6 +193,66 @@
       "retry": "Reintentar"
     }
   },
+  "capabilities": {
+    "title": "Capabilities",
+    "subtitle": "Lo que tu flota puede hacer: integraciones, skills, agentes, MCP, automatizaciones y credenciales.",
+    "tabs": {
+      "integrations": "Integrations",
+      "skills": "Skills",
+      "agents": "Agents",
+      "mcp": "MCP",
+      "automations": "Automations",
+      "credentials": "Credentials"
+    },
+    "skills": {
+      "readOnlyNote": "Los skills se editan en el daemon (archivos en disco), no desde aquí — ver daemon/README.md."
+    },
+    "mcp": {
+      "title": "Servidores MCP",
+      "body": "Conectar servidores MCP externos todavía no está disponible.",
+      "internalNote": "Esta instalación sí corre un servidor MCP interno ({name}, {count} herramientas) — así es como el agente opera el tablero, el calendario y las finanzas. Lo que falta es agregar servidores externos."
+    },
+    "credentials": {
+      "title": "Credenciales",
+      "subtitle": "Qué está configurado y qué falta. Nunca se muestra el valor de una credencial.",
+      "set": "Configurada",
+      "missing": "Falta",
+      "optional": "opcional",
+      "appGroup": "App",
+      "daemonGroup": "Daemon",
+      "daemonUnreachable": "No se pudo consultar el daemon",
+      "daemonUnreachableBody": "El daemon no respondió — esto no significa que falten las credenciales, significa que no se pudo preguntar.",
+      "oauthConnections": "Conexiones OAuth",
+      "todoistExternal": "No verificable desde aquí",
+      "todoistExternalBody": "Se usa en un script fuera de la app y el daemon (integrations/todoist/sync.py) — ningún proceso que corre aquí puede ver si está puesta.",
+      "groups": {
+        "core": "Núcleo",
+        "agent": "Agente",
+        "notifications": "Notificaciones",
+        "calendar": "Calendario",
+        "telegram": "Telegram",
+        "voice": "Voz",
+        "brain": "Cerebro",
+        "todoist": "Todoist"
+      }
+    },
+    "integrations": {
+      "channelTitle": "Channel Integrations",
+      "appTitle": "App Integrations",
+      "searchPlaceholder": "Buscar integraciones...",
+      "backlogBadge": "Próximamente",
+      "configured": "Configurado",
+      "notConfigured": "No configurado",
+      "connect": "Conectar",
+      "disconnect": "Desconectar",
+      "manage": "Administrar",
+      "checkCredentials": "Ver en Credentials",
+      "notCheckable": "No verificable desde aquí",
+      "telegramDescription": "El agente responde y envía digests por Telegram.",
+      "emailDescription": "Enviar resultados de trabajos por correo.",
+      "todoistDescription": "Sincroniza tareas con la etiqueta configurada, en ambas direcciones."
+    }
+  },
   "chat": {
     "tabs": {
       "liveTitle": "Command Center · Live",
@@ -221,7 +263,6 @@
     "header": {
       "conversations": "Conversaciones",
       "changeModel": "Cambiar modelo",
-      "changeAgent": "Cambiar de agente",
       "newConversation": "Nueva conversación"
     },
     "close": "Cerrar",
@@ -247,10 +288,22 @@
       "greeting": "Hola{name}",
       "subtitle": "¿En qué trabajamos hoy?",
       "starters": {
-        "board": { "label": "Pendientes del board", "prompt": "¿Qué tareas tengo pendientes en el board?" },
-        "calendar": { "label": "Mi calendario", "prompt": "¿Qué tengo agendado esta semana?" },
-        "newTask": { "label": "Crear una tarea", "prompt": "Crea una tarea: " },
-        "planWeek": { "label": "Organiza mi semana", "prompt": "Ayúdame a planear y priorizar mi semana" }
+        "board": {
+          "label": "Pendientes del board",
+          "prompt": "¿Qué tareas tengo pendientes en el board?"
+        },
+        "calendar": {
+          "label": "Mi calendario",
+          "prompt": "¿Qué tengo agendado esta semana?"
+        },
+        "newTask": {
+          "label": "Crear una tarea",
+          "prompt": "Crea una tarea: "
+        },
+        "planWeek": {
+          "label": "Organiza mi semana",
+          "prompt": "Ayúdame a planear y priorizar mi semana"
+        }
       }
     },
     "composer": {
@@ -268,7 +321,12 @@
       "stopTitle": "Detener (Esc)",
       "stopAria": "Detener respuesta",
       "sendMessage": "Enviar mensaje",
-      "footerHint": "Enter enviar · Shift+Enter nueva linea · Esc detener · / comandos"
+      "footerHint": "Enter enviar · Shift+Enter nueva linea · Esc detener · / comandos",
+      "statementsAttached": "(Adjunte estos estados de cuenta: {files}. Ya estan subidos y en la cola de procesamiento.)",
+      "statementsForbidden": "Las finanzas son solo para el dueno y administradores, asi que no pude subir ese estado de cuenta.",
+      "statementsFailed": "No se pudieron subir: {files}",
+      "processStatements": "Procesa los {count} estado(s) de cuenta que acabo de subir.",
+      "removeAttachment": "Quitar adjunto"
     },
     "sessions": {
       "title": "Conversaciones",
@@ -310,10 +368,9 @@
       "defaultRowName": "Default",
       "defaultRowDescription": "Resetea al esfuerzo por defecto del modelo (high)."
     },
-    "agentPicker": {
-      "title": "Agente",
-      "loading": "Cargando agentes...",
-      "loadFailed": "No se pudieron cargar los agentes",
+    "agentPanel": {
+      "title": "Agentes",
+      "talkingTo": "Hablando con",
       "activeAgent": "Agente activo"
     },
     "commandPalette": {
@@ -906,7 +963,9 @@
       "salario": "Salario",
       "freelance": "Freelance",
       "inversiones": "Inversiones",
-      "otros": "Otros"
+      "otros": "Otros",
+      "intereses": "Intereses",
+      "comisiones": "Comisiones"
     },
     "chart": {
       "income": "Ingresos",
@@ -914,7 +973,16 @@
       "incomeVsExpenses": "Ingresos vs gastos",
       "emptyStatePrefix": "Sin movimientos en este rango todavía. Conforme captures con tu agente, aquí verás tus",
       "emptyStateAnd": "y tus",
-      "emptyStateSuffix": "acumularse día a día."
+      "emptyStateSuffix": "acumularse día a día.",
+      "netWorthTitle": "Patrimonio en el tiempo",
+      "netWorthNeedsCloses": "Hacen falta al menos dos cierres mensuales para dibujar una tendencia. Pidele a tu agente que registre el cierre del mes.",
+      "netWorthSeries": {
+        "liquid": "Liquido",
+        "invest": "Inversiones",
+        "receivable": "Por cobrar",
+        "debt": "Deudas",
+        "net": "Patrimonio neto"
+      }
     },
     "recurring": {
       "loadFailed": "No se pudieron cargar los cobros{error}",
@@ -929,14 +997,209 @@
       "monthly": "Mensuales",
       "annual": "Anuales",
       "noAnnual": "Sin cobros anuales.",
-      "dayOfMonth": "día {day}"
+      "dayOfMonth": "día {day}",
+      "perYear": "{amount} al ano",
+      "annualized": "{amount}/ano"
+    },
+    "rail": {
+      "resumen": "Resumen",
+      "movimientos": "Movimientos",
+      "documentos": "Documentos",
+      "balance": "Balance",
+      "inversiones": "Inversiones",
+      "cierres": "Cierres",
+      "recurrentes": "Cobros fijos",
+      "documentosSoonTitle": "Aún no hay estados de cuenta aquí",
+      "documentosSoonBody": "Aquí vas a poder subir los PDF de tus bancos, tarjetas y créditos para que el agente los convierta en movimientos. Por ahora, pídeselo por chat.",
+      "gastos": "Gastos"
+    },
+    "fxRate": "FX 1 {secondary} = {rate} {base}",
+    "debtsOwed": "Deudas (lo que se debe)",
+    "documents": {
+      "dropTitle": "Arrastra tus estados de cuenta en PDF",
+      "dropBody": "Banco, tarjeta, inversion, hipoteca o credito de auto. El agente los lee y los convierte en movimientos: tu no capturas nada.",
+      "uploading": "Subiendo...",
+      "uploadedN": "{n} archivo(s) en cola",
+      "duplicateN": "{n} ya estaba(n) subido(s)",
+      "onlyPdf": "{n} archivo(s) ignorado(s): solo se aceptan PDF",
+      "searchPlaceholder": "Busca dentro del texto de tus estados de cuenta...",
+      "noMatches": "Ningun estado de cuenta coincide",
+      "noMatchesBody": "La busqueda mira dentro del texto transcrito, no solo los nombres de archivo.",
+      "emptyTitle": "Todavia no subes ningun estado de cuenta",
+      "emptyBody": "Arrastra un PDF aqui arriba, o mandaselo al agente por chat. En segundos empieza a procesarse.",
+      "noAccount": "Cuenta sin identificar",
+      "viewText": "Ver texto",
+      "openPdf": "Abrir PDF",
+      "delete": "Eliminar",
+      "cancel": "Cancelar",
+      "renditionWarning": "Esto es la transcripcion que hizo el modelo, no el documento original. Ante cualquier duda, abre el PDF.",
+      "noText": "Este documento todavia no tiene transcripcion.",
+      "deleteTitle": "Eliminar este estado de cuenta?",
+      "deleteBody": "Se elimina \"{file}\" y los {n} movimiento(s) que genero. Esto no se puede deshacer.",
+      "deleteConfirm": "Eliminar",
+      "deleted": "\"{file}\" eliminado junto con {n} movimiento(s)",
+      "deleteFailed": "No se pudo eliminar",
+      "retry": "Procesar ahora",
+      "retryHint": "Vuelve a disparar el procesamiento. Normalmente arranca solo al subir.",
+      "retryQueued": "Procesamiento disparado",
+      "retryFailed": "No se pudo disparar el procesamiento",
+      "pdfFailed": "No se pudo abrir el PDF",
+      "textFailed": "No se pudo cargar la transcripcion",
+      "batchTitle": "{n} archivos subidos",
+      "batchCounts": "{ok} en cola / {dupes} duplicado(s) / {failed} con error",
+      "dismiss": "Ocultar",
+      "importingCount": "{n} movimientos importados...",
+      "importResult": "{imported} movimiento(s) en el ledger / {skipped} duplicado(s) omitido(s) en la ultima corrida",
+      "stalledQueued": "Sigue en cola. Puede que el procesador este apagado.",
+      "stalledProcessing": "Lleva demasiado tiempo procesando; parece atorado.",
+      "stalledHint": "El barrido lo va a recuperar, o puedes dispararlo tu con \"Procesar ahora\".",
+      "stage": {
+        "queued": "En cola",
+        "rendering": "Transcribiendo",
+        "extracting": "Extrayendo",
+        "importing": "Importando",
+        "done": "Listo"
+      }
+    },
+    "debts": {
+      "netWorth": "Patrimonio neto",
+      "netWorthSub": "Liquido + inversiones - deudas",
+      "debtTotal": "Deuda total",
+      "debtSub": "{n} cuenta(s) de deuda",
+      "investments": "Inversiones",
+      "investmentsSub": "{n} cuenta(s)",
+      "debtsTitle": "Deudas",
+      "investmentsTitle": "Inversiones"
+    },
+    "investments": {
+      "total": "Total invertido",
+      "bySubtype": "Detalle por tipo",
+      "accountCount": "{n} cuenta(s)",
+      "asOf": "Al {date}",
+      "noAccounts": "No hay cuentas de inversión dadas de alta",
+      "noAccountsBody": "Dile a tu agente qué cuentas de inversión tienes (401k, HSA, Roth, broker, cripto...) y te las da de alta.",
+      "noClose": "Tienes {n} cuenta(s) de inversión pero ningún cierre registrado",
+      "noCloseBody": "Los saldos aparecen cuando se registra un cierre — pídeselo a tu agente."
+    },
+    "investmentSubtype": {
+      "401k": "401(k)",
+      "roth_401k": "Roth 401(k)",
+      "ira": "IRA",
+      "roth_ira": "Roth IRA",
+      "hsa": "HSA",
+      "brokerage": "Broker",
+      "crypto": "Cripto",
+      "otro": "Otro"
+    },
+    "export": "CSV",
+    "exportHint": "Descarga estos movimientos en CSV",
+    "fromStatement": "de estado de cuenta",
+    "fromStatementHint": "Importado de un PDF: abre Documentos para ver cual",
+    "sourceFilter": {
+      "all": "Todos",
+      "imported": "Importados",
+      "captured": "Capturados"
+    },
+    "accountKind": {
+      "banco": "Banco",
+      "credito": "Tarjeta",
+      "wallet": "Wallet",
+      "efectivo": "Efectivo",
+      "revenue": "Ingresos",
+      "por_cobrar": "Por cobrar",
+      "inversion": "Inversion",
+      "hipoteca": "Hipoteca",
+      "credito_auto": "Credito auto"
+    },
+    "ruleTitle": "Corregir categoria de este comercio",
+    "ruleBody": "Vas a definir la categoria de \"{note}\".",
+    "ruleApplyPast": "Aplicar tambien a los movimientos anteriores de este comercio",
+    "rulePermanent": "Esta correccion es permanente: el agente nunca la sobrescribe. A partir de ahora este comercio siempre cae en esta categoria, sin que se lo vuelvas a decir.",
+    "ruleSave": "Guardar regla",
+    "ruleCancel": "Cancelar",
+    "ruleSaved": "Regla guardada ({n} movimiento(s) actualizado(s))",
+    "ruleFailed": "No se pudo guardar la regla",
+    "ruleEdit": "categoria",
+    "ruleEditHint": "Corregir la categoria de este comercio para siempre",
+    "insights": {
+      "savingsRate": "Tasa de ahorro",
+      "savingsRateEdu": "Que porcentaje de lo que entro NO se gasto en el periodo. Es el numero que resume a todos los demas: si es negativo, se gasto mas de lo que entro.",
+      "savingsRatePrev": "periodo anterior: {pct}%",
+      "noPriorPeriod": "sin periodo anterior con ingresos",
+      "upcomingTitle": "Ya comprometido",
+      "next30": "proximos 30 dias",
+      "next60": "proximos 60 dias",
+      "vsPriorWindow": "Comparado contra el periodo anterior de la misma duracion ({amount} de gasto). Ordenado por el mayor CAMBIO, no por el mayor total.",
+      "payoffTitle": "Cuando se termina de pagar",
+      "payoffLine": "Libre el {date} ({months} pagos) / {interest} de interes restante a {rate}% anual",
+      "payoffNoRate": "Falta la tasa en el estado de cuenta: no se proyecta una fecha con una tasa inventada.",
+      "payoffNoPayment": "Falta el pago mensual en el estado de cuenta: no se puede proyectar el plazo.",
+      "payoffNever": "Con un pago de {payment} al {rate}% anual el saldo no baja: el pago no alcanza a cubrir el interes."
+    },
+    "period": {
+      "pick": "Periodo",
+      "years": "Años",
+      "months": "Meses de este año",
+      "soFar": "en curso",
+      "monthShort": {
+        "1": "ene",
+        "2": "feb",
+        "3": "mar",
+        "4": "abr",
+        "5": "may",
+        "6": "jun",
+        "7": "jul",
+        "8": "ago",
+        "9": "sep",
+        "10": "oct",
+        "11": "nov",
+        "12": "dic"
+      }
+    },
+    "gastos": {
+      "byCategory": "Gasto por categoría",
+      "byYear": "Gasto por año",
+      "colCategory": "Categoría",
+      "colAmount": "Monto",
+      "colPercent": "% del total",
+      "colVsPrev": "vs. anterior",
+      "colTotal": "Total",
+      "new": "nueva",
+      "average": "Promedio",
+      "restSlice": "Resto",
+      "back": "Volver",
+      "searchPlaceholder": "Buscar comercio…",
+      "allAccounts": "Todas las cuentas",
+      "emptyTitle": "Todavía no hay gasto en este periodo",
+      "emptyBody": "El gasto sale de los movimientos tipo «gasto». Si sólo has importado estados de cuenta bancarios, las compras viven en los estados de las TARJETAS: impórtalos y esta pantalla se llena.",
+      "outflow": {
+        "spending": "Gasto",
+        "debt": "Pago de deudas",
+        "transfers": "Traspasos"
+      },
+      "outflowHint": {
+        "spending": "Lo que se consumió: compras, servicios, suscripciones.",
+        "debt": "Abonos a tarjetas y préstamos. No es gasto: el gasto fueron las compras que esas tarjetas pagaron.",
+        "transfers": "Dinero movido entre cuentas propias. No sale del patrimonio."
+      },
+      "neverSummed": "Estas tres cifras NO se suman a propósito: un pago a la tarjeta y las compras que esa tarjeta pagó son el mismo dinero contado dos veces.",
+      "partialPeriod": "Periodo incompleto: hay datos del {from} al {to} ({covered} de {total} días). Lo de arriba es «hasta ahora», no el periodo entero.",
+      "mostlyUncategorized": "El {pct}% del gasto está sin categorizar. Mientras eso siga así, el reparto de abajo no describe gran cosa: entra a «otros», corrige una categoría y la regla se aplica a ese comercio para siempre.",
+      "hatchedMeans": "Las barras rayadas ({years}) son años con datos incompletos: no son comparables con un año entero.",
+      "noAverageYet": "La línea de promedio necesita al menos dos años completos."
     }
   },
   "cerebro": {
     "title": "Artificial Brain",
     "rooms": {
-      "neuronas": { "label": "Neuronas", "hint": "What it knows (KNOWS)" },
-      "acciones": { "label": "Acciones", "hint": "What it does & what it costs (OPERATES)" }
+      "neuronas": {
+        "label": "Neuronas",
+        "hint": "What it knows (KNOWS)"
+      },
+      "acciones": {
+        "label": "Acciones",
+        "hint": "What it does & what it costs (OPERATES)"
+      }
     },
     "graphStats": "{nodes} nodes · {links} links · {isolated} isolated",
     "searchPlaceholder": "Search the brain…",
@@ -957,9 +1220,18 @@
       "connection": "Conexiones"
     },
     "synthesisModes": {
-      "brief": { "label": "Brief de decisión", "hint": "Contexto → opciones → recomendación → siguiente acción" },
-      "simple": { "label": "Explicado simple", "hint": "HTML navegable para que un principiante lo entienda" },
-      "journey": { "label": "Journey", "hint": "Historia cronológica que cruza los nodos elegidos" }
+      "brief": {
+        "label": "Brief de decisión",
+        "hint": "Contexto → opciones → recomendación → siguiente acción"
+      },
+      "simple": {
+        "label": "Explicado simple",
+        "hint": "HTML navegable para que un principiante lo entienda"
+      },
+      "journey": {
+        "label": "Journey",
+        "hint": "Historia cronológica que cruza los nodos elegidos"
+      }
     },
     "backInChain": "Atrás en la cadena",
     "daysUntouched": "{n}d sin tocar",
@@ -1061,22 +1333,33 @@
       "infra": "Infra"
     },
     "anatomia": {
-      "sintesis": { "label": "Síntesis", "descripcion": "La voz del cerebro: destilan todo y te hablan" },
-      "sentidos": { "label": "Sentidos", "descripcion": "Perciben el mundo y el estado del negocio" },
-      "reflejos": { "label": "Reflejos", "descripcion": "Actúan ante un estímulo sin pasar por la corteza" },
-      "aprendizaje": { "label": "Aprendizaje", "descripcion": "Se reescriben y se entrenan a sí mismos (plasticidad)" },
-      "centinelas": { "label": "Centinelas", "descripcion": "Vigilan; se juzgan por el riesgo latente, no por frecuencia" },
-      "personal": { "label": "Personal", "descripcion": "Moldean al dueño, no al negocio" }
+      "sintesis": {
+        "label": "Síntesis",
+        "descripcion": "La voz del cerebro: destilan todo y te hablan"
+      },
+      "sentidos": {
+        "label": "Sentidos",
+        "descripcion": "Perciben el mundo y el estado del negocio"
+      },
+      "reflejos": {
+        "label": "Reflejos",
+        "descripcion": "Actúan ante un estímulo sin pasar por la corteza"
+      },
+      "aprendizaje": {
+        "label": "Aprendizaje",
+        "descripcion": "Se reescriben y se entrenan a sí mismos (plasticidad)"
+      },
+      "centinelas": {
+        "label": "Centinelas",
+        "descripcion": "Vigilan; se juzgan por el riesgo latente, no por frecuencia"
+      },
+      "personal": {
+        "label": "Personal",
+        "descripcion": "Moldean al dueño, no al negocio"
+      }
     }
   },
   "ops": {
-    "page": {
-      "title": "Ops",
-      "subtitle": "sesiones · cron · agent logs",
-      "tabSessions": "Sessions",
-      "tabCronJobs": "Cron Jobs",
-      "tabAgentLogs": "Agent Logs"
-    },
     "logs": {
       "events": {
         "sessionStart": "Session",
@@ -1231,9 +1514,7 @@
     "subtitle": "profile · labels · notifications",
     "tabs": {
       "general": "General",
-      "workspace": "Espacio de trabajo",
-      "integrations": "Integraciones",
-      "agents": "Agentes"
+      "workspace": "Espacio de trabajo"
     },
     "theme": {
       "title": "Theme",
@@ -1331,6 +1612,10 @@
       "fieldId": "Id",
       "fieldIdHint": "minúsculas, números y guiones — no se puede cambiar después",
       "fieldDescription": "Descripción",
+      "fieldAvatar": "Avatar",
+      "fieldAvatarPlaceholder": "p.ej. 🤖",
+      "fieldColor": "Color",
+      "fieldColorPlaceholder": "p.ej. #3b82f6",
       "fieldPersona": "Persona",
       "personaPlaceholder": "Describe el rol de este agente...",
       "fieldModel": "Modelo",
@@ -1349,12 +1634,10 @@
       "newAgentHint": "Sin archivo, sin reinicio del daemon — se guarda directo en la base de datos.",
       "create": "Crear agente",
       "disable": "Deshabilitar",
-      "disabled": "Deshabilitado"
-    },
-    "ops": {
-      "title": "Ops · eventos del sistema",
-      "subtitle": "Monitor de operación, cron jobs y actividad (antes vivía en el sidebar)",
-      "openOps": "Abrir Ops →"
+      "disabled": "Deshabilitado",
+      "noToolsAllowed": "Ninguna",
+      "noSkillsGranted": "Sin skills específicas",
+      "noDelegation": "No delega a otros agentes"
     },
     "canvasShortcuts": {
       "title": "Atajos del Canvas",
@@ -1410,6 +1693,33 @@
         "constrainProportions": "Restringir proporciones",
         "duplicateByDragging": "Duplicar arrastrando"
       }
+    },
+    "modules": {
+      "title": "Módulos",
+      "subtitle": "Qué superficies corre esta instalación. Apagar una la oculta en todos lados: menú, página y API.",
+      "loading": "Cargando módulos…",
+      "loadError": "No se pudieron cargar los módulos: {error}",
+      "saveError": "No se pudo guardar el cambio",
+      "confirm": "Confirmar",
+      "toggleAria": "Activar o desactivar {module}",
+      "names": {
+        "finances": "Finanzas"
+      },
+      "descriptions": {
+        "finances": "Dinero del hogar: cuentas, movimientos, estados de cuenta y cierres mensuales."
+      },
+      "modes": {
+        "family": "Familia",
+        "business": "Negocio"
+      },
+      "fieldMode": "Modo",
+      "fieldModeHint": "Familia agrega estados de cuenta y balance. Negocio deja el registro simple.",
+      "fieldBaseCurrency": "Moneda base",
+      "fieldBaseCurrencyHint": "La moneda en la que se calculan todos los totales, no solo cómo se muestran.",
+      "confirmDisableTitle": "¿Apagar este módulo?",
+      "confirmDisableBody": "{module} desaparecerá del menú, su página redirigirá y su API dejará de responder. No se borra nada: al volver a encenderlo todo regresa.",
+      "confirmCurrencyTitle": "¿Cambiar la moneda base?",
+      "confirmCurrencyBody": "Todos los totales se recalcularán en {currency}. Esto cambia los números mismos, no solo el símbolo que se muestra."
     }
   },
   "shared": {

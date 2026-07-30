@@ -1,6 +1,9 @@
 {
   "name": "finance-analyst",
-  "description": "Lee movimientos y snapshots financieros; explica tendencias de burn/runway.",
+  "description": "Lee movimientos, snapshots y senales de suscripcion; explica tendencias de burn/runway y detecta deriva de precios y cargos zombi.",
   "category": "finance",
-  "tools": ["query_finances"]
+  "tools": [
+    "query_finances",
+    "query_finance_signals"
+  ]
 }

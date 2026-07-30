@@ -30,6 +30,9 @@ const agentSchema = z.object({
   tools: z.array(z.string()).optional(),
   skills: z.array(z.string()).optional(),
   canDelegateTo: z.array(z.string()).optional(),
+  /** Visual identity for the /chat agent panel (PRP 22) — a short glyph/emoji + a CSS color. Both optional: absent ⇒ the client derives a fallback. */
+  avatar: z.string().optional(),
+  color: z.string().optional(),
 })
 
 const agentsFileSchema = z.object({
@@ -49,6 +52,9 @@ export interface AgentProfile {
   effort: string
   isDefault: boolean
   isActive: boolean
+  /** Visual identity for the /chat agent panel (PRP 22) — undefined ⇒ client derives a fallback. */
+  avatar?: string
+  color?: string
   /** Tal como se declararon en la fuente (introspección/GET /agents) — no usar para scoping, ver resolvedToolIds. */
   tools?: string[]
   skills?: string[]
@@ -88,7 +94,7 @@ function readPersonaFile(configDir: string, file: string | undefined): string {
  * `systemPromptFile` (ruta legacy), solo resoluble cuando hay un `configDir`
  * — la flota fetcheada de la app nunca trae `systemPromptFile` poblado
  * (ese campo es puramente informativo/de migración en la fila; ver
- * PRPs/13-agent-fleet-supabase-config.md).
+ * PRPs/completed/13-agent-fleet-supabase-config.md).
  */
 function resolveOwnPersona(e: AgentConfigEntry, configDir: string | null): string {
   if (e.persona !== undefined && e.persona.trim().length > 0) return e.persona.trim()
@@ -132,6 +138,8 @@ function buildProfile(
     skills: e.skills,
     canDelegateTo: e.canDelegateTo,
     resolvedToolIds,
+    avatar: e.avatar,
+    color: e.color,
   }
 }
 

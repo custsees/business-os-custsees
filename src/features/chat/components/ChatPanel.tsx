@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useLayoutEffect, useRef, useState, KeyboardEvent, useCallback, memo, startTransition, useMemo, type ReactNode } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Plus, ArrowUp, AlertCircle, MessageSquare, Copy, Check, Clock, ChevronDown, ImageIcon, X, FileText, FileCode, Download, File, Wrench, BookOpen, ShieldAlert, Bot as BotIcon, Users } from 'lucide-react'
+import { Plus, ArrowUp, AlertCircle, MessageSquare, Copy, Check, Clock, ChevronDown, ImageIcon, X, FileText, FileCode, Download, File, Wrench, BookOpen, ShieldAlert, Bot as BotIcon } from 'lucide-react'
 import { useTranslations, useLocale } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { formatDate } from '@/lib/format/date'
@@ -27,8 +27,6 @@ import { GlobalAudioBar } from './GlobalAudioBar'
 import { CommandPalette, SLASH_COMMANDS } from './CommandPalette'
 import { ModelPicker } from './ModelPicker'
 import { EffortPicker } from './EffortPicker'
-import { AgentPicker } from './AgentPicker'
-import { useAgents } from '../hooks/useAgents'
 import { useAgentStore } from '../stores/agent-store'
 import { CompactSeparator } from './CompactSeparator'
 import { DateSeparator } from './DateSeparator'
@@ -496,11 +494,10 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
   const [paletteSelectedIndex, setPaletteSelectedIndex] = useState(0)
   const [showModelPicker, setShowModelPicker] = useState(false)
   const [showEffortPicker, setShowEffortPicker] = useState(false)
-  const [showAgentPicker, setShowAgentPicker] = useState(false)
-  // Multi-agent epic PRP 04: 0-1 agentes visibles para este rol (el caso común
-  // — sin agents.json, o un member con un solo agente permitido) ⇒ nada que
-  // elegir, el botón/picker se ocultan.
-  const { agents: availableAgents } = useAgents()
+  // Multi-agent epic PRP 04 / PRP 22: 0-1 agentes visibles para este rol (el
+  // caso común — sin agents.json, o un member con un solo agente permitido)
+  // ⇒ el AgentPanel (dentro de ChatSessions) se degrada a una etiqueta
+  // estática en vez de un chooser — ver ese componente.
   const selectedAgentId = useAgentStore((s) => s.agentId)
   const setSelectedAgentId = useAgentStore((s) => s.setAgentId)
 
@@ -645,9 +642,15 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
     setHasMoreHistory(v)
   }, [])
   const [pendingImages, setPendingImages] = useState<{ file: File; previewUrl: string }[]>([])
+  // Statement PDFs ride a SEPARATE list from images, deliberately. They go to a
+  // different place (the private finance-documents bucket, never the public
+  // image bucket), and the preview strip renders an <img> from an object URL,
+  // which a PDF has nothing to put in. Merging them would break both halves.
+  const [pendingPdfs, setPendingPdfs] = useState<File[]>([])
   const [uploadingImage, setUploadingImage] = useState(false)
   const [chatError, setChatError] = useState<string | null>(null)
   const MAX_IMAGES = 10
+  const MAX_PDFS = 5
 
   // Ghost overlay activates only when the user typed a magic word (ultrathink /
   // think harder / think hard). Outside that case the textarea renders normally
@@ -1191,6 +1194,13 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
     textareaRef.current?.focus()
   }, [])
 
+  const isPdf = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name)
+
+  const attachPdf = useCallback((file: File) => {
+    setPendingPdfs((prev) => (prev.length >= MAX_PDFS ? prev : [...prev, file]))
+    textareaRef.current?.focus()
+  }, [])
+
   const handleImageSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     // Copy FileList to array BEFORE resetting value — iOS Safari clears the
     // live FileList reference when e.target.value is reset
@@ -1198,19 +1208,20 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
     e.target.value = ''
     if (files.length === 0) return
     for (const file of files) {
-      attachImage(file)
+      if (isPdf(file)) attachPdf(file)
+      else attachImage(file)
     }
-  }, [attachImage])
+  }, [attachImage, attachPdf])
 
   // Paste images from clipboard (Cmd+V / Ctrl+V / mobile paste)
   const handlePaste = useCallback((e: React.ClipboardEvent) => {
     const items = e.clipboardData?.items
     if (!items) return
     for (const item of items) {
-      if (item.type.startsWith('image/')) {
+      if (item.type.startsWith('image/') || item.type === 'application/pdf') {
         e.preventDefault()
         const file = item.getAsFile()
-        if (file) attachImage(file)
+        if (file) (item.type === 'application/pdf' ? attachPdf : attachImage)(file)
         return
       }
     }
@@ -1234,7 +1245,7 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
 
   const handleSend = async (text?: string) => {
     const msg = text ?? input
-    if ((!msg.trim() && pendingImages.length === 0) || loading) return
+    if ((!msg.trim() && pendingImages.length === 0 && pendingPdfs.length === 0) || loading) return
     // /clear is handled locally — no need to round-trip to agent
     if (msg.trim() === '/clear') {
       handleNewChat()
@@ -1301,8 +1312,56 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
       }
     }
 
-    const defaultMsg = t('composer.analyzeImages', { count: pendingImages.length })
-    const finalMsg = msg.trim() || defaultMsg
+    // Statement PDFs go to the finance documents route, NOT the public image
+    // bucket. Uploading there also auto-starts ingestion (PRP 03), so by the
+    // time the turn runs the agent can usually just find them pending.
+    let statementNote = ''
+    if (pendingPdfs.length > 0) {
+      setUploadingImage(true)
+      const uploaded: string[] = []
+      const failed: string[] = []
+      let forbidden = false
+      try {
+        for (const file of pendingPdfs) {
+          try {
+            const form = new FormData()
+            form.append('file', file)
+            form.append('uploaded_by', 'chat')
+            const res = await fetch('/api/finanzas/documents', { method: 'POST', body: form })
+            if (res.status === 401 || res.status === 403 || res.status === 404) { forbidden = true; failed.push(file.name); continue }
+            const body = await res.json().catch(() => null)
+            // 409 = already uploaded. Still nameable for the agent: the
+            // statement IS here, which is what the user actually wanted.
+            if (res.status === 409) uploaded.push(file.name)
+            else if (!res.ok) failed.push(file.name)
+            else if (body?.document?.id) uploaded.push(file.name)
+          } catch {
+            failed.push(file.name)
+          }
+        }
+      } finally {
+        setPendingPdfs([])
+        setUploadingImage(false)
+      }
+      if (uploaded.length > 0) {
+        statementNote = `
+
+${t('composer.statementsAttached', { files: uploaded.join(', ') })}`
+      }
+      if (failed.length > 0) {
+        // Finances are owner/admin only — a member attaching a statement gets
+        // told why rather than watching it vanish.
+        showChatError(forbidden
+          ? t('composer.statementsForbidden')
+          : t('composer.statementsFailed', { files: failed.join(', ') }))
+        if (uploaded.length === 0 && !msg.trim()) return
+      }
+    }
+
+    const defaultMsg = pendingPdfs.length > 0 && pendingImages.length === 0
+      ? t('composer.processStatements', { count: pendingPdfs.length })
+      : t('composer.analyzeImages', { count: pendingImages.length })
+    const finalMsg = (msg.trim() || defaultMsg) + statementNote
 
     // Reset del composer ANTES de cualquier await — el tap debe sentirse
     // instantáneo: input limpio + burbuja pintada en el mismo tick (React
@@ -1458,15 +1517,16 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
     sendMessage(`/model ${modelValue}`, { chatSessionId: activeSession?.id })
   }
 
-  // A diferencia de /model /effort, elegir agente NO manda un turno inmediato —
-  // solo recuerda la selección (agent-store.ts); el próximo mensaje real la
-  // incluye como agentId (ver handleSend). El server SIEMPRE re-valida contra
-  // el rol (src/lib/agent-access.ts) — esta selección es solo la preferencia
-  // del cliente, nunca la autoridad final.
-  const handleAgentSelect = (agentId: string) => {
-    setShowAgentPicker(false)
+  // PRP 22, decision 3: elegir agente en el AgentPanel arranca una
+  // conversación NUEVA con él (a diferencia del viejo dropdown oculto, que
+  // solo recordaba la selección para el próximo mensaje de la conversación
+  // actual). El server SIEMPRE re-valida el agentId contra el rol
+  // (src/lib/agent-access.ts) — esta selección es solo la preferencia del
+  // cliente, nunca la autoridad final.
+  const handleSelectAgentAndNewChat = useCallback((agentId: string) => {
     setSelectedAgentId(agentId)
-  }
+    handleNewChat()
+  }, [setSelectedAgentId, handleNewChat])
 
   const handleVoiceNote = useCallback((transcription: string, audioUrl: string) => {
     isAtBottomRef.current = true
@@ -1591,6 +1651,18 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
     window.addEventListener('openclaw:open-model-picker', handler)
     return () => window.removeEventListener('openclaw:open-model-picker', handler)
   }, [])
+
+  // Header móvil (PRP 22): tap en el chip de agente actual, cuando hay >1
+  // agente disponible → abre el drawer de conversaciones (el AgentPanel vive
+  // pineado arriba de la lista, ver ChatSessions.tsx). No lo cierra si ya
+  // estaba abierto.
+  useEffect(() => {
+    const handler = () => {
+      if (!useLayoutStore.getState().chatSessionsPanelOpen) toggleChatSessionsPanel()
+    }
+    window.addEventListener('openclaw:open-agent-panel', handler)
+    return () => window.removeEventListener('openclaw:open-agent-panel', handler)
+  }, [toggleChatSessionsPanel])
 
   // Listen for service worker messages — when user taps a push notification while
   // the app is already open on /chat, client.navigate() to the same route doesn't
@@ -1759,6 +1831,8 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
           onDelete={handleDeleteSession}
           onToggleFavorite={handleToggleFavorite}
           onRename={handleRename}
+          currentAgentId={selectedAgentId}
+          onSelectAgent={(agentId) => { handleSelectAgentAndNewChat(agentId); closeChatSessionsPanel() }}
         />
       </div>
 
@@ -1796,17 +1870,10 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
             </div>
           </button>
 
-          {/* Right zone: agent picker (solo si hay >1 agente para este rol) + mode toggle (Live) + new chat */}
+          {/* Right zone: mode toggle (Live) + new chat — el agent switcher
+              vive en el AgentPanel del drawer de conversaciones (PRP 22),
+              ya no en un botón/dropdown propio de este header. */}
           <div className="ml-auto flex items-center gap-1.5">
-            {availableAgents.length > 1 && (
-              <button
-                onClick={() => setShowAgentPicker(true)}
-                title={tHeader('changeAgent')}
-                className="icon-btn size-8"
-              >
-                <Users size={14} />
-              </button>
-            )}
             {headerAction}
             <button
               onClick={handleNewChat}
@@ -1933,7 +2000,7 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif"
+          accept="image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif,application/pdf,.pdf"
           multiple
           onChange={handleImageSelect}
           className="hidden"
@@ -1966,12 +2033,23 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
                   onClose={() => setShowEffortPicker(false)}
                 />
               )}
-              {showAgentPicker && (
-                <AgentPicker
-                  currentAgentId={selectedAgentId}
-                  onSelect={handleAgentSelect}
-                  onClose={() => setShowAgentPicker(false)}
-                />
+              {/* Pending statement PDFs — a chip strip, not an image grid. */}
+              {pendingPdfs.length > 0 && (
+                <div className="mb-2 flex flex-wrap items-center gap-2">
+                  {pendingPdfs.map((f, i) => (
+                    <span key={i} className="inline-flex items-center gap-1.5 rounded-lg border border-border-accent bg-card px-2 py-1 text-[11px]">
+                      <FileText size={12} className="text-primary shrink-0" />
+                      <span className="max-w-[160px] truncate">{f.name}</span>
+                      <button
+                        onClick={() => setPendingPdfs((prev) => prev.filter((_, j) => j !== i))}
+                        className="text-muted hover:text-foreground"
+                        aria-label={t('composer.removeAttachment')}
+                      >
+                        <X size={10} />
+                      </button>
+                    </span>
+                  ))}
+                </div>
               )}
 
               {/* Pending images preview */}
@@ -2102,7 +2180,7 @@ export function ChatPanel({ headerAction }: { headerAction?: ReactNode } = {}) {
                     {/* Cuadrito relleno estilo Claude — calmado, sin alarma */}
                     <span className="block w-[11px] h-[11px] md:w-[10px] md:h-[10px] rounded-[2.5px] bg-current" aria-hidden />
                   </button>
-                ) : (input.trim() || pendingImages.length > 0) ? (
+                ) : (input.trim() || pendingImages.length > 0 || pendingPdfs.length > 0) ? (
                   <button
                     onMouseDown={(e) => {
                       // Prevent textarea blur so the click fires immediately on desktop too

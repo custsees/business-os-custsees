@@ -8,6 +8,9 @@ export interface ChatAgent {
   model: string
   effort: string
   default: boolean
+  /** Visual identity for the agent panel (PRP 22) — undefined ⇒ derive a fallback, see lib/agent-visual.ts. */
+  avatar?: string
+  color?: string
 }
 
 /**

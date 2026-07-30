@@ -30,6 +30,11 @@ const CATEGORY_COLORS: Record<string, string> = {
   educacion: '#14B8A6',
   familia: '#FB923C',
   'negocio-ops': '#6366F1',
+  // Statement-driven (PRP 03). Deliberately red-ish: interest and fees are the
+  // spending a family most wants to SEE, not blend into the palette.
+  intereses: '#EF4444',
+  comisiones: '#F87171',
+  inversiones: '#F59E0B',
   otros: '#64748B',
 }
 
@@ -48,4 +53,23 @@ const INCOME_COLORS: Record<string, string> = {
 
 export function incomeColor(source: string): string {
   return INCOME_COLORS[source] ?? hashColor(source)
+}
+
+// Investment subtype → color (PRP 24). Fixed rather than hashed so retirement
+// accounts read as a family (blue/green) distinct from brokerage/crypto (warm) —
+// a stable comparison across the subtype cards matters more here than for a
+// free-text category, where hashColor already suffices.
+const INVESTMENT_SUBTYPE_COLORS: Record<string, string> = {
+  '401k': '#3B82F6',
+  roth_401k: '#10B981',
+  ira: '#06B6D4',
+  roth_ira: '#14B8A6',
+  hsa: '#8B5CF6',
+  brokerage: '#F59E0B',
+  crypto: '#F97316',
+  otro: '#64748B',
+}
+
+export function subtypeColor(subtype: string): string {
+  return INVESTMENT_SUBTYPE_COLORS[subtype] ?? hashColor(subtype)
 }

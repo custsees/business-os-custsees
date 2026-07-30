@@ -1,7 +1,7 @@
 import { config } from './config.js'
 
 /**
- * The daemon's own locale support (PRP-03, business-os-custsees/PRPs/epics/i18n).
+ * The daemon's own locale support (PRP-03, business-os-custsees/PRPs/completed/epics/i18n).
  * Deliberately NOT a full i18n framework — the daemon's fixed copy is a dozen
  * strings (/model, /effort replies, the interrupt message, the system-prompt
  * locale directive). Free-text agent replies are already multilingual (the

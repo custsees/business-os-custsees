@@ -10,7 +10,7 @@ repeatably, plus the exact commands per target (local machine, fresh VPS).
 
 | Lives in this repo (shared, versioned, never client-specific) | Lives only on the installation (never committed here) |
 |---|---|
-| `src/`, `daemon/src/`, `supabase/migrations/`, `docs/`, `PRPs/`, `daemon/skills/` (product code — see `PRPs/epics/multi-agent/03-tools-skills-delegation.md`'s status note on why skills are committed, unlike cron config) | `.env.local` (app), `daemon/.env` (daemon dev), root `.env` (docker) |
+| `src/`, `daemon/src/`, `supabase/migrations/`, `docs/`, `PRPs/`, `daemon/skills/` (product code — see `PRPs/completed/epics/multi-agent/03-tools-skills-delegation.md`'s status note on why skills are committed, unlike cron config) | `.env.local` (app), `daemon/.env` (daemon dev), root `.env` (docker) |
 | `.env.example`, `daemon/.env.example` | The Supabase **project** itself — its own URL/keys, its own data, its own copy of the schema (via `db push`), **including** this installation's real agent fleet (PRP 13 — see below) |
 | `daemon/crons.example.json` (demo/reference jobs) | `daemon/crons.json` — this installation's real cron jobs (git-ignored) |
 | `daemon/agents.example.json` (legacy reference fleet, see below) | `daemon/agents.json` — legacy per-installation fleet file (git-ignored), only relevant if you haven't migrated to PRP 13 |
@@ -20,7 +20,7 @@ repeatably, plus the exact commands per target (local machine, fresh VPS).
 repo, no matter which clone you're standing in.
 
 **Agent fleet (PRP 13): now Supabase, not a file.** The primary way to declare
-a fleet is Settings → Agents → "+ Nuevo agente" in the running app, or any
+a fleet is Capabilities → Agents → "+ Nuevo agente" in the running app, or any
 direct write to this installation's own `agent_fleet_config` table — both are
 already per-installation by construction (it's *that installation's* Supabase
 project), so there's nothing to git-ignore anymore for a fresh setup. The
@@ -50,7 +50,7 @@ bash deploy/vps-bootstrap.sh   # asks for Supabase/Anthropic/etc, writes .env, d
 `deploy/vps-bootstrap.sh` won't overwrite an existing `.env` (safe to re-run)
 and auto-creates `daemon/crons.json` from the example if missing. Once
 `supabase db push` has applied the `agent_fleet_config` migration, your agent
-fleet needs nothing from this script at all — create it from Settings → Agents
+fleet needs nothing from this script at all — create it from Capabilities → Agents
 in the running app, no rebuild, no restart. `daemon/agents.json` stays
 unmentioned by the bootstrap script on purpose (leaving it absent preserves
 the "no fleet configured ⇒ one default agent from your `.env`" behavior); it's
@@ -118,7 +118,7 @@ installation to be able to pull framework updates later.)
    Either way: this installation's own `OWNER_EMAIL`, own
    `OPENCLAW_GATEWAY_TOKEN`, own `ANTHROPIC_API_KEY`.
 4. Optional: create this family/company's own agent fleet and personas from
-   Settings → Agents in the running app (step 2's `db push` already applied
+   Capabilities → Agents in the running app (step 2's `db push` already applied
    the `agent_fleet_config` migration) — nothing to `cp` or git-ignore, it's
    already this installation's own Supabase project. `cp
    daemon/agents.example.json daemon/agents.json` is still there as a legacy,
@@ -156,3 +156,15 @@ This repo's own git history should only ever contain framework code and
 ref, or a specific family/company's actual `agents.json`/`crons.json`. If you
 ever need to test something live against this checkout, use disposable/dummy
 credentials and don't commit the result.
+
+## Per-installation, never in the template
+
+`installation_modules` is **installation data, not framework data**: which
+modules this family or company runs, and the base currency their money is
+computed in. It never belongs in the template repo, for the same reason
+`agents.json` and `crons.json` don't — a template that ships someone's module
+config makes the next installation inherit decisions nobody made for it.
+
+An absent row means "enabled, with defaults", so a fresh clone works with no
+seeding at all. See `docs/FINANCES.md` for what the `family` / `business` modes
+change.

@@ -56,6 +56,11 @@ the VPS. Point Vercel's `CLAUDECLAW_URL` at the VPS daemon (behind Caddy/TLS).
 Mind Vercel's 300s function cap — turns can run to 600s; the recovery path
 (`/api/chat/complete` + push + `/chat/live`) covers the gap.
 
+## Variant: Self-host on a personal Laptop / Surface i7 (Cloudflare Tunnel)
+
+Host both `app` and `daemon` on a personal PC or Surface i7 laptop running Windows 11 + WSL2 / Docker Desktop. Connect to your domain via a free **Cloudflare Tunnel** (no open ports or static IP required). See [`docs/SELF-HOSTING-LAPTOP.md`](docs/SELF-HOSTING-LAPTOP.md) for full instructions.
+
+
 ## Operating
 
 ```bash

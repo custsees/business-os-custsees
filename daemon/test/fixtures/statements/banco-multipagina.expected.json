@@ -1,0 +1,40 @@
+{
+  "_synthetic": "Datos inventados. Ninguna institución real emitió este documento.",
+  "account": "Cuenta Ejemplo",
+  "doc_type": "estado_cuenta",
+  "account_last4": "9033",
+  "currency": "MXN",
+  "period_start": "2026-03-01",
+  "period_end": "2026-03-31",
+  "opening_balance": 42180.55,
+  "closing_balance": 65023.6,
+  "notes": "La tabla cruza dos páginas. Cuadra exactamente: 42,180.55 + 60,200.00 − 37,356.95 = 65,023.60. Si el cuadre se rompe, se perdió o se duplicó una fila al cruzar la página.",
+  "extracted": {
+    "comision_manejo_cuenta": 180.0,
+    "saldo_promedio_minimo": 15000.0,
+    "total_depositos": 60200.0,
+    "total_retiros": 37356.95
+  },
+  "transactions": [
+    { "date": "2026-03-01", "type": "ingreso", "amount": 28500.0, "description": "NOMINA QUINCENA 01/03", "category": "salario" },
+    { "date": "2026-03-02", "type": "gasto", "amount": 18000.0, "description": "RENTA DEPARTAMENTO", "category": "vivienda" },
+    { "date": "2026-03-03", "type": "gasto", "amount": 1245.3, "description": "CFE SERVICIO ELECTRICO 4471", "category": "vivienda" },
+    { "date": "2026-03-05", "type": "gasto", "amount": 2340.75, "description": "SUPERAMA 8812", "category": "despensa" },
+    { "date": "2026-03-07", "type": "gasto", "amount": 6800.0, "description": "COLEGIATURA PRIMARIA MAR-2026", "category": "educacion" },
+    { "date": "2026-03-11", "type": "gasto", "amount": 85.0, "description": "STARBUCKS #1234 CDMX", "category": "comida" },
+    { "date": "2026-03-12", "type": "gasto", "amount": 1100.0, "description": "GASOLINERA REPSOL 3391", "category": "transporte" },
+    {
+      "date": "2026-03-15",
+      "type": "pago_deuda",
+      "amount": 5000.0,
+      "description": "PAGO TDC ••••4471",
+      "counter_account": "Tarjeta Ejemplo"
+    },
+    { "date": "2026-03-16", "type": "ingreso", "amount": 28500.0, "description": "NOMINA QUINCENA 16/03", "category": "salario" },
+    { "date": "2026-03-18", "type": "gasto", "amount": 1980.4, "description": "SUPERAMA 8812", "category": "despensa" },
+    { "date": "2026-03-20", "type": "ingreso", "amount": 3200.0, "description": "TRANSFERENCIA RECIBIDA REF 445566", "category": "otros" },
+    { "date": "2026-03-22", "type": "gasto", "amount": 415.0, "description": "FARMACIA GUADALAJARA 1102", "category": "salud" },
+    { "date": "2026-03-25", "type": "gasto", "amount": 210.5, "description": "UBER TRIP 24/03 REF 778899", "category": "transporte" },
+    { "date": "2026-03-28", "type": "gasto", "amount": 180.0, "description": "COMISION MANEJO DE CUENTA", "category": "comisiones" }
+  ]
+}

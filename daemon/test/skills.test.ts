@@ -13,15 +13,20 @@ const fixturesSkillsDir = path.join(__dirname, 'fixtures', 'skills')
 test('loadSkill: finance-analyst resuelve al tool set + fragment esperados', () => {
   const skill = loadSkill(skillsDir, 'finance-analyst')
   assert.equal(skill.name, 'finance-analyst')
-  assert.deepEqual(skill.tools, ['query_finances'])
+  assert.deepEqual(skill.tools, ['query_finances', 'query_finance_signals'])
   assert.ok(skill.promptFragment.length > 0)
   assert.match(skill.promptFragment, /query_finances/)
+  // El skill separa AGRUPACION (la API) de JUICIO (el agente) — si esa guia
+  // desaparece, la deteccion de suscripciones se vuelve una afirmacion
+  // automatica sobre datos ambiguos.
+  assert.match(skill.promptFragment, /Propón, no ejecutes/)
+  assert.match(skill.promptFragment, /stable_amount/)
 })
 
 test('resolveSkills: une tools y fragments de varios skills sin duplicados', () => {
   const { promptFragment, tools } = resolveSkills(skillsDir, ['finance-analyst', 'finance-analyst'])
   // El mismo skill dos veces: tools sigue sin duplicados...
-  assert.deepEqual(tools, ['query_finances'])
+  assert.deepEqual(tools, ['query_finances', 'query_finance_signals'])
   // ...pero el fragment SÍ se repite (une por nombre pedido, no deduplica texto) — dos apariciones.
   const occurrences = promptFragment.split('finance-analyst').length - 1
   assert.ok(occurrences >= 1)

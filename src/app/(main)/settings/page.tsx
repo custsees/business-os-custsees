@@ -14,10 +14,6 @@ import {
   XCircle,
   Save,
   Palette,
-  AlertTriangle,
-  Bell,
-  BellOff,
-  Smartphone,
   Camera,
   Mail,
   Shield,
@@ -27,21 +23,18 @@ import {
   Keyboard,
   Languages,
   LayoutGrid,
-  Plug,
-  Bot,
 } from 'lucide-react'
 import type { Label } from '@/types/database'
-import { usePushSubscription } from '@/features/notifications/hooks/usePushSubscription'
-import { useGoogleCalendarConnections } from '@/features/calendar/hooks/useGoogleCalendarConnections'
-import { LocalEventsCard } from '@/features/local-events/components/LocalEventsCard'
-import { AgentsTab } from '@/features/agents-admin/components/AgentsTab'
+import { ModulesSection } from '@/features/modules-admin/components/ModulesSection'
 import { useToast } from '@/shared/components/toast'
 import { ThemeToggle } from '@/shared/components/ThemeToggle'
 import { LanguageSwitcher } from '@/shared/components/LanguageSwitcher'
 import { CANVAS_SHORTCUTS, shortcutsByCategory } from '@/features/draw3/shortcuts/registry'
 
-type SettingsTab = 'general' | 'workspace' | 'integrations' | 'agents'
-const SETTINGS_TABS: SettingsTab[] = ['general', 'workspace', 'integrations', 'agents']
+// Integrations (PRP 25, phase 3) and Agents (phase 4) moved to /capabilities
+// — both tabs existed here only because Capabilities didn't exist yet.
+type SettingsTab = 'general' | 'workspace'
+const SETTINGS_TABS: SettingsTab[] = ['general', 'workspace']
 
 function SettingsTabButton({
   active, onClick, icon: Icon, label,
@@ -70,7 +63,7 @@ function SettingsContent() {
   const t = useTranslations('settings')
   const tCommon = useTranslations('common')
   const locale = useLocale() as Locale
-  const { isOwner, profile, role } = useAuth()
+  const { isOwner, profile } = useAuth()
   const toast = useToast()
   const searchParams = useSearchParams()
   const viewParam = searchParams.get('view') as SettingsTab | null
@@ -78,9 +71,6 @@ function SettingsContent() {
   const [tab, setTab] = useState<SettingsTab>(initialTab)
   const labelsRef = useRef<HTMLElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
-  const { status: pushStatus, loading: pushLoading, subscribe, unsubscribe } = usePushSubscription()
-  const isAdminOrOwner = role === 'owner' || role === 'admin'
-  const { loading: gcalLoading, personal: gcalPersonal, business: gcalBusiness, connect: gcalConnect, disconnect: gcalDisconnect } = useGoogleCalendarConnections()
   const [labels, setLabels] = useState<Label[]>([])
   const [newLabelName, setNewLabelName] = useState('')
   const [newLabelColor, setNewLabelColor] = useState(PRESET_COLORS[0])
@@ -137,7 +127,6 @@ function SettingsContent() {
   const [editingLabel, setEditingLabel] = useState<string | null>(null)
   const [editLabelName, setEditLabelName] = useState('')
   const [editLabelColor, setEditLabelColor] = useState('')
-  const [isMobilePwa, setIsMobilePwa] = useState(false)
   const [saving, setSaving] = useState(false)
 
   const fetchData = useCallback(async () => {
@@ -149,13 +138,6 @@ function SettingsContent() {
   useEffect(() => {
     fetchData()
   }, [fetchData])
-
-  useEffect(() => {
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches
-      || (navigator as unknown as { standalone?: boolean }).standalone === true
-    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
-    setIsMobilePwa(isStandalone && isMobile)
-  }, [])
 
   useEffect(() => {
     const section = searchParams.get('section')
@@ -170,22 +152,6 @@ function SettingsContent() {
       labelsRef.current?.scrollIntoView({ behavior: 'smooth' })
     }
   }, [tab, searchParams])
-
-  useEffect(() => {
-    const connected = searchParams.get('calendarConnected')
-    const error = searchParams.get('calendarError')
-    if (connected) {
-      setTab('integrations')
-      toast.success(t('googleCalendar.connectedToast'))
-    } else if (error) {
-      setTab('integrations')
-      const key = error === 'forbidden' ? 'errorForbidden'
-        : error === 'access_denied' ? 'errorAccessDenied'
-        : error === 'state_mismatch' ? 'errorStateMismatch'
-        : 'errorGeneric'
-      toast.error(t(`googleCalendar.${key}`))
-    }
-  }, [searchParams, t, toast])
 
   const handleCreateLabel = async () => {
     if (!newLabelName.trim()) return
@@ -262,12 +228,6 @@ function SettingsContent() {
       <div className="flex items-center gap-1.5">
         <SettingsTabButton active={tab === 'general'} onClick={() => setTab('general')} icon={UserCircle} label={t('tabs.general')} />
         <SettingsTabButton active={tab === 'workspace'} onClick={() => setTab('workspace')} icon={LayoutGrid} label={t('tabs.workspace')} />
-        {isAdminOrOwner && (
-          <SettingsTabButton active={tab === 'integrations'} onClick={() => setTab('integrations')} icon={Plug} label={t('tabs.integrations')} />
-        )}
-        {isAdminOrOwner && (
-          <SettingsTabButton active={tab === 'agents'} onClick={() => setTab('agents')} icon={Bot} label={t('tabs.agents')} />
-        )}
       </div>
 
       {tab === 'general' && (
@@ -388,6 +348,11 @@ function SettingsContent() {
       )}
 
       {/* Labels Management — Owner only */}
+      {/* Módulos: qué superficies corre esta instalación (PRP 01). Vive dentro
+          del tab workspace — ya es owner-only y ya significa "qué ES esta
+          instalación" — en vez de como quinto tab propio. */}
+      {tab === 'workspace' && isOwner && <ModulesSection />}
+
       {tab === 'workspace' && isOwner && (
       <section ref={labelsRef} className="bg-card border border-border rounded-xl overflow-hidden">
         <div className="px-5 py-4 border-b border-border-subtle">
@@ -510,154 +475,6 @@ function SettingsContent() {
         </div>
       </section>
       )}
-
-      {/* Push Notifications — mobile PWA only */}
-      {tab === 'general' && isMobilePwa && (
-      <section className="solid-card overflow-hidden">
-        <div className="px-5 py-4 border-b border-border-subtle">
-          <div className="flex items-center gap-2">
-            <Smartphone size={16} className="text-muted" />
-            <h2 className="text-sm font-semibold text-foreground/85">{t('push.title')}</h2>
-          </div>
-          <p className="text-xs text-muted/80 mt-1">{t('push.subtitle')}</p>
-        </div>
-        <div className="p-5">
-          {pushStatus === 'unsupported' && (
-            <div className="flex items-center gap-2 text-xs text-muted/80">
-              <BellOff size={14} />
-              <span>{t('push.unsupported')}</span>
-            </div>
-          )}
-
-          {pushStatus === 'denied' && (
-            <div className="flex items-center gap-2 text-xs text-yellow-400/70">
-              <AlertTriangle size={14} />
-              <span>{t('push.denied')}</span>
-            </div>
-          )}
-
-          {(pushStatus === 'subscribed' || pushStatus === 'unsubscribed') && (
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
-                  pushStatus === 'subscribed' ? 'bg-violet-500/20 text-violet-400' : 'bg-card-hover text-muted/80'
-                }`}>
-                  {pushStatus === 'subscribed' ? <Bell size={16} /> : <BellOff size={16} />}
-                </div>
-                <div>
-                  <p className="text-sm text-foreground/75">
-                    {pushStatus === 'subscribed' ? t('push.active') : t('push.off')}
-                  </p>
-                  <p className="text-xs text-muted/80 mt-0.5">
-                    {pushStatus === 'subscribed'
-                      ? t('push.activeBody')
-                      : t('push.offBody')}
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={pushStatus === 'subscribed' ? unsubscribe : subscribe}
-                disabled={pushLoading}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors disabled:opacity-40
-                  ${pushStatus === 'subscribed'
-                    ? 'bg-card-hover text-muted border border-border hover:bg-red-400/[0.08] hover:text-red-400/70 hover:border-red-400/20'
-                    : 'bg-violet-500/90 hover:bg-violet-500 text-foreground'
-                  }`}
-              >
-                {pushLoading ? (
-                  <span className="w-3 h-3 border border-current/30 border-t-current rounded-full animate-spin" />
-                ) : pushStatus === 'subscribed' ? (
-                  <BellOff size={12} />
-                ) : (
-                  <Bell size={12} />
-                )}
-                {pushStatus === 'subscribed' ? t('push.disable') : t('push.enable')}
-              </button>
-            </div>
-          )}
-
-          {pushStatus === 'loading' && (
-            <div className="flex items-center gap-2 text-xs text-muted/80">
-              <span className="w-3 h-3 border border-border-accent border-t-white/50 rounded-full animate-spin" />
-              <span>{t('push.checking')}</span>
-            </div>
-          )}
-        </div>
-      </section>
-      )}
-
-      {/* Google Calendar — owner/admin, conecta las cuentas del hogar via OAuth */}
-      {tab === 'integrations' && isAdminOrOwner && (
-      <section className="solid-card overflow-hidden">
-        <div className="px-5 py-4 border-b border-border-subtle">
-          <div className="flex items-center gap-2">
-            <CalendarDays size={16} className="text-muted" />
-            <h2 className="text-sm font-semibold text-foreground/85">{t('googleCalendar.title')}</h2>
-          </div>
-          <p className="text-xs text-muted/80 mt-1">{t('googleCalendar.subtitle')}</p>
-        </div>
-        <div className="p-5 space-y-3">
-          {gcalLoading ? (
-            <div className="flex items-center gap-2 text-xs text-muted/80">
-              <span className="w-3 h-3 border border-border-accent border-t-white/50 rounded-full animate-spin" />
-              <span>{t('googleCalendar.checking')}</span>
-            </div>
-          ) : (
-            <>
-              {([['personal', gcalPersonal, t('googleCalendar.personalLabel')], ['business', gcalBusiness, t('googleCalendar.businessLabel')]] as const).map(
-                ([type, connection, label]) => (
-                  <div key={type} className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-foreground/75">{label}</p>
-                      <p className="text-xs text-muted/80 mt-0.5">{connection?.email ?? t('googleCalendar.notConnected')}</p>
-                    </div>
-                    <button
-                      onClick={async () => {
-                        if (!connection) {
-                          gcalConnect(type)
-                          return
-                        }
-                        const ok = await gcalDisconnect(type)
-                        if (ok) toast.success(t('googleCalendar.disconnectedToast'))
-                        else toast.error(t('googleCalendar.errorGeneric'))
-                      }}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors
-                        ${connection
-                          ? 'bg-card-hover text-muted border border-border hover:bg-red-400/[0.08] hover:text-red-400/70 hover:border-red-400/20'
-                          : 'bg-violet-500/90 hover:bg-violet-500 text-foreground'
-                        }`}
-                    >
-                      {connection ? t('googleCalendar.disconnect') : t('googleCalendar.connect')}
-                    </button>
-                  </div>
-                )
-              )}
-            </>
-          )}
-        </div>
-      </section>
-      )}
-
-      {/* Local Events — owner/admin, config for PRP 09's daily events-scout cron */}
-      {tab === 'integrations' && isAdminOrOwner && <LocalEventsCard />}
-
-      {/* Ops (movido del sidebar, 2 jul 2026) — antes ungated; ahora owner/admin
-          como el resto de esta pestaña, ya que /ops mismo ya lo es
-          (src/lib/permissions.ts) y mostrarlo a un member era un enlace muerto. */}
-      {tab === 'integrations' && isAdminOrOwner && (
-      <section className="solid-card overflow-hidden">
-        <div className="px-5 py-4 flex items-center justify-between">
-          <div>
-            <h2 className="text-sm font-semibold text-foreground/85">{t('ops.title')}</h2>
-            <p className="text-xs text-muted mt-0.5">{t('ops.subtitle')}</p>
-          </div>
-          <a href="/ops" className="nav-item text-xs border border-border-subtle px-3 py-1.5">{t('ops.openOps')}</a>
-        </div>
-      </section>
-      )}
-
-      {/* Agents — owner/admin (PRP 10) */}
-      {tab === 'agents' && isAdminOrOwner && <AgentsTab />}
 
       {/* Canvas Shortcuts */}
       {tab === 'workspace' && (

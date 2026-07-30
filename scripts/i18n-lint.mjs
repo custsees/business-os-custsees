@@ -3,7 +3,7 @@
 // display text that should be flowing through next-intl's t()/t.rich() instead.
 // This is deliberately NOT a full JSX/TS parser: it is a fast, greppable check
 // meant to catch NEW hardcoded strings introduced after the i18n migration
-// (PRPs/epics/i18n/02-string-externalization.md), not to prove a file is 100%
+// (PRPs/completed/epics/i18n/02-string-externalization.md), not to prove a file is 100%
 // clean. Expect some false positives on acronyms/technical tokens — extend
 // ALLOWLIST_VALUES or ALLOWLIST_FILES below when a flagged string is
 // genuinely not translatable, rather than loosening the core patterns.
@@ -27,7 +27,6 @@ const ALLOWLIST_FILES = [
   'src/features/draw/',
   'src/features/draw3/',
   'src/features/command-center/',
-  'src/features/conversations/',
   'src/features/notifications/components/NotificationBell.tsx',
   'src/features/search/components/SearchDialog.tsx',
   'src/shared/components/Header.tsx',
@@ -43,7 +42,7 @@ const ALLOWLIST_VALUES = new Set([
   'PNG', 'JPEG', 'JPG', 'WebP', 'HTTP', 'HTTPS', 'MXN', 'USD', 'EUR',
   'TZ', 'PWA', 'CLI', 'SQL', 'iOS',
   'business-os-new', 'ULTRACODE', 'ULTRATHINK',
-  'price-scout',
+  'price-scout', 'Todoist', 'TODOIST_API_TOKEN',
 ])
 
 // Fragments of TypeScript syntax that a plain "look for text between > and <"

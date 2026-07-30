@@ -3,6 +3,7 @@ import { MessageSquare, Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { ChatSession } from '../hooks/useChatHistory'
 import { SessionItem } from './SessionItem'
+import { AgentPanel } from './AgentPanel'
 
 interface ChatSessionsProps {
   sessions: ChatSession[]
@@ -13,6 +14,8 @@ interface ChatSessionsProps {
   onDelete: (sessionId: string) => void
   onToggleFavorite: (sessionId: string) => void
   onRename: (sessionId: string, title: string) => void
+  currentAgentId: string | null
+  onSelectAgent: (agentId: string) => void
 }
 
 export function ChatSessions({
@@ -24,10 +27,16 @@ export function ChatSessions({
   onDelete,
   onToggleFavorite,
   onRename,
+  currentAgentId,
+  onSelectAgent,
 }: ChatSessionsProps) {
   const t = useTranslations('chat.sessions')
   return (
     <div className="flex flex-col h-full border-r border-border-subtle">
+      {/* Agents — two-tier sidebar (PRP 22): pinned above conversations, always
+          visible whenever this drawer is open. */}
+      <AgentPanel currentAgentId={currentAgentId} onSelect={onSelectAgent} />
+
       {/* Header */}
       <div className="shrink-0 flex items-center justify-between px-3 py-3 border-b border-border-subtle">
         <span className="text-[10px] uppercase tracking-widest text-muted/80 font-semibold">
