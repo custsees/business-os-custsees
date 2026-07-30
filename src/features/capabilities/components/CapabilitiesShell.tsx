@@ -10,6 +10,7 @@ import { CAPABILITIES_TABS, DEFAULT_CAPABILITIES_TAB, type CapabilitiesTabId } f
 import { IntegrationsTab } from './tabs/IntegrationsTab'
 import { SkillsTab } from './tabs/SkillsTab'
 import { AgentsTab } from '@/features/agents-admin/components/AgentsTab'
+import { CronJobList } from '@/features/cron/components'
 
 /**
  * `/capabilities` shell (PRP 25): tabs across the top, not a side rail — six
@@ -82,7 +83,7 @@ export function CapabilitiesShell() {
         {tab === 'skills' && <SkillsTab />}
         {tab === 'agents' && <AgentsTab />}
         {tab === 'mcp' && <PendingTab id="mcp" />}
-        {tab === 'automations' && <PendingTab id="automations" />}
+        {tab === 'automations' && <CronJobList />}
         {tab === 'credentials' && <PendingTab id="credentials" />}
       </main>
     </div>

@@ -1,13 +1,16 @@
 'use client'
-import { useState, Suspense } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useEffect, useState, Suspense } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { SessionsMonitor } from '@/features/activity/components'
-import { CronJobList } from '@/features/cron/components'
 import { AgentLogs } from '@/features/ops/components'
-import { MessageSquare, Clock, Terminal, Activity } from 'lucide-react'
+import { MessageSquare, Terminal, Activity } from 'lucide-react'
 
-type TabView = 'sessions' | 'cron' | 'logs'
+// Cron moved to /capabilities (PRP 25, phase 5) — Automations is
+// configuration, not "what happened", so it doesn't belong here anymore.
+// Sessions and Logs fold into /deck in the very next phase of the same PRP;
+// this file is a deliberately short-lived intermediate shape.
+type TabView = 'sessions' | 'logs'
 
 function OpsTab({ active, onClick, icon: Icon, label }: { active: boolean; onClick: () => void; icon: typeof MessageSquare; label: string }) {
   return (
@@ -27,10 +30,20 @@ function OpsTab({ active, onClick, icon: Icon, label }: { active: boolean; onCli
 
 function OpsContent() {
   const t = useTranslations('ops.page')
+  const router = useRouter()
   const searchParams = useSearchParams()
-  const viewParam = searchParams.get('view') as TabView | null
-  const initialView: TabView = viewParam && ['sessions', 'cron', 'logs'].includes(viewParam) ? viewParam : 'sessions'
+  const viewParam = searchParams.get('view')
+  const isCron = viewParam === 'cron'
+  const initialView: TabView = viewParam === 'logs' ? 'logs' : 'sessions'
   const [tab, setTab] = useState<TabView>(initialView)
+
+  // `?view=cron` is a bookmark from before PRP 25 — Automations lives in
+  // Capabilities now, not here.
+  useEffect(() => {
+    if (isCron) router.replace('/capabilities?tab=automations')
+  }, [isCron, router])
+
+  if (isCron) return null
 
   return (
     <div className="h-full flex flex-col">
@@ -49,20 +62,13 @@ function OpsContent() {
         </div>
         <div className="flex items-center gap-1.5">
           <OpsTab active={tab === 'sessions'} onClick={() => setTab('sessions')} icon={MessageSquare} label={t('tabSessions')} />
-          <OpsTab active={tab === 'cron'} onClick={() => setTab('cron')} icon={Clock} label={t('tabCronJobs')} />
           <OpsTab active={tab === 'logs'} onClick={() => setTab('logs')} icon={Terminal} label={t('tabAgentLogs')} />
         </div>
       </div>
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-4 md:p-6">
-        {tab === 'sessions' ? (
-          <SessionsMonitor />
-        ) : tab === 'cron' ? (
-          <CronJobList />
-        ) : (
-          <AgentLogs />
-        )}
+        {tab === 'sessions' ? <SessionsMonitor /> : <AgentLogs />}
       </div>
     </div>
   )
