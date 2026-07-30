@@ -1,5 +1,44 @@
 # PRP 25 — Capabilities: una sola casa para lo que la flota PUEDE hacer
 
+> **Status: ✅ IMPLEMENTED (2026-07-30).** Las 10 fases landed en
+> `feat/capabilities-hub`. Verificado: `npm run typecheck` (app + daemon),
+> `npm run build`, `npm run i18n:lint` limpios, `npm test -w daemon` 118/118.
+>
+> **Desviaciones del plan, todas deliberadas, encontradas al auditar antes de
+> mover código:**
+> - **`/ops` no eran dos cosas, eran tres.** Sesiones (tabla `conversations`) y
+>   Logs (`ops_events`) — más una tercera copia de Sesiones en la ruta huérfana
+>   `/conversations` (nada en la app enlazaba ahí). Se fusionaron en una sola
+>   vista **Conversaciones** en `/deck`, conservando la implementación con
+>   búsqueda/favoritos/orden (la de `/ops`, estrictamente más capaz).
+> - **`/ops` y `/conversations` se volvieron redirects puros**, no solo
+>   perdieron un tab — todo su contenido se mudó a `/deck` o `/capabilities`.
+> - **Bug de permisos preexistente corregido de paso**: `/cron` y
+>   `/conversations` no tenían entrada explícita en `ROUTE_PERMISSIONS`, así
+>   que el default de `RouteGuard` (owner-only) podía rebotar a un admin antes
+>   de que el `redirect()` de la página corriera. Se agregaron entradas
+>   explícitas que hacen match con el destino de cada redirect.
+> - **`ComingSoon` se promovió a `shared/` en vez de solo montarse en
+>   Capabilities** — Deck dejó de necesitarlo (sus 8 vistas ya renderizan
+>   contenido real, la rama de fallback quedó inalcanzable) así que se
+>   generalizó (`{title, body}` en vez de `DeckViewId`) y se borró la copia de
+>   deck en la misma fase.
+> - **El tab Integrations quedó con menos "Configurado" del que el plan
+>   preveía.** Al construir Credentials se descubrió que Telegram/Todoist no
+>   se podían verificar honestamente desde donde vive `IntegrationsTab` — se
+>   volvió atrás a corregir esas dos filas (antes afirmaban "Configurado" sin
+>   haber verificado nada) en la misma fase que Credentials, no después.
+> - **Un hueco de "quién verifica qué"**: `MapView`'s clic en un nodo de
+>   agente/skill navegaba a `?view=agents`/`?view=skills` en `/deck`, que ya
+>   no existen. Se corrigió a navegar a `/capabilities?tab=agents|skills` —
+>   Skills conserva el deep-link `?item=`, Agents no (su editor real no lo
+>   soporta), documentado como reducción honesta de precisión, no un enlace
+>   roto.
+> - **Limpieza de i18n más profunda de lo planeado**: `deck.library` tenía ~24
+>   claves muertas dejadas por `AgentsView`/`CronsView` (delegatesTo,
+>   statusRunning, cronPrompt, etc.) que se removieron junto con
+>   `ops.page.*`, `settings.tabs.{integrations,agents}` y `settings.ops`.
+
 ## Léelo primero: esto es sobre todo una mudanza, no una construcción
 
 Casi todo lo que el dueño pidió **ya existe y funciona** — pero repartido en tres
