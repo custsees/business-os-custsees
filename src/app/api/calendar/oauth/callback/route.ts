@@ -26,12 +26,12 @@ export async function GET(request: NextRequest) {
 
   const role = await getUserRole(user.id)
   if (role !== 'owner' && role !== 'admin') {
-    return redirectClearingCookie(request, '/settings?calendarError=forbidden')
+    return redirectClearingCookie(request, '/capabilities?tab=integrations&calendarError=forbidden')
   }
 
   const url = new URL(request.url)
   if (url.searchParams.get('error')) {
-    return redirectClearingCookie(request, '/settings?calendarError=access_denied')
+    return redirectClearingCookie(request, '/capabilities?tab=integrations&calendarError=access_denied')
   }
 
   const stateParam = url.searchParams.get('state')
@@ -40,16 +40,16 @@ export async function GET(request: NextRequest) {
   const [cookieState, type] = cookieValue?.split(':') ?? []
 
   if (!code || !stateParam || !cookieState || stateParam !== cookieState) {
-    return redirectClearingCookie(request, '/settings?calendarError=state_mismatch')
+    return redirectClearingCookie(request, '/capabilities?tab=integrations&calendarError=state_mismatch')
   }
   if (type !== 'personal' && type !== 'business') {
-    return redirectClearingCookie(request, '/settings?calendarError=invalid_type')
+    return redirectClearingCookie(request, '/capabilities?tab=integrations&calendarError=invalid_type')
   }
 
   try {
     const tokens = await exchangeCodeForTokens(code)
     if (!tokens.refresh_token) {
-      return redirectClearingCookie(request, '/settings?calendarError=no_refresh_token')
+      return redirectClearingCookie(request, '/capabilities?tab=integrations&calendarError=no_refresh_token')
     }
 
     const accountEmail = await fetchGoogleAccountEmail(tokens.access_token ?? '')
@@ -65,8 +65,8 @@ export async function GET(request: NextRequest) {
     })
     invalidateConfiguredAccountsCache()
 
-    return redirectClearingCookie(request, `/settings?calendarConnected=${type}`)
+    return redirectClearingCookie(request, `/capabilities?tab=integrations&calendarConnected=${type}`)
   } catch {
-    return redirectClearingCookie(request, '/settings?calendarError=generic')
+    return redirectClearingCookie(request, '/capabilities?tab=integrations&calendarError=generic')
   }
 }

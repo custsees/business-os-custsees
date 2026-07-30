@@ -7,6 +7,7 @@ import {
   Plug, Zap, Bot, Cable, Clock3, KeyRound, Settings2, type LucideIcon,
 } from 'lucide-react'
 import { CAPABILITIES_TABS, DEFAULT_CAPABILITIES_TAB, type CapabilitiesTabId } from '../types'
+import { IntegrationsTab } from './tabs/IntegrationsTab'
 
 /**
  * `/capabilities` shell (PRP 25): tabs across the top, not a side rail — six
@@ -75,7 +76,7 @@ export function CapabilitiesShell() {
       </nav>
 
       <main className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6">
-        {tab === 'integrations' && <PendingTab id="integrations" />}
+        {tab === 'integrations' && <IntegrationsTab />}
         {tab === 'skills' && <PendingTab id="skills" />}
         {tab === 'agents' && <PendingTab id="agents" />}
         {tab === 'mcp' && <PendingTab id="mcp" />}

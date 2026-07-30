@@ -268,7 +268,11 @@
       "notConfigured": "Not configured",
       "connect": "Connect",
       "disconnect": "Disconnect",
-      "manage": "Manage"
+      "manage": "Manage",
+      "envConfigured": "Configured via environment variable",
+      "telegramDescription": "The agent replies and sends digests over Telegram.",
+      "emailDescription": "Send job results by email.",
+      "todoistDescription": "Syncs tasks carrying the configured label, both ways."
     }
   },
   "chat": {
