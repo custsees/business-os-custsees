@@ -11,6 +11,10 @@ const ROUTE_PERMISSIONS: Record<string, UserRole[]> = {
   // Command Deck (epic command-deck): expone toda la instalación (sesiones,
   // crons, flota) — misma postura que /ops.
   '/deck': ['owner', 'admin'],
+  // Capabilities (PRP 25): configuración de integraciones/skills/agentes/
+  // automations/credentials — misma postura que /deck, mismo motivo (expone
+  // toda la instalación, no algo que un member deba tocar).
+  '/capabilities': ['owner', 'admin'],
   '/calendar': ['owner', 'admin', 'member'],
   '/draw3': ['owner', 'admin'],
   '/settings': ['owner', 'admin', 'member'],

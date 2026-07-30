@@ -19,6 +19,7 @@
     "brain": "Brain",
     "finances": "Finances",
     "ops": "Ops",
+    "capabilities": "Capabilities",
     "search": "Search",
     "searchShortcut": "Search (Cmd+K)",
     "settings": "Settings",
@@ -215,6 +216,59 @@
       "loadError": "Could not load the deck: {error}",
       "loadEmpty": "No data yet.",
       "retry": "Retry"
+    }
+  },
+  "capabilities": {
+    "title": "Capabilities",
+    "subtitle": "What your fleet can do: integrations, skills, agents, MCP, automations and credentials.",
+    "tabs": {
+      "integrations": "Integrations",
+      "skills": "Skills",
+      "agents": "Agents",
+      "mcp": "MCP",
+      "automations": "Automations",
+      "credentials": "Credentials"
+    },
+    "skills": {
+      "readOnlyNote": "Skills are edited in the daemon (files on disk), not from here — see daemon/README.md."
+    },
+    "mcp": {
+      "title": "MCP servers",
+      "body": "Connecting external MCP servers isn't available yet.",
+      "internalNote": "This installation does run an internal MCP server ({name}, {count} tools) — that's how the agent operates the board, calendar and finances. What's missing is adding external ones."
+    },
+    "credentials": {
+      "title": "Credentials",
+      "subtitle": "What's configured and what's missing. A credential's value is never shown.",
+      "set": "Set",
+      "missing": "Missing",
+      "optional": "optional",
+      "appGroup": "App",
+      "daemonGroup": "Daemon",
+      "daemonUnreachable": "Couldn't reach the daemon",
+      "daemonUnreachableBody": "The daemon didn't respond — this doesn't mean credentials are missing, it means we couldn't ask.",
+      "oauthConnections": "OAuth connections",
+      "groups": {
+        "core": "Core",
+        "agent": "Agent",
+        "notifications": "Notifications",
+        "calendar": "Calendar",
+        "telegram": "Telegram",
+        "voice": "Voice",
+        "brain": "Brain",
+        "todoist": "Todoist"
+      }
+    },
+    "integrations": {
+      "channelTitle": "Channel Integrations",
+      "appTitle": "App Integrations",
+      "searchPlaceholder": "Search integrations...",
+      "backlogBadge": "Coming soon",
+      "configured": "Configured",
+      "notConfigured": "Not configured",
+      "connect": "Connect",
+      "disconnect": "Disconnect",
+      "manage": "Manage"
     }
   },
   "chat": {

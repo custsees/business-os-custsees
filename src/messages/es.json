@@ -19,6 +19,7 @@
     "brain": "Brain",
     "finances": "Finanzas",
     "ops": "Ops",
+    "capabilities": "Capabilities",
     "search": "Buscar",
     "searchShortcut": "Buscar (Cmd+K)",
     "settings": "Settings",
@@ -215,6 +216,59 @@
       "loadError": "No se pudo cargar el deck: {error}",
       "loadEmpty": "Sin datos aún.",
       "retry": "Reintentar"
+    }
+  },
+  "capabilities": {
+    "title": "Capabilities",
+    "subtitle": "Lo que tu flota puede hacer: integraciones, skills, agentes, MCP, automatizaciones y credenciales.",
+    "tabs": {
+      "integrations": "Integrations",
+      "skills": "Skills",
+      "agents": "Agents",
+      "mcp": "MCP",
+      "automations": "Automations",
+      "credentials": "Credentials"
+    },
+    "skills": {
+      "readOnlyNote": "Los skills se editan en el daemon (archivos en disco), no desde aquí — ver daemon/README.md."
+    },
+    "mcp": {
+      "title": "Servidores MCP",
+      "body": "Conectar servidores MCP externos todavía no está disponible.",
+      "internalNote": "Esta instalación sí corre un servidor MCP interno ({name}, {count} herramientas) — así es como el agente opera el tablero, el calendario y las finanzas. Lo que falta es agregar servidores externos."
+    },
+    "credentials": {
+      "title": "Credenciales",
+      "subtitle": "Qué está configurado y qué falta. Nunca se muestra el valor de una credencial.",
+      "set": "Configurada",
+      "missing": "Falta",
+      "optional": "opcional",
+      "appGroup": "App",
+      "daemonGroup": "Daemon",
+      "daemonUnreachable": "No se pudo consultar el daemon",
+      "daemonUnreachableBody": "El daemon no respondió — esto no significa que falten las credenciales, significa que no se pudo preguntar.",
+      "oauthConnections": "Conexiones OAuth",
+      "groups": {
+        "core": "Núcleo",
+        "agent": "Agente",
+        "notifications": "Notificaciones",
+        "calendar": "Calendario",
+        "telegram": "Telegram",
+        "voice": "Voz",
+        "brain": "Cerebro",
+        "todoist": "Todoist"
+      }
+    },
+    "integrations": {
+      "channelTitle": "Channel Integrations",
+      "appTitle": "App Integrations",
+      "searchPlaceholder": "Buscar integraciones...",
+      "backlogBadge": "Próximamente",
+      "configured": "Configurado",
+      "notConfigured": "No configurado",
+      "connect": "Conectar",
+      "disconnect": "Desconectar",
+      "manage": "Administrar"
     }
   },
   "chat": {
