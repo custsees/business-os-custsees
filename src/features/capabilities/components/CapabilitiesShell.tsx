@@ -8,6 +8,8 @@ import {
 } from 'lucide-react'
 import { CAPABILITIES_TABS, DEFAULT_CAPABILITIES_TAB, type CapabilitiesTabId } from '../types'
 import { IntegrationsTab } from './tabs/IntegrationsTab'
+import { SkillsTab } from './tabs/SkillsTab'
+import { AgentsTab } from '@/features/agents-admin/components/AgentsTab'
 
 /**
  * `/capabilities` shell (PRP 25): tabs across the top, not a side rail — six
@@ -77,8 +79,8 @@ export function CapabilitiesShell() {
 
       <main className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6">
         {tab === 'integrations' && <IntegrationsTab />}
-        {tab === 'skills' && <PendingTab id="skills" />}
-        {tab === 'agents' && <PendingTab id="agents" />}
+        {tab === 'skills' && <SkillsTab />}
+        {tab === 'agents' && <AgentsTab />}
         {tab === 'mcp' && <PendingTab id="mcp" />}
         {tab === 'automations' && <PendingTab id="automations" />}
         {tab === 'credentials' && <PendingTab id="credentials" />}

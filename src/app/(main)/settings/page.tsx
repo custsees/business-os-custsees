@@ -23,21 +23,18 @@ import {
   Keyboard,
   Languages,
   LayoutGrid,
-  Bot,
 } from 'lucide-react'
 import type { Label } from '@/types/database'
-import { AgentsTab } from '@/features/agents-admin/components/AgentsTab'
 import { ModulesSection } from '@/features/modules-admin/components/ModulesSection'
 import { useToast } from '@/shared/components/toast'
 import { ThemeToggle } from '@/shared/components/ThemeToggle'
 import { LanguageSwitcher } from '@/shared/components/LanguageSwitcher'
 import { CANVAS_SHORTCUTS, shortcutsByCategory } from '@/features/draw3/shortcuts/registry'
 
-// Integrations (Google Calendar/Push/Local Events/Telegram/Todoist) moved to
-// /capabilities in PRP 25 — this tab existed here only because Capabilities
-// didn't exist yet. Agents follows in the same PRP's next phase.
-type SettingsTab = 'general' | 'workspace' | 'agents'
-const SETTINGS_TABS: SettingsTab[] = ['general', 'workspace', 'agents']
+// Integrations (PRP 25, phase 3) and Agents (phase 4) moved to /capabilities
+// — both tabs existed here only because Capabilities didn't exist yet.
+type SettingsTab = 'general' | 'workspace'
+const SETTINGS_TABS: SettingsTab[] = ['general', 'workspace']
 
 function SettingsTabButton({
   active, onClick, icon: Icon, label,
@@ -66,7 +63,7 @@ function SettingsContent() {
   const t = useTranslations('settings')
   const tCommon = useTranslations('common')
   const locale = useLocale() as Locale
-  const { isOwner, profile, role } = useAuth()
+  const { isOwner, profile } = useAuth()
   const toast = useToast()
   const searchParams = useSearchParams()
   const viewParam = searchParams.get('view') as SettingsTab | null
@@ -74,7 +71,6 @@ function SettingsContent() {
   const [tab, setTab] = useState<SettingsTab>(initialTab)
   const labelsRef = useRef<HTMLElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
-  const isAdminOrOwner = role === 'owner' || role === 'admin'
   const [labels, setLabels] = useState<Label[]>([])
   const [newLabelName, setNewLabelName] = useState('')
   const [newLabelColor, setNewLabelColor] = useState(PRESET_COLORS[0])
@@ -232,9 +228,6 @@ function SettingsContent() {
       <div className="flex items-center gap-1.5">
         <SettingsTabButton active={tab === 'general'} onClick={() => setTab('general')} icon={UserCircle} label={t('tabs.general')} />
         <SettingsTabButton active={tab === 'workspace'} onClick={() => setTab('workspace')} icon={LayoutGrid} label={t('tabs.workspace')} />
-        {isAdminOrOwner && (
-          <SettingsTabButton active={tab === 'agents'} onClick={() => setTab('agents')} icon={Bot} label={t('tabs.agents')} />
-        )}
       </div>
 
       {tab === 'general' && (
@@ -482,9 +475,6 @@ function SettingsContent() {
         </div>
       </section>
       )}
-
-      {/* Agents — owner/admin (PRP 10) */}
-      {tab === 'agents' && isAdminOrOwner && <AgentsTab />}
 
       {/* Canvas Shortcuts */}
       {tab === 'workspace' && (
