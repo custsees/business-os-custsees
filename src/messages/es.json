@@ -1634,7 +1634,10 @@
       "newAgentHint": "Sin archivo, sin reinicio del daemon — se guarda directo en la base de datos.",
       "create": "Crear agente",
       "disable": "Deshabilitar",
-      "disabled": "Deshabilitado"
+      "disabled": "Deshabilitado",
+      "noToolsAllowed": "Ninguna",
+      "noSkillsGranted": "Sin skills específicas",
+      "noDelegation": "No delega a otros agentes"
     },
     "canvasShortcuts": {
       "title": "Atajos del Canvas",

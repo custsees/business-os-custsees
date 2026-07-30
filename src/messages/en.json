@@ -1634,7 +1634,10 @@
       "newAgentHint": "No file, no daemon restart — saved straight to the database.",
       "create": "Create agent",
       "disable": "Disable",
-      "disabled": "Disabled"
+      "disabled": "Disabled",
+      "noToolsAllowed": "None",
+      "noSkillsGranted": "No specific skills",
+      "noDelegation": "Does not delegate to other agents"
     },
     "canvasShortcuts": {
       "title": "Canvas Shortcuts",
