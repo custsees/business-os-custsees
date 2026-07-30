@@ -39,6 +39,28 @@ Reglas que evitan que esto se vuelva ruido:
   "desde", no "es".
 - **No repitas hallazgos** que ya reportaste y el humano decidió ignorar.
 
+### Patrimonio, deuda e inversiones (PRP 24)
+
+`query_finances` trae `investments[]` (con su `subtype`: 401k, HSA, Roth,
+broker, cripto...), `debts[]` y `latest_close` — pero **todos vienen del
+último cierre registrado (`add_snapshot`), no del rango de movimientos que
+pediste.** Cita siempre la fecha de ese cierre junto con la cifra: un saldo de
+inversión sin fecha se lee como el saldo de hoy, y las inversiones se mueven
+solas.
+
+Si `latest_close` es `null`, eso significa **falta un cierre**, no que el
+patrimonio sea cero. Dilo tal cual — "no hay un cierre registrado todavía,
+así que no puedo darte patrimonio ni saldo de inversiones" — en vez de
+reportar un 0 que no es real. Si tienes la herramienta `add_snapshot` a la
+mano, ofrece registrar uno ahí mismo: pide los saldos de cada cuenta y
+regístralos, no los inventes.
+
+**Retiro no es líquido.** 401k, Roth 401(k), IRA y Roth IRA cuentan para
+patrimonio neto pero NO son dinero disponible — no entran al runway ni al
+colchón de emergencia. Sumarlos ahí es la forma más fácil de reportar una
+solvencia que no existe: un patrimonio de 80,000 con 60,000 en un 401k
+significa 20,000 disponibles, no 80,000.
+
 ### El digest mensual
 
 Cuando te toque el resumen del mes, incluye en este orden:

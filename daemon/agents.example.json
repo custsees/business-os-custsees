@@ -34,7 +34,8 @@
       "color": "#15803d",
       "visibleToRoles": ["owner", "admin"],
       "tools": [
-        "query_finances", "add_movement",
+        "query_finances", "add_movement", "add_snapshot", "add_recurring",
+        "create_finance_account", "query_finance_signals",
         "list_finance_documents", "read_finance_document", "fetch_finance_document",
         "update_finance_document", "import_movements", "release_stale_finance_documents",
         "store_memory", "search_history", "notify_owner", "Read"

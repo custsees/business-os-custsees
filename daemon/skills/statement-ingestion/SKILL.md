@@ -125,6 +125,33 @@ entender que se guardó.
 Aplica aquí la misma regla de enmascarado: en la memoria van los últimos 4
 dígitos, nunca el número completo.
 
+### Estados de inversión (401k / HSA / Roth / broker / cripto)
+
+Un estado de cuenta de inversión es distinto en su naturaleza: el resultado que
+importa es un **saldo de cierre**, no un ledger de transacciones (PRP 24).
+
+- **La aportación quincenal, el *employer match* y la ganancia o pérdida de
+  mercado NO son movimientos del ledger familiar.** El dinero no salió del
+  patrimonio, se movió dentro de él — de "líquido" a "inversión", o creció solo.
+  Importarlos como `ingreso`/`gasto` infla ambos lados a la vez y arruina tasa
+  de ahorro y burn sin que ningún número individual se vea mal.
+- Lo que sí haces con un estado de inversión: `create_finance_account` con
+  `kind: "inversion"` y el `investment_subtype` que corresponda (`401k`,
+  `roth_401k`, `ira`, `roth_ira`, `hsa`, `brokerage`, `crypto`, u `otro` si el
+  documento no lo deja claro), `update_finance_document` con periodo y
+  `closing_balance`, y proponer un `add_snapshot` con ese saldo — nunca lo
+  llames sin que el humano confirme la cifra primero.
+- **La aportación desde nómina sí puede ser un movimiento — pero del lado del
+  estado de cuenta BANCARIO que la origina**, con `category: "inversiones"`, no
+  del lado del estado de inversión. Registrarla en ambos lados la cuenta dos
+  veces.
+- **Cripto: el saldo va en su valor en USD (o la moneda base) a la fecha del
+  cierre, nunca una cantidad de token.** Las monedas soportadas son
+  `MXN`/`USD`/`EUR` — un saldo en "BTC" no es válido, y peor: `0.42` con moneda
+  "USD" entra como cuarenta y dos centavos en vez del valor real de la posición.
+  Si el estado de cuenta solo da la cantidad de token, pide el valor en dinero
+  al humano antes de proponer el cierre.
+
 ### Mapeo de tipos
 
 | Lo que dice el estado de cuenta | `type` | `category` |

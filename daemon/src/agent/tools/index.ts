@@ -1,7 +1,7 @@
 import { createSdkMcpServer } from '@anthropic-ai/claude-agent-sdk'
 import { createTaskTool, updateTaskTool, queryTasksTool, createProjectTool, queryProjectsTool, updateProjectTool } from './tasks.js'
 import { queryEventsTool, createEventTool } from './calendar.js'
-import { addMovementTool, queryFinancesTool } from './finanzas.js'
+import { addMovementTool, queryFinancesTool, addSnapshotTool, addRecurringTool } from './finanzas.js'
 import {
   listFinanceDocumentsTool,
   readFinanceDocumentTool,
@@ -39,6 +39,8 @@ export const businessOsServer = createSdkMcpServer({
     createEventTool,
     addMovementTool,
     queryFinancesTool,
+    addSnapshotTool,
+    addRecurringTool,
     listFinanceDocumentsTool,
     readFinanceDocumentTool,
     fetchFinanceDocumentTool,
@@ -61,7 +63,7 @@ export const BUSINESS_OS_TOOL_IDS = [
   'create_task', 'update_task', 'query_tasks',
   'create_project', 'query_projects', 'update_project',
   'query_events', 'create_event',
-  'add_movement', 'query_finances',
+  'add_movement', 'query_finances', 'add_snapshot', 'add_recurring',
   'list_finance_documents', 'read_finance_document', 'fetch_finance_document',
   'update_finance_document', 'import_movements', 'release_stale_finance_documents',
   'query_finance_signals', 'create_finance_account',

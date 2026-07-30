@@ -1,22 +1,26 @@
 'use client'
 
 import { useTranslations, useLocale } from 'next-intl'
-import { Landmark, TrendingDown, PiggyBank, CalendarCheck } from 'lucide-react'
+import { Landmark, TrendingDown, CalendarCheck } from 'lucide-react'
 import { accountColor } from '../../lib/financeColors'
 import { InfoTip } from '../InfoTip'
 import { formatDate } from '@/lib/format/date'
 import { NetWorthChart } from '../FinanceCharts'
-import { SECTION_TITLE, EmptyHint, fmt, fmtDate } from './shared'
+import { SECTION_TITLE, EmptyHint, SummaryCard, fmt, fmtDate } from './shared'
 import type { Locale } from '@/i18n/config'
 import { LIABILITY_KINDS, type DebtPayoff, type FinanceAccount, type FinancesPayload, type SnapshotBalance } from '../../types/finances'
 
 /**
  * What the family HAS and OWES, as of the latest close.
  *
- * Debts and investments cards mount here in PRP 06; the API already returns
- * `summary.debts` / `summary.investments` (PRP 02).
+ * Debts mount here in PRP 06; the API already returns `summary.debts` /
+ * `summary.investments` (PRP 02). The investments DETAIL moved to its own
+ * `InversionesView` in PRP 24 — this keeps only the total, linking out, so a
+ * 401k/HSA/broker/crypto breakdown isn't rendered twice on two rail tabs.
  */
-export function BalanceView({ data, showDebts = true }: { data: FinancesPayload; showDebts?: boolean }) {
+export function BalanceView({
+  data, showDebts = true, onGoToInvestments,
+}: { data: FinancesPayload; showDebts?: boolean; onGoToInvestments?: () => void }) {
   const t = useTranslations('finances')
   const tD = useTranslations('finances.debts')
   const locale = useLocale() as Locale
@@ -51,6 +55,7 @@ export function BalanceView({ data, showDebts = true }: { data: FinancesPayload;
             label={tD('investments')}
             value={fmt(investTotal, locale, base)}
             sub={tD('investmentsSub', { n: summary.investments.length })}
+            onClick={onGoToInvestments}
           />
         </div>
       )}
@@ -75,21 +80,6 @@ export function BalanceView({ data, showDebts = true }: { data: FinancesPayload;
                   {d.account} <span className="text-[10px] text-muted">· {t(`accountKind.${d.kind}`)}</span>
                 </span>
                 <span className="tabular-nums font-medium shrink-0 text-error">−{fmt(d.balance_base, locale, base)}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {showDebts && summary.investments.length > 0 && (
-        <section className="titanium-panel rounded-2xl p-4 space-y-3">
-          <h2 className={SECTION_TITLE}><PiggyBank size={13} className="text-success" /> {tD('investmentsTitle')}</h2>
-          <div className="space-y-1">
-            {summary.investments.map((i) => (
-              <div key={i.account} className="flex items-center gap-2 text-sm py-1 border-b border-border-subtle last:border-0">
-                <span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: accountColor(i.account) }} />
-                <span className="text-foreground/80 flex-1 min-w-0 truncate">{i.account}</span>
-                <span className="tabular-nums font-medium shrink-0">{fmt(i.balance_base, locale, base)}</span>
               </div>
             ))}
           </div>
@@ -153,16 +143,6 @@ function PayoffCards({ payoffs, base }: { payoffs: DebtPayoff[]; base: string })
         ))}
       </div>
     </section>
-  )
-}
-
-function SummaryCard({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: string }) {
-  return (
-    <div className="titanium-panel rounded-2xl p-4">
-      <p className="text-[10px] uppercase tracking-widest text-muted font-semibold">{label}</p>
-      <p className={`text-lg md:text-xl font-bold mt-1 tabular-nums ${tone ?? ''}`}>{value}</p>
-      {sub && <p className="text-[11px] text-muted mt-0.5">{sub}</p>}
-    </div>
   )
 }
 

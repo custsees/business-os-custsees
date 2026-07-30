@@ -970,6 +970,7 @@
       "movimientos": "Movements",
       "documentos": "Documents",
       "balance": "Balance",
+      "inversiones": "Investments",
       "cierres": "Closes",
       "recurrentes": "Fixed charges",
       "documentosSoonTitle": "No statements here yet",
@@ -1033,6 +1034,26 @@
       "investmentsSub": "{n} account(s)",
       "debtsTitle": "Debts",
       "investmentsTitle": "Investments"
+    },
+    "investments": {
+      "total": "Total invested",
+      "bySubtype": "Breakdown by type",
+      "accountCount": "{n} account(s)",
+      "asOf": "As of {date}",
+      "noAccounts": "No investment accounts on file",
+      "noAccountsBody": "Tell your agent which investment accounts you have (401k, HSA, Roth, brokerage, crypto...) and it'll set them up.",
+      "noClose": "You have {n} investment account(s) but no close on file",
+      "noCloseBody": "Balances show up once a close is recorded — ask your agent to record one."
+    },
+    "investmentSubtype": {
+      "401k": "401(k)",
+      "roth_401k": "Roth 401(k)",
+      "ira": "IRA",
+      "roth_ira": "Roth IRA",
+      "hsa": "HSA",
+      "brokerage": "Brokerage",
+      "crypto": "Crypto",
+      "otro": "Other"
     },
     "export": "CSV",
     "exportHint": "Download these movements as CSV",

@@ -32,6 +32,8 @@ import {
   type SeriesPoint,
   type FinanceSummary,
   type FinanceDocumentStatus,
+  type InvestmentSubtype,
+  INVESTMENT_SUBTYPES,
 } from '@/features/finances/types/finances'
 
 /**
@@ -82,6 +84,10 @@ const VALID_ACCOUNT_KINDS = [
   'banco', 'credito', 'wallet', 'efectivo', 'revenue', 'por_cobrar',
   'inversion', 'hipoteca', 'credito_auto',
 ]
+
+/** Only meaningful when `kind: 'inversion'`. Mirrors
+ *  `finance_accounts_investment_subtype_check` (PRP 24). */
+const VALID_INVESTMENT_SUBTYPES: readonly string[] = INVESTMENT_SUBTYPES
 
 /** Hard cap per import call. See the comment at the call site: this is a
  *  correctness bound (ordinal scoping), not a throughput one. */
@@ -361,6 +367,9 @@ export async function GET(request: Request) {
   // derivadas son caché reconstruible, no fuente de verdad.
   const latest = snapshots[0] ?? null
   const kindByAccountName = new Map(accounts.map((a) => [a.name, a.kind]))
+  const subtypeByAccountName = new Map(
+    accounts.map((a) => [a.name, (a.investment_subtype ?? null) as InvestmentSubtype | null]),
+  )
   const isLiabilityKind = (kind: string | undefined) =>
     !!kind && (LIABILITY_KINDS as readonly string[]).includes(kind)
 
@@ -369,7 +378,7 @@ export async function GET(request: Request) {
   let latestNetWorthBase: number | null = null
   let latestDeltaLiquidBase: number | null = null
   const debts: { account: string; kind: FinanceAccount['kind']; balance_base: number }[] = []
-  const investments: { account: string; balance_base: number }[] = []
+  const investments: { account: string; balance_base: number; subtype: InvestmentSubtype | null }[] = []
 
   if (latest) {
     const snapFx = normalizeFx(latest.fx, base)
@@ -385,7 +394,7 @@ export async function GET(request: Request) {
       if (isLiabilityKind(kind)) {
         debts.push({ account: b.account, kind: kind as FinanceAccount['kind'], balance_base: amount })
       } else if (kind === 'inversion') {
-        investments.push({ account: b.account, balance_base: amount })
+        investments.push({ account: b.account, balance_base: amount, subtype: subtypeByAccountName.get(b.account) ?? null })
       }
     }
 
@@ -714,7 +723,10 @@ export async function POST(request: Request) {
     document_id?: string
     older_than_minutes?: number
     rule?: { movement_id?: string; merchant_key?: string; category: string; apply_to_past?: boolean }
-    account?: { name?: string; owner?: string; kind?: string; currency?: string; account_last4?: string; notes?: string }
+    account?: {
+      name?: string; owner?: string; kind?: string; currency?: string; account_last4?: string
+      investment_subtype?: string; notes?: string
+    }
   }
   try {
     body = await request.json()
@@ -1512,6 +1524,23 @@ export async function POST(request: Request) {
     if (!SUPPORTED_CURRENCIES.includes((acc.currency ?? '') as never)) {
       return NextResponse.json({ error: `Divisa inválida: "${acc.currency}"` }, { status: 400 })
     }
+    // Subtype only makes sense on an investment account — same shape as the
+    // kind/currency checks above, mirrored by the DB check constraint (PRP 24).
+    const subtype = acc.investment_subtype as InvestmentSubtype | undefined
+    if (subtype != null) {
+      if (acc.kind !== 'inversion') {
+        return NextResponse.json(
+          { error: `investment_subtype solo aplica a kind: "inversion", no a "${acc.kind}"` },
+          { status: 400 },
+        )
+      }
+      if (!VALID_INVESTMENT_SUBTYPES.includes(subtype)) {
+        return NextResponse.json(
+          { error: `investment_subtype inválido: "${subtype}". Válidos: ${VALID_INVESTMENT_SUBTYPES.join(', ')}` },
+          { status: 400 },
+        )
+      }
+    }
     // Only the last four, ever. The full number must not reach this table.
     const last4 = acc.account_last4?.replace(/\D/g, '').slice(-4) || null
 
@@ -1530,6 +1559,7 @@ export async function POST(request: Request) {
         kind: acc.kind,
         currency: acc.currency,
         account_last4: last4,
+        investment_subtype: subtype ?? null,
         notes: acc.notes ?? null,
       })
       .select()

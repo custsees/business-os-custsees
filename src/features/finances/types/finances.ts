@@ -18,6 +18,15 @@ type FinanceMovementType = 'gasto' | 'ingreso' | 'transferencia' | 'prestamo' | 
  *  `is_liability` column — keep the two in sync if either changes. */
 export const LIABILITY_KINDS: FinanceAccountKind[] = ['credito', 'hipoteca', 'credito_auto']
 
+/**
+ * Sub-classification for `kind: 'inversion'` accounts only (PRP 24). Mirrors
+ * `finance_accounts_investment_subtype_check` — keep the two in sync.
+ */
+export const INVESTMENT_SUBTYPES = [
+  '401k', 'roth_401k', 'ira', 'roth_ira', 'hsa', 'brokerage', 'crypto', 'otro',
+] as const
+export type InvestmentSubtype = (typeof INVESTMENT_SUBTYPES)[number]
+
 // Categorías canónicas de gasto. Edítalas a tu gusto: el API valida contra esta
 // lista, así que agente y UI siempre hablan el mismo vocabulario.
 export const EXPENSE_CATEGORIES = [
@@ -54,6 +63,8 @@ export interface FinanceAccount {
   is_liability?: boolean
   /** Masked identifier — last 4 digits only, never the full account number. */
   account_last4?: string | null
+  /** Only meaningful when `kind === 'inversion'` (PRP 24); null otherwise. */
+  investment_subtype?: InvestmentSubtype | null
   notes: string | null
   created_at: string
   updated_at: string
@@ -242,7 +253,8 @@ export interface CategoryTotal {
 export type FinanceRange = '30d' | '3m' | '6m' | '12m'
 
 /**
- * The views of `/finanzas` (PRP 05; `gastos` added by PRP 23). The id doubles
+ * The views of `/finanzas` (PRP 05; `gastos` added by PRP 23, `inversiones` by
+ * PRP 24). The id doubles
  * as the `?view=` param and as the i18n key under `finances.rail.*`, so adding
  * a view is one entry here plus one string per locale.
  */
@@ -252,6 +264,7 @@ export const FINANCE_VIEWS = [
   'movimientos',
   'documentos',
   'balance',
+  'inversiones',
   'cierres',
   'recurrentes',
 ] as const
@@ -318,8 +331,8 @@ export interface FinanceSummary {
   debt_total_base: number
   /** Per-liability-account balances from the latest close, for the debts view. */
   debts: { account: string; kind: FinanceAccountKind; balance_base: number }[]
-  /** Investment-account balances from the latest close. */
-  investments: { account: string; balance_base: number }[]
+  /** Investment-account balances from the latest close, one row per account. */
+  investments: { account: string; balance_base: number; subtype: InvestmentSubtype | null }[]
   // ── PRP 07: comparison, commitments, savings rate, payoff ──
   /** Same shape as `burn_by_category`, for the PRECEDING equal-length window. */
   burn_by_category_prev: CategoryTotal[]

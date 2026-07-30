@@ -31,3 +31,21 @@ export function EmptyHint({ title, body }: { title: string; body: string }) {
     </div>
   )
 }
+
+/** A single KPI tile. Originally private to `BalanceView`; `InversionesView`
+ *  (PRP 24) needed the same shape, and two copies is how they'd diverge. */
+export function SummaryCard({
+  label, value, sub, tone, onClick,
+}: { label: string; value: string; sub?: string; tone?: string; onClick?: () => void }) {
+  const Comp = onClick ? 'button' : 'div'
+  return (
+    <Comp
+      onClick={onClick}
+      className={`titanium-panel rounded-2xl p-4 ${onClick ? 'text-left cursor-pointer hover:brightness-110 transition' : ''}`}
+    >
+      <p className="text-[10px] uppercase tracking-widest text-muted font-semibold">{label}</p>
+      <p className={`text-lg md:text-xl font-bold mt-1 tabular-nums ${tone ?? ''}`}>{value}</p>
+      {sub && <p className="text-[11px] text-muted mt-0.5">{sub}</p>}
+    </Comp>
+  )
+}

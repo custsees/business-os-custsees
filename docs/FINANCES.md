@@ -42,7 +42,7 @@ That's `installation_modules` (PRP 01), read via `src/lib/modules.ts`:
 |---|---|
 | **disabled** | `/finanzas` is absent from the nav, the route redirects, and every `/api/finanzas*` endpoint returns **404 — not 403**. A module that isn't part of this installation should look *absent*, not forbidden. Agent tools get the same 404 with a message saying why, so they report the real reason instead of hallucinating around a silent failure. |
 | **`family`** (default) | Everything in this document. |
-| **`business`** | The `documentos` rail item and the debts/investments cards don't render. The remaining views are unchanged. A company's statement handling is a different problem; a future epic gives that mode its own treatment rather than half-fitting this one. |
+| **`business`** | The `documentos` and `inversiones` rail items, and Balance's debt/investment cards, don't render. The remaining views are unchanged. A company's statement handling is a different problem; a future epic gives that mode its own treatment rather than half-fitting this one. |
 
 An **absent row means enabled with defaults** — a fresh installation runs
 finances without anyone configuring anything.
@@ -145,6 +145,25 @@ quoting different numbers.
 > **Honest note:** closes written before this epic are not retroactively
 > recomputed with liability awareness. Run `recompute_snapshots` once to bring
 > history in line.
+
+### Investment subtypes (PRP 24)
+
+`kind: 'inversion'` accounts can carry an optional `investment_subtype`:
+`401k`, `roth_401k`, `ira`, `roth_ira`, `hsa`, `brokerage`, `crypto`, or
+`otro`. It's nullable and only valid on an `inversion` account — the DB check
+constraint (`finance_accounts_investment_subtype_check`) enforces both. A
+subtype-less investment account still works; it just renders under "otro" in
+the Inversiones view.
+
+`create_account` accepts `investment_subtype` and validates it the same way it
+validates `kind`/`currency` — a bad value, or one on a non-`inversion`
+account, is a 400 naming the valid list. `summary.investments[]` carries the
+same field per account, so the Inversiones view groups without a second query.
+
+**This is balance-only, not a holdings model.** There is no ticker, no share
+count, no cost basis, no live pricing — a position's value is whatever the
+last recorded close said it was, as of that close's date. Extending to real
+holdings tracking is a separate, materially larger PRP.
 
 ---
 
@@ -316,7 +335,11 @@ where the math lives — **never recompute it client-side**:
   real-looking `0%`.
 - `series` — daily cumulative income vs expense
 - `monthly_burn_base`, `runway_months`, `runway_low_confidence`
-- `debt_total_base`, `debts[]`, `investments[]`
+- `debt_total_base`, `debts[]`, `investments[]` (each row carries `subtype`,
+  PRP 24 — `null` unless the account has one). **All three come from the
+  latest `finance_snapshots` row, not the queried range** — zero closes means
+  all three are empty/zero even with a full ledger. `latest_close: null` is
+  the tell; see it as "no close yet", never as "patrimonio cero".
 - **`upcoming_charges[]`**, `committed_30_base`, `committed_60_base` — recurring
   rows expanded against `FINANCE_TZ` today. A charge on the 31st clamps to the
   last day of a 30-day month rather than rolling into the next one.
@@ -333,6 +356,7 @@ where the math lives — **never recompute it client-side**:
 | `add_movement` | One movement. Accounts by **name** (case-insensitive); unknown names come back with the valid list so an agent self-corrects in one round trip |
 | `add_snapshot` | A monthly close: dictate balances, the API computes liquid / net worth / debt / deltas |
 | `add_recurring` | A fixed charge |
+| `create_account` | New `finance_accounts` row. Idempotent by name (`created: false` if it already exists, never an error). `investment_subtype` (PRP 24) only valid alongside `kind: 'inversion'` |
 | `update_document` | Statement summary, markdown, terminal status. **Transitions are validated** |
 | `claim_document` | Atomic claim; `claimed: false` when another worker won |
 | `release_stale_documents` | Reclaim orphaned `processing` rows |

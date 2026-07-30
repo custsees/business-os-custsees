@@ -303,6 +303,11 @@ export const createFinanceAccountTool = tool(
     currency: z.enum(['MXN', 'USD', 'EUR']),
     account_last4: z.string().optional().describe('SOLO los ultimos 4 digitos. Nunca el numero completo.'),
     owner: z.string().optional().describe('De quien es la cuenta (texto libre).'),
+    investment_subtype: z.enum(['401k', 'roth_401k', 'ira', 'roth_ira', 'hsa', 'brokerage', 'crypto', 'otro'])
+      .optional()
+      .describe('SOLO cuando kind="inversion". Distingue retiro (401k/roth_401k/ira/roth_ira), salud (hsa), '
+        + 'broker de acciones (brokerage) y cripto. Si no lo sabes, omitelo — la cuenta cae en "otro" y se '
+        + 'puede corregir despues.'),
     notes: z.string().optional(),
   },
   async (args) => {

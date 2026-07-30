@@ -970,6 +970,7 @@
       "movimientos": "Movimientos",
       "documentos": "Documentos",
       "balance": "Balance",
+      "inversiones": "Inversiones",
       "cierres": "Cierres",
       "recurrentes": "Cobros fijos",
       "documentosSoonTitle": "Aún no hay estados de cuenta aquí",
@@ -1033,6 +1034,26 @@
       "investmentsSub": "{n} cuenta(s)",
       "debtsTitle": "Deudas",
       "investmentsTitle": "Inversiones"
+    },
+    "investments": {
+      "total": "Total invertido",
+      "bySubtype": "Detalle por tipo",
+      "accountCount": "{n} cuenta(s)",
+      "asOf": "Al {date}",
+      "noAccounts": "No hay cuentas de inversión dadas de alta",
+      "noAccountsBody": "Dile a tu agente qué cuentas de inversión tienes (401k, HSA, Roth, broker, cripto...) y te las da de alta.",
+      "noClose": "Tienes {n} cuenta(s) de inversión pero ningún cierre registrado",
+      "noCloseBody": "Los saldos aparecen cuando se registra un cierre — pídeselo a tu agente."
+    },
+    "investmentSubtype": {
+      "401k": "401(k)",
+      "roth_401k": "Roth 401(k)",
+      "ira": "IRA",
+      "roth_ira": "Roth IRA",
+      "hsa": "HSA",
+      "brokerage": "Broker",
+      "crypto": "Cripto",
+      "otro": "Otro"
     },
     "export": "CSV",
     "exportHint": "Descarga estos movimientos en CSV",

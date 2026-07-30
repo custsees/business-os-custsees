@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations, useLocale } from 'next-intl'
 import {
   Wallet, RefreshCw, LayoutDashboard, ArrowLeftRight, FileText, Landmark,
-  CalendarCheck, CalendarClock, PieChart, type LucideIcon,
+  CalendarCheck, CalendarClock, PieChart, PiggyBank, type LucideIcon,
 } from 'lucide-react'
 import { useModules } from '@/shared/hooks/useModules'
 import { useAuth } from '@/hooks/useAuth'
@@ -20,6 +20,7 @@ import { GastosView } from './views/GastosView'
 import { MovimientosView } from './views/MovimientosView'
 import { DocumentosView } from './views/DocumentosView'
 import { BalanceView } from './views/BalanceView'
+import { InversionesView } from './views/InversionesView'
 import { CierresView } from './views/CierresView'
 import { RecurrentesView } from './views/RecurrentesView'
 import { fmtDate } from './views/shared'
@@ -48,6 +49,7 @@ const RAIL: { id: FinanceViewId; icon: LucideIcon }[] = [
   { id: 'movimientos', icon: ArrowLeftRight },
   { id: 'documentos', icon: FileText },
   { id: 'balance', icon: Landmark },
+  { id: 'inversiones', icon: PiggyBank },
   { id: 'cierres', icon: CalendarCheck },
   { id: 'recurrentes', icon: CalendarClock },
 ]
@@ -58,9 +60,13 @@ const ALL_VIEWS = new Set<string>(FINANCE_VIEWS)
  * Views that only exist in `family` mode (PRP 01's module setting). A company
  * handles statements and household debt completely differently, so rather than
  * show a half-fitting screen, `business` mode simply doesn't carry these —
- * a future epic gives that mode its own treatment.
+ * a future epic gives that mode its own treatment. `inversiones` (PRP 24)
+ * joins `documentos` here for the same reason `BalanceView` already hides its
+ * debts/investments cards in business mode (`showDebts={familyMode}`) — a
+ * standalone Inversiones tab that ignores that same gate would be exactly the
+ * half-fitting screen this comment is about.
  */
-const FAMILY_ONLY: FinanceViewId[] = ['documentos']
+const FAMILY_ONLY: FinanceViewId[] = ['documentos', 'inversiones']
 
 /**
  * The `gastos` view answers a calendar question ("where did 2026 go"), so it
@@ -226,7 +232,10 @@ export function FinancesShell() {
                 />
               )}
               {view === 'documentos' && <DocumentosView isOwner={isOwner} />}
-              {view === 'balance' && <BalanceView data={data} showDebts={familyMode} />}
+              {view === 'balance' && (
+                <BalanceView data={data} showDebts={familyMode} onGoToInvestments={() => navigate('inversiones')} />
+              )}
+              {view === 'inversiones' && <InversionesView data={data} />}
               {view === 'cierres' && <CierresView data={data} />}
               {view === 'recurrentes' && <RecurrentesView data={data} />}
             </>
