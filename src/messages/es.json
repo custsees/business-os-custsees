@@ -19,6 +19,7 @@
     "brain": "Brain",
     "finances": "Finanzas",
     "ops": "Ops",
+    "capabilities": "Capabilities",
     "search": "Buscar",
     "searchShortcut": "Buscar (Cmd+K)",
     "settings": "Settings",
@@ -136,49 +137,24 @@
       "sortUsage": "Uso",
       "sortName": "Nombre",
       "sortRecent": "Reciente",
-      "sortSessions": "Sesiones",
       "toolCount": "{count, plural, one {# tool} other {# tools}}",
-      "sessionCount": "{count, plural, one {# sesión} other {# sesiones}}",
       "noAgents": "sin agentes",
-      "noAgentsConfigured": "Sin flota configurada — crea agentes en Settings → Agentes.",
-      "noSkills": "Sin skills equipados.",
       "noTools": "No otorga tools.",
       "toolsGranted": "Tools que otorga",
       "usedBy": "Equipado por",
-      "skillGuide": "Guía (SKILL.md)",
-      "defaultAgent": "Default",
-      "personaExcerpt": "Persona (extracto)",
-      "skillsEquipped": "Skills equipados",
-      "businessTools": "Tools de Business OS ({count})",
-      "builtinTools": "Tools integradas ({count})",
-      "delegation": "Delegación",
-      "delegatesTo": "Delega en: {agents}",
-      "delegatedFrom": "Recibe delegación de: {agents}",
-      "lastActive": "activo {ago}",
-      "manageInSettings": "Administrar en Settings",
-      "manageInOps": "Administrar en Ops",
-      "noCrons": "Sin cron jobs — créalos desde /ops o pídeselo a tu agente.",
-      "statusActive": "Activo",
-      "statusPaused": "Pausado",
-      "statusRunning": "Corriendo",
-      "lastRunOk": "Último: OK",
-      "lastRunError": "Último: error",
-      "lastRun": "Última corrida: {ago}",
-      "nextRun": "Próxima: {in}",
-      "cronPrompt": "Instrucción",
-      "lastResult": "Último resultado"
+      "skillGuide": "Guía (SKILL.md)"
     },
     "nav": {
       "home": "Home",
-      "library": "Biblioteca",
-      "skills": "Skills",
-      "agents": "Agentes",
-      "crons": "Crons",
-      "map": "Mapa",
-      "projects": "Proyectos",
+      "groupActivity": "Actividad",
+      "groupExplore": "Explorar",
       "sessions": "Sesiones",
+      "conversations": "Conversaciones",
+      "logs": "Logs",
       "timeline": "Timeline",
-      "recall": "Recall"
+      "map": "Mapa",
+      "recall": "Recall",
+      "projects": "Proyectos"
     },
     "home": {
       "stats": {
@@ -215,6 +191,66 @@
       "loadError": "No se pudo cargar el deck: {error}",
       "loadEmpty": "Sin datos aún.",
       "retry": "Reintentar"
+    }
+  },
+  "capabilities": {
+    "title": "Capabilities",
+    "subtitle": "Lo que tu flota puede hacer: integraciones, skills, agentes, MCP, automatizaciones y credenciales.",
+    "tabs": {
+      "integrations": "Integrations",
+      "skills": "Skills",
+      "agents": "Agents",
+      "mcp": "MCP",
+      "automations": "Automations",
+      "credentials": "Credentials"
+    },
+    "skills": {
+      "readOnlyNote": "Los skills se editan en el daemon (archivos en disco), no desde aquí — ver daemon/README.md."
+    },
+    "mcp": {
+      "title": "Servidores MCP",
+      "body": "Conectar servidores MCP externos todavía no está disponible.",
+      "internalNote": "Esta instalación sí corre un servidor MCP interno ({name}, {count} herramientas) — así es como el agente opera el tablero, el calendario y las finanzas. Lo que falta es agregar servidores externos."
+    },
+    "credentials": {
+      "title": "Credenciales",
+      "subtitle": "Qué está configurado y qué falta. Nunca se muestra el valor de una credencial.",
+      "set": "Configurada",
+      "missing": "Falta",
+      "optional": "opcional",
+      "appGroup": "App",
+      "daemonGroup": "Daemon",
+      "daemonUnreachable": "No se pudo consultar el daemon",
+      "daemonUnreachableBody": "El daemon no respondió — esto no significa que falten las credenciales, significa que no se pudo preguntar.",
+      "oauthConnections": "Conexiones OAuth",
+      "todoistExternal": "No verificable desde aquí",
+      "todoistExternalBody": "Se usa en un script fuera de la app y el daemon (integrations/todoist/sync.py) — ningún proceso que corre aquí puede ver si está puesta.",
+      "groups": {
+        "core": "Núcleo",
+        "agent": "Agente",
+        "notifications": "Notificaciones",
+        "calendar": "Calendario",
+        "telegram": "Telegram",
+        "voice": "Voz",
+        "brain": "Cerebro",
+        "todoist": "Todoist"
+      }
+    },
+    "integrations": {
+      "channelTitle": "Channel Integrations",
+      "appTitle": "App Integrations",
+      "searchPlaceholder": "Buscar integraciones...",
+      "backlogBadge": "Próximamente",
+      "configured": "Configurado",
+      "notConfigured": "No configurado",
+      "connect": "Conectar",
+      "disconnect": "Desconectar",
+      "manage": "Administrar",
+      "checkCredentials": "Ver en Credentials",
+      "notCheckable": "No verificable desde aquí",
+      "telegramDescription": "El agente responde y envía digests por Telegram.",
+      "emailDescription": "Enviar resultados de trabajos por correo.",
+      "todoistDescription": "Sincroniza tareas con la etiqueta configurada, en ambas direcciones."
     }
   },
   "chat": {
@@ -1324,13 +1360,6 @@
     }
   },
   "ops": {
-    "page": {
-      "title": "Ops",
-      "subtitle": "sesiones · cron · agent logs",
-      "tabSessions": "Sessions",
-      "tabCronJobs": "Cron Jobs",
-      "tabAgentLogs": "Agent Logs"
-    },
     "logs": {
       "events": {
         "sessionStart": "Session",
@@ -1485,9 +1514,7 @@
     "subtitle": "profile · labels · notifications",
     "tabs": {
       "general": "General",
-      "workspace": "Espacio de trabajo",
-      "integrations": "Integraciones",
-      "agents": "Agentes"
+      "workspace": "Espacio de trabajo"
     },
     "theme": {
       "title": "Theme",
@@ -1608,11 +1635,6 @@
       "create": "Crear agente",
       "disable": "Deshabilitar",
       "disabled": "Deshabilitado"
-    },
-    "ops": {
-      "title": "Ops · eventos del sistema",
-      "subtitle": "Monitor de operación, cron jobs y actividad (antes vivía en el sidebar)",
-      "openOps": "Abrir Ops →"
     },
     "canvasShortcuts": {
       "title": "Atajos del Canvas",

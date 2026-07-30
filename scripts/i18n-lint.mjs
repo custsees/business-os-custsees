@@ -27,7 +27,6 @@ const ALLOWLIST_FILES = [
   'src/features/draw/',
   'src/features/draw3/',
   'src/features/command-center/',
-  'src/features/conversations/',
   'src/features/notifications/components/NotificationBell.tsx',
   'src/features/search/components/SearchDialog.tsx',
   'src/shared/components/Header.tsx',
@@ -43,7 +42,7 @@ const ALLOWLIST_VALUES = new Set([
   'PNG', 'JPEG', 'JPG', 'WebP', 'HTTP', 'HTTPS', 'MXN', 'USD', 'EUR',
   'TZ', 'PWA', 'CLI', 'SQL', 'iOS',
   'business-os-new', 'ULTRACODE', 'ULTRATHINK',
-  'price-scout',
+  'price-scout', 'Todoist', 'TODOIST_API_TOKEN',
 ])
 
 // Fragments of TypeScript syntax that a plain "look for text between > and <"

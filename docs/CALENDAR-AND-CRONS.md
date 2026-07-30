@@ -52,7 +52,7 @@ The "write Google + upsert mirror in one move" core lives in `src/lib/calendar/g
 - `OPENCLAW_GATEWAY_TOKEN` (required).
 - `GOOGLE_CALENDAR_ACCOUNT` — optional default for `--account` in this script's own shell
   environment (the script doesn't read the app's config; pass `--account <email>` explicitly
-  if you haven't set it, using one of the emails connected in Settings → Google Calendar).
+  if you haven't set it, using one of the emails connected in Capabilities → Integrations).
 
 Subcommands:
 
@@ -91,8 +91,8 @@ see "Env vars" below for who actually connects an account).
    **Create** → copy the **Client ID** and **Client secret**.
 5. Set `GOOGLE_OAUTH_CLIENT_ID` / `GOOGLE_OAUTH_CLIENT_SECRET` in `.env.local` (or the VPS's
    `.env`).
-6. Owner or admin: **Settings → Google Calendar** → **Connect** → approve Google's consent
-   screen. No CLI, no terminal.
+6. Owner or admin: **Capabilities → Integrations → Google Calendar** → **Connect** →
+   approve Google's consent screen. No CLI, no terminal.
 
 ## Env vars (calendar)
 
@@ -103,14 +103,15 @@ see "Env vars" below for who actually connects an account).
 | `OWNER_PROFILE_ID` | attribution for agentic writes |
 
 The connected accounts themselves (1-2, "personal"/"business") live in the
-`calendar_oauth_connections` table, populated by the **Connect** button in Settings
-(owner/admin-only) — not in env vars.
+`calendar_oauth_connections` table, populated by the **Connect** button in
+Capabilities → Integrations (owner/admin-only) — not in env vars.
 
 **Gotcha:** while the Google OAuth consent screen is in "Testing" mode, a connection's
 refresh token expires every 7 days (a Google platform policy, independent of this app).
 Symptom: reads keep working (mirror), but writes start failing. Fix per-connection:
-**Settings → Google Calendar → Disconnect**, then **Connect** again. Fix for good: move the
-OAuth consent screen from "Testing" to "Production" in Cloud Console.
+**Capabilities → Integrations → Google Calendar → Disconnect**, then **Connect** again.
+Fix for good: move the OAuth consent screen from "Testing" to "Production" in Cloud
+Console.
 
 ---
 

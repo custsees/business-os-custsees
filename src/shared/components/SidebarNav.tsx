@@ -15,8 +15,8 @@ import {
   CalendarDays,
   Brain,
   Wallet,
-  Activity,
   Radar,
+  Settings2,
 } from 'lucide-react'
 import { canAccessRoute } from '@/lib/permissions'
 import { useModules } from '@/shared/hooks/useModules'
@@ -30,9 +30,10 @@ import type { Profile } from '@/types/database'
 
 const NAV_LINKS = [
   // Nucleo del producto: el chat con tu agente primero (AI-first), luego las
-  // superficies-espejo (board, calendario, canvas). Ops tambien vive en
-  // Settings (para descubribilidad), pero owner/admin lo quieren siempre
-  // visible en el sidebar, no a 2 clics de distancia.
+  // superficies-espejo (board, canvas). Calendario, Capabilities y Ajustes
+  // viven en el bloque inferior (PRP 25) — no son superficies de trabajo
+  // diario, son "a donde vas a configurar/consultar algo puntual". Ops se
+  // pliega dentro de /deck en el mismo PRP, así que ya no tiene entrada aquí.
   // labelKey resolves against the 'nav' message namespace (see src/messages/*.json).
   // `module` (optional) gates the entry on installation_modules — a surface
   // this installation doesn't run is hidden entirely (PRP 01). Entries with no
@@ -40,12 +41,21 @@ const NAV_LINKS = [
   { href: '/chat', labelKey: 'chat', icon: Bot },
   { href: '/deck', labelKey: 'deck', icon: Radar },
   { href: '/board', labelKey: 'board', icon: LayoutGrid },
-  { href: '/calendar', labelKey: 'calendar', icon: CalendarDays },
   { href: '/draw3', labelKey: 'canvas', icon: Sparkles },
   { href: '/segundo-cerebro', labelKey: 'brain', icon: Brain },
   { href: '/finanzas', labelKey: 'finances', icon: Wallet, module: 'finances' },
-  { href: '/ops', labelKey: 'ops', icon: Activity },
 ] as const satisfies readonly { href: string; labelKey: string; icon: unknown; module?: ModuleId }[]
+
+/**
+ * Bloque inferior fijo (PRP 25): configuración/consulta puntual, no trabajo
+ * diario. `canAccessRoute` sigue aplicando por fila — un `member` ve solo
+ * Calendario y Ajustes, sin un hueco donde iría Capabilities.
+ */
+const BOTTOM_LINKS = [
+  { href: '/capabilities', labelKey: 'capabilities', icon: Settings2 },
+  { href: '/calendar', labelKey: 'calendar', icon: CalendarDays },
+  { href: '/settings', labelKey: 'settings', icon: Settings },
+] as const satisfies readonly { href: string; labelKey: string; icon: unknown }[]
 
 interface SidebarNavProps {
   members?: Profile[]
@@ -134,29 +144,44 @@ export function SidebarNav({ collapsed = false }: SidebarNavProps) {
 
       </div>{/* end scrollable content */}
 
-      {/* Bottom section — Team, Settings, Sign Out */}
+      {/* Bottom section — Capabilities/Calendar/Settings (PRP 25), Notifications, Sign Out */}
       <div
         className={`${collapsed ? 'flex w-full shrink-0 flex-col items-center gap-2 overflow-y-auto overscroll-contain px-2' : 'shrink-0 overflow-y-auto overscroll-contain px-3'} max-h-[min(46vh,22rem)] border-t border-border-subtle bg-surface/95`}
         style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
       >
-        {/* Fila unica de iconos (2 jul 2026): notificaciones + settings + sign out.
-            Antes eran 3 filas completas + el bloque Team. */}
+        {/* Configuración/consulta puntual, no trabajo diario — de ahí que vivan
+            aparte de NAV_LINKS. Mismas filas etiquetadas que arriba, no iconos
+            sueltos: Capabilities y Calendario ganaron el mismo tratamiento que
+            Ajustes ya tenía antes de este PRP. */}
+        <div className={collapsed ? 'flex w-full flex-col items-center gap-1 py-1' : 'py-1.5 space-y-1'}>
+          {BOTTOM_LINKS
+            .filter(({ href }) => canAccessRoute(href, role))
+            .map(({ href, labelKey, icon: Icon }) => {
+              const isActive = pathname === href || pathname.startsWith(`${href}/`)
+              const label = t(labelKey)
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={handleNavigate}
+                  className={`${collapsed ? 'nav-item h-10 w-10 justify-center p-0' : 'nav-item text-sm md:text-xs'} ${isActive ? 'nav-item-active' : ''}`}
+                  title={label}
+                  aria-label={label}
+                >
+                  <Icon className="size-6 md:size-[15px]" />
+                  {!collapsed && label}
+                </Link>
+              )
+            })}
+        </div>
+
+        {/* Fila de iconos (2 jul 2026): notificaciones + sign out. Settings
+            subió a fila etiquetada arriba (PRP 25) — ya no vive aquí también. */}
         <div className={collapsed ? 'flex flex-col items-center gap-1 py-1' : 'flex items-center justify-around px-2 py-1.5'}>
           {/* En móvil el bell vive en el Header global; montarlo TAMBIÉN aquí
               (el aside sigue en el DOM aunque esté fuera de pantalla) duplicaba
               fetch + canal realtime de notificaciones en cada carga. */}
           {!isMobile && <NotificationBell compact placement="top" ghost />}
-          {canAccessRoute('/settings', role) && (
-            <Link
-              href="/settings"
-              onClick={handleNavigate}
-              className={`icon-btn-ghost size-9 ${pathname === '/settings' ? 'text-primary' : ''}`}
-              title={t('settings')}
-              aria-label={t('settings')}
-            >
-              <Settings className="size-5 md:size-[16px]" />
-            </Link>
-          )}
           <form action={signout}>
             <button
               type="submit"

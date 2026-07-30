@@ -19,6 +19,7 @@
     "brain": "Brain",
     "finances": "Finances",
     "ops": "Ops",
+    "capabilities": "Capabilities",
     "search": "Search",
     "searchShortcut": "Search (Cmd+K)",
     "settings": "Settings",
@@ -136,49 +137,24 @@
       "sortUsage": "Usage",
       "sortName": "Name",
       "sortRecent": "Recent",
-      "sortSessions": "Sessions",
       "toolCount": "{count, plural, one {# tool} other {# tools}}",
-      "sessionCount": "{count, plural, one {# session} other {# sessions}}",
       "noAgents": "no agents",
-      "noAgentsConfigured": "No fleet configured — create agents in Settings → Agents.",
-      "noSkills": "No skills equipped.",
       "noTools": "Grants no tools.",
       "toolsGranted": "Tools granted",
       "usedBy": "Equipped by",
-      "skillGuide": "Guide (SKILL.md)",
-      "defaultAgent": "Default",
-      "personaExcerpt": "Persona (excerpt)",
-      "skillsEquipped": "Skills equipped",
-      "businessTools": "Business OS tools ({count})",
-      "builtinTools": "Built-in tools ({count})",
-      "delegation": "Delegation",
-      "delegatesTo": "Delegates to: {agents}",
-      "delegatedFrom": "Receives delegation from: {agents}",
-      "lastActive": "active {ago}",
-      "manageInSettings": "Manage in Settings",
-      "manageInOps": "Manage in Ops",
-      "noCrons": "No cron jobs — create them from /ops or ask your agent.",
-      "statusActive": "Active",
-      "statusPaused": "Paused",
-      "statusRunning": "Running",
-      "lastRunOk": "Last: OK",
-      "lastRunError": "Last: error",
-      "lastRun": "Last run: {ago}",
-      "nextRun": "Next: {in}",
-      "cronPrompt": "Instruction",
-      "lastResult": "Last result"
+      "skillGuide": "Guide (SKILL.md)"
     },
     "nav": {
       "home": "Home",
-      "library": "Library",
-      "skills": "Skills",
-      "agents": "Agents",
-      "crons": "Crons",
-      "map": "Map",
-      "projects": "Projects",
+      "groupActivity": "Activity",
+      "groupExplore": "Explore",
       "sessions": "Sessions",
+      "conversations": "Conversations",
+      "logs": "Logs",
       "timeline": "Timeline",
-      "recall": "Recall"
+      "map": "Map",
+      "recall": "Recall",
+      "projects": "Projects"
     },
     "home": {
       "stats": {
@@ -215,6 +191,66 @@
       "loadError": "Could not load the deck: {error}",
       "loadEmpty": "No data yet.",
       "retry": "Retry"
+    }
+  },
+  "capabilities": {
+    "title": "Capabilities",
+    "subtitle": "What your fleet can do: integrations, skills, agents, MCP, automations and credentials.",
+    "tabs": {
+      "integrations": "Integrations",
+      "skills": "Skills",
+      "agents": "Agents",
+      "mcp": "MCP",
+      "automations": "Automations",
+      "credentials": "Credentials"
+    },
+    "skills": {
+      "readOnlyNote": "Skills are edited in the daemon (files on disk), not from here — see daemon/README.md."
+    },
+    "mcp": {
+      "title": "MCP servers",
+      "body": "Connecting external MCP servers isn't available yet.",
+      "internalNote": "This installation does run an internal MCP server ({name}, {count} tools) — that's how the agent operates the board, calendar and finances. What's missing is adding external ones."
+    },
+    "credentials": {
+      "title": "Credentials",
+      "subtitle": "What's configured and what's missing. A credential's value is never shown.",
+      "set": "Set",
+      "missing": "Missing",
+      "optional": "optional",
+      "appGroup": "App",
+      "daemonGroup": "Daemon",
+      "daemonUnreachable": "Couldn't reach the daemon",
+      "daemonUnreachableBody": "The daemon didn't respond — this doesn't mean credentials are missing, it means we couldn't ask.",
+      "oauthConnections": "OAuth connections",
+      "todoistExternal": "Not checkable from here",
+      "todoistExternalBody": "Used by a script outside the app and the daemon (integrations/todoist/sync.py) — no process running here can see whether it's set.",
+      "groups": {
+        "core": "Core",
+        "agent": "Agent",
+        "notifications": "Notifications",
+        "calendar": "Calendar",
+        "telegram": "Telegram",
+        "voice": "Voice",
+        "brain": "Brain",
+        "todoist": "Todoist"
+      }
+    },
+    "integrations": {
+      "channelTitle": "Channel Integrations",
+      "appTitle": "App Integrations",
+      "searchPlaceholder": "Search integrations...",
+      "backlogBadge": "Coming soon",
+      "configured": "Configured",
+      "notConfigured": "Not configured",
+      "connect": "Connect",
+      "disconnect": "Disconnect",
+      "manage": "Manage",
+      "checkCredentials": "See in Credentials",
+      "notCheckable": "Not checkable from here",
+      "telegramDescription": "The agent replies and sends digests over Telegram.",
+      "emailDescription": "Send job results by email.",
+      "todoistDescription": "Syncs tasks carrying the configured label, both ways."
     }
   },
   "chat": {
@@ -1324,13 +1360,6 @@
     }
   },
   "ops": {
-    "page": {
-      "title": "Ops",
-      "subtitle": "sessions · cron · agent logs",
-      "tabSessions": "Sessions",
-      "tabCronJobs": "Cron Jobs",
-      "tabAgentLogs": "Agent Logs"
-    },
     "logs": {
       "events": {
         "sessionStart": "Session",
@@ -1485,9 +1514,7 @@
     "subtitle": "profile · labels · notifications",
     "tabs": {
       "general": "General",
-      "workspace": "Workspace",
-      "integrations": "Integrations",
-      "agents": "Agents"
+      "workspace": "Workspace"
     },
     "theme": {
       "title": "Theme",
@@ -1608,11 +1635,6 @@
       "create": "Create agent",
       "disable": "Disable",
       "disabled": "Disabled"
-    },
-    "ops": {
-      "title": "Ops · system events",
-      "subtitle": "Operations monitor, cron jobs, and activity (used to live in the sidebar)",
-      "openOps": "Open Ops →"
     },
     "canvasShortcuts": {
       "title": "Canvas Shortcuts",

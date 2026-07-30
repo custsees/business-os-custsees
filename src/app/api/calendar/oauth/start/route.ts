@@ -17,12 +17,12 @@ export async function GET(request: NextRequest) {
 
   const role = await getUserRole(user.id)
   if (role !== 'owner' && role !== 'admin') {
-    return NextResponse.redirect(new URL('/settings?calendarError=forbidden', request.url))
+    return NextResponse.redirect(new URL('/capabilities?tab=integrations&calendarError=forbidden', request.url))
   }
 
   const parsedType = typeSchema.safeParse(new URL(request.url).searchParams.get('type'))
   if (!parsedType.success) {
-    return NextResponse.redirect(new URL('/settings?calendarError=invalid_type', request.url))
+    return NextResponse.redirect(new URL('/capabilities?tab=integrations&calendarError=invalid_type', request.url))
   }
 
   const state = randomBytes(24).toString('base64url')

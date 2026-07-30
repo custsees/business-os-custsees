@@ -5,17 +5,25 @@ const ROUTE_PERMISSIONS: Record<string, UserRole[]> = {
   '/board': ['owner', 'admin', 'member'],
   '/chat': ['owner', 'admin', 'member'],
   '/activity': ['owner'],
-  // '/cron' redirects to '/ops?view=cron' (src/app/(main)/cron/page.tsx) — the
-  // real gate lives on '/ops' below, keep only one entry to avoid drift.
+  // '/ops', '/conversations' and '/cron' (PRP 25) are now pure redirects into
+  // /deck or /capabilities — kept at the SAME role gate as whichever they
+  // redirect to, so a role that can pass this gate never bounces off the
+  // destination's own guard right after (RouteGuard checks the SOURCE path
+  // before the page's own `redirect()` call ever runs).
   '/ops': ['owner', 'admin'],
+  '/conversations': ['owner', 'admin'],
+  '/cron': ['owner', 'admin'],
   // Command Deck (epic command-deck): expone toda la instalación (sesiones,
   // crons, flota) — misma postura que /ops.
   '/deck': ['owner', 'admin'],
+  // Capabilities (PRP 25): configuración de integraciones/skills/agentes/
+  // automations/credentials — misma postura que /deck, mismo motivo (expone
+  // toda la instalación, no algo que un member deba tocar).
+  '/capabilities': ['owner', 'admin'],
   '/calendar': ['owner', 'admin', 'member'],
   '/draw3': ['owner', 'admin'],
   '/settings': ['owner', 'admin', 'member'],
   '/command-center': ['owner'],
-  '/conversations': ['owner', 'admin', 'member'],
   '/segundo-cerebro': ['owner'],
   // owner + admin: the RLS policies and every /api/finanzas route already
   // accept admin, so owner-only here was a gate that only hid the page from

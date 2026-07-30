@@ -6,11 +6,24 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Zap, Bot, Wrench } from 'lucide-react'
 import { Modal } from '@/shared/components/Modal'
-import { useDeckParams } from '../../hooks/useDeckParams'
-import { compactNumber, relativeTime } from '../../lib/format'
-import type { DeckOverview, DeckSkillInfo } from '../../types'
-import { CatalogToolbar } from './CatalogToolbar'
-import { EmptyCatalog } from './EmptyCatalog'
+import { useDeckOverview } from '@/features/deck/hooks/useDeckOverview'
+import { compactNumber, relativeTime } from '@/features/deck/lib/format'
+import { CatalogToolbar } from '@/features/deck/components/library/CatalogToolbar'
+import { EmptyCatalog } from '@/features/deck/components/library/EmptyCatalog'
+import type { DeckSkillInfo } from '@/features/deck/types'
+import { useCapabilitiesParams } from '../../hooks/useCapabilitiesParams'
+
+/**
+ * Skills tab (PRP 25, phase 4) — moved from `/deck`'s Library group. Same
+ * data source (`/api/deck/overview` → daemon `GET /deck/inventory`), same
+ * card/detail-modal shape; only the URL param plumbing changed (writes to
+ * `/capabilities?tab=skills&...` instead of `/deck?...`).
+ *
+ * Still READ ONLY, and says so: skills are files on the daemon's disk
+ * (`daemon/skills/<name>/{skill.json,SKILL.md}`), no write path exists, and
+ * this PRP doesn't build one. A catalog with no edit button and no
+ * explanation reads as a broken feature — the note fixes that.
+ */
 
 function SkillCard({ skill, onOpen, delay }: { skill: DeckSkillInfo; onOpen: () => void; delay: number }) {
   const t = useTranslations('deck.library')
@@ -90,11 +103,13 @@ function SkillDetailModal({ skill, onClose }: { skill: DeckSkillInfo; onClose: (
   )
 }
 
-export function SkillsView({ overview }: { overview: DeckOverview }) {
+export function SkillsTab() {
   const t = useTranslations('deck.library')
   const tHome = useTranslations('deck.home')
-  const { params, setParams } = useDeckParams()
-  const skills = useMemo(() => overview.inventory?.skills ?? [], [overview])
+  const tCap = useTranslations('capabilities.skills')
+  const { overview } = useDeckOverview()
+  const { params, setParams } = useCapabilitiesParams()
+  const skills = useMemo(() => overview?.inventory?.skills ?? [], [overview])
 
   const q = params.get('q') ?? ''
   const src = params.get('src')
@@ -120,51 +135,62 @@ export function SkillsView({ overview }: { overview: DeckOverview }) {
 
   const open = item ? skills.find((s) => s.name === item) : undefined
 
-  if (skills.length === 0) return <EmptyCatalog message={tHome('topSkillsEmpty')} />
+  if (!overview) {
+    return (
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="deck-card deck-skeleton h-[130px]" />)}
+      </div>
+    )
+  }
 
   return (
     <div>
-      <CatalogToolbar
-        search={q}
-        onSearch={(v) => setParams({ q: v })}
-        count={filtered.length}
-        groups={[
-          {
-            id: 'src',
-            options: [
-              { id: 'shipped', label: tHome('source.shipped') },
-              { id: 'custom', label: tHome('source.custom') },
-            ],
-            value: src,
-            onChange: (v) => setParams({ src: v }),
-          },
-          {
-            id: 'cat',
-            options: categories.map((c) => ({ id: c, label: c })),
-            value: cat,
-            onChange: (v) => setParams({ cat: v }),
-          },
-        ]}
-        sort={{
-          options: [
-            { id: 'usage', label: t('sortUsage') },
-            { id: 'name', label: t('sortName') },
-            { id: 'recent', label: t('sortRecent') },
-          ],
-          value: sort,
-          onChange: (v) => setParams({ sort: v }),
-        }}
-      />
-      {filtered.length === 0 ? (
-        <EmptyCatalog message={t('noResults')} />
-      ) : (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((skill, i) => (
-            <SkillCard key={skill.name} skill={skill} delay={i * 40} onOpen={() => setParams({ item: skill.name })} />
-          ))}
-        </div>
+      <p className="text-xs text-muted mb-3">{tCap('readOnlyNote')}</p>
+      {skills.length === 0 ? <EmptyCatalog message={tHome('topSkillsEmpty')} /> : (
+        <>
+          <CatalogToolbar
+            search={q}
+            onSearch={(v) => setParams({ q: v })}
+            count={filtered.length}
+            groups={[
+              {
+                id: 'src',
+                options: [
+                  { id: 'shipped', label: tHome('source.shipped') },
+                  { id: 'custom', label: tHome('source.custom') },
+                ],
+                value: src,
+                onChange: (v) => setParams({ src: v }),
+              },
+              {
+                id: 'cat',
+                options: categories.map((c) => ({ id: c, label: c })),
+                value: cat,
+                onChange: (v) => setParams({ cat: v }),
+              },
+            ]}
+            sort={{
+              options: [
+                { id: 'usage', label: t('sortUsage') },
+                { id: 'name', label: t('sortName') },
+                { id: 'recent', label: t('sortRecent') },
+              ],
+              value: sort,
+              onChange: (v) => setParams({ sort: v }),
+            }}
+          />
+          {filtered.length === 0 ? (
+            <EmptyCatalog message={t('noResults')} />
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {filtered.map((skill, i) => (
+                <SkillCard key={skill.name} skill={skill} delay={i * 40} onOpen={() => setParams({ item: skill.name })} />
+              ))}
+            </div>
+          )}
+          {open && <SkillDetailModal skill={open} onClose={() => setParams({ item: null })} />}
+        </>
       )}
-      {open && <SkillDetailModal skill={open} onClose={() => setParams({ item: null })} />}
     </div>
   )
 }

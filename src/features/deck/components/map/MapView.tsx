@@ -72,9 +72,16 @@ export function MapView({ overview }: { overview: DeckOverview }) {
     return [...new Set(inv.skills.map((s) => s.category))].sort()
   }, [overview])
 
+  // Agents and Skills moved to /capabilities (PRP 25) — a node click leaves
+  // Deck's own params alone and navigates there instead of setting a `view`
+  // this shell no longer renders. Skills' tab still supports `?item=` to
+  // deep-link straight to a card's detail modal (moved along with it);
+  // Agents' tab is the real CRUD editor and has no such deep link, so this
+  // only gets you to the right TAB, not the specific agent — an honest
+  // reduction in precision, not a broken link.
   const handleNodeClick = (id: string) => {
-    if (id.startsWith('agent:')) setParams({ view: 'agents', item: id.slice(6), mode: null })
-    else if (id.startsWith('skill:')) setParams({ view: 'skills', item: id.slice(6), mode: null })
+    if (id.startsWith('agent:')) router.push('/capabilities?tab=agents')
+    else if (id.startsWith('skill:')) router.push(`/capabilities?tab=skills&item=${encodeURIComponent(id.slice(6))}`)
     else if (id.startsWith('project:') || id.startsWith('task:')) router.push('/board')
   }
 

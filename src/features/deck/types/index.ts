@@ -130,13 +130,15 @@ export interface RecallHit {
   responseSnippet: string
 }
 
+// 'skills'/'agents'/'crons' moved to /capabilities (PRP 25) — Deck is the
+// observatory (what happened), Capabilities is where you configure it.
+// 'conversations'/'logs' are PRP 25's replacements, folded in from /ops.
 export type DeckViewId =
   | 'home'
-  | 'skills'
-  | 'agents'
-  | 'crons'
   | 'map'
   | 'projects'
   | 'sessions'
+  | 'conversations'
+  | 'logs'
   | 'timeline'
   | 'recall'

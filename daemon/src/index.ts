@@ -14,6 +14,7 @@ import { registerSynthesizeRoutes } from './http/routes/synthesize.js'
 import { registerScheduleRoutes } from './http/routes/schedule.js'
 import { registerDeckRoutes } from './http/routes/deck.js'
 import { registerTtsRoutes } from './http/routes/tts.js'
+import { registerCredentialsRoutes } from './http/routes/credentials.js'
 import { scheduler } from './scheduler/scheduler.js'
 import { telegramChannel } from './channels/telegram/bot.js'
 
@@ -72,6 +73,7 @@ registerSynthesizeRoutes()
 registerScheduleRoutes()
 registerDeckRoutes()
 registerTtsRoutes()
+registerCredentialsRoutes()
 
 // El puerto HTTP es el segundo cinturón: se liga ANTES de prender el scheduler
 // y el canal de Telegram. Así un proceso que no pudo ligar el puerto (otra
