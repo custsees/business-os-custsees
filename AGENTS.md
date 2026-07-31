@@ -132,6 +132,7 @@ All server-to-server calls authenticate with `Authorization: Bearer $OPENCLAW_GA
 | Read/synthesize the human's knowledge | Brain APIs under `/api/cerebro/*` (graph, synthesis) — they read from `MEMORY_ROOT` |
 | Search the whole conversation history | You already have this as a tool: `search_history` (granted to every agent by default) — same endpoint the Command Deck's Recall view uses, `POST /api/deck/recall` — `docs/COMMAND-DECK.md` |
 | Inspect the fleet's own skills/agents/crons/sessions | `GET /api/deck/overview` (owner/admin session only — not a bearer route, this one's for the human via the browser) — `docs/COMMAND-DECK.md` |
+| Check subscription rate-limit cupo / cost-equivalent | `GET /api/deck/usage` (owner/admin session; not a bearer route) — `/deck?view=usage`, `docs/COMMAND-DECK.md`'s "Usage: cupo, not dollars" |
 
 Sync tasks to the human's phone: add the Todoist label (`TODOIST_SYNC_LABEL`,
 default `business-os`) — only labeled tasks cross. Completing on either side

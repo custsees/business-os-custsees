@@ -43,6 +43,7 @@ The app never runs the model itself; it forwards to your daemon.
 | `src/app/api/chat/sessions*` | `GET /sessions`, `GET /sessions/:id/messages` | SDK history |
 | `src/app/api/chat/model(s)`, `.../efforts` | `GET /model`, `/models`, `/efforts` | Model/effort selector |
 | `src/app/api/settings/agents/models/refresh/route.ts` | `POST /models/refresh` | Forces a live re-check against Anthropic's model catalog, bypassing the 6h cache — "Buscar modelos nuevos" in Capabilities → Agents (PRP 26) |
+| `src/app/api/deck/usage/route.ts` | `GET /usage/limits` | Rate-limit/cost probe (cached 5 min) — see PRP 27 and `docs/COMMAND-DECK.md`'s "Usage: cupo, not dollars" |
 | `src/app/api/chat/agents/route.ts` | `GET /agents` | Declared agent fleet, **filtered by the requester's role** (`src/lib/agent-access.ts`) — one synthesized default agent when `daemon/agents.json` is absent. Feeds the header's `AgentPicker`, hidden when ≤1 agent is visible. |
 | `src/app/api/chat/tts/route.ts` | `POST /tts` | Default TTS |
 | `src/app/api/cron*` | scheduler HTTP (`list/run/pause/resume`) | Cron monitor |
@@ -99,6 +100,7 @@ At minimum:
 | `result` | final text |
 | `model_changed` | model/effort switched |
 | `error` | turn failed |
+| `rate_limit` | subscription cupo notice from the SDK (PRP 27) — informative, can arrive at any point in the turn, never a signal of turn completion |
 | tool-call / TODO / interactive-question events | rendered live in chat |
 
 The daemon should support **resume of an in-flight turn** by `sessionKey` (buffer active
@@ -140,7 +142,7 @@ Validated with Zod (`openClawEventSchema` in `src/types/openclaw.ts`):
   message?: string,
   response?: string,
   silent?: boolean,           // cron: no chat injection, no push, only stored in `conversations`
-  usage?: { costUsd, inputTokens, outputTokens, durationMs, numTurns, model? },
+  usage?: { costUsd, inputTokens, outputTokens, cacheReadTokens?, cacheCreationTokens?, durationMs, numTurns, model? },
   eventType?: string,         // e.g. 'tool:start'
   document?: { title, content, type, path? },
 }
@@ -152,7 +154,9 @@ Routing inside the handler:
    then `name` (ilike), then `sessionKey`; fall back to the first agent created.
 2. **`source === 'business-os'`** → `handleConversationEvent`: upsert/update the
    `conversations` table (does **not** touch the Kanban). `start` upserts by `run_id`
-   (`pending`); `end` writes `response` + `done`; `error` → `error`.
+   (`pending`); `end` writes `response` + `usage` + `done` (fixed in PRP 27 —
+   `usage` used to be silently dropped here even though the cron handler
+   below always wrote it); `error` → `error`.
 3. **`source === 'cron'`** → `handleCronEvent`: upsert into `conversations` (with `usage`
    merged into the same row) + conditional injection into a special **"Automatizaciones"**
    chat session + web push (VAPID) with a deep-link — **only** if there's real output or an
