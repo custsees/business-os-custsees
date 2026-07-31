@@ -191,7 +191,11 @@
       },
       "loadError": "No se pudo cargar el deck: {error}",
       "loadEmpty": "Sin datos aún.",
-      "retry": "Reintentar"
+      "retry": "Reintentar",
+      "usageStripTitle": "Consumo (7 días)",
+      "usageStripDetail": "Ver detalle",
+      "usageStripCost": "Equivalente a {cost} en tarifas de API",
+      "usageStripUnavailable": "Sin dato de cupo disponible"
     },
     "usage": {
       "subtitle": "Cupo de la suscripción y costo-equivalente — el titular es el cupo, no el dólar.",

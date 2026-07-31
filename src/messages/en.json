@@ -191,7 +191,11 @@
       },
       "loadError": "Could not load the deck: {error}",
       "loadEmpty": "No data yet.",
-      "retry": "Retry"
+      "retry": "Retry",
+      "usageStripTitle": "Usage (7 days)",
+      "usageStripDetail": "See detail",
+      "usageStripCost": "Equivalent to {cost} in API rates",
+      "usageStripUnavailable": "No rate-limit data available"
     },
     "usage": {
       "subtitle": "Subscription rate-limit cupo and USD-equivalent cost — cupo is the headline, not the dollar.",

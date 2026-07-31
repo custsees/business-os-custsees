@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { RotateCw } from 'lucide-react'
 import type { DeckOverview } from '../../types'
 import { StatStrip } from './StatStrip'
+import { UsageStrip } from './UsageStrip'
 import { ActivityChart } from './ActivityChart'
 import { StreakCard } from './StreakCard'
 import { CategoryUsage } from './CategoryUsage'
@@ -56,6 +57,7 @@ export function HomeView({ overview, loading, error, onRetry }: HomeViewProps) {
   return (
     <div className="flex flex-col gap-3 md:gap-4">
       <StatStrip overview={overview} />
+      <UsageStrip />
       <div className="grid gap-3 md:grid-cols-3 md:gap-4">
         <div className="min-w-0 md:col-span-2">
           <ActivityChart activity={overview.activity} />
