@@ -1637,7 +1637,9 @@
       "disabled": "Deshabilitado",
       "noToolsAllowed": "Ninguna",
       "noSkillsGranted": "Sin skills específicas",
-      "noDelegation": "No delega a otros agentes"
+      "noDelegation": "No delega a otros agentes",
+      "fieldModelNotInCatalog": "{id} (no está en el catálogo)",
+      "modelCatalogUnavailable": "No se pudo cargar el catálogo de modelos — el daemon parece no estar disponible."
     },
     "canvasShortcuts": {
       "title": "Atajos del Canvas",

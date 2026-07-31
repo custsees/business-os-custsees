@@ -1637,7 +1637,9 @@
       "disabled": "Disabled",
       "noToolsAllowed": "None",
       "noSkillsGranted": "No specific skills",
-      "noDelegation": "Does not delegate to other agents"
+      "noDelegation": "Does not delegate to other agents",
+      "fieldModelNotInCatalog": "{id} (not in the catalog)",
+      "modelCatalogUnavailable": "Couldn't load the model catalog — the daemon appears to be unreachable."
     },
     "canvasShortcuts": {
       "title": "Canvas Shortcuts",
