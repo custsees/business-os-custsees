@@ -1,6 +1,72 @@
 # PRP 27 — Consumo: cupo semanal real, costo-equivalente honesto, y el aviso antes del muro
 
-> **Status: Propuesto.** Escrito 2026-07-31. Sin implementar.
+> **Status: ✅ IMPLEMENTED (2026-07-31).** Las 10 fases landed en
+> `feat/usage-and-limits`. Verificado: `npm run typecheck` (app + daemon),
+> `npm run build`, `npm run i18n:lint` limpios, `npm test -w daemon` 156/156
+> (23 tests nuevos: 8 de `model-discovery`-style para `usage-probe`, 10 de
+> `usage-watch-core`, 2 de tokens de cache, 2 de `rate_limit_event`, 1 del
+> mecanismo de suscripción).
+>
+> **Tres bugs de datos reales encontrados y corregidos DURANTE la
+> implementación** (no en la auditoría original — solo aparecieron al
+> construir la agregación de la fase 5 y probarla contra la instalación real):
+> - `handleConversationEvent`'s `'end'` (turnos `business-os` = web/Telegram/
+>   delegación) nunca escribía `usage` a `conversations`, a diferencia del
+>   handler de cron. 0 de 78 filas `business-os` tenían usage, incluidas 44
+>   `done`. Corregido — y el zod schema de `openclaw.ts` ganó los campos de
+>   cache que si no se habrían descartado en silencio.
+> - PostgREST trunca a ~1000 filas SIN avisar sin importar el `.limit()`
+>   pedido — verificado: una ventana de 7 días con el spam de fallos de
+>   `finance-ingest` tenía 1073 filas reales, y una sola consulta devolvía
+>   exactamente 1000. `GET /api/deck/usage` pagina de verdad (`.range()` en
+>   loop) y expone `coverage.truncated` para el caso patológico de >50k filas.
+> - Con el bug de arriba corregido, `conversations.usage` y
+>   `chat_messages.metadata.usage` habrían contado CADA turno de chat web dos
+>   veces (misma escritura, dos tablas). Resuelto usando `conversations` como
+>   única fuente de agregación — ver la siguiente desviación.
+>
+> **Desviaciones del plan, todas deliberadas:**
+> - **La agregación se simplificó de "dos silos" a uno solo.** El diseño
+>   original (escrito antes de encontrar el bug de arriba) asumía fusionar
+>   `conversations` + `chat_messages.metadata.usage`. Una vez corregido el bug,
+>   ambas tablas contienen el MISMO evento para un turno de chat web —
+>   sumarlas habría duplicado cada turno. `conversations` es, por diseño de su
+>   propio schema ("history of agent/cron runs"), la fuente universal
+>   (cron + business-os); `chat_messages.metadata.usage` sigue existiendo
+>   solo para el `UsageBadge` de un turno individual en el chat.
+> - **`usage-watch` NO es un cron job del scheduler.** Descubierto al
+>   implementar la fase 8: todo job de `daemon/crons.json` corre a través de
+>   `runTurn()` (un turno de agente real) — no existe el concepto de "job de
+>   sistema" que corra código determinista sin invocar al modelo. La
+>   comparación de umbral + el anti-spam necesitan ser deterministas entre
+>   corridas efímeras sin memoria, algo que un prompt de LLM no puede
+>   garantizar. Se implementó como un `setInterval` interno
+>   (`daemon/src/agent/usage-watch.ts`), mismo idiom que
+>   `AGENTS_CONFIG_REFRESH_MS` en `registry.ts` — arranca/para junto al
+>   scheduler y el canal de Telegram en `index.ts`, no vive en
+>   `crons.example.json`.
+> - **La sonda de cupo abre una sesión del SDK que nunca le pide nada al
+>   modelo.** Confirmado contra los tipos del SDK:
+>   `usage_EXPERIMENTAL_MAY_CHANGE_DO_NOT_RELY_ON_THIS_API_YET()` es un
+>   control request, y el SDK documenta que esos "solo se soportan con
+>   streaming input/output". `usage-probe.ts` pasa un async generator que no
+>   produce ningún mensaje, espera el `system`/`init` de arranque, pide el
+>   dato, y aborta — sin haber gastado un turno real. No se pudo verificar en
+>   vivo en esta sesión (sin `ANTHROPIC_API_KEY`, ver más abajo); queda como
+>   verificación manual pendiente.
+> - **Sin `ANTHROPIC_API_KEY` real disponible en esta sesión** (igual que en
+>   PRP 26), no se pudo ejercitar `usage-probe.ts`/`usage-watch.ts` contra el
+>   SDK de verdad. Todo lo probado corrió contra los núcleos puros
+>   (`usage-probe-core.ts`, `usage-watch-core.ts`) con un `probeFn`/estado
+>   inyectado — el diseño de "wrapper delgado + núcleo puro" (mismo patrón que
+>   `model-discovery.ts` en PRP 26) existe exactamente para que esto sea
+>   posible sin credenciales reales.
+> - **Los números de la auditoría original ($46.71, 90% en `finance-ingest`)
+>   se confirmaron y empeoraron con más datos**: sobre una ventana de 7 días
+>   completa (no solo la muestra de 2 días de la auditoría), el costo-
+>   equivalente sube a ~$102 y los errores de `finance-ingest` sobre 1073
+>   filas resultaron ser 901 (>90% de fallo) — el bloque de cobertura de la
+>   vista existe precisamente para que ese número no quede escondido.
 
 ## Léelo primero: no estás gastando dinero, estás gastando cupo
 
