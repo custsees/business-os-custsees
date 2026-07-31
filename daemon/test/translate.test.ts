@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { TurnTranslator, type AppSseEvent } from '../src/agent/translate.js'
+import { peekLastRateLimitEvent, __resetRateLimitStoreForTests } from '../src/agent/rate-limit-store.js'
 
 function collect(): { events: AppSseEvent[]; translator: TurnTranslator } {
   const events: AppSseEvent[] = []
@@ -121,4 +122,35 @@ test('usage sin campos de cache en la respuesta cruda: default a 0, nunca undefi
   const usage = events.find((e) => e.type === 'usage') as Extract<AppSseEvent, { type: 'usage' }>
   assert.equal(usage.cacheReadTokens, 0)
   assert.equal(usage.cacheCreationTokens, 0)
+})
+
+test('rate_limit_event: se emite como SSE informativo y se guarda en el store de proceso', () => {
+  __resetRateLimitStoreForTests()
+  const { events, translator } = collect()
+  translator.handle({
+    type: 'rate_limit_event',
+    rate_limit_info: { status: 'allowed_warning', rateLimitType: 'seven_day', utilization: 82, resetsAt: 1234567890 },
+  })
+
+  const evt = events.find((e) => e.type === 'rate_limit') as Extract<AppSseEvent, { type: 'rate_limit' }>
+  assert.ok(evt, 'debe emitir un evento rate_limit')
+  assert.equal(evt.status, 'allowed_warning')
+  assert.equal(evt.rateLimitType, 'seven_day')
+  assert.equal(evt.utilization, 82)
+
+  const stored = peekLastRateLimitEvent()
+  assert.ok(stored)
+  assert.equal(stored!.info.status, 'allowed_warning')
+  assert.equal(stored!.info.utilization, 82)
+  assert.ok(stored!.receivedAt)
+})
+
+test('rate_limit_event: no interfiere con el orden usage→result de un turno normal', () => {
+  __resetRateLimitStoreForTests()
+  const { events, translator } = collect()
+  translator.handle({ type: 'rate_limit_event', rate_limit_info: { status: 'allowed', utilization: 10 } })
+  translator.handle({ type: 'result', subtype: 'success', result: 'ok', total_cost_usd: 0.01, usage: { input_tokens: 1, output_tokens: 1 } })
+
+  const types = events.map((e) => e.type)
+  assert.deepEqual(types, ['rate_limit', 'usage', 'result'])
 })

@@ -147,6 +147,10 @@ type SSEEvent =
   | { type: 'status'; status: string }
   | { type: 'compact'; tokensBefore?: number; tokensAfter?: number }
   | { type: 'usage'; costUsd: number; inputTokens: number; outputTokens: number; cacheReadTokens?: number; cacheCreationTokens?: number; durationMs: number; numTurns: number; model?: string; contextUsed?: number; contextTotal?: number }
+  // Cupo de la SUSCRIPCIÓN (no aplica a instalaciones con API key) — informativo,
+  // puede llegar en cualquier momento del turno. Nunca tratarlo como fin de turno;
+  // el consumo persistido vive en /api/deck/usage, no en este evento (PRP 27).
+  | { type: 'rate_limit'; status: 'allowed' | 'allowed_warning' | 'rejected'; rateLimitType?: string; utilization?: number; resetsAt?: number }
   | { type: 'result'; text: string; terminalReason?: string }
   | { type: 'file_attachment'; url: string; filename: string; mimeType: string }
   | { type: 'model_changed'; model: string | null; display?: string; resolved?: string | null }

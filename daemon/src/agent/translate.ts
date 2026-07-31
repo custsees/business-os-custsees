@@ -7,6 +7,8 @@
  * también el consumidor. Regla de orden: `usage` SIEMPRE antes de `result`.
  */
 
+import { recordRateLimitEvent } from './rate-limit-store.js'
+
 export interface TodoItem {
   content: string
   status: 'pending' | 'in_progress' | 'completed'
@@ -33,6 +35,7 @@ export type AppSseEvent =
   | { type: 'status'; status: string }
   | { type: 'compact'; tokensBefore?: number; tokensAfter?: number }
   | { type: 'usage'; costUsd: number; inputTokens: number; outputTokens: number; cacheReadTokens?: number; cacheCreationTokens?: number; durationMs: number; numTurns: number; model?: string; contextUsed?: number; contextTotal?: number }
+  | { type: 'rate_limit'; status: 'allowed' | 'allowed_warning' | 'rejected'; rateLimitType?: string; utilization?: number; resetsAt?: number }
   | { type: 'result'; text: string; terminalReason?: string }
   | { type: 'file_attachment'; url: string; filename: string; mimeType: string }
   | { type: 'model_changed'; model: string | null; display?: string; resolved?: string | null }
@@ -130,6 +133,9 @@ export class TurnTranslator {
       case 'result':
         this.handleResult(msg)
         break
+      case 'rate_limit_event':
+        this.handleRateLimitEvent(msg)
+        break
       default:
         break
     }
@@ -219,6 +225,32 @@ export class TurnTranslator {
         status: (t?.status ?? 'pending') as TodoItem['status'],
         activeForm: t?.activeForm ? String(t.activeForm) : undefined,
       })),
+    })
+  }
+
+  /**
+   * `rate_limit_event` es independiente del contrato usage→result: puede
+   * llegar en cualquier momento del turno (o en ninguno). Se persiste al
+   * store de PROCESO (rate-limit-store.ts) — sobrevive a este turno, porque
+   * el cupo es de la cuenta/instalación, no de esta conversación — y además
+   * se emite como evento SSE informativo para quien esté viendo el chat en
+   * vivo. La app NUNCA debe tratarlo como señal de fin de turno.
+   */
+  private handleRateLimitEvent(msg: Record<string, any>): void {
+    const info = msg.rate_limit_info ?? {}
+    const status = info.status === 'allowed_warning' || info.status === 'rejected' ? info.status : 'allowed'
+    recordRateLimitEvent({
+      status,
+      rateLimitType: info.rateLimitType,
+      utilization: typeof info.utilization === 'number' ? info.utilization : undefined,
+      resetsAt: typeof info.resetsAt === 'number' ? info.resetsAt : undefined,
+    })
+    this.emit({
+      type: 'rate_limit',
+      status,
+      rateLimitType: info.rateLimitType,
+      utilization: typeof info.utilization === 'number' ? info.utilization : undefined,
+      resetsAt: typeof info.resetsAt === 'number' ? info.resetsAt : undefined,
     })
   }
 
