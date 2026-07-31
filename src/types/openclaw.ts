@@ -30,6 +30,11 @@ export const openClawEventSchema = z.object({
     costUsd: z.number(),
     inputTokens: z.number(),
     outputTokens: z.number(),
+    // Tokens de cache (PRP 27) — donde vive casi todo el input real de un
+    // turno con system prompt grande. Opcionales: filas persistidas antes de
+    // este cambio no los tienen.
+    cacheReadTokens: z.number().optional(),
+    cacheCreationTokens: z.number().optional(),
     durationMs: z.number(),
     numTurns: z.number(),
     model: z.string().optional(),

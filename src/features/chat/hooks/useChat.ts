@@ -19,6 +19,10 @@ export interface UsageMeta {
   costUsd: number
   inputTokens: number
   outputTokens: number
+  /** Tokens leídos de cache (prompt caching) — donde vive casi todo el input real de un turno con system prompt grande. Ausente en turnos históricos (PRP 27). */
+  cacheReadTokens?: number
+  /** Tokens escritos a cache en este turno (primera vez que ese contenido se cachea). */
+  cacheCreationTokens?: number
   durationMs: number
   numTurns: number
   contextUsed?: number
@@ -142,7 +146,11 @@ type SSEEvent =
   | { type: 'todos_update'; todos: TodoItem[] }
   | { type: 'status'; status: string }
   | { type: 'compact'; tokensBefore?: number; tokensAfter?: number }
-  | { type: 'usage'; costUsd: number; inputTokens: number; outputTokens: number; durationMs: number; numTurns: number; model?: string; contextUsed?: number; contextTotal?: number }
+  | { type: 'usage'; costUsd: number; inputTokens: number; outputTokens: number; cacheReadTokens?: number; cacheCreationTokens?: number; durationMs: number; numTurns: number; model?: string; contextUsed?: number; contextTotal?: number }
+  // Cupo de la SUSCRIPCIÓN (no aplica a instalaciones con API key) — informativo,
+  // puede llegar en cualquier momento del turno. Nunca tratarlo como fin de turno;
+  // el consumo persistido vive en /api/deck/usage, no en este evento (PRP 27).
+  | { type: 'rate_limit'; status: 'allowed' | 'allowed_warning' | 'rejected'; rateLimitType?: string; utilization?: number; resetsAt?: number }
   | { type: 'result'; text: string; terminalReason?: string }
   | { type: 'file_attachment'; url: string; filename: string; mimeType: string }
   | { type: 'model_changed'; model: string | null; display?: string; resolved?: string | null }
@@ -586,6 +594,8 @@ export function useChat({ sessionId, onSave, onRestoreInput, isSessionActive }: 
               costUsd: event.costUsd,
               inputTokens: event.inputTokens,
               outputTokens: event.outputTokens,
+              cacheReadTokens: event.cacheReadTokens,
+              cacheCreationTokens: event.cacheCreationTokens,
               durationMs: event.durationMs,
               numTurns: event.numTurns,
               contextUsed: event.contextUsed,

@@ -475,9 +475,14 @@ async function handleConversationEvent(
       break
     }
     case 'end': {
+      // usage llega en TODO evento 'end' del daemon (turn-registry.ts's
+      // reportEnd) pero hasta PRP 27 se descartaba aquí — la fila quedaba
+      // "done" sin costo/tokens, aunque el cron handler de abajo sí los
+      // escribe. Un turno de chat web/Telegram/delegación sin usage era
+      // invisible para cualquier agregado de consumo.
       await supabase
         .from('conversations')
-        .update({ response: event.response ?? null, status: 'done', ended_at: now })
+        .update({ response: event.response ?? null, status: 'done', usage: event.usage ?? null, ended_at: now })
         .eq('run_id', event.runId)
       break
     }
