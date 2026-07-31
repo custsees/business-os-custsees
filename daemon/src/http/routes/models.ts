@@ -1,6 +1,7 @@
 import type { IncomingMessage } from 'node:http'
 import { route, json } from '../server.js'
-import { MODELS, EFFORTS, getOverrides, modelDescription, effortDescription } from '../../agent/commands.js'
+import { EFFORTS, getOverrides, modelDescription, effortDescription } from '../../agent/commands.js'
+import { getModelCatalogSync, getModelCatalogFresh } from '../../agent/model-catalog.js'
 import { resolveLocale, type Locale } from '../../i18n.js'
 import { registry } from '../../agent/registry.js'
 
@@ -20,7 +21,10 @@ export function registerModelRoutes(): void {
   route('GET', '/model', (req, res) => {
     const agent = agentFromQuery(req)
     const { model } = getOverrides(agent)
-    const entry = MODELS.find((m) => m.value === model)
+    // Lectura síncrona (cache), no dispara red — este endpoint alimenta un
+    // status rápido (ChatPanel/Header), no un picker que deba estar al día
+    // al segundo.
+    const entry = getModelCatalogSync().models.find((m) => m.value === model)
     json(res, 200, {
       model,
       displayName: entry?.displayName ?? model,
@@ -28,11 +32,23 @@ export function registerModelRoutes(): void {
     })
   })
 
-  route('GET', '/models', (req, res) => {
+  route('GET', '/models', async (req, res) => {
     const locale = localeFromQuery(req)
     const { model } = getOverrides(agentFromQuery(req))
-    const models = MODELS.map((m) => ({ ...m, description: modelDescription(m.value, locale) }))
-    json(res, 200, { models, current: model })
+    const catalog = await getModelCatalogFresh()
+    const models = catalog.models.map((m) => ({ ...m, description: modelDescription(m.value, locale) }))
+    json(res, 200, { models, current: model, discovery: catalog.discovery })
+  })
+
+  // POST /models/refresh — fuerza una consulta a Anthropic /v1/models
+  // ignorando el cache de 6h (botón "Buscar modelos nuevos" en Capabilities →
+  // Agents). Devuelve la misma forma que GET /models.
+  route('POST', '/models/refresh', async (req, res) => {
+    const locale = localeFromQuery(req)
+    const { model } = getOverrides(agentFromQuery(req))
+    const catalog = await getModelCatalogFresh({ force: true })
+    const models = catalog.models.map((m) => ({ ...m, description: modelDescription(m.value, locale) }))
+    json(res, 200, { models, current: model, discovery: catalog.discovery })
   })
 
   route('GET', '/efforts', (req, res) => {

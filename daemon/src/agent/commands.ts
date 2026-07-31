@@ -3,17 +3,11 @@ import { messages, type Locale } from '../i18n.js'
 import { registry, type AgentProfile } from './registry.js'
 import { agentPinStore } from '../sessions/agent-pin.js'
 import { CURATED_MODELS, type ModelEntry } from './models.js'
+import { getModelCatalogSync } from './model-catalog.js'
 
 export type { ModelEntry } from './models.js'
 
-/**
- * Catálogo curado, sin descubrimiento (PRP 26). Los comandos inline (/model,
- * /use) y `resolveModel()` solo necesitan poder RESOLVER un id conocido, no
- * fusionar con lo que Anthropic reporte en vivo — eso vive en
- * model-catalog.ts, que sí mezcla esto con model-discovery.ts para las rutas
- * HTTP (/models, /agents/config). Mantener MODELS como el curado puro evita
- * que un comando de texto dependa de una llamada de red.
- */
+/** Catálogo curado, sin descubrimiento — ver getModelCatalogSync() para el fusionado que usan resolveModel()/`/model` (PRP 26). */
 export const MODELS: ModelEntry[] = CURATED_MODELS
 
 export interface EffortEntry {
@@ -60,12 +54,19 @@ export function getOverrides(agent: AgentProfile): { model: string; effort: stri
   return { ...ensureOverrides(agent) }
 }
 
+/**
+ * Busca contra el catálogo FUSIONADO (curado + lo último descubierto en
+ * cache — lectura síncrona, sin red), no solo lo curado: así `/model
+ * opus-5` (o el siguiente modelo que salga) resuelve el mismo día que
+ * Anthropic lo publica, sin esperar a que alguien lo cure a mano.
+ */
 export function resolveModel(input: string): ModelEntry | null {
   const q = input.trim().toLowerCase()
+  const catalog = getModelCatalogSync().models
   return (
-    MODELS.find((m) => m.value === q) ??
-    MODELS.find((m) => m.displayName.toLowerCase() === q) ??
-    MODELS.find((m) => m.value.includes(q) || m.displayName.toLowerCase().includes(q)) ??
+    catalog.find((m) => m.value === q) ??
+    catalog.find((m) => m.displayName.toLowerCase() === q) ??
+    catalog.find((m) => m.value.includes(q) || m.displayName.toLowerCase().includes(q)) ??
     null
   )
 }
@@ -109,7 +110,8 @@ export function tryInlineCommand(
 
   if (cmd === '/model') {
     if (!arg) {
-      const list = MODELS.map((e) => `- \`${e.value}\` — ${e.displayName}${e.value === overrides.model ? t.modelActiveSuffix : ''}`).join('\n')
+      const catalog = getModelCatalogSync().models
+      const list = catalog.map((e) => `- \`${e.value}\` — ${e.displayName}${e.value === overrides.model ? t.modelActiveSuffix : ''}`).join('\n')
       return [{ type: 'result', text: t.modelsAvailable(list) }]
     }
     const entry = resolveModel(arg)
