@@ -1234,6 +1234,23 @@
       "noAverageYet": "The average line needs at least two complete years."
     }
   },
+  "autonomy": {
+    "title": "Autonomy",
+    "nav": {
+      "board": "Board",
+      "coverage": "Coverage",
+      "skills": "Skills"
+    },
+    "empty": {
+      "board": "No catalog loaded yet. The board lands in a later phase of this module.",
+      "coverage": "No coverage data yet. The status summary lands in a later phase of this module.",
+      "skills": "No catalog skills yet. This view lands in a later phase of this module."
+    },
+    "reservedMode": {
+      "title": "Family mode isn't built yet",
+      "body": "This module runs in Business mode today. Family mode (household departments on the same board) is reserved for a future phase — switch it from Settings → Modules."
+    }
+  },
   "cerebro": {
     "title": "Artificial Brain",
     "rooms": {
