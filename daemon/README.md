@@ -45,7 +45,8 @@ of the *same* installation. Set `DAEMON_ALLOW_MULTIPLE=1` to bypass the lock
 
 `POST /chat/stream` (SSE), `/chat`, `/newchat`, `/chat/live`, `/chat/ack`,
 `/chat/answer`, `/chat/interrupt`, `GET /model|/models|/efforts`,
-`GET /agents`, `GET /sessions(/:id/messages)`, `POST /tts`, `POST /synthesize`,
+`POST /models/refresh`, `GET /agents`, `GET /sessions(/:id/messages)`,
+`POST /tts`, `POST /synthesize`,
 `GET /schedule` + `POST /schedule/:id/{run|pause|resume}`,
 `GET /deck/inventory` + `POST /deck/scan` + `GET /deck/sessions/:id/transcript`
 (Command Deck, `docs/COMMAND-DECK.md` — skills/agents/crons/sessions snapshot
@@ -67,9 +68,14 @@ src/
   http/               server + SSE + routes/*
   agent/              engine (SDK query), translate (SDK→SSE contract),
                       registry + registry-core (agents.json, per-agent
-                      persona/model/effort/tools), skills (skill bundles),
-                      delegation-context (AsyncLocalStorage chain guard),
-                      turn-registry, questions, commands, system-prompt,
+                      persona/model/effort/tools), models.ts (curated model
+                      catalog + DEFAULT_MODEL — dependency-free leaf, PRP 26),
+                      model-discovery(-core).ts (cached live lookup against
+                      Anthropic /v1/models), model-catalog.ts (merges the two —
+                      a discovered id only gets appended if it's newer than the
+                      newest curated one the API recognizes), skills (skill
+                      bundles), delegation-context (AsyncLocalStorage chain
+                      guard), turn-registry, questions, commands, system-prompt,
                       tools/* (incl. delegate_to_agent)
   sessions/           chatKey→sdkSessionId store, agent-pin (/use), transcripts
   mc/                 mission-control client, complete, run-bus events
@@ -232,6 +238,16 @@ field. Unknown/absent ⇒ the registry default; nothing breaks with no
   agent's own config) — changing agent A's model never touches agent B's.
   `/effort default` resets to *that agent's* declared effort, not a global env
   value.
+- **Model catalog freshness (PRP 26)**: `GET /models` and `GET /agents/config`
+  serve `models.ts`'s curated catalog merged with whatever
+  `model-discovery.ts` last learned from Anthropic's `/v1/models` (cached 6h,
+  60s backoff on failure, `POST /models/refresh` forces an immediate re-check).
+  No `ANTHROPIC_API_KEY` ⇒ discovery is never attempted, and the response says
+  so (`discovery.ran: false`) rather than silently shrinking the catalog — the
+  curated list is always served regardless. A newly-released model can be
+  picked via `/model <id>` the same day it ships (resolved against the merged
+  catalog, no deploy needed); no agent ever switches models on its own — the
+  UI only surfaces a hint (see `docs/CAPABILITIES.md`).
 - **`/agents`** (list, marks the active one) and **`/use <id>`** (switch agent
   for this conversation) are new inline commands, available on every channel
   that reaches `tryInlineCommand` (web + Telegram). `/use` persists to
