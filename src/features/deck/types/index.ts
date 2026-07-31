@@ -116,6 +116,84 @@ export interface DeckOverview {
   mock?: boolean
 }
 
+// ── Consumo / cupo (PRP 27) ──────────────────────────────────────────────────
+//
+// El titular es el CUPO (ventanas de 5h/7d de la suscripción), no el dólar:
+// esta instalación se autentica con CLAUDE_CODE_OAUTH_TOKEN, así que
+// `costUsdEquivalent` es "lo que costaría a tarifas de API", nunca un cargo
+// real. Ver docs/COMMAND-DECK.md para el porqué completo.
+
+export interface DeckUsageWindow {
+  /** 'five_hour' | 'seven_day' | 'seven_day_opus' | 'seven_day_sonnet' | 'seven_day_oauth_apps' | el nombre de un model_scoped. */
+  window: string
+  utilization: number | null
+  resetsAt: string | null
+}
+
+export interface DeckUsageLastEvent {
+  status: 'allowed' | 'allowed_warning' | 'rejected'
+  rateLimitType?: string
+  utilization?: number
+  resetsAt?: number
+  receivedAt: string
+}
+
+export interface DeckUsageLimits {
+  /** false ⇒ no hay dato de cupo (ver `reason`) — NUNCA implica "cupo en 0". */
+  available: boolean
+  reason?: 'no-subscription' | 'sdk-unsupported' | 'probe-failed'
+  subscriptionType: string | null
+  rateLimits: DeckUsageWindow[]
+  fetchedAt: string
+  lastEvent: DeckUsageLastEvent | null
+}
+
+export interface DeckUsageModelBreakdown {
+  model: string
+  runs: number
+  costUsdEquivalent: number
+  totalInputTokens: number
+  outputTokens: number
+}
+
+export interface DeckUsageSourceBreakdown {
+  source: string
+  runs: number
+  costUsdEquivalent: number
+}
+
+export interface DeckUsageJobBreakdown {
+  jobId: string
+  runs: number
+  costUsdEquivalent: number
+}
+
+/** Payload de GET /api/deck/usage. */
+export interface DeckUsage {
+  /** null ⇒ el daemon no respondió — el resto del payload (Supabase) sigue siendo válido. */
+  limits: DeckUsageLimits | null
+  window: { from: string; to: string; days: number }
+  totals: {
+    costUsdEquivalent: number
+    /** input_tokens + cache_read + cache_creation — nunca solo input_tokens (PRP 27). */
+    totalInputTokens: number
+    outputTokens: number
+    runs: number
+  }
+  byModel: DeckUsageModelBreakdown[]
+  bySource: DeckUsageSourceBreakdown[]
+  byJob: DeckUsageJobBreakdown[]
+  coverage: {
+    /** Filas en la ventana con un blob de usage no vacío. */
+    runsWithUsage: number
+    /** Filas en la ventana SIN usage — el total de arriba es un PISO, no el total real. */
+    runsWithoutUsage: number
+    erroredRuns: number
+    /** true ⇒ la ventana tenía más de HARD_CAP_ROWS filas y se cortó — el total es un piso aún más bajo de lo normal. */
+    truncated: boolean
+  }
+}
+
 // ── Recall (PRP-06) ──────────────────────────────────────────────────────────
 
 export interface RecallHit {
