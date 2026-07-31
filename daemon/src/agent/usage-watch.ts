@@ -3,7 +3,7 @@ import { log } from '../log.js'
 import { probeUsage } from './usage-probe.js'
 import { onRateLimitEvent, type RateLimitEventRecord } from './rate-limit-store.js'
 import { usageWatchState } from './usage-watch-state.js'
-import { checkThresholds, checkImmediateEvent } from './usage-watch-core.js'
+import { checkThresholds, checkImmediateEvent, formatUsageAlert, pushEventResetsAtMs } from './usage-watch-core.js'
 import { telegramChannel } from '../channels/telegram/bot.js'
 
 // Aviso de cupo por Telegram (PRP 27) — deliberadamente NO es un cron job del
@@ -15,14 +15,9 @@ import { telegramChannel } from '../channels/telegram/bot.js'
 
 const CHECK_INTERVAL_MS = 30 * 60 * 1000
 
-function alertText(window: string, utilization: number | null, resetsAt: number | null): string {
-  const pct = utilization !== null ? `${Math.round(utilization)}%` : '?'
-  const reset = resetsAt ? ` — resetea ${new Date(resetsAt).toISOString()}` : ''
-  return `⚠️ **Cupo alto**: la ventana \`${window}\` está en ${pct}${reset}.`
-}
-
-function sendAlert(window: string, utilization: number | null, resetsAt: number | null): void {
-  void telegramChannel.broadcastToAllowed(alertText(window, utilization, resetsAt))
+/** `resetsAtMs` debe venir YA en milisegundos — ver pushEventResetsAtMs en usage-watch-core.ts. */
+function sendAlert(window: string, utilization: number | null, resetsAtMs: number | null): void {
+  void telegramChannel.broadcastToAllowed(formatUsageAlert(window, utilization, resetsAtMs))
     .catch((err) => log.warn({ err, window }, 'usage-watch: no se pudo enviar el aviso de cupo por Telegram'))
 }
 
@@ -49,7 +44,7 @@ function handleImmediateEvent(record: RateLimitEventRecord): void {
   const out = checkImmediateEvent({ state: usageWatchState.snapshot(), key, status: record.info.status })
   usageWatchState.replace(out.newState)
   if (out.shouldAlert) {
-    sendAlert(key, record.info.utilization ?? null, record.info.resetsAt ?? null)
+    sendAlert(key, record.info.utilization ?? null, pushEventResetsAtMs(record.info.resetsAt))
   }
 }
 

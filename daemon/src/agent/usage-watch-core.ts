@@ -73,3 +73,21 @@ export function checkImmediateEvent(input: CheckImmediateInput): CheckImmediateO
   if (input.state[input.key]) return { newState: input.state, shouldAlert: false }
   return { newState: { ...input.state, [input.key]: true }, shouldAlert: true }
 }
+
+/**
+ * SDKRateLimitInfo.resetsAt (from the push `rate_limit_event`) is Unix epoch
+ * SECONDS — unlike UsageProbe.rateLimits[].resetsAt (from the polled
+ * usage-probe), which is already milliseconds after Date.parse()-ing the
+ * SDK's ISO 8601 `resets_at` string. Feeding seconds straight into
+ * `new Date()` silently produces a date near 1970 instead of erroring.
+ */
+export function pushEventResetsAtMs(resetsAt: number | null | undefined): number | null {
+  return typeof resetsAt === 'number' ? resetsAt * 1000 : null
+}
+
+/** Formatea el mensaje de Telegram. `resetsAtMs` debe venir YA en milisegundos (ver pushEventResetsAtMs). */
+export function formatUsageAlert(window: string, utilization: number | null, resetsAtMs: number | null): string {
+  const pct = utilization !== null ? `${Math.round(utilization)}%` : '?'
+  const reset = resetsAtMs !== null ? ` — resetea ${new Date(resetsAtMs).toISOString()}` : ''
+  return `⚠️ **Cupo alto**: la ventana \`${window}\` está en ${pct}${reset}.`
+}
