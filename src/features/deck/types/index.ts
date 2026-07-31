@@ -219,4 +219,5 @@ export type DeckViewId =
   | 'conversations'
   | 'logs'
   | 'timeline'
+  | 'usage'
   | 'recall'

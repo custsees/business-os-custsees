@@ -32,3 +32,8 @@ export function shortDate(iso: string, locale: string): string {
 export function compactNumber(n: number, locale: string): string {
   return new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(n)
 }
+
+/** Costo-EQUIVALENTE en USD (PRP 27) — nunca "gastado", ver deck.usage.costNote. */
+export function formatUsd(n: number, locale: string): string {
+  return new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', maximumFractionDigits: n < 1 ? 4 : 2 }).format(n)
+}
