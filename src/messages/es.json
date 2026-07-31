@@ -1639,7 +1639,12 @@
       "noSkillsGranted": "Sin skills específicas",
       "noDelegation": "No delega a otros agentes",
       "fieldModelNotInCatalog": "{id} (no está en el catálogo)",
-      "modelCatalogUnavailable": "No se pudo cargar el catálogo de modelos — el daemon parece no estar disponible."
+      "modelCatalogUnavailable": "No se pudo cargar el catálogo de modelos — el daemon parece no estar disponible.",
+      "newerModelAvailable": "{model} disponible",
+      "catalogSummary": "{count} modelos · {newCount, plural, =0 {sin novedades} one {# nuevo detectado} other {# nuevos detectados}}",
+      "discoveryUnavailable": "No se pudo consultar el catálogo de Anthropic — mostrando la lista curada.",
+      "discoveryFailed": "El último intento de consultar Anthropic falló — mostrando lo curado y lo antes descubierto.",
+      "refreshModels": "Buscar modelos nuevos"
     },
     "canvasShortcuts": {
       "title": "Atajos del Canvas",

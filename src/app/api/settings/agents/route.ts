@@ -35,6 +35,7 @@ export async function GET() {
     capabilities?: { tools: string[]; skills: string[]; agentIds: string[] }
     models?: unknown[]
     efforts?: unknown[]
+    discovery?: { ran: boolean; error: string | null; fetchedAt: string | null; newCount: number }
   } | null
   const effectiveById = new Map((configData?.agents ?? []).map((a) => [a.id, a.effectiveAllowedTools] as const))
 
@@ -61,6 +62,7 @@ export async function GET() {
     capabilities: configData?.capabilities ?? { tools: [], skills: [], agentIds: agents.map((a) => a.id) },
     models: configData?.models ?? [],
     efforts: configData?.efforts ?? [],
+    discovery: configData?.discovery ?? { ran: false, error: null, fetchedAt: null, newCount: 0 },
   })
 }
 

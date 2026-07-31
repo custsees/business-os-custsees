@@ -1639,7 +1639,12 @@
       "noSkillsGranted": "No specific skills",
       "noDelegation": "Does not delegate to other agents",
       "fieldModelNotInCatalog": "{id} (not in the catalog)",
-      "modelCatalogUnavailable": "Couldn't load the model catalog — the daemon appears to be unreachable."
+      "modelCatalogUnavailable": "Couldn't load the model catalog — the daemon appears to be unreachable.",
+      "newerModelAvailable": "{model} available",
+      "catalogSummary": "{count} models · {newCount, plural, =0 {nothing new} one {# new one detected} other {# new ones detected}}",
+      "discoveryUnavailable": "Couldn't check Anthropic's catalog — showing the curated list.",
+      "discoveryFailed": "The last check against Anthropic failed — showing curated + previously discovered.",
+      "refreshModels": "Check for new models"
     },
     "canvasShortcuts": {
       "title": "Canvas Shortcuts",
