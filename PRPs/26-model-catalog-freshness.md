@@ -1,6 +1,45 @@
 # PRP 26 — Modelos al día: descubrimiento en vivo, un solo catálogo, y cero cambios silenciosos
 
-> **Status: Propuesto.** Escrito 2026-07-31. Sin implementar.
+> **Status: ✅ IMPLEMENTED (2026-07-31).** Las 10 fases landed en
+> `feat/model-catalog-freshness`. Verificado: `npm run typecheck` (app +
+> daemon), `npm run build`, `npm run i18n:lint` limpios, `npm test -w daemon`
+> 133/133 (8 tests nuevos de `model-discovery.test.ts`, 7 de
+> `model-catalog.test.ts`).
+>
+> **Paso 0 sin `ANTHROPIC_API_KEY` real** — ninguna instalación disponible en
+> esta sesión tenía la llave configurada, así que el roster curado (`opus-5`,
+> `sonnet-5`, `haiku-4-5-20251001`, `fable-5`, `opus-4-8` legacy) se armó contra
+> los ids que el propio entorno de ejecución declaraba como canónicos, no
+> inventados. Esto de paso **resolvió la ambigüedad que el PRP señalaba**: el
+> catálogo del daemon decía `claude-haiku-4-5` y `model-store.ts` decía
+> `claude-haiku-4-5-20251001` — el entorno confirma que la forma con fecha es
+> la correcta, y así quedó en `models.ts`. Un daemon con llave real corregirá
+> cualquier cosa que haya cambiado desde entonces vía el descubrimiento en vivo,
+> sin que nadie tenga que volver a tocar el roster.
+>
+> **Desviaciones del plan, todas deliberadas:**
+> - `model-discovery.ts` se partió en un núcleo puro (`model-discovery-core.ts`,
+>   sin import de `config.js`) + un wrapper delgado — el plan original no
+>   distinguía los dos archivos. Se hizo así porque **todo** test existente del
+>   daemon evita `config.js` a propósito (mismo patrón que
+>   `registry-core.ts`/`registry.ts`), para no depender de
+>   `OPENCLAW_GATEWAY_TOKEN` en el entorno de test; descubierto al auditar los
+>   8 archivos de test existentes antes de escribir el propio.
+> - `registry.test.ts` afirmaba `operator!.model === 'claude-opus-4-8'` contra
+>   `agents.example.json` — corregido a `claude-opus-5` tras subir el default
+>   de ese archivo (fase 8), no estaba listado como archivo a tocar en el plan.
+> - La ruta app-side del botón "Buscar modelos nuevos" es nueva
+>   (`/api/settings/agents/models/refresh`, no mencionada por nombre en el
+>   diseño original) — sigue el mismo patrón `forwardToDaemon` + `isOwnerOrAdmin`
+>   que el resto de `/api/settings/agents/*`.
+> - Las claves i18n nuevas (`newerModelAvailable`, `catalogSummary`,
+>   `discoveryUnavailable`, `discoveryFailed`, `refreshModels`,
+>   `fieldModelNotInCatalog`, `modelCatalogUnavailable`) landed bajo
+>   `settings.agents.*` — el namespace que `AgentsTab`/`AgentCard`/
+>   `AgentDetailModal`/`NewAgentForm` ya usan — en vez del
+>   `capabilities.agents.models.*` que el diseño sugería, siguiendo el patrón
+>   de "reusar sin renombrar" ya establecido en PRP 25 para estos mismos
+>   componentes.
 
 ## Léelo primero: el repo no tiene forma de enterarse
 
