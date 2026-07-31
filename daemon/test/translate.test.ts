@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { TurnTranslator, type AppSseEvent } from '../src/agent/translate.js'
-import { peekLastRateLimitEvent, __resetRateLimitStoreForTests } from '../src/agent/rate-limit-store.js'
+import { peekLastRateLimitEvent, onRateLimitEvent, __resetRateLimitStoreForTests } from '../src/agent/rate-limit-store.js'
 
 function collect(): { events: AppSseEvent[]; translator: TurnTranslator } {
   const events: AppSseEvent[] = []
@@ -153,4 +153,18 @@ test('rate_limit_event: no interfiere con el orden usage→result de un turno no
 
   const types = events.map((e) => e.type)
   assert.deepEqual(types, ['rate_limit', 'usage', 'result'])
+})
+
+test('rate_limit_event: los suscriptores de onRateLimitEvent se notifican en vivo (usage-watch)', () => {
+  __resetRateLimitStoreForTests()
+  const received: string[] = []
+  const unsubscribe = onRateLimitEvent((record) => received.push(record.info.status))
+  const { translator } = collect()
+
+  translator.handle({ type: 'rate_limit_event', rate_limit_info: { status: 'allowed_warning', utilization: 82 } })
+  assert.deepEqual(received, ['allowed_warning'])
+
+  unsubscribe()
+  translator.handle({ type: 'rate_limit_event', rate_limit_info: { status: 'rejected', utilization: 100 } })
+  assert.deepEqual(received, ['allowed_warning'], 'tras unsubscribe, no debe recibir más eventos')
 })

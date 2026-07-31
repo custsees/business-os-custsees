@@ -18,6 +18,7 @@ import { registerCredentialsRoutes } from './http/routes/credentials.js'
 import { registerUsageRoutes } from './http/routes/usage.js'
 import { scheduler } from './scheduler/scheduler.js'
 import { telegramChannel } from './channels/telegram/bot.js'
+import { startUsageWatch, stopUsageWatch } from './agent/usage-watch.js'
 
 // Sin esto, cualquier promesa no atrapada (fuera de los try/catch ya
 // existentes en engine.ts/handlers.ts) tumba el proceso SIN dejar rastro —
@@ -95,6 +96,7 @@ server.listen(config.PORT, () => {
   // Solo aquí, con lock + puerto nuestros, prendemos los singletons.
   scheduler.start()
   void telegramChannel.start()
+  startUsageWatch()
   log.info(
     { port: config.PORT, model: config.AGENT_MODEL, missionControl: config.MISSION_CONTROL_URL, dataDir: config.DATA_DIR },
     'business-os daemon listening',
@@ -108,6 +110,7 @@ function shutdown(signal: string) {
   log.info({ signal }, 'shutting down')
   scheduler.stop()
   void telegramChannel.stop()
+  stopUsageWatch()
   releaseLock()
   server.close(() => process.exit(0))
   // Salida dura si algo queda colgado (streams SSE abiertos, etc.)
