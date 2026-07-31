@@ -81,7 +81,9 @@ MISSION_CONTROL_TOKEN=$GATEWAY_TOKEN
 
 # ── Motor del daemon ─────────────────────────────────────────────────────────
 ANTHROPIC_API_KEY=$ANTHROPIC_KEY
-AGENT_MODEL=claude-opus-4-8
+# Espejo de DEFAULT_MODEL en daemon/src/agent/models.ts — esa es la fuente
+# real del default de fábrica (PRP 26), no lo dupliques a mano en otro lado.
+AGENT_MODEL=claude-opus-5
 AGENT_EFFORT=high
 CRON_TZ=America/Mexico_City
 DAEMON_TZ=America/Mexico_City

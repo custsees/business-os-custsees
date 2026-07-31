@@ -41,11 +41,11 @@ function dateKey(daysAgo: number): string {
 }
 
 const MOCK_AGENTS: Array<Pick<DeckAgentInfo, 'id' | 'name' | 'model' | 'effort' | 'isDefault' | 'skills' | 'canDelegateTo'>> = [
-  { id: 'operator', name: 'Operator', model: 'claude-opus-4-8', effort: 'high', isDefault: true, skills: [], canDelegateTo: ['finance-analyst', 'events-scout', 'content-writer'] },
-  { id: 'finance-analyst', name: 'Finance Analyst', model: 'claude-opus-4-8', effort: 'high', isDefault: false, skills: ['finance-analyst'], canDelegateTo: [] },
+  { id: 'operator', name: 'Operator', model: 'claude-opus-5', effort: 'high', isDefault: true, skills: [], canDelegateTo: ['finance-analyst', 'events-scout', 'content-writer'] },
+  { id: 'finance-analyst', name: 'Finance Analyst', model: 'claude-opus-5', effort: 'high', isDefault: false, skills: ['finance-analyst'], canDelegateTo: [] },
   { id: 'events-scout', name: 'Events Scout', model: 'claude-sonnet-5', effort: 'medium', isDefault: false, skills: ['local-events-scout'], canDelegateTo: [] },
   { id: 'content-writer', name: 'Content Writer', model: 'claude-sonnet-5', effort: 'medium', isDefault: false, skills: ['social-poster'], canDelegateTo: [] },
-  { id: 'ops-sentinel', name: 'Ops Sentinel', model: 'claude-haiku-4-5', effort: 'low', isDefault: false, skills: ['weekly-review', 'inbox-triage'], canDelegateTo: ['operator'] },
+  { id: 'ops-sentinel', name: 'Ops Sentinel', model: 'claude-haiku-4-5-20251001', effort: 'low', isDefault: false, skills: ['weekly-review', 'inbox-triage'], canDelegateTo: ['operator'] },
 ]
 
 const MOCK_SKILLS: Array<{ name: string; description: string; category: string; tools: string[]; source: 'shipped' | 'custom' }> = [

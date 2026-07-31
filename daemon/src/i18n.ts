@@ -57,10 +57,11 @@ const MESSAGES: Record<Locale, DaemonMessages> = {
     localeDirective: (locale) =>
       `El usuario prefiere comunicarse en "${locale}". Responde en ese idioma salvo que el usuario cambie explícitamente de idioma durante la conversación.`,
     modelDescriptions: {
-      'claude-opus-4-8': 'El más capaz para trabajo agéntico — por defecto',
+      'claude-opus-5': 'El más capaz para trabajo agéntico — por defecto',
       'claude-fable-5': 'Máxima inteligencia (Claude 5) — turnos más largos y costo mayor',
       'claude-sonnet-5': 'Rápido con calidad casi-Opus en código y agentes',
-      'claude-haiku-4-5': 'El más rápido y económico para tareas simples',
+      'claude-haiku-4-5-20251001': 'El más rápido y económico para tareas simples',
+      'claude-opus-4-8': 'Generación anterior a Opus 5 — sigue disponible, ya no es el default',
     },
     effortDescriptions: {
       low: 'Tareas cortas y sensibles a latencia',
@@ -88,10 +89,11 @@ const MESSAGES: Record<Locale, DaemonMessages> = {
     localeDirective: (locale) =>
       `The user prefers to communicate in "${locale}". Reply in that language unless the user explicitly switches languages during the conversation.`,
     modelDescriptions: {
-      'claude-opus-4-8': 'Most capable for agentic work — default',
+      'claude-opus-5': 'Most capable for agentic work — default',
       'claude-fable-5': 'Maximum intelligence (Claude 5) — longer turns, higher cost',
       'claude-sonnet-5': 'Fast with near-Opus quality for code and agents',
-      'claude-haiku-4-5': 'Fastest and cheapest for simple tasks',
+      'claude-haiku-4-5-20251001': 'Fastest and cheapest for simple tasks',
+      'claude-opus-4-8': 'Previous generation before Opus 5 — still available, no longer the default',
     },
     effortDescriptions: {
       low: 'Short, latency-sensitive tasks',

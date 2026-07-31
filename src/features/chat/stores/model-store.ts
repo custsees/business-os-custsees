@@ -26,7 +26,7 @@ export function modelDisplayName(id: string | null | undefined): string | null {
 }
 
 interface ModelState {
-  /** id canónico del modelo activo (ej. 'claude-opus-4-8'), null = aún sin resolver */
+  /** id canónico del modelo activo (ej. 'claude-opus-5'), null = aún sin resolver */
   model: string | null
   setModel: (model: string | null) => void
 }
