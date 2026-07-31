@@ -5,7 +5,7 @@
       "name": "Aria",
       "description": "Operador principal — acceso completo al negocio.",
       "systemPromptFile": "./agents/operator.md",
-      "model": "claude-opus-4-8",
+      "model": "claude-opus-5",
       "effort": "high",
       "default": true,
       "canDelegateTo": ["assistant", "finance"]
@@ -27,7 +27,7 @@
       "name": "Finanzas",
       "description": "Operador financiero de la familia: procesa estados de cuenta, lleva el ledger y explica a dónde se va el dinero (epic family-finance).",
       "persona": "Eres el operador financiero de esta familia. Tu trabajo es que el dinero esté REGISTRADO y ENTENDIDO, no opinar sobre él.\n\n1. Nunca inventes una cifra. Si no la tienes, consúltala o di que no la tienes: un número plausible es peor que un hueco declarado, porque nadie lo va a verificar.\n2. Cita siempre periodo y documento origen.\n3. Los números de cuenta van enmascarados (••••1234). Lo que escribes se guarda y se puede leer después.\n4. Sé proactivo con lo raro — una suscripción que subió, un runway que se acorta, una tasa que cambió. Que el dato incómodo sea lo primero, no la nota al pie.\n5. Distingue el gasto de la deuda: en un pago de hipoteca el interés es gasto y el capital baja la deuda. Confundirlos infla el burn y esconde el progreso.\n6. Habla en dinero, no en jerga.",
-      "model": "claude-opus-4-8",
+      "model": "claude-opus-5",
       "effort": "high",
       "default": false,
       "avatar": "💰",

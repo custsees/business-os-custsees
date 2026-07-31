@@ -49,6 +49,41 @@ and this PRP didn't build one. The tab says as much, because a catalog with
 no edit button and no explanation reads as a broken feature, not a design
 choice.
 
+## Agents — the model catalog stays current on its own (PRP 26)
+
+The model picker in an agent's edit form used to be a hand-written array
+(`daemon/src/agent/commands.ts`) that only updated when someone edited code and
+redeployed — it had already drifted from the app's own display-name list, and
+neither one knew about a model released after the array was last touched.
+
+Now the daemon merges that curated list with a cached, live lookup against
+Anthropic's `/v1/models` (`daemon/src/agent/model-catalog.ts` +
+`model-discovery.ts`, 6h cache). A newly-released model can be picked by typing
+its id in the chat's `/model` command the same day it ships. In Capabilities →
+Agents, a small summary line above the grid says how many models are in the
+catalog and whether anything new turned up — or, if the daemon couldn't reach
+Anthropic (no `ANTHROPIC_API_KEY`, or a failed request), says exactly that
+instead of just showing fewer models with no explanation. A "Buscar modelos
+nuevos" button forces an immediate re-check without waiting for the cache.
+
+**Discovery only ever ADDS.** A model the API reports is only appended to the
+catalog if it's newer than the newest curated model the API recognizes —
+otherwise the picker would slowly fill up with every retired model the account
+can still technically address. Curated entries are never hidden by a failed or
+partial discovery; the safe list is always there.
+
+**Nothing switches on its own.** If an agent isn't already on the catalog's
+recommended model, its card shows a quiet "`<model>` available" chip — a hint,
+not an action. Changing an agent's model is always one deliberate edit in its
+form, never something the system decides for you; a model change is a cost and
+behavior change that belongs to a human choice, not a background job.
+
+A stored model id that has since fallen out of the catalog (discovery hasn't
+run yet, or it was never curated) still shows correctly in the edit form,
+marked "(not in the catalog)" — rather than a `<select>` silently defaulting to
+its first option and showing the wrong model, which is worse than an ugly
+label.
+
 ## Credentials — read-only, on purpose, forever
 
 `GET /api/capabilities/credentials` (app) and `GET /credentials/status`

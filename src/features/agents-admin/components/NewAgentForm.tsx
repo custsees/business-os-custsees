@@ -46,6 +46,10 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
   const [error, setError] = useState<string | null>(null)
 
   const idValid = /^[a-z0-9-]+$/.test(form.id)
+  // Si el catálogo no cargó (daemon caído), models llega vacío: sin esto, el
+  // formulario arrancaría con model: '' y el POST se rechazaría con un error
+  // genérico de zod en vez de decir claramente qué pasó. Ver PRP 26 §7.
+  const catalogUnavailable = models.length === 0
 
   const handleCreate = async () => {
     setSaving(true)
@@ -88,7 +92,7 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
         <div className="flex items-center gap-2">
           <button
             onClick={handleCreate}
-            disabled={saving || !form.name.trim() || !idValid}
+            disabled={saving || !form.name.trim() || !idValid || catalogUnavailable}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium bg-primary/15 text-primary hover:bg-primary/20 transition-colors disabled:opacity-50 disabled:pointer-events-none"
           >
             {saving && <Loader2 size={12} className="animate-spin" />}
@@ -106,6 +110,7 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
       <p className="text-[10px] text-muted/70">{t('newAgentHint')}</p>
 
       {error && <p className="text-[11px] text-red-400/80">{error}</p>}
+      {catalogUnavailable && <p className="text-[11px] text-amber-400/80">{t('modelCatalogUnavailable')}</p>}
 
       <div className="grid grid-cols-2 gap-2">
         <div>
@@ -174,7 +179,8 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
           <select
             value={form.model}
             onChange={(e) => setForm((f) => ({ ...f, model: e.target.value }))}
-            className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
+            disabled={catalogUnavailable}
+            className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50 disabled:opacity-50"
           >
             {models.map((m) => (
               <option key={m.value} value={m.value} title={m.description}>{m.displayName}</option>

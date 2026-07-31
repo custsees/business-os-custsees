@@ -215,7 +215,7 @@ export function useChat({ sessionId, onSave, onRestoreInput, isSessionActive }: 
   // El modelo activo vive TAMBIÉN en el store compartido (header móvil/desktop).
   // Solo valores concretos propagan al store — un null local (reset a default
   // sin resolver aún) no borra la última verdad conocida de otras superficies.
-  // Se normaliza el sufijo de contexto del SDK ('claude-opus-4-8[1m]' → base)
+  // Se normaliza el sufijo de contexto del SDK ('claude-opus-5[1m]' → base)
   // para que el no-op check del picker y el match del checkmark comparen igual.
   const setCurrentModel = useCallback((model: string | null) => {
     const base = model ? model.replace(/\[[^\]]+\]$/, '') : null

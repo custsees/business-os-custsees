@@ -7,6 +7,10 @@ export interface AgentOption {
   displayName: string
   description: string
   supportsEffort?: boolean
+  /** 'curated' = tiene copy propia; 'discovered' = lo trajo el descubrimiento en vivo y aún no está curado (PRP 26). */
+  origin?: 'curated' | 'discovered'
+  /** Generación anterior — sigue siendo elegible, pero no se recomienda para agentes nuevos. */
+  legacy?: boolean
 }
 
 export interface AgentDetail {
@@ -33,6 +37,16 @@ export interface AgentCapabilities {
   tools: string[]
   skills: string[]
   agentIds: string[]
+}
+
+/** Estado del descubrimiento en vivo del catálogo de modelos (PRP 26). */
+export interface ModelDiscoveryStatus {
+  /** true = el daemon SÍ intentó preguntarle a Anthropic (con o sin éxito). false = nunca se intentó (sin API key). */
+  ran: boolean
+  error: string | null
+  fetchedAt: string | null
+  /** Cuántos modelos entraron al catálogo solo por descubrimiento (no estaban curados). */
+  newCount: number
 }
 
 export interface AgentPatch {
@@ -90,6 +104,8 @@ export function useAgentFleet() {
   const [capabilities, setCapabilities] = useState<AgentCapabilities>({ tools: [], skills: [], agentIds: [] })
   const [models, setModels] = useState<AgentOption[]>([])
   const [efforts, setEfforts] = useState<AgentOption[]>([])
+  const [discovery, setDiscovery] = useState<ModelDiscoveryStatus>({ ran: false, error: null, fetchedAt: null, newCount: 0 })
+  const [refreshingModels, setRefreshingModels] = useState(false)
 
   const refresh = useCallback(async () => {
     setLoading(true)
@@ -101,6 +117,7 @@ export function useAgentFleet() {
       setCapabilities(data.capabilities ?? { tools: [], skills: [], agentIds: [] })
       setModels(data.models ?? [])
       setEfforts(data.efforts ?? [])
+      setDiscovery(data.discovery ?? { ran: false, error: null, fetchedAt: null, newCount: 0 })
     } catch {
       // tab just shows an empty state on failure
     } finally {
@@ -111,6 +128,24 @@ export function useAgentFleet() {
   useEffect(() => {
     refresh()
   }, [refresh])
+
+  // "Buscar modelos nuevos" — fuerza al daemon a ignorar su cache de 6h y
+  // volver a preguntarle a Anthropic. No dispara un refresh() completo de la
+  // flota (los agentes ya guardados no cambian), solo refresca el catálogo.
+  const refreshModels = useCallback(async () => {
+    setRefreshingModels(true)
+    try {
+      const res = await authedFetch('/api/settings/agents/models/refresh', { method: 'POST' })
+      if (!res.ok) return
+      const data = await res.json()
+      setModels(data.models ?? [])
+      setDiscovery(data.discovery ?? { ran: false, error: null, fetchedAt: null, newCount: 0 })
+    } catch {
+      // el botón simplemente deja de girar; discovery.error ya cuenta la historia real
+    } finally {
+      setRefreshingModels(false)
+    }
+  }, [])
 
   const updateAgent = useCallback(async (id: string, patch: AgentPatch): Promise<MutationOutcome> => {
     try {
@@ -154,5 +189,5 @@ export function useAgentFleet() {
     }
   }, [refresh])
 
-  return { loading, agents, capabilities, models, efforts, refresh, updateAgent, createAgent, disableAgent }
+  return { loading, agents, capabilities, models, efforts, discovery, refreshingModels, refresh, refreshModels, updateAgent, createAgent, disableAgent }
 }
