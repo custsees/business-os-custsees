@@ -17,6 +17,7 @@ import {
   Wallet,
   Radar,
   Settings2,
+  Workflow,
 } from 'lucide-react'
 import { canAccessRoute } from '@/lib/permissions'
 import { useModules } from '@/shared/hooks/useModules'
@@ -44,6 +45,9 @@ const NAV_LINKS = [
   { href: '/draw3', labelKey: 'canvas', icon: Sparkles },
   { href: '/segundo-cerebro', labelKey: 'brain', icon: Brain },
   { href: '/finanzas', labelKey: 'finances', icon: Wallet, module: 'finances' },
+  // Autonomy-map epic (PRP 01): off by default (installation_modules), so
+  // this entry is invisible on every installation until an owner opts in.
+  { href: '/autonomia', labelKey: 'autonomy', icon: Workflow, module: 'autonomy' },
 ] as const satisfies readonly { href: string; labelKey: string; icon: unknown; module?: ModuleId }[]
 
 /**

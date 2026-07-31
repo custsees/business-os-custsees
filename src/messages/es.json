@@ -18,6 +18,7 @@
     "canvas": "Canvas",
     "brain": "Brain",
     "finances": "Finanzas",
+    "autonomy": "Autonomía",
     "ops": "Ops",
     "capabilities": "Capabilities",
     "search": "Buscar",
@@ -1754,17 +1755,22 @@
       "confirm": "Confirmar",
       "toggleAria": "Activar o desactivar {module}",
       "names": {
-        "finances": "Finanzas"
+        "finances": "Finanzas",
+        "autonomy": "Autonomía"
       },
       "descriptions": {
-        "finances": "Dinero del hogar: cuentas, movimientos, estados de cuenta y cierres mensuales."
+        "finances": "Dinero del hogar: cuentas, movimientos, estados de cuenta y cierres mensuales.",
+        "autonomy": "El mapa de despliegue de IA por departamento — qué es manual, qué es asistido y qué corre solo. Pensado para negocios, no para el hogar."
       },
       "modes": {
         "family": "Familia",
         "business": "Negocio"
       },
       "fieldMode": "Modo",
-      "fieldModeHint": "Familia agrega estados de cuenta y balance. Negocio deja el registro simple.",
+      "fieldModeHint": {
+        "finances": "Familia agrega estados de cuenta y balance. Negocio deja el registro simple.",
+        "autonomy": "Negocio muestra el tablero completo. Familia está reservado para una versión futura con departamentos del hogar."
+      },
       "fieldBaseCurrency": "Moneda base",
       "fieldBaseCurrencyHint": "La moneda en la que se calculan todos los totales, no solo cómo se muestran.",
       "confirmDisableTitle": "¿Apagar este módulo?",

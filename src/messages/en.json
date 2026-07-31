@@ -18,6 +18,7 @@
     "canvas": "Canvas",
     "brain": "Brain",
     "finances": "Finances",
+    "autonomy": "Autonomy",
     "ops": "Ops",
     "capabilities": "Capabilities",
     "search": "Search",
@@ -1754,17 +1755,22 @@
       "confirm": "Confirm",
       "toggleAria": "Enable or disable {module}",
       "names": {
-        "finances": "Finances"
+        "finances": "Finances",
+        "autonomy": "Autonomy"
       },
       "descriptions": {
-        "finances": "Household money: accounts, movements, statements and monthly closes."
+        "finances": "Household money: accounts, movements, statements and monthly closes.",
+        "autonomy": "The AI rollout map by department — what's manual, what's assisted, what runs unattended. Built for businesses, not households."
       },
       "modes": {
         "family": "Family",
         "business": "Business"
       },
       "fieldMode": "Mode",
-      "fieldModeHint": "Family adds statements and the balance sheet. Business keeps the plain ledger.",
+      "fieldModeHint": {
+        "finances": "Family adds statements and the balance sheet. Business keeps the plain ledger.",
+        "autonomy": "Business shows the full board. Family is reserved for a future household-departments version."
+      },
       "fieldBaseCurrency": "Base currency",
       "fieldBaseCurrencyHint": "The currency every total is calculated in — not just how amounts are displayed.",
       "confirmDisableTitle": "Turn off this module?",

@@ -4,8 +4,8 @@ import { isOwnerSession } from '@/lib/role-auth'
 import { createServiceClient } from '@/lib/supabase/service'
 import {
   BASE_CURRENCIES,
-  FINANCE_MODES,
   MODULE_IDS,
+  MODULE_MODES,
   getModuleStates,
   invalidateModulesCache,
   type ModuleId,
@@ -44,15 +44,20 @@ export async function PATCH(req: NextRequest) {
   }
   const { moduleId, enabled, mode, settings } = parsed.data
 
-  // Per-module validation. Kept here rather than in the zod schema because
-  // each module owns the shape of its own knobs.
+  // Generic mode validation, driven by each module's own valid-modes list
+  // (MODULE_MODES) rather than a hardcoded `moduleId === 'finances'` branch —
+  // the autonomy-map epic (PRP 01) is the second module to register modes.
+  const validModes = MODULE_MODES[moduleId]
+  if (validModes && mode != null && !(validModes as readonly string[]).includes(mode)) {
+    return NextResponse.json(
+      { error: `Invalid mode for ${moduleId}. Expected one of: ${validModes.join(', ')}` },
+      { status: 400 },
+    )
+  }
+
+  // Knobs whose shape isn't just "one of a fixed list" still need their own
+  // check. Finances is the only one today.
   if (moduleId === 'finances') {
-    if (mode != null && !(FINANCE_MODES as readonly string[]).includes(mode)) {
-      return NextResponse.json(
-        { error: `Invalid mode for finances. Expected one of: ${FINANCE_MODES.join(', ')}` },
-        { status: 400 },
-      )
-    }
     const base = settings?.base_currency
     if (base !== undefined && !(BASE_CURRENCIES as readonly string[]).includes(base as string)) {
       return NextResponse.json(
