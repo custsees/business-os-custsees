@@ -22,7 +22,13 @@ export function UsageBadge({ usage }: { usage: UsageMeta }) {
   const [expanded, setExpanded] = useState(false)
 
   const hasContext = usage.contextUsed != null && usage.contextTotal != null && usage.contextTotal > 0
-  const totalTokens = usage.inputTokens + usage.outputTokens
+  // El input "crudo" subestima masivamente cuando hay prompt caching (que es
+  // casi siempre, dado el system prompt de este agente) — la mayor parte del
+  // input real vive en cache_read/cache_creation, no en input_tokens. Nunca
+  // mostrar/sumar inputTokens solo (PRP 27).
+  const cacheTokens = (usage.cacheReadTokens ?? 0) + (usage.cacheCreationTokens ?? 0)
+  const totalInputTokens = usage.inputTokens + cacheTokens
+  const totalTokens = totalInputTokens + usage.outputTokens
 
   if (!hasContext && totalTokens === 0) return null
 
@@ -44,7 +50,7 @@ export function UsageBadge({ usage }: { usage: UsageMeta }) {
               <span className="text-muted/30">·</span>
             </>
           )}
-          <span>{t('inTokens', { n: formatTokens(usage.inputTokens) })}</span>
+          <span>{t('inTokens', { n: formatTokens(totalInputTokens) })}</span>
           <span className="text-muted/30">·</span>
           <span>{t('outTokens', { n: formatTokens(usage.outputTokens) })}</span>
           <span className="text-muted/30">·</span>

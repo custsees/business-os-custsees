@@ -32,7 +32,7 @@ export type AppSseEvent =
   | { type: 'todos_update'; todos: TodoItem[] }
   | { type: 'status'; status: string }
   | { type: 'compact'; tokensBefore?: number; tokensAfter?: number }
-  | { type: 'usage'; costUsd: number; inputTokens: number; outputTokens: number; durationMs: number; numTurns: number; model?: string; contextUsed?: number; contextTotal?: number }
+  | { type: 'usage'; costUsd: number; inputTokens: number; outputTokens: number; cacheReadTokens?: number; cacheCreationTokens?: number; durationMs: number; numTurns: number; model?: string; contextUsed?: number; contextTotal?: number }
   | { type: 'result'; text: string; terminalReason?: string }
   | { type: 'file_attachment'; url: string; filename: string; mimeType: string }
   | { type: 'model_changed'; model: string | null; display?: string; resolved?: string | null }
@@ -56,6 +56,9 @@ export interface UsageMeta {
   costUsd: number
   inputTokens: number
   outputTokens: number
+  /** Tokens leídos de cache — donde vive casi todo el input real (PRP 27, ver rawUsage.cache_read_input_tokens del SDK). Nunca graficar inputTokens solo. */
+  cacheReadTokens: number
+  cacheCreationTokens: number
   durationMs: number
   numTurns: number
   model?: string
@@ -226,6 +229,8 @@ export class TurnTranslator {
       costUsd: Number(msg.total_cost_usd ?? 0),
       inputTokens: Number(rawUsage.input_tokens ?? 0),
       outputTokens: Number(rawUsage.output_tokens ?? 0),
+      cacheReadTokens: Number(rawUsage.cache_read_input_tokens ?? 0),
+      cacheCreationTokens: Number(rawUsage.cache_creation_input_tokens ?? 0),
       durationMs: Number(msg.duration_ms ?? 0),
       numTurns: Number(msg.num_turns ?? 0),
       model: this.opts.model,

@@ -97,3 +97,28 @@ test('resultado sin texto usa los deltas acumulados como fallback', () => {
   assert.equal(result.type, 'result')
   assert.equal(result.text, 'acumulado')
 })
+
+test('usage captura los tokens de cache (no solo input/output crudos)', () => {
+  const { events, translator } = collect()
+  translator.handle({
+    type: 'result', subtype: 'success', result: 'ok',
+    total_cost_usd: 0.5, duration_ms: 1000, num_turns: 1,
+    usage: { input_tokens: 15, output_tokens: 300, cache_read_input_tokens: 12000, cache_creation_input_tokens: 800 },
+  })
+
+  const usage = events.find((e) => e.type === 'usage') as Extract<AppSseEvent, { type: 'usage' }>
+  assert.equal(usage.inputTokens, 15)
+  assert.equal(usage.cacheReadTokens, 12000)
+  assert.equal(usage.cacheCreationTokens, 800)
+  assert.equal(translator.usage?.cacheReadTokens, 12000)
+  assert.equal(translator.usage?.cacheCreationTokens, 800)
+})
+
+test('usage sin campos de cache en la respuesta cruda: default a 0, nunca undefined', () => {
+  const { events } = collect()
+  const t2 = new TurnTranslator((e) => events.push(e), {})
+  t2.handle({ type: 'result', subtype: 'success', result: 'ok', usage: { input_tokens: 1, output_tokens: 1 } })
+  const usage = events.find((e) => e.type === 'usage') as Extract<AppSseEvent, { type: 'usage' }>
+  assert.equal(usage.cacheReadTokens, 0)
+  assert.equal(usage.cacheCreationTokens, 0)
+})
