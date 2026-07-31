@@ -163,6 +163,12 @@ closes the other.
 - Verify with `npm run typecheck` and `npm run build` before declaring done.
 - Desktop caveat: web deploy and desktop app are SEPARATE builds. After changing
   code, the installed `.app` stays old until `npm run desktop:install`.
+- **Model ids**: never hand-write a Claude model id outside
+  `daemon/src/agent/models.ts` (`CURATED_MODELS` + `DEFAULT_MODEL`). Everything
+  else — the app's model picker, agent forms, the daemon's inline `/model`
+  command — reads from there (merged with a live Anthropic lookup, PRP 26).
+  `.example` config files and the Deck mock fleet are the only exceptions, and
+  they're commented as mirrors, not sources of truth.
 
 ## Known alpha gaps (be honest about these)
 

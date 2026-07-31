@@ -338,6 +338,13 @@ export function AgentDetailModal({
                   onChange={(e) => setForm((f) => ({ ...f, model: e.target.value }))}
                   className="mt-1 w-full text-xs bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                 >
+                  {/* Un <select> sin option que empate muestra la PRIMERA opción de la
+                      lista sin avisar — si el modelo guardado no está en el catálogo
+                      (descubrimiento aún no corrió, o quedó fuera), esto mentiría
+                      sobre con qué modelo corre el agente. Ver PRP 26 §7. */}
+                  {!models.some((m) => m.value === form.model) && (
+                    <option value={form.model}>{t('fieldModelNotInCatalog', { id: form.model })}</option>
+                  )}
                   {models.map((m) => (
                     <option key={m.value} value={m.value}>{m.displayName}</option>
                   ))}

@@ -3,7 +3,8 @@ import path from 'node:path'
 import { route, json } from '../server.js'
 import { registry } from '../../agent/registry.js'
 import { listSkillNames } from '../../agent/skills.js'
-import { MODELS, EFFORTS, modelDescription, effortDescription } from '../../agent/commands.js'
+import { EFFORTS, modelDescription, effortDescription } from '../../agent/commands.js'
+import { getModelCatalogFresh } from '../../agent/model-catalog.js'
 import { resolveLocale, type Locale } from '../../i18n.js'
 import { DAEMON_ALLOWLIST_IDS } from '../../agent/tools/index.js'
 import { config } from '../../config.js'
@@ -43,10 +44,11 @@ export function registerAgentRoutes(): void {
   // agent_fleet_config (Supabase) y lo lee directamente
   // /api/settings/agents en la app — este endpoint ya NO devuelve esos
   // campos, para no tener dos fuentes de verdad que puedan divergir.
-  route('GET', '/agents/config', (req, res) => {
+  route('GET', '/agents/config', async (req, res) => {
     const locale = localeFromQuery(req)
     const list = registry.list()
     const skillsDir = path.join(path.dirname(config.AGENTS_CONFIG), 'skills')
+    const catalog = await getModelCatalogFresh()
     json(res, 200, {
       agents: list.map((a) => ({ id: a.id, effectiveAllowedTools: a.effectiveAllowedTools })),
       capabilities: {
@@ -54,8 +56,9 @@ export function registerAgentRoutes(): void {
         skills: listSkillNames(skillsDir),
         agentIds: list.map((a) => a.id),
       },
-      models: MODELS.map((m) => ({ ...m, description: modelDescription(m.value, locale) })),
+      models: catalog.models.map((m) => ({ ...m, description: modelDescription(m.value, locale) })),
       efforts: EFFORTS.map((e) => ({ ...e, description: effortDescription(e.value, locale) })),
+      discovery: catalog.discovery,
     })
   })
 

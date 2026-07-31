@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { Star, Wrench, Zap, Bot } from 'lucide-react'
+import { Star, Wrench, Zap, Bot, Sparkles } from 'lucide-react'
 import type { AgentDetail } from '../hooks/useAgentFleet'
 import { AgentAvatar } from '@/shared/components/AgentAvatar'
 
@@ -9,9 +9,11 @@ interface AgentCardProps {
   agent: AgentDetail
   onOpen: () => void
   delay: number
+  /** Display name of the catalog's recommended model, when it differs from this agent's — never auto-applied, just a hint (PRP 26). */
+  recommendedModelName?: string
 }
 
-export function AgentCard({ agent, onOpen, delay }: AgentCardProps) {
+export function AgentCard({ agent, onOpen, delay, recommendedModelName }: AgentCardProps) {
   const t = useTranslations('settings.agents')
 
   return (
@@ -35,6 +37,13 @@ export function AgentCard({ agent, onOpen, delay }: AgentCardProps) {
         )}
         <span className="deck-chip shrink-0 ml-auto">{agent.model}</span>
       </div>
+
+      {recommendedModelName && (
+        <span className="flex items-center gap-1 text-[10px] text-amber-400/90 -mt-1">
+          <Sparkles size={10} />
+          {t('newerModelAvailable', { model: recommendedModelName })}
+        </span>
+      )}
 
       {agent.description ? (
         <p className="line-clamp-2 text-xs text-muted">{agent.description}</p>

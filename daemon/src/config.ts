@@ -1,6 +1,7 @@
 import 'dotenv/config'
 import path from 'node:path'
 import { z } from 'zod'
+import { DEFAULT_MODEL } from './agent/models.js'
 
 const envSchema = z.object({
   PORT: z.coerce.number().default(3099),
@@ -9,7 +10,7 @@ const envSchema = z.object({
   MISSION_CONTROL_TOKEN: z.string().optional(),
   ANTHROPIC_API_KEY: z.string().optional(),
   AGENT_NAME: z.string().default('Agent'),
-  AGENT_MODEL: z.string().default('claude-opus-4-8'),
+  AGENT_MODEL: z.string().default(DEFAULT_MODEL),
   AGENT_EFFORT: z.string().default('high'),
   AGENT_TIMEOUT_MS: z.coerce.number().default(600_000),
   AGENT_MD: z.string().optional(),

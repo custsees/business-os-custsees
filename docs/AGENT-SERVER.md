@@ -42,6 +42,7 @@ The app never runs the model itself; it forwards to your daemon.
 | `src/app/api/chat/live/route.ts` | `POST /chat/live` | Voice HUD turn |
 | `src/app/api/chat/sessions*` | `GET /sessions`, `GET /sessions/:id/messages` | SDK history |
 | `src/app/api/chat/model(s)`, `.../efforts` | `GET /model`, `/models`, `/efforts` | Model/effort selector |
+| `src/app/api/settings/agents/models/refresh/route.ts` | `POST /models/refresh` | Forces a live re-check against Anthropic's model catalog, bypassing the 6h cache — "Buscar modelos nuevos" in Capabilities → Agents (PRP 26) |
 | `src/app/api/chat/agents/route.ts` | `GET /agents` | Declared agent fleet, **filtered by the requester's role** (`src/lib/agent-access.ts`) — one synthesized default agent when `daemon/agents.json` is absent. Feeds the header's `AgentPicker`, hidden when ≤1 agent is visible. |
 | `src/app/api/chat/tts/route.ts` | `POST /tts` | Default TTS |
 | `src/app/api/cron*` | scheduler HTTP (`list/run/pause/resume`) | Cron monitor |

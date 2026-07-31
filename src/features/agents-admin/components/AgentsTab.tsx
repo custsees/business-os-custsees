@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react'
 import { useTranslations } from 'next-intl'
-import { Plus } from 'lucide-react'
+import { Plus, RefreshCw } from 'lucide-react'
 import { useAgentFleet } from '../hooks/useAgentFleet'
 import { AgentCard } from './AgentCard'
 import { AgentDetailModal } from './AgentDetailModal'
@@ -14,7 +14,7 @@ import { useCapabilitiesParams } from '@/features/capabilities/hooks/useCapabili
 export function AgentsTab() {
   const t = useTranslations('settings.agents')
   const tLib = useTranslations('deck.library')
-  const { loading, agents, capabilities, models, efforts, updateAgent, createAgent, disableAgent } = useAgentFleet()
+  const { loading, agents, capabilities, models, efforts, discovery, refreshingModels, refreshModels, updateAgent, createAgent, disableAgent } = useAgentFleet()
   const { params, setParams } = useCapabilitiesParams('agents')
 
   const q = params.get('q') ?? ''
@@ -26,6 +26,9 @@ export function AgentsTab() {
   const isCreating = params.get('action') === 'new'
 
   const modelOptions = useMemo(() => models.map((m) => ({ id: m.value, label: m.displayName })), [models])
+  // Primer modelo NO-legacy del catálogo — el que se sugiere para agentes que
+  // todavía usan uno anterior. Nunca se aplica solo (PRP 26 §6): solo un chip.
+  const recommendedModel = useMemo(() => models.find((m) => !m.legacy), [models])
 
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase()
@@ -58,7 +61,7 @@ export function AgentsTab() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-1.5">
         <p className="text-xs text-muted">{t('subtitle')}</p>
         <button
           type="button"
@@ -67,6 +70,25 @@ export function AgentsTab() {
         >
           <Plus size={14} />
           {t('newAgent')}
+        </button>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 mb-3 text-[11px] text-muted">
+        <span>
+          {!discovery.ran
+            ? t('discoveryUnavailable')
+            : discovery.error
+              ? t('discoveryFailed')
+              : t('catalogSummary', { count: models.length, newCount: discovery.newCount })}
+        </span>
+        <button
+          type="button"
+          onClick={refreshModels}
+          disabled={refreshingModels}
+          className="flex items-center gap-1 text-primary hover:text-primary/80 transition-colors disabled:opacity-50"
+        >
+          <RefreshCw size={11} className={refreshingModels ? 'animate-spin' : ''} />
+          {t('refreshModels')}
         </button>
       </div>
 
@@ -130,6 +152,9 @@ export function AgentsTab() {
                   agent={agent}
                   delay={i * 40}
                   onOpen={() => setParams({ item: agent.id })}
+                  recommendedModelName={
+                    recommendedModel && agent.model !== recommendedModel.value ? recommendedModel.displayName : undefined
+                  }
                 />
               ))}
             </div>

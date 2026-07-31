@@ -52,7 +52,7 @@ test('agents.example.json: cada perfil se resuelve con su persona', () => {
   assert.notEqual(operator!.personaFragment, assistant!.personaFragment)
 
   // model/effort declarados explícitamente ⇒ no cae al fallback.
-  assert.equal(operator!.model, 'claude-opus-4-8')
+  assert.equal(operator!.model, 'claude-opus-5')
   assert.equal(assistant!.model, 'claude-sonnet-5')
 
   // operator no declara `tools` ⇒ sin restricción (undefined, compat hacia atrás).
