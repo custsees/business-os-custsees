@@ -2,19 +2,19 @@ import type { AppSseEvent } from './translate.js'
 import { messages, type Locale } from '../i18n.js'
 import { registry, type AgentProfile } from './registry.js'
 import { agentPinStore } from '../sessions/agent-pin.js'
+import { CURATED_MODELS, type ModelEntry } from './models.js'
 
-export interface ModelEntry {
-  value: string
-  displayName: string
-  supportsEffort?: boolean
-}
+export type { ModelEntry } from './models.js'
 
-export const MODELS: ModelEntry[] = [
-  { value: 'claude-opus-4-8', displayName: 'Opus 4.8', supportsEffort: true },
-  { value: 'claude-fable-5', displayName: 'Fable 5', supportsEffort: true },
-  { value: 'claude-sonnet-5', displayName: 'Sonnet 5', supportsEffort: true },
-  { value: 'claude-haiku-4-5', displayName: 'Haiku 4.5', supportsEffort: false },
-]
+/**
+ * Catálogo curado, sin descubrimiento (PRP 26). Los comandos inline (/model,
+ * /use) y `resolveModel()` solo necesitan poder RESOLVER un id conocido, no
+ * fusionar con lo que Anthropic reporte en vivo — eso vive en
+ * model-catalog.ts, que sí mezcla esto con model-discovery.ts para las rutas
+ * HTTP (/models, /agents/config). Mantener MODELS como el curado puro evita
+ * que un comando de texto dependa de una llamada de red.
+ */
+export const MODELS: ModelEntry[] = CURATED_MODELS
 
 export interface EffortEntry {
   value: string
