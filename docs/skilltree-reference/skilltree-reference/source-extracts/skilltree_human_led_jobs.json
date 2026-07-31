@@ -1,0 +1,457 @@
+{
+  "source": "SkillTree · skilltree.altari.ai · CHART view",
+  "extracted": "2026-07-31",
+  "scope": "All HUMAN-LED jobs across all 7 department tabs",
+  "lane_definition": "Human-led — 'A person drives it.'",
+  "note": "The human-led lane holds two different kinds of job. (1) ALWAYS-ON: 4 per department, no wave or stage, permanently outside the rollout. (2) STAGED: sit inside the rollout grid with a wave and stage, and carry the full Replaces / ladder / assisting-skills detail — these are human-owned jobs that AI supports rather than replaces.",
+  "departments": [
+    "Sales",
+    "Deals",
+    "Marketing",
+    "Operations",
+    "Intelligence",
+    "Customer",
+    "Back Office"
+  ],
+  "archetypes": {
+    "Strategy": "Directional bets. A person owns the call; the agents execute against it.",
+    "Relationships": "Trust that transfers human to human. AI preps context and touchpoints, a person holds the relationship.",
+    "Quality": "The last read on taste and accountability before something ships under your name.",
+    "Judgment": "A discretionary call with real downside. AI lays out options and trade-offs, a person decides.",
+    "Taste": "Whether it feels right. AI generates to the pattern; the on-brand/off-brand line stays human."
+  },
+  "total_human_led_jobs": 36,
+  "counts_by_department": {
+    "Sales": 4,
+    "Deals": 5,
+    "Marketing": 4,
+    "Operations": 5,
+    "Intelligence": 5,
+    "Customer": 7,
+    "Back Office": 6
+  },
+  "always_on_jobs": [
+    {
+      "department": "Sales",
+      "team": "Strategy",
+      "archetype": "Strategy",
+      "name": "Offer & positioning",
+      "what_it_does": "The core promise · who you serve, the problem you solve, and how you frame the value. Sharp positioning is a judgment call that sets the ceiling on everything downstream.",
+      "why_it_stays_human": "This sets the direction the rest of the system executes against. A person owns the bet · the agents run the plays once the call is made.",
+      "type": "always-on"
+    },
+    {
+      "department": "Sales",
+      "team": "Relationships",
+      "archetype": "Relationships",
+      "name": "Key-account relationships",
+      "what_it_does": "Trust, rapport, and the long game with the accounts that matter most. People buy from people · this stays human by design.",
+      "why_it_stays_human": "Trust transfers human to human. AI preps the context and every touchpoint, but the relationship itself is yours to hold.",
+      "type": "always-on"
+    },
+    {
+      "department": "Sales",
+      "team": "Quality",
+      "archetype": "Quality",
+      "name": "Brand-voice & final approvals",
+      "what_it_does": "The final read before anything ships · tone, taste, and the call on whether it sounds like you. AI drafts, you sign off.",
+      "why_it_stays_human": "The last read on taste and accountability. AI drafts to the standard · a person decides what is good enough to ship.",
+      "type": "always-on"
+    },
+    {
+      "department": "Sales",
+      "team": "Strategy",
+      "archetype": "Strategy",
+      "name": "Deal strategy on big accounts",
+      "what_it_does": "Reading the room, sequencing stakeholders, and shaping the deal on the accounts where the number is large enough to warrant a human owner.",
+      "why_it_stays_human": "This sets the direction the rest of the system executes against. A person owns the bet · the agents run the plays once the call is made.",
+      "type": "always-on"
+    },
+    {
+      "department": "Deals",
+      "team": "Relationships",
+      "archetype": "Relationships",
+      "name": "Closing the Deal",
+      "what_it_does": "The actual ask, the room read, and the final yes stay with a person. AI preps the artifacts and the brief, but trust is transferred human to human.",
+      "why_it_stays_human": "Trust transfers human to human. AI preps the context and every touchpoint, but the relationship itself is yours to hold.",
+      "type": "always-on"
+    },
+    {
+      "department": "Deals",
+      "team": "Judgment",
+      "archetype": "Judgment",
+      "name": "Discounting & Concessions",
+      "what_it_does": "What to give away to win a deal is a strategic call with margin and precedent at stake. The model can suggest anchors, but the concession is the founder's to make.",
+      "why_it_stays_human": "A discretionary call with real downside. AI lays out the options and the trade-offs · a person owns the decision.",
+      "type": "always-on"
+    },
+    {
+      "department": "Deals",
+      "team": "Strategy",
+      "archetype": "Strategy",
+      "name": "Strategic Account Calls",
+      "what_it_does": "Which whale to chase, which deal to walk from, and how hard to push live in a person's read of the long game, not in pipeline math.",
+      "why_it_stays_human": "This sets the direction the rest of the system executes against. A person owns the bet · the agents run the plays once the call is made.",
+      "type": "always-on"
+    },
+    {
+      "department": "Deals",
+      "team": "Quality",
+      "archetype": "Quality",
+      "name": "Proposal Final Sign-Off",
+      "what_it_does": "Nothing branded reaches a prospect without a human eye on the framing, the price, and the promise. Taste and accountability stay with the founder.",
+      "why_it_stays_human": "The last read on taste and accountability. AI drafts to the standard · a person decides what is good enough to ship.",
+      "type": "always-on"
+    },
+    {
+      "department": "Marketing",
+      "team": "Taste",
+      "archetype": "Taste",
+      "name": "Brand Voice & Taste",
+      "what_it_does": "The final call on whether a piece sounds like you and earns the post. AI drafts to the pattern, but the line between on-brand and off stays a human judgment.",
+      "why_it_stays_human": "Whether it feels right is a human call. AI generates to the pattern · the line between on-brand and off stays yours.",
+      "type": "always-on"
+    },
+    {
+      "department": "Marketing",
+      "team": "Strategy",
+      "archetype": "Strategy",
+      "name": "Content Strategy & Bets",
+      "what_it_does": "Which narratives to chase, which pillars to push this quarter, and which trends to ignore. The big directional bets that the whole engine then executes against.",
+      "why_it_stays_human": "This sets the direction the rest of the system executes against. A person owns the bet · the agents run the plays once the call is made.",
+      "type": "always-on"
+    },
+    {
+      "department": "Marketing",
+      "team": "Relationships",
+      "archetype": "Relationships",
+      "name": "Sponsor Relationships",
+      "what_it_does": "Negotiating deals and protecting trust with brand partners. The handshake, the pushback, and the long-term relationship can't be automated.",
+      "why_it_stays_human": "Trust transfers human to human. AI preps the context and every touchpoint, but the relationship itself is yours to hold.",
+      "type": "always-on"
+    },
+    {
+      "department": "Marketing",
+      "team": "Quality",
+      "archetype": "Quality",
+      "name": "Final Publish Approval",
+      "what_it_does": "The go/no-go before anything reaches the audience under your name. Reputation risk means a human signs off on what actually ships.",
+      "why_it_stays_human": "The last read on taste and accountability. AI drafts to the standard · a person decides what is good enough to ship.",
+      "type": "always-on"
+    },
+    {
+      "department": "Operations",
+      "team": "Judgment",
+      "archetype": "Judgment",
+      "name": "Scope & Trade-off Calls",
+      "what_it_does": "Deciding what to build, what to cut, and where the line of done sits is a commercial judgment call that shapes margin and the relationship. AI scaffolds and ships, but a human owns the scope.",
+      "why_it_stays_human": "A discretionary call with real downside. AI lays out the options and the trade-offs · a person owns the decision.",
+      "type": "always-on"
+    },
+    {
+      "department": "Operations",
+      "team": "Relationships",
+      "archetype": "Relationships",
+      "name": "Client Trust & Escalations",
+      "what_it_does": "When delivery slips or an incident hits a real client, the apology, the reset, and the hard conversation stay human. Trust through the quiet stretches is held by a person, not a status bot.",
+      "why_it_stays_human": "Trust transfers human to human. AI preps the context and every touchpoint, but the relationship itself is yours to hold.",
+      "type": "always-on"
+    },
+    {
+      "department": "Operations",
+      "team": "Strategy",
+      "archetype": "Strategy",
+      "name": "Architecture Decisions",
+      "what_it_does": "Choosing the stack, the integration shape, and the data model for a build is a one-way-door decision. AI executes the pattern, but the architecture taste stays with the operator.",
+      "why_it_stays_human": "This sets the direction the rest of the system executes against. A person owns the bet · the agents run the plays once the call is made.",
+      "type": "always-on"
+    },
+    {
+      "department": "Operations",
+      "team": "Quality",
+      "archetype": "Quality",
+      "name": "Final Ship Approval",
+      "what_it_does": "The last look before a system goes live to a paying client is a reputation call. QA flags and verifies, but the sign-off that it's good enough to ship belongs to a human.",
+      "why_it_stays_human": "The last read on taste and accountability. AI drafts to the standard · a person decides what is good enough to ship.",
+      "type": "always-on"
+    },
+    {
+      "department": "Intelligence",
+      "team": "Strategy",
+      "archetype": "Strategy",
+      "name": "What to research next",
+      "what_it_does": "Deciding which accounts, verticals, and questions are worth the dig is a bet on where the business is going. AI answers the question; a human picks which questions matter.",
+      "why_it_stays_human": "This sets the direction the rest of the system executes against. A person owns the bet · the agents run the plays once the call is made.",
+      "type": "always-on"
+    },
+    {
+      "department": "Intelligence",
+      "team": "Judgment",
+      "archetype": "Judgment",
+      "name": "Reading between the lines",
+      "what_it_does": "Knowing what a funding round or org reshuffle actually means for a deal is pattern-matching born of scars. The signal is automated; the so-what stays human.",
+      "why_it_stays_human": "A discretionary call with real downside. AI lays out the options and the trade-offs · a person owns the decision.",
+      "type": "always-on"
+    },
+    {
+      "department": "Intelligence",
+      "team": "Relationships",
+      "archetype": "Relationships",
+      "name": "Making the warm intro",
+      "what_it_does": "AI can find the shortest path into an account, but the actual ask trades on a personal relationship and reputation no agent can spend.",
+      "why_it_stays_human": "Trust transfers human to human. AI preps the context and every touchpoint, but the relationship itself is yours to hold.",
+      "type": "always-on"
+    },
+    {
+      "department": "Intelligence",
+      "team": "Quality",
+      "archetype": "Quality",
+      "name": "Trusting the call",
+      "what_it_does": "When verified research still contradicts a gut read, someone has to own the final judgment before money or reputation rides on it.",
+      "why_it_stays_human": "The last read on taste and accountability. AI drafts to the standard · a person decides what is good enough to ship.",
+      "type": "always-on"
+    },
+    {
+      "department": "Customer",
+      "team": "Relationships",
+      "archetype": "Relationships",
+      "name": "Renewal Negotiation",
+      "what_it_does": "The actual renewal and upsell conversation is a relationship and a deal, not a workflow. AI can time and tee it up, but a person owns the price, the terms, and the trust.",
+      "why_it_stays_human": "Trust transfers human to human. AI preps the context and every touchpoint, but the relationship itself is yours to hold.",
+      "type": "always-on"
+    },
+    {
+      "department": "Customer",
+      "team": "Relationships",
+      "archetype": "Relationships",
+      "name": "Strategic Accounts",
+      "what_it_does": "The handful of accounts that define the business need a named human owner who knows their politics and roadmap · these relationships are the moat, not a queue item.",
+      "why_it_stays_human": "Trust transfers human to human. AI preps the context and every touchpoint, but the relationship itself is yours to hold.",
+      "type": "always-on"
+    },
+    {
+      "department": "Customer",
+      "team": "Taste",
+      "archetype": "Taste",
+      "name": "Community Voice",
+      "what_it_does": "The personality, culture, and judgment calls that make a community feel alive can't be templated · a human sets the tone and decides which moments to celebrate.",
+      "why_it_stays_human": "Whether it feels right is a human call. AI generates to the pattern · the line between on-brand and off stays yours.",
+      "type": "always-on"
+    },
+    {
+      "department": "Customer",
+      "team": "Judgment",
+      "archetype": "Judgment",
+      "name": "Save Calls",
+      "what_it_does": "When an account is genuinely about to churn, the rescue is a human-to-human conversation · AI surfaces the risk, but a person makes the save.",
+      "why_it_stays_human": "A discretionary call with real downside. AI lays out the options and the trade-offs · a person owns the decision.",
+      "type": "always-on"
+    },
+    {
+      "department": "Back Office",
+      "team": "Judgment",
+      "archetype": "Judgment",
+      "name": "Hiring Decisions",
+      "what_it_does": "AI can source and screen, but the actual call on who joins the team is a founder's read on character and fit that stays human.",
+      "why_it_stays_human": "A discretionary call with real downside. AI lays out the options and the trade-offs · a person owns the decision.",
+      "type": "always-on"
+    },
+    {
+      "department": "Back Office",
+      "team": "Quality",
+      "archetype": "Quality",
+      "name": "Compliance Sign-Off",
+      "what_it_does": "Final responsibility for legal filings and entity obligations carries personal liability, so a human signs off even when the calendar is automated.",
+      "why_it_stays_human": "The last read on taste and accountability. AI drafts to the standard · a person decides what is good enough to ship.",
+      "type": "always-on"
+    },
+    {
+      "department": "Back Office",
+      "team": "Relationships",
+      "archetype": "Relationships",
+      "name": "Banking Relationships",
+      "what_it_does": "Opening accounts, negotiating terms, and the trust with banks and the accountant are relationship calls a person owns.",
+      "why_it_stays_human": "Trust transfers human to human. AI preps the context and every touchpoint, but the relationship itself is yours to hold.",
+      "type": "always-on"
+    },
+    {
+      "department": "Back Office",
+      "team": "Strategy",
+      "archetype": "Strategy",
+      "name": "Spend Authority",
+      "what_it_does": "What the business actually spends money on, and where to cut, is a strategic taste call that the founder keeps despite full visibility being automated.",
+      "why_it_stays_human": "This sets the direction the rest of the system executes against. A person owns the bet · the agents run the plays once the call is made.",
+      "type": "always-on"
+    }
+  ],
+  "staged_jobs": [
+    {
+      "department": "Deals",
+      "team": "Pipeline Ops",
+      "name": "Win/Loss Analysis",
+      "wave": 2,
+      "stage": "Capture",
+      "what_it_does": "Tag why deals close or die; feed patterns back into targeting.",
+      "replaces": "Paying full tuition for every lost deal and keeping none of the lesson. Most teams can’t say why their last five losses died beyond “price” · which is almost never the real reason.",
+      "why_it_stays_human": "The losing seller writes the first draft of why · then someone who wasn’t in the deal reads it skeptically. Self-reported loss reasons are where pipelines lie to themselves most fluently.",
+      "current_rung": "Manual",
+      "manual": "A shrug, a “they went another direction”, and the same mistake next quarter.",
+      "assisted": "Every closed deal gets tagged with a structured reason, drawn from the transcripts and thread history rather than the seller’s memory; patterns compile quarterly.",
+      "autonomous": "Loss patterns surface as they form · a vertical going cold, an objection trending up, a competitor winning on the same line · and feed straight back into targeting and the objection library.",
+      "assisting_skills": [
+        "Reactivation Specialist"
+      ],
+      "tools": "",
+      "how_to_run": "The taxonomy is the build: eight to twelve fixed reasons, forced choice, free text optional · uncategorized losses are unanalyzable losses. Mine the call transcripts, not the seller’s recollection; the real reason is usually said out loud somewhere in the second call. The trap is collecting tags and never closing the loop · the analysis only pays when it changes the ICP, the pitch, or the price.",
+      "type": "staged",
+      "archetype": null
+    },
+    {
+      "department": "Operations",
+      "team": "Knowledge",
+      "name": "SOP Generation",
+      "wave": 3,
+      "stage": "Generate",
+      "what_it_does": "Turn delivered work into reusable playbooks.",
+      "replaces": "The expertise that walks out the door with whoever did the work. Every delivered project contains a repeatable playbook · and without this node, you rebuild it from scratch the next time, at full cost, forever.",
+      "why_it_stays_human": "A person owns this by design. AI handles the prep and the drafts around it · the judgment stays human.",
+      "current_rung": "Manual",
+      "manual": "The process lives in the head of whoever did it last. Documentation is a thing you’ll do when things calm down.",
+      "assisted": "After a project ships, the agent drafts the playbook from the actual work · context files, transcripts, what was built · and a human edits it into the canonical version.",
+      "autonomous": "Repeated work patterns get flagged and drafted into SOPs automatically; the playbook library grows as a byproduct of delivery.",
+      "assisting_skills": [
+        "Playbook Writer"
+      ],
+      "tools": "",
+      "how_to_run": "Write SOPs from evidence, not memory · the context files and transcripts record what actually happened, including the failure modes a human would forget to mention. The second delivery of any service type is the moment to extract the playbook: once is an event, twice is a pattern. The trap is writing aspirational SOPs describing how work should happen instead of how it demonstrably did · those get ignored by everyone, including their author.",
+      "type": "staged",
+      "archetype": null
+    },
+    {
+      "department": "Intelligence",
+      "team": "People",
+      "name": "Network Mapping",
+      "wave": 1,
+      "stage": "Foundation",
+      "what_it_does": "Who knows whom · paths into a target account.",
+      "replaces": "Cold outreach to accounts where a warm path already existed. A warm intro converts at multiples of cold · and most founders can’t name their second-degree reach into any given target.",
+      "why_it_stays_human": "The map is AI’s; the ask is yours. Spending relationship capital · who to ask, for what, when · is judgment no agent should exercise, because the cost of a clumsy ask lands on a human relationship.",
+      "current_rung": "Manual",
+      "manual": "Scrolling mutual connections and hoping a name rings a bell.",
+      "assisted": "Paths into a target account mapped from your CRM, call history, and public graphs · ranked by strength, with a drafted intro ask per path.",
+      "autonomous": "Every new target account arrives with its warm-path map attached; relationship data refreshes as calls and emails accumulate.",
+      "assisting_skills": [
+        "Relationship Mapper"
+      ],
+      "tools": "",
+      "how_to_run": "Your own data is the graph · CRM contacts, meeting attendees, email threads · long before any external tool. Build the convention of logging who-knows-whom in the knowledge base and the map compounds. Rank paths by real interaction recency, not connection count: a coffee last month beats a connection from 2019.",
+      "type": "staged",
+      "archetype": null
+    },
+    {
+      "department": "Customer",
+      "team": "Success",
+      "name": "Renewals & Expansion",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "what_it_does": "Time renewal conversations and spot upsell openings.",
+      "replaces": "Renewals discovered two weeks out and handled in a panic, plus the expansion revenue nobody asked for because nobody noticed the account had outgrown its plan.",
+      "why_it_stays_human": "Renewal and upsell conversations are human, full stop. AI decides when and arms the talker · timing, account history, the expansion angle. The ask itself never automates.",
+      "current_rung": "Manual",
+      "manual": "A calendar reminder set at signing, if anyone remembered.",
+      "assisted": "Renewals surface 90 days out with health context and a drafted opener; usage patterns flag accounts ready for the expansion conversation.",
+      "autonomous": "Every account carries a renewal runway and an expansion readiness signal; the owner gets the play, the timing, and the talking points · and decides whether to run it.",
+      "assisting_skills": [
+        "Customer Success Manager"
+      ],
+      "tools": "",
+      "how_to_run": "The 90-day rule is the whole game: a renewal conversation started early is a planning session, started late it’s a negotiation. Expansion signals live in usage data · seats maxed, limits hit, new teams appearing · so wire this to whatever Health Scoring reads. The trap: leading the renewal call with price. Lead with the value ledger · what they got this year · and let the number follow.",
+      "type": "staged",
+      "archetype": null
+    },
+    {
+      "department": "Customer",
+      "team": "Community",
+      "name": "Member Spotlights",
+      "wave": 3,
+      "stage": "Generate",
+      "what_it_does": "Find and celebrate member wins · the retention engine.",
+      "replaces": "The retention engine nobody runs because it’s nobody’s job: member wins scroll past unnoticed, and the people most likely to renew never get told they matter.",
+      "why_it_stays_human": "A person owns this by design. AI handles the prep and the drafts around it · the judgment stays human.",
+      "current_rung": "Manual",
+      "manual": "A shout-out when the founder happens to see something good.",
+      "assisted": "Wins, milestones, and standout posts surfaced weekly from community activity; spotlight drafts ready in the house voice for a human to personalize and post.",
+      "autonomous": "A standing spotlight cadence runs itself · candidates ranked by story strength, drafts queued, posted on schedule with a human glance.",
+      "assisting_skills": [
+        "Community Manager"
+      ],
+      "tools": "",
+      "how_to_run": "A spotlighted member renews, posts more, and recruits · it’s the cheapest retention play in the tree. Ask permission before celebrating anyone publicly; a surprise spotlight on a private win burns trust. The trap: spotlighting only the whales. Celebrating a small win from a quiet member moves the whole room; celebrating the same three power users is just a leaderboard.",
+      "type": "staged",
+      "archetype": null
+    },
+    {
+      "department": "Customer",
+      "team": "Community",
+      "name": "Event Coordination",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "what_it_does": "Run the AMAs, calls, and spotlights on a cadence the community can count on.",
+      "replaces": "The community that goes quiet because the AMAs and calls stopped happening · running events is a part-time job nobody owns.",
+      "why_it_stays_human": "A person owns this by design. AI handles the prep and the drafts around it · the judgment stays human.",
+      "current_rung": "Manual",
+      "manual": "Events happen sporadically when someone remembers to organise one.",
+      "assisted": "The agent schedules the cadence, drafts the promo, sends reminders, and preps the run-of-show for each session.",
+      "autonomous": "The event calendar runs on rails · scheduled, promoted, reminded, and recapped, with the human just showing up to host.",
+      "assisting_skills": [
+        "Community Manager"
+      ],
+      "tools": "Cal.com",
+      "how_to_run": "A community lives on rhythm · members stay for the next thing on the calendar. This runs the AMAs, calls, and spotlights on a dependable cadence so the room always has a reason to come back.",
+      "type": "staged",
+      "archetype": null
+    },
+    {
+      "department": "Back Office",
+      "team": "Records",
+      "name": "Entity Compliance",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "what_it_does": "Filings and obligations per entity, tracked and scheduled.",
+      "replaces": "Missed filings, and what they cost: late penalties, a suspended entity, or a frozen bank account discovered the week you need it. Multi-entity founders carry a deadline list nobody actually maintains.",
+      "why_it_stays_human": "Filings get signed by a human, full stop. AI tracks, prepares, and nags · it never submits anything with legal weight on its own.",
+      "current_rung": "Manual",
+      "manual": "The accountant emails you something urgent and you learn a deadline existed.",
+      "assisted": "Every entity’s obligations · filings, renewals, tax dates, license deadlines · tracked in one calendar with lead-time alerts and prepared checklists.",
+      "autonomous": "The system watches the obligations, drafts the routine paperwork, and escalates with everything assembled; humans sign and submit.",
+      "assisting_skills": [
+        "Records Administrator"
+      ],
+      "tools": "",
+      "how_to_run": "Build the obligation register per entity first · jurisdiction, filing, frequency, deadline, who files it · straight from your accountant and registered agent, not from memory. Alerts at 30, 14, and 3 days, with the longest lead on anything requiring a third party. The trap: tracking only tax. Trade licenses, registered agents, visa renewals, and substance requirements kill entities just as dead.",
+      "type": "staged",
+      "archetype": null
+    },
+    {
+      "department": "Back Office",
+      "team": "Talent",
+      "name": "Candidate Sourcing",
+      "wave": 1,
+      "stage": "Foundation",
+      "what_it_does": "Find and rank candidates for open roles across platforms.",
+      "replaces": "A recruiter’s 20–25% placement fee, or 10+ founder-hours per role scrolling profiles · which is why most small companies hire from whoever happened to apply.",
+      "why_it_stays_human": "A person owns this by design. AI handles the prep and the drafts around it · the judgment stays human.",
+      "current_rung": "Manual",
+      "manual": "Post the job, pray, hire the least-bad applicant in week six.",
+      "assisted": "A real role scorecard drives searches across platforms; candidates come back ranked against it with reasons, not vibes.",
+      "autonomous": "Open roles run standing searches; new matches land scored and deduped, outreach drafted, pipeline always warm before the seat is empty.",
+      "assisting_skills": [
+        "Talent Coordinator"
+      ],
+      "tools": "",
+      "how_to_run": "The scorecard is the whole build: outcomes the role must deliver, must-have evidence, disqualifiers · written before the first search, stored where agents read it. Rank on demonstrated work over keyword density; titles lie, portfolios don’t. The trap is sourcing for the résumé you’d recognize instead of the outcome you need · the scorecard exists to stop that.",
+      "type": "staged",
+      "archetype": null
+    }
+  ]
+}
