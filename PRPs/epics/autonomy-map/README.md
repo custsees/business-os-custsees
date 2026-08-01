@@ -1,6 +1,6 @@
 # Epic: Autonomy Map — the AI rollout board for businesses
 
-> **Status: 🚧 IN PROGRESS (updated 2026-08-01).** Written from the owner's ask:
+> **Status: ✅ DONE (updated 2026-08-01).** Written from the owner's ask:
 > bring the SkillTree-style capability map (`docs/skilltree-reference/`) into
 > this app as a **business-only module** — a browsable map of AI jobs-to-be-done
 > across departments, showing which ones this installation actually runs.
@@ -11,14 +11,13 @@
 > agreement. **D0 (the name) is resolved by implementation: `Autonomía` /
 > `/autonomia` / module id `autonomy` — shipped and merged in PRP 01.**
 >
-> **Progress: PRPs 01-03 merged to `main` (PRs #23-#25). PRP 04 and PRP 05 are
-> implemented and pushed (PRs #26, #27) but not yet merged** — each PRP in this
-> epic ships as its own PR per the house "one PR per phase" convention, merged
-> only after the owner reviews it (this repo runs the owner's real family
-> installation, so `main` only ever contains reviewed work). See each PRP file's
-> own status line for exactly what's verified and what still needs a live
-> browser check. PRPs 06-08 (fleet linkage, agent API, docs/a11y/QA) are written
-> but not started.
+> **Progress: All PRPs (01-08) are implemented and merged.** 
+> See each PRP file's own status line for exactly what's verified.
+> **Known alpha gaps (not verified live):** The full browser click-through 
+> (search dimming, drawer focus trap, keyboard nav, responsive layout at 1440/900/390, 
+> both themes rendered) due to DPAPI limitation; a genuine second `member`-role user 
+> exercising the read-only board live; the Tauri desktop build for this specific surface; 
+> and a real agent chat turn exercising the three new MCP daemon tools.
 
 Today this app knows *what it does* — a fleet of agents, three skills, a handful
 of crons, a board of tasks. It has no answer to **"what else could it be doing,

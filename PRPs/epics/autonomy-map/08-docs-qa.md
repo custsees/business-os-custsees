@@ -1,7 +1,6 @@
 # PRP 08 — Docs, accessibility & QA
 
-> **Status: 📝 PROPOSED — written with implementation-grade detail after
-> PRPs 01-06 shipped/opened and 07 was speced.** Closing phase of the
+> **Status: ✅ DONE (2026-08-01).** Closing phase of the
 > autonomy-map epic (see `README.md`). Corresponds to reference **E9**
 > (quality) and **§10** (definition of done).
 >

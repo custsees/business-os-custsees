@@ -49,5 +49,10 @@ Use these numbers as test fixtures — they are verified against the live source
 2. **The job content is SkillTree's copy.** Whether we ship it verbatim,
    paraphrase, or use only the structure is unresolved — see §9 of the build
    reference. Settle it before EPIC E1.
+   **Update (PRP 08):** This folder is a build-time brief ONLY. The deployed 
+   autonomy module (`/autonomia`, see `docs/AUTONOMY-MAP.md`) ships 100% 
+   original prose (D3). This reference material must never be deployed 
+   to a client installation. MAP view is a deferred epic that will use the 
+   `skilltree_map_rebuild_spec.md` when built.
 
 Extracted from skilltree.altari.ai on 2026-07-31.

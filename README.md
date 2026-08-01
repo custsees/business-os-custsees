@@ -40,6 +40,7 @@ En la práctica:
 | **Settings** | `/settings` | Perfil, push, atajos, tema, **idioma** (es/en, ver [`docs/I18N.md`](docs/I18N.md)) |
 | **Artificial Brain** | `/segundo-cerebro` | Segundo cerebro: Neuronas (grafo de tu conocimiento curado + síntesis) + Acciones (actividad y costo de tus crons). Ver [`docs/ARTIFICIAL-BRAIN.md`](docs/ARTIFICIAL-BRAIN.md) |
 | **Finanzas** | `/finanzas` | Finanzas familiares AI-first, con dos puertas de entrada: le HABLAS a tu agente, o le sueltas el **PDF del estado de cuenta** (banco, tarjeta, inversion, hipoteca, credito de auto) y el agente lo convierte en movimientos. La UI es espejo de solo lectura, navegada por rieles: resumen, movimientos, documentos, balance, cierres y cobros fijos. Se puede **apagar por instalacion** y su moneda base es configurable. Ver [`docs/FINANCES.md`](docs/FINANCES.md) |
+| **Autonomía** | `/autonomia` | Tablero en vivo de migración de procesos manuales a autónomos para negocios. Ver [`docs/AUTONOMY-MAP.md`](docs/AUTONOMY-MAP.md) |
 
 Todo corre también **offline-first** en la desktop (Tauri): snapshot local +
 sync al reconectar.

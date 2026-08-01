@@ -58,7 +58,7 @@ dollars"), `GET /healthz`.
 
 ## What it calls back (daemon → app)
 
-`/api/openclaw/event` (run bus), `/api/openclaw/action` (board), `/api/chat/complete`
+`/api/openclaw/event` (run bus), `/api/openclaw/action` (board, autonomy catalog, job linkage), `/api/chat/complete`
 (turn persistence), `/api/calendar/agent`, `/api/finanzas`, `/api/notifications/send`.
 
 ## Layout
@@ -79,7 +79,7 @@ src/
                       newest curated one the API recognizes), skills (skill
                       bundles), delegation-context (AsyncLocalStorage chain
                       guard), turn-registry, questions, commands, system-prompt,
-                      tools/* (incl. delegate_to_agent),
+                      tools/* (incl. delegate_to_agent, autonomy tools),
                       rate-limit-store.ts (last SDK rate_limit_event, PRP 27),
                       usage-probe(-core).ts (cached 5-min probe of the SDK's
                       experimental usage/rate-limit endpoint),
@@ -92,7 +92,7 @@ src/
   channels/telegram/  grammY bot + handlers + markdown→HTML
   voice.ts media.ts   Groq STT / ElevenLabs TTS + Telegram downloads
   security*.ts        injection scan (log-only) + external-data preamble
-skills/               shipped skill bundles (finance-analyst), committed —
+skills/               shipped skill bundles (finance-analyst, autonomy-map), committed —
                       not per-deployment config like agents.json/crons.json
 test/                 golden tests (translate, security, format, registry, skills)
 ```
