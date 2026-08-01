@@ -54,6 +54,14 @@ Each package leaves the combined system runnable: app (`npm run dev`) + daemon
 - `PRPs/completed/epics/` — closed epics (see below), each still in its own
   subfolder with its own `README.md` + ordered sub-PRPs.
 
+## Epics in flight (`epics/`)
+
+Not yet done. Moves to `completed/epics/` when every sub-PRP has shipped.
+
+| Epic | Goal |
+|---|---|
+| [epics/autonomy-map/](epics/autonomy-map/) | **Proposed.** A business-only board of AI jobs-to-be-done — 7 departments × 165 jobs on a matrix of autonomy level × rollout stage, rebuilt from the reference pack in `docs/skilltree-reference/` in this app's design system. Ships as a new `installation_modules` module that is **off by default** (families don't get it; nothing existing changes), with per-installation shared status/notes and — the part the source has no concept of — each job optionally **linked to the real skill/agent/cron in this installation that implements it**, so "live" is evidenced by actual invocation counts rather than a ticked checkbox. All prose is rewritten in `es`+`en` (the source's copy never ships). The agent operates it via `query_jobs`/`update_job_status`/`link_job`, and "build this job" opens a prefilled brief that files work under a real board project. CHART view only — the radial MAP view is a deferred, separate go/no-go. 8 PRPs. |
+
 ## Epics (post-v1, grouped under `completed/epics/`)
 
 Larger bodies of work that build on the v1 daemon. Each epic folder has its own
