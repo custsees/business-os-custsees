@@ -6,7 +6,7 @@
     },
     "deals": {
       "name": "Deals",
-      "sub": "[content pending — PRP 03]"
+      "sub": "Everything between a reply and a signature — replies, calls, proposals, and the pipeline itself."
     },
     "marketing": {
       "name": "Marketing",
@@ -82,8 +82,8 @@
     },
     "call-prep-researcher": {
       "name": "Call Prep Researcher",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Assembles a one-page brief ahead of any meeting — who is on the call, what their company does, the relationship history pulled from records and past work, open items likely to resurface, and a proposed goal for the conversation.",
+      "requires": "Cal (optional — degrades gracefully)"
     },
     "campaign-operations-manager": {
       "name": "Campaign Operations Manager",
@@ -147,8 +147,8 @@
     },
     "contracts-coordinator": {
       "name": "Contracts Coordinator",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Gets a services agreement out the door the moment a deal gets a verbal yes, while that yes is still fresh.",
+      "requires": "No API keys"
     },
     "conversion-copywriter": {
       "name": "Conversion Copywriter",
@@ -167,8 +167,8 @@
     },
     "dm-fulfillment-specialist": {
       "name": "DM Fulfillment Specialist",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Closes out the promise made in a comment-triggered content post — someone comments a keyword, this delivers whatever was offered.",
+      "requires": "Instagram (optional — degrades gracefully)"
     },
     "data-enrichment-specialist": {
       "name": "Data Enrichment Specialist",
@@ -177,13 +177,13 @@
     },
     "deal-debrief-analyst": {
       "name": "Deal Debrief Analyst",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Picks up a call transcript the instant a meeting wraps and turns it into outcomes, action items, and updated deal status.",
+      "requires": "Fireflies (optional — degrades gracefully)"
     },
     "deal-room-producer": {
       "name": "Deal Room Producer",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Pulls together everything a prospect needs before saying yes — proposal, scope, evidence, pricing, common questions — into a single organized, easy-to-share page per opportunity.",
+      "requires": "No API keys"
     },
     "deliverability-manager": {
       "name": "Deliverability Manager",
@@ -232,8 +232,8 @@
     },
     "inbound-response-manager": {
       "name": "Inbound Response Manager",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Owns everything that arrives unprompted — a form submission, an email, a DM. Drafts a quick acknowledgment, reads the content for budget, fit, and urgency, and places it in a ranked queue before anyone opens the inbox.",
+      "requires": "No API keys"
     },
     "inbox-manager": {
       "name": "Inbox Manager",
@@ -277,13 +277,13 @@
     },
     "meeting-booking-coordinator": {
       "name": "Meeting Booking Coordinator",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Closes the gap between someone agreeing to talk and an actual slot on the calendar, trading the fewest possible messages for a confirmed booking.",
+      "requires": "Cal (optional — degrades gracefully)"
     },
     "meeting-intelligence-engineer": {
       "name": "Meeting Intelligence Engineer",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Guarantees a conversation is never simply lost — every call gets captured, written up, and filed somewhere it can be found again.",
+      "requires": "Fireflies, Grain, Otter (optional — degrades gracefully)"
     },
     "newsletter-editor": {
       "name": "Newsletter Editor",
@@ -292,8 +292,8 @@
     },
     "outbound-inbox-manager": {
       "name": "Outbound Inbox Manager",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Reads incoming replies to outbound campaigns, sorts each one into a category — interested, pushback, referral, not right now, hard no, auto-reply — and drafts a response, sending calendar links straight to anyone who says yes.",
+      "requires": "Instantly (optional — degrades gracefully)"
     },
     "outbound-scriptwriter": {
       "name": "Outbound Scriptwriter",
@@ -312,8 +312,8 @@
     },
     "pipeline-operations-manager": {
       "name": "Pipeline Operations Manager",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Keeps deal records accurate — deduped, normalized, stages that reflect reality — and turns that clean data into something a person can act on.",
+      "requires": "No API keys"
     },
     "playbook-writer": {
       "name": "Playbook Writer",
@@ -327,13 +327,13 @@
     },
     "pricing-analyst": {
       "name": "Pricing Analyst",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Builds the numeric case behind a quote before it gets presented — anchors, phased structures, and a return-on-investment comparison.",
+      "requires": "No API keys"
     },
     "proposal-writer": {
       "name": "Proposal Writer",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Takes what happened on a sales call and turns it into a structured proposal draft the same day, shaped the way deals in this business actually close.",
+      "requires": "No API keys"
     },
     "prospect-research-analyst": {
       "name": "Prospect Research Analyst",
@@ -352,8 +352,8 @@
     },
     "reactivation-specialist": {
       "name": "Reactivation Specialist",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Picks back up the deals everyone stopped chasing, working them on a patient, spaced schedule rather than a single last-ditch email.",
+      "requires": "No API keys"
     },
     "records-administrator": {
       "name": "Records Administrator",
@@ -407,8 +407,8 @@
     },
     "solutions-engineer": {
       "name": "Solutions Engineer",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Converts a discovery conversation into a working visual prototype the same day, well ahead of any formal proposal.",
+      "requires": "Fireflies (optional — degrades gracefully)"
     },
     "support-answerer": {
       "name": "Support Answerer",
@@ -677,231 +677,231 @@
     },
     "deals--reply-classification": {
       "name": "Reply Classification",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Read incoming replies and tag each one — interested, pushback, referral, not now, hard no.",
+      "replaces": "The habit of compulsively checking an inbox out of fear of missing something. At real volume a person can easily go half a business day without noticing a hot reply, and response speed is the single biggest lever in outbound.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Whoever runs the campaign reads every reply personally, often late at night.",
+        "assisted": "Replies get tagged automatically into categories, with a draft response sitting ready for someone to approve.",
+        "autonomous": "Interested replies land on the calendar within minutes, common pushback gets a library answer, and only the unusual cases need a person."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "This is the piece that lets outbound scale past a single shared inbox. Build the objection library from real threads — once a few dozen have been classified, the categories settle down and drafts stop needing edits. Multi-location or franchise operations tend to feel the absence of this the most."
     },
     "deals--hot-lead-routing": {
       "name": "Hot-Lead Routing",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Send an interested reply straight to the calendar and the pipeline without delay.",
+      "replaces": "The window an interested reply spends unread while the prospect cools off. Enthusiasm has a short half-life, and someone who hears back the following day is far less likely to convert than someone who hears back right away.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "The hot reply sits buried behind dozens of unrelated messages, treated no differently than a newsletter.",
+        "assisted": "An interested reply gets flagged, pushed to whoever owns the deal, and comes pre-loaded with a ready-to-send booking message.",
+        "autonomous": "A hot reply skips the queue entirely — a calendar link goes out, a deal record is created at the right stage, the owner is notified, all before anyone has actually read the thread."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Wire this directly into both the calendar and the deal tracker in one step, so an interested reply turns into a confirmed time and a live pipeline entry rather than just an alert someone might notice. Keep the trigger conservative — one bad alert a day trains people to tune out all of them."
     },
     "deals--meeting-booking": {
       "name": "Meeting Booking",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Propose available times, confirm the booking, and follow up on anyone who does not show.",
+      "replaces": "The back-and-forth of several messages just to land on a time — momentum a deal cannot really afford to lose — plus the no-shows that nobody ever circles back to.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Asking what times work, over and over, across several separate messages.",
+        "assisted": "Available slots get pulled from a live calendar and proposed automatically, with the booking confirmed once someone picks one.",
+        "autonomous": "An interested reply gets offered a time in the very first response, and anyone who misses the call is automatically pulled into a recovery sequence."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Connect this to real availability with buffer time built in, not an idealized calendar nobody can actually keep. The no-show recovery sequence alone justifies building this — most teams simply let those slots disappear."
     },
     "deals--referral-capture": {
       "name": "Referral Capture",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Notice a hand-off reply — someone pointing to a colleague — and act on the introduction right away.",
+      "replaces": "Warm introductions that quietly disappear — a prospect mentions a colleague in a different department, and the reply sits unanswered until the moment has passed.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Someone reads the referral, intends to follow up, and it slips their mind.",
+        "assisted": "Any reply pointing to someone else gets flagged, a request for the introduction gets drafted, and the new contact gets added to the pipeline.",
+        "autonomous": "A referral reply gets detected, the introduction request gets drafted, and a new lead record gets created and assigned without anyone touching the inbox."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Referral-sourced deals tend to close roughly twice as fast as cold ones, and they are also where most pipelines leak the most — they show up as a throwaway line buried in a reply. Catching them the moment they arrive is the whole point."
     },
     "deals--speed-to-lead": {
       "name": "Speed-to-Lead",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Acknowledge and engage any inbound lead within minutes of arrival.",
+      "replaces": "A form submission that sits for a day or two before anyone responds. Leads reached within five minutes convert far better than leads reached the next day, and most teams still measure their response time in days rather than minutes.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "The form gets filled Tuesday, a reply goes out Thursday, and by then the prospect already signed with someone faster.",
+        "assisted": "Every inbound lead gets a personal-sounding acknowledgment within minutes, referencing what they actually asked, with a person looped in for the real conversation.",
+        "autonomous": "A first response, a qualifying question, and a booking link all go out inside five minutes, any time of day — the team wakes up to scheduled calls instead of raw submissions."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "The first message has exactly two jobs: prove a real read of what was submitted, and open the next step. Quote something specific from what they wrote — a reply that mirrors their own words beats any template. If a message could have gone out without anyone reading the submission, that is the signal to rebuild it."
     },
     "deals--lead-qualification": {
       "name": "Lead Qualification",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Parse intake answers and score inbound leads before a person ever looks at them.",
+      "replaces": "A half-hour discovery call spent on someone who should never have gotten one. An unqualified call is the most expensive way to learn there was never any budget.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Anyone who books gets a call, and four minutes in, it turns out they are a student with a question.",
+        "assisted": "Intake answers get parsed and scored against the ICP — budget, fit, urgency — with a suggested route (book, nurture, decline) before a person looks.",
+        "autonomous": "Strong-fit leads land straight on the calendar, borderline ones move into a nurture sequence, and weak fits get a polite pass — with no person triaging any of it by hand."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "The intake form is where the real work happens: three questions that actually predict a close — budget range, the problem in their own words, timeline — and the scoring becomes almost trivial. Score against the pattern of actual past wins, not an aspirational profile. Do not over-filter early on — log every automatically declined lead and review the list monthly until the line can be trusted."
     },
     "deals--comment-cta-fulfillment": {
       "name": "Comment-CTA Fulfillment",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Spot keyword comments on a post and deliver the promised asset by direct message.",
+      "replaces": "Manually messaging a link to hundreds of commenters — which in practice means either burning an entire evening on it or breaking the promise to the exact people who raised their hand.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "The first thirty messages go out by hand, then energy runs out and everyone after that gets nothing.",
+        "assisted": "Comments containing the trigger word are caught on each post, and the offered resource goes out by direct message from a queue a person keeps an eye on.",
+        "autonomous": "A comment-triggered post runs the whole loop unattended — catching the keyword, sending the resource, capturing an email, and tagging the lead by what they asked for, regardless of volume or time of day."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "This job is the connective tissue between content and the pipeline — a comment is a raised hand, the DM is how it gets captured, and the asset is the reason for the exchange. Require an email before releasing the asset and the content itself starts feeding the CRM directly. Do not stop at delivery — tag every lead by which asset they asked for, since that tag becomes useful targeting data everywhere downstream."
     },
     "deals--inbox-triage": {
       "name": "Inbox Triage",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Sort inbound email and DMs into categories — client, lead, brand deal, noise.",
+      "replaces": "A person functioning as a manual sorting machine, spending real time each day just figuring out what each message even is before any actual work can begin, with the urgent items lost in the pile.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Everything sits unread, everything feels urgent, and the client email from Tuesday finally gets noticed on Friday.",
+        "assisted": "Every inbound email and DM gets tagged the moment it arrives — client, lead, brand deal, admin, noise — with anything requiring a reply surfaced first.",
+        "autonomous": "Sorting happens continuously with no person involved — noise gets filtered out entirely, leads move to the pipeline, client notes attach to the right project, and the day gets worked from a ranked list rather than a raw inbox."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Triage only works if the tag actually triggers something — otherwise it is just a label. Leads should route to the pipeline, client items to their project, noise to the archive. Start with no more than five categories — precision beats granularity here. Keep a weekly check on anything tagged noise, since one misfiled client email can cost more than the whole system saves."
     },
     "deals--pre-call-briefing": {
       "name": "Pre-Call Briefing",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Assemble a brief before every call — who is on it, their company, history, goals, and talking points.",
+      "replaces": "The last-minute rush before a call, or the worse alternative — showing up unprepared and asking things a quick look at the company's own site would have answered.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "A quick scan of someone's profile in the waiting room right before the call starts.",
+        "assisted": "A one-page brief arrives before every call: who, company, history, the last conversation, open threads, and a suggested goal.",
+        "autonomous": "Briefs generate automatically off the calendar for every external meeting, with no one needing to trigger it."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "This pulls context from the deal tracker, past call recordings, and email threads. Value builds over time — by the third conversation, this brief knows the relationship better than most people would recall unaided."
     },
     "deals--call-capture": {
       "name": "Call Capture",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Record, transcribe, and file every meeting without anyone having to remember to do it.",
+      "replaces": "Notes that were never taken, decisions nobody wrote down, and the recurring argument about what was actually agreed.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "A pen, a notepad, and whatever gets remembered.",
+        "assisted": "Every meeting gets recorded and transcribed through a notetaking tool, filed by client.",
+        "autonomous": "Transcripts flow automatically into a shared knowledge base and become readable context for every other job in the system."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "This is the single cheapest, highest-leverage piece of the whole map — a notetaker subscription plus a consistent filing convention. Every job across Deals and Operations gets sharper the day this turns on. If only one thing gets built this month, it should be this."
     },
     "deals--post-call-debrief": {
       "name": "Post-Call Debrief",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Pull outcomes, action items, and deal updates straight out of a call transcript.",
+      "replaces": "The half hour of admin after every call that either eats into selling time or just never happens at all.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Action items live in someone's memory until they quietly stop being remembered.",
+        "assisted": "A transcript turns into outcomes, action items, and deal-stage updates, drafted within minutes of the call ending.",
+        "autonomous": "The CRM updates on its own, tasks get assigned automatically, and a follow-up email is already sitting in drafts."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Pair this with automatic follow-up drafting — a recap should reach the prospect while the call is still fresh in their mind. A same-day follow-up measurably beats a next-day one, and this makes same-hour effortless."
     },
     "deals--follow-up-drafting": {
       "name": "Follow-Up Drafting",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Get a recap of next steps out the door before the conversation fades from memory.",
+      "replaces": "A recap that arrives two days late, if it arrives at all. Momentum leaks out of a deal in the space between the call ending and the follow-up landing, and that space is almost always just the seller running short on time.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Sending the recap tonight becomes sending it Thursday, which becomes an apologetic \"circling back on our chat last week.\"",
+        "assisted": "Within minutes of the call ending, a draft recap appears pulled from the transcript — what got agreed, next steps, who owns each one — sitting ready in drafts for a quick check and a send.",
+        "autonomous": "Every external call produces its own follow-up automatically; a person only edits the occasional detail, and same-hour recaps become the default."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Speed is what makes this work — a recap sent within the hour lands while the call still feels recent, and it quietly frames how the conversation gets remembered on your terms. Keep it short: decisions made, next steps with names and dates attached, one line looking forward. Do not let this turn into a transcript summary — a recap should move the deal forward, not just record the meeting."
     },
     "deals--demo-prototyping": {
       "name": "Demo Prototyping",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Convert what came up in discovery into a clickable prototype ahead of the following meeting.",
+      "replaces": "The two-week gap after discovery where deals quietly go cold. A prototype sent the same day collapses the whole \"is this even possible\" conversation.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "A follow-up deck, whenever it eventually gets made.",
+        "assisted": "Discovery notes turn into a working prototype plus a send-ready message on the same day, with a person reviewing before it goes out.",
+        "autonomous": "Every discovery call automatically triggers a prototype draft, and a person just picks which ones are worth polishing and sending."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Show the buyer their end state before a formal proposal even exists — that is the play. The next call stops being a persuasion exercise and turns into a scoping conversation. The underlying skill pulls a brief straight from a transcript, chooses the right format, and drafts the message that goes with it."
     },
     "deals--proposal-generation": {
       "name": "Proposal Generation",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Generate a branded proposal, rendered as a PDF, straight from the context of a call.",
+      "replaces": "Several hours per proposal, and for firms responding to formal tenders, sometimes a couple of full days per response — often the actual bottleneck standing between the business and revenue.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Open the last proposal, swap the logo and a few details, hope nothing else needed changing.",
+        "assisted": "Call context turns into a drafted proposal in the house template, rendered as a branded PDF, with a person adjusting scope and price.",
+        "autonomous": "A proposal draft generates from the deal record the instant it reaches proposal stage, matched against the closest past win."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Template matching is what makes this work — the strongest past proposals become the pattern the system draws from. Build the brand template once and every future proposal renders off it automatically. Firms in architecture and professional services routinely run entire bid teams on what this one job replaces."
     },
     "deals--deal-room-assembly": {
       "name": "Deal Room Assembly",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Spin up a tracked, password-protected space per prospect.",
+      "replaces": "A PDF proposal that gets forwarded into a black hole. A tracked space shows exactly who opened what and when — intelligence a static PDF simply cannot provide.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "An attachment buried somewhere in an email thread.",
+        "assisted": "A protected space gets set up per prospect from a template, carrying the branded proposal, scope, proof points, and pricing.",
+        "autonomous": "A space generates automatically per deal, with engagement data feeding straight back into the pipeline — including which stakeholder read the pricing page twice."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Forwardability is the whole point — the internal champion sells the deal onward with a link, not an attachment. Per-stakeholder access links turn raw open data into an actual map of who is involved."
     },
     "deals--pricing-support": {
       "name": "Pricing Support",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Model anchor points, phased structures, and return-on-investment comparisons for each deal.",
+      "replaces": "Picking a number by feel and discounting under pressure before anyone even pushed back. The math and phase-structuring that justifies a meaningfully higher number takes real time — done properly on big deals, skipped on everything else.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "A number gets picked live on the call, wobbles under any pushback, and gets discounted before anyone even asked.",
+        "assisted": "For each deal: anchor comparisons, a phased structure, and return-on-investment math modeled from the discovery conversation — a few defensible options with reasoning attached, ready before the pricing discussion.",
+        "autonomous": "By the time a deal reaches proposal stage, its pricing model already exists — similar past wins, a suggested starting number, a phase breakdown — leaving a person to pick rather than build it from zero."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Compare against what the alternative actually costs, not against the effort that went into the work — sizing a number next to a salary, a retainer, or the ongoing cost of the problem is what makes it land as reasonable. Break the offer into phases so saying yes the first time is low-risk, and let results earn the rest of the relationship."
     },
     "deals--crm-hygiene": {
       "name": "CRM Hygiene",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Keep records deduplicated, fields consistent, and stages honest.",
+      "replaces": "The chunk of records that are duplicates, dead, or simply wrong — and every report, forecast, and automation quietly built on top of that bad data. Poor hygiene taxes every job downstream of it.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "The same company sitting in the system three separate times, a deal frozen on one stage since spring, and a dashboard nobody believes anymore.",
+        "assisted": "Likely duplicates, stalled stages, and gaps in required fields get surfaced on a recurring basis with a suggested correction, and a person signs off on merging them.",
+        "autonomous": "Deduplication and normalization run in the background continuously, aging deals nudge their owner automatically, and every new record gets shaped to standard the moment it is created — no separate cleanup effort required, ever."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Everything downstream in pipeline operations — reports, forecasts, win-back efforts — reads off these same records and absorbs whatever is wrong with them, which makes this the unglamorous foundation the rest depends on. Write down, in plain language, what evidence actually justifies advancing a deal's stage, and let the tooling hold that line automatically. A once-a-quarter cleanup sprint does not really work — the data starts drifting again within weeks of being fixed."
     },
     "deals--pipeline-reporting": {
       "name": "Pipeline Reporting",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Turn the week's pipeline activity into a short digest — movement, stalls, and what is likely to close soon.",
+      "replaces": "The Monday-morning hour of assembling pipeline status by hand — or the more common shortcut, running the business off whatever the founder happens to remember the pipeline looking like.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Someone scrolls through the deal tracker right before the meeting and describes it out loud from memory.",
+        "assisted": "A digest lands automatically each week covering movement, stalled deals, and near-term closes, built around what changed rather than a plain snapshot.",
+        "autonomous": "The summary compiles and distributes on its own, calls out anything unusual between one edition and the next, and can answer a one-off pipeline question whenever asked — turning the meeting into a discussion of a document that already exists."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Report what changed, not just the current state — \"what's different since last week\" is basically the whole value, and a static snapshot is just a screenshot dressed up. Include a stalled-deals section sorted by days since last contact; it tends to be the most actionable line in the whole report. Keep the format identical every week — one page, same layout — so deviations stand out instead of blending into the noise."
     },
     "deals--reactivation": {
       "name": "Reactivation",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Bring dormant deals back to life and win back lost ones on a set schedule.",
+      "replaces": "Revenue sitting quietly in the graveyard of stalled deals. Most pipelines carry a meaningful sum in \"went quiet\" deals that nobody ever systematically revisits.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "An old prospect crosses someone's mind at random, often nowhere near work.",
+        "assisted": "Stalled deals get surfaced periodically with a re-opening message drafted around where things were left and something fresh to lead with.",
+        "autonomous": "Any deal that goes quiet automatically enters a patient, spaced-out revival track, with replies routing straight back into the pipeline."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "A revival message only works if it carries something genuinely new — a recent build, a result from their industry, a changed offer. A message that just says hello again is filler, not a real attempt. This tends to be the least expensive pipeline a business can generate, since the underlying leads were already paid for once."
     },
     "marketing--performance-mining": {
       "name": "Performance Mining",
@@ -1613,51 +1613,51 @@
     },
     "deals--objection-response": {
       "name": "Objection Response",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Draft answers to common pushback from a tuned library of past responses.",
+      "replaces": "Reinventing the same handful of comebacks over and over. Every outbound motion runs into the same objections — price, timing, already have a vendor, send more info — and most people answer each one slightly worse than the time before.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Retyping the best answer from memory, a little different every time, usually softer with repetition.",
+        "assisted": "Any classified objection gets a drafted response pulled from a tuned library — the strongest past answer, adapted to the current thread — queued for approval.",
+        "autonomous": "Known objections get an automatic library response on approve-and-send; genuinely new objections route to a person, and whatever answer wins gets added to the library."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Pull the library from conversations that actually ended in a signed deal rather than borrowing lines from a generic playbook — a real reply consistently beats a textbook one. A handful of recurring objections usually account for most of what comes up; write a single strong answer for each pairing of objection and offer, and resist the urge to add more."
     },
     "deals--objection-library": {
       "name": "Objection Library",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Pull recurring objections out of every recorded call and turn the strongest counters into a shared reference.",
+      "replaces": "Objection-handling knowledge that lives only inside the head of the best closer on the team — and leaves the building the day they do.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Every new hire relearns the same objections from scratch, and not particularly well.",
+        "assisted": "Recorded calls get mined for objections, grouped into clusters, and the rebuttal that actually moved a deal forward gets drafted from real transcripts.",
+        "autonomous": "The library keeps itself current as new calls come in — fresh objections surface, and weak rebuttals get flagged and rewritten automatically."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Recordings turn into a resource that keeps getting more valuable over time. It looks at which pushback actually came up and which reply was on the call right before a deal moved forward, so the answers are grounded in what has worked rather than guessed at."
     },
     "deals--agreement-drafting": {
       "name": "Agreement Drafting",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Produce the services agreement the instant a deal gets a verbal yes.",
+      "replaces": "The days-long gap between a verbal yes and actual paperwork, where enthusiasm quietly dies. Also the cost of legal review on every single agreement drafted from scratch instead of off one approved template.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Digging up the last client's contract, swapping the name, and missing one leftover reference buried in a later clause.",
+        "assisted": "As soon as a deal gets a spoken yes, the contract pulls together from what is on file — who is involved, what is covered, cost, terms — dropped into the version legal already signed off on, ready for a person to check and route for signature.",
+        "autonomous": "Moving a deal to closed-won triggers the agreement, sends it for e-signature, and follows up on anything unsigned — a person only steps in for non-standard terms."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Get the paperwork out on the same day someone says yes out loud — enthusiasm fades fast, and every extra day of silence gives room for second thoughts to creep in. Run the master template past a lawyer once, and from then on the job is filling in details, never drafting new legal language per deal."
     },
     "deals--forecasting": {
       "name": "Forecasting",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Weight the pipeline by probability into an actual revenue forecast.",
+      "replaces": "Revenue surprises in both directions. A founder's gut-feel number tends to reflect hope more than probability, and the gap between the two is often exactly the runway nobody realized was missing.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Total the open pipeline, apply a hopeful multiplier, and present the result as a forecast.",
+        "assisted": "Open deals get weighted by their stage, how long they have been open, and recent engagement into a monthly number, with the reasoning behind it laid out for anyone to challenge.",
+        "autonomous": "The forecast updates itself as deals move, learns from its own past misses, and flags the gap between its number and the owner's gut number — which is usually where the real story is."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Keep a running comparison of predicted versus actual results from the start — trust in the model comes from being checkable over time, and even a short track record beats debating methodology in the abstract. Give more weight to behavior signals — activity, momentum, how long something has sat in a stage — than to the stage label alone, which mostly reflects what a seller was hoping would happen."
     },
     "marketing--image-generation": {
       "name": "Image Generation",
@@ -1997,15 +1997,15 @@
     },
     "deals--win-loss-analysis": {
       "name": "Win/Loss Analysis",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
-      "why_it_stays_human": "[content pending — PRP 03]",
+      "what_it_does": "Tag why deals close or fall through, and feed those patterns back into targeting.",
+      "replaces": "Paying the full cost of every lost deal without keeping any of the lesson. Most teams cannot explain their last several losses beyond \"price,\" which is almost never the actual reason.",
+      "why_it_stays_human": "Whoever lost the deal writes the first account of what happened, and that account benefits from a second, more skeptical read by someone who was not in the room. Self-reported loss reasons are where a pipeline lies to itself most convincingly.",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "A shrug, a vague \"they went with someone else,\" and the identical mistake shows up again next quarter.",
+        "assisted": "A structured reason gets attached to every closed deal based on what the transcripts and message history actually show, rather than what the seller remembers, and those tags get rolled up every quarter.",
+        "autonomous": "As soon as enough losses share a shape — one segment cooling off, one objection showing up more often, one competitor repeatedly winning the same type of deal — that pattern gets surfaced and pushed straight into how targeting and the objection library work."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Skip the seller's own recollection and go straight to what was actually said on the call — the real reason a deal died is usually spoken out loud somewhere in that second conversation, even if it never makes it into a CRM note."
     },
     "operations--sop-generation": {
       "name": "SOP Generation",
@@ -2141,7 +2141,7 @@
     },
     "deals--closing-the-deal": {
       "name": "Closing the Deal",
-      "what_it_does": "[content pending — PRP 03]",
+      "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
       "ladder": {
@@ -2153,7 +2153,7 @@
     },
     "deals--discounting-concessions": {
       "name": "Discounting & Concessions",
-      "what_it_does": "[content pending — PRP 03]",
+      "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
       "ladder": {
@@ -2165,7 +2165,7 @@
     },
     "deals--strategic-account-calls": {
       "name": "Strategic Account Calls",
-      "what_it_does": "[content pending — PRP 03]",
+      "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
       "ladder": {
@@ -2177,7 +2177,7 @@
     },
     "deals--proposal-final-sign-off": {
       "name": "Proposal Final Sign-Off",
-      "what_it_does": "[content pending — PRP 03]",
+      "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
       "ladder": {

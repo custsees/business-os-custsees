@@ -5,8 +5,8 @@
       "sub": "Targeting de salida, construcción de listas y el outreach que llena el pipeline."
     },
     "deals": {
-      "name": "Deals",
-      "sub": "[contenido pendiente — PRP 03]"
+      "name": "Tratos",
+      "sub": "Todo entre una respuesta y una firma — respuestas, llamadas, propuestas y el pipeline mismo."
     },
     "marketing": {
       "name": "Marketing",
@@ -119,6 +119,76 @@
       "name": "Gestor de Entregabilidad",
       "description": "Mantiene sana la infraestructura de envío — calentamiento, rotación de bandejas, pruebas de ubicación — para que las campañas que armó todo el equipo lleguen a la bandeja y no a spam.",
       "requires": "Instantly (opcional — degrada con elegancia)"
+    },
+    "outbound-inbox-manager": {
+      "name": "Gestor de Bandeja de Salida",
+      "description": "Lee las respuestas entrantes de campañas de salida, clasifica cada una en una categoría — interesado, objeción, referido, ahora no, no definitivo, respuesta automática — y redacta una respuesta, enviando el enlace del calendario directo a quien dice que sí.",
+      "requires": "Instantly (opcional — degrada con elegancia)"
+    },
+    "meeting-booking-coordinator": {
+      "name": "Coordinador de Reservas de Reuniones",
+      "description": "Cierra la brecha entre que alguien acepta hablar y un horario real en el calendario, usando la menor cantidad de mensajes posible para llegar a una reserva confirmada.",
+      "requires": "Cal (opcional — degrada con elegancia)"
+    },
+    "inbound-response-manager": {
+      "name": "Gestor de Respuesta Inbound",
+      "description": "Se encarga de todo lo que llega sin haberlo pedido — un formulario, un correo, un mensaje directo. Redacta un acuse de recibo rápido, lee el contenido para evaluar presupuesto, encaje y urgencia, y lo coloca en una cola ordenada antes de que alguien abra la bandeja.",
+      "requires": "Sin llaves de API"
+    },
+    "dm-fulfillment-specialist": {
+      "name": "Especialista en Cumplimiento por DM",
+      "description": "Cierra el ciclo de una publicación con llamado a comentar — alguien comenta la palabra clave, esto entrega lo que se prometió.",
+      "requires": "Instagram (opcional — degrada con elegancia)"
+    },
+    "call-prep-researcher": {
+      "name": "Investigador de Preparación de Llamadas",
+      "description": "Arma una ficha de una página antes de cualquier reunión — quién participa, a qué se dedica su empresa, el historial de la relación tomado de registros y trabajo previo, temas pendientes que podrían salir de nuevo, y un objetivo propuesto para la conversación.",
+      "requires": "Cal (opcional — degrada con elegancia)"
+    },
+    "meeting-intelligence-engineer": {
+      "name": "Ingeniero de Inteligencia de Reuniones",
+      "description": "Garantiza que una conversación nunca se pierda sin más — cada llamada queda capturada, redactada y archivada en un lugar donde pueda encontrarse de nuevo.",
+      "requires": "Fireflies, Grain, Otter (opcional — degrada con elegancia)"
+    },
+    "deal-debrief-analyst": {
+      "name": "Analista de Cierre de Llamada",
+      "description": "Toma la transcripción de una llamada apenas termina la reunión y la convierte en resultados, tareas pendientes y el estado actualizado del trato.",
+      "requires": "Fireflies (opcional — degrada con elegancia)"
+    },
+    "solutions-engineer": {
+      "name": "Ingeniero de Soluciones",
+      "description": "Convierte una conversación de descubrimiento en un prototipo visual funcional el mismo día, mucho antes de cualquier propuesta formal.",
+      "requires": "Fireflies (opcional — degrada con elegancia)"
+    },
+    "proposal-writer": {
+      "name": "Redactor de Propuestas",
+      "description": "Toma lo que ocurrió en una llamada de ventas y lo convierte en un borrador de propuesta estructurado el mismo día, con la forma en que realmente se cierran los tratos en este negocio.",
+      "requires": "Sin llaves de API"
+    },
+    "deal-room-producer": {
+      "name": "Productor de Salas de Trato",
+      "description": "Empaqueta todo lo que un prospecto necesita para decir que sí — propuesta, alcance, evidencia, precio, preguntas frecuentes — en un espacio organizado y compartible por trato.",
+      "requires": "Sin llaves de API"
+    },
+    "pricing-analyst": {
+      "name": "Analista de Precios",
+      "description": "Construye el caso numérico detrás de una cotización antes de presentarla — anclas, estructuras por fases y una comparación de retorno de inversión.",
+      "requires": "Sin llaves de API"
+    },
+    "pipeline-operations-manager": {
+      "name": "Gestor de Operaciones de Pipeline",
+      "description": "Mantiene los registros de tratos exactos — sin duplicados, normalizados, con etapas que reflejan la realidad — y convierte esos datos limpios en algo sobre lo que una persona puede actuar.",
+      "requires": "Sin llaves de API"
+    },
+    "reactivation-specialist": {
+      "name": "Especialista en Reactivación",
+      "description": "Retoma los tratos que todos dejaron de perseguir, trabajándolos con un calendario paciente y espaciado en vez de un último correo desesperado.",
+      "requires": "Sin llaves de API"
+    },
+    "contracts-coordinator": {
+      "name": "Coordinador de Contratos",
+      "description": "Saca un acuerdo de servicios apenas un trato recibe un sí verbal, mientras ese sí todavía está fresco.",
+      "requires": "Sin llaves de API"
     }
   },
   "jobs": {
@@ -424,6 +494,342 @@
     },
     "sales--deal-strategy-on-big-accounts": {
       "name": "Estrategia de trato en cuentas grandes",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "deals--reply-classification": {
+      "name": "Clasificación de Respuestas",
+      "what_it_does": "Leer las respuestas entrantes y etiquetar cada una — interesado, objeción, referido, ahora no, no definitivo.",
+      "replaces": "El hábito de revisar la bandeja compulsivamente por miedo a perderse algo. A volumen real, una persona fácilmente puede pasar medio día sin notar una respuesta caliente, y la velocidad de respuesta es la palanca más grande en outbound.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Quien lleva la campaña lee cada respuesta en persona, a menudo entrada la noche.",
+        "assisted": "Las respuestas se etiquetan automáticamente en categorías, con un borrador de respuesta listo para que alguien lo apruebe.",
+        "autonomous": "Las respuestas interesadas llegan al calendario en minutos, las objeciones comunes reciben una respuesta de biblioteca, y solo los casos raros necesitan a una persona."
+      },
+      "how_to_run": "Esta es la pieza que permite que el outbound escale más allá de una sola bandeja compartida. Construye la biblioteca de objeciones a partir de hilos reales — una vez que se clasifican unas cuantas decenas, las categorías se estabilizan y los borradores dejan de necesitar edición. Las operaciones multi-sede o de franquicia suelen sentir más la ausencia de esto."
+    },
+    "deals--hot-lead-routing": {
+      "name": "Enrutamiento de Leads Calientes",
+      "what_it_does": "Enviar una respuesta interesada directo al calendario y al pipeline sin demora.",
+      "replaces": "El tiempo que una respuesta interesada pasa sin leerse mientras el entusiasmo del prospecto se enfría. El interés se apaga rápido — una respuesta contestada al día siguiente convierte una fracción de lo que convierte una contestada en minutos.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "La respuesta caliente queda enterrada tras docenas de mensajes sin relación, tratada igual que un boletín.",
+        "assisted": "Una respuesta interesada se marca, se envía a quien es dueño del trato, y llega precargada con un mensaje de reserva listo para enviar.",
+        "autonomous": "Una respuesta caliente se salta la cola por completo — sale un enlace de calendario, se crea un registro de trato en la etapa correcta, se notifica al dueño, todo antes de que alguien haya leído el hilo."
+      },
+      "how_to_run": "Piensa en esto como plomería y no como inteligencia — el paso de clasificación ya encontró el valor, este trabajo solo se asegura de que nada quede quieto. Conéctalo al calendario y al CRM en un mismo movimiento, para que una respuesta interesada se convierta en un horario reservado y una entrada de pipeline, no solo en una notificación. Mantén el disparador conservador: una alerta falsa al día basta para que el dueño del trato empiece a ignorarlas todas."
+    },
+    "deals--meeting-booking": {
+      "name": "Reserva de Reuniones",
+      "what_it_does": "Proponer horarios disponibles, confirmar la reserva y dar seguimiento a quien no se presente.",
+      "replaces": "El ida y vuelta de varios mensajes solo para acordar un horario — impulso que un trato realmente no puede perder — más las ausencias a las que nadie vuelve a dar seguimiento.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Preguntar qué horarios funcionan, una y otra vez, en varios mensajes separados.",
+        "assisted": "Los horarios disponibles se toman de un calendario en vivo y se proponen automáticamente, confirmando la reserva en cuanto alguien elige uno.",
+        "autonomous": "Una respuesta interesada recibe un horario en la primera respuesta misma, y quien falta a la llamada entra automáticamente a una secuencia de recuperación."
+      },
+      "how_to_run": "Conecta esto a la disponibilidad real con margen incluido, no a un calendario idealizado que nadie puede sostener. Solo la secuencia de recuperación de ausencias justifica construir esto — la mayoría de los equipos simplemente deja que esos horarios desaparezcan."
+    },
+    "deals--referral-capture": {
+      "name": "Captura de Referidos",
+      "what_it_does": "Detectar una respuesta que remite a alguien más y actuar de inmediato sobre la presentación.",
+      "replaces": "Presentaciones cálidas que desaparecen en silencio — un prospecto menciona a un colega de otra área, y la respuesta queda sin contestar hasta que el momento ya pasó.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Alguien lee el referido, tiene la intención de dar seguimiento, y se le olvida.",
+        "assisted": "Cualquier respuesta que remita a alguien más se marca, se redacta una solicitud de presentación, y el nuevo contacto se agrega al pipeline.",
+        "autonomous": "Una respuesta de referido se detecta, la solicitud de presentación se redacta, y se crea y asigna un nuevo registro de lead sin que nadie toque la bandeja."
+      },
+      "how_to_run": "Los tratos que vienen de un referido suelen cerrar casi al doble de velocidad que los fríos, y también es donde más se filtra la mayoría de los pipelines — aparecen como una línea desechable enterrada en una respuesta. Atraparlos apenas llegan es todo el punto."
+    },
+    "deals--speed-to-lead": {
+      "name": "Velocidad de Respuesta a Leads",
+      "what_it_does": "Reconocer y responder a cualquier lead entrante dentro de minutos de su llegada.",
+      "replaces": "Un formulario que queda un par de días sin respuesta. Los leads contactados dentro de cinco minutos convierten varias veces más que los contactados al día siguiente, y aun así la mayoría de los negocios mide su tiempo de respuesta en días.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "El formulario se llena el martes, la respuesta sale el jueves, y para entonces el prospecto ya firmó con alguien más rápido.",
+        "assisted": "Cada lead entrante recibe un acuse de recibo de tono personal dentro de minutos, que referencia lo que realmente preguntó, con una persona involucrada para la conversación real.",
+        "autonomous": "Una primera respuesta, una pregunta de calificación y un enlace de reserva salen todos dentro de cinco minutos, a cualquier hora — el equipo despierta con llamadas agendadas en vez de formularios crudos."
+      },
+      "how_to_run": "El primer mensaje tiene exactamente dos trabajos: demostrar una lectura real de lo que se envió, y abrir el siguiente paso. Cita algo específico de lo que escribieron — una respuesta que refleja sus propias palabras le gana a cualquier plantilla. Si un mensaje pudo haberse enviado sin que nadie leyera el envío, esa es la señal de reconstruirlo."
+    },
+    "deals--lead-qualification": {
+      "name": "Calificación de Leads",
+      "what_it_does": "Analizar las respuestas de intake y calificar leads entrantes antes de que una persona los vea.",
+      "replaces": "Media hora de llamada de descubrimiento gastada en alguien que nunca debió haberla tenido. Una llamada no calificada es la forma más cara de descubrir que nunca hubo presupuesto.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Cualquiera que reserva recibe una llamada, y a los cuatro minutos resulta ser un estudiante con una pregunta.",
+        "assisted": "Las respuestas de intake se analizan y califican contra el ICP — presupuesto, encaje, urgencia — con una ruta sugerida (reservar, nutrir, declinar) antes de que una persona las vea.",
+        "autonomous": "Los leads bien calificados van directo al calendario, los limítrofes entran a una pista de nutrición, y los que no encajan reciben una negativa cortés, sin ningún paso de triaje humano."
+      },
+      "how_to_run": "El formulario de intake es donde ocurre el trabajo real: tres preguntas que realmente predicen un cierre — rango de presupuesto, el problema en sus propias palabras, plazo — y la calificación se vuelve casi trivial. Califica contra el patrón de ventas ganadas reales, no contra un perfil aspiracional. No sobre-filtres al inicio — registra cada lead declinado automáticamente y revisa la lista cada mes hasta poder confiar en la línea."
+    },
+    "deals--comment-cta-fulfillment": {
+      "name": "Cumplimiento por Comentario-CTA",
+      "what_it_does": "Detectar comentarios con palabra clave en una publicación y entregar el material prometido por mensaje directo.",
+      "replaces": "Enviar manualmente un enlace a cientos de comentaristas — que en la práctica significa quemar toda una tarde en ello o romper la promesa justo a la gente que levantó la mano.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Los primeros treinta mensajes salen a mano, luego se acaba la energía y todos los demás no reciben nada.",
+        "assisted": "Los comentarios con palabra clave se detectan por publicación, y el material prometido sale por DM desde una cola que alguien puede vigilar.",
+        "autonomous": "Cualquier publicación con llamado a comentar se cumple sola de principio a fin — se detecta la palabra clave, se envía el material, se captura un correo y el lead se etiqueta según qué material pidió, a cualquier hora, a cualquier volumen."
+      },
+      "how_to_run": "Este trabajo es el tejido conector entre el contenido y el pipeline — un comentario es una mano levantada, el DM es cómo se captura, y el material es la razón del intercambio. Exige un correo antes de liberar el material y el contenido mismo empieza a alimentar el CRM directamente. No te detengas en la entrega — etiqueta cada lead según qué material pidió, porque esa etiqueta se vuelve dato útil de targeting río abajo."
+    },
+    "deals--inbox-triage": {
+      "name": "Triaje de Bandeja",
+      "what_it_does": "Ordenar el correo y los DMs entrantes en categorías — cliente, lead, colaboración de marca, ruido.",
+      "replaces": "Una persona actuando como máquina clasificadora manual — buena parte de una hora al día solo decidiendo qué es cada mensaje antes de que pueda empezar el trabajo real, con lo importante enterrado bajo todo lo demás.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Todo queda sin leer, todo se siente urgente, y el correo del cliente del martes finalmente se nota el viernes.",
+        "assisted": "Cada correo y DM entrante se etiqueta al llegar — cliente, lead, colaboración de marca, administrativo, ruido — con lo que requiere respuesta mostrado primero.",
+        "autonomous": "La bandeja se ordena sola de forma continua — el ruido nunca llega a una persona, los leads se enrutan directo al pipeline, los mensajes de cliente se adjuntan al proyecto correcto, y el día se trabaja como una cola ordenada en vez de una línea de tiempo cruda."
+      },
+      "how_to_run": "El triaje solo funciona si la etiqueta realmente dispara algo — de lo contrario es solo una marca. Los leads deben enrutarse al pipeline, los temas de cliente a su proyecto, el ruido al archivo. Empieza con no más de cinco categorías — la precisión le gana a la granularidad aquí. Revisa semanalmente lo etiquetado como ruido, porque un correo de cliente mal archivado puede costar más de lo que ahorra todo el sistema."
+    },
+    "deals--pre-call-briefing": {
+      "name": "Ficha Previa a la Llamada",
+      "what_it_does": "Armar una ficha antes de cada llamada — quién participa, su empresa, historial, objetivos y puntos de conversación.",
+      "replaces": "El apuro de los minutos antes de una llamada, o peor, llegar sin preparación y preguntar cosas que el propio sitio web de la empresa ya responde.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Un vistazo rápido a un perfil en la sala de espera justo antes de que empiece la llamada.",
+        "assisted": "Una ficha de una página llega antes de cada llamada: quién, empresa, historial, la última conversación, temas pendientes y un objetivo sugerido.",
+        "autonomous": "Las fichas se generan automáticamente desde el calendario para cada reunión externa, sin que nadie tenga que activarlo."
+      },
+      "how_to_run": "Esto toma datos del CRM, transcripciones de llamadas pasadas e hilos de correo. El valor se acumula — para la tercera llamada, la ficha sabe más sobre la relación de lo que la mayoría recordaría por su cuenta."
+    },
+    "deals--call-capture": {
+      "name": "Captura de Llamadas",
+      "what_it_does": "Grabar, transcribir y archivar cada reunión sin que nadie tenga que acordarse de hacerlo.",
+      "replaces": "Notas que nunca se tomaron, decisiones que nadie anotó y la discusión recurrente sobre qué se acordó realmente.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Una pluma, una libreta y lo que se logre recordar.",
+        "assisted": "Cada reunión se graba y transcribe mediante una herramienta de notas, archivada por cliente.",
+        "autonomous": "Las transcripciones fluyen automáticamente a una base de conocimiento compartida y se vuelven contexto legible para cualquier otro trabajo del sistema."
+      },
+      "how_to_run": "Esta es la pieza más barata y de mayor impacto de todo el mapa — una suscripción de notas más una convención de archivo consistente. Cada trabajo de Tratos y Operaciones se vuelve más agudo el día que esto se enciende. Si solo se construye una cosa este mes, que sea esta."
+    },
+    "deals--post-call-debrief": {
+      "name": "Resumen Post-Llamada",
+      "what_it_does": "Extraer resultados, tareas pendientes y actualizaciones del trato directo de la transcripción de una llamada.",
+      "replaces": "La media hora de trabajo administrativo después de cada llamada que le come tiempo de venta o simplemente nunca ocurre.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Las tareas pendientes viven en la memoria de alguien hasta que dejan de recordarse.",
+        "assisted": "Una transcripción se convierte en resultados, tareas pendientes y actualizaciones de etapa del trato, redactadas minutos después de que termina la llamada.",
+        "autonomous": "El CRM se actualiza solo, las tareas se asignan automáticamente, y un correo de seguimiento ya está esperando en borradores."
+      },
+      "how_to_run": "Combina esto con la redacción automática de seguimiento — un resumen debe llegar al prospecto mientras la llamada sigue fresca en su memoria. Un seguimiento el mismo día supera de forma medible a uno del día siguiente, y esto vuelve trivial hacerlo en la misma hora."
+    },
+    "deals--follow-up-drafting": {
+      "name": "Redacción de Seguimiento",
+      "what_it_does": "Redactar el correo de resumen con próximos pasos antes de que el prospecto olvide la llamada.",
+      "replaces": "Un correo de resumen que sale dos días tarde, o nunca. Los tratos pierden impulso en la brecha entre la llamada y el seguimiento, y esa brecha casi siempre es solo que al vendedor se le acabó el tiempo.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Enviar el resumen esta noche se convierte en enviarlo el jueves, que se convierte en un apenado «retomando nuestra plática de la semana pasada».",
+        "assisted": "Un resumen se redacta solo a partir de la transcripción minutos después de que termina la llamada — qué se acordó, próximos pasos, quién es responsable de qué — esperando en borradores listo para una lectura rápida y enviar.",
+        "autonomous": "Cada llamada externa produce su propio seguimiento automáticamente; una persona solo edita algún detalle ocasional, y los resúmenes en la misma hora se vuelven el estándar."
+      },
+      "how_to_run": "La velocidad es lo que hace funcionar esto — un resumen enviado dentro de la hora llega mientras la llamada todavía se siente reciente, y define en silencio cómo se recuerda la conversación en tus términos. Mantenlo corto: decisiones tomadas, próximos pasos con nombres y fechas, una línea mirando hacia adelante. No dejes que esto se convierta en un resumen de transcripción — un seguimiento debe avanzar el trato, no solo levantar el acta de la reunión."
+    },
+    "deals--demo-prototyping": {
+      "name": "Prototipado de Demo",
+      "what_it_does": "Convertir notas de descubrimiento en un prototipo visual funcional antes de la siguiente reunión.",
+      "replaces": "La brecha de dos semanas después del descubrimiento donde los tratos se enfrían en silencio. Un prototipo enviado el mismo día colapsa por completo la conversación de «¿esto siquiera es posible?».",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Una presentación de seguimiento, cuando eventualmente se hace.",
+        "assisted": "Las notas de descubrimiento se convierten en un prototipo funcional más un mensaje listo para enviar el mismo día, con una persona revisando antes de que salga.",
+        "autonomous": "Cada llamada de descubrimiento dispara automáticamente un borrador de prototipo, y una persona solo elige cuáles vale la pena pulir y enviar."
+      },
+      "how_to_run": "Muéstrale al comprador su estado final antes de que exista una propuesta formal siquiera — esa es la jugada. La siguiente llamada deja de ser un ejercicio de convencimiento y se convierte en una conversación de alcance. La skill de base extrae una ficha directo de una transcripción, elige el formato correcto y redacta el mensaje que la acompaña."
+    },
+    "deals--proposal-generation": {
+      "name": "Generación de Propuestas",
+      "what_it_does": "Generar una propuesta con marca, renderizada como PDF, directo del contexto de una llamada.",
+      "replaces": "Varias horas por propuesta, y para firmas que responden a licitaciones formales, a veces un par de días completos por respuesta — a menudo el cuello de botella real entre el negocio y los ingresos.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Abrir la última propuesta, cambiar el logo y algunos detalles, esperar que no haya que cambiar nada más.",
+        "assisted": "El contexto de la llamada se convierte en una propuesta redactada en la plantilla de la casa, renderizada como PDF con marca, con una persona ajustando alcance y precio.",
+        "autonomous": "Un borrador de propuesta se genera desde el registro del trato en cuanto llega a la etapa de propuesta, emparejado con la venta ganada más parecida."
+      },
+      "how_to_run": "El emparejamiento de plantillas es lo que hace funcionar esto — las mejores propuestas pasadas se convierten en el patrón del que parte el sistema. Construye la plantilla de marca una vez y cada propuesta futura se renderiza automáticamente a partir de ella. Firmas de arquitectura y servicios profesionales suelen correr equipos enteros de licitación sobre lo que este solo trabajo reemplaza."
+    },
+    "deals--deal-room-assembly": {
+      "name": "Ensamblaje de Sala de Trato",
+      "what_it_does": "Crear un espacio rastreado y protegido con contraseña por prospecto.",
+      "replaces": "Una propuesta en PDF que se reenvía hacia un agujero negro. Un espacio rastreado muestra exactamente quién abrió qué y cuándo — inteligencia que un PDF estático simplemente no puede dar.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Un adjunto enterrado en algún hilo de correo.",
+        "assisted": "Un espacio con marca y contraseña por prospecto — propuesta, alcance, evidencia, precio — creado a partir de una plantilla.",
+        "autonomous": "Un espacio se genera automáticamente por trato, con datos de interacción retroalimentando directo al pipeline — incluyendo qué participante leyó dos veces la página de precios."
+      },
+      "how_to_run": "La capacidad de reenviarse es todo el punto — el promotor interno vende el trato hacia arriba con un enlace, no con un adjunto. Los enlaces de acceso por participante convierten datos crudos de apertura en un mapa real de quién está involucrado."
+    },
+    "deals--pricing-support": {
+      "name": "Soporte de Precios",
+      "what_it_does": "Modelar anclas de precio, estructuras por fases y comparaciones de retorno de inversión por trato.",
+      "replaces": "Elegir un número al tanteo y descontar bajo presión antes de que alguien siquiera objetara. Las matemáticas y la estructuración por fases que justifican un número notablemente más alto toman tiempo real — hechas bien en tratos grandes, saltadas en todo lo demás.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Se elige un número en vivo durante la llamada, tiembla ante cualquier objeción, y se descuenta antes de que nadie preguntara.",
+        "assisted": "Por trato: comparaciones de ancla, una estructura por fases y matemáticas de retorno de inversión modeladas a partir de la conversación de descubrimiento — un par de opciones defendibles con su razonamiento, listas antes de la conversación de precio.",
+        "autonomous": "Cualquier trato que entra a etapa de propuesta llega con su modelo de precio ya construido — tratos pasados comparables, un ancla sugerida, un desglose por fases — y una persona elige en vez de calcular desde cero."
+      },
+      "how_to_run": "Ancla contra el costo de la alternativa, no contra el costo del esfuerzo involucrado — comparar contra un sueldo, un retainer de agencia, o el costo continuo del problema sin resolver es lo que hace que un número se sienta pequeño. Estructura la oferta por fases para que el primer compromiso sea fácil, y deja que la relación se gane el resto. No dejes que la opción intermedia del modelo se convierta en silencio en un techo — las matemáticas existen para respaldar la ambición, no para limitarla."
+    },
+    "deals--crm-hygiene": {
+      "name": "Higiene del CRM",
+      "what_it_does": "Mantener los registros sin duplicados, los campos consistentes y las etapas honestas.",
+      "replaces": "La porción de registros que son duplicados, muertos o simplemente equivocados — y cada reporte, pronóstico y automatización construidos en silencio sobre esos datos malos. Una higiene pobre le cobra impuesto a cada trabajo río abajo.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Tres registros distintos para la misma empresa, un trato atorado en «propuesta» desde marzo, y ya nadie confía en el dashboard.",
+        "assisted": "Candidatos a duplicado, etapas obsoletas y campos faltantes salen a la superficie en calendario con una solución propuesta, y una persona aprueba la fusión.",
+        "autonomous": "Los registros se depuran y normalizan de forma continua, las etapas obsoletas notifican automáticamente al dueño, y cada entrada nueva se ajusta al llegar — el CRM se mantiene confiable sin un día dedicado a limpieza."
+      },
+      "how_to_run": "Este es el prerrequisito poco glamoroso de todo lo demás en operaciones de pipeline — reportes, pronósticos y reactivación leen de estos registros y heredan cada error en ellos. Escribe reglas explícitas de qué cuenta como una etapa honesta — qué evidencia realmente avanza un trato — y deja que el sistema las haga cumplir. Evita el modelo de limpieza trimestral: la higiene es un proceso continuo, y un CRM limpiado una vez empieza a decaer de nuevo en semanas."
+    },
+    "deals--pipeline-reporting": {
+      "name": "Reporte de Pipeline",
+      "what_it_does": "Resumir el estado semanal del pipeline — qué avanzó, qué se estancó, qué cierra pronto.",
+      "replaces": "La hora del lunes por la mañana armando el estado del pipeline a mano — o el atajo más común, dirigir el negocio con lo que el fundador cree recordar que se veía el pipeline.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Alguien recorre el CRM justo antes de la junta y lo narra de memoria.",
+        "assisted": "Un resumen semanal llega en calendario — qué avanzó, qué se estancó, qué cierra pronto, qué tratos se quedaron callados — mostrando los cambios, no solo los totales actuales.",
+        "autonomous": "El reporte se escribe y se envía solo, marca cualquier cosa inusual entre ediciones, y responde preguntas ad hoc del pipeline bajo pedido — la junta lee el reporte en vez de construir uno en vivo."
+      },
+      "how_to_run": "Reporta lo que cambió, no solo el estado actual — «qué es distinto desde la semana pasada» es prácticamente todo el valor, y una foto estática es solo una captura de pantalla disfrazada. Incluye una sección de tratos estancados ordenada por días desde el último contacto; suele ser la línea más accionable de todo el reporte. Mantén el formato idéntico cada semana — una página, el mismo diseño — para que las desviaciones resalten en vez de perderse en el ruido."
+    },
+    "deals--reactivation": {
+      "name": "Reactivación",
+      "what_it_does": "Revivir tratos inactivos y recuperar los perdidos en un calendario fijo.",
+      "replaces": "Ingresos sentados en silencio en el cementerio de tratos estancados. La mayoría de los pipelines carga una suma considerable en tratos «que se quedaron callados» que nadie revisita de forma sistemática.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Un prospecto viejo cruza por la mente de alguien al azar, muchas veces lejos del trabajo.",
+        "assisted": "Los tratos inactivos salen a la superficie en calendario con un mensaje de reapertura consciente del contexto redactado — referenciando en dónde quedaron las cosas, abriendo con algo nuevo.",
+        "autonomous": "Cualquier trato que se queda callado entra automáticamente a una pista de revivificación paciente y espaciada, con las respuestas enrutando de vuelta al pipeline."
+      },
+      "how_to_run": "El mensaje de reapertura necesita información realmente nueva para funcionar — un desarrollo relevante, un resultado de su industria, una oferta cambiada. «Solo quería saludar» no es reactivación, es ruido. Este es el pipeline más barato disponible en cualquier parte, porque los leads mismos ya están pagados."
+    },
+    "deals--objection-response": {
+      "name": "Respuesta a Objeciones",
+      "what_it_does": "Redactar respuestas a objeciones comunes desde una biblioteca ajustada de respuestas pasadas.",
+      "replaces": "Reinventar el mismo puñado de respuestas una y otra vez. Todo movimiento de salida se topa con las mismas objeciones — precio, plazo, ya tienen proveedor, mándame más información — y la mayoría contesta cada una un poco peor que la vez anterior.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Retipear la mejor respuesta de memoria, un poco distinta cada vez, usualmente más suave con la repetición.",
+        "assisted": "Cualquier objeción clasificada recibe una respuesta redactada de una biblioteca ajustada — la mejor respuesta pasada, adaptada al hilo actual — en cola para aprobación.",
+        "autonomous": "Las objeciones conocidas reciben una respuesta automática de biblioteca en modo aprobar-y-enviar; las objeciones genuinamente nuevas se enrutan a una persona, y la respuesta que gane se agrega a la biblioteca."
+      },
+      "how_to_run": "Construye la biblioteca a partir de hilos que realmente cerraron, no de consejos generales de ventas — las respuestas reales le ganan a cualquier marco genérico siempre. Un puñado de objeciones suele cubrir la mayoría del volumen; escribe una respuesta fuerte por objeción por oferta y detente ahí. No sobre-argumentes — las mejores respuestas conceden algo cierto primero, y luego reencuadran brevemente."
+    },
+    "deals--objection-library": {
+      "name": "Biblioteca de Objeciones",
+      "what_it_does": "Extraer de cada llamada las objeciones que surgen y construir las respuestas que realmente ganan.",
+      "replaces": "El conocimiento de manejo de objeciones que vive solo en la cabeza del mejor cerrador del equipo — y se va el día que esa persona se va.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Cada nueva contratación reaprende las mismas objeciones desde cero, y no particularmente bien.",
+        "assisted": "Las llamadas grabadas se analizan en busca de objeciones, se agrupan en clústeres, y se redacta la respuesta que realmente avanzó un trato a partir de transcripciones reales.",
+        "autonomous": "La biblioteca se mantiene actualizada sola conforme llegan llamadas nuevas — surgen objeciones frescas, y las respuestas débiles se marcan y reescriben automáticamente."
+      },
+      "how_to_run": "Esto convierte un montón de grabaciones de llamadas en un activo que se acumula. Lee qué objeciones realmente surgieron y qué respuestas precedieron a un trato cerrado, así que las respuestas se basan en evidencia y no se inventan. Alimenta directo a la guionización de llamadas y a la respuesta a objeciones."
+    },
+    "deals--agreement-drafting": {
+      "name": "Redacción de Acuerdos",
+      "what_it_does": "Producir el acuerdo de servicios en cuanto un trato recibe un sí verbal.",
+      "replaces": "La brecha de varios días entre un sí verbal y el papeleo real, donde el entusiasmo muere en silencio. También el costo de revisión legal en cada acuerdo redactado desde cero en vez de partir de una plantilla ya aprobada.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Buscar el contrato del último cliente, cambiar el nombre, y dejar pasar una referencia olvidada en una cláusula posterior.",
+        "assisted": "En cuanto un trato recibe un sí verbal, el acuerdo se genera desde el registro del trato — partes, alcance, tarifas, términos — en la plantilla aprobada por el abogado, lista para que una persona la revise y firme.",
+        "autonomous": "Mover un trato a ganado dispara el acuerdo, lo envía a firma electrónica, y da seguimiento a lo que sigue sin firmar — una persona solo interviene en términos no estándar."
+      },
+      "how_to_run": "Envía el acuerdo el mismo día del sí verbal — el impulso cierra tratos, y cada día de silencio invita a la duda. Consigue una sola revisión legal de la plantilla maestra, y nunca vuelvas a redactar lenguaje legal a mano trato por trato — el trabajo del sistema es llenar variables, no redactar cláusulas. Cuidado con pequeños ajustes de «solo por esta vez» por trato que en silencio bifurcan la plantilla hasta que ningún acuerdo se parece a otro."
+    },
+    "deals--forecasting": {
+      "name": "Pronóstico",
+      "what_it_does": "Ponderar el pipeline por probabilidad en un pronóstico de ingresos real.",
+      "replaces": "Sorpresas de ingresos en ambas direcciones. El número a ojo de un fundador tiende a reflejar esperanza más que probabilidad, y la brecha entre ambos suele ser exactamente el runway que nadie sabía que faltaba.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Sumar el pipeline, multiplicar por optimismo, y llamarle pronóstico al resultado.",
+        "assisted": "Los tratos se ponderan por etapa, antigüedad y señales de interacción en un pronóstico de ingresos mensual, con los supuestos subyacentes visibles lo suficiente para que alguien pueda cuestionarlos.",
+        "autonomous": "El pronóstico se actualiza solo conforme los tratos avanzan, aprende de sus propios errores pasados, y marca la brecha entre su número y el número intuitivo del dueño — que suele ser donde está la historia real."
+      },
+      "how_to_run": "Rastrea el pronóstico contra los resultados reales desde el día uno — el modelo se gana la confianza siendo verificable, y unos meses de registro le ganan a cualquier debate sobre metodología. Pondera el comportamiento — interacción, impulso, tiempo en etapa — más que la etiqueta de etapa misma, que en su mayoría refleja lo que el vendedor esperaba. Un pronóstico con un rango y supuestos visibles es genuinamente útil; un solo número confiado se parece más al teatro."
+    },
+    "deals--win-loss-analysis": {
+      "name": "Análisis de Gane y Pérdida",
+      "what_it_does": "Etiquetar por qué los tratos cierran o se caen, y retroalimentar esos patrones al targeting.",
+      "replaces": "Pagar el costo completo de cada trato perdido sin quedarse con ninguna lección. La mayoría de los equipos no puede explicar sus últimas pérdidas más allá de «precio», que casi nunca es la razón real.",
+      "why_it_stays_human": "Quien perdió el trato escribe el primer relato de qué pasó, y ese relato se beneficia de una segunda lectura más escéptica de alguien que no estuvo en la sala. Las razones de pérdida autorreportadas son donde un pipeline se miente a sí mismo con más convicción.",
+      "ladder": {
+        "manual": "Un encogimiento de hombros, un vago «se fueron con alguien más», y el mismo error aparece de nuevo el próximo trimestre.",
+        "assisted": "Cada trato cerrado se etiqueta con una razón estructurada tomada de transcripciones e historial de mensajes en vez de la memoria del vendedor, y los patrones se compilan cada trimestre.",
+        "autonomous": "Los patrones de pérdida salen a la superficie conforme se forman — un vertical enfriándose, una objeción en tendencia, el mismo competidor ganando repetidamente — y retroalimentan directo al targeting y a la biblioteca de objeciones."
+      },
+      "how_to_run": "El trabajo real es la taxonomía: ocho a doce razones fijas, elección forzada, texto libre opcional — una pérdida sin categorizar no se puede analizar en absoluto. Extrae de las transcripciones de llamada en vez de la memoria del vendedor sobre lo que pasó; la razón real usualmente se dijo en voz alta en algún punto de la segunda llamada. Recolectar etiquetas sin nunca actuar sobre ellas desperdicia todo el ejercicio — esto solo rinde cuando realmente cambia el ICP, el discurso o el precio."
+    },
+    "deals--closing-the-deal": {
+      "name": "Cerrar el Trato",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "deals--discounting-concessions": {
+      "name": "Descuentos y Concesiones",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "deals--strategic-account-calls": {
+      "name": "Decisiones Estratégicas de Cuenta",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "deals--proposal-final-sign-off": {
+      "name": "Aprobación Final de Propuesta",
       "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
