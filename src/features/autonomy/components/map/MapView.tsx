@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl'
 import { useMapEngine } from './useMapEngine'
 import { SkyView } from './SkyView'
+import { FanView } from './FanView'
 
 export function MapView() {
   const t = useTranslations('autonomy')
@@ -24,9 +25,7 @@ export function MapView() {
         )}
         
         {engine.mapState === 'fan' && (
-          <div className="absolute inset-0 flex items-center justify-center text-center text-sm text-muted">
-            <p>Fan View (PRP 03 pending)</p>
-          </div>
+          <FanView focusedIdx={engine.focusedIdx} scaleA={engine.scaleA} />
         )}
       </div>
       

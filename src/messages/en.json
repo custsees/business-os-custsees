@@ -1236,6 +1236,7 @@
   },
   "autonomy": {
     "title": "Autonomy",
+    "root": "Root",
     "nav": {
       "board": "Board",
       "coverage": "Coverage",
