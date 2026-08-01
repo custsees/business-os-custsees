@@ -1357,7 +1357,9 @@
       "implementedBy": "Implementado por",
       "notLinkedYet": "Aún no vinculado a un skill, agente o cron.",
       "close": "Cerrar",
-      "updateFailed": "No se pudo guardar el cambio"
+      "updateFailed": "No se pudo guardar el cambio",
+      "projectStats": "Proyecto: {name} ({count} tareas abiertas)",
+      "viewProject": "Ver proyecto"
     }
   },
   "cerebro": {

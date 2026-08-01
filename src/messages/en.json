@@ -1357,7 +1357,9 @@
       "implementedBy": "Implemented by",
       "notLinkedYet": "Not linked to a skill, agent, or cron yet.",
       "close": "Close",
-      "updateFailed": "Could not save the change"
+      "updateFailed": "Could not save the change",
+      "projectStats": "Project: {name} ({count} open tasks)",
+      "viewProject": "View project"
     }
   },
   "cerebro": {

@@ -28,7 +28,7 @@ import type {
  * producto — ver docs/MULTI-DEPLOYMENT.md). Todo lo demás en el skillsDir es
  * "custom" de esta instalación. Actualizar al committear un skill nuevo.
  */
-const SHIPPED_SKILLS = new Set(['finance-analyst', 'local-events-scout'])
+const SHIPPED_SKILLS = new Set(['finance-analyst', 'local-events-scout', 'autonomy-map'])
 
 const RESULT_PREVIEW_CHARS = 280
 const RESULT_FULL_CHARS = 4000
