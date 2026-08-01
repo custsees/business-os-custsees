@@ -22,7 +22,7 @@
     },
     "customer": {
       "name": "Customer",
-      "sub": "[content pending — PRP 03]"
+      "sub": "Support, success, and the community work that keeps existing customers happy and paying."
     },
     "back-office": {
       "name": "Back Office",
@@ -117,8 +117,8 @@
     },
     "community-manager": {
       "name": "Community Manager",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Keeps a community space — chat server, forum, comment section, wherever members gather — active and free of clutter.",
+      "requires": "No API keys"
     },
     "company-knowledge-base": {
       "name": "Company Knowledge Base",
@@ -162,8 +162,8 @@
     },
     "customer-success-manager": {
       "name": "Customer Success Manager",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Handles the full post-sale lifecycle — onboarding, health tracking, reviews, and the run-up to renewal.",
+      "requires": "No API keys"
     },
     "dm-fulfillment-specialist": {
       "name": "DM Fulfillment Specialist",
@@ -222,8 +222,8 @@
     },
     "help-content-writer": {
       "name": "Help Content Writer",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Converts a history of support tickets into a self-serve layer that answers a question before it ever becomes a new ticket.",
+      "requires": "No API keys"
     },
     "icp-strategist": {
       "name": "ICP Strategist",
@@ -412,13 +412,13 @@
     },
     "support-answerer": {
       "name": "Support Answerer",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Drafts a support reply built strictly from existing help documentation and past resolved tickets, citing every claim, escalating anything it cannot source, and logging the gap so the right article gets written next. Drafts only — it never sends on its own.",
+      "requires": "Intercom / Zendesk / Gmail (optional — degrades gracefully)"
     },
     "support-operations-manager": {
       "name": "Support Operations Manager",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Runs the entry point of the support queue — classification, prioritization, and the reusable answers agents lean on.",
+      "requires": "No API keys"
     },
     "talent-coordinator": {
       "name": "Talent Coordinator",
@@ -1397,63 +1397,63 @@
     },
     "customer--faq-self-serve": {
       "name": "FAQ & Self-Serve",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Answer the questions that come up over and over, and turn them into living help content.",
+      "replaces": "Roughly half of all support volume, which is really just the same fifteen questions answered by hand, indefinitely.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Copying an answer from a document that nobody keeps current.",
+        "assisted": "Recurring questions get answered from a living knowledge base, and new repeats get flagged and drafted into help articles.",
+        "autonomous": "The help library grows on its own — every newly resolved unique ticket becomes a draft article, with deflection rate tracked over time."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "The loop is the entire point — support tickets are essentially a roadmap for what help content to write, already ranked by frequency. Every article, once published, keeps paying off day after day."
     },
     "customer--macro-authoring": {
       "name": "Macro Authoring",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Turn recurring tickets into on-brand canned responses agents can reuse directly.",
+      "replaces": "Every agent retyping the same answer from memory — and phrasing it slightly differently every single time.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Support staff wing roughly the same fifty answers in a hundred slightly different ways.",
+        "assisted": "Recurring tickets get read and turned into on-brand canned responses ready for the team to reuse.",
+        "autonomous": "Canned responses generate and refresh themselves as new repeat questions appear, keeping the library current without a manual sweep."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Cutting response time down usually just means refusing to type the same answer out a second time."
     },
     "customer--onboarding-journeys": {
       "name": "Onboarding Journeys",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Guide every new customer through activation, one step at a time.",
+      "replaces": "A couple of hours per new account manually sending the same welcome sequence — or the quiet failure mode where a customer who stalls in week one becomes a churn statistic by month three.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "A welcome email, a PDF attachment, and hoping they figure the rest out on their own.",
+        "assisted": "Step-by-step activation sequences get drafted per customer segment, with nudges triggering on any stalled milestone and a person sending the actual rescue note.",
+        "autonomous": "Each new customer follows a path shaped by their own real progress — someone stuck on an early step gets targeted help for that exact step rather than a one-size-fits-all nudge."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Define the single action that actually predicts retention first, then build the whole journey backward from that. Instrument every step so the exact point where customers stall becomes visible — that drop-off chart is effectively a product roadmap. A beautiful twelve-email sequence nobody ever measured is worth less than five steps with real completion data behind them."
     },
     "customer--qbr-prep": {
       "name": "QBR Prep",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Build the quarterly business review straight from real account data.",
+      "replaces": "Real hours per account each quarter spent piecing together slides from scattered spreadsheets and dashboards.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Last quarter's slide deck with new dates and the same old screenshots.",
+        "assisted": "Account activity, usage patterns, support history, and open items feed into a standard review template, and the account owner shapes the narrative and the asks from there.",
+        "autonomous": "Slide decks build themselves against the quarterly calendar — outcomes measured, risk areas called out, ideas for next quarter sketched — leaving a final human pass before anyone presents."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "A quarterly review is really a renewal argument delivered ahead of schedule — every slide should ultimately answer why the customer should keep paying. Quantify outcomes in the customer's own units — hours saved, tickets avoided, revenue touched — rather than internal feature-usage stats. A pile of data with no conclusion is a trap; the recommendations slide is the actual deliverable, and everything before it is just supporting evidence."
     },
     "customer--engagement-replies": {
       "name": "Engagement & Replies",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Give every member question and mention a response in the house voice.",
+      "replaces": "A community manager's core working hours — or the slow death spiral where questions sit unanswered for days and the space quietly turns into a noticeboard nobody interacts with.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "The founder replies in bursts late at night, then goes quiet for a week straight.",
+        "assisted": "Any question or mention gets a draft reply in the house tone within roughly sixty minutes, and a person checks it over before it goes live.",
+        "autonomous": "Routine questions get answered directly from the knowledge base, while novel or sensitive threads route to a person with a draft already attached — response time tracked like a real service commitment."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "A community keeps its pulse through how fast it answers people."
     },
     "back-office--invoice-generation": {
       "name": "Invoice Generation",
@@ -1853,75 +1853,75 @@
     },
     "customer--ticket-triage": {
       "name": "Ticket Triage",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Sort every incoming support request by category, urgency, and destination as soon as it lands.",
+      "replaces": "The first stretch of every support shift spent reading, labeling, and forwarding before anyone actually gets helped. A misrouted ticket typically bounces between owners a couple of times, adding a full day per bounce.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "One shared inbox, oldest message first, urgency treated as an afterthought.",
+        "assisted": "Every request gets auto-tagged — topic, urgency, tone, owner — the moment it arrives, with a person confirming routing on the genuinely tricky ones.",
+        "autonomous": "Tickets route themselves to the correct queue with context already attached, and priority reorders live as sentiment shifts and service deadlines approach."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "This job is the front door for the entire support system — escalation handling and self-serve content both read from the tags it produces, so get the categories right before automating the routing on top of them. Start from five to seven categories pulled from real recent tickets rather than thirty invented ones. Speeding up routing while the underlying labels are wrong is a trap — bad tags at high speed just misroute things faster."
     },
     "customer--escalations": {
       "name": "Escalations",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Catch an angry customer, a churn signal, or an unusual case early enough to loop in a person quickly.",
+      "replaces": "Learning about a churn risk only after it shows up publicly as a harsh review online.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "A rep forwards a scary email with a quick \"can someone look at this?\"",
+        "assisted": "Unusual tone shifts, churn indicators, and patterns of repeated contact get caught as they happen, with a person notified alongside the complete thread and a suggested next move.",
+        "autonomous": "Detection spans every channel simultaneously, with flagged accounts reaching the right owner within minutes."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Bias this toward over-flagging rather than under-flagging things."
     },
     "customer--health-scoring": {
       "name": "Health Scoring",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Give every account a running score based on usage, tone, and engagement well before renewal time.",
+      "replaces": "Finding out an account was at risk only when the cancellation notice arrives.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Quarterly renewal panic, on repeat.",
+        "assisted": "Accounts get scored on usage, sentiment, and engagement, with an at-risk list surfacing monthly along with the reasons behind it.",
+        "autonomous": "Scores update continuously, and crossing a risk threshold automatically triggers a play — outreach, a check-in, an escalation — well ahead of renewal season."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Tone pulled from call transcripts and support threads is a leading indicator that usage numbers alone tend to miss — accounts typically go quiet well before they actually leave."
     },
     "customer--churn-prediction": {
       "name": "Churn Prediction",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Predict which accounts are about to slip away, before usage even visibly dips.",
+      "replaces": "A renewal that comes as a surprise by simply not happening — the exit conversation that should have been a save attempt three weeks earlier.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "An account's departure only becomes known once the cancellation notice comes through.",
+        "assisted": "Accounts likely to slip get modeled by weighting usage trend, sentiment, and engagement, catching the risk before the obvious dip in activity.",
+        "autonomous": "At-risk accounts get flagged early, continuously, each with a stated reason and a recommended play attached."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Health scoring describes the present state; this one projects where an account is headed. It picks up on leading indicators — a champion who has gone quiet, a login rhythm that is softening — while there is still time for a conversation to turn things around."
     },
     "customer--advocacy-referrals": {
       "name": "Advocacy & Referrals",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Convert delighted customers into referrals, public reviews, and case studies.",
+      "replaces": "The case studies and referrals that never get requested — happy clients who would gladly help if only someone caught the right moment to ask.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Meaning to ask a top client for a referral, and somehow never actually doing it.",
+        "assisted": "Accounts at peak satisfaction get spotted and a request — referral, review, or case study — gets drafted for the right moment.",
+        "autonomous": "Advocacy requests trigger automatically off satisfaction peaks, going out exactly when sentiment is highest and tracked all the way through to the finished asset."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Existing happy customers are arguably the least expensive growth channel a business has, and hardly anyone treats it as a real, repeatable process."
     },
     "customer--moderation": {
       "name": "Moderation",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Keep a community space clean — spam, conduct issues, and noise handled quietly.",
+      "replaces": "Someone senior personally clearing out junk posts first thing in the morning, plus a subtler cost — a single unmanaged troll or dogpile can drive people away faster than any new feature could bring them back.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Somebody notices the spam only after a dozen members already have.",
+        "assisted": "Spam, self-promotion, and conduct issues get caught at posting time and queued with context, and a person approves any removals or warnings.",
+        "autonomous": "Blatant spam gets removed the instant it is detected with nobody noticing, while judgment-call conduct issues wait in a queue carrying the poster's history and a suggested response."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Get the ground rules in writing before automating enforcement of them."
     },
     "back-office--collections": {
       "name": "Collections",
@@ -2033,39 +2033,39 @@
     },
     "customer--renewals-expansion": {
       "name": "Renewals & Expansion",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
-      "why_it_stays_human": "[content pending — PRP 03]",
+      "what_it_does": "Time renewal conversations and spot openings for an upsell.",
+      "replaces": "A renewal noticed with barely two weeks of runway left and rushed through in a panic.",
+      "why_it_stays_human": "The renewal or upsell conversation itself stays entirely human — the system can decide when to have it and hand over the right context (timing, account history, the expansion angle), but the actual ask never gets automated.",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "A calendar reminder set at the moment of signing, assuming anyone remembered to set it.",
+        "assisted": "Upcoming renewals appear on a ninety-day horizon complete with account health context and a suggested opening message, while usage trends flag which accounts look ready for an expansion pitch.",
+        "autonomous": "Every account shows a live countdown to renewal alongside a signal for how ready it looks for expansion, and the account owner receives the recommended play, its timing, and supporting talking points to work from."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Starting the renewal conversation early turns it into planning; starting it late turns it into a negotiation instead."
     },
     "customer--member-spotlights": {
       "name": "Member Spotlights",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
-      "why_it_stays_human": "[content pending — PRP 03]",
+      "what_it_does": "Find and celebrate member wins — a quiet but effective retention engine.",
+      "replaces": "A recognition habit nobody actually keeps up, since it technically belongs to no one on the team.",
+      "why_it_stays_human": "A person owns this by design — the prep work and draft material can come from AI, but the judgment call about who and what to celebrate stays human.",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "A shout-out only when the founder happens to spot something good.",
+        "assisted": "Notable posts, achievements, and milestones get pulled from community activity on a weekly basis, arriving as ready-to-personalize drafts in the established tone.",
+        "autonomous": "A standing spotlight rhythm runs on its own — candidates get ranked by how strong the story is, drafts get queued, and posts go out on schedule with just a human glance."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Someone who gets publicly recognized tends to stick around longer, post more often, and bring friends into the fold."
     },
     "customer--event-coordination": {
       "name": "Event Coordination",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
-      "why_it_stays_human": "[content pending — PRP 03]",
+      "what_it_does": "Keep AMAs, calls, and other recurring sessions running on a schedule members can count on.",
+      "replaces": "A community that goes quiet because recurring sessions stopped happening — running events reliably tends to be a part-time job that nobody officially owns.",
+      "why_it_stays_human": "A person owns this by design — the prep work and draft material can come from AI, but the judgment call about who and what to celebrate stays human.",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Sessions happen sporadically, whenever someone remembers to organize one.",
+        "assisted": "The cadence gets scheduled, promotional material gets drafted, reminders go out, and a run-of-show gets prepped for each session.",
+        "autonomous": "The whole event calendar operates hands-off — scheduled, promoted, reminded about, and summarized afterward — while a person only needs to show up and run the session."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Members tend to stay engaged because there is always something coming up worth showing up for."
     },
     "back-office--entity-compliance": {
       "name": "Entity Compliance",
@@ -2333,7 +2333,7 @@
     },
     "customer--renewal-negotiation": {
       "name": "Renewal Negotiation",
-      "what_it_does": "[content pending — PRP 03]",
+      "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
       "ladder": {
@@ -2345,7 +2345,7 @@
     },
     "customer--strategic-accounts": {
       "name": "Strategic Accounts",
-      "what_it_does": "[content pending — PRP 03]",
+      "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
       "ladder": {
@@ -2357,7 +2357,7 @@
     },
     "customer--community-voice": {
       "name": "Community Voice",
-      "what_it_does": "[content pending — PRP 03]",
+      "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
       "ladder": {
@@ -2369,7 +2369,7 @@
     },
     "customer--save-calls": {
       "name": "Save Calls",
-      "what_it_does": "[content pending — PRP 03]",
+      "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
       "ladder": {

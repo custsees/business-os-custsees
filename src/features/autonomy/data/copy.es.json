@@ -21,8 +21,8 @@
       "sub": "Investigación de empresas, personas y mercados que alimenta a todos los demás departamentos."
     },
     "customer": {
-      "name": "Customer",
-      "sub": "[contenido pendiente — PRP 03]"
+      "name": "Cliente",
+      "sub": "Soporte, éxito y el trabajo de comunidad que mantiene contentos y pagando a los clientes existentes."
     },
     "back-office": {
       "name": "Back Office",
@@ -374,6 +374,31 @@
       "name": "Mapeador de Relaciones",
       "description": "Calcula el camino genuino más corto hacia una cuenta objetivo a través de alguien que ya está en la red.",
       "requires": "Exa (opcional — degrada con elegancia)"
+    },
+    "support-answerer": {
+      "name": "Contestador de Soporte",
+      "description": "Redacta una respuesta de soporte construida estrictamente a partir de documentación de ayuda existente y tickets resueltos previos, citando cada afirmación, escalando lo que no puede sustentar, y registrando el vacío para que se escriba el artículo correcto después. Solo redacta — nunca envía por su cuenta.",
+      "requires": "Intercom / Zendesk / Gmail (opcional — degrada con elegancia)"
+    },
+    "help-content-writer": {
+      "name": "Redactor de Contenido de Ayuda",
+      "description": "Convierte un historial de tickets de soporte en una capa de autoservicio que responde una pregunta antes de que se vuelva un ticket nuevo.",
+      "requires": "Sin llaves de API"
+    },
+    "support-operations-manager": {
+      "name": "Gestor de Operaciones de Soporte",
+      "description": "Maneja la puerta de entrada de la cola de soporte — clasificación, priorización y las respuestas reutilizables en las que se apoyan los agentes.",
+      "requires": "Sin llaves de API"
+    },
+    "customer-success-manager": {
+      "name": "Gestor de Éxito del Cliente",
+      "description": "Maneja el ciclo de vida completo post-venta — incorporación, seguimiento de salud, revisiones y el tramo previo a la renovación.",
+      "requires": "Sin llaves de API"
+    },
+    "community-manager": {
+      "name": "Gestor de Comunidad",
+      "description": "Mantiene un espacio de comunidad — servidor de chat, foro, sección de comentarios, donde sea que se reúnan los miembros — activo y libre de ruido.",
+      "requires": "Sin llaves de API"
     }
   },
   "jobs": {
@@ -1867,6 +1892,222 @@
     },
     "intelligence--trusting-the-call": {
       "name": "Confiar en la decisión",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "customer--faq-self-serve": {
+      "name": "Preguntas Frecuentes y Autoservicio",
+      "what_it_does": "Responder las preguntas que se repiten una y otra vez, y convertirlas en contenido de ayuda vivo.",
+      "replaces": "Cerca de la mitad del volumen de soporte, que en realidad son las mismas quince preguntas contestadas a mano, indefinidamente.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Copiar una respuesta de un documento que nadie mantiene actualizado.",
+        "assisted": "Las preguntas recurrentes se contestan desde una base de conocimiento viva, y los nuevos repetidos se marcan y redactan como artículos de ayuda.",
+        "autonomous": "La biblioteca de ayuda crece sola — cada ticket único recién resuelto se vuelve un borrador de artículo, con la tasa de desvío rastreada con el tiempo."
+      },
+      "how_to_run": "El ciclo es todo el punto — los tickets de soporte son en esencia un roadmap de qué contenido de ayuda escribir, ya ordenado por frecuencia. Cada artículo, una vez publicado, sigue rindiendo día tras día."
+    },
+    "customer--macro-authoring": {
+      "name": "Redacción de Macros",
+      "what_it_does": "Convertir tickets recurrentes en respuestas enlatadas dentro de marca que los agentes pueden reutilizar directamente.",
+      "replaces": "Cada agente retecleando la misma respuesta de memoria — y redactándola ligeramente distinta cada vez.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Los representantes de soporte improvisan las mismas cincuenta respuestas de cien formas distintas.",
+        "assisted": "Los tickets recurrentes se leen y se convierten en respuestas enlatadas dentro de marca listas para que el equipo las reuse.",
+        "autonomous": "Las respuestas enlatadas se generan y refrescan solas conforme aparecen nuevas preguntas repetidas, manteniendo la biblioteca al día sin un barrido manual."
+      },
+      "how_to_run": "La forma más rápida de reducir el tiempo de respuesta es simplemente dejar de escribir la misma respuesta dos veces. Esto extrae del historial de tickets lo que se repite y produce una respuesta reutilizable y en tono de marca — tomando de la misma fuente que alimenta la capa de ayuda de autoservicio."
+    },
+    "customer--onboarding-journeys": {
+      "name": "Recorridos de Incorporación",
+      "what_it_does": "Guiar a cada cliente nuevo hacia la activación, un paso a la vez.",
+      "replaces": "Un par de horas por cuenta nueva enviando manualmente la misma secuencia de bienvenida — o el modo de falla silencioso, donde un cliente que se estanca en la primera semana se vuelve una estadística de cancelación para el tercer mes.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Un correo de bienvenida, un PDF adjunto, y esperar que descubran el resto por su cuenta.",
+        "assisted": "Se redactan secuencias de activación paso a paso por segmento de cliente, con empujones disparados en cualquier hito estancado y una persona enviando la nota de rescate real.",
+        "autonomous": "Cada cliente nuevo recorre un camino que se adapta a su avance real — quien se atora en el paso dos recibe ayuda específica para el paso dos, no un check-in genérico — con tasas de finalización rastreadas en cada paso."
+      },
+      "how_to_run": "Define primero la única acción que realmente predice la retención, y construye todo el recorrido hacia atrás desde ahí. Instrumenta cada paso para que el punto exacto donde los clientes se estancan se vuelva visible — esa gráfica de abandono es en efecto un roadmap de producto. Una hermosa secuencia de doce correos que nadie midió vale menos que cinco pasos con datos reales de finalización detrás."
+    },
+    "customer--qbr-prep": {
+      "name": "Preparación de QBR",
+      "what_it_does": "Construir la revisión trimestral de negocio directo de los datos reales de la cuenta.",
+      "replaces": "Varias horas por cuenta por trimestre armando láminas de fuentes dispersas — justo por qué la mayoría de las revisiones trimestrales se saltan por completo o se improvisan de memoria a última hora.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "La presentación del trimestre pasado con fechas nuevas y las mismas capturas de pantalla.",
+        "assisted": "Los datos de cuenta, tendencias de uso, historial de soporte y temas abiertos se compilan en la plantilla de revisión de la casa, con el dueño de la cuenta editando la narrativa y las peticiones.",
+        "autonomous": "Las presentaciones se generan automáticamente en el calendario trimestral — logros cuantificados, riesgos marcados, recomendaciones del siguiente trimestre redactadas — listas para un pulido humano final."
+      },
+      "how_to_run": "Una revisión trimestral es en realidad un argumento de renovación entregado antes de tiempo — cada lámina debe terminar respondiendo por qué el cliente debería seguir pagando. Cuantifica resultados en las unidades propias del cliente — horas ahorradas, tickets evitados, ingresos tocados — en vez de estadísticas internas de uso de funciones. Un montón de datos sin conclusión es una trampa; la lámina de recomendaciones es el entregable real, y todo lo anterior es solo evidencia de apoyo."
+    },
+    "customer--engagement-replies": {
+      "name": "Interacción y Respuestas",
+      "what_it_does": "Dar a cada pregunta y mención de miembro una respuesta en la voz de la casa.",
+      "replaces": "Las horas centrales de trabajo de un gestor de comunidad — o la espiral de muerte lenta donde las preguntas quedan sin responder por días y el espacio se convierte en silencio en un tablón de anuncios con el que nadie interactúa.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "El fundador responde en ráfagas entrada la noche, luego queda en silencio toda una semana.",
+        "assisted": "Cada pregunta y mención recibe una respuesta redactada en la voz de la casa dentro de la hora, con una persona aprobando y publicando.",
+        "autonomous": "Las preguntas rutinarias se contestan directo de la base de conocimiento, mientras que los hilos nuevos o sensibles se enrutan a una persona con un borrador ya adjunto — el tiempo de respuesta rastreado como un compromiso de servicio real."
+      },
+      "how_to_run": "La velocidad de respuesta es básicamente el latido de una comunidad — una pregunta contestada en media hora enseña a los miembros a seguir preguntando, una contestada tres días después les enseña a dejar de molestarse. La referencia de voz es un prerrequisito aquí, porque una respuesta fuera de tono se lee peor en una comunidad que quedarse en silencio. Dejar que el sistema conteste absolutamente todo es una trampa — que el fundador aparezca en persona en los hilos que realmente importan es parte de lo que hace sentir real al producto."
+    },
+    "customer--ticket-triage": {
+      "name": "Triaje de Tickets",
+      "what_it_does": "Clasificar, priorizar y enrutar cada solicitud de soporte en el momento en que llega.",
+      "replaces": "El primer tramo de cada turno de soporte gastado leyendo, etiquetando y reenviando antes de que alguien realmente reciba ayuda. Un ticket mal enrutado suele rebotar entre responsables un par de veces, sumando un día completo por rebote.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Una sola bandeja compartida, lo más viejo primero, la urgencia opcional.",
+        "assisted": "Cada solicitud se etiqueta automáticamente — tema, urgencia, tono, responsable — al llegar, con una persona confirmando el enrutamiento en los casos realmente difíciles.",
+        "autonomous": "Los tickets se enrutan solos a la cola correcta con el contexto ya adjunto, y la prioridad se reordena en vivo conforme cambia el tono y se acercan los plazos de servicio."
+      },
+      "how_to_run": "Este trabajo es la puerta de entrada de todo el sistema de soporte — el manejo de escalaciones y el contenido de autoservicio leen ambos de las etiquetas que produce, así que hay que dejar bien las categorías antes de automatizar el enrutamiento encima. Empieza con cinco a siete categorías tomadas de tickets recientes reales y no con treinta inventadas. Acelerar el enrutamiento mientras las etiquetas de base están mal es una trampa — etiquetas malas a alta velocidad solo enrutan mal más rápido."
+    },
+    "customer--escalations": {
+      "name": "Escalaciones",
+      "what_it_does": "Detectar al cliente molesto, el riesgo de cancelación y el caso límite, y llevar a una persona rápido.",
+      "replaces": "Descubrir la cancelación hasta que aparece como una reseña de una estrella. Para cuando un cliente frustrado pide explícitamente hablar con un gerente, usualmente ha estado hirviendo a través de varios tickets educados que nadie conectó.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Un representante reenvía un correo preocupante con un rápido «¿alguien puede ver esto?».",
+        "assisted": "Picos de tono, señales de cancelación y patrones de contacto repetido se marcan en tiempo real, con una persona notificada junto con el historial completo del hilo y un primer movimiento sugerido.",
+        "autonomous": "La detección corre en todos los canales a la vez, las cuentas marcadas notifican al responsable correcto en minutos con contexto completo, y el sistema rastrea después si el rescate realmente funcionó."
+      },
+      "how_to_run": "Ajusta esto para atrapar de más y no de menos — un vistazo humano innecesario cuesta un par de minutos, pero una escalación perdida puede costar la cuenta entera. La detección debe leer entre tickets y no dentro de uno solo — tres mensajes ligeramente molestos en dos semanas es una señal más fuerte que un mensaje enojado aislado. Alimenta las cuentas marcadas a la calificación de salud para que el riesgo aparezca pegado a la cuenta misma, no enterrado en un ticket."
+    },
+    "customer--health-scoring": {
+      "name": "Calificación de Salud",
+      "what_it_does": "Calificar cada cuenta en uso, tono y participación antes de la temporada de renovación.",
+      "replaces": "Enterarse de que una cuenta estaba en riesgo solo cuando llega el aviso de cancelación.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Pánico trimestral de renovación, en bucle.",
+        "assisted": "Las cuentas se califican en uso, tono y participación, con una lista de riesgo saliendo mensualmente junto con las razones detrás.",
+        "autonomous": "Los puntajes se actualizan de forma continua, y cruzar un umbral de riesgo dispara automáticamente una jugada — contacto, un check-in, una escalación — bien antes de la temporada de renovación."
+      },
+      "how_to_run": "El tono tomado de transcripciones de llamada e hilos de soporte es un indicador adelantado que los números de uso por sí solos suelen pasar por alto — las cuentas típicamente se quedan calladas mucho antes de irse de verdad."
+    },
+    "customer--churn-prediction": {
+      "name": "Predicción de Cancelación",
+      "what_it_does": "Predecir qué cuentas están a punto de irse, antes de que el uso siquiera baje visiblemente.",
+      "replaces": "Una renovación que sorprende simplemente al no ocurrir — la conversación de salida que debió haber sido un intento de rescate tres semanas antes.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "La salida de una cuenta solo se conoce cuando llega el aviso de cancelación.",
+        "assisted": "Las cuentas propensas a irse se modelan ponderando tendencia de uso, tono y participación, atrapando el riesgo antes de la caída obvia en actividad.",
+        "autonomous": "Las cuentas en riesgo se marcan temprano, de forma continua, cada una con una razón declarada y una jugada recomendada adjunta."
+      },
+      "how_to_run": "La calificación de salud describe el estado presente; esto proyecta hacia dónde va una cuenta. Detecta indicadores adelantados — un promotor que se quedó callado, un ritmo de inicio de sesión que se suaviza — mientras todavía hay tiempo para que una conversación cambie el rumbo."
+    },
+    "customer--advocacy-referrals": {
+      "name": "Promoción y Referidos",
+      "what_it_does": "Convertir a los clientes más felices en referidos, reseñas y casos de éxito.",
+      "replaces": "Los casos de éxito y referidos que nunca se piden — clientes felices que ayudarían con gusto si alguien atrapara el momento correcto para preguntar.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Tener la intención de pedirle un referido a un cliente top, y de alguna forma nunca hacerlo realmente.",
+        "assisted": "Las cuentas en su punto más alto de satisfacción se detectan y se redacta una petición — referido, reseña o caso de éxito — para el momento correcto.",
+        "autonomous": "Las peticiones de promoción se disparan automáticamente en los picos de satisfacción, saliendo exactamente cuando el ánimo está más alto y rastreadas hasta el material terminado."
+      },
+      "how_to_run": "Los clientes más felices son en efecto el canal de crecimiento más barato disponible, y casi nadie lo trabaja de forma sistemática. Esto vigila la marca de agua alta — un gran logro, un mensaje elogioso, una renovación recién firmada — y hace la petición mientras el sentimiento sigue fresco."
+    },
+    "customer--moderation": {
+      "name": "Moderación",
+      "what_it_does": "Mantener limpio un espacio de comunidad — spam, temas de conducta y ruido manejados en silencio.",
+      "replaces": "Un fundador borrando spam de criptomonedas personalmente a las siete de la mañana, más el costo más lento: un mal actor sin control o un hilo de linchamiento puede vaciar una comunidad más rápido de lo que cualquier función podría volver a llenarla.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Alguien nota el spam solo después de que ya lo vieron una docena de miembros.",
+        "assisted": "El spam, la autopromoción y los temas de conducta se atrapan al momento de publicar y se ponen en cola con contexto, y una persona aprueba las eliminaciones o advertencias.",
+        "autonomous": "El spam obvio desaparece en silencio al detectarse, mientras que los casos límite de conducta caen en una cola de revisión con el historial del miembro y una acción recomendada."
+      },
+      "how_to_run": "Escribe las reglas reales antes de construir la capa de aplicación — la moderación sin un código de conducta publicado se lee como arbitraria, y lo arbitrario daña la confianza más rápido que el spam. Escalona la respuesta por gravedad: eliminación silenciosa para bots, nota privada para quien cruza la línea por primera vez, conversación real para un miembro genuino. Sobre-moderar temprano es una trampa — una comunidad tranquila usualmente necesita que se le quite fricción, no que se le agregue."
+    },
+    "customer--renewals-expansion": {
+      "name": "Renovaciones y Expansión",
+      "what_it_does": "Cronometrar las conversaciones de renovación y detectar oportunidades de venta adicional.",
+      "replaces": "Una renovación descubierta con dos semanas de anticipación y manejada con prisas, más ingresos de expansión que nunca se piden porque nadie notó que la cuenta superó su plan actual.",
+      "why_it_stays_human": "La conversación de renovación o venta adicional en sí misma se mantiene por completo humana — el sistema puede decidir cuándo tenerla y entregar el contexto correcto (tiempo, historial de cuenta, el ángulo de expansión), pero la petición real nunca se automatiza.",
+      "ladder": {
+        "manual": "Un recordatorio de calendario puesto al momento de firmar, si alguien se acordó de ponerlo.",
+        "assisted": "Las renovaciones salen a la superficie noventa días antes con contexto de salud y una apertura redactada, y los patrones de uso marcan qué cuentas están listas para una conversación de expansión.",
+        "autonomous": "Cada cuenta lleva un plazo de renovación en vivo y una señal de disposición a expandir, y el dueño de la cuenta recibe la jugada, el tiempo y los puntos de conversación — y decide si realmente la ejecuta."
+      },
+      "how_to_run": "La regla de noventa días es en realidad todo el juego — una conversación de renovación iniciada temprano es una sesión de planeación, iniciada tarde se vuelve una negociación. Las señales de expansión viven dentro de los datos de uso — asientos al tope, límites alcanzados, equipos nuevos apareciendo — así que conecta esto a lo que ya lee la calificación de salud. Abrir la llamada de renovación con el precio es una trampa — abre con el valor entregado durante el año, y deja que el número siga de forma natural."
+    },
+    "customer--member-spotlights": {
+      "name": "Destacados de Miembros",
+      "what_it_does": "Encontrar y celebrar los logros de los miembros — un motor de retención discreto pero efectivo.",
+      "replaces": "El mecanismo de retención que nadie ejecuta porque no le pertenece a nadie en particular — los logros de los miembros pasan desapercibidos, y la gente más propensa a quedarse nunca se entera de que importó.",
+      "why_it_stays_human": "Una persona es dueña de esto por diseño — la preparación y el material de borrador pueden venir de IA, pero la decisión de criterio sobre a quién y qué celebrar se mantiene humana.",
+      "ladder": {
+        "manual": "Un reconocimiento solo cuando el fundador nota algo bueno por casualidad.",
+        "assisted": "Logros, hitos y publicaciones destacadas salen a la superficie semanalmente desde la actividad de comunidad, con borradores de destacado listos en la voz de la casa para que una persona los personalice y publique.",
+        "autonomous": "Un ritmo permanente de destacados corre solo — los candidatos se ordenan por qué tan fuerte es la historia, los borradores se ponen en cola, y las publicaciones salen en calendario con solo un vistazo humano."
+      },
+      "how_to_run": "Un miembro que recibe un destacado tiende a renovar, publicar más y traer a otros — es de las jugadas de retención más baratas disponibles en todo este árbol. Siempre pide permiso antes de celebrar a alguien públicamente; un destacado sorpresa sobre un logro privado puede dañar la confianza en silencio. Destacar solo a los nombres más grandes es una trampa — celebrar un pequeño logro de un miembro callado mueve a todo el salón, mientras que celebrar a los mismos tres usuarios de siempre es solo una tabla de posiciones."
+    },
+    "customer--event-coordination": {
+      "name": "Coordinación de Eventos",
+      "what_it_does": "Correr sesiones recurrentes y destacados en un calendario en el que la comunidad puede confiar.",
+      "replaces": "Una comunidad que se queda callada porque las sesiones recurrentes dejaron de pasar — correr eventos de forma confiable suele ser un trabajo de medio tiempo que nadie posee oficialmente.",
+      "why_it_stays_human": "Una persona es dueña de esto por diseño — la preparación y el material de borrador pueden venir de IA, pero la decisión de criterio sobre a quién y qué celebrar se mantiene humana.",
+      "ladder": {
+        "manual": "Las sesiones pasan de forma esporádica, cuando a alguien se le ocurre organizar una.",
+        "assisted": "El calendario se programa, el material promocional se redacta, salen los recordatorios, y se prepara la guía de conducción para cada sesión.",
+        "autonomous": "El calendario de eventos corre sobre rieles — programado, promovido, recordado y resumido automáticamente, con una persona simplemente presentándose a conducir."
+      },
+      "how_to_run": "Una comunidad vive en gran medida del ritmo — los miembros se quedan por lo que sigue en el calendario. Esto mantiene las sesiones recurrentes y los destacados corriendo en un calendario confiable, así que el salón siempre tiene una razón para volver."
+    },
+    "customer--renewal-negotiation": {
+      "name": "Negociación de Renovación",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "customer--strategic-accounts": {
+      "name": "Cuentas Estratégicas",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "customer--community-voice": {
+      "name": "Voz de la Comunidad",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "customer--save-calls": {
+      "name": "Llamadas de Rescate",
       "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
