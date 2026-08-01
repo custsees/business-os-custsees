@@ -109,7 +109,13 @@ export function MapView() {
           )}
           
           {engine.mapState === 'fan' && (
-            <FanView focusedIdx={engine.focusedIdx} scaleA={engine.scaleA} onRise={engine.rise} />
+            <FanView
+              focusedIdx={engine.focusedIdx}
+              scaleA={engine.scaleA}
+              panX={engine.panX}
+              panY={engine.panY}
+              onRise={engine.rise}
+            />
           )}
         </div>
 

@@ -14,6 +14,10 @@ export function useMapEngine() {
     wheelT: 0,
     scaleA: 1,
     scaleT: 1,
+    panX: 0,
+    panY: 0,
+    panTargetX: 0,
+    panTargetY: 0,
   })
 
   useEffect(() => {
@@ -40,6 +44,18 @@ export function useMapEngine() {
         p.scaleA = p.scaleT
       }
 
+      // Spring for 2D pan (x, y)
+      const dpx = p.panTargetX - p.panX
+      const dpy = p.panTargetY - p.panY
+      if (Math.abs(dpx) > 0.1 || Math.abs(dpy) > 0.1) {
+        p.panX += dpx * 0.18
+        p.panY += dpy * 0.18
+        changed = true
+      } else {
+        p.panX = p.panTargetX
+        p.panY = p.panTargetY
+      }
+
       if (changed) {
         setRenderTick((v) => v + 1)
       }
@@ -57,12 +73,20 @@ export function useMapEngine() {
     setMapState('fan')
     physics.current.scaleT = 1
     physics.current.scaleA = 0.8 // Start slightly zoomed out and spring to 1
+    physics.current.panX = 0
+    physics.current.panY = 0
+    physics.current.panTargetX = 0
+    physics.current.panTargetY = 0
   }, [])
 
   const rise = useCallback(() => {
     setMapState('sky')
     physics.current.scaleT = 1
     physics.current.scaleA = 1
+    physics.current.panX = 0
+    physics.current.panY = 0
+    physics.current.panTargetX = 0
+    physics.current.panTargetY = 0
   }, [])
 
   const zoomStep = useCallback(
@@ -102,6 +126,10 @@ export function useMapEngine() {
   const resetZoom = useCallback(() => {
     physics.current.scaleT = 1
     physics.current.scaleA = 1
+    physics.current.panX = 0
+    physics.current.panY = 0
+    physics.current.panTargetX = 0
+    physics.current.panTargetY = 0
   }, [])
 
   const onPointerDown = useCallback((e: React.PointerEvent) => {
@@ -122,12 +150,9 @@ export function useMapEngine() {
       physics.current.wheelT += dx * 0.3
       physics.current.wheelA += dx * 0.3
     } else {
-      // Dragging vertically or horizontally in fan adjusts scale / zoom or slight rotation
-      const scaleDelta = dy * -0.003
-      let newScale = physics.current.scaleT + scaleDelta
-      newScale = Math.max(0.3, Math.min(newScale, 3.5))
-      physics.current.scaleT = newScale
-      physics.current.scaleA = newScale
+      // Dragging in fan view pans the canvas in 2D so user can inspect any child node up close!
+      physics.current.panTargetX += dx
+      physics.current.panTargetY += dy
     }
   }, [mapState])
 
@@ -177,10 +202,13 @@ export function useMapEngine() {
         }
       }
 
-      // Trackpad horizontal swipe (deltaX) rotates the wheel in sky view
+      // Trackpad horizontal swipe (deltaX) rotates the wheel in sky view, 2D pan in fan view
       if (mapState === 'sky' && Math.abs(e.deltaX) > 5) {
         p.wheelT -= e.deltaX * 0.3
         p.wheelA -= e.deltaX * 0.3
+      } else if (mapState === 'fan' && !e.ctrlKey) {
+        p.panTargetX -= e.deltaX * 0.8
+        p.panTargetY -= e.deltaY * 0.8
       }
     },
     [mapState, dive, rise, focusedIdx]
@@ -191,6 +219,8 @@ export function useMapEngine() {
     focusedIdx,
     wheelA: physics.current.wheelA,
     scaleA: physics.current.scaleA,
+    panX: physics.current.panX,
+    panY: physics.current.panY,
     onWheel,
     pointerHandlers: {
       onPointerDown,

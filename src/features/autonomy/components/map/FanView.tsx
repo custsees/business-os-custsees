@@ -8,6 +8,8 @@ import { JobNodeMap } from './JobNodeMap'
 interface FanViewProps {
   focusedIdx: number
   scaleA: number
+  panX?: number
+  panY?: number
   onRise?: () => void
 }
 
@@ -15,7 +17,7 @@ const FAN_SPAN = 360 * (Math.PI / 180)
 const RINGS = [145, 235, 325]
 const R_LABEL = 385
 
-export function FanView({ focusedIdx, scaleA, onRise }: FanViewProps) {
+export function FanView({ focusedIdx, scaleA, panX = 0, panY = 0, onRise }: FanViewProps) {
   const t = useTranslations('autonomy')
   const { job: selectedJobId, setParams } = useAutonomyParams()
   
@@ -104,7 +106,7 @@ export function FanView({ focusedIdx, scaleA, onRise }: FanViewProps) {
   return (
     <div 
       className="absolute inset-0 origin-center"
-      style={{ transform: `scale(${scaleA})` }}
+      style={{ transform: `translate(${panX}px, ${panY}px) scale(${scaleA})` }}
     >
       {/* Giant Ghosted Wordmark */}
       <div 
