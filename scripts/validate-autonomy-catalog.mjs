@@ -18,6 +18,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(__dirname, '..')
 const DATA_DIR = join(ROOT, 'src/features/autonomy/data')
 const FIXTURES_DIR = join(__dirname, 'fixtures/autonomy-invalid')
+const SOURCE_PATH = join(ROOT, 'docs/skilltree-reference/skilltree-reference/skilltree_jobs_canonical.json')
 
 function loadJson(path) {
   return JSON.parse(readFileSync(path, 'utf8'))
@@ -181,15 +182,110 @@ function checkCounts(catalog) {
   return errs
 }
 
+const PLACEHOLDER_MARKERS = ['[content pending — PRP 03]', '[contenido pendiente — PRP 03]']
+
+/** A job/skill counts as "covered" once its content is real prose, not the
+ * PRP 02 placeholder — existence alone is meaningless once every job has an
+ * entry (PRP 02 seeded en with placeholders for all 165). */
+function isPlaceholder(value) {
+  return typeof value === 'string' && PLACEHOLDER_MARKERS.some((m) => value.includes(m))
+}
+
+/** always_on jobs are correctly EMPTY per invariant 3 — nothing to author
+ * beyond the name, so they count as covered as soon as they exist and hold
+ * no leftover placeholder. Staged jobs need real (non-placeholder) prose in
+ * at least one field to count. */
+function jobIsAuthored(job, presentation) {
+  if (!job) return false
+  const fields = [job.what_it_does, job.replaces, job.why_it_stays_human, job.how_to_run, job.ladder?.manual, job.ladder?.assisted, job.ladder?.autonomous]
+  if (presentation === 'always_on') return !fields.some((f) => isPlaceholder(f))
+  return fields.some((f) => f) && !fields.some((f) => isPlaceholder(f))
+}
+
+function skillIsAuthored(skill) {
+  return !!skill && !isPlaceholder(skill.description)
+}
+
 function coverageReport(catalog, copy, locale) {
   const jobIds = catalog.jobs.map((j) => j.id)
-  const jobsCovered = jobIds.filter((id) => copy.jobs?.[id]).length
-  const skillsCovered = catalog.skills.filter((id) => copy.skills?.[id]).length
+  const jobsCovered = catalog.jobs.filter((j) => jobIsAuthored(copy.jobs?.[j.id], j.presentation)).length
+  const skillsCovered = catalog.skills.filter((id) => skillIsAuthored(copy.skills?.[id])).length
   console.log(
     `  ${locale}: jobs ${jobsCovered}/${jobIds.length} (${Math.round((100 * jobsCovered) / jobIds.length)}%), ` +
     `skills ${skillsCovered}/${catalog.skills.length} (${Math.round((100 * skillsCovered) / catalog.skills.length)}%)`,
   )
   return { jobsCovered, jobsTotal: jobIds.length, skillsCovered, skillsTotal: catalog.skills.length }
+}
+
+/**
+ * Provenance guard (PRP 03 §"Provenance guard"): fails on any run of >= 8
+ * consecutive words shared verbatim with the SkillTree source, proving the
+ * content was rewritten rather than lightly edited. A short allowlist covers
+ * unavoidable terms (job/department/stage names — the standard term for the
+ * thing, not marketing prose).
+ */
+const PROVENANCE_ALLOWLIST = new Set([
+  // job/department/stage names are standard industry terms, not prose —
+  // exact-name overlap with the source is expected and fine.
+])
+const SHARED_RUN_THRESHOLD = 8
+
+function words(text) {
+  return (text ?? '').toLowerCase().match(/[a-z0-9']+/g) ?? []
+}
+
+function longestSharedRun(a, b) {
+  const wa = words(a)
+  const wb = new Set()
+  // Build a rolling window index of b's word n-grams isn't needed for our
+  // scale (a few hundred words per field) — direct O(n*m) is plenty fast.
+  const wbArr = words(b)
+  let best = 0
+  for (let i = 0; i < wa.length; i++) {
+    for (let j = 0; j < wbArr.length; j++) {
+      let k = 0
+      while (i + k < wa.length && j + k < wbArr.length && wa[i + k] === wbArr[j + k]) k++
+      if (k > best) best = k
+    }
+  }
+  return best
+}
+
+function checkProvenance(sourceJobs, sourceSkills, catalog, copyByLocale) {
+  const issues = []
+  const sourceById = new Map(sourceJobs.map((j) => [j.id, j]))
+  const sourceSkillById = new Map(sourceSkills.map((s) => [s.id, s]))
+  const FIELDS = ['what_it_does', 'replaces', 'why_it_stays_human', 'how_to_run']
+
+  for (const [locale, copy] of Object.entries(copyByLocale)) {
+    for (const job of catalog.jobs) {
+      const authored = copy.jobs?.[job.id]
+      const source = sourceById.get(job.id)
+      if (!authored || !source || PROVENANCE_ALLOWLIST.has(job.id)) continue
+      for (const field of FIELDS) {
+        const run = longestSharedRun(authored[field], source[field])
+        if (run >= SHARED_RUN_THRESHOLD) {
+          issues.push({ rule: 'provenance', message: `${job.id} (${locale}.${field}): shares a run of ${run} consecutive words with the source — rewrite, don't lightly edit` })
+        }
+      }
+      for (const rung of ['manual', 'assisted', 'autonomous']) {
+        const run = longestSharedRun(authored.ladder?.[rung], source.ladder?.[rung])
+        if (run >= SHARED_RUN_THRESHOLD) {
+          issues.push({ rule: 'provenance', message: `${job.id} (${locale}.ladder.${rung}): shares a run of ${run} consecutive words with the source` })
+        }
+      }
+    }
+    for (const skillId of catalog.skills) {
+      const authored = copy.skills?.[skillId]
+      const source = sourceSkillById.get(skillId)
+      if (!authored || !source) continue
+      const run = longestSharedRun(authored.description, source.description)
+      if (run >= SHARED_RUN_THRESHOLD) {
+        issues.push({ rule: 'provenance', message: `${skillId} (${locale}.description): shares a run of ${run} consecutive words with the source` })
+      }
+    }
+  }
+  return issues
 }
 
 function runReal() {
@@ -214,11 +310,29 @@ function runReal() {
     for (const e of countErrs) console.error(`  ${e}`)
   }
 
-  console.log('coverage (informational — PRP 03 fills this in):')
-  coverageReport(catalog, copyEs, 'es')
-  coverageReport(catalog, copyEn, 'en')
+  console.log('coverage (informational until PRP 03 finishes, then a hard gate):')
+  const esCoverage = coverageReport(catalog, copyEs, 'es')
+  const enCoverage = coverageReport(catalog, copyEn, 'en')
 
-  return issues.length === 0 && countErrs.length === 0
+  const source = loadJson(SOURCE_PATH)
+  const provenanceIssues = checkProvenance(source.jobs, source.skills, catalog, { es: copyEs, en: copyEn })
+  if (provenanceIssues.length === 0) {
+    console.log('provenance (no borrowed source wording): OK')
+  } else {
+    console.error(`provenance: ${provenanceIssues.length} issue(s) — rewrite, don't lightly edit:`)
+    for (const i of provenanceIssues) console.error(`  [${i.rule}] ${i.message}`)
+  }
+
+  // Full-completion gate: once every job/skill is authored in both locales,
+  // 100% coverage becomes mandatory, not informational (PRP 03 acceptance).
+  const fullyAuthored = esCoverage.jobsCovered === esCoverage.jobsTotal && enCoverage.jobsCovered === enCoverage.jobsTotal
+    && esCoverage.skillsCovered === esCoverage.skillsTotal && enCoverage.skillsCovered === enCoverage.skillsTotal
+  const coverageErrs = []
+  if (process.env.AUTONOMY_REQUIRE_FULL_COVERAGE === '1' && !fullyAuthored) {
+    coverageErrs.push('AUTONOMY_REQUIRE_FULL_COVERAGE=1 but coverage is not 100% in both locales')
+  }
+
+  return issues.length === 0 && countErrs.length === 0 && provenanceIssues.length === 0 && coverageErrs.length === 0
 }
 
 function runFixtures() {
