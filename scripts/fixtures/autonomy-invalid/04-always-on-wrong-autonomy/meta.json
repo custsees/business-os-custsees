@@ -1,0 +1,1 @@
+{ "rule": "always-on-autonomy", "expectSubstring": "job-c", "description": "always_on job with autonomy !== manual" }

@@ -1,0 +1,1 @@
+{ "rule": "unresolved-skill-id", "expectSubstring": "skill-does-not-exist", "description": "job references a skill id absent from skills[]" }

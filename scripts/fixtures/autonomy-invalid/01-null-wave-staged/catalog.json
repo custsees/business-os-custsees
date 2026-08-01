@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "stages": [{ "wave": 1 }, { "wave": 2 }, { "wave": 3 }, { "wave": 4 }],
+  "departments": [{ "id": "d1", "color": "#FF0000" }],
+  "archetypes": ["Strategy"],
+  "skills": [],
+  "jobs": [
+    {
+      "id": "job-a",
+      "department": "d1",
+      "group": "Group A",
+      "autonomy": "autonomous",
+      "wave": null,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [],
+      "tools": []
+    }
+  ]
+}
