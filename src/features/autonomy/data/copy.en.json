@@ -14,7 +14,7 @@
     },
     "operations": {
       "name": "Operations",
-      "sub": "[content pending — PRP 03]"
+      "sub": "Onboarding, delivery, and the client-facing systems that keep engagements running."
     },
     "intelligence": {
       "name": "Intelligence",
@@ -102,13 +102,13 @@
     },
     "client-onboarding-manager": {
       "name": "Client Onboarding Manager",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Shrinks the space between a signed deal and actual work starting down to a single working day.",
+      "requires": "No API keys"
     },
     "client-portal-manager": {
       "name": "Client Portal Manager",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Gives each client one place to watch their project move — what shipped, what is in progress, what is needed from them, what comes next.",
+      "requires": "No API keys"
     },
     "cold-email-copywriter": {
       "name": "Cold Email Copywriter",
@@ -122,8 +122,8 @@
     },
     "company-knowledge-base": {
       "name": "Company Knowledge Base",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "The single place agents read from and write to — not a piece of software to buy, but a small set of plain-text files under a strict convention, living alongside the actual work.",
+      "requires": "No API keys"
     },
     "company-research-analyst": {
       "name": "Company Research Analyst",
@@ -192,13 +192,13 @@
     },
     "delivery-status-reporter": {
       "name": "Delivery Status Reporter",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Gets progress in front of a client before they think to ask for it.",
+      "requires": "Resend (optional — degrades gracefully)"
     },
     "document-extraction-engineer": {
       "name": "Document Extraction Engineer",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Converts stacks of paperwork — application forms, reports, invoices, case files, signed contracts — into structured, usable records instead of scanned pages nobody can query.",
+      "requires": "No API keys"
     },
     "executive-assistant": {
       "name": "Executive Assistant",
@@ -217,8 +217,8 @@
     },
     "follow-up-coordinator": {
       "name": "Follow-Up Coordinator",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Closes the loop after a meeting by pulling out every commitment from a transcript or notes, attaching an owner, a due date, and the exact sentence it came from, and sorting which side of the table each promise belongs to.",
+      "requires": "Fireflies (optional — degrades gracefully)"
     },
     "help-content-writer": {
       "name": "Help Content Writer",
@@ -247,8 +247,8 @@
     },
     "integration-engineer": {
       "name": "Integration Engineer",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Connects the systems a business genuinely depends on — deal trackers, calendars, transcription tools, payment processors, email — through direct API work built to production standards, not a quick hack.",
+      "requires": "No API keys"
     },
     "lead-magnet-producer": {
       "name": "Lead Magnet Producer",
@@ -317,8 +317,8 @@
     },
     "playbook-writer": {
       "name": "Playbook Writer",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Captures the thing a business creates and then usually throws away — a record of how the work actually got done — and handles both documenting a build for the client and writing up the reusable process behind it.",
+      "requires": "No API keys"
     },
     "presentation-designer": {
       "name": "Presentation Designer",
@@ -347,8 +347,8 @@
     },
     "qa-engineer": {
       "name": "QA Engineer",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "The last checkpoint before anything reaches a client — runs the real system on real inputs and checks the real output, rather than reading code and assuming it works.",
+      "requires": "No API keys"
     },
     "reactivation-specialist": {
       "name": "Reactivation Specialist",
@@ -372,8 +372,8 @@
     },
     "reliability-engineer": {
       "name": "Reliability Engineer",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Functions as the on-call role for an AI stack — watches every automation for failures or silent stalls, tracks spend against budget, and runs the response process when something breaks.",
+      "requires": "Inngest + provider usage dashboards (optional — degrades to log-parsing)"
     },
     "research-reporter": {
       "name": "Research Reporter",
@@ -1121,135 +1121,135 @@
     },
     "operations--kickoff-pack": {
       "name": "Kickoff Pack",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Send a welcome email, an access checklist, and stand up the project scaffold the day a deal closes.",
+      "replaces": "Multiple business days with no visible motion after a contract gets signed, which is exactly the stretch where a buyer starts to second-guess the purchase. Also the repeated couple of hours spent building an identical welcome note, checklist, and folder layout for every incoming client by hand.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "The client signs the agreement and hears nothing until someone eventually finds a spare afternoon.",
+        "assisted": "A closed deal produces a drafted welcome email, access checklist, and project folder pulled from the deal record, with the delivery lead reviewing and sending it the same day.",
+        "autonomous": "A signed agreement automatically triggers the full pack — email sent, checklist live, scaffold built — before the internal celebration even wraps up."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "How quickly this lands sets the tone for the whole relationship going forward — a kickoff arriving within hours of a signature reads as operational competence rather than luck."
     },
     "operations--project-scaffolding": {
       "name": "Project Scaffolding",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Set up the code repository, reference files, and working plan for a fresh engagement.",
+      "replaces": "Half a day of setup before any real work can start — repository, context files, folder conventions, a plan document — done slightly differently every single time, so no two projects end up navigable the same way.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Every project begins as an empty folder and whatever someone happens to remember about how the last one was organized.",
+        "assisted": "A single command sets up the repository, client context file, plan document, and folder conventions from the house template, and a person fills in the specifics of the engagement.",
+        "autonomous": "Once a deal is marked won, the scaffold builds itself already filled with everything the sales conversations previously uncovered about the client."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "The actual product is uniformity — with every engagement sharing one skeleton, anyone joining a project can orient themselves in a single pass through it."
     },
     "operations--document-extraction": {
       "name": "Document Extraction",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Extract structured data from client documents at high volume.",
+      "replaces": "Rooms full of people reading paperwork and retyping it into a system by hand — at real scale, this represents entire departments' worth of payroll, and it is arguably the highest-payoff job on the entire map for a document-heavy operation.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "People read, people type, people make mistakes.",
+        "assisted": "Documents get turned into structured fields through an extraction pipeline, with confidence scores attached and a person reviewing the low-confidence tail.",
+        "autonomous": "High-confidence extractions flow directly into the system of record, with accuracy continuously benchmarked against a known-correct set."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Measure before declaring victory — build a fifty-document reference set with known-correct answers and check field-level accuracy against it. Auto-accepting anything above a confidence threshold and routing the rest to a person gets this production-ready well before the underlying model is flawless. Whole industries — probation services, insurance, compliance — run substantially on this one job."
     },
     "operations--integration-builds": {
       "name": "Integration Builds",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Wire client systems together — deal trackers, calendars, transcripts, payments.",
+      "replaces": "The core billable work of most automation practices — and where scope quietly creeps. Done by hand, each connection means days of reading API documentation, wrestling with authentication, and discovering the vendor's documentation was wrong.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "A developer reads the API documentation, writes the connecting code, and discovers the undocumented rate limit only once it hits production.",
+        "assisted": "Someone writes the connection layer — credentials, endpoints, error paths, retry logic — against verified access, and a person checks the result over real records before it goes live.",
+        "autonomous": "Standard connections assemble themselves from a proven pattern library, leaving people to handle only the genuinely novel ones."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Every finished integration deliberately becomes a template for the next one, so by the tenth similar project, most of the work is reassembly rather than fresh invention from zero."
     },
     "operations--portal-provisioning": {
       "name": "Portal Provisioning",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Spin up a client-scoped delivery portal with live status.",
+      "replaces": "The recurring \"any chance of an update?\" message and the status slide rebuilt from scratch before every single check-in call — a real chunk of weekly time per active account spent purely performing progress instead of doing it.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Status lives in scattered email threads and whatever the client happens to remember from the last call.",
+        "assisted": "A per-engagement space with the client's own branding gets stood up from a template — timeline, checklist for their side, list of deliverables — and it gets touched by the team whenever something new ships.",
+        "autonomous": "Every fresh engagement gets its own space without anyone requesting it, wired so the delivery system writes into it directly and the client sees motion instead of hearing about it secondhand."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "The value sits entirely in enforcing one rigid template — because every client sees the identical layout and behavior, setting a new one up takes minutes rather than a fresh design pass."
     },
     "operations--cost-usage-tracking": {
       "name": "Cost & Usage Tracking",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Track token and API spend against budget so there are no surprise bills.",
+      "replaces": "The unexpected five-figure API invoice — spend nobody was watching until accounting finally flagged it.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Checking the provider dashboard only after an invoice becomes alarming.",
+        "assisted": "Token and API spend gets tracked against a monthly budget, with an alert before the burn rate exceeds it.",
+        "autonomous": "Spend gets tracked per automation, attributed to the specific work generating it, and capped — runaway usage triggers both an alert and an automatic throttle."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Agents that loop, retry excessively, or work off stale data burn money quietly in the background. This tracks spend against budget by source, so a runaway job becomes a routine alert on a weekday morning rather than a shock at month's end."
     },
     "operations--status-updates": {
       "name": "Status Updates",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Let clients see progress without having to ask for it.",
+      "replaces": "The half hour it takes to compose a per-client weekly note by hand — or, just as often, the note that never gets written, which is precisely how a client decides nothing is happening behind the scenes.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "The client asks how things are going, and someone reconstructs the week from memory and old chat messages.",
+        "assisted": "A weekly note assembles itself from the shared context file and whatever shipped that week — movement, upcoming items, blockers — and the person running delivery tweaks it before sending.",
+        "autonomous": "Updates go out on a fixed schedule to both a mailbox and a shared workspace, pulled straight from real delivery activity, with a human only stepping in to soften genuinely bad news."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "A brief note sent every week beats an impressive one sent occasionally, because the regular rhythm itself is what actually reassures a nervous client."
     },
     "operations--meeting-follow-ups": {
       "name": "Meeting Follow-Ups",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Turn client call transcripts into assigned, tracked action items.",
+      "replaces": "Action items agreed to on a client call that quietly evaporate by the following week — one of the quietest ways delivery trust erodes.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Whoever happened to remember does something about it, maybe.",
+        "assisted": "A client transcript turns into extracted action items, owners, and deadlines, drafted into a recap sent out the same day.",
+        "autonomous": "Items assign themselves directly into the task system and chase their own owners, while the client recap goes out on schedule."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Clients rarely leave over outcomes — they leave over feeling forgotten. A same-day recap with clearly named owners is about the cheapest retention mechanism a business can build."
     },
     "operations--portal-sync": {
       "name": "Portal Sync",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Flow session summaries and finished deliverables into the client portal automatically.",
+      "replaces": "The gap between work actually done and work visible to the client. Without this, a portal decays into a static brochure within a couple of weeks, and the team is back to manually updating two separate places — the work itself and the story about the work.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Someone means to update the portal after shipping something. They usually do not.",
+        "assisted": "End-of-session summaries and finished deliverables get drafted into portal updates, with a person approving what the client actually sees.",
+        "autonomous": "Every working session writes its own summary to the portal automatically, so the client's view of progress never drifts from reality."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "A shared workspace only earns its keep if it mirrors reality — the moment updating it becomes a separate chore nobody remembers, it quietly turns into the exact kind of stale dashboard clients learn to stop checking."
     },
     "operations--transcript-processing": {
       "name": "Transcript Processing",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Turn every meeting into searchable, structured context.",
+      "replaces": "Conversations that leave no trace behind. A single call with a client can carry decisions, promises, and context worth real money, and at plenty of firms none of it survives past the fading memory of whoever happened to be on the line.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Somebody scrubs back through an old recording hunting for one specific line the client said. It rarely actually happens.",
+        "assisted": "Each recording turns into organized notes — decisions, next steps, important facts, unresolved questions — sorted under the correct account.",
+        "autonomous": "Transcripts flow from the notetaking tool into structured, searchable context automatically, and every other job on this map reads from that result."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "A recording tool captures the raw audio; this step is what turns that raw material into something worth having. Shape it into a consistent structure — decisions reached, promises made, facts surfaced, threads still open — filed by client, because a searchable archive of every conversation ends up feeding a huge share of what happens elsewhere in delivery."
     },
     "operations--context-maintenance": {
       "name": "Context Maintenance",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Keep per-client context files current as work actually happens.",
+      "replaces": "The recurring cost of \"wait, what is the latest with this client?\" every single time anyone touches the account.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Context lives in one person's head and a thousand scattered chat threads.",
+        "assisted": "A per-client reference document tracks what is happening in real time — calls held, decisions made, loose ends, where things currently stand.",
+        "autonomous": "Every call, message, and piece of finished work updates that document without anyone doing it manually, so reading one page brings a person or agent fully up to speed."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "This is essentially the shared-knowledge idea made concrete — a single evolving document per client that everything else pulls from and adds to."
     },
     "intelligence--company-deep-dive": {
       "name": "Company Deep-Dive",
@@ -1721,87 +1721,87 @@
     },
     "operations--access-collection": {
       "name": "Access Collection",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Track down and confirm every login and API credential a build requires before work can start.",
+      "replaces": "A stretch of one or two weeks lost to chasing outstanding credentials, which routinely turns out to be the biggest single reason a project's first week runs slow — and nobody bills a client for the wait.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Someone emails asking for credentials, gets half of what was requested, and finds the gap partway through the build.",
+        "assisted": "A checklist gets generated per project from the scoped tech stack, with outstanding items chased on a schedule and each credential verified as it actually arrives.",
+        "autonomous": "Every received key gets test-called immediately, gaps get re-chased automatically, and the build only gets a green light once the full set has verified."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Confirming that a credential actually works is the part almost everyone skips — receiving a key is not the same as receiving a working key, and wrong permission scopes or test-only tokens only show up once someone tries to use them mid-build."
     },
     "operations--data-migration": {
       "name": "Data Migration",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Shift records between systems while keeping every row intact and correctly mapped.",
+      "replaces": "A migration project quoted at a hefty fee that still loses records — or an intern hand-copying rows between two systems for two weeks straight.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Someone exports a spreadsheet, maps columns by hand, re-imports it, and hopes nothing broke.",
+        "assisted": "Fields get mapped, transformed, and deduplicated, with row counts validated on both sides and an exact report of what moved and what did not.",
+        "autonomous": "Ongoing syncs run on a schedule with built-in reconciliation checks, so drift gets flagged before it has a chance to compound."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "These projects have a habit of failing quietly — a batch goes in at a thousand records and comes out at nine hundred, and that gap can sit unnoticed until a client stumbles on it themselves."
     },
     "operations--qa-verification": {
       "name": "QA & Verification",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Verify every build against real data before a client ever sees it.",
+      "replaces": "A defect a client discovers ahead of the team that built it — and every issue that slips through costs disproportionately more trust than the ones caught before release.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "The person who built it clicks through once and declares it done.",
+        "assisted": "Each build gets run against a client's real records using a fixed checklist — unusual inputs, ways it could break, whether the output is actually correct — and the results get written down before anyone sees a demo.",
+        "autonomous": "Verification fires automatically on every change, and there is no path for a build to reach anything client-facing without a logged, passing run behind it."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "The bar here is simple to state and hard to fake: something counts as finished only once it has actually been run against messy, real inputs rather than declared done because it compiled."
     },
     "operations--agent-evaluation": {
       "name": "Agent Evaluation",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Test agent output against a benchmark before it touches real work.",
+      "replaces": "Blindly trusting an agent still works after its prompt changed — until a client catches the regression instead.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Skimming a small handful of outputs by eye after a change and treating that as sufficient testing.",
+        "assisted": "New output runs against a benchmark set and a scoring rubric, with regressions flagged before anything ships.",
+        "autonomous": "Any prompt or model change automatically triggers an evaluation run, and nothing reaches production without clearing the bar."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "As soon as agents start touching real work, the question of whether a change quietly broke something becomes unavoidable, and guessing is not a real answer to it."
     },
     "operations--monitoring-alerting": {
       "name": "Monitoring & Alerting",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Notice a broken or silently stuck automation before a client has to point it out.",
+      "replaces": "Discovering an automation died three days ago only because a client asked where their report went.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Noticing something broke only once the output stops showing up.",
+        "assisted": "Every automation gets watched for failed runs and silent stalls, with an alert the moment one goes down.",
+        "autonomous": "Health gets monitored continuously across the whole stack, with failures alerting alongside context and a first-pass diagnosis already attached."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Silent failure is the tax that comes with running anything in production. The underlying skill watches crons, jobs, and agents and surfaces a problem before the client ever does — this is the first responsibility of the whole reliability function."
     },
     "operations--incident-response": {
       "name": "Incident Response",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Triage, find the root cause, fix, and document any broken automation.",
+      "replaces": "The scramble to figure out what just broke and why, which almost always seems to strike at the worst possible moment for a client-facing deliverable.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Work grinds to a halt while someone combs through logs trying to recreate what went wrong in the first place.",
+        "assisted": "An alert gets triaged, the failure gets reproduced, a likely root cause gets found, a fix gets proposed, and an incident note gets drafted.",
+        "autonomous": "Known failure patterns self-heal, and everything else escalates already carrying a full diagnosis and a written postmortem."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Handling this well looks more like a repeatable loop than a burst of heroics: spot it, understand it, fix it, and leave a note so the same failure does not happen the same way twice."
     },
     "operations--handoff-docs": {
       "name": "Handoff Docs",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Write the documentation that accompanies a finished system on its way to the client.",
+      "replaces": "Weeks of low-grade support requests after every delivery, all rooted in the fact that nobody wrote down how the thing actually works.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "The client gets a single-take screen recording and a promise to reach out if anything breaks.",
+        "assisted": "A write-up gets pulled together straight from the finished system — its purpose, day-to-day operation, what to do if it acts up — and whoever built it checks it over before it goes out.",
+        "autonomous": "Documentation stays in step with the build as it happens, so by delivery day the write-up is already finished and matches exactly what shipped."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Aim the writing at whoever is actually going to run the system day to day, which is usually someone without a technical background sitting on the client's side. Basing the write-up on the finished build rather than the original pitch matters, since real projects drift from their plan and documentation describing the wrong version misleads more than it helps."
     },
     "intelligence--buying-committee-mapping": {
       "name": "Buying-Committee Mapping",
@@ -2009,15 +2009,15 @@
     },
     "operations--sop-generation": {
       "name": "SOP Generation",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
-      "why_it_stays_human": "[content pending — PRP 03]",
+      "what_it_does": "Turn delivered work into reusable playbooks.",
+      "replaces": "Know-how that leaves the building the moment whoever holds it does. Every finished project holds a repeatable process inside it, and skipping this means paying to rediscover that process from scratch the next time around.",
+      "why_it_stays_human": "A person owns this by design — the drafting and preparation can be handled by AI, but deciding what actually belongs in a standard procedure is a judgment call worth keeping human.",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "The process lives entirely in the head of whoever did it most recently. Writing it down is something that will happen once things calm down, which they never quite do.",
+        "assisted": "Once something ships, a first draft of the procedure gets pulled together from the real record of the work, and a person shapes that draft into the version everyone else will actually use.",
+        "autonomous": "A pattern that keeps recurring gets noticed and turned into a draft procedure on its own, so the collection of playbooks grows naturally out of doing the work."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Base these on what the records actually show rather than on recollection — a transcript remembers the edge case that got hit along the way even when the person involved would not think to mention it."
     },
     "intelligence--network-mapping": {
       "name": "Network Mapping",
@@ -2237,7 +2237,7 @@
     },
     "operations--scope-trade-off-calls": {
       "name": "Scope & Trade-off Calls",
-      "what_it_does": "[content pending — PRP 03]",
+      "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
       "ladder": {
@@ -2249,7 +2249,7 @@
     },
     "operations--client-trust-escalations": {
       "name": "Client Trust & Escalations",
-      "what_it_does": "[content pending — PRP 03]",
+      "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
       "ladder": {
@@ -2261,7 +2261,7 @@
     },
     "operations--architecture-decisions": {
       "name": "Architecture Decisions",
-      "what_it_does": "[content pending — PRP 03]",
+      "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
       "ladder": {
@@ -2273,7 +2273,7 @@
     },
     "operations--final-ship-approval": {
       "name": "Final Ship Approval",
-      "what_it_does": "[content pending — PRP 03]",
+      "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
       "ladder": {

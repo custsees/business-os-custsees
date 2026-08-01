@@ -13,8 +13,8 @@
       "sub": "Contenido, marca y distribución — todo lo que convierte atención en pipeline."
     },
     "operations": {
-      "name": "Operations",
-      "sub": "[contenido pendiente — PRP 03]"
+      "name": "Operaciones",
+      "sub": "Incorporación, entrega y los sistemas de cara al cliente que mantienen los proyectos en marcha."
     },
     "intelligence": {
       "name": "Intelligence",
@@ -284,6 +284,56 @@
       "name": "Gestor de Publicación",
       "description": "Toma contenido ya terminado y lo pone en vivo en las plataformas correspondientes.",
       "requires": "Instagram, Linkedin, X (opcional — degrada con elegancia)"
+    },
+    "client-onboarding-manager": {
+      "name": "Gestor de Incorporación de Clientes",
+      "description": "Reduce el espacio entre un trato firmado y el inicio real del trabajo a un solo día laboral.",
+      "requires": "Sin llaves de API"
+    },
+    "document-extraction-engineer": {
+      "name": "Ingeniero de Extracción de Documentos",
+      "description": "Convierte pilas de documentos — formularios, reportes, facturas, expedientes, contratos — en datos estructurados que realmente se pueden usar después.",
+      "requires": "Sin llaves de API"
+    },
+    "integration-engineer": {
+      "name": "Ingeniero de Integraciones",
+      "description": "Conecta los sistemas de los que un negocio realmente depende — gestores de tratos, calendarios, herramientas de transcripción, procesadores de pago, correo — mediante integraciones directas por API construidas a nivel de producción, no como un parche rápido.",
+      "requires": "Sin llaves de API"
+    },
+    "client-portal-manager": {
+      "name": "Gestor de Portal de Clientes",
+      "description": "Le da a cada cliente un solo lugar para ver avanzar su proyecto — qué se entregó, qué está en curso, qué se necesita de su parte, qué sigue.",
+      "requires": "Sin llaves de API"
+    },
+    "reliability-engineer": {
+      "name": "Ingeniero de Confiabilidad",
+      "description": "Funciona como el rol de guardia para un stack de IA — vigila cada automatización en busca de fallas o estancamientos silenciosos, rastrea el gasto contra presupuesto, y corre el proceso de respuesta cuando algo se rompe.",
+      "requires": "Inngest + dashboards de uso de proveedores (opcional — degrada a análisis de logs)"
+    },
+    "delivery-status-reporter": {
+      "name": "Reportero de Estado de Entrega",
+      "description": "Pone el avance frente al cliente antes de que se le ocurra pedirlo.",
+      "requires": "Resend (opcional — degrada con elegancia)"
+    },
+    "follow-up-coordinator": {
+      "name": "Coordinador de Seguimiento",
+      "description": "Cierra el ciclo de una reunión — dados una transcripción o notas, extrae cada tarea pendiente con responsable, fecha límite y la línea exacta de donde salió, separando los compromisos de cada lado.",
+      "requires": "Fireflies (opcional — degrada con elegancia)"
+    },
+    "company-knowledge-base": {
+      "name": "Base de Conocimiento de la Empresa",
+      "description": "El único lugar del que los agentes leen y en el que escriben — no es un software que se compra, es un conjunto pequeño de archivos de texto plano bajo una convención estricta, viviendo junto al trabajo real.",
+      "requires": "Sin llaves de API"
+    },
+    "qa-engineer": {
+      "name": "Ingeniero de QA",
+      "description": "El último punto de control antes de que algo llegue a un cliente — corre el sistema real con datos reales y revisa el resultado real, en vez de leer el código y asumir que funciona.",
+      "requires": "Sin llaves de API"
+    },
+    "playbook-writer": {
+      "name": "Redactor de Manuales",
+      "description": "Captura lo que un negocio produce y usualmente termina descartando — un registro de cómo se hizo realmente el trabajo — y se encarga tanto de documentar una entrega para el cliente como de redactar el proceso reutilizable detrás de ella.",
+      "requires": "Sin llaves de API"
     }
   },
   "jobs": {
@@ -1249,6 +1299,282 @@
     },
     "marketing--final-publish-approval": {
       "name": "Aprobación Final de Publicación",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "operations--kickoff-pack": {
+      "name": "Paquete de Arranque",
+      "what_it_does": "Enviar un correo de bienvenida, un checklist de accesos, y montar el andamiaje del proyecto el mismo día que cierra un trato.",
+      "replaces": "La brecha de varios días entre una firma y el primer trabajo visible — justo la ventana donde se cuelan las dudas. También las horas recurrentes armando desde cero el mismo correo de bienvenida, checklist y estructura de carpetas para cada cliente nuevo.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "El cliente firma el acuerdo y no sabe nada hasta que alguien encuentra una tarde libre.",
+        "assisted": "Un trato cerrado produce un correo de bienvenida, checklist de accesos y carpeta de proyecto redactados a partir del registro del trato, con el líder de entrega revisando y enviando el mismo día.",
+        "autonomous": "Un acuerdo firmado dispara automáticamente el paquete completo — correo enviado, checklist activo, andamiaje construido — antes de que termine la celebración interna."
+      },
+      "how_to_run": "Qué tan rápido pasa esto marca el tono de toda la relación — un paquete de arranque que llega en horas después de firmar señala competencia operativa real. Construye el paquete una vez como plantilla — nota de bienvenida, una línea de tiempo de qué sigue, un checklist de accesos — y personalízalo desde el registro del trato en vez de empezar de cero cada vez. No lo sobrecargues: un correo, un checklist, un siguiente paso claro. Cualquier cosa más allá tiende a ignorarse."
+    },
+    "operations--project-scaffolding": {
+      "name": "Andamiaje de Proyecto",
+      "what_it_does": "Montar el repositorio, los archivos de contexto y el plan para un nuevo proyecto.",
+      "replaces": "Medio día de configuración antes de que empiece cualquier trabajo real — repositorio, archivos de contexto, convenciones de carpetas, un documento de plan — hecho ligeramente distinto cada vez, así que ningún par de proyectos termina siendo navegable de la misma forma.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Cada proyecto empieza como una carpeta vacía y lo que sea que alguien recuerde de cómo se organizó el anterior.",
+        "assisted": "Un solo comando monta el repositorio, el archivo de contexto del cliente, el documento de plan y las convenciones de carpetas desde la plantilla de la casa, y una persona llena los detalles del proyecto.",
+        "autonomous": "Un trato cerrado dispara automáticamente el andamiaje, pre-llenado con todo lo que el proceso de ventas ya aprendió sobre el cliente."
+      },
+      "how_to_run": "El producto real aquí es la consistencia — cuando cada proyecto comparte el mismo esqueleto, cualquiera (persona o agente) puede entrar a cualquier proyecto y orientarse en una sola lectura. Toma el contexto inicial del registro del trato y de las conversaciones de descubrimiento, porque el proceso de ventas ya capturó la mayor parte — pedirle al cliente que se repita es señal de que el sistema no se habla a sí mismo. Mantén la plantilla ligera — un andamiaje que exige veinte archivos tiende a abandonarse desde el sexto."
+    },
+    "operations--document-extraction": {
+      "name": "Extracción de Documentos",
+      "what_it_does": "Extraer datos estructurados de documentos de cliente a alto volumen.",
+      "replaces": "Equipos de personas leyendo documentos y retecleándolos en un sistema a mano. A escala real esto representa sueldos completos de esfuerzo — este es el trabajo de mayor retorno en todo este mapa para cualquier negocio intensivo en documentos.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "La gente lee, la gente teclea, la gente se equivoca.",
+        "assisted": "Los documentos se convierten en campos estructurados mediante un pipeline de extracción, con puntajes de confianza adjuntos y una persona revisando la cola de baja confianza.",
+        "autonomous": "Las extracciones de alta confianza fluyen directo al sistema de registro, con la precisión evaluada de forma continua contra un conjunto de referencia conocido."
+      },
+      "how_to_run": "Mide antes de celebrar — construye un conjunto de referencia de cincuenta documentos con respuestas conocidas y revisa la precisión a nivel campo contra él. Aceptar automáticamente lo que supere un umbral de confianza y enrutar el resto a una persona deja esto listo para producción mucho antes de que el modelo de base sea perfecto. Industrias completas — libertad condicional, seguros, cumplimiento — corren en buena medida sobre este solo trabajo."
+    },
+    "operations--integration-builds": {
+      "name": "Construcción de Integraciones",
+      "what_it_does": "Conectar entre sí los sistemas del cliente — gestores de tratos, calendarios, transcripciones, pagos.",
+      "replaces": "El trabajo facturable central de la mayoría de las prácticas de automatización — y donde el alcance se expande en silencio. Hecho a mano, cada conexión significa días leyendo documentación de API, lidiando con autenticación, y descubriendo que la documentación del proveedor estaba equivocada.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Un desarrollador lee la documentación de la API, escribe el código de conexión, y descubre el límite de tasa no documentado solo cuando llega a producción.",
+        "assisted": "La integración — autenticación, endpoints, manejo de errores, reintentos — se escribe contra credenciales verificadas, y una persona revisa el código y lo corre contra datos reales.",
+        "autonomous": "Las conexiones estándar se ensamblan solas desde una biblioteca de patrones probados, dejando a las personas encargarse solo de las genuinamente nuevas."
+      },
+      "how_to_run": "Construye la biblioteca de patrones a propósito — cada integración entregada se vuelve una plantilla reutilizable, y para el décimo proyecto la mayor parte del trabajo es ensamblaje y no invención. Prueba contra los datos reales del cliente desde temprano, porque los datos de sandbox suelen esconder los casos límite que luego arruinan una demo en vivo. Saltarse el manejo de reintentos y fallas porque el camino feliz funcionó es una trampa — las integraciones rara vez fallan en pruebas, fallan a las 2am del día cuarenta."
+    },
+    "operations--portal-provisioning": {
+      "name": "Aprovisionamiento de Portal",
+      "what_it_does": "Crear un portal de entrega con estado en vivo, específico por cliente.",
+      "replaces": "El correo recurrente de «¿me puedes mandar un avance?» y la presentación de estado reconstruida antes de cada llamada de seguimiento — un par de horas a la semana por cliente activo gastadas puramente en forma y no en sustancia.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "El estado vive en hilos de correo dispersos y lo que sea que el cliente recuerde de la última llamada.",
+        "assisted": "Un portal con marca, específico por cliente, se crea desde una plantilla por proyecto — roadmap, checklist de incorporación, entregables — y el equipo lo actualiza conforme avanza el trabajo.",
+        "autonomous": "Los proyectos nuevos reciben un portal automáticamente, con el sistema de entrega escribiendo en él directamente, así que el cliente ve el avance ocurrir en vez de preguntar por él."
+      },
+      "how_to_run": "Una sola plantilla estrictamente aplicada es toda la propuesta de valor — que cada portal de cliente se vea y funcione igual significa que crear uno toma minutos, no un proyecto de diseño. Dale al cliente algo que realmente hacer dentro (marcar pasos de incorporación, responder preguntas abiertas) y se vuelve una herramienta de trabajo en vez de un folleto estático. Un portal que se atrasa respecto a la realidad es peor que no tener portal — no lances esto sin también planear el trabajo de sincronización que lo mantiene al día."
+    },
+    "operations--cost-usage-tracking": {
+      "name": "Seguimiento de Costo y Uso",
+      "what_it_does": "Rastrear el gasto en tokens y API contra presupuesto para que no haya facturas sorpresa.",
+      "replaces": "La factura inesperada de API de cinco cifras — gasto que nadie vigilaba hasta que contabilidad finalmente lo marcó.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Revisar el dashboard del proveedor solo después de que una factura resulta alarmante.",
+        "assisted": "El gasto en tokens y API se rastrea contra un presupuesto mensual, con una alerta antes de que la tasa de consumo lo supere.",
+        "autonomous": "El gasto se rastrea por automatización, atribuido al trabajo específico que lo genera, y con tope — el uso desbocado dispara tanto una alerta como una reducción automática."
+      },
+      "how_to_run": "Los agentes que hacen bucles, reintentan en exceso, o trabajan con datos obsoletos gastan dinero en silencio de fondo. Esto rastrea el gasto contra presupuesto por fuente, así que un trabajo desbocado se vuelve una alerta rutinaria un martes por la mañana en vez de un golpe a fin de mes."
+    },
+    "operations--status-updates": {
+      "name": "Actualizaciones de Estado",
+      "what_it_does": "Que los clientes vean el avance sin tener que pedirlo.",
+      "replaces": "El correo de actualización que toma media hora por cliente por semana — o simplemente no se escribe, que es justo cómo un cliente concluye que nada está pasando. El silencio se lee como estancamiento incluso cuando el trabajo avanza rápido.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "El cliente pregunta cómo van las cosas, y alguien reconstruye la semana de memoria y mensajes de chat viejos.",
+        "assisted": "Una actualización semanal se redacta sola desde el archivo de contexto y el trabajo entregado — qué avanzó, qué sigue, qué está bloqueado — y el líder de entrega edita y envía.",
+        "autonomous": "Las actualizaciones se publican automáticamente en calendario tanto por correo como en el portal, generadas de actividad real de entrega, con una persona interviniendo solo cuando hay malas noticias que enmarcar con cuidado."
+      },
+      "how_to_run": "El ritmo importa más que el pulido — una actualización semanal corta le gana consistentemente a una brillante enviada una vez al mes, porque la cadencia misma es lo que tranquiliza al cliente. Genérala de actividad real — archivos de contexto, commits, entregables enviados — nunca de una persona resumiendo su propia semana de memoria, o todo el sistema muere en silencio en un par de semanas. Nunca dejes que una actualización automatizada sea el primer lugar donde aterriza una mala noticia — un retraso o problema recibe una llamada primero y la actualización escrita después."
+    },
+    "operations--meeting-follow-ups": {
+      "name": "Seguimiento de Reuniones",
+      "what_it_does": "Convertir transcripciones de llamadas con cliente en tareas asignadas y rastreadas.",
+      "replaces": "Tareas acordadas en una llamada con cliente que se evaporan en silencio para la semana siguiente — una de las formas más silenciosas en que se erosiona la confianza de entrega.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Quien haya recordado hace algo al respecto, tal vez.",
+        "assisted": "Una transcripción de cliente se convierte en tareas extraídas, responsables y fechas límite, redactadas en un resumen enviado el mismo día.",
+        "autonomous": "Las tareas se asignan solas directo al sistema de tareas y persiguen a sus propios responsables, mientras el resumen para el cliente sale en calendario."
+      },
+      "how_to_run": "Los clientes rara vez se van por resultados — se van por sentirse olvidados. Un resumen el mismo día con responsables claramente nombrados es de los mecanismos de retención más baratos que un negocio puede construir."
+    },
+    "operations--portal-sync": {
+      "name": "Sincronización de Portal",
+      "what_it_does": "Que los resúmenes de sesión y entregables terminados fluyan al portal del cliente automáticamente.",
+      "replaces": "La brecha entre el trabajo realmente hecho y el trabajo visible para el cliente. Sin esto, un portal decae a folleto estático en un par de semanas, y el equipo vuelve a actualizar manualmente dos lugares — el trabajo mismo y la historia sobre el trabajo.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Alguien tiene la intención de actualizar el portal después de entregar algo. Usualmente no lo hace.",
+        "assisted": "Los resúmenes de fin de sesión y entregables terminados se redactan como actualizaciones de portal, con una persona aprobando lo que el cliente realmente ve.",
+        "autonomous": "Cada sesión de trabajo escribe su propio resumen al portal automáticamente, así que la vista del cliente del avance nunca se desalinea de la realidad."
+      },
+      "how_to_run": "Esto es lo que vuelve honesto al aprovisionamiento de portal — un portal solo vale lo que refleja con precisión, y la actualización manual es exactamente el modo de falla que mata a cada dashboard de cara al cliente jamás construido. Conecta la sincronización a un momento natural de fin de trabajo — el cierre de una sesión, un entregable enviado, un hito alcanzado — en vez de un ritual de actualización aparte que nadie recuerda hacer. El cliente debe ver el avance descrito en su propio lenguaje, no un feed crudo de commits internos."
+    },
+    "operations--transcript-processing": {
+      "name": "Procesamiento de Transcripciones",
+      "what_it_does": "Convertir cada reunión en contexto estructurado y buscable.",
+      "replaces": "Reuniones que simplemente se evaporan. Cada llamada con cliente contiene decisiones, compromisos y contexto que vale dinero real, y en la mayoría de las firmas no vive en ningún lado excepto en la memoria que se desvanece de las dos personas que estuvieron ahí.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Alguien vuelve a escuchar una grabación vieja tratando de encontrar esa cosa que dijo el cliente. Usualmente nunca llega a hacerlo.",
+        "assisted": "Cada transcripción se procesa en estructura — decisiones, tareas pendientes, datos clave, preguntas abiertas — archivada bajo el cliente correcto.",
+        "autonomous": "Las transcripciones fluyen de la herramienta de notas a contexto estructurado y buscable automáticamente, y cualquier otro trabajo en este mapa lee de ese resultado."
+      },
+      "how_to_run": "La captura de llamadas graba la reunión; este trabajo es lo que hace útil la grabación. Procésala en una forma consistente — decisiones, compromisos, datos aprendidos, temas abiertos — y archívala por cliente, porque un archivo buscable de cada conversación con cliente es materia prima que alimenta la mitad de todo lo demás en operaciones. Guardar transcripciones crudas y llamarlo terminado es una trampa — una transcripción sin estructura es un pajar, y nadie consulta pajares."
+    },
+    "operations--context-maintenance": {
+      "name": "Mantenimiento de Contexto",
+      "what_it_does": "Mantener actualizados los archivos de contexto por cliente conforme avanza el trabajo real.",
+      "replaces": "El costo recurrente de «espera, ¿qué es lo último con este cliente?» cada vez que alguien toca la cuenta.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "El contexto vive en la cabeza de una persona y mil hilos de chat dispersos.",
+        "assisted": "Los archivos de contexto por cliente se actualizan conforme ocurre el trabajo — llamadas, decisiones, temas abiertos, estado actual.",
+        "autonomous": "Cada transcripción, correo y entregable actualiza el archivo automáticamente, así que cualquiera (persona o agente) lee una sola página y está completamente al día."
+      },
+      "how_to_run": "Esta es la filosofía de base de conocimiento puesta en práctica realmente — un archivo vivo por cliente del que todo lee y en el que todo escribe. Establece la convención antes de automatizarla, porque el formato del archivo importa a largo plazo más que la herramienta que eventualmente lo mantenga."
+    },
+    "operations--access-collection": {
+      "name": "Recolección de Accesos",
+      "what_it_does": "Perseguir y verificar cada credencial y llave de API necesaria antes de empezar una construcción.",
+      "replaces": "La semana o dos de «todavía esperando esa llave de API» que retrasa el inicio de la mayoría de las construcciones — la causa más común de una primera semana lenta, y no es facturable a nadie.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Alguien manda un correo pidiendo credenciales, recibe la mitad de lo pedido, y encuentra el faltante a mitad de la construcción.",
+        "assisted": "Se genera un checklist por proyecto desde el stack tecnológico definido, con pendientes perseguidos en calendario y cada credencial verificada conforme llega de verdad.",
+        "autonomous": "Cada llave recibida se prueba de inmediato, los faltantes se vuelven a perseguir automáticamente, y la construcción solo recibe luz verde cuando todo el conjunto verifica."
+      },
+      "how_to_run": "La verificación es el paso que casi todos se saltan — que llegue una llave no significa que funcione, y permisos equivocados, tokens vencidos y credenciales solo de sandbox salen a la luz a mitad de la construcción si nadie prueba al recibirlas. Construye el checklist desde las integraciones realmente definidas y no desde una plantilla genérica. Marcar un elemento como completo al llegar, en vez de al verificar, es la trampa a evitar."
+    },
+    "operations--data-migration": {
+      "name": "Migración de Datos",
+      "what_it_does": "Mover y limpiar datos entre sistemas sin perder ni dañar una sola fila.",
+      "replaces": "Un proyecto de migración cotizado por una tarifa considerable que aun así pierde registros — o un becario copiando filas a mano entre dos sistemas durante dos semanas seguidas.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Alguien exporta una hoja de cálculo, mapea columnas a mano, la reimporta y espera que nada se haya roto.",
+        "assisted": "Los campos se mapean, transforman y depuran de duplicados, con conteos de fila validados en ambos lados y un reporte exacto de qué se movió y qué no.",
+        "autonomous": "Las sincronizaciones continuas corren en calendario con revisiones de reconciliación integradas, así que el desvío se marca antes de que tenga oportunidad de acumularse."
+      },
+      "how_to_run": "Las migraciones suelen fallar en silencio — entran mil filas, salen novecientas, y nadie lo nota hasta que lo nota un cliente. La skill de base mapea, transforma y reconcilia con validación de conteo de filas, así que «¿perdimos algo?» tiene una respuesta real en vez de una esperanza."
+    },
+    "operations--qa-verification": {
+      "name": "QA y Verificación",
+      "what_it_does": "Verificar cada construcción contra datos reales antes de que un cliente la vea.",
+      "replaces": "El bug que un cliente encuentra antes que el equipo. Cada defecto que llega a un cliente cuesta mucha más confianza que diez atrapados internamente, y el retrabajo puede comerse una parte considerable de las horas de entrega en cualquier firma que envía a puro instinto.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Quien lo construyó lo prueba una vez y lo declara terminado.",
+        "assisted": "Cada construcción corre contra datos reales de cliente mediante un checklist de verificación — casos límite, modos de falla, precisión de salida — con resultados registrados antes de cualquier demo.",
+        "autonomous": "La verificación corre automáticamente en cada cambio, y una construcción físicamente no puede llegar a la capa de cara al cliente sin una corrida exitosa registrada."
+      },
+      "how_to_run": "El estándar es verificar-antes-de-terminar — una construcción no está terminada cuando funciona en principio, está terminada cuando se demostró que funciona contra datos reales, casos límite incluidos. Escribe el checklist una vez por tipo de construcción y reúsalo, porque extracciones, integraciones y portales suelen fallar cada uno a su manera característica. Probar con datos de muestra limpios es una trampa — los documentos reales de un cliente son más desordenados que cualquier cosa que alguien inventaría, y manejar ese desorden es exactamente por lo que se paga."
+    },
+    "operations--agent-evaluation": {
+      "name": "Evaluación de Agentes",
+      "what_it_does": "Probar la salida de un agente contra un benchmark antes de que toque trabajo real.",
+      "replaces": "Confiar a ciegas en que un agente sigue funcionando después de cambiar su prompt — hasta que un cliente atrapa la regresión en su lugar.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Echar un vistazo a un par de salidas después de un cambio y llamarlo prueba.",
+        "assisted": "La salida nueva corre contra un conjunto de benchmark y una rúbrica de calificación, con regresiones marcadas antes de que salga nada.",
+        "autonomous": "Cualquier cambio de prompt o modelo dispara automáticamente una corrida de evaluación, y nada llega a producción sin pasar el estándar."
+      },
+      "how_to_run": "En el momento en que los agentes empiezan a hacer trabajo real, «¿sigue siendo bueno después de mi cambio?» se vuelve la pregunta que manda. Esto construye el arnés de evaluación — un conjunto de benchmark, una rúbrica de calificación, un filtro de regresión — para que la calidad se mida en vez de asumirse."
+    },
+    "operations--monitoring-alerting": {
+      "name": "Monitoreo y Alertas",
+      "what_it_does": "Vigilar cada automatización en busca de fallas y estancamientos silenciosos antes de que el cliente los note.",
+      "replaces": "Descubrir que una automatización murió hace tres días solo porque un cliente preguntó dónde está su reporte.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Notar que algo se rompió solo cuando el resultado deja de aparecer.",
+        "assisted": "Cada automatización se vigila en busca de corridas fallidas y estancamientos silenciosos, con una alerta en el momento en que una cae.",
+        "autonomous": "La salud se monitorea de forma continua en todo el stack, con las fallas alertando junto con contexto y un primer diagnóstico ya adjunto."
+      },
+      "how_to_run": "La falla silenciosa es el impuesto que viene con correr cualquier cosa en producción. La skill de base vigila crons, trabajos y agentes y saca a la luz un problema antes que el cliente — esta es la primera responsabilidad de toda la función de confiabilidad."
+    },
+    "operations--incident-response": {
+      "name": "Respuesta a Incidentes",
+      "what_it_does": "Triaje, causa raíz, arreglo y documentación de cualquier automatización rota.",
+      "replaces": "La hora de pánico de «qué se rompió y por qué» cada vez que una automatización falla — usualmente justo en medio de un entregable de cliente.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Todo se detiene mientras alguien escarba en logs tratando de reproducir la falla.",
+        "assisted": "Una alerta se triaje, la falla se reproduce, se encuentra una causa raíz probable, se propone un arreglo, y se redacta una nota de incidente.",
+        "autonomous": "Los patrones de falla conocidos se autorreparan, y todo lo demás escala ya con un diagnóstico completo y una autopsia escrita."
+      },
+      "how_to_run": "La confiabilidad funciona como un ciclo, no como un esfuerzo heroico — detectar, triaje, encontrar la causa, arreglar, escribirlo para que no vuelva a pasar igual. La skill de base corre exactamente esa secuencia para que una caída cueste minutos y no toda una mañana."
+    },
+    "operations--handoff-docs": {
+      "name": "Documentos de Entrega",
+      "what_it_does": "Producir documentación limpia cuando un sistema se entrega al cliente.",
+      "replaces": "La cola de soporte después de cada entrega — un sistema sin documentar genera de forma confiable meses de «preguntas rápidas» que equivalen a trabajo de retainer no pagado. Las entregas mal hechas también limitan las referencias en silencio, porque nadie recomienda un sistema que no puede operar.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "El cliente recibe una grabación de pantalla hecha en una sola toma y una promesa de avisar si algo se rompe.",
+        "assisted": "La documentación se redacta directo desde la construcción misma — qué hace, cómo operarlo, qué hacer si falla — y quien lo construyó la revisa por precisión antes de entregar.",
+        "autonomous": "La documentación se genera y actualiza junto con la construcción, así que para el día de entrega el paquete de traspaso ya existe y coincide exactamente con lo que se entregó."
+      },
+      "how_to_run": "Escribe para quien realmente vaya a operar el sistema — usualmente alguien no técnico del lado del cliente, no un desarrollador. Tres capas cubren casi todo: qué es esto, cómo usarlo día a día, y qué hacer si algo se ve mal. Genera la documentación desde la construcción real y no desde la propuesta original, porque el alcance siempre se mueve, y una documentación que describe el sistema planeado en vez del entregado es peor que no tener ninguna. Escribir esto en la última hora antes de la entrega es exactamente lo que produce la cola de soporte que se supone debe evitar."
+    },
+    "operations--sop-generation": {
+      "name": "Generación de Manuales",
+      "what_it_does": "Convertir trabajo entregado en manuales reutilizables.",
+      "replaces": "La experiencia que se va por la puerta con quien hizo el trabajo. Cada proyecto entregado contiene un proceso repetible adentro, y sin capturarlo, el siguiente proyecto parecido se reconstruye desde cero a costo completo, indefinidamente.",
+      "why_it_stays_human": "Una persona es dueña de esto por diseño — el borrador y la preparación los puede manejar la IA, pero decidir qué realmente pertenece a un procedimiento estándar es una llamada de criterio que vale la pena mantener humana.",
+      "ladder": {
+        "manual": "El proceso vive por completo en la cabeza de quien lo hizo más recientemente. Escribirlo es algo que pasará cuando las cosas se calmen, lo cual nunca pasa del todo.",
+        "assisted": "Una vez que un proyecto se entrega, se redacta un manual a partir del trabajo real — archivos de contexto, transcripciones, qué se construyó — y una persona lo edita hasta la versión canónica.",
+        "autonomous": "Los patrones de trabajo repetidos se marcan y se redactan en procedimientos estándar automáticamente, con la biblioteca de manuales creciendo como subproducto natural de la entrega."
+      },
+      "how_to_run": "Escribe estos a partir de evidencia, no de memoria — los archivos de contexto y transcripciones registran lo que realmente pasó, incluyendo los modos de falla que una persona probablemente omitiría. La segunda vez que se entrega cualquier tipo de proyecto es el momento correcto para extraer el manual — una vez es un evento aislado, dos veces es un patrón que vale la pena capturar. Escribir una versión aspiracional de cómo debería pasar el trabajo, en vez de cómo demostrablemente pasó, es una trampa — nadie las sigue, ni siquiera quien las escribió."
+    },
+    "operations--scope-trade-off-calls": {
+      "name": "Decisiones de Alcance y Compromisos",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "operations--client-trust-escalations": {
+      "name": "Confianza del Cliente y Escalaciones",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "operations--architecture-decisions": {
+      "name": "Decisiones de Arquitectura",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "operations--final-ship-approval": {
+      "name": "Aprobación Final de Entrega",
       "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
