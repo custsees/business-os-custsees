@@ -70,6 +70,7 @@ export function LaneRow({ lane, stateByJobId, openJobId, onToggle, onOpenDrawer,
                   <JobCard
                     job={job}
                     status={stateByJobId.get(job.id)?.status ?? 'not_started'}
+                    state={stateByJobId.get(job.id)}
                     isOpen={openJobId === job.id}
                     onToggle={() => onToggle(job.id)}
                     onOpenDrawer={() => onOpenDrawer(job.id)}

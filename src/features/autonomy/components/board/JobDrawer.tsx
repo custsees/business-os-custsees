@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { X, Loader2 } from 'lucide-react'
 import { getJobIcon } from '../../lib/icon-registry'
@@ -12,6 +13,10 @@ import { AUTONOMY_STATUSES } from '../../types'
 import { DrawerLabel } from './DrawerLabel'
 import { Ladder } from './Ladder'
 import { Pips } from './Pips'
+import { LinkPicker } from './LinkPicker'
+import { LinkedArtifact } from './LinkedArtifact'
+import type { DeckOverview } from '@/features/deck/types'
+import type { AutonomyLinkedKind } from '../../hooks/useAutonomyState'
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -24,17 +29,42 @@ interface JobDrawerProps {
   onClose: () => void
   onSetStatus: (status: AutonomyStatus, opts?: { selfReported?: boolean }) => Promise<void> | void
   onSetNotes: (notes: string) => Promise<void> | void
+  onSetLink: (link: { kind: AutonomyLinkedKind; ref: string; label: string }) => Promise<void> | void
+  onClearLink: () => Promise<void> | void
 }
 
-export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatus, onSetNotes }: JobDrawerProps) {
+export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatus, onSetNotes, onSetLink, onClearLink }: JobDrawerProps) {
   const t = useTranslations('autonomy.board')
   const panelRef = useRef<HTMLDivElement>(null)
   const previouslyFocused = useRef<HTMLElement | null>(null)
   const [notesDraft, setNotesDraft] = useState(state?.notes ?? '')
   const [savingNotes, setSavingNotes] = useState(false)
   const [confirmingLive, setConfirmingLive] = useState(false)
+  const [isLinking, setIsLinking] = useState(false)
+  const [overview, setOverview] = useState<DeckOverview | null>(null)
+  const [overviewLoading, setOverviewLoading] = useState(false)
 
   useEffect(() => setNotesDraft(state?.notes ?? ''), [state?.notes, job.id])
+
+  useEffect(() => {
+    if (!canEdit) return
+    if (!state?.linkedRef && !isLinking) return
+    let mounted = true
+    async function load() {
+      setOverviewLoading(true)
+      try {
+        const res = await fetch('/api/deck/overview')
+        if (res.ok && mounted) {
+          setOverview(await res.json())
+        }
+      } catch (e) {
+      } finally {
+        if (mounted) setOverviewLoading(false)
+      }
+    }
+    void load()
+    return () => { mounted = false }
+  }, [canEdit, state?.linkedRef, isLinking])
 
   useEffect(() => {
     previouslyFocused.current = document.activeElement as HTMLElement | null
@@ -244,8 +274,18 @@ export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatu
                 <div className="mt-2 flex gap-2">
                   <button
                     type="button"
-                    onClick={() => void confirmSelfReportedLive()}
+                    onClick={() => {
+                      setConfirmingLive(false)
+                      setIsLinking(true)
+                    }}
                     className="text-[11px] font-medium px-2 py-1 rounded-md bg-primary text-white"
+                  >
+                    {t('linkNow')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void confirmSelfReportedLive()}
+                    className="text-[11px] font-medium px-2 py-1 rounded-md text-muted hover:text-foreground/85 border border-border-subtle"
                   >
                     {t('markLiveAnyway')}
                   </button>
@@ -281,9 +321,62 @@ export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatu
           </section>
 
           <section>
-            <DrawerLabel>{t('implementedBy')}</DrawerLabel>
-            {state?.linkedRef ? (
-              <p className="text-xs text-foreground/85">{state.linkedLabel ?? state.linkedRef}</p>
+            <div className="flex items-center justify-between mb-2">
+              <DrawerLabel>{t('implementedBy')}</DrawerLabel>
+              {canEdit && !isLinking && (
+                <button
+                  type="button"
+                  onClick={() => setIsLinking(true)}
+                  className="text-[11px] font-medium text-primary hover:text-primary-hover"
+                >
+                  {state?.linkedRef ? t('editLink') : t('addLink')}
+                </button>
+              )}
+            </div>
+            
+            {isLinking ? (
+              <LinkPicker
+                job={job}
+                currentRef={state?.linkedRef ?? null}
+                overview={overview}
+                loading={overviewLoading}
+                onSelect={async (kind, ref, label) => {
+                  await onSetLink({ kind, ref, label })
+                  setIsLinking(false)
+                }}
+                onUnlink={async () => {
+                  await onClearLink()
+                  setIsLinking(false)
+                }}
+                onCancel={() => setIsLinking(false)}
+              />
+            ) : state?.linkedRef && state.linkedKind && state.linkedLabel ? (
+              <div className="flex flex-col gap-2">
+                <Link href="/deck?view=library" className="group flex items-center justify-between p-2 rounded-md border border-border-subtle bg-card-hover/40 hover:bg-card-hover/80 transition-colors">
+                  <div className="flex items-center gap-2">
+                    <LinkedArtifact kind={state.linkedKind} label={state.linkedLabel} />
+                  </div>
+                  <span className="text-[10px] font-medium text-muted group-hover:text-foreground">
+                    {t('viewInLibrary')} →
+                  </span>
+                </Link>
+                {(() => {
+                  if (!overview?.inventory) return null
+                  const { inventory } = overview
+                  let stats = null
+                  if (state.linkedKind === 'skill') {
+                    const s = inventory.skills.find(x => x.name === state.linkedRef)
+                    if (s) stats = t('stats.invocations', { count: s.invocations })
+                  } else if (state.linkedKind === 'agent') {
+                    const a = inventory.agents.find(x => x.id === state.linkedRef)
+                    if (a) stats = t('stats.sessions', { count: a.sessions })
+                  } else if (state.linkedKind === 'cron') {
+                    const c = inventory.crons.find(x => x.id === state.linkedRef)
+                    if (c) stats = c.lastStatus ? t('stats.lastRunStatus', { status: c.lastStatus }) : t('stats.neverRun')
+                  }
+                  return stats ? <div className="text-[10px] text-muted">{stats}</div> : null
+                })()}
+              </div>
             ) : (
               <p className="text-xs text-muted/60">{t('notLinkedYet')}</p>
             )}

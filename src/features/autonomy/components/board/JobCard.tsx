@@ -5,7 +5,8 @@ import { ChevronDown } from 'lucide-react'
 import { getJobIcon } from '../../lib/icon-registry'
 import { getStages, type Job } from '../../data'
 import { Pips } from './Pips'
-import type { AutonomyStatus } from '../../types'
+import type { AutonomyJobState, AutonomyStatus } from '../../types'
+import { LinkedArtifact } from './LinkedArtifact'
 
 const STATUS_DOT_CLASS: Record<AutonomyStatus, string> = {
   not_started: 'bg-border',
@@ -16,13 +17,14 @@ const STATUS_DOT_CLASS: Record<AutonomyStatus, string> = {
 interface JobCardProps {
   job: Job
   status: AutonomyStatus
+  state?: AutonomyJobState
   isOpen: boolean
   onToggle: () => void
   onOpenDrawer: () => void
   locale: 'es' | 'en'
 }
 
-export function JobCard({ job, status, isOpen, onToggle, onOpenDrawer, locale }: JobCardProps) {
+export function JobCard({ job, status, state, isOpen, onToggle, onOpenDrawer, locale }: JobCardProps) {
   const t = useTranslations('autonomy.board')
   const Icon = getJobIcon(job.icon)
   const isAlwaysOn = job.presentation === 'always_on'
@@ -50,6 +52,11 @@ export function JobCard({ job, status, isOpen, onToggle, onOpenDrawer, locale }:
             )}
           </div>
         </div>
+        {state?.linkedRef && state.linkedKind && state.linkedLabel && (
+          <div className="shrink-0 flex items-center pr-1">
+            <LinkedArtifact kind={state.linkedKind} label={state.linkedLabel} />
+          </div>
+        )}
         <span
           className={`size-2 rounded-full shrink-0 ${STATUS_DOT_CLASS[status]}`}
           role="img"

@@ -28,7 +28,7 @@ export function BoardView() {
 
   const [query, setQuery] = useState('')
   const [openJobId, setOpenJobId] = useState<string | null>(null)
-  const { stateByJobId, canEdit, setStatus, setNotes } = useAutonomyState()
+  const { stateByJobId, canEdit, setStatus, setNotes, setLink, clearLink } = useAutonomyState()
 
   // Reset the accordion when switching departments — an open card from a
   // different board makes no sense once the grid underneath it changes.
@@ -84,6 +84,24 @@ export function BoardView() {
     }
   }
 
+  async function handleSetLink(link: { kind: 'skill' | 'agent' | 'cron'; ref: string; label: string }) {
+    if (!drawerJob) return
+    try {
+      await setLink(drawerJob.id, link)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('updateFailed'))
+    }
+  }
+
+  async function handleClearLink() {
+    if (!drawerJob) return
+    try {
+      await clearLink(drawerJob.id)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('updateFailed'))
+    }
+  }
+
   return (
     <div>
       <div className="flex items-center justify-between gap-3 mb-3">
@@ -122,6 +140,8 @@ export function BoardView() {
           onClose={closeDrawer}
           onSetStatus={handleSetStatus}
           onSetNotes={handleSetNotes}
+          onSetLink={handleSetLink}
+          onClearLink={handleClearLink}
         />
       )}
     </div>
