@@ -46,7 +46,7 @@ export function DepartmentHub({ department, jobs, index, onDive }: DepartmentHub
       <div
         className="absolute left-1/2 top-1/2"
         style={{
-          transform: `translate(calc(-50% + ${hx}px), calc(-50% + ${hy}px)) rotate(${deg}deg)`,
+          transform: `translate(calc(-50% + ${hx}px), calc(-50% + ${hy}px)) rotate(${deg + 180}deg)`,
         }}
       >
         {/* SVG Connector lines from hub center to miniature job nodes */}
