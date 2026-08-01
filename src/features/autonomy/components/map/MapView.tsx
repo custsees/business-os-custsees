@@ -101,7 +101,12 @@ export function MapView() {
         {/* Map Viewports */}
         <div className="absolute inset-0 z-0 overflow-hidden">
           {engine.mapState === 'sky' && (
-            <SkyView wheelA={engine.wheelA} scaleA={engine.scaleA} onDive={engine.dive} />
+            <SkyView
+              focusedIdx={engine.focusedIdx}
+              wheelA={engine.wheelA}
+              scaleA={engine.scaleA}
+              onDive={engine.dive}
+            />
           )}
           
           {engine.mapState === 'fan' && (

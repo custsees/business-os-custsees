@@ -2,29 +2,36 @@ import { useMemo } from 'react'
 import { getDepartments, getJobsByDepartment } from '../../data'
 import { Spokes } from './Spokes'
 import { DepartmentHub } from './DepartmentHub'
+import { polarToCartesian } from './useMapEngine'
 
 interface SkyViewProps {
+  focusedIdx: number
   wheelA: number
   scaleA: number
   onDive: (index: number) => void
 }
 
-export function SkyView({ wheelA, scaleA, onDive }: SkyViewProps) {
+const R_ROOT = 310
+const W_STEP = 360 / 7
+
+export function SkyView({ focusedIdx, wheelA, scaleA, onDive }: SkyViewProps) {
   // Fetch departments and their jobs.
-  // We use useMemo to avoid re-fetching on every 60fps frame tick.
   const data = useMemo(() => {
-    const depts = getDepartments('es') // Should technically grab locale from next-intl, but data layer hardcodes 'es' default
+    const depts = getDepartments('es')
     return depts.map(dept => {
-      // In sky view, we only show staged jobs to keep the constellation shapes distinct
       const jobs = getJobsByDepartment(dept.id, 'es', { presentation: 'staged' })
       return { dept, jobs }
     })
   }, [])
 
+  // Translate the constellation wheel so the focused department hub sits directly on the center back dot (0, 0)
+  const focusedAngle = ((focusedIdx * W_STEP) * Math.PI) / 180
+  const [focusX, focusY] = polarToCartesian(R_ROOT, focusedAngle)
+
   return (
     <div 
-      className="absolute inset-0 origin-center"
-      style={{ transform: `scale(${scaleA})` }}
+      className="absolute inset-0 origin-center transition-transform duration-500 ease-out"
+      style={{ transform: `translate(${-focusX}px, ${-focusY}px) scale(${scaleA})` }}
     >
       <Spokes wheelA={wheelA} />
       
