@@ -1,8 +1,20 @@
 # PRP 01 — Module, route & rail shell
 
-> **Status: 📝 PROPOSED.** First phase of the autonomy-map epic (see
-> `README.md`). Unblocks every other PRP — nothing renders without the route,
-> and nothing is safe to ship without the default-off module gate.
+> **Status: ✅ IMPLEMENTED (2026-08-01), merged to `main` via PR #23.** First
+> phase of the autonomy-map epic (see `README.md`). Unblocks every other PRP —
+> nothing renders without the route, and nothing is safe to ship without the
+> default-off module gate.
+>
+> **Verified live** against the real linked Supabase project: with zero
+> `installation_modules` rows the installation is byte-for-byte unchanged (no
+> nav entry, `/autonomia` redirects); toggling the module on/off through a
+> live DB round-trip (upsert → verify → delete) behaved exactly as designed.
+> Full signed-in browser click-through (Settings toggle → nav appears/
+> disappears → per-role access) was **not** completed in the implementing
+> sandbox — no login credentials were available and Chrome cookie import
+> failed on a Windows DPAPI error. Worth a few minutes before this is fully
+> trusted, though the risk is low: the logic is a straightforward gate reused
+> unchanged from the already-proven `finances` module pattern.
 >
 > **Depends on:** nothing. **Blocks:** 02, 04, 05, 06, 07, 08.
 

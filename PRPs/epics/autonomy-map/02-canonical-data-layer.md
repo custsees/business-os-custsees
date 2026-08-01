@@ -1,7 +1,19 @@
 # PRP 02 — Canonical data layer
 
-> **Status: 📝 PROPOSED.** Second phase of the autonomy-map epic (see
-> `README.md`). Everything downstream reads through this module.
+> **Status: ✅ IMPLEMENTED (2026-08-01), merged to `main` via PR #24.** Second
+> phase of the autonomy-map epic (see `README.md`). Everything downstream
+> reads through this module.
+>
+> **Verified**: `npm run validate:autonomy` passes every §3 invariant and
+> fixture count (165 jobs, 94/35/36 by autonomy, 137/28 by presentation, 78
+> skills, all per-department totals) plus all 6 negative fixtures rejected
+> correctly. The accessors module was standalone-compiled and smoke-tested
+> directly (not just typechecked) against every documented behaviour —
+> `getJobs()` counts, the Customer department's 18/4 split, the fallback
+> es→en→id marking. One deviation from the original design, noted at
+> implementation time: the per-job `name_key` field in the original spec text
+> turned out redundant with `id` (which already keys `copy.jobs`), so it was
+> dropped rather than built.
 >
 > **Depends on:** 01. **Blocks:** 04, 05, 06, 07.
 > Runs in parallel with 03 (content) — this PRP defines the shape and ships a

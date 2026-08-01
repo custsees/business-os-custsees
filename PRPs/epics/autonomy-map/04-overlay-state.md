@@ -1,9 +1,22 @@
 # PRP 04 — Overlay state & progress
 
-> **Status: 📝 PROPOSED.** Fourth phase of the autonomy-map epic (see
-> `README.md`). This is what turns a static map into an audit surface —
-> reference map-spec §10 calls the equivalent *"the single highest-value
-> feature to port"*.
+> **Status: 🟡 IMPLEMENTED, PR #26 open (not yet merged).** Fourth phase of
+> the autonomy-map epic (see `README.md`). This is what turns a static map
+> into an audit surface — reference map-spec §10 calls the equivalent *"the
+> single highest-value feature to port"*.
+>
+> **Verified live** against the real linked Supabase project — migration
+> applied, both tables confirmed empty, RLS confirmed (anon key sees 0 rows
+> after a service-role insert), and a full API round trip through the running
+> dev server + bearer token: `GET`, `PATCH` status+notes, the 422
+> evidence-rule rejection, a successful `live` + `selfReported:true`, 400 on
+> an unknown job id, 401 with no/bad auth, and the events table recording
+> exactly one row per changed field — then cleaned back to zero rows on the
+> real installation. **Not verified**: session-based role checks (owner/admin
+> can write, member gets 403) — no browser session was reachable in the
+> implementing sandbox. The route reuses the exact auth pattern already
+> proven in `/api/finanzas`, but this is worth a real click-through as each
+> role before merging.
 >
 > **Depends on:** 01, 02. **Blocks:** 05 (a board with no status is a poster),
 > 06, 07.

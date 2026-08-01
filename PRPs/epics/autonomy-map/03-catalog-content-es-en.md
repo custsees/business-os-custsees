@@ -1,8 +1,24 @@
 # PRP 03 — Catalog content, es + en
 
-> **Status: 📝 PROPOSED.** Third phase of the autonomy-map epic (see
-> `README.md`). Closes the licensing risk in reference §9 — the one item that
-> document says must be settled before any data layer ships.
+> **Status: ✅ IMPLEMENTED (2026-08-01), merged to `main` via PR #25.** Third
+> phase of the autonomy-map epic (see `README.md`). Closes the licensing risk
+> in reference §9 — the one item that document says must be settled before
+> any data layer ships.
+>
+> **Shipped as 7 commits, one per department**, per the plan below — each
+> validated before the next started. **Coverage: 165/165 jobs + 78/78 skills,
+> 100% in both locales**, `AUTONOMY_REQUIRE_FULL_COVERAGE=1` hard gate passes.
+> The validator's provenance check (extended beyond this PRP's original scope
+> — added here rather than deferred, since content and enforcement landed
+> together) caught real overlaps in every single batch: 60 → 39 → 24 → 50 →
+> 17 → 30 → 38 issues across Sales/Deals/Marketing/Operations/Intelligence/
+> Customer/Back Office respectively — it tracks how quotable each
+> department's source phrasing is, not a smooth learning curve, and all were
+> individually rewritten and re-verified. One real gap found and fixed while
+> closing out coverage: Sales' skill list had been hand-transcribed instead of
+> extracted programmatically like every later department, and silently
+> dropped `social-prospecting-specialist` — caught by the 100%-coverage check
+> itself, not by inspection, and fixed before merge.
 >
 > **Depends on:** 02 (the file shape and the validator).
 > **Runs in parallel with:** 04, 05, 06. **Blocks:** 08's final gate.
