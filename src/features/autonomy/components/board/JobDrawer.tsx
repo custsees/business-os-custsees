@@ -15,6 +15,8 @@ import { Ladder } from './Ladder'
 import { Pips } from './Pips'
 import { LinkPicker } from './LinkPicker'
 import { LinkedArtifact } from './LinkedArtifact'
+import { BuildJobButton } from './BuildJobButton'
+import { useProjects } from '@/features/projects/hooks/useProjects'
 import type { DeckOverview } from '@/features/deck/types'
 import type { AutonomyLinkedKind } from '../../hooks/useAutonomyState'
 
@@ -43,6 +45,9 @@ export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatu
   const [isLinking, setIsLinking] = useState(false)
   const [overview, setOverview] = useState<DeckOverview | null>(null)
   const [overviewLoading, setOverviewLoading] = useState(false)
+  const { projects } = useProjects()
+
+  const linkedProject = state?.projectId ? projects.find(p => p.id === state.projectId) : null
 
   useEffect(() => setNotesDraft(state?.notes ?? ''), [state?.notes, job.id])
 
@@ -381,6 +386,22 @@ export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatu
               <p className="text-xs text-muted/60">{t('notLinkedYet')}</p>
             )}
           </section>
+
+          {canEdit && (
+            <section className="pt-4 border-t border-border-subtle">
+              <BuildJobButton job={job} />
+              {linkedProject && (
+                <div className="mt-3 text-center text-[11px] text-muted">
+                  <p>
+                    {t('projectStats', { name: linkedProject.name, count: linkedProject.open_task_count ?? 0 })}
+                  </p>
+                  <Link href={`/board`} className="text-primary hover:underline ml-1">
+                    {t('viewProject')}
+                  </Link>
+                </div>
+              )}
+            </section>
+          )}
         </div>
       </div>
     </div>,

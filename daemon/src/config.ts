@@ -1,5 +1,17 @@
-import 'dotenv/config'
+import dotenv from 'dotenv'
 import path from 'node:path'
+import fs from 'node:fs'
+
+for (const dir of [process.cwd(), path.resolve(process.cwd(), '..')]) {
+  const envLocal = path.join(dir, '.env.local')
+  if (fs.existsSync(envLocal)) {
+    dotenv.config({ path: envLocal })
+  }
+  const envMain = path.join(dir, '.env')
+  if (fs.existsSync(envMain)) {
+    dotenv.config({ path: envMain })
+  }
+}
 import { z } from 'zod'
 import { DEFAULT_MODEL } from './agent/models.js'
 

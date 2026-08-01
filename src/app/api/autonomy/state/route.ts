@@ -97,6 +97,7 @@ const patchSchema = z.object({
   status: z.enum(['not_started', 'in_development', 'live']).optional(),
   notes: z.string().nullable().optional(),
   selfReported: z.boolean().optional(),
+  projectId: z.string().nullable().optional(),
   link: z.object({
     kind: z.enum(['skill', 'agent', 'cron']),
     ref: z.string().min(1),
@@ -126,7 +127,7 @@ export async function PATCH(request: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ error: 'Invalid body', details: parsed.error.issues }, { status: 400 })
   }
-  const { jobId, status, notes, selfReported, link, unlink } = parsed.data
+  const { jobId, status, notes, selfReported, link, unlink, projectId } = parsed.data
 
   // Catalog-id validation: the guard that keeps the events table meaningful
   // (PRP 04) — an unknown id is rejected, never silently upserted.
@@ -145,6 +146,7 @@ export async function PATCH(request: NextRequest) {
   const nextStatus = status ?? existing?.status ?? 'not_started'
   const nextNotes = notes !== undefined ? notes : (existing?.notes ?? null)
   let nextSelfReported = selfReported !== undefined ? selfReported : (existing?.self_reported ?? false)
+  const nextProjectId = projectId !== undefined ? projectId : (existing?.project_id ?? null)
 
   let nextLinkedKind = existing?.linked_kind ?? null
   let nextLinkedRef = existing?.linked_ref ?? null
@@ -192,7 +194,7 @@ export async function PATCH(request: NextRequest) {
     linked_ref: nextLinkedRef,
     linked_label: nextLinkedLabel,
     self_reported: nextSelfReported,
-    project_id: existing?.project_id ?? null,
+    project_id: nextProjectId,
     updated_by: actorId,
   }
 

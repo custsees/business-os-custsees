@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireDeckUser } from '@/lib/deck-auth'
+import { requireDeckAccess } from '@/lib/deck-auth'
 import { createServiceClient } from '@/lib/supabase/service'
 import { buildActivitySeries, computeStreak, countBySource, dayKeyInTz } from '@/features/deck/lib/stats'
 import { buildMockOverview } from '@/features/deck/lib/mock'
@@ -30,8 +30,8 @@ async function fetchInventory(): Promise<DeckInventory | null> {
 }
 
 export async function GET(req: NextRequest) {
-  const { error } = await requireDeckUser()
-  if (error) return error
+  const access = await requireDeckAccess(req)
+  if (!access.ok) return access.error
 
   // Modo demostración: todos los widgets poblados sin depender de datos reales
   // (para revisar el diseño). Sigue detrás del gate owner/admin.
