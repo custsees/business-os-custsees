@@ -1,7 +1,26 @@
 # PRP 05 — CHART view
 
-> **Status: 📝 PROPOSED.** Fifth phase of the autonomy-map epic (see
-> `README.md`). The release-1 payload: this is the screen the epic exists for.
+> **Status: 🟡 IMPLEMENTED, PR #27 open (not yet merged) — needs a live
+> browser check before merging, more than any other PRP so far in this
+> epic.** Fifth phase of the autonomy-map epic (see `README.md`). The
+> release-1 payload: this is the screen the epic exists for.
+>
+> **Verified**: `npm run validate:autonomy`, `npm run typecheck`,
+> `npm run build`, `npm run i18n:lint` all clean; all 66 assigned lucide icon
+> names confirmed to resolve against the installed package; no
+> `dangerouslySetInnerHTML` or leftover debug statements. **Not verified**:
+> anything about how it actually renders. This sandbox had no path to an
+> authenticated browser session — Chrome cookie import failed on a Windows
+> DPAPI error, Edge cookie import opens an interactive picker with no
+> scriptable completion, and no credentials were on hand. Search dimming, the
+> drawer's focus trap (Tab-cycle, Escape, return-focus-on-close), the ladder
+> rendering correctly per autonomy level, both themes (specifically whether
+> the lane ramp reads darker in dark mode, which required hand-picked
+> overrides since the ordinary card tokens don't preserve that order), and
+> both locales are all unverified by eye. Strict TypeScript and a clean
+> production build are real signal, but they are not the same as watching it
+> render — this is the one PRP in the epic so far worth a real click-through
+> before trusting it.
 >
 > **Depends on:** 01 (shell), 02 (catalog), 04 (status + notes).
 > **Blocks:** 06, 08. Reads whatever prose 03 has landed.

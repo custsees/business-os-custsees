@@ -1,14 +1,24 @@
 # Epic: Autonomy Map — the AI rollout board for businesses
 
-> **Status: 📝 PROPOSED (2026-07-31).** Written from the owner's ask: bring the
-> SkillTree-style capability map (`docs/skilltree-reference/`) into this app as a
-> **business-only module** — a browsable map of AI jobs-to-be-done across
-> departments, showing which ones this installation actually runs. Families turn
-> it off; the existing surfaces are untouched.
+> **Status: 🚧 IN PROGRESS (updated 2026-08-01).** Written from the owner's ask:
+> bring the SkillTree-style capability map (`docs/skilltree-reference/`) into
+> this app as a **business-only module** — a browsable map of AI jobs-to-be-done
+> across departments, showing which ones this installation actually runs.
+> Families turn it off; the existing surfaces are untouched.
 >
 > Phase 0 discovery is complete (below). All 14 open decisions were taken with
 > the owner before a line of this was written, per the reference's §11 working
-> agreement. **One decision is still open: the name (D0).**
+> agreement. **D0 (the name) is resolved by implementation: `Autonomía` /
+> `/autonomia` / module id `autonomy` — shipped and merged in PRP 01.**
+>
+> **Progress: PRPs 01-03 merged to `main` (PRs #23-#25). PRP 04 and PRP 05 are
+> implemented and pushed (PRs #26, #27) but not yet merged** — each PRP in this
+> epic ships as its own PR per the house "one PR per phase" convention, merged
+> only after the owner reviews it (this repo runs the owner's real family
+> installation, so `main` only ever contains reviewed work). See each PRP file's
+> own status line for exactly what's verified and what still needs a live
+> browser check. PRPs 06-08 (fleet linkage, agent API, docs/a11y/QA) are written
+> but not started.
 
 Today this app knows *what it does* — a fleet of agents, three skills, a handful
 of crons, a board of tasks. It has no answer to **"what else could it be doing,
@@ -233,16 +243,16 @@ turn that can create a board project and draft the implementing skill.
 
 ## PRPs (phases — each leaves the system runnable)
 
-| # | PRP | Delivers |
-|---|---|---|
-| 01 | [Module, route & rail shell](01-module-route-shell.md) | `autonomy` module registered **default-off** with `business`/`family` modes, `/autonomia` route + nav entry + role gate (member read, owner/admin write), rail shell with `?view=`, i18n namespace, Settings toggle. No data yet — an honest empty shell |
-| 02 | [Canonical data layer](02-canonical-data-layer.md) | `catalog.json` + `copy.{es,en}.json`, typed accessors, the build-time validator enforcing reference §3's invariants and every fixture count (165/94/35/36, 137/28, 78, 7, per-department) |
-| 03 | [Catalog content, es + en](03-catalog-content-es-en.md) | The rewritten prose for all 165 jobs and 78 skills in both locales, generated and reviewed department by department. Closes the §9 licensing risk |
-| 04 | [Overlay state & progress](04-overlay-state.md) | `autonomy_job_state` + `autonomy_job_events` tables, `/api/autonomy/*` routes, status + notes + the progress counter, per-installation and shared, owner/admin write |
-| 05 | [CHART view](05-chart-view.md) | The board: stage ribbon, 3 autonomy lanes, job cards (accordion), detail drawer with the **ladder**, always-on band, search-by-dimming, department tabs, legend — in our design system |
-| 06 | [Fleet linkage](06-fleet-linkage.md) | Link a job to a real skill/agent/cron, with suggested candidates from the Deck inventory, live usage stats on the card, and the evidence rule for `live` |
-| 07 | [Agent API & board bridge](07-agent-api-board-bridge.md) | `query_jobs` / `update_job_status` / `link_job` on `/api/openclaw/action`, an `autonomy-map` skill, "build this job" → board project + seeded tasks |
-| 08 | [Docs, a11y & QA](08-docs-qa.md) | `docs/AUTONOMY-MAP.md`, AGENTS.md/README updates, keyboard/focus/reduced-motion pass, both themes, both locales, mobile, end-to-end QA |
+| # | PRP | Status | Delivers |
+|---|---|---|---|
+| 01 | [Module, route & rail shell](01-module-route-shell.md) | ✅ Merged (PR #23) | `autonomy` module registered **default-off** with `business`/`family` modes, `/autonomia` route + nav entry + role gate (member read, owner/admin write), rail shell with `?view=`, i18n namespace, Settings toggle. No data yet — an honest empty shell |
+| 02 | [Canonical data layer](02-canonical-data-layer.md) | ✅ Merged (PR #24) | `catalog.json` + `copy.{es,en}.json`, typed accessors, the build-time validator enforcing reference §3's invariants and every fixture count (165/94/35/36, 137/28, 78, 7, per-department) |
+| 03 | [Catalog content, es + en](03-catalog-content-es-en.md) | ✅ Merged (PR #25) | The rewritten prose for all 165 jobs and 78 skills in both locales, generated and reviewed department by department. Closes the §9 licensing risk |
+| 04 | [Overlay state & progress](04-overlay-state.md) | 🟡 PR #26 open | `autonomy_job_state` + `autonomy_job_events` tables, `/api/autonomy/*` routes, status + notes + the progress counter, per-installation and shared, owner/admin write. Verified live against the real Supabase project; session-based role checks (owner/admin/member) not yet click-tested in a browser |
+| 05 | [CHART view](05-chart-view.md) | 🟡 PR #27 open | The board: stage ribbon, 3 autonomy lanes, job cards (accordion), detail drawer with the **ladder**, always-on band, search-by-dimming, department tabs, legend — in our design system. Verified by typecheck/build only — no browser session was reachable in the implementing sandbox, so nothing has actually been *seen* rendering yet |
+| 06 | [Fleet linkage](06-fleet-linkage.md) | ⬜ Not started | Link a job to a real skill/agent/cron, with suggested candidates from the Deck inventory, live usage stats on the card, and the evidence rule for `live` |
+| 07 | [Agent API & board bridge](07-agent-api-board-bridge.md) | ⬜ Not started | `query_jobs` / `update_job_status` / `link_job` on `/api/openclaw/action`, an `autonomy-map` skill, "build this job" → board project + seeded tasks |
+| 08 | [Docs, a11y & QA](08-docs-qa.md) | ⬜ Not started | `docs/AUTONOMY-MAP.md`, AGENTS.md/README updates, keyboard/focus/reduced-motion pass, both themes, both locales, mobile, end-to-end QA |
 
 **Order and why:** 01 unblocks everything (nothing renders without the route
 and the module). 02 unblocks 04, 05, 06, 07. **03 runs in parallel with 04–06**
