@@ -1239,12 +1239,14 @@
     "nav": {
       "board": "Board",
       "coverage": "Coverage",
-      "skills": "Skills"
+      "skills": "Skills",
+      "map": "Radial Map"
     },
     "empty": {
       "board": "No catalog loaded yet. The board lands in a later phase of this module.",
       "coverage": "No coverage data yet. The status summary lands in a later phase of this module.",
-      "skills": "No catalog skills yet. This view lands in a later phase of this module."
+      "skills": "No catalog skills yet. This view lands in a later phase of this module.",
+      "map": "Scroll or drag to zoom and rotate the map."
     },
     "reservedMode": {
       "title": "Family mode isn't built yet",

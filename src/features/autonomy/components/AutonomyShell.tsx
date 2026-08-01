@@ -1,11 +1,12 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { Grid3x3, Gauge, Blocks, type LucideIcon } from 'lucide-react'
+import { Grid3x3, Gauge, Blocks, Radar, type LucideIcon } from 'lucide-react'
 import { useAutonomyParams } from '../hooks/useAutonomyParams'
 import type { AutonomyViewId } from '../types'
 import { CoverageView } from './CoverageView'
 import { BoardView } from './board/BoardView'
+import { MapView } from './map/MapView'
 
 /**
  * Rail shell for /autonomia (PRP 01). Copies the DeckShell/FinancesShell
@@ -27,6 +28,7 @@ interface RailItem {
 
 const RAIL_ITEMS: RailItem[] = [
   { id: 'board', icon: Grid3x3 },
+  { id: 'map', icon: Radar },
   { id: 'coverage', icon: Gauge },
   { id: 'skills', icon: Blocks },
 ]
@@ -70,6 +72,7 @@ export function AutonomyShell() {
 
         <main className="min-h-0 flex-1 overflow-y-auto p-3 md:p-4">
           {view === 'board' && <BoardView />}
+          {view === 'map' && <MapView />}
           {view === 'coverage' && <CoverageView />}
           {view === 'skills' && <EmptyView label={t('empty.skills')} />}
         </main>
