@@ -18,7 +18,7 @@
     },
     "intelligence": {
       "name": "Intelligence",
-      "sub": "[content pending — PRP 03]"
+      "sub": "Research on companies, people, and markets that feeds every other department."
     },
     "customer": {
       "name": "Customer",
@@ -72,8 +72,8 @@
     },
     "business-data-analyst": {
       "name": "Business Data Analyst",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Takes a plain-language question about the business's own data and returns the answer first, the underlying calculation second — checking data quality before drawing conclusions, and saying so plainly when the data simply cannot answer.",
+      "requires": "Supabase / Postgres, Google Sheets (optional — read-only)"
     },
     "buying-signals-analyst": {
       "name": "Buying Signals Analyst",
@@ -127,13 +127,13 @@
     },
     "company-research-analyst": {
       "name": "Company Research Analyst",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Compiles a thorough intelligence profile on a target company, going well past a surface-level lookup.",
+      "requires": "Apify, Exa, Firecrawl (optional — degrades gracefully)"
     },
     "competitive-intelligence-analyst": {
       "name": "Competitive Intelligence Analyst",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Puts together a structured read on a competitor — how they're priced, how they're positioned, and where they're exposed.",
+      "requires": "Exa, Firecrawl (optional — degrades gracefully)"
     },
     "content-performance-analyst": {
       "name": "Content Performance Analyst",
@@ -362,13 +362,13 @@
     },
     "red-team-reviewer": {
       "name": "Red Team Reviewer",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Takes any claim, plan, or report and tries to break it before it gets acted on — checking sources, hunting for contradictions, surfacing buried assumptions, and issuing a per-claim verdict of solid, shaky, or wrong.",
+      "requires": "Exa (optional — degrades gracefully)"
     },
     "relationship-mapper": {
       "name": "Relationship Mapper",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Works out the shortest genuine path into a target account through someone already in the network.",
+      "requires": "Exa (optional — degrades gracefully)"
     },
     "reliability-engineer": {
       "name": "Reliability Engineer",
@@ -377,8 +377,8 @@
     },
     "research-reporter": {
       "name": "Research Reporter",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Turns an open question into a structured, source-cited report — complete with diagrams — in a fraction of the time a manual write-up would take.",
+      "requires": "Exa, Firecrawl (optional — degrades gracefully)"
     },
     "seo-engineer": {
       "name": "SEO Engineer",
@@ -392,8 +392,8 @@
     },
     "signal-monitoring-analyst": {
       "name": "Signal Monitoring Analyst",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Keeps an ongoing watch over a list of accounts, competitors, and topics, surfacing whatever shifts — a raise, a hire, a leadership change, a stack swap, a mention — and sorting what deserves attention from what does not.",
+      "requires": "Exa, Firecrawl, Slack/Resend for routing (all optional — degrades gracefully)"
     },
     "social-copywriter": {
       "name": "Social Copywriter",
@@ -437,8 +437,8 @@
     },
     "vertical-analyst": {
       "name": "Vertical Analyst",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Answers a single question for a candidate market — whether it is genuinely worth entering — by weighing demand, who controls budget, how buyers actually behave, and how crowded it already is, then delivering a clear yes-or-no with the reasoning attached.",
+      "requires": "Exa (optional — degrades gracefully)"
     },
     "video-editor": {
       "name": "Video Editor",
@@ -1253,147 +1253,147 @@
     },
     "intelligence--company-deep-dive": {
       "name": "Company Deep-Dive",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Pull together financials, growth signals, org structure, and strategic posture on a target company.",
+      "replaces": "A junior analyst's full day of billable time per company researched properly — which is exactly why it only tends to happen once a deal is already moving, when the payoff is higher earlier.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "A look at their site, a scroll through their professional profile, and a gut impression.",
+        "assisted": "On request, a scored profile pulls together the numbers, growth indicators, org chart, and overall strategic position.",
+        "autonomous": "Target accounts automatically re-profile whenever something changes — new funding, a leadership shakeup, a hiring surge — and the pipeline gets notified."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "The underlying skill produces a verdict on fit, not a pile of facts — the output answers whether to pursue and with what angle, rather than dumping raw data."
     },
     "intelligence--tech-stack-detection": {
       "name": "Tech-Stack Detection",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Find out what a target company actually runs on, and where the gaps sit.",
+      "replaces": "Pitching a tool a company literally cannot support, or missing the account whose current setup is practically begging for what gets sold here. Checking a stack by hand across detection tools, job listings, and page source takes fifteen to twenty minutes per company, so in practice it almost never happens.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Viewing the page source on their homepage and taking a guess.",
+        "assisted": "A target's stack gets detected — tools, platforms, recent switches — with the gaps mapped against what is being sold.",
+        "autonomous": "Every account on the target list carries a live, current stack profile, and a change matching the sales wedge triggers an alert straight to the pipeline."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "The gap itself is the actual product here — \"they run X but not Y\" is a campaign angle, not a piece of trivia. Cross-reference detection tools against job listings and case studies, since companies effectively announce their stack every time they post a related opening."
     },
     "intelligence--funding-financials-lookup": {
       "name": "Funding & Financials Lookup",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Pull rounds, investors, revenue estimates, and filings — essentially, who just got budget.",
+      "replaces": "The half hour spent digging through funding databases, news, and public filings to answer whether an account actually has money to spend — repeated by hand for every single one.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Someone searches a company's name plus \"funding\" and guesses at revenue from there.",
+        "assisted": "Rounds, investors, revenue estimates, and recent filings get pulled into one clean read on a target's ability to actually pay.",
+        "autonomous": "Every account sitting in the pipeline carries a live financial snapshot that updates itself the moment something changes."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Recent money in the bank is about the clearest indicator available of whether an account can actually buy. This surfaces funding rounds, backers, and financial estimates so outreach targets wherever the real budget currently sits."
     },
     "intelligence--person-research": {
       "name": "Person Research",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Pull background, public writing, interests, and shared ground for any contact.",
+      "replaces": "Walking into a room or a call with no idea who is actually on the other side of it.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "A quick scroll through someone's professional profile.",
+        "assisted": "Background, public writing, interests, and shared ground get compiled per person, with the strongest personalization angles ranked.",
+        "autonomous": "Every new contact entering the deal tracker gets a profile automatically, feeding straight into whatever brief needs it."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "This runs on the same underlying engine as prospect research in Sales, just aimed at relationships instead of outbound sequences — partners, new hires, investors, podcast guests."
     },
     "intelligence--competitor-teardown": {
       "name": "Competitor Teardown",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Break down a competitor's pricing, positioning, strengths, weaknesses, and exploitable gaps.",
+      "replaces": "Competing purely on guesswork. Most businesses cannot describe a competitor's actual pricing or positioning beyond a vague adjective or two.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "A single visit to their pricing page, once, a while ago.",
+        "assisted": "A full breakdown gets produced on request — pricing, positioning, strengths, weaknesses, exploitable gaps — with sources cited.",
+        "autonomous": "Tracked competitors get re-analyzed every quarter, and a meaningful change in pricing, packaging, or positioning triggers an alert."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "The exploitable-gaps section is the actual deliverable — everything else is supporting context. The underlying skill structures the whole thing as an attack plan: where the competitor is weak, where the advantage sits, and what to say in the market."
     },
     "intelligence--vertical-analysis": {
       "name": "Vertical Analysis",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Judge whether a vertical is worth entering based on demand, budgets, and buying behavior.",
+      "replaces": "Entering a market off one good anecdote, then discovering months later that the budgets were never actually there. A proper outside assessment runs a significant fee, so most businesses skip it entirely and pay the cost later in wasted quarters instead.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "One client in the space went well, so the whole space gets assumed to be promising.",
+        "assisted": "Demand signals, budget reality, buying behavior, and how crowded the space already is come together into a scored go or no-go per vertical.",
+        "autonomous": "A watchlist of candidate verticals re-scores itself on a schedule, and anything crossing the threshold surfaces with an entry angle already attached."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Score a vertical on how often the pain shows up, who actually controls the budget, and how reachable buyers are — not raw market size. A small space that buys quickly beats a huge one that deliberates forever. The output should land on an actual decision and an entry plan, not a general landscape summary."
     },
     "intelligence--pricing-research": {
       "name": "Pricing Research",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Find out what the market actually charges, its anchor points, and its packaging patterns.",
+      "replaces": "Copying a rival's number or simply going with instinct instead of evidence.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Checking what one competitor charges and quoting slightly below it.",
+        "assisted": "Market rates, anchor points, and packaging patterns get compiled per offer — what the market actually charges, how it bundles, where the real ceiling sits.",
+        "autonomous": "Tracked competitors and market sources get re-swept on a schedule, and a pricing or packaging shift surfaces before the next proposal goes out the door."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "How the market structures tiers, retainers, and anchor points reveals far more than any single number does about what buyers actually expect to pay."
     },
     "intelligence--tam-market-sizing": {
       "name": "TAM / Market Sizing",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Count how many companies genuinely fit — the real size of the opportunity.",
+      "replaces": "The number pulled out of thin air for a board slide, or an expensive analyst engagement just to size a market.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Someone multiplies two rough guesses together and presents the result as the total addressable market.",
+        "assisted": "Companies that actually fit the ideal-customer profile get counted per segment, with every assumption shown alongside the number.",
+        "autonomous": "Market size recalculates on its own as the ideal-customer profile sharpens and new segments get tested."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "A credible total-addressable-market figure counts real qualifying companies rather than borrowing a slice of some generic industry headline."
     },
     "intelligence--alert-routing": {
       "name": "Alert Routing",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Get the signals that matter to the right person while filtering out the noise.",
+      "replaces": "Monitoring that degenerates into noise — hundreds of alerts a day, all tuned out within a week.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Every signal pings the exact same channel and everyone eventually stops reading it.",
+        "assisted": "Each signal gets scored for relevance and urgency, and only what actually matters routes to the right person or channel.",
+        "autonomous": "Signals sort themselves — the genuinely high-value ones reach a person with context attached, everything else logs quietly in the background."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Watching signals without a routing layer on top just produces a noisier inbox than before."
     },
     "intelligence--research-reports": {
       "name": "Research Reports",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Turn any question into a structured, cited report with supporting diagrams.",
+      "replaces": "A boutique research engagement costing several thousand dollars, or the decision made without any research behind it at all.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Twenty open browser tabs and a hunch.",
+        "assisted": "Any question turns into a structured, cited report complete with diagrams, in about an hour rather than a week.",
+        "autonomous": "Recurring questions — market shifts, vertical signals — refresh themselves on a schedule and publish straight to the knowledge base."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Pair this with adversarial verification before anything gets treated as load-bearing — a claim should get attacked before anyone builds a decision on top of it."
     },
     "intelligence--data-visualization": {
       "name": "Data Visualization",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Convert a body of research into charts and diagrams that communicate the finding on sight.",
+      "replaces": "A dense writeup that piles up unread, or an analyst burning an entire afternoon hand-building one single chart.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Findings get pasted into a document as paragraphs and bullet points.",
+        "assisted": "Research turns into charts and diagrams that carry the finding at a glance.",
+        "autonomous": "Every report ships with the right visual generated automatically straight from its underlying data."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "If a finding needs three paragraphs of explanation to register, it usually will not register at all."
     },
     "intelligence--adversarial-verification": {
       "name": "Adversarial Verification",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Attack a claim before it gets believed and acted on.",
+      "replaces": "A confidently stated but wrong number that slips quietly into a proposal, a slide deck, or a signed contract.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "It sounded plausible and the source looked credible enough.",
+        "assisted": "Any claim that matters gets attacked before it ships — counter-evidence gets hunted down, sources get checked for independence, and each claim gets graded for confidence.",
+        "autonomous": "Verification sits as a gate inside the research pipeline — nothing above a stated confidence level publishes to the knowledge base without surviving the attack pass first."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Run this as a genuinely separate pass with its own instruction — specifically to find why something might be wrong — never as a self-check by whoever wrote the original claim, since an author defending their own work is exactly how errors slip through. Grade claims on a scale rather than just flagging them: solid, plausible, contested, wrong. Verifying absolutely everything is a trap — gate only what is genuinely load-bearing, or the whole pipeline slows to a crawl."
     },
     "customer--faq-self-serve": {
       "name": "FAQ & Self-Serve",
@@ -1805,51 +1805,51 @@
     },
     "intelligence--buying-committee-mapping": {
       "name": "Buying-Committee Mapping",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Work out who actually decides — economic buyer, champion, blockers, and each one's role.",
+      "replaces": "Deals that stall because outreach was aimed at the wrong person — no map ever existed of who actually holds the pen.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Talking to one contact and hoping they turn out to be the decision-maker.",
+        "assisted": "The committee gets mapped — economic buyer, champion, blockers, influencers — with each person's role and likely concern attached.",
+        "autonomous": "The map builds itself from the org structure and updates automatically as new contacts join the deal."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Most B2B deals involve five to seven people, and one of them is quietly capable of killing it. The underlying skill identifies the committee, their roles, and the specific concern each one needs answered."
     },
     "intelligence--warm-path-finding": {
       "name": "Warm-Path Finding",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Find the shortest genuine introduction path into a target account.",
+      "replaces": "A cold open that was never actually necessary — a warm path existed the whole time and nobody bothered checking for it.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Sending a cold email to an account that turns out to have two mutual connections nobody thought to check.",
+        "assisted": "The shortest genuine path into a target gets found — who in the existing network could make the introduction — with the ask itself drafted.",
+        "autonomous": "Every target account gets checked for a warm path automatically before any cold outreach is attempted."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "A warm introduction reliably outperforms a cold one by a wide margin, and most teams never even bother checking whether one is sitting right there."
     },
     "intelligence--account-monitoring": {
       "name": "Account Monitoring",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Keep continuous watch over a target list — funding events, hiring activity, leadership changes, and shifts in tooling.",
+      "replaces": "Finding out a target raised money, hired a new executive, or switched tools weeks after the fact — usually from their own newsletter, not from any internal tracking.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "An account gets re-researched from scratch every time someone happens to remember it exists.",
+        "assisted": "A target list gets watched for funding, hiring, leadership, and tech changes, with whatever moved surfaced automatically.",
+        "autonomous": "The watchlist runs continuously, and every meaningful change on a target account arrives as a scored signal."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Reaching someone the same morning a trigger event happens matters far more than any amount of extra personalization polish."
     },
     "intelligence--news-mention-tracking": {
       "name": "News & Mention Tracking",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Catch every mention of the brand, competitors, and key topics as it lands.",
+      "replaces": "A paid media-monitoring subscription, plus the gap it still leaves in competitor and topic coverage.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Finding out about a mention only when someone forwards a screenshot of it.",
+        "assisted": "Every mention of the brand, competitors, and key topics gets tracked across news and social as it happens.",
+        "autonomous": "Every mention gets picked up, sorted by tone and significance, and whatever actually warrants attention gets sent onward automatically."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Nothing can get a response if nobody sees it — a bad review, a competitor launch, or a reporter's question all have a short window to act. This watches the conversation so the team is early rather than caught off guard."
     },
     "customer--ticket-triage": {
       "name": "Ticket Triage",
@@ -2021,15 +2021,15 @@
     },
     "intelligence--network-mapping": {
       "name": "Network Mapping",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
-      "why_it_stays_human": "[content pending — PRP 03]",
+      "what_it_does": "Work out who knows whom — the paths that exist into a target account.",
+      "replaces": "Cold outreach sent to an account that had a genuinely warm path sitting there unused the entire time.",
+      "why_it_stays_human": "The map is a machine's work; the ask is a person's. Spending relationship capital — who to approach, for what, and when — is a judgment call no agent should make, because a clumsy ask lands its cost on a real human relationship.",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Scrolling through mutual connections hoping a name jumps out.",
+        "assisted": "Paths into a target account get mapped from the deal tracker, call history, and public network data — ranked by strength, with a drafted introduction ask per path.",
+        "autonomous": "A fresh target account shows up already carrying its warm-path map, and the underlying relationship data keeps updating as new calls and messages accumulate."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "The real graph is internal data — the deal tracker, meeting attendees, email threads — long before reaching for any outside tool. Build the habit of logging who-knows-whom inside the shared knowledge base, and the map compounds in value over time. Rank paths by how recently the interaction actually happened, not by raw connection count — a coffee last month outranks a connection made years ago."
     },
     "customer--renewals-expansion": {
       "name": "Renewals & Expansion",
@@ -2285,7 +2285,7 @@
     },
     "intelligence--what-to-research-next": {
       "name": "What to research next",
-      "what_it_does": "[content pending — PRP 03]",
+      "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
       "ladder": {
@@ -2297,7 +2297,7 @@
     },
     "intelligence--reading-between-the-lines": {
       "name": "Reading between the lines",
-      "what_it_does": "[content pending — PRP 03]",
+      "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
       "ladder": {
@@ -2309,7 +2309,7 @@
     },
     "intelligence--making-the-warm-intro": {
       "name": "Making the warm intro",
-      "what_it_does": "[content pending — PRP 03]",
+      "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
       "ladder": {
@@ -2321,7 +2321,7 @@
     },
     "intelligence--trusting-the-call": {
       "name": "Trusting the call",
-      "what_it_does": "[content pending — PRP 03]",
+      "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
       "ladder": {

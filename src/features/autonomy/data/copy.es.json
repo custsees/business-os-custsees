@@ -17,8 +17,8 @@
       "sub": "Incorporación, entrega y los sistemas de cara al cliente que mantienen los proyectos en marcha."
     },
     "intelligence": {
-      "name": "Intelligence",
-      "sub": "[contenido pendiente — PRP 03]"
+      "name": "Inteligencia",
+      "sub": "Investigación de empresas, personas y mercados que alimenta a todos los demás departamentos."
     },
     "customer": {
       "name": "Customer",
@@ -334,6 +334,46 @@
       "name": "Redactor de Manuales",
       "description": "Captura lo que un negocio produce y usualmente termina descartando — un registro de cómo se hizo realmente el trabajo — y se encarga tanto de documentar una entrega para el cliente como de redactar el proceso reutilizable detrás de ella.",
       "requires": "Sin llaves de API"
+    },
+    "company-research-analyst": {
+      "name": "Analista de Investigación de Empresas",
+      "description": "Arma un perfil de inteligencia a fondo sobre una empresa objetivo, mucho más allá de una búsqueda superficial.",
+      "requires": "Apify, Exa, Firecrawl (opcional — degrada con elegancia)"
+    },
+    "competitive-intelligence-analyst": {
+      "name": "Analista de Inteligencia Competitiva",
+      "description": "Arma una lectura estructurada de un competidor — cómo está su precio, cómo se posiciona, y dónde está expuesto.",
+      "requires": "Exa, Firecrawl (opcional — degrada con elegancia)"
+    },
+    "vertical-analyst": {
+      "name": "Analista de Vertical",
+      "description": "Responde una sola pregunta sobre un mercado candidato — si realmente vale la pena entrar — sopesando demanda, quién controla el presupuesto, cómo se comportan los compradores en la realidad, y qué tan saturado está ya, y entrega un sí o no claro con el razonamiento adjunto.",
+      "requires": "Exa (opcional — degrada con elegancia)"
+    },
+    "signal-monitoring-analyst": {
+      "name": "Analista de Monitoreo de Señales",
+      "description": "Mantiene vigilancia continua sobre una lista de cuentas, competidores y temas, sacando a la luz cualquier cambio — una ronda, una contratación, un cambio de liderazgo, un cambio de stack, una mención — y separando lo que merece atención de lo que no.",
+      "requires": "Exa, Firecrawl, Slack/Resend para enrutar (todo opcional — degrada con elegancia)"
+    },
+    "research-reporter": {
+      "name": "Reportero de Investigación",
+      "description": "Convierte una pregunta abierta en un reporte estructurado y citado — con diagramas incluidos — en una fracción del tiempo que tomaría un redactado manual.",
+      "requires": "Exa, Firecrawl (opcional — degrada con elegancia)"
+    },
+    "business-data-analyst": {
+      "name": "Analista de Datos de Negocio",
+      "description": "Toma una pregunta en lenguaje simple sobre los propios datos del negocio y devuelve primero la respuesta, después el cálculo detrás — revisando la calidad de los datos antes de concluir, y diciéndolo claramente cuando los datos simplemente no pueden responder.",
+      "requires": "Supabase / Postgres, Google Sheets (opcional — solo lectura)"
+    },
+    "red-team-reviewer": {
+      "name": "Revisor de Equipo Rojo",
+      "description": "Toma cualquier afirmación, plan o reporte y trata de romperlo antes de que se actúe sobre él — revisando fuentes, buscando contradicciones, sacando a la luz supuestos escondidos, y emitiendo un veredicto por afirmación: sólida, dudosa o equivocada.",
+      "requires": "Exa (opcional — degrada con elegancia)"
+    },
+    "relationship-mapper": {
+      "name": "Mapeador de Relaciones",
+      "description": "Calcula el camino genuino más corto hacia una cuenta objetivo a través de alguien que ya está en la red.",
+      "requires": "Exa (opcional — degrada con elegancia)"
     }
   },
   "jobs": {
@@ -1575,6 +1615,258 @@
     },
     "operations--final-ship-approval": {
       "name": "Aprobación Final de Entrega",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "intelligence--company-deep-dive": {
+      "name": "Investigación Profunda de Empresas",
+      "what_it_does": "Reunir finanzas, señales de crecimiento, estructura organizacional y postura estratégica de una empresa objetivo.",
+      "replaces": "Un día completo de tiempo facturable de un analista junior por empresa investigada correctamente — que es justo por qué solo suele pasar cuando un trato ya está en marcha, cuando el pago hubiera sido mayor si se hacía antes.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Un vistazo a su sitio, un scroll por su perfil profesional, y una impresión al aire.",
+        "assisted": "Finanzas, señales de crecimiento, estructura organizacional y postura estratégica se juntan en un perfil calificado cuando se pide.",
+        "autonomous": "Las cuentas objetivo se re-perfilan automáticamente cuando algo cambia — nuevo financiamiento, cambio de liderazgo, oleada de contrataciones — y se notifica al pipeline."
+      },
+      "how_to_run": "La skill de base produce un veredicto de encaje, no un montón de datos — el resultado responde si perseguir y con qué ángulo, en vez de volcar información cruda."
+    },
+    "intelligence--tech-stack-detection": {
+      "name": "Detección de Stack Tecnológico",
+      "what_it_does": "Averiguar qué usa realmente una empresa objetivo, y dónde están los vacíos.",
+      "replaces": "Ofrecer una herramienta que una empresa literalmente no puede soportar, o perder la cuenta cuya configuración actual está prácticamente pidiendo lo que se vende aquí. Revisar un stack a mano entre herramientas de detección, ofertas de empleo y código fuente toma quince a veinte minutos por empresa, así que en la práctica casi nunca pasa.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Ver el código fuente de su página de inicio y adivinar.",
+        "assisted": "Se detecta el stack de un objetivo — herramientas, plataformas, cambios recientes — con los vacíos mapeados contra lo que se vende.",
+        "autonomous": "Cada cuenta en la lista objetivo lleva un perfil de stack vivo y actual, y un cambio que empata con el ángulo de venta dispara una alerta directo al pipeline."
+      },
+      "how_to_run": "El vacío mismo es el producto real aquí — «usan X pero no Y» es un ángulo de campaña, no un dato curioso. Cruza herramientas de detección contra ofertas de empleo y casos de éxito, porque las empresas efectivamente anuncian su stack cada vez que publican una vacante relacionada."
+    },
+    "intelligence--funding-financials-lookup": {
+      "name": "Búsqueda de Financiamiento y Finanzas",
+      "what_it_does": "Extraer rondas, inversionistas, estimados de ingresos y presentaciones — en esencia, quién acaba de recibir presupuesto.",
+      "replaces": "La media hora que toma escarbar en bases de financiamiento, noticias y presentaciones públicas para saber si una cuenta realmente tiene dinero para gastar — repetido a mano para cada una.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Alguien busca el nombre de la empresa más «financiamiento» y adivina los ingresos a partir de ahí.",
+        "assisted": "Rondas, inversionistas, estimados de ingresos y presentaciones recientes se juntan en una lectura limpia de la capacidad real de pago de un objetivo.",
+        "autonomous": "Cada cuenta en el pipeline lleva una lectura financiera actual que se refresca sola cuando algo cambia."
+      },
+      "how_to_run": "La señal más fuerte de capacidad de compra es una inyección reciente de efectivo. Esto extrae financiamiento, inversionistas y estimados financieros para que el outreach pueda aterrizar donde realmente está el presupuesto."
+    },
+    "intelligence--person-research": {
+      "name": "Investigación de Personas",
+      "what_it_does": "Reunir antecedentes, escritura pública, intereses y terreno en común para cualquier contacto.",
+      "replaces": "Entrar a una sala o llamada sin saber realmente quién está del otro lado.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Un vistazo rápido al perfil profesional de alguien.",
+        "assisted": "Antecedentes, escritura pública, intereses y terreno en común se reúnen por persona, con los mejores ángulos de personalización ordenados.",
+        "autonomous": "Cada contacto nuevo que entra al gestor de tratos recibe un perfil automáticamente, alimentando directo cualquier ficha que lo necesite."
+      },
+      "how_to_run": "Esto corre sobre el mismo motor de base que la investigación de prospectos en Ventas, solo que apuntado a relaciones en vez de secuencias de salida — socios, nuevas contrataciones, inversionistas, invitados de podcast."
+    },
+    "intelligence--competitor-teardown": {
+      "name": "Análisis de Competidores",
+      "what_it_does": "Desglosar precio, posicionamiento, fortalezas, debilidades y vacíos explotables de un competidor.",
+      "replaces": "Competir puramente a ciegas. La mayoría de los negocios no puede describir el precio o posicionamiento real de un competidor más allá de un par de adjetivos vagos.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Una sola visita a su página de precios, una vez, hace tiempo.",
+        "assisted": "Se produce un desglose completo bajo pedido — precio, posicionamiento, fortalezas, debilidades, vacíos explotables — con fuentes citadas.",
+        "autonomous": "Los competidores rastreados se reanalizan cada trimestre, y un cambio relevante en precio, empaquetado o posicionamiento dispara una alerta."
+      },
+      "how_to_run": "La sección de vacíos explotables es el entregable real — todo lo demás es contexto de apoyo. La skill de base estructura todo como un plan de ataque: dónde es débil el competidor, dónde está la ventaja, y qué decir en el mercado."
+    },
+    "intelligence--vertical-analysis": {
+      "name": "Análisis de Vertical",
+      "what_it_does": "Juzgar si un vertical vale la pena entrar basado en demanda, presupuestos y comportamiento de compra.",
+      "replaces": "Entrar a un mercado por una sola buena anécdota, y descubrir meses después que los presupuestos nunca estuvieron ahí realmente. Una evaluación externa apropiada cuesta una tarifa considerable, así que la mayoría de los negocios se la saltan por completo y pagan el costo después en trimestres desperdiciados.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Un cliente en ese espacio salió bien, así que se asume que todo el espacio es prometedor.",
+        "assisted": "Señales de demanda, realidad de presupuesto, comportamiento de compra y qué tan saturado está ya el espacio se juntan en un sí o no calificado por vertical.",
+        "autonomous": "Una lista de verticales candidatos se recalifica sola en calendario, y cualquiera que cruce el umbral sale a la superficie con un ángulo de entrada ya adjunto."
+      },
+      "how_to_run": "Califica un vertical por qué tan seguido aparece el dolor, quién controla realmente el presupuesto, y qué tan alcanzables son los compradores — no por tamaño de mercado en bruto. Un espacio pequeño que compra rápido le gana a uno enorme que delibera para siempre. El resultado debe terminar en una decisión real y un plan de entrada, no en un resumen general del panorama."
+    },
+    "intelligence--pricing-research": {
+      "name": "Investigación de Precios",
+      "what_it_does": "Averiguar qué cobra realmente el mercado, sus anclas y sus patrones de empaquetado.",
+      "replaces": "Poner precios copiando a un rival o solo por instinto. La mayoría de los negocios fija un precio una vez, basado en dos páginas de competidores y una corazonada, y deja una parte considerable del margen sobre la mesa durante años.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Revisar qué cobra un competidor y cotizar un poco por debajo.",
+        "assisted": "Tarifas de mercado, puntos de ancla y patrones de empaquetado se compilan por oferta — qué cobra el mercado realmente, cómo empaqueta, dónde está el techo real.",
+        "autonomous": "Los competidores y fuentes de mercado rastreados se vuelven a revisar en calendario, y un cambio de precio o empaquetado sale a la superficie antes de que salga la siguiente propuesta."
+      },
+      "how_to_run": "Cómo empaqueta el mercado niveles, retainers y anclas importa más que cualquier precio individual, porque revela cómo esperan pagar realmente los compradores. Extrae también de las notas internas de ventas ganadas y perdidas — contra qué comparó un prospecto un precio es un dato que nadie de afuera puede vender de vuelta."
+    },
+    "intelligence--tam-market-sizing": {
+      "name": "TAM / Dimensionamiento de Mercado",
+      "what_it_does": "Contar cuántas empresas realmente encajan — el tamaño real de la oportunidad.",
+      "replaces": "El número sacado de la nada para una lámina de consejo, o un costoso contrato con analistas solo para dimensionar un mercado.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Alguien multiplica dos suposiciones al aire y presenta el resultado como el mercado total direccionable.",
+        "assisted": "Las empresas que realmente encajan con el perfil de cliente ideal se cuentan por segmento, con cada supuesto mostrado junto al número.",
+        "autonomous": "El tamaño de mercado se recalcula solo conforme el perfil de cliente ideal se afina y se prueban segmentos nuevos."
+      },
+      "how_to_run": "Una cifra genuina de mercado total direccionable es un conteo de empresas que califican, no una rebanada del titular de algún reporte de industria. La skill de base dimensiona la oportunidad de abajo hacia arriba — cuántos objetivos reales existen — así que el valor de un vertical se prueba antes de construir toda una campaña alrededor de él."
+    },
+    "intelligence--alert-routing": {
+      "name": "Enrutamiento de Alertas",
+      "what_it_does": "Que las señales que importan lleguen a la persona correcta mientras se filtra el ruido.",
+      "replaces": "Monitoreo que degenera en ruido — cientos de alertas al día, todas ignoradas en una semana.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Cada señal llega al mismo canal exacto y todos terminan dejando de leerlo.",
+        "assisted": "Cada señal se califica por relevancia y urgencia, y solo lo que realmente importa se enruta a la persona o canal correcto.",
+        "autonomous": "Las señales se ordenan solas — las genuinamente valiosas llegan a una persona con contexto adjunto, el resto se registra en silencio de fondo."
+      },
+      "how_to_run": "El monitoreo sin enrutamiento es en realidad solo una bandeja más ruidosa. La skill de base califica y enruta — una ronda grande en una cuenta clave llega directo a la persona correcta con el camino de presentación ya adjunto, mientras el resto queda fuera del camino. Esto es lo que convierte el monitoreo de agotador en realmente útil."
+    },
+    "intelligence--research-reports": {
+      "name": "Reportes de Investigación",
+      "what_it_does": "Convertir cualquier pregunta en un reporte estructurado y citado con diagramas de apoyo.",
+      "replaces": "Un contrato de investigación boutique que cuesta varios miles de dólares, o la decisión tomada sin ninguna investigación detrás.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Veinte pestañas abiertas del navegador y una corazonada.",
+        "assisted": "Cualquier pregunta se convierte en un reporte estructurado y citado con diagramas, en cerca de una hora en vez de una semana.",
+        "autonomous": "Las preguntas recurrentes — cambios de mercado, señales de vertical — se refrescan solas en calendario y se publican directo a la base de conocimiento."
+      },
+      "how_to_run": "Combina esto con verificación adversarial antes de que algo se trate como definitivo — una afirmación debe atacarse antes de que alguien construya una decisión encima de ella."
+    },
+    "intelligence--data-visualization": {
+      "name": "Visualización de Datos",
+      "what_it_does": "Convertir un montón de investigación en gráficas y diagramas que se explican solos.",
+      "replaces": "Investigación que termina como un muro de texto que nadie lee, o un analista pasando toda una tarde armando una sola gráfica a mano.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Los hallazgos se pegan en un documento como párrafos y viñetas.",
+        "assisted": "La investigación se convierte en gráficas y diagramas que transmiten el hallazgo de un vistazo.",
+        "autonomous": "Cada reporte sale con la visual correcta generada automáticamente directo de sus datos de base."
+      },
+      "how_to_run": "Un hallazgo que necesita tres párrafos para aterrizar suele ser un hallazgo que no va a aterrizar. La skill de base convierte la investigación en la gráfica o diagrama que hace obvio el punto — el complemento visual de los reportes de investigación."
+    },
+    "intelligence--adversarial-verification": {
+      "name": "Verificación Adversarial",
+      "what_it_does": "Atacar una afirmación antes de que se le crea y se actúe sobre ella.",
+      "replaces": "La cifra segura pero equivocada que se cuela en silencio en una propuesta, una presentación o un trato firmado. Una mala afirmación repetida a un cliente destruye más credibilidad de la que cien verificadas jamás recuperan.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Sonaba plausible y la fuente se veía suficientemente creíble.",
+        "assisted": "Cualquier afirmación que importa se ataca antes de salir — se busca contraevidencia, se revisan fuentes por independencia, y cada afirmación se califica por confianza.",
+        "autonomous": "La verificación funciona como filtro dentro del pipeline de investigación — nada por encima de un nivel de confianza declarado se publica a la base de conocimiento sin sobrevivir primero el pase de ataque."
+      },
+      "how_to_run": "Corre esto como un pase genuinamente aparte con su propia instrucción — específicamente encontrar por qué algo podría estar mal — nunca como una autorrevisión de quien escribió la afirmación original, porque un autor defendiendo su propio trabajo es exactamente cómo se cuelan los errores. Califica las afirmaciones en una escala en vez de solo marcarlas: sólida, plausible, cuestionada, equivocada. Verificarlo todo absolutamente es una trampa — filtra solo lo que es genuinamente definitivo, o todo el pipeline se vuelve insoportablemente lento."
+    },
+    "intelligence--buying-committee-mapping": {
+      "name": "Mapeo del Comité de Compra",
+      "what_it_does": "Averiguar quién decide realmente — comprador económico, promotor, bloqueadores y el rol de cada uno.",
+      "replaces": "Tratos que se estancan porque el outreach apuntó a la persona equivocada — nunca existió un mapa de quién realmente firma.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Hablar con un solo contacto y esperar que resulte ser quien decide.",
+        "assisted": "El comité se mapea — comprador económico, promotor, bloqueadores, influenciadores — con el rol y la preocupación probable de cada uno adjuntos.",
+        "autonomous": "El mapa se construye solo desde la estructura organizacional y se actualiza automáticamente conforme entran nuevos contactos al trato."
+      },
+      "how_to_run": "La mayoría de los tratos B2B involucran de cinco a siete personas, y una de ellas es capaz de matarlo en silencio. La skill de base identifica al comité, sus roles, y la preocupación específica que cada uno necesita ver resuelta."
+    },
+    "intelligence--warm-path-finding": {
+      "name": "Búsqueda de Camino Cálido",
+      "what_it_does": "Encontrar el camino de presentación genuino más corto hacia una cuenta objetivo.",
+      "replaces": "Un contacto en frío que nunca fue realmente necesario — existía un camino cálido todo el tiempo y nadie se molestó en buscarlo.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Mandar un correo en frío a una cuenta que resulta tener dos conexiones mutuas que a nadie se le ocurrió revisar.",
+        "assisted": "Se encuentra el camino genuino más corto hacia un objetivo — quién en la red existente podría hacer la presentación — con la petición misma redactada.",
+        "autonomous": "Cada cuenta objetivo se revisa automáticamente en busca de un camino cálido antes de intentar cualquier contacto en frío."
+      },
+      "how_to_run": "Una presentación cálida convierte a una tasa muchas veces mayor que una fría, y la mayoría de los equipos nunca siquiera revisa si hay una disponible. Esto encuentra el camino y redacta la petición de presentación — la diferencia entre la apertura de un desconocido y el respaldo genuino de una conexión mutua."
+    },
+    "intelligence--account-monitoring": {
+      "name": "Monitoreo de Cuentas",
+      "what_it_does": "Mantener vigilancia continua sobre una lista objetivo en busca de financiamiento, contrataciones, liderazgo y cambios técnicos.",
+      "replaces": "Enterarse de que un objetivo levantó capital, contrató a un ejecutivo nuevo, o cambió de herramientas semanas después de que pasó — usualmente desde su propio boletín, no desde ningún rastreo interno.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Una cuenta se reinvestiga desde cero cada vez que a alguien se le ocurre recordar que existe.",
+        "assisted": "Una lista objetivo se vigila en busca de financiamiento, contrataciones, liderazgo y cambios técnicos, con lo que se movió mostrado automáticamente.",
+        "autonomous": "La lista de vigilancia corre de forma continua, y cada cambio relevante en una cuenta objetivo llega como una señal calificada."
+      },
+      "how_to_run": "El tiempo le gana a la personalización aquí. La skill de base vigila cuentas objetivo para que un evento detonante — la ronda, la nueva contratación, la migración — llegue a alguien la misma mañana que pasa, mientras la ventana sigue abierta. Esta es la primera responsabilidad de toda la función de monitoreo."
+    },
+    "intelligence--news-mention-tracking": {
+      "name": "Rastreo de Noticias y Menciones",
+      "what_it_does": "Capturar cada mención de la marca, competidores y temas clave en el momento que ocurre.",
+      "replaces": "Una suscripción paga de monitoreo de medios, más el vacío que igual deja en cobertura de competidores y temas.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Enterarse de una mención solo cuando alguien reenvía una captura de pantalla.",
+        "assisted": "Cada mención de la marca, competidores y temas clave se rastrea en noticias y redes conforme pasa.",
+        "autonomous": "Las menciones se rastrean, se clasifican por sentimiento e importancia, y las que importan se enrutan automáticamente."
+      },
+      "how_to_run": "Nada puede responderse si nadie lo ve — una mala reseña, el lanzamiento de un competidor o la pregunta de un periodista tienen una ventana corta para actuar. Esto vigila la conversación para que el equipo llegue temprano en vez de tomado por sorpresa."
+    },
+    "intelligence--network-mapping": {
+      "name": "Mapeo de Red",
+      "what_it_does": "Averiguar quién conoce a quién — los caminos que existen hacia una cuenta objetivo.",
+      "replaces": "Contacto en frío a cuentas donde había un camino cálido esperando todo el tiempo. Una presentación cálida convierte a una tasa mucho mayor que una fría, y aun así la mayoría de los fundadores no podría nombrar su propio alcance de segundo grado hacia ningún objetivo dado.",
+      "why_it_stays_human": "El mapa es trabajo de una máquina; la petición es de una persona. Gastar capital de relación — a quién acercarse, para qué, y cuándo — es una decisión de criterio que ningún agente debería tomar, porque una petición torpe carga su costo sobre una relación humana real.",
+      "ladder": {
+        "manual": "Desplazarse por conexiones mutuas esperando que un nombre resalte.",
+        "assisted": "Los caminos hacia una cuenta objetivo se mapean desde el gestor de tratos, historial de llamadas y datos públicos de red — ordenados por fuerza, con una petición de presentación redactada por camino.",
+        "autonomous": "Cada cuenta objetivo nueva llega con su mapa de camino cálido ya adjunto, y los datos de relación se refrescan conforme se acumulan llamadas y correos con el tiempo."
+      },
+      "how_to_run": "El grafo real son los datos internos — el gestor de tratos, asistentes a reuniones, hilos de correo — mucho antes de recurrir a cualquier herramienta externa. Construye el hábito de registrar quién-conoce-a-quién dentro de la base de conocimiento compartida, y el mapa se vuelve más valioso con el tiempo. Ordena los caminos por qué tan reciente fue la interacción real, no por conteo de conexiones — un café el mes pasado le gana a una conexión de hace años."
+    },
+    "intelligence--what-to-research-next": {
+      "name": "Qué investigar después",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "intelligence--reading-between-the-lines": {
+      "name": "Leer entre líneas",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "intelligence--making-the-warm-intro": {
+      "name": "Hacer la presentación cálida",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "intelligence--trusting-the-call": {
+      "name": "Confiar en la decisión",
       "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
