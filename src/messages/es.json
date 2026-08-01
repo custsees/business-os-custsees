@@ -18,6 +18,7 @@
     "canvas": "Canvas",
     "brain": "Brain",
     "finances": "Finanzas",
+    "autonomy": "Autonomía",
     "ops": "Ops",
     "capabilities": "Capabilities",
     "search": "Buscar",
@@ -1233,6 +1234,23 @@
       "noAverageYet": "La línea de promedio necesita al menos dos años completos."
     }
   },
+  "autonomy": {
+    "title": "Autonomía",
+    "nav": {
+      "board": "Tablero",
+      "coverage": "Cobertura",
+      "skills": "Skills"
+    },
+    "empty": {
+      "board": "Aún no hay catálogo cargado. El tablero llega en una fase siguiente de este módulo.",
+      "coverage": "Aún no hay datos de cobertura. El resumen de estado llega en una fase siguiente de este módulo.",
+      "skills": "Aún no hay skills del catálogo. Esta vista llega en una fase siguiente de este módulo."
+    },
+    "reservedMode": {
+      "title": "El modo Familia aún no está construido",
+      "body": "Este módulo corre hoy solo en modo Negocio. El modo Familia (departamentos del hogar sobre el mismo tablero) está reservado para una fase futura — cámbialo desde Settings → Módulos."
+    }
+  },
   "cerebro": {
     "title": "Artificial Brain",
     "rooms": {
@@ -1754,17 +1772,22 @@
       "confirm": "Confirmar",
       "toggleAria": "Activar o desactivar {module}",
       "names": {
-        "finances": "Finanzas"
+        "finances": "Finanzas",
+        "autonomy": "Autonomía"
       },
       "descriptions": {
-        "finances": "Dinero del hogar: cuentas, movimientos, estados de cuenta y cierres mensuales."
+        "finances": "Dinero del hogar: cuentas, movimientos, estados de cuenta y cierres mensuales.",
+        "autonomy": "El mapa de despliegue de IA por departamento — qué es manual, qué es asistido y qué corre solo. Pensado para negocios, no para el hogar."
       },
       "modes": {
         "family": "Familia",
         "business": "Negocio"
       },
       "fieldMode": "Modo",
-      "fieldModeHint": "Familia agrega estados de cuenta y balance. Negocio deja el registro simple.",
+      "fieldModeHint": {
+        "finances": "Familia agrega estados de cuenta y balance. Negocio deja el registro simple.",
+        "autonomy": "Negocio muestra el tablero completo. Familia está reservado para una versión futura con departamentos del hogar."
+      },
       "fieldBaseCurrency": "Moneda base",
       "fieldBaseCurrencyHint": "La moneda en la que se calculan todos los totales, no solo cómo se muestran.",
       "confirmDisableTitle": "¿Apagar este módulo?",

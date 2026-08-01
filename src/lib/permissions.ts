@@ -31,6 +31,11 @@ const ROUTE_PERMISSIONS: Record<string, UserRole[]> = {
   // owner/admin posture). Members are still excluded — the family's money is
   // never member-visible.
   '/finanzas': ['owner', 'admin'],
+  // Autonomy-map epic (PRP 01): the AI job-to-be-done board. Every role
+  // reads (D8) — the roadmap is meant to be shared, not owner/admin-only
+  // like /deck or /capabilities. Write access (status/notes/linking) is
+  // enforced server-side in /api/autonomy/* via isOwnerOrAdmin(), not here.
+  '/autonomia': ['owner', 'admin', 'member'],
 }
 
 export function canAccessRoute(pathname: string, role: UserRole): boolean {

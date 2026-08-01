@@ -16,7 +16,7 @@
 import { createServiceClient } from '@/lib/supabase/service'
 
 /** Modules that have opted into gating. Extend as others adopt it. */
-export type ModuleId = 'finances'
+export type ModuleId = 'finances' | 'autonomy'
 
 /** Currencies aggregates can be computed in (matches the finance schema's CHECK). */
 export const BASE_CURRENCIES = ['MXN', 'USD', 'EUR'] as const
@@ -24,6 +24,15 @@ export type BaseCurrency = (typeof BASE_CURRENCIES)[number]
 
 export const FINANCE_MODES = ['family', 'business'] as const
 export type FinanceMode = (typeof FINANCE_MODES)[number]
+
+/**
+ * Autonomy-map epic: the AI job-to-be-done board (PRP 01). `business` is
+ * built; `family` is a reserved value — same posture finances took with
+ * `business` before this epic — documented in docs/AUTONOMY-MAP.md, not
+ * built here.
+ */
+export const AUTONOMY_MODES = ['business', 'family'] as const
+export type AutonomyMode = (typeof AUTONOMY_MODES)[number]
 
 export interface ModuleState {
   moduleId: ModuleId
@@ -35,9 +44,24 @@ export interface ModuleState {
 /** What a module looks like when it has no row: on, with its defaults. */
 const DEFAULTS: Record<ModuleId, Omit<ModuleState, 'moduleId'>> = {
   finances: { enabled: true, mode: 'family', settings: {} },
+  // OFF by default: this is a business module (autonomy-map epic). A family
+  // installation — and every fresh clone — must be byte-for-byte unaffected
+  // until an owner opts in from Settings. Contrast with finances above,
+  // whose absent-row default is enabled because it's a household surface.
+  autonomy: { enabled: false, mode: 'business', settings: {} },
 }
 
 export const MODULE_IDS = Object.keys(DEFAULTS) as ModuleId[]
+
+/**
+ * Per-module valid `mode` values, for routes/components that need to
+ * validate or render a mode select without hardcoding a module name
+ * (`ModulesSection.tsx` used to special-case `moduleId === 'finances'`).
+ */
+export const MODULE_MODES: Partial<Record<ModuleId, readonly string[]>> = {
+  finances: FINANCE_MODES,
+  autonomy: AUTONOMY_MODES,
+}
 
 const CACHE_TTL_MS = 30_000
 let cache: { data: Record<ModuleId, ModuleState>; expires: number } | null = null
@@ -133,4 +157,8 @@ export function isBaseCurrency(value: unknown): value is BaseCurrency {
 
 export function isFinanceMode(value: unknown): value is FinanceMode {
   return typeof value === 'string' && (FINANCE_MODES as readonly string[]).includes(value)
+}
+
+export function isAutonomyMode(value: unknown): value is AutonomyMode {
+  return typeof value === 'string' && (AUTONOMY_MODES as readonly string[]).includes(value)
 }
