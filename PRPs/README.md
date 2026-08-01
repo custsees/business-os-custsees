@@ -60,7 +60,7 @@ Not yet done. Moves to `completed/epics/` when every sub-PRP has shipped.
 
 | Epic | Goal |
 |---|---|
-| [epics/autonomy-map/](epics/autonomy-map/) | **In progress (PRPs 06-08 of 8).** A business-only board of AI jobs-to-be-done — 7 departments × 165 jobs on a matrix of autonomy level × rollout stage, rebuilt from the reference pack in `docs/skilltree-reference/` in this app's design system. Ships as a new `installation_modules` module that is **off by default** (families don't get it; nothing existing changes), with per-installation shared status/notes and — the part the source has no concept of — each job optionally **linked to the real skill/agent/cron in this installation that implements it**, so "live" is evidenced by actual invocation counts rather than a ticked checkbox. All prose is rewritten in `es`+`en`, 100% coverage both locales (the source's copy never ships). The agent operates it via `query_jobs`/`update_job_status`/`link_job`, and "build this job" opens a prefilled brief that files work under a real board project. CHART view only — the radial MAP view is a deferred, separate go/no-go. **Shipped so far:** the module + route + rail shell (PR #23), the canonical data layer + validator (PR #24), and the full rewritten catalog content (PR #25) are merged; overlay state/progress (PR #26) and the CHART board itself (PR #27) are implemented and pushed. Fleet linkage, the agent API, and docs/a11y/QA (PRPs 06-08) are implemented and under review. 8 PRPs. |
+| *None active* | — |
 
 ## Epics (post-v1, grouped under `completed/epics/`)
 
@@ -71,6 +71,7 @@ until it's fully done, then moves into `completed/epics/` like these.
 
 | Epic | Goal |
 |---|---|
+| [epics/autonomy-map/](completed/epics/autonomy-map/) | A business-only board of AI jobs-to-be-done — 7 departments × 165 jobs on a matrix of autonomy level × rollout stage, rebuilt from the reference pack in `docs/skilltree-reference/` in this app's design system. Ships as a new `installation_modules` module that is **off by default** (families don't get it; nothing existing changes), with per-installation shared status/notes and — the part the source has no concept of — each job optionally **linked to the real skill/agent/cron in this installation that implements it**, so "live" is evidenced by actual invocation counts rather than a ticked checkbox. All prose is rewritten in `es`+`en`, 100% coverage both locales (the source's copy never ships). The agent operates it via `query_jobs`/`update_job_status`/`link_job`, and "build this job" opens a prefilled brief that files work under a real board project. CHART view only — the radial MAP view is a deferred, separate go/no-go. 8 PRPs. |
 | [epics/multi-agent/](completed/epics/multi-agent/) | A fleet of named agents (scoped tools/skills, agent→agent delegation) + multi-user access so members/family can chat with a scoped agent. Stays single-tenant. |
 | [epics/i18n/](completed/epics/i18n/) | Internationalization: `next-intl` foundation, string externalization, and locale for the agent/formatting/notifications. Spanish stays the default. |
 | [epics/command-deck/](completed/epics/command-deck/) | `/deck` — Home dashboard, Skills/Agents/Crons library, fleet+projects Map, Sessions (transcript viewer + resume), Projects, Timeline heatmap, Recall (keyword + Ask mode). |
