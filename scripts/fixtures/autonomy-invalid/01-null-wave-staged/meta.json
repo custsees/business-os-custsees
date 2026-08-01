@@ -1,0 +1,1 @@
+{ "rule": "wave-presentation-stage-consistency", "expectSubstring": "job-a", "description": "staged job with null wave" }

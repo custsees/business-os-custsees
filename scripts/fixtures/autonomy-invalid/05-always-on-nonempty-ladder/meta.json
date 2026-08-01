@@ -1,0 +1,1 @@
+{ "rule": "always-on-nonempty-ladder", "expectSubstring": "job-c", "description": "always_on job has a non-empty ladder rung in copy" }

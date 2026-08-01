@@ -1,0 +1,59 @@
+{
+  "departments": {
+    "sales": {
+      "name": "Sales",
+      "sub": "[contenido pendiente — PRP 03]"
+    },
+    "deals": {
+      "name": "Deals",
+      "sub": "[contenido pendiente — PRP 03]"
+    },
+    "marketing": {
+      "name": "Marketing",
+      "sub": "[contenido pendiente — PRP 03]"
+    },
+    "operations": {
+      "name": "Operations",
+      "sub": "[contenido pendiente — PRP 03]"
+    },
+    "intelligence": {
+      "name": "Intelligence",
+      "sub": "[contenido pendiente — PRP 03]"
+    },
+    "customer": {
+      "name": "Customer",
+      "sub": "[contenido pendiente — PRP 03]"
+    },
+    "back-office": {
+      "name": "Back Office",
+      "sub": "[contenido pendiente — PRP 03]"
+    }
+  },
+  "stages": {
+    "1": {
+      "name": "Foundation",
+      "sub": "[contenido pendiente — PRP 03]"
+    },
+    "2": {
+      "name": "Capture",
+      "sub": "[contenido pendiente — PRP 03]"
+    },
+    "3": {
+      "name": "Generate",
+      "sub": "[contenido pendiente — PRP 03]"
+    },
+    "4": {
+      "name": "Orchestrate",
+      "sub": "[contenido pendiente — PRP 03]"
+    }
+  },
+  "archetypes": {
+    "Strategy": "[contenido pendiente — PRP 03]",
+    "Relationships": "[contenido pendiente — PRP 03]",
+    "Quality": "[contenido pendiente — PRP 03]",
+    "Judgment": "[contenido pendiente — PRP 03]",
+    "Taste": "[contenido pendiente — PRP 03]"
+  },
+  "skills": {},
+  "jobs": {}
+}

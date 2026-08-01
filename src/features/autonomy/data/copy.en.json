@@ -1,0 +1,2431 @@
+{
+  "departments": {
+    "sales": {
+      "name": "Sales",
+      "sub": "[content pending — PRP 03]"
+    },
+    "deals": {
+      "name": "Deals",
+      "sub": "[content pending — PRP 03]"
+    },
+    "marketing": {
+      "name": "Marketing",
+      "sub": "[content pending — PRP 03]"
+    },
+    "operations": {
+      "name": "Operations",
+      "sub": "[content pending — PRP 03]"
+    },
+    "intelligence": {
+      "name": "Intelligence",
+      "sub": "[content pending — PRP 03]"
+    },
+    "customer": {
+      "name": "Customer",
+      "sub": "[content pending — PRP 03]"
+    },
+    "back-office": {
+      "name": "Back Office",
+      "sub": "[content pending — PRP 03]"
+    }
+  },
+  "stages": {
+    "1": {
+      "name": "Foundation",
+      "sub": "[content pending — PRP 03]"
+    },
+    "2": {
+      "name": "Capture",
+      "sub": "[content pending — PRP 03]"
+    },
+    "3": {
+      "name": "Generate",
+      "sub": "[content pending — PRP 03]"
+    },
+    "4": {
+      "name": "Orchestrate",
+      "sub": "[content pending — PRP 03]"
+    }
+  },
+  "archetypes": {
+    "Strategy": "[content pending — PRP 03]",
+    "Relationships": "[content pending — PRP 03]",
+    "Quality": "[content pending — PRP 03]",
+    "Judgment": "[content pending — PRP 03]",
+    "Taste": "[content pending — PRP 03]"
+  },
+  "skills": {
+    "billing-manager": {
+      "name": "Billing Manager",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "brand-deal-producer": {
+      "name": "Brand Deal Producer",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "brand-visual-designer": {
+      "name": "Brand Visual Designer",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "business-data-analyst": {
+      "name": "Business Data Analyst",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "buying-signals-analyst": {
+      "name": "Buying Signals Analyst",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "call-prep-researcher": {
+      "name": "Call Prep Researcher",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "campaign-operations-manager": {
+      "name": "Campaign Operations Manager",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "carousel-designer": {
+      "name": "Carousel Designer",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "case-study-curator": {
+      "name": "Case Study Curator",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "client-onboarding-manager": {
+      "name": "Client Onboarding Manager",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "client-portal-manager": {
+      "name": "Client Portal Manager",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "cold-email-copywriter": {
+      "name": "Cold Email Copywriter",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "community-manager": {
+      "name": "Community Manager",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "company-knowledge-base": {
+      "name": "Company Knowledge Base",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "company-research-analyst": {
+      "name": "Company Research Analyst",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "competitive-intelligence-analyst": {
+      "name": "Competitive Intelligence Analyst",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "content-performance-analyst": {
+      "name": "Content Performance Analyst",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "content-repurposing-manager": {
+      "name": "Content Repurposing Manager",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "contracts-coordinator": {
+      "name": "Contracts Coordinator",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "conversion-copywriter": {
+      "name": "Conversion Copywriter",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "creative-strategist": {
+      "name": "Creative Strategist",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "customer-success-manager": {
+      "name": "Customer Success Manager",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "dm-fulfillment-specialist": {
+      "name": "DM Fulfillment Specialist",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "data-enrichment-specialist": {
+      "name": "Data Enrichment Specialist",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "deal-debrief-analyst": {
+      "name": "Deal Debrief Analyst",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "deal-room-producer": {
+      "name": "Deal Room Producer",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "deliverability-manager": {
+      "name": "Deliverability Manager",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "delivery-status-reporter": {
+      "name": "Delivery Status Reporter",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "document-extraction-engineer": {
+      "name": "Document Extraction Engineer",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "executive-assistant": {
+      "name": "Executive Assistant",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "finance-operations-analyst": {
+      "name": "Finance Operations Analyst",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "financial-reporting-analyst": {
+      "name": "Financial Reporting Analyst",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "follow-up-coordinator": {
+      "name": "Follow-Up Coordinator",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "help-content-writer": {
+      "name": "Help Content Writer",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "icp-strategist": {
+      "name": "ICP Strategist",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "inbound-response-manager": {
+      "name": "Inbound Response Manager",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "inbox-manager": {
+      "name": "Inbox Manager",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "instagram-content-analyst": {
+      "name": "Instagram Content Analyst",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "integration-engineer": {
+      "name": "Integration Engineer",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "lead-magnet-producer": {
+      "name": "Lead Magnet Producer",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "lead-scoring-analyst": {
+      "name": "Lead Scoring Analyst",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "lead-sourcing-manager": {
+      "name": "Lead Sourcing Manager",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "linkedin-outreach-specialist": {
+      "name": "LinkedIn Outreach Specialist",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "market-mapper": {
+      "name": "Market Mapper",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "meeting-booking-coordinator": {
+      "name": "Meeting Booking Coordinator",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "meeting-intelligence-engineer": {
+      "name": "Meeting Intelligence Engineer",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "newsletter-editor": {
+      "name": "Newsletter Editor",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "outbound-inbox-manager": {
+      "name": "Outbound Inbox Manager",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "outbound-scriptwriter": {
+      "name": "Outbound Scriptwriter",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "people-operations-assistant": {
+      "name": "People Operations Assistant",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "personal-brand-designer": {
+      "name": "Personal Brand Designer",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "pipeline-operations-manager": {
+      "name": "Pipeline Operations Manager",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "playbook-writer": {
+      "name": "Playbook Writer",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "presentation-designer": {
+      "name": "Presentation Designer",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "pricing-analyst": {
+      "name": "Pricing Analyst",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "proposal-writer": {
+      "name": "Proposal Writer",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "prospect-research-analyst": {
+      "name": "Prospect Research Analyst",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "publishing-manager": {
+      "name": "Publishing Manager",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "qa-engineer": {
+      "name": "QA Engineer",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "reactivation-specialist": {
+      "name": "Reactivation Specialist",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "records-administrator": {
+      "name": "Records Administrator",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "red-team-reviewer": {
+      "name": "Red Team Reviewer",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "relationship-mapper": {
+      "name": "Relationship Mapper",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "reliability-engineer": {
+      "name": "Reliability Engineer",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "research-reporter": {
+      "name": "Research Reporter",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "seo-engineer": {
+      "name": "SEO Engineer",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "scriptwriter": {
+      "name": "Scriptwriter",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "signal-monitoring-analyst": {
+      "name": "Signal Monitoring Analyst",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "social-copywriter": {
+      "name": "Social Copywriter",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "social-prospecting-specialist": {
+      "name": "Social Prospecting Specialist",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "solutions-engineer": {
+      "name": "Solutions Engineer",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "support-answerer": {
+      "name": "Support Answerer",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "support-operations-manager": {
+      "name": "Support Operations Manager",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "talent-coordinator": {
+      "name": "Talent Coordinator",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "tiktok-content-analyst": {
+      "name": "TikTok Content Analyst",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "trend-analyst": {
+      "name": "Trend Analyst",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "vertical-analyst": {
+      "name": "Vertical Analyst",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    },
+    "video-editor": {
+      "name": "Video Editor",
+      "description": "[content pending — PRP 03]",
+      "requires": "[content pending — PRP 03]"
+    }
+  },
+  "jobs": {
+    "sales--icp-definition": {
+      "name": "ICP Definition",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "sales--market-mapping": {
+      "name": "Market Mapping",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "sales--database-mining": {
+      "name": "Database Mining",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "sales--web-maps-scraping": {
+      "name": "Web & Maps Scraping",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "sales--social-mining": {
+      "name": "Social Mining",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "sales--list-building": {
+      "name": "List Building",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "sales--contact-enrichment": {
+      "name": "Contact Enrichment",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "sales--email-verification": {
+      "name": "Email Verification",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "sales--account-enrichment": {
+      "name": "Account Enrichment",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "sales--fit-scoring": {
+      "name": "Fit Scoring",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "sales--personalization-research": {
+      "name": "Personalization Research",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "sales--cold-email-drafting": {
+      "name": "Cold Email Drafting",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "sales--linkedin-messaging": {
+      "name": "LinkedIn Messaging",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "sales--proof-matching": {
+      "name": "Proof Matching",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "sales--cold-call-scripting": {
+      "name": "Cold-Call Scripting",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "sales--video-prospecting": {
+      "name": "Video Prospecting",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "sales--campaign-orchestration": {
+      "name": "Campaign Orchestration",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "sales--campaign-launch": {
+      "name": "Campaign Launch",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "sales--send-optimization": {
+      "name": "Send Optimization",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "deals--reply-classification": {
+      "name": "Reply Classification",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "deals--hot-lead-routing": {
+      "name": "Hot-Lead Routing",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "deals--meeting-booking": {
+      "name": "Meeting Booking",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "deals--referral-capture": {
+      "name": "Referral Capture",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "deals--speed-to-lead": {
+      "name": "Speed-to-Lead",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "deals--lead-qualification": {
+      "name": "Lead Qualification",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "deals--comment-cta-fulfillment": {
+      "name": "Comment-CTA Fulfillment",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "deals--inbox-triage": {
+      "name": "Inbox Triage",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "deals--pre-call-briefing": {
+      "name": "Pre-Call Briefing",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "deals--call-capture": {
+      "name": "Call Capture",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "deals--post-call-debrief": {
+      "name": "Post-Call Debrief",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "deals--follow-up-drafting": {
+      "name": "Follow-Up Drafting",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "deals--demo-prototyping": {
+      "name": "Demo Prototyping",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "deals--proposal-generation": {
+      "name": "Proposal Generation",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "deals--deal-room-assembly": {
+      "name": "Deal Room Assembly",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "deals--pricing-support": {
+      "name": "Pricing Support",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "deals--crm-hygiene": {
+      "name": "CRM Hygiene",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "deals--pipeline-reporting": {
+      "name": "Pipeline Reporting",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "deals--reactivation": {
+      "name": "Reactivation",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "marketing--performance-mining": {
+      "name": "Performance Mining",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "marketing--trend-monitoring": {
+      "name": "Trend Monitoring",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "marketing--competitor-analysis": {
+      "name": "Competitor Analysis",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "marketing--audience-analysis": {
+      "name": "Audience Analysis",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "marketing--hook-writing": {
+      "name": "Hook Writing",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "marketing--script-writing": {
+      "name": "Script Writing",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "marketing--caption-writing": {
+      "name": "Caption Writing",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "marketing--carousel-production": {
+      "name": "Carousel Production",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "marketing--video-production": {
+      "name": "Video Production",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "marketing--landing-page-copy": {
+      "name": "Landing Page Copy",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "marketing--deck-production": {
+      "name": "Deck Production",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "marketing--cross-platform-adaptation": {
+      "name": "Cross-Platform Adaptation",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "marketing--lead-magnet-builds": {
+      "name": "Lead-Magnet Builds",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "marketing--newsletter-broadcast": {
+      "name": "Newsletter & Broadcast",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "marketing--seo-geo": {
+      "name": "SEO & GEO",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "marketing--og-share-surface": {
+      "name": "OG & Share Surface",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "marketing--deal-scripting": {
+      "name": "Deal Scripting",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "marketing--approval-docs": {
+      "name": "Approval Docs",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "operations--kickoff-pack": {
+      "name": "Kickoff Pack",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "operations--project-scaffolding": {
+      "name": "Project Scaffolding",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "operations--document-extraction": {
+      "name": "Document Extraction",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "operations--integration-builds": {
+      "name": "Integration Builds",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "operations--portal-provisioning": {
+      "name": "Portal Provisioning",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "operations--cost-usage-tracking": {
+      "name": "Cost & Usage Tracking",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "operations--status-updates": {
+      "name": "Status Updates",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "operations--meeting-follow-ups": {
+      "name": "Meeting Follow-Ups",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "operations--portal-sync": {
+      "name": "Portal Sync",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "operations--transcript-processing": {
+      "name": "Transcript Processing",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "operations--context-maintenance": {
+      "name": "Context Maintenance",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "intelligence--company-deep-dive": {
+      "name": "Company Deep-Dive",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "intelligence--tech-stack-detection": {
+      "name": "Tech-Stack Detection",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "intelligence--funding-financials-lookup": {
+      "name": "Funding & Financials Lookup",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "intelligence--person-research": {
+      "name": "Person Research",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "intelligence--competitor-teardown": {
+      "name": "Competitor Teardown",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "intelligence--vertical-analysis": {
+      "name": "Vertical Analysis",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "intelligence--pricing-research": {
+      "name": "Pricing Research",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "intelligence--tam-market-sizing": {
+      "name": "TAM / Market Sizing",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "intelligence--alert-routing": {
+      "name": "Alert Routing",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "intelligence--research-reports": {
+      "name": "Research Reports",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "intelligence--data-visualization": {
+      "name": "Data Visualization",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "intelligence--adversarial-verification": {
+      "name": "Adversarial Verification",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "customer--faq-self-serve": {
+      "name": "FAQ & Self-Serve",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "customer--macro-authoring": {
+      "name": "Macro Authoring",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "customer--onboarding-journeys": {
+      "name": "Onboarding Journeys",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "customer--qbr-prep": {
+      "name": "QBR Prep",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "customer--engagement-replies": {
+      "name": "Engagement & Replies",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "back-office--invoice-generation": {
+      "name": "Invoice Generation",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "back-office--payment-tracking": {
+      "name": "Payment Tracking",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "back-office--revenue-reporting": {
+      "name": "Revenue Reporting",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "back-office--goal-pacing": {
+      "name": "Goal Pacing",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "back-office--budget-tracking": {
+      "name": "Budget Tracking",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "back-office--crm-sync": {
+      "name": "CRM Sync",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "back-office--document-filing-retrieval": {
+      "name": "Document Filing & Retrieval",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "back-office--calendar-management": {
+      "name": "Calendar Management",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "back-office--email-triage": {
+      "name": "Email Triage",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "back-office--onboarding-training": {
+      "name": "Onboarding & Training",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "sales--trigger-detection": {
+      "name": "Trigger Detection",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "sales--lookalike-modeling": {
+      "name": "Lookalike Modeling",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "sales--deliverability": {
+      "name": "Deliverability",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "deals--objection-response": {
+      "name": "Objection Response",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "deals--objection-library": {
+      "name": "Objection Library",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "deals--agreement-drafting": {
+      "name": "Agreement Drafting",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "deals--forecasting": {
+      "name": "Forecasting",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "marketing--image-generation": {
+      "name": "Image Generation",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "marketing--thumbnail-cover-design": {
+      "name": "Thumbnail & Cover Design",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "marketing--ad-creative": {
+      "name": "Ad Creative",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "marketing--clip-extraction": {
+      "name": "Clip Extraction",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "marketing--publishing": {
+      "name": "Publishing",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "operations--access-collection": {
+      "name": "Access Collection",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "operations--data-migration": {
+      "name": "Data Migration",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "operations--qa-verification": {
+      "name": "QA & Verification",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "operations--agent-evaluation": {
+      "name": "Agent Evaluation",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "operations--monitoring-alerting": {
+      "name": "Monitoring & Alerting",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "operations--incident-response": {
+      "name": "Incident Response",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "operations--handoff-docs": {
+      "name": "Handoff Docs",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "intelligence--buying-committee-mapping": {
+      "name": "Buying-Committee Mapping",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "intelligence--warm-path-finding": {
+      "name": "Warm-Path Finding",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "intelligence--account-monitoring": {
+      "name": "Account Monitoring",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "intelligence--news-mention-tracking": {
+      "name": "News & Mention Tracking",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "customer--ticket-triage": {
+      "name": "Ticket Triage",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "customer--escalations": {
+      "name": "Escalations",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "customer--health-scoring": {
+      "name": "Health Scoring",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "customer--churn-prediction": {
+      "name": "Churn Prediction",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "customer--advocacy-referrals": {
+      "name": "Advocacy & Referrals",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "customer--moderation": {
+      "name": "Moderation",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "back-office--collections": {
+      "name": "Collections",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "back-office--cash-flow-forecasting": {
+      "name": "Cash-Flow Forecasting",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "back-office--expense-categorization": {
+      "name": "Expense Categorization",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "back-office--contract-lifecycle": {
+      "name": "Contract Lifecycle",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "back-office--screening-scheduling": {
+      "name": "Screening & Scheduling",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "back-office--hr-policy-assistant": {
+      "name": "HR & Policy Assistant",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "deals--win-loss-analysis": {
+      "name": "Win/Loss Analysis",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "[content pending — PRP 03]",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "operations--sop-generation": {
+      "name": "SOP Generation",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "[content pending — PRP 03]",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "intelligence--network-mapping": {
+      "name": "Network Mapping",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "[content pending — PRP 03]",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "customer--renewals-expansion": {
+      "name": "Renewals & Expansion",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "[content pending — PRP 03]",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "customer--member-spotlights": {
+      "name": "Member Spotlights",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "[content pending — PRP 03]",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "customer--event-coordination": {
+      "name": "Event Coordination",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "[content pending — PRP 03]",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "back-office--entity-compliance": {
+      "name": "Entity Compliance",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "[content pending — PRP 03]",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "back-office--candidate-sourcing": {
+      "name": "Candidate Sourcing",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "[content pending — PRP 03]",
+      "why_it_stays_human": "[content pending — PRP 03]",
+      "ladder": {
+        "manual": "[content pending — PRP 03]",
+        "assisted": "[content pending — PRP 03]",
+        "autonomous": "[content pending — PRP 03]"
+      },
+      "how_to_run": "[content pending — PRP 03]"
+    },
+    "sales--offer-positioning": {
+      "name": "Offer & positioning",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "sales--key-account-relationships": {
+      "name": "Key-account relationships",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "sales--brand-voice-final-approvals": {
+      "name": "Brand-voice & final approvals",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "sales--deal-strategy-on-big-accounts": {
+      "name": "Deal strategy on big accounts",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "deals--closing-the-deal": {
+      "name": "Closing the Deal",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "deals--discounting-concessions": {
+      "name": "Discounting & Concessions",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "deals--strategic-account-calls": {
+      "name": "Strategic Account Calls",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "deals--proposal-final-sign-off": {
+      "name": "Proposal Final Sign-Off",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "marketing--brand-voice-taste": {
+      "name": "Brand Voice & Taste",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "marketing--content-strategy-bets": {
+      "name": "Content Strategy & Bets",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "marketing--sponsor-relationships": {
+      "name": "Sponsor Relationships",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "marketing--final-publish-approval": {
+      "name": "Final Publish Approval",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "operations--scope-trade-off-calls": {
+      "name": "Scope & Trade-off Calls",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "operations--client-trust-escalations": {
+      "name": "Client Trust & Escalations",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "operations--architecture-decisions": {
+      "name": "Architecture Decisions",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "operations--final-ship-approval": {
+      "name": "Final Ship Approval",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "intelligence--what-to-research-next": {
+      "name": "What to research next",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "intelligence--reading-between-the-lines": {
+      "name": "Reading between the lines",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "intelligence--making-the-warm-intro": {
+      "name": "Making the warm intro",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "intelligence--trusting-the-call": {
+      "name": "Trusting the call",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "customer--renewal-negotiation": {
+      "name": "Renewal Negotiation",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "customer--strategic-accounts": {
+      "name": "Strategic Accounts",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "customer--community-voice": {
+      "name": "Community Voice",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "customer--save-calls": {
+      "name": "Save Calls",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "back-office--hiring-decisions": {
+      "name": "Hiring Decisions",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "back-office--compliance-sign-off": {
+      "name": "Compliance Sign-Off",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "back-office--banking-relationships": {
+      "name": "Banking Relationships",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "back-office--spend-authority": {
+      "name": "Spend Authority",
+      "what_it_does": "[content pending — PRP 03]",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    }
+  }
+}

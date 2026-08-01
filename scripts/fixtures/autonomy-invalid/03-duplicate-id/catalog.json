@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "stages": [{ "wave": 1 }, { "wave": 2 }, { "wave": 3 }, { "wave": 4 }],
+  "departments": [{ "id": "d1", "color": "#FF0000" }],
+  "archetypes": [],
+  "skills": [],
+  "jobs": [
+    {
+      "id": "job-a",
+      "department": "d1",
+      "group": "Group A",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [],
+      "tools": []
+    },
+    {
+      "id": "job-a",
+      "department": "d1",
+      "group": "Group B",
+      "autonomy": "manual",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [],
+      "tools": []
+    }
+  ]
+}
