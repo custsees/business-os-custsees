@@ -157,14 +157,17 @@ export function FanView({ focusedIdx, scaleA, onRise }: FanViewProps) {
           e.stopPropagation()
           onRise?.()
         }}
-        className="pointer-events-auto absolute left-1/2 top-1/2 z-20 -ml-[45px] -mt-[45px] flex h-[90px] w-[90px] cursor-pointer flex-col items-center justify-center rounded-full border-[3px] border-background shadow-2xl transition-all duration-200 hover:scale-110 active:scale-95"
+        className="pointer-events-auto absolute left-1/2 top-1/2 z-20 -ml-[50px] -mt-[50px] flex h-[100px] w-[100px] cursor-pointer flex-col items-center justify-center rounded-full border-[3px] border-background p-2 shadow-2xl transition-all duration-200 hover:scale-110 active:scale-95"
         style={{ backgroundColor: dept.color }}
         title={`${dept.name} — Click para volver a Vista General`}
       >
-        <span className="px-1 text-center font-serif text-xs font-bold leading-tight text-background uppercase tracking-wider">
+        <span 
+          className="w-full text-center font-serif font-bold uppercase leading-tight text-background tracking-tight overflow-hidden text-ellipsis px-0.5"
+          style={{ fontSize: dept.name.length > 12 ? '9.5px' : dept.name.length > 8 ? '11px' : '12px' }}
+        >
           {dept.name}
         </span>
-        <span className="mt-0.5 text-[8px] font-mono font-medium text-background/80 uppercase">
+        <span className="mt-1 text-[8px] font-mono font-medium text-background/80 uppercase tracking-tighter">
           ← Volver
         </span>
       </div>
