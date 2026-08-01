@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { getJob, getDepartments } from '../../data'
 import { useMapEngine } from './useMapEngine'
@@ -17,10 +18,25 @@ export function MapView() {
   const engine = useMapEngine()
   const { job: selectedJobId, setParams } = useAutonomyParams()
   const { stateByJobId, canEdit, setStatus, setNotes, setLink, clearLink } = useAutonomyState()
+  const containerRef = useRef<HTMLDivElement>(null)
 
   const drawerJob = selectedJobId ? getJob(selectedJobId, locale) : null
   const departments = getDepartments(locale)
   const drawerDept = drawerJob ? departments.find(d => d.id === drawerJob.department) : null
+
+  // Attach non-passive wheel listener so browser page scrolling is prevented
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+
+    const handleNativeWheel = (e: WheelEvent) => {
+      e.preventDefault()
+      engine.onWheel(e as unknown as React.WheelEvent)
+    }
+
+    el.addEventListener('wheel', handleNativeWheel, { passive: false })
+    return () => el.removeEventListener('wheel', handleNativeWheel)
+  }, [engine])
 
   // Dim the map when the drawer is open
   const isDimmed = !!drawerJob
@@ -30,8 +46,8 @@ export function MapView() {
       
       {/* Map Interactive Area */}
       <div 
+        ref={containerRef}
         className={`absolute inset-0 cursor-grab active:cursor-grabbing overflow-hidden transition-opacity duration-300 ${isDimmed ? 'opacity-30 grayscale saturate-0' : 'opacity-100'}`}
-        onWheel={engine.onWheel}
         {...engine.pointerHandlers}
       >
         <Ambience />

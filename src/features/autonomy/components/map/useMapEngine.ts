@@ -67,16 +67,21 @@ export function useMapEngine() {
 
   const zoomStep = useCallback(
     (dir: number) => {
+      const p = physics.current
       if (mapState === 'sky') {
-        if (dir > 0) dive(focusedIdx)
+        if (dir > 0) {
+          dive(focusedIdx)
+        } else {
+          p.scaleT = Math.max(0.5, p.scaleT * 0.85)
+        }
         return
       }
 
-      let newScale = physics.current.scaleT * (dir > 0 ? 1.25 : 0.8)
-      newScale = Math.max(0.2, Math.min(newScale, 4))
-      physics.current.scaleT = newScale
+      let newScale = p.scaleT * (dir > 0 ? 1.25 : 0.8)
+      newScale = Math.max(0.3, Math.min(newScale, 3.5))
+      p.scaleT = newScale
 
-      if (newScale <= 0.43 && dir < 0) {
+      if (newScale <= 0.45 && dir < 0) {
         rise()
       }
     },
@@ -142,16 +147,43 @@ export function useMapEngine() {
 
   const onWheel = useCallback(
     (e: React.WheelEvent) => {
-      // deltaY < 0 means scroll up (zoom in or rotate forward)
-      const dir = e.deltaY < 0 ? 1 : -1
+      // Prevent default page scroll if event is cancellable
+      if (e.cancelable) {
+        e.preventDefault()
+      }
+
+      const p = physics.current
+
+      // Handle trackpad pinch / mouse scroll wheel zoom
+      // Negative deltaY is zooming IN (scrolling up), positive is zooming OUT
+      const zoomFactor = Math.exp(-e.deltaY * 0.002)
+      let nextScale = p.scaleT * zoomFactor
 
       if (mapState === 'sky') {
-        stepWheel(dir)
+        nextScale = Math.max(0.5, Math.min(nextScale, 2.5))
+        p.scaleT = nextScale
+
+        // Auto-dive when zooming in significantly in sky view
+        if (nextScale >= 1.45) {
+          dive(focusedIdx)
+        }
       } else {
-        zoomStep(dir)
+        nextScale = Math.max(0.3, Math.min(nextScale, 3.5))
+        p.scaleT = nextScale
+
+        // Auto-rise to sky view when zooming out in fan view
+        if (nextScale <= 0.45) {
+          rise()
+        }
+      }
+
+      // Trackpad horizontal swipe (deltaX) rotates the wheel in sky view
+      if (mapState === 'sky' && Math.abs(e.deltaX) > 5) {
+        p.wheelT -= e.deltaX * 0.3
+        p.wheelA -= e.deltaX * 0.3
       }
     },
-    [mapState, stepWheel, zoomStep]
+    [mapState, dive, rise, focusedIdx]
   )
 
   return {
