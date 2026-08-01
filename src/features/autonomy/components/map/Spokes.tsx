@@ -7,8 +7,7 @@ interface SpokesProps {
 
 const N = 7
 const W_STEP = 360 / N
-const R_ORBIT_1 = 310 // R_ROOT
-const R_ORBIT_2 = 470 // D
+const R_ORBITS = [40, 160, 310, 470, 560]
 
 export function Spokes({ wheelA }: SpokesProps) {
   // SVG spans 1600x1600, centered at 0,0
@@ -17,6 +16,13 @@ export function Spokes({ wheelA }: SpokesProps) {
 
   // The spec requires disabling particles when width < 700px (LOWFX)
   const isLowFx = useMediaQuery('(max-width: 700px)')
+
+  // Pre-calculate 7 primary hub positions for fractal heptagram webbing
+  const hubPositions = Array.from({ length: N }).map((_, i) => {
+    const deg = i * W_STEP
+    const a = (deg * Math.PI) / 180
+    return polarToCartesian(310, a)
+  })
 
   return (
     <div className="pointer-events-none absolute left-1/2 top-1/2 h-0 w-0">
@@ -31,20 +37,60 @@ export function Spokes({ wheelA }: SpokesProps) {
       >
         <g transform={`translate(${center}, ${center})`}>
         {/* Core glow / anchor */}
-        <circle cx={0} cy={0} r={40} fill="var(--copper)" opacity={0.1} />
-        <circle cx={0} cy={0} r={10} fill="var(--copper)" opacity={0.8} />
+        <circle cx={0} cy={0} r={40} fill="var(--copper)" opacity={0.12} />
+        <circle cx={0} cy={0} r={10} fill="var(--copper)" opacity={0.9} />
 
-        {/* Orbit Rings */}
-        <circle cx={0} cy={0} r={R_ORBIT_1} fill="none" stroke="var(--foreground)" strokeOpacity={0.25} strokeWidth={1.5} strokeDasharray="4 4" />
-        <circle cx={0} cy={0} r={R_ORBIT_2} fill="none" stroke="var(--foreground)" strokeOpacity={0.2} strokeWidth={1.5} strokeDasharray="2 6" />
+        {/* Concentric Fractal Orbit Rings */}
+        {R_ORBITS.map((r, idx) => (
+          <circle
+            key={idx}
+            cx={0}
+            cy={0}
+            r={r}
+            fill="none"
+            stroke="var(--foreground)"
+            strokeOpacity={idx === 2 ? 0.28 : 0.15}
+            strokeWidth={idx === 2 ? 1.5 : 1}
+            strokeDasharray={idx % 2 === 0 ? "4 6" : "2 8"}
+          />
+        ))}
 
-        {/* Radial Spokes */}
+        {/* Fractal Heptagram Inter-Hub Webbing (Connecting Hubs to form fractal mandala) */}
+        {hubPositions.map(([x1, y1], i) => {
+          const [x2, y2] = hubPositions[(i + 1) % N]
+          const [x3, y3] = hubPositions[(i + 2) % N]
+          return (
+            <g key={`web-${i}`}>
+              <line
+                x1={x1}
+                y1={y1}
+                x2={x2}
+                y2={y2}
+                stroke="var(--foreground)"
+                strokeOpacity={0.12}
+                strokeWidth={1}
+                strokeDasharray="2 4"
+              />
+              <line
+                x1={x1}
+                y1={y1}
+                x2={x3}
+                y2={y3}
+                stroke="var(--foreground)"
+                strokeOpacity={0.08}
+                strokeWidth={1}
+                strokeDasharray="1 6"
+              />
+            </g>
+          )
+        })}
+
+        {/* Primary Radial Spokes */}
         {Array.from({ length: N }).map((_, i) => {
           const deg = i * W_STEP
           const a = (deg * Math.PI) / 180
-          // Spoke goes from center (offset slightly) to beyond R_ORBIT_2
           const [x1, y1] = polarToCartesian(40, a)
-          const [x2, y2] = polarToCartesian(R_ORBIT_2 + 100, a)
+          const [x2, y2] = polarToCartesian(660, a)
           const pathId = `spoke-${i}`
 
           return (
@@ -55,7 +101,7 @@ export function Spokes({ wheelA }: SpokesProps) {
                 x2={x2}
                 y2={y2}
                 stroke="var(--foreground)"
-                strokeOpacity={0.25}
+                strokeOpacity={0.22}
                 strokeWidth={1.5}
               />
               {!isLowFx && (

@@ -38,44 +38,63 @@ export function FanView({ focusedIdx, scaleA, onRise }: FanViewProps) {
     return { dept, jobs, groups }
   }, [focusedIdx])
 
-  // Pre-calculate positions & connector lines for all jobs in compact 360 constellation
+  // Pre-calculate recursive 3-level fractal tree positions & connector lines
   const layout = useMemo(() => {
-    if (!data) return { jobItems: [], groupLabels: [] }
+    if (!data) return { jobItems: [], groupItems: [], lines: [] }
 
     let currA = -Math.PI / 2 // Start at top (12 o'clock)
     let globalIdx = 0
+
     const jobItems: Array<{ job: (typeof data.jobs)[0]; r: number; a: number; x: number; y: number; delay: number }> = []
-    const groupLabels: Array<{ groupName: string; lx: number; ly: number; groupSpan: number }> = []
+    const groupItems: Array<{ groupName: string; gx: number; gy: number; labelA: number; jobCount: number }> = []
+    const lines: Array<{ x1: number; y1: number; x2: number; y2: number; width: number; opacity: number; dashed?: boolean }> = []
 
     const groupEntries = Object.entries(data.groups)
+    const numGroups = groupEntries.length
+
     groupEntries.forEach(([groupName, groupJobs], groupIdx) => {
       const groupSpan = (groupJobs.length / data.jobs.length) * FAN_SPAN
-      const startAngle = currA
+      const labelA = currA + groupSpan / 2
+      
+      // Level 1: Function Group Hub Position (R_GROUP = 165px)
+      const R_GROUP = 165
+      const [gx, gy] = polarToCartesian(R_GROUP, labelA)
+      groupItems.push({ groupName, gx, gy, labelA, jobCount: groupJobs.length })
 
+      // Primary Trunk Line: Root (0,0) -> Group Hub (gx, gy)
+      lines.push({ x1: 0, y1: 0, x2: gx, y2: gy, width: 2, opacity: 0.5 })
+
+      // Inter-Group Webbing Line (Connecting adjacent Group Hubs)
+      if (numGroups > 1 && groupIdx < numGroups - 1) {
+        const nextGroupSpan = (groupEntries[groupIdx + 1][1].length / data.jobs.length) * FAN_SPAN
+        const nextLabelA = currA + groupSpan + nextGroupSpan / 2
+        const [ngx, ngy] = polarToCartesian(R_GROUP, nextLabelA)
+        lines.push({ x1: gx, y1: gy, x2: ngx, y2: ngy, width: 1, opacity: 0.25, dashed: true })
+      }
+
+      // Level 2: Job Nodes branching out from Group Hub (gx, gy)
       groupJobs.forEach((job, i) => {
-        const a = startAngle + (i + 0.5) * (groupSpan / groupJobs.length)
-        
-        // Alternate rings per item to prevent 74px node collisions
-        const ringIdx = (i + groupIdx) % RINGS.length
-        const ringTier = Math.floor(i / RINGS.length)
-        const baseR = RINGS[ringIdx] ?? 235
-        const r = baseR + ringTier * 40
+        // Spread angle within group slice
+        const a = currA + (i + 0.5) * (groupSpan / groupJobs.length)
+        // Stagger radii in two fractal outer layers (R_JOB = 265px or 325px)
+        const ring = i % 2
+        const ringTier = Math.floor(i / 2)
+        const r = 265 + ring * 60 + ringTier * 30
 
-        const [x, y] = polarToCartesian(r, a)
+        const [jx, jy] = polarToCartesian(r, a)
         const delay = globalIdx * 0.025
         globalIdx++
 
-        jobItems.push({ job, r, a, x, y, delay })
-      })
+        jobItems.push({ job, r, a, x: jx, y: jy, delay })
 
-      const labelA = startAngle + groupSpan / 2
-      const [lx, ly] = polarToCartesian(R_LABEL, labelA)
-      groupLabels.push({ groupName, lx, ly, groupSpan })
+        // Secondary Branch Line: Group Hub (gx, gy) -> Job Node (jx, jy)
+        lines.push({ x1: gx, y1: gy, x2: jx, y2: jy, width: 1.5, opacity: 0.35 })
+      })
 
       currA += groupSpan
     })
 
-    return { jobItems, groupLabels }
+    return { jobItems, groupItems, lines }
   }, [data])
 
   if (!data) return null
@@ -95,26 +114,12 @@ export function FanView({ focusedIdx, scaleA, onRise }: FanViewProps) {
         {dept.name}
       </div>
 
-      {/* Guide Arcs & Radial Spoke Lines to every Job Node (Centered at 50% 50%) */}
+      {/* Fractal Spoke & Branching Network (Centered at 50% 50%) */}
       <div className="pointer-events-none absolute left-1/2 top-1/2 h-0 w-0">
         <svg className="overflow-visible">
           <g>
-            {/* Radial Spoke Connector Lines from Root (0,0) */}
-            {layout.jobItems.map(({ job, x, y }) => (
-              <line
-                key={`spoke-${job.id}`}
-                x1={0}
-                y1={0}
-                x2={x}
-                y2={y}
-                stroke={dept.color}
-                strokeWidth={1.5}
-                strokeOpacity={0.35}
-              />
-            ))}
-
-            {/* Concentric Orbit Guide Arcs */}
-            {RINGS.map((r, i) => (
+            {/* Concentric Fractal Orbit Guide Arcs */}
+            {[165, 265, 325].map((r, i) => (
               <circle
                 key={i}
                 cx={0}
@@ -122,9 +127,24 @@ export function FanView({ focusedIdx, scaleA, onRise }: FanViewProps) {
                 r={r}
                 fill="none"
                 stroke="var(--foreground)"
-                strokeOpacity={0.2}
-                strokeWidth={1.5}
-                strokeDasharray="4 6"
+                strokeOpacity={0.15}
+                strokeWidth={1}
+                strokeDasharray={i === 0 ? "2 4" : "4 6"}
+              />
+            ))}
+
+            {/* Recursive Fractal Branch Lines (Trunks, Secondary Branches, Webbing) */}
+            {layout.lines.map((line, idx) => (
+              <line
+                key={`line-${idx}`}
+                x1={line.x1}
+                y1={line.y1}
+                x2={line.x2}
+                y2={line.y2}
+                stroke={dept.color}
+                strokeWidth={line.width}
+                strokeOpacity={line.opacity}
+                strokeDasharray={line.dashed ? "3 3" : undefined}
               />
             ))}
           </g>
@@ -164,16 +184,32 @@ export function FanView({ focusedIdx, scaleA, onRise }: FanViewProps) {
         )
       })}
 
-      {/* Function Group Outer Labels */}
-      {layout.groupLabels.map(({ groupName, lx, ly }) => (
-        <div
-          key={groupName}
-          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none text-center font-mono text-[10px] font-semibold tracking-widest text-muted uppercase opacity-75"
-          style={{
-            transform: `translate(calc(-50% + ${lx}px), calc(-50% + ${ly}px))`,
-          }}
-        >
-          {groupName}
+      {/* Level 1: Function Group Hub Junctions & Labels */}
+      {layout.groupItems.map(({ groupName, gx, gy }) => (
+        <div key={groupName}>
+          {/* Level 1 Group Hub Circle */}
+          <div
+            className="pointer-events-none absolute left-1/2 top-1/2 z-15 -ml-3 -mt-3 flex h-6 w-6 items-center justify-center rounded-full border border-background shadow-md backdrop-blur-md"
+            style={{
+              transform: `translate(${gx}px, ${gy}px)`,
+              backgroundColor: `color-mix(in srgb, ${dept.color} 30%, var(--card))`,
+            }}
+          >
+            <div
+              className="h-2 w-2 rounded-full"
+              style={{ backgroundColor: dept.color }}
+            />
+          </div>
+
+          {/* Group Name Label Badge */}
+          <div
+            className="pointer-events-none absolute left-1/2 top-1/2 z-15 -translate-x-1/2 -translate-y-1/2 select-none rounded-full border border-border-subtle bg-background/80 px-2 py-0.5 text-center font-mono text-[9px] font-semibold tracking-widest text-muted uppercase backdrop-blur-md shadow-sm"
+            style={{
+              transform: `translate(calc(-50% + ${gx}px), calc(-50% + ${gy + 18}px))`,
+            }}
+          >
+            {groupName}
+          </div>
         </div>
       ))}
     </div>
