@@ -11,10 +11,9 @@ interface FanViewProps {
   onRise?: () => void
 }
 
-const FAN_SPAN = 182 * (Math.PI / 180)
-const R_BASE = 410
-const R_STEP = 214
-const GUIDE_MULTIPLIERS = [0.5, 2, 3.6]
+const FAN_SPAN = 360 * (Math.PI / 180)
+const RINGS = [145, 235, 325]
+const R_LABEL = 385
 
 export function FanView({ focusedIdx, scaleA, onRise }: FanViewProps) {
   const t = useTranslations('autonomy')
@@ -39,37 +38,38 @@ export function FanView({ focusedIdx, scaleA, onRise }: FanViewProps) {
     return { dept, jobs, groups }
   }, [focusedIdx])
 
-  // Pre-calculate positions & connector lines for all jobs in fan
+  // Pre-calculate positions & connector lines for all jobs in compact 360 constellation
   const layout = useMemo(() => {
     if (!data) return { jobItems: [], groupLabels: [] }
 
-    let currA = -FAN_SPAN / 2
+    let currA = -Math.PI / 2 // Start at top (12 o'clock)
     let globalIdx = 0
     const jobItems: Array<{ job: (typeof data.jobs)[0]; r: number; a: number; x: number; y: number; delay: number }> = []
     const groupLabels: Array<{ groupName: string; lx: number; ly: number; groupSpan: number }> = []
 
-    Object.entries(data.groups).forEach(([groupName, groupJobs]) => {
+    const groupEntries = Object.entries(data.groups)
+    groupEntries.forEach(([groupName, groupJobs], groupIdx) => {
       const groupSpan = (groupJobs.length / data.jobs.length) * FAN_SPAN
       const startAngle = currA
 
       groupJobs.forEach((job, i) => {
         const a = startAngle + (i + 0.5) * (groupSpan / groupJobs.length)
-        // Distribute jobs across staggered rings to prevent 74px node overlaps
-        const numRings = Math.min(4, Math.ceil(groupJobs.length / 2)) || 1
-        const ring = i % numRings
-        const ringTier = Math.floor(i / numRings)
-        const r = R_BASE + ring * R_STEP + ringTier * 65
+        
+        // Alternate rings per item to prevent 74px node collisions
+        const ringIdx = (i + groupIdx) % RINGS.length
+        const ringTier = Math.floor(i / RINGS.length)
+        const baseR = RINGS[ringIdx] ?? 235
+        const r = baseR + ringTier * 40
 
         const [x, y] = polarToCartesian(r, a)
-        const delay = globalIdx * 0.02
+        const delay = globalIdx * 0.025
         globalIdx++
 
         jobItems.push({ job, r, a, x, y, delay })
       })
 
       const labelA = startAngle + groupSpan / 2
-      const labelR = R_BASE + R_STEP * 3.8
-      const [lx, ly] = polarToCartesian(labelR, labelA)
+      const [lx, ly] = polarToCartesian(R_LABEL, labelA)
       groupLabels.push({ groupName, lx, ly, groupSpan })
 
       currA += groupSpan
@@ -89,8 +89,8 @@ export function FanView({ focusedIdx, scaleA, onRise }: FanViewProps) {
     >
       {/* Giant Ghosted Wordmark */}
       <div 
-        className="pointer-events-none absolute left-1/2 top-[30%] -translate-x-1/2 -translate-y-1/2 select-none text-center font-serif font-bold uppercase leading-none opacity-[0.05]"
-        style={{ fontSize: '20vw', whiteSpace: 'nowrap' }}
+        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none text-center font-serif font-bold uppercase leading-none opacity-[0.04]"
+        style={{ fontSize: '18vw', whiteSpace: 'nowrap' }}
       >
         {dept.name}
       </div>
@@ -113,23 +113,20 @@ export function FanView({ focusedIdx, scaleA, onRise }: FanViewProps) {
               />
             ))}
 
-            {/* Guide Concentric Arcs */}
-            {GUIDE_MULTIPLIERS.map((m, i) => {
-              const r = R_BASE + R_STEP * m
-              return (
-                <circle
-                  key={i}
-                  cx={0}
-                  cy={0}
-                  r={r}
-                  fill="none"
-                  stroke="var(--foreground)"
-                  strokeOpacity={0.25}
-                  strokeWidth={1.5}
-                  strokeDasharray="4 8"
-                />
-              )
-            })}
+            {/* Concentric Orbit Guide Arcs */}
+            {RINGS.map((r, i) => (
+              <circle
+                key={i}
+                cx={0}
+                cy={0}
+                r={r}
+                fill="none"
+                stroke="var(--foreground)"
+                strokeOpacity={0.2}
+                strokeWidth={1.5}
+                strokeDasharray="4 6"
+              />
+            ))}
           </g>
         </svg>
       </div>

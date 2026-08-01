@@ -56,7 +56,7 @@ export function useMapEngine() {
     setFocusedIdx(idx)
     setMapState('fan')
     physics.current.scaleT = 1
-    physics.current.scaleA = 0.5 // Start zoomed out and spring in
+    physics.current.scaleA = 0.8 // Start slightly zoomed out and spring to 1
   }, [])
 
   const rise = useCallback(() => {
