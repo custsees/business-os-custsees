@@ -26,37 +26,113 @@ export function MapView() {
   const isDimmed = !!drawerJob
 
   return (
-    <div className="relative flex h-full min-h-[500px] w-full items-center justify-center overflow-hidden rounded-xl border border-border-subtle bg-background">
+    <div className="relative flex h-full min-h-[500px] w-full items-center justify-center overflow-hidden rounded-xl border border-border-subtle bg-background select-none">
       
       {/* Map Interactive Area */}
       <div 
-        className={`absolute inset-0 cursor-grab overflow-hidden transition-opacity duration-300 ${isDimmed ? 'opacity-30 grayscale saturate-0' : 'opacity-100'}`}
+        className={`absolute inset-0 cursor-grab active:cursor-grabbing overflow-hidden transition-opacity duration-300 ${isDimmed ? 'opacity-30 grayscale saturate-0' : 'opacity-100'}`}
         onWheel={engine.onWheel}
+        {...engine.pointerHandlers}
       >
         <Ambience />
         
-        <div className="pointer-events-none absolute top-4 left-4 z-50 flex flex-col gap-1 text-xs font-mono text-muted">
-          <p>State: {engine.mapState}</p>
-          <p>Scale (Target): {engine.scaleA.toFixed(3)}</p>
-          <p>Wheel Angle: {engine.wheelA.toFixed(1)}°</p>
-          <p>Focused Idx: {engine.focusedIdx}</p>
+        {/* Debug Overlay Badge */}
+        <div className="pointer-events-none absolute top-3 left-3 z-30 flex flex-col gap-0.5 rounded-lg border border-border-subtle bg-background/80 px-2.5 py-1.5 text-[10px] font-mono text-muted backdrop-blur-md shadow-sm">
+          <p><span className="text-foreground font-semibold">State:</span> {engine.mapState}</p>
+          <p><span className="text-foreground font-semibold">Scale:</span> {engine.scaleA.toFixed(2)}</p>
+          <p><span className="text-foreground font-semibold">Angle:</span> {engine.wheelA.toFixed(0)}°</p>
         </div>
 
-        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        {/* Top-Left Back Button (when in fan view) */}
+        {engine.mapState === 'fan' && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              engine.rise()
+            }}
+            className="pointer-events-auto absolute top-3 right-3 z-40 flex items-center gap-1.5 rounded-lg border border-border-subtle bg-background/90 px-3 py-1.5 text-xs font-medium text-foreground backdrop-blur-md shadow-md transition-all hover:bg-muted/20 hover:scale-105 active:scale-95"
+          >
+            <span>←</span>
+            <span>Volver a Vista General</span>
+          </button>
+        )}
+
+        {/* Wheel Side Chevrons (when in sky view) */}
+        {engine.mapState === 'sky' && (
+          <>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                engine.stepWheel(-1)
+              }}
+              className="pointer-events-auto absolute left-3 top-1/2 z-40 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-border-subtle bg-background/80 text-foreground backdrop-blur-md shadow-md transition-all hover:bg-muted/20 hover:scale-110 active:scale-90"
+              title="Anterior departamento"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                engine.stepWheel(1)
+              }}
+              className="pointer-events-auto absolute right-3 top-1/2 z-40 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-border-subtle bg-background/80 text-foreground backdrop-blur-md shadow-md transition-all hover:bg-muted/20 hover:scale-110 active:scale-90"
+              title="Siguiente departamento"
+            >
+              ›
+            </button>
+          </>
+        )}
+
+        {/* Map Viewports */}
+        <div className="absolute inset-0 z-0 overflow-hidden">
           {engine.mapState === 'sky' && (
-            <SkyView wheelA={engine.wheelA} scaleA={engine.scaleA} />
+            <SkyView wheelA={engine.wheelA} scaleA={engine.scaleA} onDive={engine.dive} />
           )}
           
           {engine.mapState === 'fan' && (
-            <FanView focusedIdx={engine.focusedIdx} scaleA={engine.scaleA} />
+            <FanView focusedIdx={engine.focusedIdx} scaleA={engine.scaleA} onRise={engine.rise} />
           )}
         </div>
-        
-        {engine.mapState === 'sky' && (
-          <div className="pointer-events-none absolute bottom-4 w-full text-center text-xs text-muted z-50">
-            {t('empty.map')}
+
+        {/* Bottom Bar: Instructions & Zoom Controls */}
+        <div className="pointer-events-none absolute bottom-3 inset-x-3 z-40 flex items-center justify-between">
+          <div className="rounded-lg border border-border-subtle bg-background/80 px-3 py-1.5 text-[11px] text-muted backdrop-blur-md">
+            {engine.mapState === 'sky'
+              ? 'Haz clic en un departamento o arrastra para rotar la rueda'
+              : 'Haz clic en un job para ver sus detalles o en el centro para volver'}
           </div>
-        )}
+
+          {/* Zoom Controls */}
+          <div className="pointer-events-auto flex items-center gap-1 rounded-lg border border-border-subtle bg-background/90 p-1 backdrop-blur-md shadow-md">
+            <button
+              type="button"
+              onClick={() => engine.zoomStep(1)}
+              className="grid h-7 w-7 place-items-center rounded text-xs font-bold text-foreground transition-colors hover:bg-muted/30"
+              title="Zoom In / Dive"
+            >
+              +
+            </button>
+            <button
+              type="button"
+              onClick={() => engine.zoomStep(-1)}
+              className="grid h-7 w-7 place-items-center rounded text-xs font-bold text-foreground transition-colors hover:bg-muted/30"
+              title="Zoom Out / Rise"
+            >
+              −
+            </button>
+            <button
+              type="button"
+              onClick={engine.resetZoom}
+              className="px-2 py-1 rounded text-[10px] font-mono text-muted transition-colors hover:bg-muted/30 hover:text-foreground"
+              title="Restablecer vista"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Drawer overlayed on the map */}

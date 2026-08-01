@@ -7,6 +7,7 @@ import { JobNodeMap } from './JobNodeMap'
 interface FanViewProps {
   focusedIdx: number
   scaleA: number
+  onRise?: () => void
 }
 
 const FAN_SPAN = 182 * (Math.PI / 180)
@@ -14,7 +15,7 @@ const R_BASE = 410
 const R_STEP = 214
 const GUIDE_MULTIPLIERS = [0.5, 2, 3.6]
 
-export function FanView({ focusedIdx, scaleA }: FanViewProps) {
+export function FanView({ focusedIdx, scaleA, onRise }: FanViewProps) {
   const t = useTranslations('autonomy')
   const { job: selectedJobId, setParams } = useAutonomyParams()
   
@@ -82,8 +83,13 @@ export function FanView({ focusedIdx, scaleA }: FanViewProps) {
 
       {/* Root Node */}
       <div 
-        className="absolute left-1/2 top-1/2 z-10 -ml-[40px] -mt-[40px] flex h-[80px] w-[80px] items-center justify-center rounded-full border-[3px] border-background shadow-2xl"
+        onClick={(e) => {
+          e.stopPropagation()
+          onRise?.()
+        }}
+        className="pointer-events-auto absolute left-1/2 top-1/2 z-20 -ml-[40px] -mt-[40px] flex h-[80px] w-[80px] cursor-pointer items-center justify-center rounded-full border-[3px] border-background shadow-2xl transition-transform duration-200 hover:scale-110"
         style={{ backgroundColor: dept.color }}
+        title="Click para volver a Vista General / Return to Sky View"
       >
         <span className="font-serif text-sm font-bold text-background uppercase">{t('root')}</span>
       </div>

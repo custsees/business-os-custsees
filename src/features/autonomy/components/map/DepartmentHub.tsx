@@ -6,6 +6,7 @@ interface DepartmentHubProps {
   department: Department
   jobs: Job[]
   index: number
+  onDive: (index: number) => void
 }
 
 const W_STEP = 360 / 7
@@ -13,13 +14,18 @@ const R_ROOT = 310
 const D = 470
 const SPAN = 140 * (Math.PI / 180)
 
-export function DepartmentHub({ department, jobs, index }: DepartmentHubProps) {
+export function DepartmentHub({ department, jobs, index, onDive }: DepartmentHubProps) {
   // Constellation base angle (points outward from center)
   const deg = index * W_STEP
   const a = (deg * Math.PI) / 180
 
   const [hx, hy] = polarToCartesian(R_ROOT, a)
   const [lx, ly] = polarToCartesian(D, a)
+
+  const handleSelect = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    onDive(index)
+  }
 
   return (
     <>
@@ -29,15 +35,17 @@ export function DepartmentHub({ department, jobs, index }: DepartmentHubProps) {
           transform: `translate(calc(-50% + ${hx}px), calc(-50% + ${hy}px)) rotate(${deg}deg)`,
         }}
       >
-        {/* Hub Node */}
+        {/* Hub Node (Clickable to dive) */}
         <div 
-          className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background"
+          onClick={handleSelect}
+          className="pointer-events-auto absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border-2 border-background transition-transform duration-200 hover:scale-150 group"
           style={{
-            width: 20,
-            height: 20,
+            width: 24,
+            height: 24,
             backgroundColor: department.color,
-            boxShadow: `0 0 10px ${department.color}`,
+            boxShadow: `0 0 16px ${department.color}`,
           }}
+          title={`${department.name} (Click para desplegar / Click to dive)`}
         />
 
         {/* Miniature jobs (branches) */}
@@ -65,14 +73,16 @@ export function DepartmentHub({ department, jobs, index }: DepartmentHubProps) {
         })}
       </div>
 
-      {/* Label (unrotated, stays horizontal) */}
+      {/* Label (unrotated, stays horizontal, clickable) */}
       <div
-        className="absolute left-1/2 top-1/2 w-48 -translate-x-1/2 -translate-y-1/2 text-center"
+        onClick={handleSelect}
+        className="pointer-events-auto absolute left-1/2 top-1/2 z-20 w-48 -translate-x-1/2 -translate-y-1/2 cursor-pointer text-center transition-transform duration-200 hover:scale-105"
         style={{
           transform: `translate(calc(-50% + ${lx}px), calc(-50% + ${ly}px))`,
         }}
+        title={`${department.name} (Click para desplegar)`}
       >
-        <div className="font-serif text-sm font-semibold tracking-wider text-foreground uppercase drop-shadow-md">
+        <div className="font-serif text-sm font-semibold tracking-wider text-foreground uppercase drop-shadow-md hover:text-copper transition-colors">
           {department.name}
         </div>
         {department.sub && (

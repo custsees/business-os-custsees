@@ -6,9 +6,10 @@ import { DepartmentHub } from './DepartmentHub'
 interface SkyViewProps {
   wheelA: number
   scaleA: number
+  onDive: (index: number) => void
 }
 
-export function SkyView({ wheelA, scaleA }: SkyViewProps) {
+export function SkyView({ wheelA, scaleA, onDive }: SkyViewProps) {
   // Fetch departments and their jobs.
   // We use useMemo to avoid re-fetching on every 60fps frame tick.
   const data = useMemo(() => {
@@ -33,6 +34,7 @@ export function SkyView({ wheelA, scaleA }: SkyViewProps) {
           department={dept}
           jobs={jobs}
           index={index}
+          onDive={onDive}
         />
       ))}
     </div>

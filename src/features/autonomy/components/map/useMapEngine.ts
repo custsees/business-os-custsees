@@ -49,6 +49,9 @@ export function useMapEngine() {
     return () => cancelAnimationFrame(frame)
   }, [])
 
+  const isDragging = useRef(false)
+  const lastPos = useRef<{ x: number; y: number }>({ x: 0, y: 0 })
+
   const dive = useCallback((idx: number) => {
     setFocusedIdx(idx)
     setMapState('fan')
@@ -84,10 +87,58 @@ export function useMapEngine() {
     (d: number) => {
       if (mapState !== 'sky') return
       const p = physics.current
-      p.wheelT = 180 + Math.round((p.wheelT - 180) / W_STEP) * W_STEP - d * W_STEP
+      const nextIdx = (focusedIdx + d + 7) % 7
+      setFocusedIdx(nextIdx)
+      p.wheelT = p.wheelT - d * W_STEP
     },
-    [mapState]
+    [mapState, focusedIdx]
   )
+
+  const resetZoom = useCallback(() => {
+    physics.current.scaleT = 1
+    physics.current.scaleA = 1
+  }, [])
+
+  const onPointerDown = useCallback((e: React.PointerEvent) => {
+    // Only primary button or touch
+    if (e.button !== undefined && e.button !== 0) return
+    isDragging.current = true
+    lastPos.current = { x: e.clientX, y: e.clientY }
+  }, [])
+
+  const onPointerMove = useCallback((e: React.PointerEvent) => {
+    if (!isDragging.current) return
+    const dx = e.clientX - lastPos.current.x
+    const dy = e.clientY - lastPos.current.y
+    lastPos.current = { x: e.clientX, y: e.clientY }
+
+    if (mapState === 'sky') {
+      // Dragging horizontally rotates the wheel
+      physics.current.wheelT += dx * 0.3
+      physics.current.wheelA += dx * 0.3
+    } else {
+      // Dragging vertically or horizontally in fan adjusts scale / zoom or slight rotation
+      const scaleDelta = dy * -0.003
+      let newScale = physics.current.scaleT + scaleDelta
+      newScale = Math.max(0.3, Math.min(newScale, 3.5))
+      physics.current.scaleT = newScale
+      physics.current.scaleA = newScale
+    }
+  }, [mapState])
+
+  const onPointerUp = useCallback(() => {
+    if (!isDragging.current) return
+    isDragging.current = false
+    if (mapState === 'sky') {
+      // Snap to nearest department spoke
+      const p = physics.current
+      const currentRawA = p.wheelA
+      const nearestStep = Math.round(currentRawA / W_STEP) * W_STEP
+      p.wheelT = nearestStep
+      const rawIdx = ((-nearestStep / W_STEP) % 7 + 7) % 7
+      setFocusedIdx(Math.round(rawIdx) % 7)
+    }
+  }, [mapState])
 
   const onWheel = useCallback(
     (e: React.WheelEvent) => {
@@ -109,8 +160,17 @@ export function useMapEngine() {
     wheelA: physics.current.wheelA,
     scaleA: physics.current.scaleA,
     onWheel,
+    pointerHandlers: {
+      onPointerDown,
+      onPointerMove,
+      onPointerUp,
+      onPointerCancel: onPointerUp,
+    },
     dive,
     rise,
+    stepWheel,
+    zoomStep,
+    resetZoom,
     renderTick,
   }
 }
