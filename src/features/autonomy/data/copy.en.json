@@ -26,7 +26,7 @@
     },
     "back-office": {
       "name": "Back Office",
-      "sub": "[content pending — PRP 03]"
+      "sub": "Money in, the books, the office, and the people — the systems that keep the business itself running."
     }
   },
   "stages": {
@@ -57,8 +57,8 @@
   "skills": {
     "billing-manager": {
       "name": "Billing Manager",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Owns everything between a closed deal and money actually landing in the bank, generating branded invoices from deal records with the right entity, currency, and tax treatment every time.",
+      "requires": "Stripe, Wise_Api (optional — degrades gracefully)"
     },
     "brand-deal-producer": {
       "name": "Brand Deal Producer",
@@ -202,18 +202,18 @@
     },
     "executive-assistant": {
       "name": "Executive Assistant",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Takes over the two biggest daily time sinks — the calendar and the inbox — and runs them the way a genuinely sharp human assistant would.",
+      "requires": "Cal (optional — degrades gracefully)"
     },
     "finance-operations-analyst": {
       "name": "Finance Operations Analyst",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Covers the forward-looking side of money — projecting cash in and out, calculating runway, running scenario plans, and tracking spend against budget by category with early warning on overruns.",
+      "requires": "Xero, Stripe (optional — works off pasted numbers or CSV)"
     },
     "financial-reporting-analyst": {
       "name": "Financial Reporting Analyst",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Produces a single trustworthy version of the financial picture instead of competing spreadsheets nobody fully believes.",
+      "requires": "Stripe, Wise_Api (optional — degrades gracefully)"
     },
     "follow-up-coordinator": {
       "name": "Follow-Up Coordinator",
@@ -237,8 +237,8 @@
     },
     "inbox-manager": {
       "name": "Inbox Manager",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Reads through an inbox and separates what genuinely needs a response from background noise, orders items by true urgency, and prepares replies matching the owner's usual tone — nothing goes out without a person approving it first.",
+      "requires": "Gmail (optional — read + draft only, never send)"
     },
     "instagram-content-analyst": {
       "name": "Instagram Content Analyst",
@@ -302,8 +302,8 @@
     },
     "people-operations-assistant": {
       "name": "People Operations Assistant",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Functions as the HR hire a small company never quite gets around to making — answering staff questions straight from the actual policy documents with a citation, running new-hire admin, keeping the handbook current, and escalating anything sensitive.",
+      "requires": "No API keys (optional HRIS / Workspace)"
     },
     "personal-brand-designer": {
       "name": "Personal Brand Designer",
@@ -357,8 +357,8 @@
     },
     "records-administrator": {
       "name": "Records Administrator",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Keeps the different systems of record from quietly drifting out of sync with each other.",
+      "requires": "Attio, Hubspot (optional — degrades gracefully)"
     },
     "red-team-reviewer": {
       "name": "Red Team Reviewer",
@@ -402,8 +402,8 @@
     },
     "social-prospecting-specialist": {
       "name": "Social Prospecting Specialist",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Pulls the people who engaged with a viral post on a professional network, builds out their profiles, checks them against the ICP, and writes a personalized opening message for the strongest matches — all as one pass.",
+      "requires": "Apify, Heyreach (optional — degrades gracefully)"
     },
     "solutions-engineer": {
       "name": "Solutions Engineer",
@@ -422,8 +422,8 @@
     },
     "talent-coordinator": {
       "name": "Talent Coordinator",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Runs the hiring pipeline from end to end.",
+      "requires": "No API keys"
     },
     "tiktok-content-analyst": {
       "name": "TikTok Content Analyst",
@@ -1457,123 +1457,123 @@
     },
     "back-office--invoice-generation": {
       "name": "Invoice Generation",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Produce branded invoices per legal entity, currency, and tax treatment.",
+      "replaces": "A founder doing invoicing late on a weekend, occasionally getting the entity or currency wrong.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "A template edited by hand, eventually sent whenever there's time.",
+        "assisted": "Branded invoices get generated per entity, currency, and tax treatment straight from the deal record.",
+        "autonomous": "Milestones and retainer schedules trigger invoices on their own, with numbering, tax, and filing all handled automatically."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Set the entity-routing logic once — which legal entity bills which client, in what currency, under what tax rule — and a whole recurring class of mistakes disappears for good."
     },
     "back-office--payment-tracking": {
       "name": "Payment Tracking",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Know what is paid, due, and late without ever opening a banking app.",
+      "replaces": "A weekly ritual of logging into several bank accounts across currencies just to piece together who has paid. Also the invoice that quietly stayed unpaid until the quarter had already closed.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Checking the bank only when a nagging feeling shows up.",
+        "assisted": "Each invoice gets checked against what actually arrived — paid, due, late — visible in a single view refreshed daily with currencies converted to one baseline.",
+        "autonomous": "Payments reconcile against invoices on their own, late ones hand themselves off to collections, and the cash position stays current without anyone having to ask."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Draw numbers from bank feeds or the actual payment processor, never from memory or an invoicing tool's hopeful status field."
     },
     "back-office--revenue-reporting": {
       "name": "Revenue Reporting",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Produce the monthly revenue truth across every entity and currency.",
+      "replaces": "Either paying someone to assemble a report that shows up long out of date, or rebuilding the same spreadsheet from scratch every month with less confidence each time.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "A spreadsheet with one tab per month and a formula somebody quietly broke back in March.",
+        "assisted": "Monthly revenue gets pulled together across entities and currencies — sorted by client, by type, ongoing versus one-time — ready for a quick human check.",
+        "autonomous": "A fresh report builds itself automatically on the first of each month from reconciled payment records, calling out anything unusual instead of hiding it in the numbers."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Keep recurring revenue and one-time project revenue as two separate lines from the start, because that split matters to nearly every decision made later."
     },
     "back-office--goal-pacing": {
       "name": "Goal Pacing",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Track progress against the income target with a running pace forecast.",
+      "replaces": "Discovering in the final stretch of the year that the annual number was never actually going to happen.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "A rough figure kept in someone's head, along with a vague feeling about it.",
+        "assisted": "A running comparison of actual pace to target — both monthly and for the full year — projects out where the current trend line will actually end up.",
+        "autonomous": "Pace alerts arrive with a real diagnosis attached — which pipeline gap, which retainer change, which seasonal pattern is moving the projected landing point."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "The forecast matters far more than the raw scoreboard number — being told the year lands at 71% of target in the middle of the year is something that can still be acted on; the same figure delivered in December is closer to an obituary."
     },
     "back-office--budget-tracking": {
       "name": "Budget Tracking",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Compare spend against budget by category, flagging overruns early.",
+      "replaces": "A budget set once in January and never revisited, with overruns only discovered at tax time.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Spend gets reconciled against budget once a quarter, if that.",
+        "assisted": "Actual spend gets tracked against budget by category, with overruns flagged as soon as they start appearing.",
+        "autonomous": "Variance against budget gets watched around the clock, so a category drifting over gets caught partway through the month rather than at the end of it."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "This keeps an eye on real spending against the plan by category so an overrun gets caught and addressed instead of discovered and explained away later."
     },
     "back-office--crm-sync": {
       "name": "CRM Sync",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Keep deals, contacts, and statuses current across every system at once.",
+      "replaces": "The gap between what a deal tracker claims and what is actually true — a gap that quietly invalidates every report, forecast, and win-back play built on top of it.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "The deal tracker gets updated in a guilty batch right before someone is about to look at it.",
+        "assisted": "Deals, contacts, and statuses sync across systems — deal tracker, invoicing, project management — with changes drafted from real activity for a person to approve.",
+        "autonomous": "Calls, emails, and payments update records the moment they happen, every system agrees with every other, and nobody types the same client's name in twice."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Pull updates from real activity — call transcripts, payments received, emails actually sent — rather than counting on people to remember to log things themselves."
     },
     "back-office--document-filing-retrieval": {
       "name": "Document Filing & Retrieval",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Get every document named, filed, and findable within ten seconds.",
+      "replaces": "The recurring Friday-afternoon hunt for a specific signed document from months ago — multiplied across every person on the team, every week.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Files scattered across seven different places with names like a barely-distinguishable final version.",
+        "assisted": "Every document gets named, filed, and indexed so any of them can be found within seconds.",
+        "autonomous": "Documents get filed and tagged the moment they arrive, with retention rules applied automatically — nothing gets lost, and nothing gets kept longer than it should."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "This enforces a naming scheme, a filing structure, and a searchable index so pulling up any document takes moments rather than a scavenger hunt."
     },
     "back-office--calendar-management": {
       "name": "Calendar Management",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Handle scheduling, conflicts, buffers, and timezone math automatically.",
+      "replaces": "A meaningful slice of what a dedicated scheduling assistant handles day to day.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Being the scheduling link personally, and getting tired of it.",
+        "assisted": "Conflicts get caught, buffers get enforced, timezones get handled, and reschedule requests come back with sensible options instead of a shrug.",
+        "autonomous": "The calendar effectively defends itself — focus blocks stay protected, travel and prep time get added automatically, and low-priority requests get deflected to a sensible slot with no person needed in the loop."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Decide the ground rules ahead of time — working hours, how much buffer between meetings, which request types get priority, what never gets touched."
     },
     "back-office--email-triage": {
       "name": "Email Triage",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Sort the inbox down to only what actually needs the person's attention.",
+      "replaces": "One to two hours a day spent inside an inbox, of which maybe fifteen minutes is real decisions and the rest is sorting through other people's priorities.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "The inbox stays open the whole day, with focus handed out to whichever notification arrives next.",
+        "assisted": "Every email gets sorted on arrival — needs a person / just FYI / automated noise — with draft replies queued on the routine ones.",
+        "autonomous": "The inbox turns into a briefing — the handful of items that genuinely need a person surface with context and a draft attached, while everything else gets filed, answered, or archived by standing rules."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Start by only sorting messages for a couple of weeks and check the calls being made before letting anything get drafted automatically."
     },
     "back-office--onboarding-training": {
       "name": "Onboarding & Training",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Give new hires the playbooks, access, and a 30-day plan automatically.",
+      "replaces": "A brand-new hire's first month largely lost to figuring things out informally, plus a senior teammate losing real working time re-explaining things nobody wrote down.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Day one is a laptop, a chat invite, and a vague instruction to shadow someone for a while.",
+        "assisted": "Once an offer gets accepted, a checklist of access, reference material, tool walkthroughs, and a first-month plan build themselves from the role's requirements.",
+        "autonomous": "The whole arc runs on its own — accounts get provisioned, training gets sequenced, check-ins get scheduled, progress gets tracked — and the manager only sees a flag when someone is falling behind pace."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Structure the plan around what someone can independently accomplish by the end of each week, rather than a checklist of material they were exposed to."
     },
     "sales--trigger-detection": {
       "name": "Trigger Detection",
@@ -1925,75 +1925,75 @@
     },
     "back-office--collections": {
       "name": "Collections",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Chase overdue invoices politely and persistently.",
+      "replaces": "The general discomfort of asking someone for money that is already owed, which is exactly why so many founders wait too long to bring it up.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Noticing an unpaid invoice at a random low moment.",
+        "assisted": "A message goes out for each overdue invoice — courteous at first, firmer as time passes — held for approval before it actually sends.",
+        "autonomous": "The whole sequence runs on its own: a gentle nudge on day three, a firmer one on day ten, an escalation on day twenty-one, with payment status checked before every message goes out."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "An automated system never feels awkward about asking for money. Match the tone to the relationship — the sequence should sound like the business's best, most confident self, consistently, every single time."
     },
     "back-office--cash-flow-forecasting": {
       "name": "Cash-Flow Forecasting",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Project cash in and out to know the runway before it becomes an emergency.",
+      "replaces": "Something a part-time finance advisor would normally produce — or, in most small operations, nothing at all, leaving runway as a rough guess.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Glancing at an account balance and reacting emotionally rather than analytically.",
+        "assisted": "Inflows and outflows get projected, runway gets calculated, and a three, six, and twelve month forward view builds itself with the assumptions shown.",
+        "autonomous": "As transactions happen, the whole model recalculates on its own and calls out the moment any important line gets crossed."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Money coming in and going out gets projected forward, with a rolling view of the next few months built on assumptions laid out plainly."
     },
     "back-office--expense-categorization": {
       "name": "Expense Categorization",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Have spend categorized for the accountant before they even ask.",
+      "replaces": "Paying someone monthly just to sort transactions into categories, or losing a full week once a year reconstructing an entire year of receipts from memory.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "A folder labeled receipts and a firm belief that future self will deal with it eventually.",
+        "assisted": "Transactions get pulled from bank feeds and auto-categorized into the chart of accounts, with the uncertain remainder queued for a quick ten-minute weekly review.",
+        "autonomous": "Spend lands already categorized per entity with receipts attached, so the accountant gets a clean file instead of a quiz."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Get the chart of accounts from the accountant first and categorize directly into it — inventing custom categories just creates translation work later. Auto-accept the recurring bulk of transactions (same vendor, same category, month after month) and surface only what is new or genuinely ambiguous. Multiple entities sharing one card is the trap — record once which entity owns which recurring charge, or every month leaks misattributed costs."
     },
     "back-office--contract-lifecycle": {
       "name": "Contract Lifecycle",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Track renewals, expirations, and obligations so nothing sneaks up unnoticed.",
+      "replaces": "The auto-renewal nobody remembered to cancel in time, or the client agreement that lapsed simply because nobody was tracking the date.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Renewal and expiration dates live in someone's memory and a calendar invite that got ignored.",
+        "assisted": "Every contract's renewal, expiration, and obligations get tracked and surfaced well ahead of the actual deadline.",
+        "autonomous": "The whole lifecycle runs on its own — renewals get flagged with enough time to act, obligations stay tracked, and nothing sneaks up unnoticed."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Contracts quietly carry dates that turn expensive the moment they get missed — an agreement that lapses, a subscription renewing automatically at a worse rate than before."
     },
     "back-office--screening-scheduling": {
       "name": "Screening & Scheduling",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Handle first-pass candidate screening and interview logistics.",
+      "replaces": "Real time spent skimming résumés for people who were realistically never going to be a fit, on top of the scheduling delays that let sharper competitors scoop up the best applicants first.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Skimming forty resumes on a weekend and interviewing whoever happened to be least irritating.",
+        "assisted": "Applicants get evaluated against a shared rubric with the same set of structured questions, and a short list comes back with reasoning attached for someone to review.",
+        "autonomous": "Screens run the moment an application arrives, only above-bar candidates fill the calendar, and everyone else gets a prompt, decent decline — drafted by the system, approved by a person."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "A structured process beats a freeform one — the same questions, the same rubric, for every candidate, which is both fairer and makes any scoring actually comparable across candidates. Speed matters here — strong candidates disappear from the market within days, and screening plus booking on the same day wins talent that slower companies never even get to meet. Optimizing for interview polish is the trap — score for evidence of actually doing the job, not fluency at describing it."
     },
     "back-office--hr-policy-assistant": {
       "name": "HR & Policy Assistant",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Handle everyday staff questions about leave, expenses, and onboarding paperwork straight from official policy.",
+      "replaces": "The first dedicated HR hire a small team cannot quite justify yet — and a founder fielding leave-balance questions in between sales calls.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Policy questions interrupt whoever happens to be nearby, answered from memory and inconsistently each time.",
+        "assisted": "Common workplace questions get answered directly from written policy, with the specific source referenced alongside the response.",
+        "autonomous": "The bulk of routine people questions get handled without anyone stepping in, freeing a manager's time for what actually needs judgment."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "This is grounded strictly in the company's own policy documents — it never guesses at a policy, always cites the source, and escalates anything genuinely difficult. It quietly removes the founder as the default help desk for every \"what's our policy on\" question."
     },
     "deals--win-loss-analysis": {
       "name": "Win/Loss Analysis",
@@ -2069,27 +2069,27 @@
     },
     "back-office--entity-compliance": {
       "name": "Entity Compliance",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
-      "why_it_stays_human": "[content pending — PRP 03]",
+      "what_it_does": "Track filings and obligations per legal entity, scheduled ahead of time.",
+      "replaces": "Realizing too late that a filing deadline passed — which shows up later as a fine, a suspended entity, or a bank account locked at the worst possible time.",
+      "why_it_stays_human": "A document that carries legal weight always gets a human signature — the system's role stops at getting everything ready to sign.",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "An accountant sends an urgent email, and that is how a deadline gets discovered.",
+        "assisted": "A single running calendar tracks every entity's filings, renewals, and deadlines, complete with advance warnings and pre-built checklists.",
+        "autonomous": "The system stays on top of every obligation and drafts routine filings ahead of time, leaving only the final signature to a person."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Reminders should go out well ahead of the actual due date, giving enough runway to react instead of scrambling."
     },
     "back-office--candidate-sourcing": {
       "name": "Candidate Sourcing",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
-      "why_it_stays_human": "[content pending — PRP 03]",
+      "what_it_does": "Surface and rank candidates for open roles pulled from across multiple platforms.",
+      "replaces": "A recruiter's placement fee, or ten-plus founder-hours per role scrolling through profiles — which is exactly why most small companies end up hiring from whoever happened to apply.",
+      "why_it_stays_human": "A person owns this by design — the prep work and surrounding drafts can come from AI, but the judgment stays human.",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Post the job, hope for the best, hire whoever seems least bad by week six.",
+        "assisted": "A real scorecard for the role drives searches across platforms, and candidates come back ranked against it with actual reasons, not gut feel.",
+        "autonomous": "Open roles run standing searches on their own — new matches arrive scored and deduplicated, outreach gets drafted, and the pipeline stays warm well before a seat is even empty."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "The scorecard is the entire build — the outcomes the role has to deliver, the must-have evidence, the disqualifiers, all written before the first search and stored where the system can read it. Rank on demonstrated work over how a resume reads — titles lie, portfolios generally do not. Sourcing for a resume that looks familiar instead of the actual outcome needed is the trap the scorecard exists to prevent."
     },
     "sales--offer-positioning": {
       "name": "Offer & positioning",
@@ -2381,7 +2381,7 @@
     },
     "back-office--hiring-decisions": {
       "name": "Hiring Decisions",
-      "what_it_does": "[content pending — PRP 03]",
+      "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
       "ladder": {
@@ -2393,7 +2393,7 @@
     },
     "back-office--compliance-sign-off": {
       "name": "Compliance Sign-Off",
-      "what_it_does": "[content pending — PRP 03]",
+      "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
       "ladder": {
@@ -2405,7 +2405,7 @@
     },
     "back-office--banking-relationships": {
       "name": "Banking Relationships",
-      "what_it_does": "[content pending — PRP 03]",
+      "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
       "ladder": {
@@ -2417,7 +2417,7 @@
     },
     "back-office--spend-authority": {
       "name": "Spend Authority",
-      "what_it_does": "[content pending — PRP 03]",
+      "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
       "ladder": {

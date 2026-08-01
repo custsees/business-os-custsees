@@ -25,8 +25,8 @@
       "sub": "Soporte, éxito y el trabajo de comunidad que mantiene contentos y pagando a los clientes existentes."
     },
     "back-office": {
-      "name": "Back Office",
-      "sub": "[contenido pendiente — PRP 03]"
+      "name": "Administración",
+      "sub": "Dinero que entra, contabilidad, oficina y personas — los sistemas que mantienen andando al negocio mismo."
     }
   },
   "stages": {
@@ -399,6 +399,51 @@
       "name": "Gestor de Comunidad",
       "description": "Mantiene un espacio de comunidad — servidor de chat, foro, sección de comentarios, donde sea que se reúnan los miembros — activo y libre de ruido.",
       "requires": "Sin llaves de API"
+    },
+    "billing-manager": {
+      "name": "Gestor de Facturación",
+      "description": "Se encarga de todo entre un trato cerrado y el dinero llegando realmente al banco, generando facturas con marca desde los registros de tratos con la entidad, moneda y tratamiento fiscal correctos siempre.",
+      "requires": "Stripe, Wise_Api (opcional — degrada con elegancia)"
+    },
+    "financial-reporting-analyst": {
+      "name": "Analista de Reportes Financieros",
+      "description": "Produce una sola versión confiable de la situación financiera en vez de hojas de cálculo compitiendo que nadie cree del todo.",
+      "requires": "Stripe, Wise_Api (opcional — degrada con elegancia)"
+    },
+    "finance-operations-analyst": {
+      "name": "Analista de Operaciones Financieras",
+      "description": "Cubre el lado prospectivo del dinero — proyectando entradas y salidas de efectivo, calculando runway, corriendo planes de escenario, y rastreando gasto contra presupuesto por categoría con alerta temprana de sobregiros.",
+      "requires": "Xero, Stripe (opcional — funciona con números pegados o CSV)"
+    },
+    "records-administrator": {
+      "name": "Administrador de Registros",
+      "description": "Mantiene los distintos sistemas de registro sin desalinearse en silencio entre sí.",
+      "requires": "Attio, Hubspot (opcional — degrada con elegancia)"
+    },
+    "executive-assistant": {
+      "name": "Asistente Ejecutivo",
+      "description": "Se hace cargo de los dos mayores devoradores de tiempo diario — el calendario y la bandeja de entrada — y los maneja como lo haría un asistente humano realmente agudo.",
+      "requires": "Cal (opcional — degrada con elegancia)"
+    },
+    "inbox-manager": {
+      "name": "Gestor de Bandeja de Entrada",
+      "description": "Ordena una bandeja de entrada entre lo que realmente necesita atención y el ruido de fondo, ordena por urgencia real, y redacta respuestas en la voz del dueño — nunca enviando, borrando, ni comprometiendo a nada sin aprobación.",
+      "requires": "Gmail (opcional — solo lectura y borrador, nunca envía)"
+    },
+    "talent-coordinator": {
+      "name": "Coordinador de Talento",
+      "description": "Corre el pipeline de contratación de principio a fin.",
+      "requires": "Sin llaves de API"
+    },
+    "people-operations-assistant": {
+      "name": "Asistente de Operaciones de Personas",
+      "description": "Funciona como la contratación de RH que una empresa pequeña nunca termina de hacer — responde preguntas del personal directo de los documentos de política reales con cita, corre el papeleo de nuevas contrataciones, mantiene el manual al día, y escala lo sensible.",
+      "requires": "Sin llaves de API (opcional HRIS / Workspace)"
+    },
+    "social-prospecting-specialist": {
+      "name": "Especialista en Prospección Social",
+      "description": "Extrae a quienes interactuaron con una publicación viral en una red profesional, arma sus perfiles, los revisa contra el ICP, y redacta un mensaje de apertura personalizado para los mejores encajes — todo en un solo paso.",
+      "requires": "Apify, Heyreach (opcional — degrada con elegancia)"
     }
   },
   "jobs": {
@@ -2108,6 +2153,270 @@
     },
     "customer--save-calls": {
       "name": "Llamadas de Rescate",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "back-office--invoice-generation": {
+      "name": "Generación de Facturas",
+      "what_it_does": "Producir facturas con marca por entidad legal, moneda y tratamiento fiscal.",
+      "replaces": "Un fundador facturando tarde un fin de semana, ocasionalmente equivocando la entidad o la moneda.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Una plantilla editada a mano, enviada eventualmente cuando hay tiempo.",
+        "assisted": "Las facturas con marca se generan por entidad, moneda y tratamiento fiscal directo del registro del trato.",
+        "autonomous": "Los hitos y calendarios de retainer disparan facturas solos, con numeración, impuestos y archivo manejados automáticamente."
+      },
+      "how_to_run": "Define la lógica de enrutamiento por entidad una vez — qué entidad legal factura a qué cliente, en qué moneda, bajo qué regla fiscal — y toda una clase recurrente de errores desaparece para siempre."
+    },
+    "back-office--payment-tracking": {
+      "name": "Rastreo de Pagos",
+      "what_it_does": "Saber qué está pagado, pendiente y atrasado sin abrir nunca una app de banco.",
+      "replaces": "Un ritual semanal de entrar a varias cuentas bancarias en distintas monedas solo para armar quién ha pagado. También la factura que se quedó sin pagar en silencio hasta que ya había cerrado el trimestre.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Revisar el banco solo cuando aparece una sensación incómoda.",
+        "assisted": "Cada factura se rastrea contra los pagos entrantes — pagado, pendiente, atrasado — en una sola vista actualizada a diario, monedas normalizadas.",
+        "autonomous": "Los pagos se reconcilian solos contra las facturas, los atrasados se entregan solos a cobranza, y la posición de caja se mantiene actual sin que nadie pregunte."
+      },
+      "how_to_run": "Toma datos de la fuente real de verdad — feeds bancarios o el procesador de pagos — y no de la memoria o del campo de estado demasiado optimista de una herramienta de facturación. Normaliza cada moneda a una sola moneda de reporte con una convención de tasa consistente, o cada cifra río abajo termina contradiciendo a las demás. Una factura es solo una esperanza; un depósito es el hecho real."
+    },
+    "back-office--revenue-reporting": {
+      "name": "Reporte de Ingresos",
+      "what_it_does": "Producir la verdad mensual de ingresos a través de cada entidad y moneda.",
+      "replaces": "Ya sea una tarifa recurrente de contador por un reporte que llega semanas obsoleto, o un fundador reconstruyendo la misma hoja de cálculo cada mes y confiando en ella cada vez menos.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Una hoja de cálculo con una pestaña por mes y una fórmula que alguien rompió en marzo sin darse cuenta.",
+        "assisted": "Los ingresos mensuales se compilan por entidad y moneda — por cliente, por tipo, recurrente contra único — redactados para que una persona los revise.",
+        "autonomous": "El reporte se genera solo el primero de cada mes desde datos de pago reconciliados, con anomalías marcadas en vez de enterradas en los totales."
+      },
+      "how_to_run": "Un número debe responder una pregunta: qué entró, de quién, por qué entidad, recurrente o no. Separa ingreso recurrente de ingreso de proyecto desde el día uno — es la división que le importa a cada decisión futura, y a cada comprador futuro. Reportar ingreso facturado como si fuera ingreso recibido es la trampa — construye solo sobre pagos reconciliados, o el reporte es ficción con formato."
+    },
+    "back-office--goal-pacing": {
+      "name": "Ritmo de Meta",
+      "what_it_does": "Rastrear el avance contra la meta de ingresos con un pronóstico de ritmo en vivo.",
+      "replaces": "Descubrir en el último tramo del año que el número anual nunca iba a suceder.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Una cifra aproximada guardada en la cabeza de alguien, junto con una sensación vaga sobre ella.",
+        "assisted": "Ritmo en vivo contra la meta — mensual y anual — con un pronóstico de dónde aterriza la trayectoria actual.",
+        "autonomous": "Las alertas de ritmo llegan con un diagnóstico real adjunto — qué vacío de pipeline, qué cambio de retainer, qué patrón estacional está moviendo el punto de aterrizaje proyectado."
+      },
+      "how_to_run": "El pronóstico importa mucho más que el marcador crudo — que digan que el año aterriza en 71% de la meta a mitad de año es algo sobre lo que todavía se puede actuar; la misma cifra entregada en diciembre es casi un obituario."
+    },
+    "back-office--budget-tracking": {
+      "name": "Seguimiento de Presupuesto",
+      "what_it_does": "Comparar el gasto contra el presupuesto por categoría, marcando sobregiros temprano.",
+      "replaces": "Un presupuesto fijado una vez en enero y nunca revisado de nuevo, con sobregiros descubiertos hasta la temporada de impuestos.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "El gasto se reconcilia contra el presupuesto una vez al trimestre, si acaso.",
+        "assisted": "El gasto real se rastrea contra el presupuesto por categoría, con sobregiros marcados en cuanto empiezan a aparecer.",
+        "autonomous": "La varianza de presupuesto se vigila de forma continua, y una categoría con tendencia al alza se marca a mitad de mes y no después del hecho."
+      },
+      "how_to_run": "Un presupuesto que nadie revisa es en realidad solo un deseo. Esto vigila el gasto contra el plan por categoría, así que un sobregiro se vuelve algo sobre lo que actuar en vez de algo que explicar después."
+    },
+    "back-office--crm-sync": {
+      "name": "Sincronización de CRM",
+      "what_it_does": "Mantener tratos, contactos y estados al día en todos los sistemas a la vez.",
+      "replaces": "La brecha entre lo que dice un gestor de tratos y lo que es realmente cierto — una brecha que invalida en silencio cada reporte, pronóstico y jugada de reactivación construida encima.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "El gestor de tratos se actualiza en un lote culposo justo antes de que alguien esté por revisarlo.",
+        "assisted": "Tratos, contactos y estados se sincronizan entre sistemas — gestor de tratos, facturación, gestión de proyectos — con cambios redactados desde actividad real para que una persona apruebe.",
+        "autonomous": "Llamadas, correos y pagos actualizan registros en el momento que pasan, cada sistema coincide con los demás, y nadie teclea el nombre del mismo cliente dos veces."
+      },
+      "how_to_run": "Elige exactamente un sistema de registro por tipo de objeto — los tratos viven en un lugar, el dinero en otro — y haz que todo lo demás sea un espejo y no una segunda fuente de autoridad. Sincroniza desde actividad real (transcripciones de llamada, pagos, correos enviados), no desde disciplina humana, porque la disciplina humana es justo lo que falló primero. La sincronización bidireccional entre dos sistemas que ambos se creen el jefe es la trampa a evitar."
+    },
+    "back-office--document-filing-retrieval": {
+      "name": "Archivo y Recuperación de Documentos",
+      "what_it_does": "Que cada documento quede nombrado, archivado y encontrable en diez segundos.",
+      "replaces": "La búsqueda recurrente de un viernes por la tarde de un documento firmado específico de hace meses — multiplicada por cada persona del equipo, cada semana.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Archivos dispersos en siete lugares distintos con nombres apenas distinguibles como versión final.",
+        "assisted": "Cada documento se nombra, archiva e indexa para que cualquiera pueda encontrarse en segundos.",
+        "autonomous": "Los documentos se archivan y etiquetan al llegar, con reglas de retención aplicadas automáticamente — nada se pierde, y nada se guarda más tiempo del debido."
+      },
+      "how_to_run": "«Dónde está ese documento» es un pequeño impuesto que cada negocio paga a diario sin notarlo. Esto aplica nombrado, archivo e índice para que la recuperación tome segundos y no una partida de búsqueda, y aplica retención para que los registros viejos no se acumulen sin más."
+    },
+    "back-office--calendar-management": {
+      "name": "Gestión de Calendario",
+      "what_it_does": "Manejar programación, conflictos, márgenes y matemáticas de zona horaria automáticamente.",
+      "replaces": "Una parte considerable del trabajo central de un asistente de medio tiempo — o un fundador haciendo matemáticas de zona horaria a medianoche y el doble reservado incómodo que arruina una primera impresión.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Ser el enlace de programación en persona, y cansarse de serlo.",
+        "assisted": "Los conflictos se atrapan, los márgenes se aplican, las zonas horarias se manejan, y las peticiones de reprogramación llegan con opciones sensatas en vez de un encogimiento de hombros.",
+        "autonomous": "El calendario en efecto se defiende solo — los bloques de enfoque quedan protegidos, el tiempo de viaje y preparación se agrega automáticamente, y las peticiones de baja prioridad se desvían a un horario sensato sin necesitar a una persona en el ciclo."
+      },
+      "how_to_run": "Escribe las reglas reales antes de automatizar nada — horas de trabajo, duración de márgenes, qué tipo de reunión merece qué horario, qué queda intocable. El sistema aplica la política; sin política, solo automatiza el caos más eficientemente. Optimizar puramente por apertura es la trampa — un calendario que acepta todo con fluidez es un calendario que destruye el trabajo profundo con la misma fluidez."
+    },
+    "back-office--email-triage": {
+      "name": "Triaje de Correo",
+      "what_it_does": "Reducir la bandeja de entrada a solo lo que realmente necesita la atención de una persona.",
+      "replaces": "Una a dos horas al día dentro de una bandeja, de las cuales tal vez quince minutos son decisiones reales y el resto es ordenar las prioridades de otros.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "La bandeja se queda abierta todo el día, la atención rentada una notificación a la vez.",
+        "assisted": "Cada correo se ordena al llegar — necesita a una persona / solo informativo / ruido automático — con respuestas en borrador en cola para lo rutinario.",
+        "autonomous": "La bandeja se convierte en un briefing — el puñado de temas que genuinamente necesitan a una persona sale a la superficie con contexto y un borrador adjunto, mientras todo lo demás se archiva, contesta o guarda por reglas fijas."
+      },
+      "how_to_run": "La clasificación solo funciona con contexto real — el nombre de un cliente, un trato abierto, una factura vencida cambian qué tan urgente es realmente un correo, y por eso esto lee de la misma base de conocimiento que todo lo demás. Empieza con solo triaje por un par de semanas y audita las decisiones antes de dejarlo redactar algo. El sobre-filtrado es la trampa — un correo genuinamente importante perdido en spam cuesta más confianza de la que cien boletines bien archivados jamás recuperan."
+    },
+    "back-office--onboarding-training": {
+      "name": "Incorporación y Capacitación",
+      "what_it_does": "Dar a las nuevas contrataciones manuales, accesos y un plan de 30 días automáticamente.",
+      "replaces": "El primer mes desperdiciado de una nueva contratación — preguntando por accesos, absorbiendo contexto por ósmosis — y la semana perdida de alguien senior re-explicando cosas que ya debieron estar escritas.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "El primer día es una laptop, una invitación de chat, y la instrucción vaga de seguir a alguien un rato.",
+        "assisted": "Una vez aceptada la oferta, un checklist de accesos, manuales, recorridos de herramientas y un plan de 30 días se generan desde el perfil del puesto, y una persona asigna un mentor y la primera tarea real.",
+        "autonomous": "Todo el arco corre solo — se aprovisionan cuentas, se secuencia la capacitación, se agendan check-ins, se rastrea el avance — y el gerente solo ve una alerta cuando alguien va atrasado de ritmo."
+      },
+      "how_to_run": "Este trabajo es tan fuerte como la base de conocimiento debajo de él — la incorporación es en realidad la propia empresa documentada, secuenciada en treinta días. Escribe el plan alrededor de resultados semanales (qué puede hacer alguien sin supervisión para entonces) en vez de contenido para consumir. Volcar cuarenta documentos en la primera semana no enseña casi nada; dar una tarea real con el manual relevante adjunto enseña casi todo."
+    },
+    "back-office--collections": {
+      "name": "Cobranza",
+      "what_it_does": "Perseguir facturas vencidas con cortesía y persistencia.",
+      "replaces": "La incomodidad de pedir dinero, que es exactamente por qué los fundadores persiguen tarde y pierden semanas de flujo de caja por su propia cortesía.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Notar una factura sin pagar en un momento bajo al azar.",
+        "assisted": "Las facturas vencidas reciben mensajes redactados — corteses, persistentes, escalando en calendario — en cola para aprobación antes de enviar.",
+        "autonomous": "Toda la secuencia corre sola: un empujón suave el día tres, uno más firme el día diez, una escalación el día veintiuno, con el estado de pago revisado antes de cada mensaje enviado."
+      },
+      "how_to_run": "Un sistema automatizado nunca se siente incómodo pidiendo dinero. Ajusta el tono a la relación — la secuencia debe sonar como la mejor versión, más segura, del negocio, consistentemente, siempre."
+    },
+    "back-office--cash-flow-forecasting": {
+      "name": "Pronóstico de Flujo de Caja",
+      "what_it_does": "Proyectar entradas y salidas de efectivo para conocer el runway antes de que sea una emergencia.",
+      "replaces": "El entregable principal de un CFO fraccional — o, más seguido, ningún pronóstico en absoluto y un fundador simplemente adivinando cuánto runway queda.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Revisar el efectivo con un vistazo al saldo del banco y sentirse tranquilo o asustado al respecto.",
+        "assisted": "Las entradas y salidas se proyectan, se calcula el runway, y una vista prospectiva de tres, seis y doce meses se construye sola con los supuestos mostrados.",
+        "autonomous": "El pronóstico se actualiza conforme se mueve el dinero realmente — los modelos de runway y escenario se refrescan solos y marcan cuando se cruza un umbral."
+      },
+      "how_to_run": "El reporte de ingresos dice qué ya pasó; esto dice qué viene. Esto proyecta entradas y salidas, calcula el runway, y corre escenarios — contratar dos personas más, perder al cliente más grande, duplicar el gasto en anuncios — así que una pregunta como «¿podemos pagar esto?» tiene una respuesta real antes de volverse urgente."
+    },
+    "back-office--expense-categorization": {
+      "name": "Categorización de Gastos",
+      "what_it_does": "Que el gasto quede categorizado para el contador antes de que lo pida.",
+      "replaces": "Una tarifa recurrente de contador por categorización, o la semana anual de la caja de zapatos donde un fundador revive doce meses de recibos para responder al contador.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Una carpeta llamada recibos y una firme creencia de que el yo futuro se encargará eventualmente.",
+        "assisted": "Las transacciones se toman de los feeds bancarios y se auto-categorizan en el catálogo de cuentas, con el resto incierto en cola para una revisión rápida semanal de diez minutos.",
+        "autonomous": "El gasto llega ya categorizado por entidad con recibos adjuntos, así que el contador recibe un archivo limpio en vez de un examen."
+      },
+      "how_to_run": "Consigue primero el catálogo de cuentas del contador y categoriza directo en él — inventar categorías propias solo crea trabajo de traducción después. Acepta automáticamente el grueso recurrente de transacciones (mismo proveedor, misma categoría, mes tras mes) y saca a la superficie solo lo nuevo o genuinamente ambiguo. Varias entidades compartiendo una tarjeta es la trampa — registra una vez qué entidad es dueña de qué cargo recurrente, o cada mes se filtran costos mal atribuidos."
+    },
+    "back-office--contract-lifecycle": {
+      "name": "Ciclo de Vida de Contratos",
+      "what_it_does": "Rastrear renovaciones, vencimientos y obligaciones para que nada tome por sorpresa.",
+      "replaces": "La renovación automática que nadie se acordó de cancelar a tiempo, o el acuerdo con cliente que venció simplemente porque nadie rastreaba la fecha.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Las fechas de renovación y vencimiento viven en la memoria de alguien y una invitación de calendario que se ignoró.",
+        "assisted": "La renovación, vencimiento y obligaciones de cada contrato se rastrean y salen a la superficie con tiempo de sobra antes del plazo real.",
+        "autonomous": "Todo el ciclo de vida corre solo — las renovaciones se marcan con tiempo suficiente para actuar, las obligaciones se mantienen rastreadas, y nada toma por sorpresa."
+      },
+      "how_to_run": "Los contratos cargan fechas que cuestan dinero real si se pasan — un acuerdo con cliente vencido, un proveedor renovándose en silencio a una peor tarifa. Esto rastrea cada obligación y plazo para que el calendario trabaje a favor del negocio y no en contra."
+    },
+    "back-office--screening-scheduling": {
+      "name": "Filtro y Programación",
+      "what_it_does": "Manejar el primer filtro de candidatos y la logística de entrevistas.",
+      "replaces": "La media hora real que toma un primer filtro por aplicante, multiplicada por la gran mayoría que nunca iba a lograrlo — más el ida y vuelta de programación que pierde buenos candidatos ante empresas más rápidas.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Hojear cuarenta currículums un fin de semana y entrevistar a quien resultó menos molesto.",
+        "assisted": "Cada aplicante se filtra contra el perfil del puesto — preguntas estructuradas hechas y calificadas — con una lista corta y razonamiento entregados a una persona; las entrevistas se reservan solas desde ahí.",
+        "autonomous": "Los filtros corren en cuanto llega una aplicación, solo los candidatos que superan el umbral llenan el calendario, y el resto recibe un rechazo rápido y decente — redactado por el sistema, aprobado por una persona."
+      },
+      "how_to_run": "Un proceso estructurado le gana a uno libre — las mismas preguntas, la misma rúbrica, para cada candidato, lo cual es más justo y hace que cualquier calificación sea realmente comparable entre candidatos. La velocidad importa aquí — los buenos candidatos desaparecen del mercado en días, y filtrar y reservar el mismo día gana talento que empresas más lentas nunca llegan a conocer. Optimizar por pulido de entrevista es la trampa — califica evidencia de hacer el trabajo de verdad, no fluidez para describirlo."
+    },
+    "back-office--hr-policy-assistant": {
+      "name": "Asistente de RH y Políticas",
+      "what_it_does": "Responder preguntas de política del personal directo del manual real — permisos, gastos, papeleo de incorporación.",
+      "replaces": "La primera contratación dedicada de RH que un equipo pequeño todavía no puede justificar — y un fundador atendiendo preguntas de días de permiso entre llamadas de venta.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Las preguntas de política interrumpen a quien esté cerca, contestadas de memoria e inconsistentes cada vez.",
+        "assisted": "Las preguntas del personal se contestan desde el manual real — permisos, gastos, proceso — con una cita adjunta, y el papeleo de incorporación se maneja junto con eso.",
+        "autonomous": "El trabajo rutinario de personas corre solo — la política se contesta directo de la fuente, el papeleo de nuevas contrataciones se secuencia, el manual mismo se mantiene al día."
+      },
+      "how_to_run": "Esto se basa estrictamente en los documentos de política propios de la empresa — nunca adivina una política, siempre cita la fuente, y escala lo genuinamente difícil. Quita en silencio al fundador como mesa de ayuda por defecto para cada pregunta de «cuál es nuestra política sobre»."
+    },
+    "back-office--entity-compliance": {
+      "name": "Cumplimiento de Entidad",
+      "what_it_does": "Rastrear presentaciones y obligaciones por entidad legal, programadas con anticipación.",
+      "replaces": "Presentaciones perdidas y lo que realmente cuestan — multas por atraso, una entidad suspendida, o una cuenta bancaria congelada descubierta justo cuando más se necesita. Quien maneja varias entidades suele cargar una lista de plazos que nadie mantiene realmente.",
+      "why_it_stays_human": "Una presentación la firma una persona, punto. El sistema rastrea, prepara y recuerda — nunca envía nada con peso legal por su cuenta.",
+      "ladder": {
+        "manual": "Un contador manda un correo urgente, y así es como se descubre un plazo.",
+        "assisted": "Las obligaciones de cada entidad — presentaciones, renovaciones, fechas fiscales, plazos de licencia — se rastrean en un solo calendario con alertas de anticipación y checklists preparados.",
+        "autonomous": "El sistema vigila cada obligación, redacta el papeleo rutinario, y escala con todo ya reunido — una persona solo firma y envía."
+      },
+      "how_to_run": "Construye primero el registro de obligaciones por entidad — jurisdicción, tipo de presentación, frecuencia, plazo, quién la presenta realmente — tomado directo del contador y agente registrado y no de la memoria. Alerta a 30, 14 y 3 días, con el mayor margen reservado para lo que necesite a un tercero. Rastrear solo obligaciones fiscales es la trampa — licencias comerciales, agentes registrados, renovaciones de visa y requisitos de sustancia pueden matar una entidad igual de efectivamente."
+    },
+    "back-office--candidate-sourcing": {
+      "name": "Sourcing de Candidatos",
+      "what_it_does": "Encontrar y ordenar candidatos para vacantes abiertas en todas las plataformas.",
+      "replaces": "La comisión de un reclutador, o diez o más horas de fundador por vacante viendo perfiles — que es justo por qué la mayoría de las empresas pequeñas terminan contratando a quien haya aplicado.",
+      "why_it_stays_human": "Una persona es dueña de esto por diseño — la preparación y los borradores alrededor pueden venir de IA, pero el criterio se mantiene humano.",
+      "ladder": {
+        "manual": "Publicar la vacante, esperar lo mejor, contratar a quien parezca menos malo para la semana seis.",
+        "assisted": "Un perfil real del puesto dirige búsquedas en todas las plataformas, y los candidatos regresan ordenados contra él con razones reales, no corazonadas.",
+        "autonomous": "Las vacantes abiertas corren búsquedas permanentes solas — los nuevos matches llegan calificados y sin duplicados, el outreach se redacta, y el pipeline se mantiene tibio mucho antes de que la vacante esté vacía."
+      },
+      "how_to_run": "El perfil del puesto es toda la construcción — los resultados que debe entregar el puesto, la evidencia indispensable, los descalificadores, todo escrito antes de la primera búsqueda y guardado donde el sistema lo pueda leer. Ordena por trabajo demostrado por encima de cómo se lee un currículum — los títulos mienten, los portafolios generalmente no. Buscar un currículum que se vea familiar en vez del resultado real necesario es la trampa que el perfil existe para prevenir."
+    },
+    "back-office--hiring-decisions": {
+      "name": "Decisiones de Contratación",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "back-office--compliance-sign-off": {
+      "name": "Aprobación de Cumplimiento",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "back-office--banking-relationships": {
+      "name": "Relaciones Bancarias",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "back-office--spend-authority": {
+      "name": "Autoridad de Gasto",
       "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
