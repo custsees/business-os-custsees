@@ -11,8 +11,8 @@ interface DepartmentHubProps {
 
 const W_STEP = 360 / 7
 const R_ROOT = 310
-const D = 200
-const SPAN = 140 * (Math.PI / 180)
+const D = 410
+const SPAN = 110 * (Math.PI / 180)
 
 export function DepartmentHub({ department, jobs, index, onDive }: DepartmentHubProps) {
   // Constellation base angle (points outward from center)
@@ -53,7 +53,7 @@ export function DepartmentHub({ department, jobs, index, onDive }: DepartmentHub
         <svg className="pointer-events-none absolute left-0 top-0 overflow-visible">
           {jobs.map((job, i) => {
             const jobA = jobs.length > 1 ? -SPAN / 2 + (i / (jobs.length - 1)) * SPAN : 0
-            const rJob = 50 + (i % 4) * 12
+            const rJob = 48 + (i % 3) * 14
             const [jx, jy] = polarToCartesian(rJob, jobA)
             return (
               <line
@@ -75,20 +75,18 @@ export function DepartmentHub({ department, jobs, index, onDive }: DepartmentHub
           onClick={handleSelect}
           className="pointer-events-auto absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border-2 border-background transition-transform duration-200 hover:scale-150 group"
           style={{
-            width: 24,
-            height: 24,
+            width: 26,
+            height: 26,
             backgroundColor: department.color,
             boxShadow: `0 0 16px ${department.color}`,
           }}
           title={`${department.name} (Click para desplegar / Click to dive)`}
         />
 
-        {/* Miniature jobs (branches) */}
+        {/* Miniature jobs (branches pointing inward in Zone 2) */}
         {jobs.map((job, i) => {
-          // Angle relative to the hub's upward axis
           const jobA = jobs.length > 1 ? -SPAN / 2 + (i / (jobs.length - 1)) * SPAN : 0
-          // Distance from hub - pseudo-random scatter based on index
-          const rJob = 50 + (i % 4) * 12
+          const rJob = 48 + (i % 3) * 14
           const [jx, jy] = polarToCartesian(rJob, jobA)
           
           const theme = getMapNodeTheme(job.autonomy)
@@ -97,8 +95,8 @@ export function DepartmentHub({ department, jobs, index, onDive }: DepartmentHub
               key={job.id}
               className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-background z-10"
               style={{
-                width: 6,
-                height: 6,
+                width: 7,
+                height: 7,
                 transform: `translate(${jx}px, ${jy}px)`,
                 backgroundColor: theme.fill,
                 opacity: theme.opacity,
@@ -108,20 +106,23 @@ export function DepartmentHub({ department, jobs, index, onDive }: DepartmentHub
         })}
       </div>
 
-      {/* Label (unrotated, stays horizontal, clickable) */}
+      {/* Department Title Label (Clean Zone 4, unrotated, zero overlap) */}
       <div
         onClick={handleSelect}
-        className="pointer-events-auto absolute left-1/2 top-1/2 z-20 w-48 -translate-x-1/2 -translate-y-1/2 cursor-pointer text-center transition-transform duration-200 hover:scale-105"
+        className="pointer-events-auto absolute left-1/2 top-1/2 z-20 max-w-[150px] -translate-x-1/2 -translate-y-1/2 cursor-pointer text-center transition-transform duration-200 hover:scale-105"
         style={{
           transform: `translate(calc(-50% + ${lx}px), calc(-50% + ${ly}px))`,
         }}
         title={`${department.name} (Click para desplegar)`}
       >
-        <div className="font-serif text-sm font-semibold tracking-wider text-foreground uppercase drop-shadow-md hover:text-copper transition-colors">
+        <div 
+          className="rounded-lg border border-border-subtle bg-background/85 px-2.5 py-1 font-serif text-xs font-bold tracking-wider uppercase backdrop-blur-md shadow-md hover:border-copper transition-colors"
+          style={{ color: department.color }}
+        >
           {department.name}
         </div>
         {department.sub && (
-          <div className="mt-1 text-[10px] tracking-widest text-muted uppercase drop-shadow-sm">
+          <div className="mt-1 text-[9px] font-mono tracking-tight text-muted uppercase drop-shadow-sm px-1">
             {department.sub}
           </div>
         )}
