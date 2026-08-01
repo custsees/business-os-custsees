@@ -1249,6 +1249,26 @@
     "reservedMode": {
       "title": "El modo Familia aún no está construido",
       "body": "Este módulo corre hoy solo en modo Negocio. El modo Familia (departamentos del hogar sobre el mismo tablero) está reservado para una fase futura — cámbialo desde Settings → Módulos."
+    },
+    "coverage": {
+      "title": "Progreso de automatización",
+      "loading": "Cargando cobertura…",
+      "loadError": "No se pudo cargar el estado: {error}",
+      "liveCount": "{live} de {total} en vivo",
+      "evidenceSplit": "{evidenced} con evidencia · {selfReported} autorreportados",
+      "statusNotStarted": "Sin empezar",
+      "statusInDevelopment": "En desarrollo",
+      "statusLive": "En vivo",
+      "byDepartment": "Por departamento",
+      "byAutonomy": "Por nivel de autonomía",
+      "liveOfTotal": "{live} / {total}",
+      "autonomyLevel": {
+        "manual": "Humano",
+        "assisted": "Asistido",
+        "autonomous": "Autónomo"
+      },
+      "unevidencedTitle": "{count} en vivo sin evidencia",
+      "unevidencedHint": "Marcados como en vivo sin un skill, agente o cron vinculado — un autorreporte, no un hecho verificado."
     }
   },
   "cerebro": {
