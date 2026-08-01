@@ -19,16 +19,17 @@ export function Spokes({ wheelA }: SpokesProps) {
   const isLowFx = useMediaQuery('(max-width: 700px)')
 
   return (
-    <svg
-      className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-      width={size}
-      height={size}
-      viewBox={`0 0 ${size} ${size}`}
-      style={{
-        transform: `translate(-50%, -50%) rotate(${wheelA}deg)`,
-      }}
-    >
-      <g transform={`translate(${center}, ${center})`}>
+    <div className="pointer-events-none absolute left-1/2 top-1/2 h-0 w-0">
+      <svg
+        className="overflow-visible"
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        style={{
+          transform: `translate(-50%, -50%) rotate(${wheelA}deg)`,
+        }}
+      >
+        <g transform={`translate(${center}, ${center})`}>
         {/* Core glow / anchor */}
         <circle cx={0} cy={0} r={40} fill="var(--copper)" opacity={0.1} />
         <circle cx={0} cy={0} r={10} fill="var(--copper)" opacity={0.8} />
@@ -82,5 +83,6 @@ export function Spokes({ wheelA }: SpokesProps) {
         })}
       </g>
     </svg>
+  </div>
   )
 }

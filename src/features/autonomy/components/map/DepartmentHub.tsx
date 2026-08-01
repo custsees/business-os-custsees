@@ -11,7 +11,7 @@ interface DepartmentHubProps {
 
 const W_STEP = 360 / 7
 const R_ROOT = 310
-const D = 470
+const D = 560
 const SPAN = 140 * (Math.PI / 180)
 
 export function DepartmentHub({ department, jobs, index, onDive }: DepartmentHubProps) {

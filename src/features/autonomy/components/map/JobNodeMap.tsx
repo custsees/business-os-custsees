@@ -25,7 +25,7 @@ export function JobNodeMap({ job, r, a, delay, isSelected, isFaded, onSelect, de
         e.stopPropagation()
         onSelect(job.id)
       }}
-      className={`absolute left-1/2 top-1/2 -ml-[37px] -mt-[37px] grid h-[74px] w-[74px] cursor-pointer place-items-center rounded-full transition-all duration-300 animate-in fade-in zoom-in ${
+      className={`absolute left-1/2 top-1/2 -ml-[37px] -mt-[37px] grid h-[74px] w-[74px] cursor-pointer place-items-center rounded-full bg-background transition-all duration-300 animate-in fade-in zoom-in ${
         isFaded ? 'opacity-30 grayscale saturate-0' : ''
       }`}
       style={{

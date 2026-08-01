@@ -54,8 +54,12 @@ export function FanView({ focusedIdx, scaleA, onRise }: FanViewProps) {
 
       groupJobs.forEach((job, i) => {
         const a = startAngle + (i + 0.5) * (groupSpan / groupJobs.length)
-        const rIndex = i % 3
-        const r = R_BASE + rIndex * R_STEP
+        // Distribute jobs across staggered rings to prevent 74px node overlaps
+        const numRings = Math.min(4, Math.ceil(groupJobs.length / 2)) || 1
+        const ring = i % numRings
+        const ringTier = Math.floor(i / numRings)
+        const r = R_BASE + ring * R_STEP + ringTier * 65
+
         const [x, y] = polarToCartesian(r, a)
         const delay = globalIdx * 0.02
         globalIdx++
@@ -85,48 +89,50 @@ export function FanView({ focusedIdx, scaleA, onRise }: FanViewProps) {
     >
       {/* Giant Ghosted Wordmark */}
       <div 
-        className="pointer-events-none absolute left-1/2 top-[30%] -translate-x-1/2 -translate-y-1/2 select-none text-center font-serif font-bold uppercase leading-none opacity-[0.03]"
+        className="pointer-events-none absolute left-1/2 top-[30%] -translate-x-1/2 -translate-y-1/2 select-none text-center font-serif font-bold uppercase leading-none opacity-[0.05]"
         style={{ fontSize: '20vw', whiteSpace: 'nowrap' }}
       >
         {dept.name}
       </div>
 
-      {/* Guide Arcs & Radial Spoke Lines to every Job Node */}
-      <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
-        <g transform="translate(50%, 50%)">
-          {/* Radial Spoke Connector Lines */}
-          {layout.jobItems.map(({ job, x, y }) => (
-            <line
-              key={`spoke-${job.id}`}
-              x1={0}
-              y1={0}
-              x2={x}
-              y2={y}
-              stroke={dept.color}
-              strokeWidth={1.5}
-              strokeOpacity={0.35}
-            />
-          ))}
-
-          {/* Guide Concentric Arcs */}
-          {GUIDE_MULTIPLIERS.map((m, i) => {
-            const r = R_BASE + R_STEP * m
-            return (
-              <circle
-                key={i}
-                cx={0}
-                cy={0}
-                r={r}
-                fill="none"
-                stroke="var(--foreground)"
-                strokeOpacity={0.25}
+      {/* Guide Arcs & Radial Spoke Lines to every Job Node (Centered at 50% 50%) */}
+      <div className="pointer-events-none absolute left-1/2 top-1/2 h-0 w-0">
+        <svg className="overflow-visible">
+          <g>
+            {/* Radial Spoke Connector Lines from Root (0,0) */}
+            {layout.jobItems.map(({ job, x, y }) => (
+              <line
+                key={`spoke-${job.id}`}
+                x1={0}
+                y1={0}
+                x2={x}
+                y2={y}
+                stroke={dept.color}
                 strokeWidth={1.5}
-                strokeDasharray="4 8"
+                strokeOpacity={0.35}
               />
-            )
-          })}
-        </g>
-      </svg>
+            ))}
+
+            {/* Guide Concentric Arcs */}
+            {GUIDE_MULTIPLIERS.map((m, i) => {
+              const r = R_BASE + R_STEP * m
+              return (
+                <circle
+                  key={i}
+                  cx={0}
+                  cy={0}
+                  r={r}
+                  fill="none"
+                  stroke="var(--foreground)"
+                  strokeOpacity={0.25}
+                  strokeWidth={1.5}
+                  strokeDasharray="4 8"
+                />
+              )
+            })}
+          </g>
+        </svg>
+      </div>
 
       {/* Root Node */}
       <div 
