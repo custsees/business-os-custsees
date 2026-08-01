@@ -74,33 +74,29 @@ export function MapView() {
           </button>
         )}
 
-        {/* Wheel Side Chevrons (when in sky view) */}
-        {engine.mapState === 'sky' && (
-          <>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                engine.stepWheel(-1)
-              }}
-              className="pointer-events-auto absolute left-3 top-1/2 z-40 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-border-subtle bg-background/80 text-foreground backdrop-blur-md shadow-md transition-all hover:bg-muted/20 hover:scale-110 active:scale-90"
-              title="Anterior departamento"
-            >
-              ‹
-            </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                engine.stepWheel(1)
-              }}
-              className="pointer-events-auto absolute right-3 top-1/2 z-40 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-border-subtle bg-background/80 text-foreground backdrop-blur-md shadow-md transition-all hover:bg-muted/20 hover:scale-110 active:scale-90"
-              title="Siguiente departamento"
-            >
-              ›
-            </button>
-          </>
-        )}
+        {/* Wheel Side Chevrons (Anterior / Siguiente departamento) */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            engine.stepWheel(-1)
+          }}
+          className="pointer-events-auto absolute left-3 top-1/2 z-40 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-border-subtle bg-background/80 text-foreground backdrop-blur-md shadow-md transition-all hover:bg-muted/20 hover:scale-110 active:scale-90"
+          title="Anterior departamento"
+        >
+          ‹
+        </button>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            engine.stepWheel(1)
+          }}
+          className="pointer-events-auto absolute right-3 top-1/2 z-40 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-border-subtle bg-background/80 text-foreground backdrop-blur-md shadow-md transition-all hover:bg-muted/20 hover:scale-110 active:scale-90"
+          title="Siguiente departamento"
+        >
+          ›
+        </button>
 
         {/* Map Viewports */}
         <div className="absolute inset-0 z-0 overflow-hidden">

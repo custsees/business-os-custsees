@@ -114,13 +114,16 @@ export function useMapEngine() {
 
   const stepWheel = useCallback(
     (d: number) => {
-      if (mapState !== 'sky') return
       const p = physics.current
       const nextIdx = (focusedIdx + d + 7) % 7
       setFocusedIdx(nextIdx)
-      p.wheelT = p.wheelT - d * W_STEP
+      p.wheelT = -nextIdx * W_STEP
+      p.panX = 0
+      p.panY = 0
+      p.panTargetX = 0
+      p.panTargetY = 0
     },
-    [mapState, focusedIdx]
+    [focusedIdx]
   )
 
   const resetZoom = useCallback(() => {
