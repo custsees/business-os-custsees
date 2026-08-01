@@ -1,0 +1,84 @@
+'use client'
+
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useLocale } from 'next-intl'
+import { useAuth } from '@/hooks/useAuth'
+import { computeProgress } from '../lib/progress'
+import type { AutonomyJobState, AutonomyStatus } from '../types'
+
+interface UseAutonomyStateResult {
+  stateByJobId: Map<string, AutonomyJobState>
+  progress: ReturnType<typeof computeProgress> | null
+  loading: boolean
+  error: string | null
+  /** Cosmetic only — the API is the real gate (owner/admin). */
+  canEdit: boolean
+  setStatus: (jobId: string, status: AutonomyStatus, opts?: { selfReported?: boolean }) => Promise<AutonomyJobState>
+  setNotes: (jobId: string, notes: string | null) => Promise<AutonomyJobState>
+  refresh: () => Promise<void>
+}
+
+/** Per-installation, shared overlay state (PRP 04) — one board, one truth,
+ * not per-browser localStorage like the reference implementation. */
+export function useAutonomyState(): UseAutonomyStateResult {
+  const locale = useLocale() === 'en' ? 'en' : 'es'
+  const { role } = useAuth()
+  const [stateByJobId, setStateByJobId] = useState<Map<string, AutonomyJobState>>(new Map())
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  const canEdit = role === 'owner' || role === 'admin'
+
+  const refresh = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const res = await fetch('/api/autonomy/state')
+      if (!res.ok) throw new Error(`Failed to load autonomy state (${res.status})`)
+      const body = await res.json() as { state: AutonomyJobState[] }
+      setStateByJobId(new Map(body.state.map((s) => [s.jobId, s])))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    void refresh()
+  }, [refresh])
+
+  const patch = useCallback(async (jobId: string, body: Record<string, unknown>): Promise<AutonomyJobState> => {
+    const res = await fetch('/api/autonomy/state', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jobId, ...body }),
+    })
+    if (!res.ok) {
+      const payload = await res.json().catch(() => ({}))
+      throw new Error(payload.error ?? `Failed to update job (${res.status})`)
+    }
+    const { state } = await res.json() as { state: AutonomyJobState }
+    setStateByJobId((prev) => {
+      const next = new Map(prev)
+      next.set(jobId, state)
+      return next
+    })
+    return state
+  }, [])
+
+  const setStatus = useCallback(
+    (jobId: string, status: AutonomyStatus, opts?: { selfReported?: boolean }) =>
+      patch(jobId, { status, ...(opts?.selfReported !== undefined ? { selfReported: opts.selfReported } : {}) }),
+    [patch],
+  )
+
+  const setNotes = useCallback((jobId: string, notes: string | null) => patch(jobId, { notes }), [patch])
+
+  const progress = useMemo(
+    () => (loading ? null : computeProgress(locale, stateByJobId)),
+    [loading, locale, stateByJobId],
+  )
+
+  return { stateByJobId, progress, loading, error, canEdit, setStatus, setNotes, refresh }
+}

@@ -1249,6 +1249,26 @@
     "reservedMode": {
       "title": "Family mode isn't built yet",
       "body": "This module runs in Business mode today. Family mode (household departments on the same board) is reserved for a future phase — switch it from Settings → Modules."
+    },
+    "coverage": {
+      "title": "Automation progress",
+      "loading": "Loading coverage…",
+      "loadError": "Could not load state: {error}",
+      "liveCount": "{live} of {total} live",
+      "evidenceSplit": "{evidenced} evidenced · {selfReported} self-reported",
+      "statusNotStarted": "Not started",
+      "statusInDevelopment": "In development",
+      "statusLive": "Live",
+      "byDepartment": "By department",
+      "byAutonomy": "By autonomy level",
+      "liveOfTotal": "{live} / {total}",
+      "autonomyLevel": {
+        "manual": "Manual",
+        "assisted": "Assisted",
+        "autonomous": "Autonomous"
+      },
+      "unevidencedTitle": "{count} live with no evidence",
+      "unevidencedHint": "Marked live with no linked skill, agent, or cron — a self-report, not a verified fact."
     }
   },
   "cerebro": {

@@ -1,0 +1,185 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
+import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/service'
+import { getUserRole } from '@/lib/auth-utils'
+import { getModuleState } from '@/lib/modules'
+import { getJob } from '@/features/autonomy/data'
+import type { AutonomyJobState } from '@/features/autonomy/types'
+
+/**
+ * /api/autonomy/state — per-installation overlay state for the autonomy-map
+ * board (PRP 04). GET is any signed-in role (the board is shared/read for
+ * everyone, D8); PATCH is owner/admin only.
+ *
+ * Auth (both methods, mirrors /api/finanzas): session with owner/admin role
+ * for writes (any role for reads), OR bearer OPENCLAW_GATEWAY_TOKEN so PRP 07's
+ * agent actions route through this same handler rather than a parallel one.
+ *
+ * Linking (linked_kind/linked_ref/linked_label) is PRP 06's job — the
+ * columns exist on the row (this PRP's migration) but this route does not
+ * accept them yet. This PATCH body is deliberately just
+ * { jobId, status?, notes?, selfReported? }.
+ */
+
+const MODULE_DISABLED_MESSAGE = 'The autonomy module is disabled for this installation'
+
+async function moduleEnabled(): Promise<boolean> {
+  return (await getModuleState('autonomy')).enabled
+}
+
+function isBearerAuthorized(request: Request): boolean {
+  const authHeader = request.headers.get('authorization')
+  const expectedToken = process.env.OPENCLAW_GATEWAY_TOKEN
+  return !!expectedToken && authHeader?.replace('Bearer ', '') === expectedToken
+}
+
+interface SessionInfo {
+  userId: string | null
+  role: string | null
+}
+
+async function getSession(): Promise<SessionInfo> {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { userId: null, role: null }
+  const role = await getUserRole(user.id)
+  return { userId: user.id, role }
+}
+
+interface AutonomyStateRow {
+  job_id: string
+  status: 'not_started' | 'in_development' | 'live'
+  notes: string | null
+  linked_kind: 'skill' | 'agent' | 'cron' | null
+  linked_ref: string | null
+  linked_label: string | null
+  self_reported: boolean
+  project_id: string | null
+  updated_by: string | null
+  updated_at: string
+}
+
+function rowToState(row: AutonomyStateRow): AutonomyJobState {
+  return {
+    jobId: row.job_id,
+    status: row.status,
+    notes: row.notes,
+    linkedKind: row.linked_kind,
+    linkedRef: row.linked_ref,
+    linkedLabel: row.linked_label,
+    selfReported: row.self_reported,
+    projectId: row.project_id,
+    updatedBy: row.updated_by,
+    updatedAt: row.updated_at,
+  }
+}
+
+export async function GET(request: NextRequest) {
+  if (!(await moduleEnabled())) {
+    return NextResponse.json({ error: MODULE_DISABLED_MESSAGE }, { status: 404 })
+  }
+
+  if (!isBearerAuthorized(request)) {
+    const { userId } = await getSession()
+    if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
+  const service = createServiceClient()
+  const { data, error } = await service.from('autonomy_job_state').select('*')
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+  return NextResponse.json({ state: (data as AutonomyStateRow[] | null ?? []).map(rowToState) })
+}
+
+const patchSchema = z.object({
+  jobId: z.string().min(1),
+  status: z.enum(['not_started', 'in_development', 'live']).optional(),
+  notes: z.string().nullable().optional(),
+  selfReported: z.boolean().optional(),
+})
+
+export async function PATCH(request: NextRequest) {
+  if (!(await moduleEnabled())) {
+    return NextResponse.json({ error: MODULE_DISABLED_MESSAGE }, { status: 404 })
+  }
+
+  const bearer = isBearerAuthorized(request)
+  let actorId: string | null = null
+  if (!bearer) {
+    const { userId, role } = await getSession()
+    if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    if (role !== 'owner' && role !== 'admin') {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    }
+    actorId = userId
+  }
+
+  const body = await request.json().catch(() => null)
+  const parsed = patchSchema.safeParse(body)
+  if (!parsed.success) {
+    return NextResponse.json({ error: 'Invalid body', details: parsed.error.issues }, { status: 400 })
+  }
+  const { jobId, status, notes, selfReported } = parsed.data
+
+  // Catalog-id validation: the guard that keeps the events table meaningful
+  // (PRP 04) — an unknown id is rejected, never silently upserted.
+  if (!getJob(jobId)) {
+    return NextResponse.json({ error: `Unknown job id: ${jobId}` }, { status: 400 })
+  }
+
+  const service = createServiceClient()
+  const { data: existingRow } = await service
+    .from('autonomy_job_state')
+    .select('*')
+    .eq('job_id', jobId)
+    .maybeSingle()
+  const existing = existingRow as AutonomyStateRow | null
+
+  const nextStatus = status ?? existing?.status ?? 'not_started'
+  const nextNotes = notes !== undefined ? notes : (existing?.notes ?? null)
+  const nextSelfReported = selfReported !== undefined ? selfReported : (existing?.self_reported ?? false)
+
+  // Evidence rule (PRP 04 §"the live confirmation"): marking a job live with
+  // no linked artifact requires an explicit self-report, server-side, so the
+  // agent (PRP 07) cannot route around it either.
+  if (nextStatus === 'live' && !existing?.linked_ref && !nextSelfReported) {
+    return NextResponse.json(
+      { error: 'Marking a job live with no linked artifact requires selfReported: true' },
+      { status: 422 },
+    )
+  }
+
+  const events: { job_id: string; kind: string; from_value: string | null; to_value: string | null; actor_id: string | null }[] = []
+  if (status !== undefined && status !== (existing?.status ?? 'not_started')) {
+    events.push({ job_id: jobId, kind: 'status', from_value: existing?.status ?? null, to_value: status, actor_id: actorId })
+  }
+  if (notes !== undefined && notes !== (existing?.notes ?? null)) {
+    events.push({ job_id: jobId, kind: 'note', from_value: existing?.notes ?? null, to_value: notes, actor_id: actorId })
+  }
+
+  const row = {
+    job_id: jobId,
+    status: nextStatus,
+    notes: nextNotes,
+    linked_kind: existing?.linked_kind ?? null,
+    linked_ref: existing?.linked_ref ?? null,
+    linked_label: existing?.linked_label ?? null,
+    self_reported: nextSelfReported,
+    project_id: existing?.project_id ?? null,
+    updated_by: actorId,
+  }
+
+  const { data: saved, error } = await service
+    .from('autonomy_job_state')
+    .upsert(row, { onConflict: 'job_id' })
+    .select()
+    .single()
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+  if (events.length > 0) {
+    await service.from('autonomy_job_events').insert(events)
+  }
+
+  return NextResponse.json({ state: rowToState(saved as AutonomyStateRow) })
+}
