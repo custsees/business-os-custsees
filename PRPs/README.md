@@ -60,7 +60,8 @@ Not yet done. Moves to `completed/epics/` when every sub-PRP has shipped.
 
 | Epic | Goal |
 |---|---|
-| *None active* | — |
+| [epics/autonomy-radial-map/](epics/autonomy-radial-map/) | Build the two-state zoomable polar coordinate MAP view for `/autonomia`. |
+| [epics/autonomy-skills-catalog/](epics/autonomy-skills-catalog/) | Build the standalone Skills catalog for `/autonomia`, linking canonical skills to local fleet coverage. |
 
 ## Epics (post-v1, grouped under `completed/epics/`)
 
