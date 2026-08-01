@@ -10,7 +10,7 @@
     },
     "marketing": {
       "name": "Marketing",
-      "sub": "[content pending — PRP 03]"
+      "sub": "Content, brand, and distribution — everything that turns attention into a pipeline."
     },
     "operations": {
       "name": "Operations",
@@ -62,13 +62,13 @@
     },
     "brand-deal-producer": {
       "name": "Brand Deal Producer",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Handles the paperwork side of a sponsorship — the administrative layer that quietly stalls deals for weeks if nobody owns it.",
+      "requires": "No API keys"
     },
     "brand-visual-designer": {
       "name": "Brand Visual Designer",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Generates on-brand imagery learned from a reference library, so visual output stays recognizably consistent with existing brand assets.",
+      "requires": "Fal (optional — degrades gracefully)"
     },
     "business-data-analyst": {
       "name": "Business Data Analyst",
@@ -92,8 +92,8 @@
     },
     "carousel-designer": {
       "name": "Carousel Designer",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Given almost any raw input — a case study, a script, a post that already performed, a bare topic — this produces the full slide-by-slide breakdown: copy for each frame, the logic for what earns the next swipe, and layout notes ready to hand to a design tool.",
+      "requires": "No API keys"
     },
     "case-study-curator": {
       "name": "Case Study Curator",
@@ -137,13 +137,13 @@
     },
     "content-performance-analyst": {
       "name": "Content Performance Analyst",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Turns a creator's own posting history into an actual strategy, by finding out which past pieces genuinely performed and why.",
+      "requires": "Apify_Api (optional — degrades gracefully)"
     },
     "content-repurposing-manager": {
       "name": "Content Repurposing Manager",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Takes one finished piece of content and reshapes it natively for every other channel, respecting each platform's own format and length limits rather than just resizing.",
+      "requires": "Exa, Openai (optional — degrades gracefully)"
     },
     "contracts-coordinator": {
       "name": "Contracts Coordinator",
@@ -152,13 +152,13 @@
     },
     "conversion-copywriter": {
       "name": "Conversion Copywriter",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Writes an entire landing or sales page in the order that actually sells: opening promise, the problem, how it gets solved, evidence, the offer with risk removed, an FAQ addressing objections, and a single clear call to action.",
+      "requires": "No API keys (optional Exa / Firecrawl for proof)"
     },
     "creative-strategist": {
       "name": "Creative Strategist",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Studies a business the way a senior marketing strategist would and produces hook ideas shaped for the specific platform they will run on.",
+      "requires": "Exa, Firecrawl (optional — degrades gracefully)"
     },
     "customer-success-manager": {
       "name": "Customer Success Manager",
@@ -242,8 +242,8 @@
     },
     "instagram-content-analyst": {
       "name": "Instagram Content Analyst",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Pulls reels from a competitor or from a creator's own account, transcribes the spoken audio to surface the actual hook, studies engagement, and turns all of it into ideas backed by data.",
+      "requires": "Apify, Deepgram (optional — degrades gracefully)"
     },
     "integration-engineer": {
       "name": "Integration Engineer",
@@ -252,8 +252,8 @@
     },
     "lead-magnet-producer": {
       "name": "Lead Magnet Producer",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Takes content that already proved it resonates and turns it into a gated asset that captures the demand it already demonstrated.",
+      "requires": "Beehiiv, Resend (optional — degrades gracefully)"
     },
     "lead-scoring-analyst": {
       "name": "Lead Scoring Analyst",
@@ -287,8 +287,8 @@
     },
     "newsletter-editor": {
       "name": "Newsletter Editor",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Pulls together and writes the recurring email issue on a set schedule.",
+      "requires": "Beehiiv (optional — degrades gracefully)"
     },
     "outbound-inbox-manager": {
       "name": "Outbound Inbox Manager",
@@ -307,8 +307,8 @@
     },
     "personal-brand-designer": {
       "name": "Personal Brand Designer",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Turns a set of reference photos into consistent, identity-matched personal images using a character-consistent image model.",
+      "requires": "Fal (optional — degrades gracefully)"
     },
     "pipeline-operations-manager": {
       "name": "Pipeline Operations Manager",
@@ -322,8 +322,8 @@
     },
     "presentation-designer": {
       "name": "Presentation Designer",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Builds a full webinar or talk deck in a single pass — the narrative flow, content for each slide, speaker notes, and a design direction consistent with the brand.",
+      "requires": "No API keys"
     },
     "pricing-analyst": {
       "name": "Pricing Analyst",
@@ -342,8 +342,8 @@
     },
     "publishing-manager": {
       "name": "Publishing Manager",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Takes content that is already finished and gets it live across the relevant platforms.",
+      "requires": "Instagram, Linkedin, X (optional — degrades gracefully)"
     },
     "qa-engineer": {
       "name": "QA Engineer",
@@ -382,13 +382,13 @@
     },
     "seo-engineer": {
       "name": "SEO Engineer",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Handles making a site readable by the two systems that now largely decide whether it gets found at all — conventional search engines and the language models increasingly standing in for them.",
+      "requires": "No API keys"
     },
     "scriptwriter": {
       "name": "Scriptwriter",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Takes a raw idea and turns it into a complete, filmable script — opener, tension, payoff, call to action — written to sound like the actual creator rather than a generic voice.",
+      "requires": "No API keys"
     },
     "signal-monitoring-analyst": {
       "name": "Signal Monitoring Analyst",
@@ -397,8 +397,8 @@
     },
     "social-copywriter": {
       "name": "Social Copywriter",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Handles the caption layer — the piece of text that determines whether attention on a post actually turns into an action.",
+      "requires": "No API keys"
     },
     "social-prospecting-specialist": {
       "name": "Social Prospecting Specialist",
@@ -427,13 +427,13 @@
     },
     "tiktok-content-analyst": {
       "name": "TikTok Content Analyst",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Studies a competitor's TikTok catalog to pull out the hooks, formats, and patterns that are already proven to work, ready to adapt.",
+      "requires": "Apify, Deepgram (optional — degrades gracefully)"
     },
     "trend-analyst": {
       "name": "Trend Analyst",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Keeps watch over a given space for breaking news and turns whatever surfaces into ranked, timely content angles, each tied back to a real source.",
+      "requires": "Exa, Firecrawl (optional — degrades gracefully)"
     },
     "vertical-analyst": {
       "name": "Vertical Analyst",
@@ -442,8 +442,8 @@
     },
     "video-editor": {
       "name": "Video Editor",
-      "description": "[content pending — PRP 03]",
-      "requires": "[content pending — PRP 03]"
+      "description": "Turns raw footage into something publishable without anyone sitting in an editing timeline for hours — covers both full edits and pulling short clips from longer recordings.",
+      "requires": "Deepgram (optional — degrades gracefully)"
     }
   },
   "jobs": {
@@ -905,219 +905,219 @@
     },
     "marketing--performance-mining": {
       "name": "Performance Mining",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Rank a creator's own content archive to see what already worked and what deserves a second run.",
+      "replaces": "Posting purely on gut feeling while the archive already contains the answer. A handful of standout past posts amounts to a content strategy, if anyone actually studies them.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Scrolling through an old profile hoping something jogs an idea loose.",
+        "assisted": "The full archive gets ranked by performance and broken into patterns — hooks, formats, topics — with strong candidates for a repeat flagged.",
+        "autonomous": "Every new post gets checked against the pattern library before it ships, and winners feed straight back into the idea queue."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Reworking something proven consistently beats inventing something new — a familiar idea in a fresh format tends to outperform a novel idea in any format, since audiences forget far faster than the person who made the content assumes."
     },
     "marketing--trend-monitoring": {
       "name": "Trend Monitoring",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Keep an eye on the space for breaking topics and formats gaining traction.",
+      "replaces": "An hour of scrolling a feed that gets called research.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Whatever the algorithm happened to surface over breakfast.",
+        "assisted": "A daily sweep of the space — breaking topics, rising formats — turned into content angles written in the creator's own voice.",
+        "autonomous": "Fresh angles arrive every morning already matched to established content pillars and ranked by how well they fit."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "The underlying skill runs one chain from topic to source articles to hooks to a ready-to-draft idea. On trend content, speed matters far more than polish — relevance here has a shelf life measured in days."
     },
     "marketing--competitor-analysis": {
       "name": "Competitor Analysis",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Pull and transcribe competitor content to extract the patterns behind their hooks.",
+      "replaces": "Watching competitors casually rather than systematically. Their best-performing posts are essentially free research — someone else already paid the cost of testing what works.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Seeing a competitor's clip go viral and having a vague reaction to it.",
+        "assisted": "Competitor content gets pulled and transcribed, with hook structure, formats, and posting rhythm extracted into a working playbook.",
+        "autonomous": "Tracked accounts continuously feed a standing library of patterns that a hook-writing tool draws from directly."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Transcription is the key move — the pattern lives in what gets said out loud, not in the caption underneath it. Two separate skills cover this, one for each major short-video platform."
     },
     "marketing--audience-analysis": {
       "name": "Audience Analysis",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Mine comments and direct messages for recurring questions, objections, and content ideas.",
+      "replaces": "Reading comments for a quick dopamine hit instead of for signal. An audience states outright, in writing, exactly what it wants next — and almost nobody bothers to log it.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "A vague memory that someone asked about pricing once, a while back.",
+        "assisted": "Comments and DMs get mined on a schedule — recurring questions, objections, pain points — feeding a ranked queue of content ideas.",
+        "autonomous": "Every comment and message feeds a live map of demand, with new objections routing automatically into both the idea queue and the offer document."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Objections are the real treasure here — a question that comes up three separate times in comments is a video, a guide, and an email, all in one. Route the output straight into hook writing so demand drives what gets made, rather than the other way around. Do not mine only the winning posts — comments on the mediocre ones explain exactly why they underperformed."
     },
     "marketing--hook-writing": {
       "name": "Hook Writing",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Generate and rank opening lines per platform, drawn from patterns already proven to work.",
+      "replaces": "The blank-page tax that every piece of content pays. The opening line accounts for most of a piece's performance, and it is exactly the part most creators rush through fastest.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Whatever line comes to mind first gets posted as-is.",
+        "assisted": "A batch of ranked openers gets generated per idea and per platform from proven patterns, and a person picks one to post.",
+        "autonomous": "Every idea entering the queue already arrives with hook variants attached, and performance data reshuffles which patterns rank highest each month."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Volume is the actual technique — write far more than needed and post only the strongest. The underlying skill generates per platform, since an opener built for a professional network and one built for short-form video are not remotely the same thing."
     },
     "marketing--script-writing": {
       "name": "Script Writing",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Produce complete reel and video scripts written in the house voice.",
+      "replaces": "Real hours per script done properly, or a meaningful fee to a freelancer whose writing never quite sounds like the brand. At a daily posting pace, that adds up to roughly a part-time salary.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Winging it in front of the camera and hoping the fourth take has a real ending.",
+        "assisted": "Starting from a hook plus a chosen angle, a full draft comes together in the house voice — beats, structure, an ending — with a person editing before filming begins.",
+        "autonomous": "Every idea in the queue arrives already scripted in two or three variations, with performance data tuning the underlying structure each month."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "The voice reference is the entire build — feed it real transcripts of top-performing content rather than written posts, since spoken voice and written voice behave very differently. Structure reliably beats inspiration: opener, tension, payoff, call to action, in that order, every time. Watch for scripts that read beautifully but sound stiff out loud — read every draft aloud before approving it."
     },
     "marketing--caption-writing": {
       "name": "Caption Writing",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Write platform-correct captions with call-to-action placement rules built in.",
+      "replaces": "The stretch of time after the creative energy is already spent, which is exactly why captions so often end up as an afterthought stapled onto otherwise good content.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "An emoji, three hashtags, post, immediate regret.",
+        "assisted": "Platform-correct captions get drafted per piece of content — call-to-action placement, hashtag limits, line-break rules baked in — and a person approves.",
+        "autonomous": "Every queued post carries its caption variants automatically, and the underlying rules update themselves as platform behavior shifts."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Bake platform rules in as hard constraints from the start — call-to-action placement, hashtag ceilings, how the opening line truncates in-feed — and the system stays disciplined about them even at 11pm when a tired person might cut corners. The opening line functions as a second hook, since it is what shows before anyone taps to expand. Resist pasting one caption everywhere — a shared idea can travel across platforms, but the shape it takes cannot."
     },
     "marketing--carousel-production": {
       "name": "Carousel Production",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Design and export branded carousel slide sets.",
+      "replaces": "A meaningful fee to a designer with a multi-day turnaround, or a few hours of a founder's own time fighting a drag-and-drop tool.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "A design tool, ten slides, and fonts that start drifting by slide six.",
+        "assisted": "Slides get generated from a locked design system — copy goes in, branded image files come out — and a person reviews the set before it exports.",
+        "autonomous": "A strong-performing idea automatically triggers a carousel draft, and the export pipeline renders and queues it for publishing."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Build the design system once, as reusable structure — templates, type scale, spacing, logo placement — and every carousel afterward becomes a content problem rather than a design one. The first slide carries the same weight as a video hook; slides two onward have to individually earn the next swipe. Do not redesign per carousel — lock the system down and let consistency itself become the recognizable brand."
     },
     "marketing--video-production": {
       "name": "Video Production",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Apply overlays, captions, and motion graphics to raw recordings programmatically.",
+      "replaces": "A per-video fee to an editor with a multi-day turnaround — and the turnaround itself is the real cost, since trend-driven content loses relevance while it waits in someone's queue.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Learning a video editing timeline at midnight, once, not particularly well.",
+        "assisted": "Overlays, captions, and motion graphics get applied to a raw recording programmatically from a reusable component set, and a person reviews the finished render.",
+        "autonomous": "A raw file dropped into a watched folder comes back out fully edited, subtitled, and on-brand, with alternate cuts included and ready for review."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Programmatic video means every edit decision lives in code, so any solved problem — caption style, transitions, overlay timing — becomes a reusable building block instead of something re-solved from memory each time. Build that library of building blocks first; the second video ends up costing a fraction of the first. Do not treat each video as a brand-new project — always start from the last working template."
     },
     "marketing--landing-page-copy": {
       "name": "Landing Page Copy",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Write conversion copy for a full page — hero, proof, offer, FAQ, call to action.",
+      "replaces": "A significant fee to a copywriter per page, or worse, a founder writing a feature list that nobody actually converts on.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Writing the page personally, leading with features, and wondering later why nobody bought.",
+        "assisted": "The full page gets written in the order proven to convert — opening promise, problem, how it works, evidence, offer, FAQ, call to action — in the brand's own voice.",
+        "autonomous": "Pages generate per offer and per campaign automatically, with variants written specifically for testing."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "This kind of writing follows a learnable structure rather than depending on rare talent — opener, the problem stated the way a customer would say it, the mechanism behind the fix, evidence, an offer with the risk taken off the buyer, an FAQ that handles objections head-on, one call to action. A dedicated skill drafts the entire page section by section from the offer document and the target-customer profile."
     },
     "marketing--deck-production": {
       "name": "Deck Production",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Build webinar and talk decks inside the brand's design system.",
+      "replaces": "Several hours per webinar deck, or a meaningful fee to a designer who still needs the actual content anyway — meaning the thinking effectively happens twice.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Last quarter's deck with new dates and one updated chart.",
+        "assisted": "A talk outline goes in, a branded deck comes out — house design system, real supporting assets, consistent type — and a person edits the narrative.",
+        "autonomous": "Any booked talk or webinar automatically triggers a deck draft built from the topic and the knowledge base, leaving a person to rehearse rather than build."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Settle on three or four master slide layouts — cover, content, proof, close — so every future deck becomes assembly work rather than a fresh design exercise each time. Underneath the education framing, a deck is really doing sales work, so the proof section and the closing slide deserve disproportionate attention. Watch for one deck built outside the system getting copied forward, quietly spreading its own drift into everything that follows."
     },
     "marketing--cross-platform-adaptation": {
       "name": "Cross-Platform Adaptation",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Turn one idea into a native format for every platform it belongs on.",
+      "replaces": "The often-cited multiplier of getting many pieces out of one idea, which almost nobody actually operationalizes, because doing it by hand is genuinely tedious.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "The exact same caption pasted into four different apps.",
+        "assisted": "One idea turns into a native format for each platform — a professional-network post, a thread, a newsletter section, video scripts.",
+        "autonomous": "Any flagship piece of content automatically fans out into the full set of formats, queued for review."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Native formatting beats simple resizing — each platform earns its own structure rather than a shrunk or stretched version of another. The underlying skill runs one idea through research and produces output across seven separate formats."
     },
     "marketing--lead-magnet-builds": {
       "name": "Lead-Magnet Builds",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Turn recurring content themes into gated guides with their own landing page.",
+      "replaces": "The \"we should really make a guide\" task that sits on a roadmap for a couple of quarters without ever moving.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "A PDF made once, promoted a couple of times, then forgotten entirely.",
+        "assisted": "A theme that already performed well turns into a gated guide with its own landing page, built end to end in a single working session.",
+        "autonomous": "Top-performing topics automatically trigger a draft lead magnet, and an existing comment-fulfillment layer handles delivery."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Build gated assets only from demand that already showed itself — a post that clearly resonated tells you exactly what people want locked behind an email. Wire delivery to the comment-fulfillment job elsewhere in this tree and the whole loop closes on its own."
     },
     "marketing--newsletter-broadcast": {
       "name": "Newsletter & Broadcast",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Design and send the recurring email inside the brand's system.",
+      "replaces": "Several hours a week of writing and formatting, or a recurring fee to a ghostwriter — plus the issue that quietly gets skipped one week, then another, until the list goes cold.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Sunday night, an empty editor, and the question of what actually happened that week.",
+        "assisted": "The week's content and highlights get pulled into a designed issue using the brand template, and a person edits the commentary and hits send.",
+        "autonomous": "The issue assembles itself on schedule from that week's shipped work — review it one day, it sends the next, every week, indefinitely."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Build the email template once inside the brand system and never design an individual issue again — the weekly task shrinks down to pure editorial judgment. Assemble rather than write from scratch: the newsletter should mostly repackage work that already exists, with one fresh take layered on top. Do not treat it as a one-way broadcast — the subscriber list is the only audience genuinely owned outright; everything else is rented from a platform."
     },
     "marketing--seo-geo": {
       "name": "SEO & GEO",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Make a site legible to both search engines and language models.",
+      "replaces": "A recurring retainer paid to an SEO vendor that mostly produces slide decks of metrics — or worse, staying invisible to the growing number of buyers who now ask a language model for a recommendation rather than typing a search query.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "An SEO plugin got installed a while back and the site has been considered \"optimized\" ever since.",
+        "assisted": "A sitemap, structured data, metadata, and a machine-readable content file get generated and kept current from the actual site content, with gaps audited on request.",
+        "autonomous": "Every new page publishes already tuned for both search crawlers and language models, with citation checks and ranking reviews running on a fixed schedule that surfaces any regression."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Showing up cleanly for language models turns out to overlap heavily with doing search optimization properly in the first place: a clearly organized site, structured data markup, and plain unambiguous statements about what the business offers and who it serves. Handle the groundwork in one sitting — sitemap, a robots file, schema markup, and a machine-readable summary file. Chasing individual keywords before a site can even be parsed cleanly is backwards — nothing ranks well if a machine cannot read it in the first place."
     },
     "marketing--og-share-surface": {
       "name": "OG & Share Surface",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Ship every page with a ready-to-share preview image.",
+      "replaces": "A link that unfurls as a plain gray box in every message app, chat tool, and social share. Every naked link like that is a small credibility cost, paid right at the moment content gets passed along.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "One static preview image uploaded at launch, wrong dimensions, never touched again.",
+        "assisted": "A templated preview image per page type gets generated at build time, pulling in the title and applying the brand system.",
+        "autonomous": "A share-ready image renders automatically for every page and post the moment it publishes, and anything added later inherits the same system with no manual setup."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Rather than maintaining static design files, generate the preview image from a template at request time — title, page category, and brand framing assemble themselves automatically, so every future page is covered without extra work. Check the actual rendering somewhere real sharing happens — a chat app, a draft social post, a link preview in an email. One recycled image across an entire site wastes a real opportunity for extra clicks."
     },
     "marketing--deal-scripting": {
       "name": "Deal Scripting",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Produce sponsored scripts in a proven format, tailored to each brand's brief.",
+      "replaces": "A drawn-out back-and-forth on every sponsored script, where each additional revision round quietly eats into what the deal is actually worth after the time invested.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "The brand sends over a brief, it sits untouched for a while, and eventually something gets written that satisfies neither side.",
+        "assisted": "A brief goes in and three script variations come out — proven format, product claims fact-checked, the creator's own voice intact — and the sponsor picks one.",
+        "autonomous": "A signed deal automatically triggers scripted variations built from the brief plus the creator's own top-performing formats, with people only handling final approval, not drafting."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Offer a sponsor a short set of options instead of one single take — choosing between alternatives moves faster than being asked to judge a lone draft cold. Ground every script in a format the creator's own numbers already back, since the brand is paying specifically for that audience and that audience showed up for that particular style of content."
     },
     "marketing--approval-docs": {
       "name": "Approval Docs",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Produce brand-safe formatted documents ready for sponsor sign-off.",
+      "replaces": "Script versions scattered across email and chat, plus real time per deal spent just formatting — multiplied by every extra revision the disorganization itself causes.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Version three lives in an email, version four lives in a chat app, and the brand actually approved version two.",
+        "assisted": "A locked script gets dropped into a clean, brand-safe document — consistent naming, proper structure — ready for a sponsor to sign off on.",
+        "autonomous": "A final script automatically generates its own approval document, filed under the right brand, shared with minimum necessary access, with every revision updating one single canonical file."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Standardize on one canonical file per deal and make every edit inside it rather than in a side conversation — the entire purpose of this job is removing ambiguity about which version is current. A tidy, consistently named document quietly signals professionalism to a sponsor and can help win the next deal, independent of the creative itself."
     },
     "operations--kickoff-pack": {
       "name": "Kickoff Pack",
@@ -1661,63 +1661,63 @@
     },
     "marketing--image-generation": {
       "name": "Image Generation",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Generate on-brand images drawn from a reference library.",
+      "replaces": "Stock photography that reads as exactly what it is, or a meaningful per-image fee to a designer for routine brand visuals.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "A design tool open at 11pm.",
+        "assisted": "On-brand images get generated from a reference library — the existing visual language, learned and reproduced.",
+        "autonomous": "As a post enters the queue, on-brand image options get generated for it automatically, arriving alongside whatever caption already exists."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "The reference library is what makes this defensible — feed it existing strong visuals and identity photos so output stays unmistakably tied to the brand. Two separate skills cover this — general brand imagery, and consistent-character personal imagery."
     },
     "marketing--thumbnail-cover-design": {
       "name": "Thumbnail & Cover Design",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Produce cover images engineered to earn a click before anyone reads a single word of the actual content.",
+      "replaces": "Attention lost at the very first glance — plenty of genuinely strong content underperforms purely because of a forgettable cover image sitting in front of it.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Grabbing a random frame from the video and hoping it works as a cover.",
+        "assisted": "Thumbnail and cover variants get generated tuned to the hook, staying on-brand, ready to test against each other.",
+        "autonomous": "Covers generate per post directly from the hook, with winning visual patterns fed back in from performance data."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Treat the cover as advertising for the content, not decoration on top of it. A dedicated skill produces attention-grabbing, on-brand cover options and sets them up to be tested against each other — pairing this with a performance-mining job lets the winners inform the next batch automatically."
     },
     "marketing--ad-creative": {
       "name": "Ad Creative",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Produce a steady stream of paid-ad variations across different hooks, angles, and formats.",
+      "replaces": "The creative bottleneck sitting on every paid account — a single ad with no variation, quietly losing effectiveness while nobody is watching.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "A designer produces one ad a week, and nothing ever really gets tested against anything else.",
+        "assisted": "Hook, angle, and format variations get generated from existing winning ads, ready to launch as a test batch.",
+        "autonomous": "Fresh creative gets generated and queued continuously, rotating in ahead of fatigue and learning from actual spend data."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Winning at paid acquisition tends to come down to how much creative gets tested, not fine-tuning individual bids. A dedicated skill takes ads that already proved themselves and reworks them into fresh angles and formats to keep the account from going stale."
     },
     "marketing--clip-extraction": {
       "name": "Clip Extraction",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Cut long recordings down into short-form clips worth posting on their own.",
+      "replaces": "A recurring fee to a clipping agency, or an editor billing hours just to watch footage. A single hour-long webinar typically contains several postable clips that mostly sit unwatched in a recordings folder.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "The intention to clip a past webinar, quietly replaced by the intention to clip the next one instead.",
+        "assisted": "A long recording gets transcribed and scanned for moments that could stand alone — a strong claim, a story, a direct answer — then cut and captioned for someone to review.",
+        "autonomous": "Any long recording that lands automatically triggers extraction, and ranked clips arrive already captioned and queued without anyone requesting it."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Scan the written transcript rather than scrubbing through raw footage — reading takes minutes, watching takes the full runtime. A clip only earns its own post if it holds up with zero surrounding context: one complete claim, one complete story, or one complete answer, nothing half-explained."
     },
     "marketing--publishing": {
       "name": "Publishing",
-      "what_it_does": "[content pending — PRP 03]",
-      "replaces": "[content pending — PRP 03]",
+      "what_it_does": "Schedule and post content across platforms through their APIs.",
+      "replaces": "The daily posting chore that survives right up until the first genuinely busy week. Inconsistency quietly kills a content flywheel — audiences and algorithms both forget faster than most people expect.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 03]",
-        "assisted": "[content pending — PRP 03]",
-        "autonomous": "[content pending — PRP 03]"
+        "manual": "Phone out, app open, paste, post, repeat for every platform — whenever it gets remembered.",
+        "assisted": "Approved content gets scheduled and posted across platforms through their APIs, with the queue showing what ships when and flagging any gaps.",
+        "autonomous": "A full pipeline runs creation through captioning through queueing through posting on a set rhythm; a person curates the queue and the system never misses a day."
       },
-      "how_to_run": "[content pending — PRP 03]"
+      "how_to_run": "Post through each platform's official API rather than automating a browser — APIs are both more reliable and far less likely to put the account itself at risk. Build up a visible cushion of already-approved content in the queue; knowing there is a comfortable buffer banked changes how the whole creation process feels day to day."
     },
     "operations--access-collection": {
       "name": "Access Collection",
@@ -2189,7 +2189,7 @@
     },
     "marketing--brand-voice-taste": {
       "name": "Brand Voice & Taste",
-      "what_it_does": "[content pending — PRP 03]",
+      "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
       "ladder": {
@@ -2201,7 +2201,7 @@
     },
     "marketing--content-strategy-bets": {
       "name": "Content Strategy & Bets",
-      "what_it_does": "[content pending — PRP 03]",
+      "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
       "ladder": {
@@ -2213,7 +2213,7 @@
     },
     "marketing--sponsor-relationships": {
       "name": "Sponsor Relationships",
-      "what_it_does": "[content pending — PRP 03]",
+      "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
       "ladder": {
@@ -2225,7 +2225,7 @@
     },
     "marketing--final-publish-approval": {
       "name": "Final Publish Approval",
-      "what_it_does": "[content pending — PRP 03]",
+      "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
       "ladder": {

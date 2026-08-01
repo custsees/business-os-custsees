@@ -10,7 +10,7 @@
     },
     "marketing": {
       "name": "Marketing",
-      "sub": "[contenido pendiente — PRP 03]"
+      "sub": "Contenido, marca y distribución — todo lo que convierte atención en pipeline."
     },
     "operations": {
       "name": "Operations",
@@ -189,6 +189,101 @@
       "name": "Coordinador de Contratos",
       "description": "Saca un acuerdo de servicios apenas un trato recibe un sí verbal, mientras ese sí todavía está fresco.",
       "requires": "Sin llaves de API"
+    },
+    "content-performance-analyst": {
+      "name": "Analista de Rendimiento de Contenido",
+      "description": "Convierte el historial de publicaciones propio en una estrategia real, al descubrir qué piezas pasadas realmente funcionaron y por qué.",
+      "requires": "Apify_Api (opcional — degrada con elegancia)"
+    },
+    "trend-analyst": {
+      "name": "Analista de Tendencias",
+      "description": "Vigila un espacio dado en busca de noticias de último momento y convierte lo que surge en ángulos de contenido oportunos y ordenados, cada uno ligado a una fuente real.",
+      "requires": "Exa, Firecrawl (opcional — degrada con elegancia)"
+    },
+    "instagram-content-analyst": {
+      "name": "Analista de Contenido de Instagram",
+      "description": "Extrae reels de un competidor o de la cuenta propia de un creador, transcribe el audio hablado para revelar el gancho real, estudia el engagement, y convierte todo eso en ideas respaldadas por datos.",
+      "requires": "Apify, Deepgram (opcional — degrada con elegancia)"
+    },
+    "tiktok-content-analyst": {
+      "name": "Analista de Contenido de TikTok",
+      "description": "Estudia el catálogo de TikTok de un competidor para extraer los ganchos, formatos y patrones que ya están probados, listos para adaptar.",
+      "requires": "Apify, Deepgram (opcional — degrada con elegancia)"
+    },
+    "creative-strategist": {
+      "name": "Estratega Creativo",
+      "description": "Estudia un negocio como lo haría un estratega de marketing senior y produce ideas de gancho ajustadas a la plataforma específica donde correrán.",
+      "requires": "Exa, Firecrawl (opcional — degrada con elegancia)"
+    },
+    "scriptwriter": {
+      "name": "Guionista",
+      "description": "Toma una idea en bruto y la convierte en un guion completo y filmable — apertura, tensión, resolución, llamado a la acción — escrito para sonar como el creador real y no como una voz genérica.",
+      "requires": "Sin llaves de API"
+    },
+    "social-copywriter": {
+      "name": "Redactor Social",
+      "description": "Se encarga de la capa de descripción — el texto que determina si la atención en una publicación realmente se convierte en una acción.",
+      "requires": "Sin llaves de API"
+    },
+    "carousel-designer": {
+      "name": "Diseñador de Carruseles",
+      "description": "Toma cualquier insumo — un tema, un guion, un caso de éxito, una publicación que ya funcionó — y lo convierte en un carrusel completo: copy por diapositiva, lógica de deslizamiento y notas de diseño listas para llevar a una herramienta de diseño.",
+      "requires": "Sin llaves de API"
+    },
+    "video-editor": {
+      "name": "Editor de Video",
+      "description": "Convierte material sin editar en algo publicable sin que nadie tenga que pasar horas en una línea de tiempo de edición — cubre tanto ediciones completas como extraer clips cortos de grabaciones largas.",
+      "requires": "Deepgram (opcional — degrada con elegancia)"
+    },
+    "conversion-copywriter": {
+      "name": "Redactor de Conversión",
+      "description": "Escribe una página de aterrizaje o de ventas completa en el orden que realmente vende: promesa de apertura, el problema, cómo se resuelve, evidencia, la oferta con el riesgo eliminado, preguntas frecuentes que atienden objeciones, y un solo llamado a la acción claro.",
+      "requires": "Sin llaves de API (opcional Exa / Firecrawl para evidencia)"
+    },
+    "presentation-designer": {
+      "name": "Diseñador de Presentaciones",
+      "description": "Construye una presentación completa de webinar o charla en una sola pasada — el flujo narrativo, contenido de cada diapositiva, notas del presentador, y una dirección de diseño consistente con la marca.",
+      "requires": "Sin llaves de API"
+    },
+    "content-repurposing-manager": {
+      "name": "Gestor de Reutilización de Contenido",
+      "description": "Toma una pieza de contenido terminada y la adapta de forma nativa para cada otro canal, respetando el formato y los límites propios de cada plataforma en vez de solo cambiar el tamaño.",
+      "requires": "Exa, Openai (opcional — degrada con elegancia)"
+    },
+    "lead-magnet-producer": {
+      "name": "Productor de Lead Magnets",
+      "description": "Toma contenido que ya demostró resonar y lo convierte en un material bloqueado que captura la demanda que ya probó tener.",
+      "requires": "Beehiiv, Resend (opcional — degrada con elegancia)"
+    },
+    "newsletter-editor": {
+      "name": "Editor de Newsletter",
+      "description": "Reúne y redacta la edición recurrente del correo en un calendario fijo.",
+      "requires": "Beehiiv (opcional — degrada con elegancia)"
+    },
+    "seo-engineer": {
+      "name": "Ingeniero de SEO",
+      "description": "Hace que un sitio sea legible para las dos cosas que ahora deciden si se descubre — motores de búsqueda tradicionales y modelos de lenguaje.",
+      "requires": "Sin llaves de API"
+    },
+    "brand-deal-producer": {
+      "name": "Productor de Colaboraciones de Marca",
+      "description": "Se encarga del lado de papeleo de una colaboración — la capa administrativa que en silencio detiene tratos durante semanas si nadie se encarga de ella.",
+      "requires": "Sin llaves de API"
+    },
+    "brand-visual-designer": {
+      "name": "Diseñador Visual de Marca",
+      "description": "Genera imágenes alineadas a la marca aprendidas de una biblioteca de referencia, para que el resultado visual se mantenga reconociblemente consistente con los materiales de marca existentes.",
+      "requires": "Fal (opcional — degrada con elegancia)"
+    },
+    "personal-brand-designer": {
+      "name": "Diseñador de Marca Personal",
+      "description": "Convierte un conjunto de fotos de referencia en imágenes personales consistentes y fieles a la identidad usando un modelo de imagen con personaje consistente.",
+      "requires": "Fal (opcional — degrada con elegancia)"
+    },
+    "publishing-manager": {
+      "name": "Gestor de Publicación",
+      "description": "Toma contenido ya terminado y lo pone en vivo en las plataformas correspondientes.",
+      "requires": "Instagram, Linkedin, X (opcional — degrada con elegancia)"
     }
   },
   "jobs": {
@@ -830,6 +925,330 @@
     },
     "deals--proposal-final-sign-off": {
       "name": "Aprobación Final de Propuesta",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "marketing--performance-mining": {
+      "name": "Minería de Rendimiento",
+      "what_it_does": "Ordenar el archivo de contenido propio de un creador para ver qué ya funcionó y qué merece una segunda vuelta.",
+      "replaces": "Publicar puramente por instinto mientras el archivo ya contiene la respuesta. Un puñado de publicaciones pasadas destacadas equivale a una estrategia de contenido, si alguien realmente las estudia.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Desplazarse por un perfil viejo esperando que algo dispare una idea.",
+        "assisted": "Todo el archivo se ordena por rendimiento y se descompone en patrones — ganchos, formatos, temas — con candidatos fuertes para repetir marcados.",
+        "autonomous": "Cada publicación nueva se compara contra la biblioteca de patrones antes de salir, y los ganadores retroalimentan directo la cola de ideas."
+      },
+      "how_to_run": "Retrabajar algo probado consistentemente le gana a inventar algo nuevo — una idea familiar en un formato fresco suele superar a una idea novedosa en cualquier formato, porque las audiencias olvidan mucho más rápido de lo que asume quien hizo el contenido."
+    },
+    "marketing--trend-monitoring": {
+      "name": "Monitoreo de Tendencias",
+      "what_it_does": "Vigilar el espacio en busca de temas emergentes y formatos que están ganando tracción.",
+      "replaces": "Una hora de desplazarse por un feed que se hace pasar por investigación.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Lo que sea que el algoritmo haya mostrado en el desayuno.",
+        "assisted": "Un barrido diario del espacio — temas emergentes, formatos en ascenso — convertido en ángulos de contenido escritos con la voz propia del creador.",
+        "autonomous": "Ángulos frescos llegan cada mañana ya emparejados con los pilares de contenido establecidos y ordenados por qué tan bien encajan."
+      },
+      "how_to_run": "La skill de base corre una sola cadena de tema a artículos fuente a ganchos a una idea lista para redactar. En contenido de tendencia, la velocidad importa mucho más que el pulido — la relevancia aquí tiene una vida útil medida en días."
+    },
+    "marketing--competitor-analysis": {
+      "name": "Análisis de Competencia",
+      "what_it_does": "Extraer y transcribir contenido de la competencia para sacar los patrones detrás de sus ganchos.",
+      "replaces": "Ver a la competencia de forma casual en vez de sistemática. Sus publicaciones de mejor rendimiento son básicamente investigación gratuita — alguien más ya pagó el costo de probar qué funciona.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Ver que un clip de la competencia se vuelve viral y tener una reacción vaga al respecto.",
+        "assisted": "El contenido de la competencia se extrae y transcribe, con la estructura del gancho, formatos y ritmo de publicación extraídos en un playbook funcional.",
+        "autonomous": "Las cuentas rastreadas alimentan de forma continua una biblioteca permanente de patrones de la que una herramienta de escritura de ganchos toma directamente."
+      },
+      "how_to_run": "La transcripción es la jugada clave — el patrón vive en lo que se dice en voz alta, no en la descripción debajo. Dos skills separadas cubren esto, una por cada plataforma principal de video corto."
+    },
+    "marketing--audience-analysis": {
+      "name": "Análisis de Audiencia",
+      "what_it_does": "Extraer de comentarios y mensajes directos las preguntas recurrentes, objeciones e ideas de contenido.",
+      "replaces": "Leer comentarios por una dosis rápida de dopamina en vez de por señal. Una audiencia dice explícitamente, por escrito, exactamente qué quiere después — y casi nadie se molesta en registrarlo.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Un recuerdo vago de que alguien preguntó sobre precio una vez, hace tiempo.",
+        "assisted": "Los comentarios y DMs se extraen en calendario — preguntas recurrentes, objeciones, puntos de dolor — alimentando una cola ordenada de ideas de contenido.",
+        "autonomous": "Cada comentario y mensaje alimenta un mapa vivo de demanda, con objeciones nuevas enrutando automáticamente tanto a la cola de ideas como al documento de oferta."
+      },
+      "how_to_run": "Las objeciones son el verdadero tesoro aquí — una pregunta que aparece tres veces distintas en comentarios es un video, una guía y un correo, todo en uno. Enruta el resultado directo a la escritura de ganchos para que la demanda dirija lo que se crea, y no al revés. No extraigas solo las publicaciones ganadoras — los comentarios en las mediocres explican exactamente por qué rindieron poco."
+    },
+    "marketing--hook-writing": {
+      "name": "Redacción de Ganchos",
+      "what_it_does": "Generar y ordenar líneas de apertura por plataforma, tomadas de patrones ya probados.",
+      "replaces": "El impuesto de la página en blanco que paga cada pieza de contenido. La línea de apertura explica la mayor parte del rendimiento de una pieza, y es justo la parte que la mayoría de los creadores apresura más.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "La primera línea que viene a la mente se publica tal cual.",
+        "assisted": "Un lote de aperturas ordenadas se genera por idea y por plataforma a partir de patrones probados, y una persona elige una para publicar.",
+        "autonomous": "Cada idea que entra a la cola ya llega con variantes de gancho adjuntas, y los datos de rendimiento reordenan qué patrones puntúan más alto cada mes."
+      },
+      "how_to_run": "El volumen es la técnica real — escribe muchas más de las que se necesitan y publica solo la más fuerte. La skill de base genera por plataforma, porque una apertura hecha para una red profesional y una hecha para video corto no se parecen en nada."
+    },
+    "marketing--script-writing": {
+      "name": "Escritura de Guiones",
+      "what_it_does": "Producir guiones completos de reel y video escritos con la voz de la casa.",
+      "replaces": "Horas reales por guion hecho bien, o una tarifa considerable a un freelancer cuya redacción nunca suena del todo a la marca. A un ritmo de publicación diario, eso suma casi un sueldo de medio tiempo.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Improvisar frente a la cámara y esperar que la cuarta toma tenga un final de verdad.",
+        "assisted": "Un guion completo se redacta con la voz de la casa a partir de un gancho y un ángulo — estructura, momentos clave, llamado a la acción — y una persona edita antes de filmar.",
+        "autonomous": "Cada idea en la cola llega ya guionizada en dos o tres variaciones, con datos de rendimiento ajustando la estructura de base cada mes."
+      },
+      "how_to_run": "La referencia de voz es toda la construcción — aliméntala con transcripciones reales de contenido de alto rendimiento en vez de publicaciones escritas, porque la voz hablada y la escrita se comportan muy distinto. La estructura le gana consistentemente a la inspiración: apertura, tensión, resolución, llamado a la acción, en ese orden, siempre. Cuidado con guiones que se leen hermoso pero suenan tiesos en voz alta — lee cada borrador en voz alta antes de aprobarlo."
+    },
+    "marketing--caption-writing": {
+      "name": "Redacción de Descripciones",
+      "what_it_does": "Escribir descripciones correctas por plataforma con reglas de ubicación de llamado a la acción incorporadas.",
+      "replaces": "El tramo de tiempo después de que ya se gastó la energía creativa, que es justo por qué las descripciones tan seguido terminan siendo una idea tardía pegada a un contenido por lo demás bueno.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Un emoji, tres hashtags, publicar, arrepentimiento inmediato.",
+        "assisted": "Las descripciones correctas por plataforma se redactan por cada pieza de contenido — ubicación del llamado a la acción, límites de hashtags, reglas de salto de línea incorporadas — y una persona aprueba.",
+        "autonomous": "Cada publicación en cola lleva sus variantes de descripción automáticamente, y las reglas de base se actualizan solas conforme cambia el comportamiento de las plataformas."
+      },
+      "how_to_run": "Codifica las reglas de plataforma una vez como restricciones duras — dónde va el llamado a la acción, cuántos hashtags son razonables, cómo se corta la primera línea en el feed — y el sistema nunca las rompe entrada la noche como podría hacerlo una persona cansada. La primera línea funciona como un segundo gancho, porque es lo que se muestra antes de que alguien toque para expandir. No pegues la misma descripción en todas las plataformas — la idea de fondo puede viajar, la estructura no."
+    },
+    "marketing--carousel-production": {
+      "name": "Producción de Carruseles",
+      "what_it_does": "Diseñar y exportar conjuntos de diapositivas de carrusel con marca.",
+      "replaces": "Una tarifa considerable a un diseñador con entrega de varios días, o unas horas del tiempo del propio fundador peleando con una herramienta de arrastrar y soltar.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Una herramienta de diseño, diez diapositivas, y tipografías que empiezan a desalinearse desde la sexta.",
+        "assisted": "Las diapositivas se generan desde un sistema de diseño fijo — entra el copy, salen imágenes con marca — y una persona revisa el conjunto antes de exportar.",
+        "autonomous": "Una idea de buen rendimiento dispara automáticamente un borrador de carrusel, y el pipeline de exportación lo renderiza y lo pone en cola para publicar."
+      },
+      "how_to_run": "Construye el sistema de diseño una sola vez, como estructura reutilizable — plantillas, escala tipográfica, espaciado, ubicación del logo — y cada carrusel después se vuelve un problema de contenido y no de diseño. La primera diapositiva carga el mismo peso que un gancho de video; de la segunda en adelante cada una tiene que ganarse el siguiente deslizamiento por sí sola. No rediseñes por carrusel — fija el sistema y deja que la consistencia misma sea la marca reconocible."
+    },
+    "marketing--video-production": {
+      "name": "Producción de Video",
+      "what_it_does": "Aplicar overlays, subtítulos y gráficos de movimiento a grabaciones sin editar de forma programática.",
+      "replaces": "Una tarifa por video a un editor con entrega de varios días — y la entrega misma es el costo real, porque el contenido de tendencia pierde relevancia mientras espera en la cola de alguien.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Aprender una línea de tiempo de edición de video a medianoche, una vez, no particularmente bien.",
+        "assisted": "Los overlays, subtítulos y gráficos de movimiento se aplican a una grabación sin editar de forma programática desde un set de componentes reutilizables, y una persona revisa el render terminado.",
+        "autonomous": "Deja caer una grabación sin editar en una carpeta y sale una edición terminada, subtitulada y con marca — variantes incluidas, en cola para revisión."
+      },
+      "how_to_run": "Video programático significa que cada decisión de edición vive en código, así que cualquier problema resuelto — estilo de subtítulos, transiciones, tiempos de overlay — se vuelve un bloque reutilizable en vez de algo que se resuelve de memoria cada vez. Construye ese conjunto de bloques primero; el segundo video termina costando una fracción del primero. No trates cada video como un proyecto nuevo — empieza siempre desde la última plantilla que funcionó."
+    },
+    "marketing--landing-page-copy": {
+      "name": "Copy de Página de Aterrizaje",
+      "what_it_does": "Escribir copy de conversión para una página completa — hero, evidencia, oferta, preguntas frecuentes, llamado a la acción.",
+      "replaces": "Una tarifa considerable a un redactor por página, o peor, un fundador escribiendo una lista de características que nadie convierte.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Escribir la página personalmente, liderando con características, y preguntándose después por qué nadie compró.",
+        "assisted": "La página completa se escribe en el orden que se comprobó que convierte — promesa de apertura, problema, cómo funciona, evidencia, oferta, preguntas frecuentes, llamado a la acción — con la voz propia de la marca.",
+        "autonomous": "Las páginas se generan por oferta y por campaña automáticamente, con variantes escritas específicamente para pruebas."
+      },
+      "how_to_run": "El copy de conversión es una estructura que se puede aprender, no un talento raro — apertura, el problema en las palabras del cliente, cómo funciona la solución, evidencia, una oferta con el riesgo eliminado, preguntas frecuentes que atienden objeciones, un llamado a la acción. La skill de base escribe la página entera sección por sección a partir del documento de oferta y el ICP."
+    },
+    "marketing--deck-production": {
+      "name": "Producción de Presentaciones",
+      "what_it_does": "Construir presentaciones de webinar y charla dentro del sistema de diseño de la marca.",
+      "replaces": "Varias horas por presentación de webinar, o una tarifa considerable a un diseñador que de todas formas necesita el contenido real — es decir, el pensamiento efectivamente ocurre dos veces.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "La presentación del trimestre pasado con fechas nuevas y una gráfica actualizada.",
+        "assisted": "Entra un esquema de charla, sale una presentación con marca — sistema de diseño de la casa, materiales de apoyo reales, tipografía consistente — y una persona edita la narrativa.",
+        "autonomous": "Cualquier charla o webinar reservado dispara automáticamente un borrador de presentación construido desde el tema y la base de conocimiento, dejando a una persona ensayar en vez de construir."
+      },
+      "how_to_run": "Fija tres o cuatro patrones maestros de diapositiva — portada, contenido, evidencia, cierre — y cada presentación futura se vuelve ensamblaje y no diseño desde cero. Una presentación es en realidad un material de venta disfrazado de educación, así que las diapositivas de evidencia y el cierre merecen la mayor iteración. Cuidado con la deriva de plantilla — una presentación construida fuera del sistema tiende a copiarse, y la mutación se propaga a cada presentación siguiente."
+    },
+    "marketing--cross-platform-adaptation": {
+      "name": "Adaptación entre Plataformas",
+      "what_it_does": "Convertir una idea en un formato nativo para cada plataforma a la que pertenece.",
+      "replaces": "El multiplicador tan citado de sacar varias piezas de una sola idea, que casi nadie realmente pone en práctica, porque hacerlo a mano es genuinamente tedioso.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "La misma descripción exacta pegada en cuatro aplicaciones distintas.",
+        "assisted": "Una idea se convierte en un formato nativo por plataforma — una publicación para red profesional, un hilo, una sección de newsletter, guiones de video.",
+        "autonomous": "Cualquier pieza insignia de contenido se despliega automáticamente en el set completo de formatos, en cola para revisión."
+      },
+      "how_to_run": "El formato nativo le gana a simplemente cambiar el tamaño — cada plataforma se gana su propia estructura en vez de una versión encogida o estirada de otra. La skill de base corre una idea a través de investigación y produce resultado en siete formatos distintos."
+    },
+    "marketing--lead-magnet-builds": {
+      "name": "Construcción de Lead Magnets",
+      "what_it_does": "Convertir temas de contenido recurrentes en guías bloqueadas con su propia página de aterrizaje.",
+      "replaces": "La tarea de «deberíamos hacer una guía» que se queda en el roadmap un par de trimestres sin moverse nunca.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Un PDF hecho una vez, promovido un par de veces, luego olvidado por completo.",
+        "assisted": "Un tema que ya rindió bien se convierte en una guía bloqueada con su propia página de aterrizaje, construida de principio a fin en una sola sesión de trabajo.",
+        "autonomous": "Los temas de mejor rendimiento disparan automáticamente un borrador de lead magnet, y una capa existente de cumplimiento por comentario se encarga de la entrega."
+      },
+      "how_to_run": "Construye materiales bloqueados solo a partir de demanda que ya se demostró — una publicación que claramente resonó te dice exactamente qué quiere la gente detrás de un correo. Conecta la entrega al trabajo de cumplimiento por comentario en otra parte de este árbol y todo el ciclo se cierra solo."
+    },
+    "marketing--newsletter-broadcast": {
+      "name": "Newsletter y Difusión",
+      "what_it_does": "Diseñar y enviar el correo recurrente dentro del sistema de la marca.",
+      "replaces": "Varias horas a la semana de escribir y formatear, o una tarifa recurrente a un ghostwriter — más la edición que en silencio se salta una semana, luego otra, hasta que la lista se enfría.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Domingo por la noche, un editor vacío, y la pregunta de qué pasó realmente esa semana.",
+        "assisted": "El contenido y los momentos destacados de la semana se reúnen en una edición diseñada con la plantilla de marca, y una persona edita los comentarios y le da enviar.",
+        "autonomous": "La edición se arma sola en calendario a partir del trabajo publicado esa semana — se revisa un día, se envía al siguiente, cada semana, indefinidamente."
+      },
+      "how_to_run": "Construye la plantilla de correo una vez dentro del sistema de marca y nunca vuelvas a diseñar una edición individual — la tarea semanal se reduce a puro criterio editorial. Ensambla en vez de escribir desde cero: el newsletter debería en gran parte reempaquetar trabajo que ya existe, con una idea fresca encima. No lo trates como una difusión de una sola vía — la lista de suscriptores es la única audiencia que realmente se posee; todo lo demás está rentado de una plataforma."
+    },
+    "marketing--seo-geo": {
+      "name": "SEO y GEO",
+      "what_it_does": "Hacer que un sitio sea legible tanto para motores de búsqueda como para modelos de lenguaje.",
+      "replaces": "Una tarifa mensual recurrente por trabajo de SEO que en su mayoría produce reportes — o peor, ser invisible para la porción creciente de compradores que ahora le pide una recomendación a un modelo de lenguaje en vez de buscar.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Se instaló un plugin de SEO hace tiempo y desde entonces se considera que el sitio está «optimizado».",
+        "assisted": "Un mapa del sitio, datos estructurados, metadatos y un archivo de contenido legible por máquina se generan y mantienen actualizados a partir del contenido real del sitio, con vacíos auditados bajo pedido.",
+        "autonomous": "Cada página nueva sale pre-optimizada tanto para rastreadores como para modelos de lenguaje, con revisiones de ranking y citación por IA corriendo en calendario que marca cualquier desvío."
+      },
+      "how_to_run": "Ser legible y citable para modelos de lenguaje es la parte que la mayoría de los sitios no ha tocado, y resulta que se traslapa bastante con hacer bien el SEO tradicional — estructura clara, datos estructurados, afirmaciones simples de qué hace el negocio y para quién. Haz toda la pasada de base en una sola sesión: mapa del sitio, archivo robots, marcado schema, archivo de contenido legible por máquina. Perseguir palabras clave antes de arreglar la legibilidad básica está al revés — un sitio que una máquina no puede analizar pierde en cada consulta sin importar qué tan «optimizado» esté."
+    },
+    "marketing--og-share-surface": {
+      "name": "Imagen de Vista Previa para Compartir",
+      "what_it_does": "Que cada página salga con una imagen de vista previa lista para compartir.",
+      "replaces": "Un enlace que se despliega como un recuadro gris plano en cada app de mensajes, herramienta de chat y publicación social. Cada enlace desnudo así es un pequeño costo de credibilidad, pagado justo en el momento en que se comparte el contenido.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Una sola imagen de vista previa estática subida al lanzamiento, con dimensiones equivocadas, nunca vuelta a tocar.",
+        "assisted": "Una imagen de vista previa con plantilla por tipo de página se genera al momento de compilar, tomando el título y aplicando el sistema de marca.",
+        "autonomous": "Cada página y publicación sale con su tarjeta de compartir renderizada automáticamente, y las páginas nuevas heredan el sistema sin esfuerzo extra."
+      },
+      "how_to_run": "Genera las imágenes de vista previa de forma programática desde una ruta de plantilla en vez de como archivos de diseño estáticos — el título, tipo de página y marco de marca se componen solos al momento de la petición, así que todo el contenido futuro queda cubierto automáticamente. Revisa cómo se ve realmente la vista previa donde se comparten enlaces — una app de chat, un borrador de publicación social, una ventana de redacción. Una sola imagen genérica para todo el sitio es una oportunidad perdida — las tarjetas por página con el título real ganan de forma medible más clics porque se leen como contenido y no como un logo."
+    },
+    "marketing--deal-scripting": {
+      "name": "Guionización de Colaboraciones",
+      "what_it_does": "Producir guiones patrocinados en un formato probado, ajustados al brief de cada marca.",
+      "replaces": "Días de ida y vuelta por guion patrocinado, con cada ronda de revisión mordisqueando en silencio el margen real del trato. Una colaboración de precio moderado que pasa por varias rondas de revisión termina valiendo mucho menos de lo que se firmó.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "La marca envía un brief, se queda sin tocar un rato, y eventualmente se escribe algo que no satisface a ninguna de las dos partes.",
+        "assisted": "Entra un brief y salen tres variaciones de guion — formato probado, afirmaciones del producto verificadas, la voz propia del creador intacta — y el patrocinador elige una.",
+        "autonomous": "Un trato firmado dispara automáticamente variaciones guionizadas construidas desde el brief más los formatos de mejor rendimiento del propio creador, con personas encargándose solo de la aprobación final, no de redactar."
+      },
+      "how_to_run": "Envía tres opciones y no una — un patrocinador que elige entre alternativas aprueba más rápido que uno al que le piden juzgar una sola toma en frío. Ancla cada guion en un formato que los propios datos del creador ya prueban que funciona — la marca pagó por esa audiencia específica, y la audiencia llegó por ese formato específico. No dejes que el brief aplane la voz del creador — una pieza patrocinada que suena a anuncio rinde como anuncio, lo que al final no le sirve a nadie que pagó por ella."
+    },
+    "marketing--approval-docs": {
+      "name": "Documentos de Aprobación",
+      "what_it_does": "Producir documentos formateados y seguros para marca listos para la firma del patrocinador.",
+      "replaces": "Versiones de guion dispersas entre correo y chat, más tiempo real por trato gastado solo en formatear — multiplicado por cada revisión extra que el propio desorden provoca.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "La versión tres vive en un correo, la versión cuatro en una app de chat, y la marca en realidad aprobó la versión dos.",
+        "assisted": "Un guion fijo se coloca en un documento limpio y seguro para marca — nombrado consistente, estructura correcta — listo para que un patrocinador lo firme.",
+        "autonomous": "Un guion final genera automáticamente su propio documento de aprobación, archivado bajo la marca correcta, compartido con el acceso mínimo necesario, con cada revisión actualizando un solo archivo canónico."
+      },
+      "how_to_run": "Mantén exactamente un documento canónico por trato, con ediciones ocurriendo dentro de ese documento y nunca en el chat — todo el trabajo aquí es eliminar la confusión de versiones. Un nombrado consistente y un formato limpio también venden en silencio — los patrocinadores juzgan profesionalismo desde el papeleo mismo, y documentos ordenados ayudan a ganar el siguiente trato. Evita compartir de más — limita el acceso al archivo relevante, no a todo un drive compartido."
+    },
+    "marketing--image-generation": {
+      "name": "Generación de Imágenes",
+      "what_it_does": "Generar imágenes con marca a partir de una biblioteca de referencia.",
+      "replaces": "Fotografía de stock que se lee exactamente como lo que es, o una tarifa considerable por imagen a un diseñador para visuales de marca rutinarios.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Una herramienta de diseño abierta a las 11 de la noche.",
+        "assisted": "Las imágenes con marca se generan desde una biblioteca de referencia — el lenguaje visual existente, aprendido y reproducido.",
+        "autonomous": "Cada publicación que entra a la cola recibe opciones visuales con marca generadas automáticamente junto con su copy."
+      },
+      "how_to_run": "La biblioteca de referencia es lo que hace esto defendible — aliméntala con visuales fuertes existentes y fotos de identidad para que el resultado se mantenga inconfundiblemente ligado a la marca. Dos skills separadas cubren esto — imágenes generales de marca, e imágenes personales con personaje consistente."
+    },
+    "marketing--thumbnail-cover-design": {
+      "name": "Diseño de Miniaturas y Portadas",
+      "what_it_does": "Producir miniaturas y portadas que detienen el scroll y ganan el clic.",
+      "replaces": "El clic perdido antes de que alguien lea una sola palabra — la mayoría del contenido muere por una miniatura débil, no por contenido débil detrás de ella.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Tomar un fotograma al azar del video y esperar que funcione como portada.",
+        "assisted": "Se generan variantes de miniatura y portada ajustadas al gancho, manteniéndose dentro de marca, listas para probarse entre sí.",
+        "autonomous": "Las portadas se generan por publicación directo desde el gancho, con los patrones visuales ganadores retroalimentados desde datos de rendimiento."
+      },
+      "how_to_run": "La miniatura funciona como el anuncio del contenido mismo. La skill de base produce portadas que detienen el scroll, dentro de marca, y prueba variantes — combínala con minería de rendimiento para que las portadas ganadoras enseñen el patrón al siguiente lote."
+    },
+    "marketing--ad-creative": {
+      "name": "Creatividad Publicitaria",
+      "what_it_does": "Generar e iterar variaciones de anuncio pagado — ganchos, ángulos, formatos.",
+      "replaces": "El cuello de botella creativo sentado en cada cuenta pagada — un solo anuncio sin variación, perdiendo efectividad en silencio mientras nadie lo nota.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Un diseñador produce un anuncio a la semana, y nunca se prueba realmente nada contra nada más.",
+        "assisted": "Se generan variaciones de gancho, ángulo y formato a partir de anuncios ganadores existentes, listas para lanzarse como lote de prueba.",
+        "autonomous": "Se genera y encola creatividad fresca de forma continua, rotando antes de que llegue la fatiga y aprendiendo de datos reales de gasto."
+      },
+      "how_to_run": "La adquisición pagada suele ganarse por volumen creativo, no ajustando pujas. La skill de base convierte anuncios ganadores existentes en ángulos y formatos nuevos — el mismo motor de fondo que marca la fatiga creativa en la mayoría de los dashboards de plataformas publicitarias."
+    },
+    "marketing--clip-extraction": {
+      "name": "Extracción de Clips",
+      "what_it_does": "Recortar grabaciones largas en clips cortos que valen la pena por sí solos.",
+      "replaces": "Una tarifa recurrente a una agencia de clips, o un editor cobrando horas solo por ver material. Un solo webinar de una hora suele contener varios clips publicables que en su mayoría quedan sin ver en una carpeta de grabaciones.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "La intención de recortar un webinar pasado, reemplazada en silencio por la intención de recortar el siguiente.",
+        "assisted": "Las grabaciones largas se transcriben y escanean en busca de momentos independientes — afirmaciones fuertes, historias, respuestas directas — recortados y subtitulados para revisión.",
+        "autonomous": "Cualquier grabación larga que llega dispara automáticamente la extracción, y los clips ordenados llegan ya subtitulados y en cola sin que nadie lo pida."
+      },
+      "how_to_run": "Trabaja desde la transcripción y no desde la línea de tiempo cruda — leer una transcripción de una hora toma unos minutos, verla toma una hora. Un clip solo se gana la publicación si funciona sin ningún contexto alrededor — una afirmación completa, una historia completa, o una respuesta completa por sí sola. No persigas volumen por sí mismo — un puñado de clips mediocres de una grabación entrena a la audiencia a empezar a saltarse la cuenta; publica solo los que realmente se sostienen solos."
+    },
+    "marketing--publishing": {
+      "name": "Publicación",
+      "what_it_does": "Programar y publicar contenido en plataformas a través de sus APIs.",
+      "replaces": "La tarea diaria de publicar que sobrevive justo hasta la primera semana genuinamente ocupada. La inconsistencia mata en silencio un volante de contenido — audiencias y algoritmos por igual olvidan más rápido de lo que la mayoría espera.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Sacar el teléfono, abrir la app, pegar, publicar, repetir por plataforma — cuando se acuerda hacerlo.",
+        "assisted": "El contenido aprobado se programa y publica en plataformas a través de sus APIs, con la cola mostrando qué sale cuándo y marcando cualquier vacío.",
+        "autonomous": "Un pipeline completo corre creación, luego descripción, luego cola, luego publicación en un ritmo fijo; una persona cura la cola y el sistema nunca se salta un día."
+      },
+      "how_to_run": "Publica a través de las APIs oficiales de plataforma y no con automatización de navegador — las APIs son tanto el camino estable como el que no arriesga la cuenta. Construye la cola con una reserva visible de contenido aprobado por delante — saber que hay un colchón cómodo guardado cambia genuinamente qué tan relajado se siente el proceso de creación. No pases directo a piloto automático total el primer día — corre cola-más-aprobación por al menos un mes antes de dejar que algo se publique sin revisión."
+    },
+    "marketing--brand-voice-taste": {
+      "name": "Voz de Marca y Criterio",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "marketing--content-strategy-bets": {
+      "name": "Estrategia de Contenido y Apuestas",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "marketing--sponsor-relationships": {
+      "name": "Relaciones con Patrocinadores",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "marketing--final-publish-approval": {
+      "name": "Aprobación Final de Publicación",
       "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
