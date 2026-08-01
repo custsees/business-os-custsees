@@ -151,17 +151,22 @@ export function FanView({ focusedIdx, scaleA, onRise }: FanViewProps) {
         </svg>
       </div>
 
-      {/* Root Node */}
+      {/* Department Central Core Node */}
       <div 
         onClick={(e) => {
           e.stopPropagation()
           onRise?.()
         }}
-        className="pointer-events-auto absolute left-1/2 top-1/2 z-20 -ml-[40px] -mt-[40px] flex h-[80px] w-[80px] cursor-pointer items-center justify-center rounded-full border-[3px] border-background shadow-2xl transition-transform duration-200 hover:scale-110"
+        className="pointer-events-auto absolute left-1/2 top-1/2 z-20 -ml-[45px] -mt-[45px] flex h-[90px] w-[90px] cursor-pointer flex-col items-center justify-center rounded-full border-[3px] border-background shadow-2xl transition-all duration-200 hover:scale-110 active:scale-95"
         style={{ backgroundColor: dept.color }}
-        title="Click para volver a Vista General / Return to Sky View"
+        title={`${dept.name} — Click para volver a Vista General`}
       >
-        <span className="font-serif text-sm font-bold text-background uppercase">{t('root')}</span>
+        <span className="px-1 text-center font-serif text-xs font-bold leading-tight text-background uppercase tracking-wider">
+          {dept.name}
+        </span>
+        <span className="mt-0.5 text-[8px] font-mono font-medium text-background/80 uppercase">
+          ← Volver
+        </span>
       </div>
 
       {/* Job Nodes */}
