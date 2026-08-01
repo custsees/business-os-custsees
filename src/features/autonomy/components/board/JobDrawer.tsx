@@ -1,0 +1,296 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { useTranslations } from 'next-intl'
+import { X, Loader2 } from 'lucide-react'
+import { getJobIcon } from '../../lib/icon-registry'
+import { departmentColorVar } from '../../lib/department-color'
+import type { Job, Department } from '../../data'
+import type { AutonomyJobState, AutonomyStatus } from '../../types'
+import { AUTONOMY_STATUSES } from '../../types'
+import { DrawerLabel } from './DrawerLabel'
+import { Ladder } from './Ladder'
+import { Pips } from './Pips'
+
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+interface JobDrawerProps {
+  job: Job
+  department: Department | undefined
+  state: AutonomyJobState | undefined
+  canEdit: boolean
+  onClose: () => void
+  onSetStatus: (status: AutonomyStatus, opts?: { selfReported?: boolean }) => Promise<void> | void
+  onSetNotes: (notes: string) => Promise<void> | void
+}
+
+export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatus, onSetNotes }: JobDrawerProps) {
+  const t = useTranslations('autonomy.board')
+  const panelRef = useRef<HTMLDivElement>(null)
+  const previouslyFocused = useRef<HTMLElement | null>(null)
+  const [notesDraft, setNotesDraft] = useState(state?.notes ?? '')
+  const [savingNotes, setSavingNotes] = useState(false)
+  const [confirmingLive, setConfirmingLive] = useState(false)
+
+  useEffect(() => setNotesDraft(state?.notes ?? ''), [state?.notes, job.id])
+
+  useEffect(() => {
+    previouslyFocused.current = document.activeElement as HTMLElement | null
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    panelRef.current?.focus()
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        onClose()
+        return
+      }
+      if (e.key !== 'Tab' || !panelRef.current) return
+      const focusable = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
+      if (focusable.length === 0) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', onKeyDown)
+      previouslyFocused.current?.focus()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [job.id])
+
+  const Icon = getJobIcon(job.icon)
+  const isAlwaysOn = job.presentation === 'always_on'
+  const status = state?.status ?? 'not_started'
+  const showStagedSections = !isAlwaysOn
+  const showWhyHuman = job.why_it_stays_human.length > 0
+
+  async function handleStatusChange(next: AutonomyStatus) {
+    if (next === 'live' && !state?.linkedRef) {
+      setConfirmingLive(true)
+      return
+    }
+    await onSetStatus(next)
+  }
+
+  async function confirmSelfReportedLive() {
+    setConfirmingLive(false)
+    await onSetStatus('live', { selfReported: true })
+  }
+
+  async function handleNotesBlur() {
+    if (notesDraft === (state?.notes ?? '')) return
+    setSavingNotes(true)
+    try {
+      await onSetNotes(notesDraft)
+    } finally {
+      setSavingNotes(false)
+    }
+  }
+
+  return createPortal(
+    <div className="fixed inset-0 z-[110] flex justify-end">
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={onClose} aria-hidden="true" />
+      <div
+        ref={panelRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="autonomy-drawer-title"
+        className="relative h-full w-full max-w-[420px] bg-card border-l border-border shadow-elevation-lg outline-none flex flex-col overflow-hidden motion-safe:animate-[slide-in-right_0.2s_ease-out]"
+      >
+        <div className="flex items-start gap-3 p-4 border-b border-border-subtle">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('close')}
+            className="icon-btn-ghost size-8 shrink-0"
+          >
+            <X size={16} />
+          </button>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <span
+                className="flex size-8 shrink-0 items-center justify-center rounded-[9px] border border-border-default"
+                style={{ background: 'color-mix(in srgb, ' + departmentColorVar(job.department) + ' 15%, transparent)' }}
+              >
+                <Icon size={16} style={{ color: departmentColorVar(job.department) }} aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <div className="text-[11px] uppercase tracking-wide text-muted/70 truncate">{department?.name}</div>
+                <h2 id="autonomy-drawer-title" className="text-[19px] font-bold tracking-[-0.02em] text-foreground truncate">
+                  {job.name}
+                </h2>
+              </div>
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              <span className="chip text-[11px] font-medium px-2 py-1 rounded-md bg-card-hover text-foreground/80">
+                {t(`autonomyLevel.${job.autonomy}`)}
+              </span>
+              {isAlwaysOn ? (
+                <span className="chip text-[11px] font-medium px-2 py-1 rounded-md bg-card-hover text-muted">{t('ongoing')}</span>
+              ) : (
+                <span className="chip text-[11px] font-medium px-2 py-1 rounded-md bg-card-hover text-muted inline-flex items-center gap-1.5">
+                  {job.wave} · {job.stage} <Pips n={job.wave} />
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-4 space-y-5">
+          {showStagedSections && job.replaces && (
+            <section className="rounded-lg border border-border-subtle bg-card-hover/60 p-3">
+              <DrawerLabel>{t('replaces')}</DrawerLabel>
+              <p className="text-xs text-foreground/85 leading-relaxed">{job.replaces}</p>
+            </section>
+          )}
+
+          <section>
+            <DrawerLabel>{t('whatItDoes')}</DrawerLabel>
+            <p className="text-xs text-muted/90 leading-relaxed">{job.what_it_does}</p>
+          </section>
+
+          {showWhyHuman && (
+            <section>
+              <DrawerLabel>{t('whyStaysHuman')}</DrawerLabel>
+              <p className="text-xs text-muted/90 leading-relaxed">{job.why_it_stays_human}</p>
+            </section>
+          )}
+
+          {showStagedSections && (
+            <section>
+              <Ladder ladder={job.ladder} currentRung={job.current_rung} />
+            </section>
+          )}
+
+          <section>
+            <DrawerLabel>
+              {isAlwaysOn ? t('skillsOwnedByPerson') : job.autonomy === 'assisted' ? t('skillsAssist') : t('skillsTitle')}
+            </DrawerLabel>
+            {job.skill_names.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5">
+                {job.skill_names.map((name) => (
+                  <span key={name} className="chip text-[11px] font-medium px-2 py-1 rounded-md bg-card-hover text-muted">
+                    {name}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-muted/70">{t('personOwnsThis')}</p>
+            )}
+          </section>
+
+          {showStagedSections && job.tools.length > 0 && (
+            <section>
+              <DrawerLabel>{t('tools')}</DrawerLabel>
+              <div className="flex flex-wrap gap-1.5">
+                {job.tools.map((tool) => (
+                  <span key={tool} className="chip text-[11px] font-medium px-2 py-1 rounded-md bg-card-hover text-muted">
+                    {tool}
+                  </span>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {showStagedSections && job.how_to_run && (
+            <section>
+              <DrawerLabel>{t('howToRun')}</DrawerLabel>
+              <p className="text-xs text-muted/90 leading-relaxed">{job.how_to_run}</p>
+            </section>
+          )}
+
+          <section className="rounded-lg border border-border-subtle p-3">
+            <DrawerLabel>{t('yourStatus')}</DrawerLabel>
+            {canEdit ? (
+              <div className="flex flex-wrap gap-1.5">
+                {AUTONOMY_STATUSES.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => void handleStatusChange(s)}
+                    aria-pressed={status === s}
+                    className={`text-[11px] font-medium px-2.5 py-1.5 rounded-md border transition-colors ${
+                      status === s
+                        ? 'bg-primary text-white border-primary'
+                        : 'border-border-default text-muted hover:text-foreground/85 hover:bg-card-hover'
+                    }`}
+                  >
+                    {t(`status.${s}`)}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-foreground/80">{t(`status.${status}`)}</p>
+            )}
+            {status === 'live' && state?.selfReported && (
+              <p className="mt-2 text-[11px] text-warning">{t('selfReportedHint')}</p>
+            )}
+
+            {confirmingLive && (
+              <div className="mt-2.5 rounded-md border border-warning/30 bg-warning/5 p-2.5">
+                <p className="text-[11px] text-foreground/85">{t('confirmLiveNoLink')}</p>
+                <div className="mt-2 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void confirmSelfReportedLive()}
+                    className="text-[11px] font-medium px-2 py-1 rounded-md bg-primary text-white"
+                  >
+                    {t('markLiveAnyway')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingLive(false)}
+                    className="text-[11px] font-medium px-2 py-1 rounded-md text-muted hover:text-foreground/85"
+                  >
+                    {t('cancel')}
+                  </button>
+                </div>
+              </div>
+            )}
+          </section>
+
+          <section>
+            <DrawerLabel>{t('yourNotes')}</DrawerLabel>
+            {canEdit ? (
+              <div className="relative">
+                <textarea
+                  value={notesDraft}
+                  onChange={(e) => setNotesDraft(e.target.value)}
+                  onBlur={() => void handleNotesBlur()}
+                  rows={3}
+                  placeholder={t('notesPlaceholder')}
+                  className="w-full rounded-lg border border-border-subtle bg-background px-2.5 py-2 text-xs text-foreground placeholder:text-muted/50 focus:outline-none focus:ring-2 focus:ring-primary/40 resize-none"
+                />
+                {savingNotes && <Loader2 size={12} className="absolute right-2 top-2 animate-spin text-muted" />}
+              </div>
+            ) : (
+              <p className="text-xs text-foreground/80 whitespace-pre-wrap">{state?.notes || t('noNotes')}</p>
+            )}
+          </section>
+
+          <section>
+            <DrawerLabel>{t('implementedBy')}</DrawerLabel>
+            {state?.linkedRef ? (
+              <p className="text-xs text-foreground/85">{state.linkedLabel ?? state.linkedRef}</p>
+            ) : (
+              <p className="text-xs text-muted/60">{t('notLinkedYet')}</p>
+            )}
+          </section>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  )
+}

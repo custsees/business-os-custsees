@@ -144,7 +144,8 @@
       "skills": [
         "icp-strategist"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Target"
     },
     {
       "id": "sales--market-mapping",
@@ -161,7 +162,8 @@
       "tools": [
         "Exa",
         "Apollo"
-      ]
+      ],
+      "icon": "Target"
     },
     {
       "id": "sales--database-mining",
@@ -177,7 +179,8 @@
       ],
       "tools": [
         "Apollo"
-      ]
+      ],
+      "icon": "Database"
     },
     {
       "id": "sales--web-maps-scraping",
@@ -193,7 +196,8 @@
       ],
       "tools": [
         "Apify"
-      ]
+      ],
+      "icon": "Globe"
     },
     {
       "id": "sales--social-mining",
@@ -210,7 +214,8 @@
       "tools": [
         "Apify",
         "HeyReach"
-      ]
+      ],
+      "icon": "Users"
     },
     {
       "id": "sales--list-building",
@@ -224,7 +229,8 @@
       "skills": [
         "lead-sourcing-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "ListChecks"
     },
     {
       "id": "sales--contact-enrichment",
@@ -241,7 +247,8 @@
       "tools": [
         "Apollo",
         "Apify"
-      ]
+      ],
+      "icon": "Search"
     },
     {
       "id": "sales--email-verification",
@@ -257,7 +264,8 @@
       ],
       "tools": [
         "Instantly"
-      ]
+      ],
+      "icon": "Search"
     },
     {
       "id": "sales--account-enrichment",
@@ -274,7 +282,8 @@
       "tools": [
         "Exa",
         "Firecrawl"
-      ]
+      ],
+      "icon": "Search"
     },
     {
       "id": "sales--fit-scoring",
@@ -288,7 +297,8 @@
       "skills": [
         "lead-scoring-analyst"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Search"
     },
     {
       "id": "sales--personalization-research",
@@ -305,7 +315,8 @@
       "tools": [
         "Exa",
         "Firecrawl"
-      ]
+      ],
+      "icon": "UserSearch"
     },
     {
       "id": "sales--cold-email-drafting",
@@ -319,7 +330,8 @@
       "skills": [
         "cold-email-copywriter"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "PenLine"
     },
     {
       "id": "sales--linkedin-messaging",
@@ -333,7 +345,8 @@
       "skills": [
         "linkedin-outreach-specialist"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "MessageSquare"
     },
     {
       "id": "sales--proof-matching",
@@ -347,7 +360,8 @@
       "skills": [
         "case-study-curator"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "BadgeCheck"
     },
     {
       "id": "sales--cold-call-scripting",
@@ -361,7 +375,8 @@
       "skills": [
         "outbound-scriptwriter"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Phone"
     },
     {
       "id": "sales--video-prospecting",
@@ -375,7 +390,8 @@
       "skills": [
         "outbound-scriptwriter"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Video"
     },
     {
       "id": "sales--campaign-orchestration",
@@ -389,7 +405,8 @@
       "skills": [
         "campaign-operations-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Workflow"
     },
     {
       "id": "sales--campaign-launch",
@@ -406,7 +423,8 @@
       "tools": [
         "Instantly",
         "HeyReach"
-      ]
+      ],
+      "icon": "Rocket"
     },
     {
       "id": "sales--send-optimization",
@@ -420,7 +438,8 @@
       "skills": [
         "campaign-operations-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Send"
     },
     {
       "id": "deals--reply-classification",
@@ -434,7 +453,8 @@
       "skills": [
         "outbound-inbox-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Inbox"
     },
     {
       "id": "deals--hot-lead-routing",
@@ -450,7 +470,8 @@
       ],
       "tools": [
         "Attio"
-      ]
+      ],
+      "icon": "ArrowRightCircle"
     },
     {
       "id": "deals--meeting-booking",
@@ -466,7 +487,8 @@
       ],
       "tools": [
         "Cal.com"
-      ]
+      ],
+      "icon": "CalendarClock"
     },
     {
       "id": "deals--referral-capture",
@@ -480,7 +502,8 @@
       "skills": [
         "inbound-response-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Share2"
     },
     {
       "id": "deals--speed-to-lead",
@@ -494,7 +517,8 @@
       "skills": [
         "inbound-response-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Zap"
     },
     {
       "id": "deals--lead-qualification",
@@ -508,7 +532,8 @@
       "skills": [
         "inbound-response-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Zap"
     },
     {
       "id": "deals--comment-cta-fulfillment",
@@ -525,7 +550,8 @@
       "tools": [
         "Instagram",
         "API"
-      ]
+      ],
+      "icon": "MessageCircle"
     },
     {
       "id": "deals--inbox-triage",
@@ -539,7 +565,8 @@
       "skills": [
         "inbound-response-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Mail"
     },
     {
       "id": "deals--pre-call-briefing",
@@ -556,7 +583,8 @@
       "tools": [
         "Fireflies",
         "Attio"
-      ]
+      ],
+      "icon": "Handshake"
     },
     {
       "id": "deals--call-capture",
@@ -572,7 +600,8 @@
       ],
       "tools": [
         "Fireflies"
-      ]
+      ],
+      "icon": "Phone"
     },
     {
       "id": "deals--post-call-debrief",
@@ -586,7 +615,8 @@
       "skills": [
         "deal-debrief-analyst"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "ClipboardList"
     },
     {
       "id": "deals--follow-up-drafting",
@@ -600,7 +630,8 @@
       "skills": [
         "deal-debrief-analyst"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "ClipboardList"
     },
     {
       "id": "deals--demo-prototyping",
@@ -614,7 +645,8 @@
       "skills": [
         "solutions-engineer"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "FlaskConical"
     },
     {
       "id": "deals--proposal-generation",
@@ -628,7 +660,8 @@
       "skills": [
         "proposal-writer"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "FileText"
     },
     {
       "id": "deals--deal-room-assembly",
@@ -642,7 +675,8 @@
       "skills": [
         "deal-room-producer"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Presentation"
     },
     {
       "id": "deals--pricing-support",
@@ -656,7 +690,8 @@
       "skills": [
         "pricing-analyst"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "DollarSign"
     },
     {
       "id": "deals--crm-hygiene",
@@ -672,7 +707,8 @@
       ],
       "tools": [
         "Attio"
-      ]
+      ],
+      "icon": "Database"
     },
     {
       "id": "deals--pipeline-reporting",
@@ -686,7 +722,8 @@
       "skills": [
         "pipeline-operations-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "BarChart3"
     },
     {
       "id": "deals--reactivation",
@@ -700,7 +737,8 @@
       "skills": [
         "reactivation-specialist"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "RefreshCw"
     },
     {
       "id": "marketing--performance-mining",
@@ -714,7 +752,8 @@
       "skills": [
         "content-performance-analyst"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "BarChart3"
     },
     {
       "id": "marketing--trend-monitoring",
@@ -730,7 +769,8 @@
       ],
       "tools": [
         "Exa"
-      ]
+      ],
+      "icon": "Radar"
     },
     {
       "id": "marketing--competitor-analysis",
@@ -748,7 +788,8 @@
       "tools": [
         "Apify",
         "Deepgram"
-      ]
+      ],
+      "icon": "Search"
     },
     {
       "id": "marketing--audience-analysis",
@@ -762,7 +803,8 @@
       "skills": [
         "content-performance-analyst"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Megaphone"
     },
     {
       "id": "marketing--hook-writing",
@@ -776,7 +818,8 @@
       "skills": [
         "creative-strategist"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Sparkles"
     },
     {
       "id": "marketing--script-writing",
@@ -790,7 +833,8 @@
       "skills": [
         "scriptwriter"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "FileEdit"
     },
     {
       "id": "marketing--caption-writing",
@@ -804,7 +848,8 @@
       "skills": [
         "social-copywriter"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Captions"
     },
     {
       "id": "marketing--carousel-production",
@@ -818,7 +863,8 @@
       "skills": [
         "carousel-designer"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Image"
     },
     {
       "id": "marketing--video-production",
@@ -834,7 +880,8 @@
       ],
       "tools": [
         "Remotion"
-      ]
+      ],
+      "icon": "Video"
     },
     {
       "id": "marketing--landing-page-copy",
@@ -848,7 +895,8 @@
       "skills": [
         "conversion-copywriter"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "LayoutTemplate"
     },
     {
       "id": "marketing--deck-production",
@@ -862,7 +910,8 @@
       "skills": [
         "presentation-designer"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Presentation"
     },
     {
       "id": "marketing--cross-platform-adaptation",
@@ -876,7 +925,8 @@
       "skills": [
         "content-repurposing-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Repeat"
     },
     {
       "id": "marketing--lead-magnet-builds",
@@ -890,7 +940,8 @@
       "skills": [
         "lead-magnet-producer"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Magnet"
     },
     {
       "id": "marketing--newsletter-broadcast",
@@ -907,7 +958,8 @@
       "tools": [
         "Beehiiv",
         "Resend"
-      ]
+      ],
+      "icon": "Mail"
     },
     {
       "id": "marketing--seo-geo",
@@ -921,7 +973,8 @@
       "skills": [
         "seo-engineer"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Globe2"
     },
     {
       "id": "marketing--og-share-surface",
@@ -935,7 +988,8 @@
       "skills": [
         "seo-engineer"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Globe2"
     },
     {
       "id": "marketing--deal-scripting",
@@ -949,7 +1003,8 @@
       "skills": [
         "brand-deal-producer"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Phone"
     },
     {
       "id": "marketing--approval-docs",
@@ -966,7 +1021,8 @@
       "tools": [
         "Google",
         "Docs"
-      ]
+      ],
+      "icon": "Handshake"
     },
     {
       "id": "operations--kickoff-pack",
@@ -980,7 +1036,8 @@
       "skills": [
         "client-onboarding-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Sparkles"
     },
     {
       "id": "operations--project-scaffolding",
@@ -994,7 +1051,8 @@
       "skills": [
         "client-onboarding-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Sparkles"
     },
     {
       "id": "operations--document-extraction",
@@ -1008,7 +1066,8 @@
       "skills": [
         "document-extraction-engineer"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "FileScan"
     },
     {
       "id": "operations--integration-builds",
@@ -1024,7 +1083,8 @@
       ],
       "tools": [
         "Inngest"
-      ]
+      ],
+      "icon": "Plug"
     },
     {
       "id": "operations--portal-provisioning",
@@ -1038,7 +1098,8 @@
       "skills": [
         "client-portal-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "LayoutDashboard"
     },
     {
       "id": "operations--cost-usage-tracking",
@@ -1052,7 +1113,8 @@
       "skills": [
         "reliability-engineer"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Settings2"
     },
     {
       "id": "operations--status-updates",
@@ -1066,7 +1128,8 @@
       "skills": [
         "delivery-status-reporter"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Settings2"
     },
     {
       "id": "operations--meeting-follow-ups",
@@ -1082,7 +1145,8 @@
       ],
       "tools": [
         "Fireflies"
-      ]
+      ],
+      "icon": "ClipboardList"
     },
     {
       "id": "operations--portal-sync",
@@ -1096,7 +1160,8 @@
       "skills": [
         "client-portal-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "LayoutDashboard"
     },
     {
       "id": "operations--transcript-processing",
@@ -1110,7 +1175,8 @@
       "skills": [
         "meeting-intelligence-engineer"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Settings2"
     },
     {
       "id": "operations--context-maintenance",
@@ -1124,7 +1190,8 @@
       "skills": [
         "company-knowledge-base"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Settings2"
     },
     {
       "id": "intelligence--company-deep-dive",
@@ -1141,7 +1208,8 @@
       "tools": [
         "Exa",
         "Firecrawl"
-      ]
+      ],
+      "icon": "Search"
     },
     {
       "id": "intelligence--tech-stack-detection",
@@ -1155,7 +1223,8 @@
       "skills": [
         "company-research-analyst"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Search"
     },
     {
       "id": "intelligence--funding-financials-lookup",
@@ -1171,7 +1240,8 @@
       ],
       "tools": [
         "Exa"
-      ]
+      ],
+      "icon": "Search"
     },
     {
       "id": "intelligence--person-research",
@@ -1185,7 +1255,8 @@
       "skills": [
         "prospect-research-analyst"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "UserSearch"
     },
     {
       "id": "intelligence--competitor-teardown",
@@ -1199,7 +1270,8 @@
       "skills": [
         "competitive-intelligence-analyst"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Search"
     },
     {
       "id": "intelligence--vertical-analysis",
@@ -1213,7 +1285,8 @@
       "skills": [
         "vertical-analyst"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Target"
     },
     {
       "id": "intelligence--pricing-research",
@@ -1227,7 +1300,8 @@
       "skills": [
         "competitive-intelligence-analyst"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "DollarSign"
     },
     {
       "id": "intelligence--tam-market-sizing",
@@ -1244,7 +1318,8 @@
       "tools": [
         "Exa",
         "Apollo"
-      ]
+      ],
+      "icon": "Target"
     },
     {
       "id": "intelligence--alert-routing",
@@ -1258,7 +1333,8 @@
       "skills": [
         "signal-monitoring-analyst"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Radar"
     },
     {
       "id": "intelligence--research-reports",
@@ -1272,7 +1348,8 @@
       "skills": [
         "research-reporter"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "BarChart3"
     },
     {
       "id": "intelligence--data-visualization",
@@ -1286,7 +1363,8 @@
       "skills": [
         "business-data-analyst"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Image"
     },
     {
       "id": "intelligence--adversarial-verification",
@@ -1300,7 +1378,8 @@
       "skills": [
         "red-team-reviewer"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "FileSearch"
     },
     {
       "id": "customer--faq-self-serve",
@@ -1315,7 +1394,8 @@
         "support-answerer",
         "help-content-writer"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "HelpCircle"
     },
     {
       "id": "customer--macro-authoring",
@@ -1329,7 +1409,8 @@
       "skills": [
         "support-operations-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "HelpCircle"
     },
     {
       "id": "customer--onboarding-journeys",
@@ -1343,7 +1424,8 @@
       "skills": [
         "customer-success-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Sparkles"
     },
     {
       "id": "customer--qbr-prep",
@@ -1357,7 +1439,8 @@
       "skills": [
         "customer-success-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "FileBarChart"
     },
     {
       "id": "customer--engagement-replies",
@@ -1371,7 +1454,8 @@
       "skills": [
         "community-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Users"
     },
     {
       "id": "back-office--invoice-generation",
@@ -1385,7 +1469,8 @@
       "skills": [
         "billing-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Receipt"
     },
     {
       "id": "back-office--payment-tracking",
@@ -1402,7 +1487,8 @@
       "tools": [
         "Stripe",
         "Wise"
-      ]
+      ],
+      "icon": "CircleDollarSign"
     },
     {
       "id": "back-office--revenue-reporting",
@@ -1416,7 +1502,8 @@
       "skills": [
         "financial-reporting-analyst"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "BarChart3"
     },
     {
       "id": "back-office--goal-pacing",
@@ -1430,7 +1517,8 @@
       "skills": [
         "financial-reporting-analyst"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "BarChart3"
     },
     {
       "id": "back-office--budget-tracking",
@@ -1446,7 +1534,8 @@
       ],
       "tools": [
         "Xero"
-      ]
+      ],
+      "icon": "Wallet"
     },
     {
       "id": "back-office--crm-sync",
@@ -1462,7 +1551,8 @@
       ],
       "tools": [
         "Attio"
-      ]
+      ],
+      "icon": "Database"
     },
     {
       "id": "back-office--document-filing-retrieval",
@@ -1476,7 +1566,8 @@
       "skills": [
         "records-administrator"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Database"
     },
     {
       "id": "back-office--calendar-management",
@@ -1492,7 +1583,8 @@
       ],
       "tools": [
         "Cal.com"
-      ]
+      ],
+      "icon": "CalendarClock"
     },
     {
       "id": "back-office--email-triage",
@@ -1506,7 +1598,8 @@
       "skills": [
         "inbox-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Mail"
     },
     {
       "id": "back-office--onboarding-training",
@@ -1520,7 +1613,8 @@
       "skills": [
         "talent-coordinator"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Sparkles"
     },
     {
       "id": "sales--trigger-detection",
@@ -1537,7 +1631,8 @@
       "tools": [
         "Exa",
         "Apify"
-      ]
+      ],
+      "icon": "Target"
     },
     {
       "id": "sales--lookalike-modeling",
@@ -1553,7 +1648,8 @@
       ],
       "tools": [
         "Apollo"
-      ]
+      ],
+      "icon": "Target"
     },
     {
       "id": "sales--deliverability",
@@ -1569,7 +1665,8 @@
       ],
       "tools": [
         "Instantly"
-      ]
+      ],
+      "icon": "Send"
     },
     {
       "id": "deals--objection-response",
@@ -1583,7 +1680,8 @@
       "skills": [
         "outbound-inbox-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "ShieldQuestion"
     },
     {
       "id": "deals--objection-library",
@@ -1599,7 +1697,8 @@
       ],
       "tools": [
         "Fireflies"
-      ]
+      ],
+      "icon": "ShieldQuestion"
     },
     {
       "id": "deals--agreement-drafting",
@@ -1613,7 +1712,8 @@
       "skills": [
         "contracts-coordinator"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "FileText"
     },
     {
       "id": "deals--forecasting",
@@ -1627,7 +1727,8 @@
       "skills": [
         "pipeline-operations-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "TrendingUp"
     },
     {
       "id": "marketing--image-generation",
@@ -1644,7 +1745,8 @@
       ],
       "tools": [
         "FAL"
-      ]
+      ],
+      "icon": "Image"
     },
     {
       "id": "marketing--thumbnail-cover-design",
@@ -1660,7 +1762,8 @@
       ],
       "tools": [
         "FAL"
-      ]
+      ],
+      "icon": "Image"
     },
     {
       "id": "marketing--ad-creative",
@@ -1676,7 +1779,8 @@
       ],
       "tools": [
         "FAL"
-      ]
+      ],
+      "icon": "Image"
     },
     {
       "id": "marketing--clip-extraction",
@@ -1692,7 +1796,8 @@
       ],
       "tools": [
         "Deepgram"
-      ]
+      ],
+      "icon": "Repeat"
     },
     {
       "id": "marketing--publishing",
@@ -1708,7 +1813,8 @@
       ],
       "tools": [
         "Zernio"
-      ]
+      ],
+      "icon": "UploadCloud"
     },
     {
       "id": "operations--access-collection",
@@ -1722,7 +1828,8 @@
       "skills": [
         "client-onboarding-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Sparkles"
     },
     {
       "id": "operations--data-migration",
@@ -1738,7 +1845,8 @@
       ],
       "tools": [
         "Inngest"
-      ]
+      ],
+      "icon": "Database"
     },
     {
       "id": "operations--qa-verification",
@@ -1752,7 +1860,8 @@
       "skills": [
         "qa-engineer"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "FileSearch"
     },
     {
       "id": "operations--agent-evaluation",
@@ -1766,7 +1875,8 @@
       "skills": [
         "qa-engineer"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Settings2"
     },
     {
       "id": "operations--monitoring-alerting",
@@ -1782,7 +1892,8 @@
       ],
       "tools": [
         "Inngest"
-      ]
+      ],
+      "icon": "Radar"
     },
     {
       "id": "operations--incident-response",
@@ -1796,7 +1907,8 @@
       "skills": [
         "reliability-engineer"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Settings2"
     },
     {
       "id": "operations--handoff-docs",
@@ -1810,7 +1922,8 @@
       "skills": [
         "playbook-writer"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Settings2"
     },
     {
       "id": "intelligence--buying-committee-mapping",
@@ -1824,7 +1937,8 @@
       "skills": [
         "relationship-mapper"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Users2"
     },
     {
       "id": "intelligence--warm-path-finding",
@@ -1838,7 +1952,8 @@
       "skills": [
         "relationship-mapper"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Waypoints"
     },
     {
       "id": "intelligence--account-monitoring",
@@ -1855,7 +1970,8 @@
       "tools": [
         "Exa",
         "Firecrawl"
-      ]
+      ],
+      "icon": "Radar"
     },
     {
       "id": "intelligence--news-mention-tracking",
@@ -1871,7 +1987,8 @@
       ],
       "tools": [
         "Exa"
-      ]
+      ],
+      "icon": "Radar"
     },
     {
       "id": "customer--ticket-triage",
@@ -1885,7 +2002,8 @@
       "skills": [
         "support-operations-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Inbox"
     },
     {
       "id": "customer--escalations",
@@ -1899,7 +2017,8 @@
       "skills": [
         "support-operations-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "AlertTriangle"
     },
     {
       "id": "customer--health-scoring",
@@ -1913,7 +2032,8 @@
       "skills": [
         "customer-success-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Gauge"
     },
     {
       "id": "customer--churn-prediction",
@@ -1927,7 +2047,8 @@
       "skills": [
         "customer-success-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "TrendingDown"
     },
     {
       "id": "customer--advocacy-referrals",
@@ -1941,7 +2062,8 @@
       "skills": [
         "customer-success-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Share2"
     },
     {
       "id": "customer--moderation",
@@ -1955,7 +2077,8 @@
       "skills": [
         "community-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Users"
     },
     {
       "id": "back-office--collections",
@@ -1969,7 +2092,8 @@
       "skills": [
         "billing-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "BadgeDollarSign"
     },
     {
       "id": "back-office--cash-flow-forecasting",
@@ -1986,7 +2110,8 @@
       "tools": [
         "Xero",
         "Stripe"
-      ]
+      ],
+      "icon": "TrendingUp"
     },
     {
       "id": "back-office--expense-categorization",
@@ -2000,7 +2125,8 @@
       "skills": [
         "financial-reporting-analyst"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Database"
     },
     {
       "id": "back-office--contract-lifecycle",
@@ -2014,7 +2140,8 @@
       "skills": [
         "contracts-coordinator"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Database"
     },
     {
       "id": "back-office--screening-scheduling",
@@ -2028,7 +2155,8 @@
       "skills": [
         "talent-coordinator"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "CalendarClock"
     },
     {
       "id": "back-office--hr-policy-assistant",
@@ -2042,7 +2170,8 @@
       "skills": [
         "people-operations-assistant"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "BookUser"
     },
     {
       "id": "deals--win-loss-analysis",
@@ -2056,7 +2185,8 @@
       "skills": [
         "reactivation-specialist"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Scale"
     },
     {
       "id": "operations--sop-generation",
@@ -2070,7 +2200,8 @@
       "skills": [
         "playbook-writer"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Settings2"
     },
     {
       "id": "intelligence--network-mapping",
@@ -2084,7 +2215,8 @@
       "skills": [
         "relationship-mapper"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Waypoints"
     },
     {
       "id": "customer--renewals-expansion",
@@ -2098,7 +2230,8 @@
       "skills": [
         "customer-success-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "RotateCw"
     },
     {
       "id": "customer--member-spotlights",
@@ -2112,7 +2245,8 @@
       "skills": [
         "community-manager"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Users"
     },
     {
       "id": "customer--event-coordination",
@@ -2128,7 +2262,8 @@
       ],
       "tools": [
         "Cal.com"
-      ]
+      ],
+      "icon": "Users"
     },
     {
       "id": "back-office--entity-compliance",
@@ -2142,7 +2277,8 @@
       "skills": [
         "records-administrator"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "Database"
     },
     {
       "id": "back-office--candidate-sourcing",
@@ -2156,7 +2292,8 @@
       "skills": [
         "talent-coordinator"
       ],
-      "tools": []
+      "tools": [],
+      "icon": "UserSearch"
     },
     {
       "id": "sales--offer-positioning",
@@ -2168,7 +2305,8 @@
       "presentation": "always_on",
       "archetype": "Strategy",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "Target"
     },
     {
       "id": "sales--key-account-relationships",
@@ -2180,7 +2318,8 @@
       "presentation": "always_on",
       "archetype": "Relationships",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "Target"
     },
     {
       "id": "sales--brand-voice-final-approvals",
@@ -2192,7 +2331,8 @@
       "presentation": "always_on",
       "archetype": "Quality",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "Target"
     },
     {
       "id": "sales--deal-strategy-on-big-accounts",
@@ -2204,7 +2344,8 @@
       "presentation": "always_on",
       "archetype": "Strategy",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "Target"
     },
     {
       "id": "deals--closing-the-deal",
@@ -2216,7 +2357,8 @@
       "presentation": "always_on",
       "archetype": "Relationships",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "Handshake"
     },
     {
       "id": "deals--discounting-concessions",
@@ -2228,7 +2370,8 @@
       "presentation": "always_on",
       "archetype": "Judgment",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "Handshake"
     },
     {
       "id": "deals--strategic-account-calls",
@@ -2240,7 +2383,8 @@
       "presentation": "always_on",
       "archetype": "Strategy",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "Handshake"
     },
     {
       "id": "deals--proposal-final-sign-off",
@@ -2252,7 +2396,8 @@
       "presentation": "always_on",
       "archetype": "Quality",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "FileText"
     },
     {
       "id": "marketing--brand-voice-taste",
@@ -2264,7 +2409,8 @@
       "presentation": "always_on",
       "archetype": "Taste",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "Megaphone"
     },
     {
       "id": "marketing--content-strategy-bets",
@@ -2276,7 +2422,8 @@
       "presentation": "always_on",
       "archetype": "Strategy",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "Megaphone"
     },
     {
       "id": "marketing--sponsor-relationships",
@@ -2288,7 +2435,8 @@
       "presentation": "always_on",
       "archetype": "Relationships",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "Megaphone"
     },
     {
       "id": "marketing--final-publish-approval",
@@ -2300,7 +2448,8 @@
       "presentation": "always_on",
       "archetype": "Quality",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "Megaphone"
     },
     {
       "id": "operations--scope-trade-off-calls",
@@ -2312,7 +2461,8 @@
       "presentation": "always_on",
       "archetype": "Judgment",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "Settings2"
     },
     {
       "id": "operations--client-trust-escalations",
@@ -2324,7 +2474,8 @@
       "presentation": "always_on",
       "archetype": "Relationships",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "AlertTriangle"
     },
     {
       "id": "operations--architecture-decisions",
@@ -2336,7 +2487,8 @@
       "presentation": "always_on",
       "archetype": "Strategy",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "Settings2"
     },
     {
       "id": "operations--final-ship-approval",
@@ -2348,7 +2500,8 @@
       "presentation": "always_on",
       "archetype": "Quality",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "Settings2"
     },
     {
       "id": "intelligence--what-to-research-next",
@@ -2360,7 +2513,8 @@
       "presentation": "always_on",
       "archetype": "Strategy",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "Search"
     },
     {
       "id": "intelligence--reading-between-the-lines",
@@ -2372,7 +2526,8 @@
       "presentation": "always_on",
       "archetype": "Judgment",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "Search"
     },
     {
       "id": "intelligence--making-the-warm-intro",
@@ -2384,7 +2539,8 @@
       "presentation": "always_on",
       "archetype": "Relationships",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "Search"
     },
     {
       "id": "intelligence--trusting-the-call",
@@ -2396,7 +2552,8 @@
       "presentation": "always_on",
       "archetype": "Quality",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "Search"
     },
     {
       "id": "customer--renewal-negotiation",
@@ -2408,7 +2565,8 @@
       "presentation": "always_on",
       "archetype": "Relationships",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "Heart"
     },
     {
       "id": "customer--strategic-accounts",
@@ -2420,7 +2578,8 @@
       "presentation": "always_on",
       "archetype": "Relationships",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "Heart"
     },
     {
       "id": "customer--community-voice",
@@ -2432,7 +2591,8 @@
       "presentation": "always_on",
       "archetype": "Taste",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "Users"
     },
     {
       "id": "customer--save-calls",
@@ -2444,7 +2604,8 @@
       "presentation": "always_on",
       "archetype": "Judgment",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "Heart"
     },
     {
       "id": "back-office--hiring-decisions",
@@ -2456,7 +2617,8 @@
       "presentation": "always_on",
       "archetype": "Judgment",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "UserPlus"
     },
     {
       "id": "back-office--compliance-sign-off",
@@ -2468,7 +2630,8 @@
       "presentation": "always_on",
       "archetype": "Quality",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "ShieldCheck"
     },
     {
       "id": "back-office--banking-relationships",
@@ -2480,7 +2643,8 @@
       "presentation": "always_on",
       "archetype": "Relationships",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "Building2"
     },
     {
       "id": "back-office--spend-authority",
@@ -2492,7 +2656,8 @@
       "presentation": "always_on",
       "archetype": "Strategy",
       "skills": [],
-      "tools": []
+      "tools": [],
+      "icon": "Building2"
     }
   ]
 }

@@ -1269,6 +1269,66 @@
       },
       "unevidencedTitle": "{count} live with no evidence",
       "unevidencedHint": "Marked live with no linked skill, agent, or cron — a self-report, not a verified fact."
+    },
+    "board": {
+      "rollout": {
+        "order": "Rollout order",
+        "direction": "first → last"
+      },
+      "rolloutSuffix": "the AI rollout",
+      "summary": "<bold>{autonomous} of {total}</bold> jobs run autonomously · <bold>{assisted}</bold> assisted · the rest stay human.",
+      "lane": {
+        "manual": {
+          "name": "Human-led",
+          "desc": "A person drives it."
+        },
+        "assisted": {
+          "name": "Human-assisted",
+          "desc": "AI drafts, a human approves."
+        },
+        "autonomous": {
+          "name": "Fully autonomous",
+          "desc": "AI runs it unattended."
+        },
+        "jobCount": "{count, plural, one {# job} other {# jobs}}"
+      },
+      "ongoing": "Ongoing",
+      "personOwnsThis": "A person owns this",
+      "moreDetail": "More detail",
+      "status": {
+        "not_started": "Not started",
+        "in_development": "In development",
+        "live": "Live"
+      },
+      "searchPlaceholder": "Search jobs…",
+      "alwaysOnBand": "Always on · no stage",
+      "ladderTitle": "From manual to autonomous",
+      "now": "Now",
+      "autonomyLevel": {
+        "manual": "Manual",
+        "assisted": "Assisted",
+        "autonomous": "Autonomous"
+      },
+      "replaces": "Replaces",
+      "whatItDoes": "What it does",
+      "whyStaysHuman": "Why it stays human",
+      "skillsOwnedByPerson": "A person owns this",
+      "skillsAssist": "Skills that assist",
+      "skillsTitle": "Skills",
+      "tools": "Tools",
+      "howToRun": "How to run it",
+      "yourStatus": "Your status",
+      "selfReportedHint": "Marked live with no evidence — a self-report.",
+      "confirmLiveNoLink": "Nothing in this installation is linked to this job yet.",
+      "markLiveAnyway": "Mark live anyway",
+      "cancel": "Cancel",
+      "yourNotes": "Your notes",
+      "notesPlaceholder": "Notes on this job's progress…",
+      "noNotes": "No notes yet.",
+      "implementedBy": "Implemented by",
+      "notLinkedYet": "Not linked to a skill, agent, or cron yet.",
+      "close": "Close",
+      "updateFailed": "Could not save the change"
     }
   },
   "cerebro": {

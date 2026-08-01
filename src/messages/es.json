@@ -1269,6 +1269,66 @@
       },
       "unevidencedTitle": "{count} en vivo sin evidencia",
       "unevidencedHint": "Marcados como en vivo sin un skill, agente o cron vinculado — un autorreporte, no un hecho verificado."
+    },
+    "board": {
+      "rollout": {
+        "order": "Orden de despliegue",
+        "direction": "primero → último"
+      },
+      "rolloutSuffix": "el despliegue de IA",
+      "summary": "<bold>{autonomous} de {total}</bold> trabajos corren de forma autónoma · <bold>{assisted}</bold> asistidos · el resto sigue siendo humano.",
+      "lane": {
+        "manual": {
+          "name": "Humano",
+          "desc": "Una persona lo hace."
+        },
+        "assisted": {
+          "name": "Asistido",
+          "desc": "La IA redacta, una persona aprueba."
+        },
+        "autonomous": {
+          "name": "Autónomo",
+          "desc": "La IA lo corre sin supervisión."
+        },
+        "jobCount": "{count, plural, one {# trabajo} other {# trabajos}}"
+      },
+      "ongoing": "Continuo",
+      "personOwnsThis": "Una persona es dueña de esto",
+      "moreDetail": "Más detalle",
+      "status": {
+        "not_started": "Sin empezar",
+        "in_development": "En desarrollo",
+        "live": "En vivo"
+      },
+      "searchPlaceholder": "Buscar trabajos…",
+      "alwaysOnBand": "Siempre activo · sin etapa",
+      "ladderTitle": "De manual a autónomo",
+      "now": "Ahora",
+      "autonomyLevel": {
+        "manual": "Manual",
+        "assisted": "Asistido",
+        "autonomous": "Autónomo"
+      },
+      "replaces": "Reemplaza a",
+      "whatItDoes": "Qué hace",
+      "whyStaysHuman": "Por qué sigue siendo humano",
+      "skillsOwnedByPerson": "Una persona es dueña de esto",
+      "skillsAssist": "Skills que asisten",
+      "skillsTitle": "Skills",
+      "tools": "Herramientas",
+      "howToRun": "Cómo ejecutarlo",
+      "yourStatus": "Tu estado",
+      "selfReportedHint": "Marcado en vivo sin evidencia — un autorreporte.",
+      "confirmLiveNoLink": "Nada en esta instalación está vinculado a este trabajo todavía.",
+      "markLiveAnyway": "Marcar en vivo de todas formas",
+      "cancel": "Cancelar",
+      "yourNotes": "Tus notas",
+      "notesPlaceholder": "Notas sobre el avance de este trabajo…",
+      "noNotes": "Sin notas todavía.",
+      "implementedBy": "Implementado por",
+      "notLinkedYet": "Aún no vinculado a un skill, agente o cron.",
+      "close": "Cerrar",
+      "updateFailed": "No se pudo guardar el cambio"
     }
   },
   "cerebro": {

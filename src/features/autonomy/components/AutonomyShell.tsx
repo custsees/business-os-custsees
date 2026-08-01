@@ -5,6 +5,7 @@ import { Grid3x3, Gauge, Blocks, type LucideIcon } from 'lucide-react'
 import { useAutonomyParams } from '../hooks/useAutonomyParams'
 import type { AutonomyViewId } from '../types'
 import { CoverageView } from './CoverageView'
+import { BoardView } from './board/BoardView'
 
 /**
  * Rail shell for /autonomia (PRP 01). Copies the DeckShell/FinancesShell
@@ -68,7 +69,7 @@ export function AutonomyShell() {
         </nav>
 
         <main className="min-h-0 flex-1 overflow-y-auto p-3 md:p-4">
-          {view === 'board' && <EmptyView label={t('empty.board')} />}
+          {view === 'board' && <BoardView />}
           {view === 'coverage' && <CoverageView />}
           {view === 'skills' && <EmptyView label={t('empty.skills')} />}
         </main>
