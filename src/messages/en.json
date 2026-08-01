@@ -1268,7 +1268,30 @@
         "autonomous": "Autonomous"
       },
       "unevidencedTitle": "{count} live with no evidence",
-      "unevidencedHint": "Marked live with no linked skill, agent, or cron — a self-report, not a verified fact."
+      "unevidencedHint": "Marked live with no linked skill, agent, or cron — a self-report, not a verified fact.",
+      "driftedTitle": "{count} live but drifted",
+      "driftedHint": "A live job whose linked cron errored or linked skill has 0 invocations."
+    },
+    "link": {
+      "pickerTitle": "Link an artifact",
+      "loading": "Loading fleet…",
+      "daemonOffline": "Couldn't reach the fleet right now",
+      "unlink": "Unlink",
+      "searchPlaceholder": "Search skills, agents, crons…",
+      "suggested": "Suggested",
+      "noSuggestions": "Nothing similar found",
+      "noResults": "No results",
+      "kind": {
+        "skill": "Skills",
+        "agent": "Agents",
+        "cron": "Crons"
+      },
+      "stats": {
+        "invocations": "{count, plural, one {# use} other {# uses}}",
+        "sessions": "{count, plural, one {# session} other {# sessions}}",
+        "lastRunStatus": "Last run: {status}",
+        "neverRun": "Never run"
+      }
     },
     "board": {
       "rollout": {
@@ -1318,6 +1341,12 @@
       "tools": "Tools",
       "howToRun": "How to run it",
       "yourStatus": "Your status",
+      "implementedBy": "Implemented by",
+      "notLinkedYet": "Not linked yet.",
+      "editLink": "Edit link",
+      "addLink": "Add link",
+      "viewInLibrary": "View in Library",
+      "linkNow": "Link now",
       "selfReportedHint": "Marked live with no evidence — a self-report.",
       "confirmLiveNoLink": "Nothing in this installation is linked to this job yet.",
       "markLiveAnyway": "Mark live anyway",

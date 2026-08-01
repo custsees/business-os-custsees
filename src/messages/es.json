@@ -1268,7 +1268,30 @@
         "autonomous": "Autónomo"
       },
       "unevidencedTitle": "{count} en vivo sin evidencia",
-      "unevidencedHint": "Marcados como en vivo sin un skill, agente o cron vinculado — un autorreporte, no un hecho verificado."
+      "unevidencedHint": "Marcados como en vivo sin un skill, agente o cron vinculado — un autorreporte, no un hecho verificado.",
+      "driftedTitle": "{count} en vivo pero desviados",
+      "driftedHint": "Un trabajo en vivo cuyo cron vinculado falló o cuyo skill vinculado tiene 0 usos."
+    },
+    "link": {
+      "pickerTitle": "Vincular un artefacto",
+      "loading": "Cargando flota…",
+      "daemonOffline": "No se pudo contactar a la flota ahora mismo",
+      "unlink": "Desvincular",
+      "searchPlaceholder": "Buscar skills, agentes, crons…",
+      "suggested": "Sugeridos",
+      "noSuggestions": "No se encontró nada similar",
+      "noResults": "Sin resultados",
+      "kind": {
+        "skill": "Skills",
+        "agent": "Agentes",
+        "cron": "Crons"
+      },
+      "stats": {
+        "invocations": "{count, plural, one {# uso} other {# usos}}",
+        "sessions": "{count, plural, one {# sesión} other {# sesiones}}",
+        "lastRunStatus": "Última ejecución: {status}",
+        "neverRun": "Nunca ejecutado"
+      }
     },
     "board": {
       "rollout": {
@@ -1318,6 +1341,12 @@
       "tools": "Herramientas",
       "howToRun": "Cómo ejecutarlo",
       "yourStatus": "Tu estado",
+      "implementedBy": "Implementado por",
+      "notLinkedYet": "Aún no vinculado.",
+      "editLink": "Editar vínculo",
+      "addLink": "Agregar vínculo",
+      "viewInLibrary": "Ver en Librería",
+      "linkNow": "Vincular ahora",
       "selfReportedHint": "Marcado en vivo sin evidencia — un autorreporte.",
       "confirmLiveNoLink": "Nada en esta instalación está vinculado a este trabajo todavía.",
       "markLiveAnyway": "Marcar en vivo de todas formas",

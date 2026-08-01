@@ -6,6 +6,8 @@ import { useAuth } from '@/hooks/useAuth'
 import { computeProgress } from '../lib/progress'
 import type { AutonomyJobState, AutonomyStatus } from '../types'
 
+export type AutonomyLinkedKind = 'skill' | 'agent' | 'cron'
+
 interface UseAutonomyStateResult {
   stateByJobId: Map<string, AutonomyJobState>
   progress: ReturnType<typeof computeProgress> | null
@@ -15,6 +17,8 @@ interface UseAutonomyStateResult {
   canEdit: boolean
   setStatus: (jobId: string, status: AutonomyStatus, opts?: { selfReported?: boolean }) => Promise<AutonomyJobState>
   setNotes: (jobId: string, notes: string | null) => Promise<AutonomyJobState>
+  setLink: (jobId: string, link: { kind: AutonomyLinkedKind; ref: string; label: string }) => Promise<AutonomyJobState>
+  clearLink: (jobId: string) => Promise<AutonomyJobState>
   refresh: () => Promise<void>
 }
 
@@ -75,10 +79,16 @@ export function useAutonomyState(): UseAutonomyStateResult {
 
   const setNotes = useCallback((jobId: string, notes: string | null) => patch(jobId, { notes }), [patch])
 
+  const setLink = useCallback(
+    (jobId: string, link: { kind: AutonomyLinkedKind; ref: string; label: string }) => patch(jobId, { link }),
+    [patch],
+  )
+  const clearLink = useCallback((jobId: string) => patch(jobId, { unlink: true }), [patch])
+
   const progress = useMemo(
     () => (loading ? null : computeProgress(locale, stateByJobId)),
     [loading, locale, stateByJobId],
   )
 
-  return { stateByJobId, progress, loading, error, canEdit, setStatus, setNotes, refresh }
+  return { stateByJobId, progress, loading, error, canEdit, setStatus, setNotes, setLink, clearLink, refresh }
 }

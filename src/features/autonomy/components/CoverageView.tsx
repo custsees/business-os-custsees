@@ -1,6 +1,8 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
+import type { DeckOverview } from '@/features/deck/types'
 import { getDepartments, getJobs } from '../data'
 import { unevidencedLiveJobs } from '../lib/progress'
 import { useAutonomyState } from '../hooks/useAutonomyState'
@@ -17,7 +19,21 @@ function ProgressBar({ value, total, className = '' }: { value: number; total: n
 export function CoverageView() {
   const t = useTranslations('autonomy.coverage')
   const locale = useLocale() === 'en' ? 'en' : 'es'
-  const { progress, stateByJobId, loading, error } = useAutonomyState()
+  const { progress, stateByJobId, loading, error, canEdit } = useAutonomyState()
+  const [overview, setOverview] = useState<DeckOverview | null>(null)
+
+  useEffect(() => {
+    if (!canEdit) return
+    let mounted = true
+    async function load() {
+      try {
+        const res = await fetch('/api/deck/overview')
+        if (res.ok && mounted) setOverview(await res.json())
+      } catch (e) {}
+    }
+    void load()
+    return () => { mounted = false }
+  }, [canEdit])
 
   if (loading || !progress) {
     return <div className="text-sm text-muted p-4">{t('loading')}</div>
@@ -27,8 +43,25 @@ export function CoverageView() {
   }
 
   const departments = getDepartments(locale)
-  const unevidenced = unevidencedLiveJobs(getJobs(locale), stateByJobId)
+  const allJobs = getJobs(locale)
+  const unevidenced = unevidencedLiveJobs(allJobs, stateByJobId)
   const liveTotal = progress.live.evidenced + progress.live.selfReported
+
+  const drifted = overview?.inventory ? Array.from(stateByJobId.values()).filter(state => {
+    if (state.status !== 'live' || !state.linkedRef) return false
+    if (state.linkedKind === 'skill') {
+      const s = overview.inventory!.skills.find(x => x.name === state.linkedRef)
+      return s && s.invocations === 0
+    }
+    if (state.linkedKind === 'cron') {
+      const c = overview.inventory!.crons.find(x => x.id === state.linkedRef)
+      return c && c.lastStatus === 'error'
+    }
+    return false
+  }).map(s => {
+    const job = allJobs.find(j => j.id === s.jobId)
+    return job ? { job, state: s } : null
+  }).filter((x): x is { job: typeof allJobs[0], state: typeof stateByJobId extends Map<string, infer T> ? T : never } => x !== null) : []
 
   return (
     <div className="space-y-4">
@@ -101,6 +134,23 @@ export function CoverageView() {
           <p className="text-xs text-muted/70 mb-3">{t('unevidencedHint')}</p>
           <ul className="space-y-1.5">
             {unevidenced.map((job) => (
+              <li key={job.id} className="text-sm text-foreground/85 flex items-center justify-between">
+                <span>{job.name}</span>
+                <span className="text-[11px] text-muted/60">{job.department}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {drifted.length > 0 && (
+        <section className="solid-card p-5 border-destructive/30">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-destructive/90 mb-2">
+            {t('driftedTitle', { count: drifted.length })}
+          </h3>
+          <p className="text-xs text-muted/70 mb-3">{t('driftedHint')}</p>
+          <ul className="space-y-1.5">
+            {drifted.map(({ job }) => (
               <li key={job.id} className="text-sm text-foreground/85 flex items-center justify-between">
                 <span>{job.name}</span>
                 <span className="text-[11px] text-muted/60">{job.department}</span>

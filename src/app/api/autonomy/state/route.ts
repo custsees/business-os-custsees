@@ -97,6 +97,12 @@ const patchSchema = z.object({
   status: z.enum(['not_started', 'in_development', 'live']).optional(),
   notes: z.string().nullable().optional(),
   selfReported: z.boolean().optional(),
+  link: z.object({
+    kind: z.enum(['skill', 'agent', 'cron']),
+    ref: z.string().min(1),
+    label: z.string().min(1),
+  }).optional(),
+  unlink: z.boolean().optional(),
 })
 
 export async function PATCH(request: NextRequest) {
@@ -120,7 +126,7 @@ export async function PATCH(request: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ error: 'Invalid body', details: parsed.error.issues }, { status: 400 })
   }
-  const { jobId, status, notes, selfReported } = parsed.data
+  const { jobId, status, notes, selfReported, link, unlink } = parsed.data
 
   // Catalog-id validation: the guard that keeps the events table meaningful
   // (PRP 04) — an unknown id is rejected, never silently upserted.
@@ -138,12 +144,27 @@ export async function PATCH(request: NextRequest) {
 
   const nextStatus = status ?? existing?.status ?? 'not_started'
   const nextNotes = notes !== undefined ? notes : (existing?.notes ?? null)
-  const nextSelfReported = selfReported !== undefined ? selfReported : (existing?.self_reported ?? false)
+  let nextSelfReported = selfReported !== undefined ? selfReported : (existing?.self_reported ?? false)
+
+  let nextLinkedKind = existing?.linked_kind ?? null
+  let nextLinkedRef = existing?.linked_ref ?? null
+  let nextLinkedLabel = existing?.linked_label ?? null
+
+  if (unlink) {
+    nextLinkedKind = null
+    nextLinkedRef = null
+    nextLinkedLabel = null
+  } else if (link) {
+    nextLinkedKind = link.kind
+    nextLinkedRef = link.ref
+    nextLinkedLabel = link.label
+    nextSelfReported = false
+  }
 
   // Evidence rule (PRP 04 §"the live confirmation"): marking a job live with
   // no linked artifact requires an explicit self-report, server-side, so the
   // agent (PRP 07) cannot route around it either.
-  if (nextStatus === 'live' && !existing?.linked_ref && !nextSelfReported) {
+  if (nextStatus === 'live' && !nextLinkedRef && !nextSelfReported) {
     return NextResponse.json(
       { error: 'Marking a job live with no linked artifact requires selfReported: true' },
       { status: 422 },
@@ -157,14 +178,19 @@ export async function PATCH(request: NextRequest) {
   if (notes !== undefined && notes !== (existing?.notes ?? null)) {
     events.push({ job_id: jobId, kind: 'note', from_value: existing?.notes ?? null, to_value: notes, actor_id: actorId })
   }
+  if (unlink && existing?.linked_ref) {
+    events.push({ job_id: jobId, kind: 'unlink', from_value: existing.linked_ref, to_value: null, actor_id: actorId })
+  } else if (link) {
+    events.push({ job_id: jobId, kind: 'link', from_value: existing?.linked_ref ?? null, to_value: link.ref, actor_id: actorId })
+  }
 
   const row = {
     job_id: jobId,
     status: nextStatus,
     notes: nextNotes,
-    linked_kind: existing?.linked_kind ?? null,
-    linked_ref: existing?.linked_ref ?? null,
-    linked_label: existing?.linked_label ?? null,
+    linked_kind: nextLinkedKind,
+    linked_ref: nextLinkedRef,
+    linked_label: nextLinkedLabel,
     self_reported: nextSelfReported,
     project_id: existing?.project_id ?? null,
     updated_by: actorId,
