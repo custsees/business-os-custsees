@@ -8,24 +8,37 @@ interface JobNodeMapProps {
   r: number
   a: number
   delay: number
+  isSelected: boolean
+  isFaded: boolean
+  onSelect: (jobId: string) => void
+  departmentColor: string
 }
 
-export function JobNodeMap({ job, r, a, delay }: JobNodeMapProps) {
+export function JobNodeMap({ job, r, a, delay, isSelected, isFaded, onSelect, departmentColor }: JobNodeMapProps) {
   const Icon = getJobIcon(job.icon)
   const theme = getMapNodeTheme(job.autonomy)
   const [x, y] = polarToCartesian(r, a)
 
   return (
     <div
-      className="absolute left-1/2 top-1/2 -ml-[37px] -mt-[37px] grid h-[74px] w-[74px] cursor-pointer place-items-center rounded-full transition-all duration-300 animate-in fade-in zoom-in"
+      onClick={(e) => {
+        e.stopPropagation()
+        onSelect(job.id)
+      }}
+      className={`absolute left-1/2 top-1/2 -ml-[37px] -mt-[37px] grid h-[74px] w-[74px] cursor-pointer place-items-center rounded-full transition-all duration-300 animate-in fade-in zoom-in ${
+        isFaded ? 'opacity-30 grayscale saturate-0' : ''
+      }`}
       style={{
-        transform: `translate(${x}px, ${y}px)`,
+        transform: `translate(${x}px, ${y}px) ${isSelected ? 'scale(1.1)' : 'scale(1)'}`,
         backgroundColor: theme.fill,
-        boxShadow: theme.shadow,
+        boxShadow: isSelected 
+          ? `0 0 0 4px var(--background), 0 0 0 6px ${departmentColor}, 0 10px 40px rgba(0,0,0,0.5)`
+          : theme.shadow,
         border: `${theme.strokeWidth} solid ${theme.stroke}`,
         opacity: theme.opacity,
         animationDelay: `${delay}s`,
         animationFillMode: 'both',
+        zIndex: isSelected ? 50 : 10,
       }}
       title={job.name}
     >
@@ -34,6 +47,43 @@ export function JobNodeMap({ job, r, a, delay }: JobNodeMapProps) {
         style={{ color: theme.iconColor }}
         strokeWidth={1.5}
       />
+
+      {/* Selected Name Label */}
+      {isSelected && (
+        <div className="absolute top-[85px] w-48 text-center text-[11px] font-bold tracking-widest text-foreground drop-shadow-md">
+          {job.name}
+        </div>
+      )}
+
+      {/* Skill Branches */}
+      {isSelected && job.skills && job.skills.length > 0 && (
+        <div className="pointer-events-none absolute left-1/2 top-1/2 h-0 w-0">
+          {job.skills.map((skillId, idx) => {
+            // Sprout skills in an arc above the node
+            const total = job.skills.length
+            const sproutA = total > 1 ? (-90 + (idx / (total - 1)) * 180) * (Math.PI / 180) : -Math.PI / 2
+            const [sx, sy] = polarToCartesian(60, sproutA)
+            return (
+              <div key={skillId} className="absolute left-0 top-0">
+                {/* Branch line */}
+                <svg className="absolute left-0 top-0 overflow-visible">
+                  <line x1={0} y1={0} x2={sx} y2={sy} stroke={departmentColor} strokeWidth={1.5} opacity={0.5} />
+                </svg>
+                {/* Skill dot */}
+                <div 
+                  className="absolute rounded-full border border-background shadow-md"
+                  style={{
+                    width: 10,
+                    height: 10,
+                    backgroundColor: departmentColor,
+                    transform: `translate(calc(${sx}px - 5px), calc(${sy}px - 5px))`,
+                  }}
+                />
+              </div>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

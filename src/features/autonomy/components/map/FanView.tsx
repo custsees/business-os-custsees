@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslations } from 'next-intl'
 import { getDepartments, getJobsByDepartment } from '../../data'
+import { useAutonomyParams } from '../../hooks/useAutonomyParams'
 import { JobNodeMap } from './JobNodeMap'
 
 interface FanViewProps {
@@ -15,6 +16,7 @@ const GUIDE_MULTIPLIERS = [0.5, 2, 3.6]
 
 export function FanView({ focusedIdx, scaleA }: FanViewProps) {
   const t = useTranslations('autonomy')
+  const { job: selectedJobId, setParams } = useAutonomyParams()
   
   const data = useMemo(() => {
     const depts = getDepartments('es')
@@ -101,6 +103,9 @@ export function FanView({ focusedIdx, scaleA }: FanViewProps) {
           const delay = globalJobIndex * 0.02
           globalJobIndex++
 
+          const isSelected = selectedJobId === job.id
+          const isFaded = selectedJobId !== null && selectedJobId !== job.id
+
           return (
             <JobNodeMap
               key={job.id}
@@ -108,6 +113,10 @@ export function FanView({ focusedIdx, scaleA }: FanViewProps) {
               r={r}
               a={a}
               delay={delay}
+              isSelected={isSelected}
+              isFaded={isFaded}
+              onSelect={(id) => setParams({ job: id })}
+              departmentColor={dept.color}
             />
           )
         })

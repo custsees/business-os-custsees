@@ -1,3 +1,4 @@
+import { useMediaQuery } from '@/shared/hooks/useMediaQuery'
 import { polarToCartesian } from './useMapEngine'
 
 interface SpokesProps {
@@ -13,6 +14,9 @@ export function Spokes({ wheelA }: SpokesProps) {
   // SVG spans 1600x1600, centered at 0,0
   const size = 1600
   const center = size / 2
+
+  // The spec requires disabling particles when width < 700px (LOWFX)
+  const isLowFx = useMediaQuery('(max-width: 700px)')
 
   return (
     <svg
@@ -40,18 +44,40 @@ export function Spokes({ wheelA }: SpokesProps) {
           // Spoke goes from center (offset slightly) to beyond R_ORBIT_2
           const [x1, y1] = polarToCartesian(40, a)
           const [x2, y2] = polarToCartesian(R_ORBIT_2 + 100, a)
+          const pathId = `spoke-${i}`
 
           return (
-            <line
-              key={i}
-              x1={x1}
-              y1={y1}
-              x2={x2}
-              y2={y2}
-              stroke="currentColor"
-              className="text-border-subtle"
-              strokeWidth={1}
-            />
+            <g key={i}>
+              <line
+                x1={x1}
+                y1={y1}
+                x2={x2}
+                y2={y2}
+                stroke="currentColor"
+                className="text-border-subtle"
+                strokeWidth={1}
+              />
+              {!isLowFx && (
+                <>
+                  {/* Invisible path for animateMotion */}
+                  <path
+                    id={pathId}
+                    d={`M ${x1} ${y1} L ${x2} ${y2}`}
+                    fill="none"
+                    stroke="none"
+                  />
+                  <circle r={2} fill="var(--copper)" opacity={0.8}>
+                    <animateMotion
+                      dur={`${3 + (i % 3)}s`}
+                      repeatCount="indefinite"
+                      begin={`${(i % 5) * 0.5}s`}
+                    >
+                      <mpath href={`#${pathId}`} />
+                    </animateMotion>
+                  </circle>
+                </>
+              )}
+            </g>
           )
         })}
       </g>
