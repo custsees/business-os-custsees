@@ -67,7 +67,7 @@ export function JobNodeMap({ job, r, a, delay, isSelected, isFaded, onSelect, de
               <div key={skillId} className="absolute left-0 top-0">
                 {/* Branch line */}
                 <svg className="absolute left-0 top-0 overflow-visible">
-                  <line x1={0} y1={0} x2={sx} y2={sy} stroke={departmentColor} strokeWidth={1.5} opacity={0.5} />
+                  <line x1={0} y1={0} x2={sx} y2={sy} stroke={departmentColor} strokeWidth={2} strokeOpacity={0.8} />
                 </svg>
                 {/* Skill dot */}
                 <div 

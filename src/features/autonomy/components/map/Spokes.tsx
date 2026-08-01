@@ -34,8 +34,8 @@ export function Spokes({ wheelA }: SpokesProps) {
         <circle cx={0} cy={0} r={10} fill="var(--copper)" opacity={0.8} />
 
         {/* Orbit Rings */}
-        <circle cx={0} cy={0} r={R_ORBIT_1} fill="none" stroke="currentColor" className="text-border-subtle" strokeWidth={1} strokeDasharray="4 4" />
-        <circle cx={0} cy={0} r={R_ORBIT_2} fill="none" stroke="currentColor" className="text-border-subtle" strokeWidth={1} strokeDasharray="2 6" opacity={0.5} />
+        <circle cx={0} cy={0} r={R_ORBIT_1} fill="none" stroke="var(--foreground)" strokeOpacity={0.25} strokeWidth={1.5} strokeDasharray="4 4" />
+        <circle cx={0} cy={0} r={R_ORBIT_2} fill="none" stroke="var(--foreground)" strokeOpacity={0.2} strokeWidth={1.5} strokeDasharray="2 6" />
 
         {/* Radial Spokes */}
         {Array.from({ length: N }).map((_, i) => {
@@ -53,9 +53,9 @@ export function Spokes({ wheelA }: SpokesProps) {
                 y1={y1}
                 x2={x2}
                 y2={y2}
-                stroke="currentColor"
-                className="text-border-subtle"
-                strokeWidth={1}
+                stroke="var(--foreground)"
+                strokeOpacity={0.25}
+                strokeWidth={1.5}
               />
               {!isLowFx && (
                 <>

@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useTranslations } from 'next-intl'
 import { getDepartments, getJobsByDepartment } from '../../data'
 import { useAutonomyParams } from '../../hooks/useAutonomyParams'
+import { polarToCartesian } from './useMapEngine'
 import { JobNodeMap } from './JobNodeMap'
 
 interface FanViewProps {
@@ -27,9 +28,9 @@ export function FanView({ focusedIdx, scaleA, onRise }: FanViewProps) {
     // In fan view we show all jobs, not just staged
     const jobs = getJobsByDepartment(dept.id, 'es')
     
-    // Group by function (job.group)
+    // Group jobs by their 'group' string (e.g. 'Targeting', 'Outreach', etc.)
     const groups: Record<string, typeof jobs> = {}
-    jobs.forEach(j => {
+    jobs.forEach((j) => {
       const g = j.group || 'General'
       if (!groups[g]) groups[g] = []
       groups[g].push(j)
@@ -38,12 +39,44 @@ export function FanView({ focusedIdx, scaleA, onRise }: FanViewProps) {
     return { dept, jobs, groups }
   }, [focusedIdx])
 
+  // Pre-calculate positions & connector lines for all jobs in fan
+  const layout = useMemo(() => {
+    if (!data) return { jobItems: [], groupLabels: [] }
+
+    let currA = -FAN_SPAN / 2
+    let globalIdx = 0
+    const jobItems: Array<{ job: (typeof data.jobs)[0]; r: number; a: number; x: number; y: number; delay: number }> = []
+    const groupLabels: Array<{ groupName: string; lx: number; ly: number; groupSpan: number }> = []
+
+    Object.entries(data.groups).forEach(([groupName, groupJobs]) => {
+      const groupSpan = (groupJobs.length / data.jobs.length) * FAN_SPAN
+      const startAngle = currA
+
+      groupJobs.forEach((job, i) => {
+        const a = startAngle + (i + 0.5) * (groupSpan / groupJobs.length)
+        const rIndex = i % 3
+        const r = R_BASE + rIndex * R_STEP
+        const [x, y] = polarToCartesian(r, a)
+        const delay = globalIdx * 0.02
+        globalIdx++
+
+        jobItems.push({ job, r, a, x, y, delay })
+      })
+
+      const labelA = startAngle + groupSpan / 2
+      const labelR = R_BASE + R_STEP * 3.8
+      const [lx, ly] = polarToCartesian(labelR, labelA)
+      groupLabels.push({ groupName, lx, ly, groupSpan })
+
+      currA += groupSpan
+    })
+
+    return { jobItems, groupLabels }
+  }, [data])
+
   if (!data) return null
 
-  const { dept, jobs, groups } = data
-
-  let currentAngle = -FAN_SPAN / 2
-  let globalJobIndex = 0
+  const { dept } = data
 
   return (
     <div 
@@ -58,9 +91,24 @@ export function FanView({ focusedIdx, scaleA, onRise }: FanViewProps) {
         {dept.name}
       </div>
 
-      {/* Guide Arcs */}
+      {/* Guide Arcs & Radial Spoke Lines to every Job Node */}
       <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
         <g transform="translate(50%, 50%)">
+          {/* Radial Spoke Connector Lines */}
+          {layout.jobItems.map(({ job, x, y }) => (
+            <line
+              key={`spoke-${job.id}`}
+              x1={0}
+              y1={0}
+              x2={x}
+              y2={y}
+              stroke={dept.color}
+              strokeWidth={1.5}
+              strokeOpacity={0.35}
+            />
+          ))}
+
+          {/* Guide Concentric Arcs */}
           {GUIDE_MULTIPLIERS.map((m, i) => {
             const r = R_BASE + R_STEP * m
             return (
@@ -70,11 +118,10 @@ export function FanView({ focusedIdx, scaleA, onRise }: FanViewProps) {
                 cy={0}
                 r={r}
                 fill="none"
-                stroke="currentColor"
-                className="text-border-subtle"
-                strokeWidth={1}
+                stroke="var(--foreground)"
+                strokeOpacity={0.25}
+                strokeWidth={1.5}
                 strokeDasharray="4 8"
-                opacity={0.3}
               />
             )
           })}
@@ -95,67 +142,37 @@ export function FanView({ focusedIdx, scaleA, onRise }: FanViewProps) {
       </div>
 
       {/* Job Nodes */}
-      {Object.entries(groups).map(([groupName, groupJobs]) => {
-        const groupSpan = (groupJobs.length / jobs.length) * FAN_SPAN
-        const startAngle = currentAngle
-        
-        const nodes = groupJobs.map((job, i) => {
-          // Spread angle evenly within the group's slice
-          const a = startAngle + (i + 0.5) * (groupSpan / groupJobs.length)
-          // Distribute across 3 basic rings
-          const rIndex = i % 3
-          const r = R_BASE + rIndex * R_STEP
-          
-          const delay = globalJobIndex * 0.02
-          globalJobIndex++
-
-          const isSelected = selectedJobId === job.id
-          const isFaded = selectedJobId !== null && selectedJobId !== job.id
-
-          return (
-            <JobNodeMap
-              key={job.id}
-              job={job}
-              r={r}
-              a={a}
-              delay={delay}
-              isSelected={isSelected}
-              isFaded={isFaded}
-              onSelect={(id) => setParams({ job: id })}
-              departmentColor={dept.color}
-            />
-          )
-        })
-
-        // Draw function label at the outer edge of this group's slice
-        const labelA = startAngle + groupSpan / 2
-        // Use polarToCartesian for label pos, we haven't imported it here but we can inline it or import it.
-        // Actually it's easier to inline the transform for the label.
-        const labelR = R_BASE + R_STEP * 3.8
-        const lx = labelR * Math.sin(labelA)
-        const ly = -labelR * Math.cos(labelA)
-
-        currentAngle += groupSpan
+      {layout.jobItems.map(({ job, r, a, delay }) => {
+        const isSelected = selectedJobId === job.id
+        const isFaded = selectedJobId !== null && selectedJobId !== job.id
 
         return (
-          <div key={groupName}>
-            {nodes}
-            
-            {/* Function Label */}
-            <div 
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center"
-              style={{ transform: `translate(${lx}px, ${ly}px)` }}
-            >
-              <div className="text-[10px] font-bold tracking-[0.2em] text-muted uppercase">
-                {groupName}
-              </div>
-              <div className="text-[9px] text-muted/50">
-                {groupJobs.length} JOBS
-              </div>
-            </div>
-          </div>
+          <JobNodeMap
+            key={job.id}
+            job={job}
+            r={r}
+            a={a}
+            delay={delay}
+            isSelected={isSelected}
+            isFaded={isFaded}
+            onSelect={(id) => setParams({ job: id })}
+            departmentColor={dept.color}
+          />
         )
       })}
+
+      {/* Function Group Outer Labels */}
+      {layout.groupLabels.map(({ groupName, lx, ly }) => (
+        <div
+          key={groupName}
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none text-center font-mono text-[10px] font-semibold tracking-widest text-muted uppercase opacity-75"
+          style={{
+            transform: `translate(calc(-50% + ${lx}px), calc(-50% + ${ly}px))`,
+          }}
+        >
+          {groupName}
+        </div>
+      ))}
     </div>
   )
 }

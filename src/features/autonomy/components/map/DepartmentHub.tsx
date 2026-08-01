@@ -29,12 +29,47 @@ export function DepartmentHub({ department, jobs, index, onDive }: DepartmentHub
 
   return (
     <>
+      {/* Global connector line from Hub center to Department label */}
+      <svg className="pointer-events-none absolute left-1/2 top-1/2 overflow-visible">
+        <line
+          x1={hx}
+          y1={hy}
+          x2={lx}
+          y2={ly}
+          stroke={department.color}
+          strokeWidth={1.5}
+          strokeDasharray="3 4"
+          strokeOpacity={0.4}
+        />
+      </svg>
+
       <div
         className="absolute left-1/2 top-1/2"
         style={{
           transform: `translate(calc(-50% + ${hx}px), calc(-50% + ${hy}px)) rotate(${deg}deg)`,
         }}
       >
+        {/* SVG Connector lines from hub center to miniature job nodes */}
+        <svg className="pointer-events-none absolute left-0 top-0 overflow-visible">
+          {jobs.map((job, i) => {
+            const jobA = jobs.length > 1 ? -SPAN / 2 + (i / (jobs.length - 1)) * SPAN : 0
+            const rJob = 50 + (i % 4) * 12
+            const [jx, jy] = polarToCartesian(rJob, jobA)
+            return (
+              <line
+                key={`line-${job.id}`}
+                x1={0}
+                y1={0}
+                x2={jx}
+                y2={jy}
+                stroke={department.color}
+                strokeWidth={1.5}
+                strokeOpacity={0.5}
+              />
+            )
+          })}
+        </svg>
+
         {/* Hub Node (Clickable to dive) */}
         <div 
           onClick={handleSelect}
@@ -60,7 +95,7 @@ export function DepartmentHub({ department, jobs, index, onDive }: DepartmentHub
           return (
             <div 
               key={job.id}
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-background"
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-background z-10"
               style={{
                 width: 6,
                 height: 6,
