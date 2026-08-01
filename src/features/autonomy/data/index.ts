@@ -42,6 +42,8 @@ export interface Job {
   department: string
   group: string
   name: string
+  /** lucide-react component name, e.g. "Target" (PRP 05, catalog.json addendum). */
+  icon: string
   autonomy: Autonomy
   wave: Wave
   stage: string | null
@@ -73,6 +75,7 @@ interface RawJob {
   id: string
   department: string
   group: string
+  icon: string
   autonomy: Autonomy
   wave: Wave
   stage: string | null
@@ -195,6 +198,7 @@ function buildJob(raw: RawJob, locale: Locale): Job {
     department: raw.department,
     group: raw.group,
     name: resolveString(c?.name, oc?.name, `[${raw.id}]`),
+    icon: raw.icon,
     autonomy: raw.autonomy,
     wave: raw.wave,
     stage: raw.stage,

@@ -127,6 +127,27 @@
   --success: #10b981;
   --error: #ef4444;
   --warning: #f59e0b;
+
+  /* ===== AUTONOMY MAP (epic autonomy-map, PRP 05) =====
+     Lane ramp: darkness = machine ownership (reference §4/§6). Preserve the
+     RELATIONSHIP (progressively darker as autonomy rises), not the literal
+     hexes — --autonomy-lane-1 already equals --card, kept explicit so the
+     ramp reads as one deliberate system rather than three unrelated tokens. */
+  --autonomy-lane-1: var(--card);        /* manual/human-led */
+  --autonomy-lane-2: var(--card-hover);  /* assisted */
+  --autonomy-lane-3: #18181b;            /* autonomous — darkest, both themes */
+  --autonomy-lane-3-ink: #fafafa;
+
+  /* Department accents — the ONLY new hues (§6.2), never reused to encode
+     status. Same 7 hex values as skilltree_jobs_canonical.json departments[].
+     Static across themes on purpose: a department's identity color. */
+  --dept-sales: #FF9D5C;
+  --dept-deals: #EF4444;
+  --dept-marketing: #A78BFA;
+  --dept-operations: #5EEAD4;
+  --dept-intelligence: #7DD3FC;
+  --dept-customer: #FB7185;
+  --dept-back-office: #FACC15;
 }
 
 /* =============================================================================
@@ -217,6 +238,17 @@
   --bubble-user: #26262e;
   /* Texto de marca legible sobre fondo oscuro (#8C27F1 puro queda en ~3.4:1) */
   --brand-ink: #A968F7;
+
+  /* Autonomy map lane ramp — explicit overrides, NOT aliased to --card/
+     --card-hover: those two are nearly equal luminance in dark mode
+     (--card-hover is even slightly LIGHTER, a hover-affordance choice that
+     breaks a "progressively darker" reading). These three are chosen to be
+     monotonically darker so the encoding relationship (§4/§6) survives in
+     both themes, not just light. */
+  --autonomy-lane-1: #232329;
+  --autonomy-lane-2: #18181c;
+  --autonomy-lane-3: #0a0a0c;
+  --autonomy-lane-3-ink: #fafafa;
 }
 
 /* =============================================================================

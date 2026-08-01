@@ -1,0 +1,129 @@
+'use client'
+
+import { useEffect, useMemo, useState } from 'react'
+import { useLocale, useTranslations } from 'next-intl'
+import { useToast } from '@/shared/components/toast'
+import { getDepartments, getJobsByDepartment, getJob } from '../../data'
+import { buildBoardModel } from '../../lib/board-model'
+import { useAutonomyParams } from '../../hooks/useAutonomyParams'
+import { useAutonomyState } from '../../hooks/useAutonomyState'
+import { DepartmentTabs } from './DepartmentTabs'
+import { Headline } from './Headline'
+import { Legend } from './Legend'
+import { BoardSearch } from './BoardSearch'
+import { StageRibbon } from './StageRibbon'
+import { LaneRow } from './LaneRow'
+import { JobDrawer } from './JobDrawer'
+
+/** Host: department selection, search-dim, accordion state, drawer state —
+ * all deep-linkable via ?dept=&job= (PRP 01's useAutonomyParams, reference
+ * §5.3). Everything else in board/ is presentational. */
+export function BoardView() {
+  const t = useTranslations('autonomy.board')
+  const locale = useLocale() === 'en' ? 'en' : 'es'
+  const toast = useToast()
+  const { dept, job: jobParam, setParams } = useAutonomyParams()
+  const departments = useMemo(() => getDepartments(locale), [locale])
+  const activeDeptId = dept && departments.some((d) => d.id === dept) ? dept : (departments[0]?.id ?? 'sales')
+
+  const [query, setQuery] = useState('')
+  const [openJobId, setOpenJobId] = useState<string | null>(null)
+  const { stateByJobId, canEdit, setStatus, setNotes } = useAutonomyState()
+
+  // Reset the accordion when switching departments — an open card from a
+  // different board makes no sense once the grid underneath it changes.
+  useEffect(() => setOpenJobId(null), [activeDeptId])
+
+  const model = useMemo(() => buildBoardModel(activeDeptId, locale), [activeDeptId, locale])
+
+  const dimmedIds = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    if (!q) return null
+    const jobs = getJobsByDepartment(activeDeptId, locale)
+    const matching = new Set(
+      jobs
+        .filter((j) => `${j.name} ${j.what_it_does} ${j.group}`.toLowerCase().includes(q))
+        .map((j) => j.id),
+    )
+    return new Set(jobs.filter((j) => !matching.has(j.id)).map((j) => j.id))
+  }, [query, activeDeptId, locale])
+
+  // Deep link: ?job= restores the drawer, degrading silently if the id is
+  // stale (reference §5.3 — a bad bookmark should land on the board).
+  const drawerJob = jobParam ? getJob(jobParam, locale) : undefined
+  const drawerDept = drawerJob ? departments.find((d) => d.id === drawerJob.department) : undefined
+
+  function openDrawer(jobId: string) {
+    setParams({ job: jobId })
+  }
+  function closeDrawer() {
+    setParams({ job: null })
+  }
+  function selectDepartment(id: string) {
+    setParams({ dept: id === departments[0]?.id ? null : id, job: null })
+  }
+  function toggleCard(jobId: string) {
+    setOpenJobId((prev) => (prev === jobId ? null : jobId))
+  }
+
+  async function handleSetStatus(status: Parameters<typeof setStatus>[1], opts?: { selfReported?: boolean }) {
+    if (!drawerJob) return
+    try {
+      await setStatus(drawerJob.id, status, opts)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('updateFailed'))
+    }
+  }
+
+  async function handleSetNotes(notes: string) {
+    if (!drawerJob) return
+    try {
+      await setNotes(drawerJob.id, notes)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('updateFailed'))
+    }
+  }
+
+  return (
+    <div>
+      <div className="flex items-center justify-between gap-3 mb-3">
+        <DepartmentTabs activeId={activeDeptId} onSelect={selectDepartment} locale={locale} />
+      </div>
+
+      <div className="flex flex-wrap items-start justify-between gap-3 mb-1">
+        <Headline departmentId={activeDeptId} locale={locale} />
+        <div className="flex items-center gap-3 shrink-0">
+          <Legend />
+          <BoardSearch value={query} onChange={setQuery} />
+        </div>
+      </div>
+
+      <StageRibbon locale={locale} />
+
+      {model.lanes.map((lane) => (
+        <LaneRow
+          key={lane.autonomy}
+          lane={lane}
+          stateByJobId={stateByJobId}
+          openJobId={openJobId}
+          onToggle={toggleCard}
+          onOpenDrawer={openDrawer}
+          locale={locale}
+          dimmedIds={dimmedIds}
+        />
+      ))}
+
+      {drawerJob && (
+        <JobDrawer
+          job={drawerJob}
+          department={drawerDept}
+          state={stateByJobId.get(drawerJob.id)}
+          canEdit={canEdit}
+          onClose={closeDrawer}
+          onSetStatus={handleSetStatus}
+          onSetNotes={handleSetNotes}
+        />
+      )}
+    </div>
+  )
+}
