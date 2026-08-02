@@ -1,5 +1,6 @@
+import { useLocale } from 'next-intl'
 import { getJobIcon } from '../../lib/icon-registry'
-import type { Job } from '../../data'
+import { type Job, getSkill } from '../../data'
 import { getMapNodeTheme } from './map-theme'
 import { polarToCartesian } from './useMapEngine'
 
@@ -11,10 +12,13 @@ interface JobNodeMapProps {
   isSelected: boolean
   isFaded: boolean
   onSelect: (jobId: string) => void
+  onSelectSkill?: (skillId: string) => void
   departmentColor: string
 }
 
-export function JobNodeMap({ job, r, a, delay, isSelected, isFaded, onSelect, departmentColor }: JobNodeMapProps) {
+export function JobNodeMap({ job, r, a, delay, isSelected, isFaded, onSelect, onSelectSkill, departmentColor }: JobNodeMapProps) {
+  const rawLocale = useLocale()
+  const locale = rawLocale === 'en' ? 'en' : 'es'
   const Icon = getJobIcon(job.icon)
   const theme = getMapNodeTheme(job.autonomy)
   const [x, y] = polarToCartesian(r, a)
@@ -57,27 +61,35 @@ export function JobNodeMap({ job, r, a, delay, isSelected, isFaded, onSelect, de
 
       {/* Skill Branches */}
       {isSelected && job.skills && job.skills.length > 0 && (
-        <div className="pointer-events-none absolute left-1/2 top-1/2 h-0 w-0">
+        <div className="pointer-events-auto absolute left-1/2 top-1/2 h-0 w-0">
           {job.skills.map((skillId, idx) => {
+            const skillObj = getSkill(skillId, locale)
+            const skillName = skillObj ? skillObj.name : skillId
+
             // Sprout skills in an arc above the node
             const total = job.skills.length
             const sproutA = total > 1 ? (-90 + (idx / (total - 1)) * 180) * (Math.PI / 180) : -Math.PI / 2
-            const [sx, sy] = polarToCartesian(60, sproutA)
+            const [sx, sy] = polarToCartesian(65, sproutA)
             return (
               <div key={skillId} className="absolute left-0 top-0">
                 {/* Branch line */}
-                <svg className="absolute left-0 top-0 overflow-visible">
+                <svg className="pointer-events-none absolute left-0 top-0 overflow-visible">
                   <line x1={0} y1={0} x2={sx} y2={sy} stroke={departmentColor} strokeWidth={2} strokeOpacity={0.8} />
                 </svg>
                 {/* Skill dot */}
                 <div 
-                  className="absolute rounded-full border border-background shadow-md"
-                  style={{
-                    width: 10,
-                    height: 10,
-                    backgroundColor: departmentColor,
-                    transform: `translate(calc(${sx}px - 5px), calc(${sy}px - 5px))`,
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onSelectSkill?.(skillId)
                   }}
+                  className="group/skill absolute flex items-center cursor-pointer rounded-full border border-background shadow-md transition-transform hover:scale-125 z-30"
+                  style={{
+                    width: 12,
+                    height: 12,
+                    backgroundColor: departmentColor,
+                    transform: `translate(calc(${sx}px - 6px), calc(${sy}px - 6px))`,
+                  }}
+                  title={`Skill: ${skillName} (${skillId}) — Click para ver en Catálogo`}
                 />
               </div>
             )

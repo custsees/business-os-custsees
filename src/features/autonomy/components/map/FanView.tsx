@@ -189,6 +189,7 @@ export function FanView({ focusedIdx, scaleA, panX = 0, panY = 0, onRise }: FanV
             isSelected={isSelected}
             isFaded={isFaded}
             onSelect={(id) => setParams({ job: id })}
+            onSelectSkill={() => setParams({ view: 'skills' })}
             departmentColor={dept.color}
           />
         )

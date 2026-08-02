@@ -7,6 +7,7 @@ interface DepartmentHubProps {
   jobs: Job[]
   index: number
   onDive: (index: number) => void
+  onSelectJob?: (jobId: string) => void
 }
 
 const W_STEP = 360 / 7
@@ -14,7 +15,7 @@ const R_ROOT = 310
 const D = 410
 const SPAN = 110 * (Math.PI / 180)
 
-export function DepartmentHub({ department, jobs, index, onDive }: DepartmentHubProps) {
+export function DepartmentHub({ department, jobs, index, onDive, onSelectJob }: DepartmentHubProps) {
   // Constellation base angle (points outward from center)
   const deg = index * W_STEP
   const a = (deg * Math.PI) / 180
@@ -93,14 +94,20 @@ export function DepartmentHub({ department, jobs, index, onDive }: DepartmentHub
           return (
             <div 
               key={job.id}
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-background z-10"
+              onClick={(e) => {
+                e.stopPropagation()
+                onSelectJob?.(job.id)
+              }}
+              className="pointer-events-auto absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-background z-15 cursor-pointer transition-transform duration-200 hover:scale-175 hover:z-30"
               style={{
-                width: 7,
-                height: 7,
+                width: 9,
+                height: 9,
                 transform: `translate(${jx}px, ${jy}px)`,
                 backgroundColor: theme.fill,
                 opacity: theme.opacity,
+                boxShadow: `0 0 8px ${department.color}`,
               }}
+              title={`${job.name} — Click para abrir en tablero`}
             />
           )
         })}

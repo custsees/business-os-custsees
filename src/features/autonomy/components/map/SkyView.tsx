@@ -3,6 +3,7 @@ import { getDepartments, getJobsByDepartment } from '../../data'
 import { Spokes } from './Spokes'
 import { DepartmentHub } from './DepartmentHub'
 import { polarToCartesian } from './useMapEngine'
+import { useAutonomyParams } from '../../hooks/useAutonomyParams'
 
 interface SkyViewProps {
   focusedIdx: number
@@ -15,6 +16,8 @@ const R_ROOT = 310
 const W_STEP = 360 / 7
 
 export function SkyView({ focusedIdx, wheelA, scaleA, onDive }: SkyViewProps) {
+  const { setParams } = useAutonomyParams()
+
   // Fetch departments and their jobs.
   const data = useMemo(() => {
     const depts = getDepartments('es')
@@ -42,6 +45,7 @@ export function SkyView({ focusedIdx, wheelA, scaleA, onDive }: SkyViewProps) {
           jobs={jobs}
           index={index}
           onDive={onDive}
+          onSelectJob={(jobId) => setParams({ job: jobId })}
         />
       ))}
     </div>
