@@ -7,6 +7,7 @@ import type { AutonomyViewId } from '../types'
 import { CoverageView } from './CoverageView'
 import { BoardView } from './board/BoardView'
 import { MapView } from './map/MapView'
+import { SkillsView } from './skills/SkillsView'
 
 /**
  * Rail shell for /autonomia (PRP 01). Copies the DeckShell/FinancesShell
@@ -74,7 +75,7 @@ export function AutonomyShell() {
           {view === 'board' && <BoardView />}
           {view === 'map' && <MapView />}
           {view === 'coverage' && <CoverageView />}
-          {view === 'skills' && <EmptyView label={t('empty.skills')} />}
+          {view === 'skills' && <SkillsView />}
         </main>
       </div>
     </div>
