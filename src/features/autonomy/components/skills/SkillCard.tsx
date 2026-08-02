@@ -2,12 +2,15 @@ import { useTranslations, useLocale } from 'next-intl'
 import { Sparkles, Layers } from 'lucide-react'
 import type { Skill } from '../../data'
 import { getSkillDepartment } from '../../data'
+import type { SkillCoverageResult } from '../../lib/match-skill-coverage'
+import { SkillCoverageBadge } from './SkillCoverageBadge'
 
 interface SkillCardProps {
   skill: Skill
+  coverage?: SkillCoverageResult
 }
 
-export function SkillCard({ skill }: SkillCardProps) {
+export function SkillCard({ skill, coverage }: SkillCardProps) {
   const t = useTranslations('autonomy.skills')
   const rawLocale = useLocale()
   const locale = rawLocale === 'en' ? 'en' : 'es'
@@ -17,30 +20,33 @@ export function SkillCard({ skill }: SkillCardProps) {
   return (
     <div className="group relative flex flex-col justify-between rounded-xl border border-border-subtle bg-card/70 p-4 backdrop-blur-md shadow-sm transition-all duration-200 hover:border-copper/40 hover:shadow-md">
       <div>
-        {/* Header: Department Badge & ID */}
-        <div className="flex items-center justify-between gap-2 mb-2">
-          {dept ? (
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider shadow-2xs"
-              style={{
-                backgroundColor: `color-mix(in srgb, ${dept.color} 15%, transparent)`,
-                color: dept.color,
-                border: `1px solid color-mix(in srgb, ${dept.color} 30%, transparent)`,
-              }}
-            >
-              <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dept.color }} />
-              {dept.name}
+        {/* Header: Department Badge, ID & Coverage Status */}
+        <div className="flex items-start justify-between gap-2 mb-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {dept ? (
+              <span
+                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider shadow-2xs"
+                style={{
+                  backgroundColor: `color-mix(in srgb, ${dept.color} 15%, transparent)`,
+                  color: dept.color,
+                  border: `1px solid color-mix(in srgb, ${dept.color} 30%, transparent)`,
+                }}
+              >
+                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dept.color }} />
+                {dept.name}
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-muted/20 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-muted uppercase tracking-wider">
+                <Layers className="size-3 text-muted" />
+                {t('generalCategory')}
+              </span>
+            )}
+            <span className="font-mono text-[10px] text-muted opacity-60">
+              {skill.id}
             </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-muted/20 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-muted uppercase tracking-wider">
-              <Layers className="size-3 text-muted" />
-              {t('generalCategory')}
-            </span>
-          )}
+          </div>
 
-          <span className="font-mono text-[10px] text-muted opacity-60">
-            {skill.id}
-          </span>
+          <SkillCoverageBadge coverage={coverage} />
         </div>
 
         {/* Skill Title */}
