@@ -187,6 +187,18 @@ export function getSkills(locale: Locale = 'es'): Skill[] {
   return catalog.skills.map((id) => buildSkill(id, locale))
 }
 
+export function getJobsBySkill(skillId: string, locale: Locale = 'es'): Job[] {
+  return catalog.jobs
+    .filter((j) => j.skills.includes(skillId))
+    .map((j) => buildJob(j, locale))
+}
+
+export function getSkillDepartment(skillId: string, locale: Locale = 'es'): Department | undefined {
+  const job = catalog.jobs.find((j) => j.skills.includes(skillId))
+  if (!job) return undefined
+  return getDepartments(locale).find((d) => d.id === job.department)
+}
+
 function buildJob(raw: RawJob, locale: Locale): Job {
   const copy = COPY[locale]
   const other = COPY[OTHER_LOCALE[locale]]

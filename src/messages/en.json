@@ -1249,6 +1249,15 @@
       "skills": "No catalog skills yet. This view lands in a later phase of this module.",
       "map": "Scroll or drag to zoom and rotate the map."
     },
+    "skills": {
+      "title": "Skills Catalog",
+      "subtitle": "{count} canonical skills unlocking AI capabilities by department",
+      "searchPlaceholder": "Search by name, description or prerequisite…",
+      "allDepartments": "All departments",
+      "requires": "Requires",
+      "noResults": "No skills matched your search criteria.",
+      "generalCategory": "General / Cross-functional"
+    },
     "reservedMode": {
       "title": "Family mode isn't built yet",
       "body": "This module runs in Business mode today. Family mode (household departments on the same board) is reserved for a future phase — switch it from Settings → Modules."

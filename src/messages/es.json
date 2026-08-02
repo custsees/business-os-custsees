@@ -1249,6 +1249,15 @@
       "skills": "Aún no hay skills del catálogo. Esta vista llega en una fase siguiente de este módulo.",
       "map": "Scroll o gesto de arrastre para hacer zoom y rotar el mapa."
     },
+    "skills": {
+      "title": "Catálogo de Skills",
+      "subtitle": "{count} skills canónicas que desbloquean capacidades de IA por departamento",
+      "searchPlaceholder": "Buscar por nombre, descripción o prerrequisito…",
+      "allDepartments": "Todos los departamentos",
+      "requires": "Requiere",
+      "noResults": "No se encontraron skills con los filtros aplicados.",
+      "generalCategory": "General / Cross-functional"
+    },
     "reservedMode": {
       "title": "El modo Familia aún no está construido",
       "body": "Este módulo corre hoy solo en modo Negocio. El modo Familia (departamentos del hogar sobre el mismo tablero) está reservado para una fase futura — cámbialo desde Settings → Módulos."
