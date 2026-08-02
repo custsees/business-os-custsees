@@ -1,6 +1,6 @@
 # PRP 03 — Details Panel
 
-> **Status: 📝 PROPOSED**
+> **Status: ✅ COMPLETED**
 
 ## Goal
 Implement a detail view for individual skills, showing extended descriptions, prerequisites, and cross-referencing which catalog jobs rely on this skill.
