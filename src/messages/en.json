@@ -1266,6 +1266,14 @@
         "filterDeployed": "Deployed ({count})",
         "filterPlanned": "Planned ({count})",
         "filterUnfulfilled": "Unfulfilled ({count})"
+      },
+      "drawer": {
+        "unlocksJobs": "Unlocks {count} jobs in catalog",
+        "noJobsUnlocked": "No catalog jobs currently require this skill as a direct dependency.",
+        "prerequisitesTitle": "Prerequisites & Technical Requirements",
+        "fulfillmentTitle": "Fleet Implementation Status",
+        "autonomyLevel": "Level {level}",
+        "viewJobInBoard": "View in board"
       }
     },
     "reservedMode": {

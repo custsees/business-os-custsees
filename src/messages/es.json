@@ -1266,6 +1266,14 @@
         "filterDeployed": "En vivo ({count})",
         "filterPlanned": "En desarrollo ({count})",
         "filterUnfulfilled": "Sin implementar ({count})"
+      },
+      "drawer": {
+        "unlocksJobs": "Desbloquea {count} trabajos en el catálogo",
+        "noJobsUnlocked": "Ningún trabajo del catálogo requiere directamente esta skill como dependencia.",
+        "prerequisitesTitle": "Prerrequisitos y requisitos técnicos",
+        "fulfillmentTitle": "Estado de implementación en la flota",
+        "autonomyLevel": "Nivel {level}",
+        "viewJobInBoard": "Ver en el tablero"
       }
     },
     "reservedMode": {
