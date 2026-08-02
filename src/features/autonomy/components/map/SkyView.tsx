@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useLocale } from 'next-intl'
 import { getDepartments, getJobsByDepartment } from '../../data'
 import { Spokes } from './Spokes'
 import { DepartmentHub } from './DepartmentHub'
@@ -17,15 +18,17 @@ const W_STEP = 360 / 7
 
 export function SkyView({ focusedIdx, wheelA, scaleA, onDive }: SkyViewProps) {
   const { setParams } = useAutonomyParams()
+  const rawLocale = useLocale()
+  const locale = rawLocale === 'en' ? 'en' : 'es'
 
   // Fetch departments and their jobs.
   const data = useMemo(() => {
-    const depts = getDepartments('es')
+    const depts = getDepartments(locale)
     return depts.map(dept => {
-      const jobs = getJobsByDepartment(dept.id, 'es', { presentation: 'staged' })
+      const jobs = getJobsByDepartment(dept.id, locale, { presentation: 'staged' })
       return { dept, jobs }
     })
-  }, [])
+  }, [locale])
 
   // Translate the constellation wheel so the focused department hub sits directly on the center back dot (0, 0)
   const focusedAngle = ((focusedIdx * W_STEP) * Math.PI) / 180

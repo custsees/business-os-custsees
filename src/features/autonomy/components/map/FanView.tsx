@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useTranslations } from 'next-intl'
+import { useTranslations, useLocale } from 'next-intl'
 import { getDepartments, getJobsByDepartment } from '../../data'
 import { useAutonomyParams } from '../../hooks/useAutonomyParams'
 import { polarToCartesian } from './useMapEngine'
@@ -19,15 +19,17 @@ const R_LABEL = 385
 
 export function FanView({ focusedIdx, scaleA, panX = 0, panY = 0, onRise }: FanViewProps) {
   const t = useTranslations('autonomy')
+  const rawLocale = useLocale()
+  const locale = rawLocale === 'en' ? 'en' : 'es'
   const { job: selectedJobId, setParams } = useAutonomyParams()
   
   const data = useMemo(() => {
-    const depts = getDepartments('es')
+    const depts = getDepartments(locale)
     const dept = depts[focusedIdx % depts.length]
     if (!dept) return null
 
     // In fan view we show all jobs, not just staged
-    const jobs = getJobsByDepartment(dept.id, 'es')
+    const jobs = getJobsByDepartment(dept.id, locale)
     
     // Group jobs by their 'group' string (e.g. 'Targeting', 'Outreach', etc.)
     const groups: Record<string, typeof jobs> = {}
@@ -38,7 +40,7 @@ export function FanView({ focusedIdx, scaleA, panX = 0, panY = 0, onRise }: FanV
     })
 
     return { dept, jobs, groups }
-  }, [focusedIdx])
+  }, [focusedIdx, locale])
 
   // Pre-calculate recursive 3-level fractal tree positions & connector lines
   const layout = useMemo(() => {
