@@ -1274,6 +1274,8 @@
         "fulfillmentTitle": "Fleet Implementation Status",
         "autonomyLevel": "Autonomy: {level}",
         "viewJobInBoard": "View in board",
+        "openInBoard": "Open & edit in board",
+        "editInCapabilities": "Manage in Capabilities",
         "closeLabel": "Close detail panel"
       }
     },

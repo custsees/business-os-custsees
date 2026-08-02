@@ -2,11 +2,13 @@
 
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import Link from 'next/link'
 import { useTranslations, useLocale } from 'next-intl'
-import { X, Sparkles, Layers, Briefcase, Bot, Wrench, Calendar, CheckCircle2, Clock, CircleDashed } from 'lucide-react'
+import { X, Sparkles, Layers, Briefcase, Bot, Wrench, Calendar, CheckCircle2, Clock, CircleDashed, ExternalLink, ArrowRight } from 'lucide-react'
 import type { Skill } from '../../data'
 import { getSkillDepartment, getJobsBySkill } from '../../data'
 import { useAutonomyState } from '../../hooks/useAutonomyState'
+import { useAutonomyParams } from '../../hooks/useAutonomyParams'
 import type { SkillCoverageResult } from '../../lib/match-skill-coverage'
 import { SkillCoverageBadge } from './SkillCoverageBadge'
 
@@ -29,6 +31,7 @@ export function SkillDrawer({ skill, coverage, onClose }: SkillDrawerProps) {
   const previouslyFocused = useRef<HTMLElement | null>(null)
 
   const { stateByJobId } = useAutonomyState()
+  const { setParams } = useAutonomyParams()
   const dept = getSkillDepartment(skill.id, locale)
   const unlockedJobs = getJobsBySkill(skill.id, locale)
 
@@ -147,21 +150,45 @@ export function SkillDrawer({ skill, coverage, onClose }: SkillDrawerProps) {
                 {tDrawer('fulfillmentTitle')}
               </h3>
               <div className="space-y-2">
-                {coverage.links.map((link) => (
-                  <div
-                    key={`${link.kind}:${link.ref}`}
-                    className="flex items-center justify-between rounded-lg border border-border-subtle bg-card/60 p-2.5 text-xs"
-                  >
-                    <div className="flex items-center gap-2">
-                      {link.kind === 'agent' && <Bot className="size-4 text-copper shrink-0" />}
-                      {link.kind === 'skill' && <Wrench className="size-4 text-emerald-500 shrink-0" />}
-                      {link.kind === 'cron' && <Calendar className="size-4 text-amber-500 shrink-0" />}
-                      {link.kind === 'job' && <Briefcase className="size-4 text-primary shrink-0" />}
-                      <span className="font-semibold text-foreground">{link.label}</span>
+                {coverage.links.map((link) => {
+                  const capHref =
+                    link.kind === 'agent'
+                      ? '/capabilities?tab=agents'
+                      : link.kind === 'cron'
+                        ? '/capabilities?tab=automations'
+                        : link.kind === 'skill'
+                          ? '/capabilities?tab=skills'
+                          : null
+
+                  return (
+                    <div
+                      key={`${link.kind}:${link.ref}`}
+                      className="flex items-center justify-between rounded-lg border border-border-subtle bg-card/60 p-2.5 text-xs transition-colors hover:border-copper/40"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        {link.kind === 'agent' && <Bot className="size-4 text-copper shrink-0" />}
+                        {link.kind === 'skill' && <Wrench className="size-4 text-emerald-500 shrink-0" />}
+                        {link.kind === 'cron' && <Calendar className="size-4 text-amber-500 shrink-0" />}
+                        {link.kind === 'job' && <Briefcase className="size-4 text-primary shrink-0" />}
+                        <span className="font-semibold text-foreground truncate">{link.label}</span>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        {link.detail && <span className="font-mono text-[10px] text-muted">{link.detail}</span>}
+                        {capHref ? (
+                          <Link
+                            href={capHref}
+                            onClick={onClose}
+                            className="inline-flex items-center gap-1 rounded-md bg-copper/10 px-2 py-1 font-mono text-[10px] font-medium text-copper hover:bg-copper/20 transition-colors"
+                          >
+                            <span>{tDrawer('editInCapabilities')}</span>
+                            <ExternalLink className="size-3" />
+                          </Link>
+                        ) : null}
+                      </div>
                     </div>
-                    {link.detail && <span className="font-mono text-[10px] text-muted">{link.detail}</span>}
-                  </div>
-                ))}
+                  )
+                })}
               </div>
             </section>
           )}
@@ -187,10 +214,24 @@ export function SkillDrawer({ skill, coverage, onClose }: SkillDrawerProps) {
                   const jobState = stateByJobId?.get(job.id)
                   const jobStatus = jobState?.status ?? 'not_started'
 
+                  const handleOpenJobOnBoard = () => {
+                    onClose()
+                    setParams({ view: 'board', dept: job.department, job: job.id })
+                  }
+
                   return (
                     <div
                       key={job.id}
-                      className="group relative flex flex-col justify-between rounded-xl border border-border-subtle bg-card/70 p-3.5 backdrop-blur-sm transition-all hover:border-copper/40"
+                      role="button"
+                      tabIndex={0}
+                      onClick={handleOpenJobOnBoard}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          handleOpenJobOnBoard()
+                        }
+                      }}
+                      className="group relative flex flex-col justify-between rounded-xl border border-border-subtle bg-card/70 p-3.5 backdrop-blur-sm transition-all hover:border-copper/40 cursor-pointer focus:outline-none focus:ring-2 focus:ring-copper/40"
                     >
                       <div className="flex items-start justify-between gap-2 mb-1.5">
                         <span className="font-mono text-[10px] font-semibold text-muted uppercase tracking-wider">
@@ -218,8 +259,12 @@ export function SkillDrawer({ skill, coverage, onClose }: SkillDrawerProps) {
                         )}
                       </div>
 
-                      <h4 className="font-serif text-xs font-bold text-foreground group-hover:text-copper transition-colors">
-                        {job.name}
+                      <h4 className="font-serif text-xs font-bold text-foreground group-hover:text-copper transition-colors flex items-center justify-between gap-2">
+                        <span>{job.name}</span>
+                        <span className="inline-flex items-center gap-1 text-[10px] font-mono text-copper opacity-0 group-hover:opacity-100 transition-opacity">
+                          {tDrawer('openInBoard')}
+                          <ArrowRight className="size-3" />
+                        </span>
                       </h4>
                       <p className="mt-1 text-[11px] text-muted line-clamp-2">{job.what_it_does}</p>
                     </div>

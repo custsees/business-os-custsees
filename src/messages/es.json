@@ -1274,6 +1274,8 @@
         "fulfillmentTitle": "Estado de implementación en la flota",
         "autonomyLevel": "Autonomía: {level}",
         "viewJobInBoard": "Ver en el tablero",
+        "openInBoard": "Abrir y editar en el tablero",
+        "editInCapabilities": "Gestionar en Capacidades",
         "closeLabel": "Cerrar panel de detalle"
       }
     },
