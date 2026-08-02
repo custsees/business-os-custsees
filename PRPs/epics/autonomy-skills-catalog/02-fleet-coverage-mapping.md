@@ -1,6 +1,6 @@
 # PRP 02 — Fleet Coverage Mapping
 
-> **Status: 📝 PROPOSED**
+> **Status: ✅ COMPLETED**
 
 ## Goal
 Bridge the canonical skills catalog with the live fleet inventory (`DeckInventory`) to visualize which canonical skills are currently fulfilled.
