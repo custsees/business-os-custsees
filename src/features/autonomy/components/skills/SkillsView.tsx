@@ -2,24 +2,60 @@
 
 import { useState, useMemo } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
-import { Search, X, Blocks, Filter } from 'lucide-react'
+import { Search, X, Blocks, Filter, CheckCircle2, Clock, CircleDashed } from 'lucide-react'
 import { getSkills, getDepartments, getSkillDepartment, type Skill, type Department } from '../../data'
+import { useDeckOverview } from '@/features/deck/hooks/useDeckOverview'
+import { useAutonomyState } from '../../hooks/useAutonomyState'
+import { matchSkillCoverage, type CoverageStatus, type SkillCoverageResult } from '../../lib/match-skill-coverage'
 import { SkillCard } from './SkillCard'
 
 export function SkillsView() {
   const t = useTranslations('autonomy.skills')
+  const tCoverage = useTranslations('autonomy.skills.coverage')
   const rawLocale = useLocale()
   const locale = rawLocale === 'en' ? 'en' : 'es'
 
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedDeptId, setSelectedDeptId] = useState<string | null>(null)
+  const [selectedStatus, setSelectedStatus] = useState<CoverageStatus | null>(null)
+
+  const { overview } = useDeckOverview()
+  const { stateByJobId } = useAutonomyState()
 
   const allSkills = useMemo(() => getSkills(locale), [locale])
   const departments = useMemo(() => getDepartments(locale), [locale])
 
-  // Filter skills based on search query and department filter
+  // Precompute coverage matching for all skills
+  const coverageMap = useMemo(() => {
+    const map = new Map<string, SkillCoverageResult>()
+    for (const skill of allSkills) {
+      map.set(skill.id, matchSkillCoverage(skill, overview?.inventory, stateByJobId))
+    }
+    return map
+  }, [allSkills, overview?.inventory, stateByJobId])
+
+  // Calculate status counts
+  const statusCounts = useMemo(() => {
+    let deployed = 0
+    let planned = 0
+    let unfulfilled = 0
+    for (const cov of coverageMap.values()) {
+      if (cov.status === 'deployed') deployed++
+      else if (cov.status === 'planned') planned++
+      else unfulfilled++
+    }
+    return { deployed, planned, unfulfilled }
+  }, [coverageMap])
+
+  // Filter skills based on search query, department, and coverage status
   const filteredSkills = useMemo(() => {
     return allSkills.filter((skill) => {
+      // Coverage status filter
+      if (selectedStatus !== null) {
+        const cov = coverageMap.get(skill.id)
+        if (cov?.status !== selectedStatus) return false
+      }
+
       // Department filter
       if (selectedDeptId !== null) {
         const dept = getSkillDepartment(skill.id, locale)
@@ -30,7 +66,7 @@ export function SkillsView() {
         }
       }
 
-      // Search query filter (matches name, description, requires, or id)
+      // Search query filter
       if (searchQuery.trim() !== '') {
         const q = searchQuery.toLowerCase().trim()
         const nameMatch = skill.name.toLowerCase().includes(q)
@@ -42,7 +78,7 @@ export function SkillsView() {
 
       return true
     })
-  }, [allSkills, selectedDeptId, searchQuery, locale])
+  }, [allSkills, coverageMap, selectedStatus, selectedDeptId, searchQuery, locale])
 
   // Group filtered skills by department
   const groupedSkills = useMemo(() => {
@@ -100,46 +136,103 @@ export function SkillsView() {
         </div>
       </div>
 
-      {/* Department Filter Pills */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none">
-        <button
-          type="button"
-          onClick={() => setSelectedDeptId(null)}
-          className={`shrink-0 rounded-full px-3 py-1 font-mono text-xs font-medium transition-colors ${
-            selectedDeptId === null
-              ? 'bg-foreground text-background font-semibold shadow-2xs'
-              : 'border border-border-subtle bg-card/40 text-muted hover:border-border hover:text-foreground'
-          }`}
-        >
-          {t('allDepartments')} ({allSkills.length})
-        </button>
+      {/* Filter Rows: Coverage Status & Department Filter Pills */}
+      <div className="space-y-2.5">
+        {/* Coverage Status Filters */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+          <button
+            type="button"
+            onClick={() => setSelectedStatus(null)}
+            className={`shrink-0 rounded-full px-3 py-1 font-mono text-xs transition-colors ${
+              selectedStatus === null
+                ? 'bg-foreground text-background font-semibold shadow-2xs'
+                : 'border border-border-subtle bg-card/40 text-muted hover:border-border hover:text-foreground'
+            }`}
+          >
+            {tCoverage('allStatus')} ({allSkills.length})
+          </button>
 
-        {departments.map((dept) => {
-          const isSelected = selectedDeptId === dept.id
-          return (
-            <button
-              key={dept.id}
-              type="button"
-              onClick={() => setSelectedDeptId(isSelected ? null : dept.id)}
-              className={`shrink-0 flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs transition-colors ${
-                isSelected
-                  ? 'text-white shadow-2xs font-semibold'
-                  : 'border border-border-subtle bg-card/40 text-muted hover:border-border hover:text-foreground'
-              }`}
-              style={
-                isSelected
-                  ? { backgroundColor: dept.color }
-                  : undefined
-              }
-            >
-              <span
-                className="h-1.5 w-1.5 rounded-full"
-                style={{ backgroundColor: dept.color }}
-              />
-              {dept.name}
-            </button>
-          );
-        })}
+          <button
+            type="button"
+            onClick={() => setSelectedStatus(selectedStatus === 'deployed' ? null : 'deployed')}
+            className={`shrink-0 flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs transition-colors ${
+              selectedStatus === 'deployed'
+                ? 'border border-emerald-500/40 bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-semibold shadow-2xs'
+                : 'border border-border-subtle bg-card/40 text-muted hover:border-emerald-500/40 hover:text-emerald-500'
+            }`}
+          >
+            <CheckCircle2 className="size-3 text-emerald-500" />
+            {tCoverage('filterDeployed', { count: statusCounts.deployed })}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSelectedStatus(selectedStatus === 'planned' ? null : 'planned')}
+            className={`shrink-0 flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs transition-colors ${
+              selectedStatus === 'planned'
+                ? 'border border-amber-500/40 bg-amber-500/20 text-amber-600 dark:text-amber-400 font-semibold shadow-2xs'
+                : 'border border-border-subtle bg-card/40 text-muted hover:border-amber-500/40 hover:text-amber-500'
+            }`}
+          >
+            <Clock className="size-3 text-amber-500" />
+            {tCoverage('filterPlanned', { count: statusCounts.planned })}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSelectedStatus(selectedStatus === 'unfulfilled' ? null : 'unfulfilled')}
+            className={`shrink-0 flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs transition-colors ${
+              selectedStatus === 'unfulfilled'
+                ? 'border border-border bg-muted/30 text-foreground font-semibold shadow-2xs'
+                : 'border border-border-subtle bg-card/40 text-muted hover:border-border hover:text-foreground'
+            }`}
+          >
+            <CircleDashed className="size-3 text-muted/60" />
+            {tCoverage('filterUnfulfilled', { count: statusCounts.unfulfilled })}
+          </button>
+        </div>
+
+        {/* Department Filters */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+          <button
+            type="button"
+            onClick={() => setSelectedDeptId(null)}
+            className={`shrink-0 rounded-full px-3 py-1 font-mono text-xs transition-colors ${
+              selectedDeptId === null
+                ? 'bg-foreground/80 text-background font-semibold shadow-2xs'
+                : 'border border-border-subtle bg-card/40 text-muted hover:border-border hover:text-foreground'
+            }`}
+          >
+            {t('allDepartments')}
+          </button>
+
+          {departments.map((dept) => {
+            const isSelected = selectedDeptId === dept.id
+            return (
+              <button
+                key={dept.id}
+                type="button"
+                onClick={() => setSelectedDeptId(isSelected ? null : dept.id)}
+                className={`shrink-0 flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs transition-colors ${
+                  isSelected
+                    ? 'text-white shadow-2xs font-semibold'
+                    : 'border border-border-subtle bg-card/40 text-muted hover:border-border hover:text-foreground'
+                }`}
+                style={
+                  isSelected
+                    ? { backgroundColor: dept.color }
+                    : undefined
+                }
+              >
+                <span
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{ backgroundColor: dept.color }}
+                />
+                {dept.name}
+              </button>
+            )
+          })}
+        </div>
       </div>
 
       {/* Skills Grid Grouped by Department */}
@@ -147,12 +240,13 @@ export function SkillsView() {
         <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-border-subtle p-8 text-center">
           <Filter className="size-8 text-muted/50 mb-2" />
           <p className="text-sm font-medium text-foreground">{t('noResults')}</p>
-          {(searchQuery || selectedDeptId !== null) && (
+          {(searchQuery || selectedDeptId !== null || selectedStatus !== null) && (
             <button
               type="button"
               onClick={() => {
                 setSearchQuery('')
                 setSelectedDeptId(null)
+                setSelectedStatus(null)
               }}
               className="mt-3 rounded-md bg-copper/10 px-3 py-1 text-xs font-mono text-copper hover:bg-copper/20 transition-colors"
             >
@@ -181,7 +275,11 @@ export function SkillsView() {
               {/* Grid of Skill Cards */}
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                 {group.skills.map((skill) => (
-                  <SkillCard key={skill.id} skill={skill} />
+                  <SkillCard
+                    key={skill.id}
+                    skill={skill}
+                    coverage={coverageMap.get(skill.id)}
+                  />
                 ))}
               </div>
             </section>
