@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { useLocale } from 'next-intl'
 import { getJobIcon } from '../../lib/icon-registry'
 import { type Job, getSkill } from '../../data'
@@ -11,29 +12,101 @@ interface JobNodeMapProps {
   delay: number
   isSelected: boolean
   isFaded: boolean
+  scaleA?: number
+  dragOffset?: { x: number; y: number }
   onSelect: (jobId: string) => void
   onSelectSkill?: (skillId: string) => void
+  onDragOffsetChange?: (offset: { x: number; y: number }) => void
   departmentColor: string
 }
 
-export function JobNodeMap({ job, r, a, delay, isSelected, isFaded, onSelect, onSelectSkill, departmentColor }: JobNodeMapProps) {
+export function JobNodeMap({
+  job,
+  r,
+  a,
+  delay,
+  isSelected,
+  isFaded,
+  scaleA = 1,
+  dragOffset,
+  onSelect,
+  onSelectSkill,
+  onDragOffsetChange,
+  departmentColor,
+}: JobNodeMapProps) {
   const rawLocale = useLocale()
   const locale = rawLocale === 'en' ? 'en' : 'es'
   const Icon = getJobIcon(job.icon)
   const theme = getMapNodeTheme(job.autonomy)
-  const [x, y] = polarToCartesian(r, a)
+  const [baseX, baseY] = polarToCartesian(r, a)
+
+  const posX = baseX + (dragOffset?.x || 0)
+  const posY = baseY + (dragOffset?.y || 0)
+
+  const isDraggingRef = useRef(false)
+  const hasMovedRef = useRef(false)
+  const startPosRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 })
+  const initialOffsetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 })
+
+  const handlePointerDown = (e: React.PointerEvent) => {
+    if (e.button !== undefined && e.button !== 0) return
+    e.stopPropagation()
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      // ignore
+    }
+    isDraggingRef.current = true
+    hasMovedRef.current = false
+    startPosRef.current = { x: e.clientX, y: e.clientY }
+    initialOffsetRef.current = dragOffset ? { ...dragOffset } : { x: 0, y: 0 }
+  }
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (!isDraggingRef.current) return
+    e.stopPropagation()
+    const dx = (e.clientX - startPosRef.current.x) / scaleA
+    const dy = (e.clientY - startPosRef.current.y) / scaleA
+    if (Math.hypot(dx, dy) > 4) {
+      hasMovedRef.current = true
+    }
+    onDragOffsetChange?.({
+      x: initialOffsetRef.current.x + dx,
+      y: initialOffsetRef.current.y + dy,
+    })
+  }
+
+  const handlePointerUp = (e: React.PointerEvent) => {
+    if (!isDraggingRef.current) return
+    e.stopPropagation()
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId)
+    } catch {
+      // ignore
+    }
+    isDraggingRef.current = false
+    if (!hasMovedRef.current) {
+      onSelect(job.id)
+    }
+  }
+
+  const handleDoubleClick = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    onDragOffsetChange?.({ x: 0, y: 0 })
+  }
 
   return (
     <div
-      onClick={(e) => {
-        e.stopPropagation()
-        onSelect(job.id)
-      }}
-      className={`absolute left-1/2 top-1/2 -ml-[37px] -mt-[37px] grid h-[74px] w-[74px] cursor-pointer place-items-center rounded-full bg-background transition-all duration-300 animate-in fade-in zoom-in ${
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+      onDoubleClick={handleDoubleClick}
+      className={`absolute left-1/2 top-1/2 -ml-[37px] -mt-[37px] grid h-[74px] w-[74px] cursor-grab active:cursor-grabbing place-items-center rounded-full bg-background transition-all duration-300 animate-in fade-in zoom-in ${
         isFaded ? 'opacity-30 grayscale saturate-0' : ''
       }`}
       style={{
-        transform: `translate(${x}px, ${y}px) ${isSelected ? 'scale(1.1)' : 'scale(1)'}`,
+        transform: `translate(${posX}px, ${posY}px) ${isSelected ? 'scale(1.1)' : 'scale(1)'}`,
         backgroundColor: theme.fill,
         boxShadow: isSelected 
           ? `0 0 0 4px var(--background), 0 0 0 6px ${departmentColor}, 0 10px 40px rgba(0,0,0,0.5)`
@@ -44,7 +117,7 @@ export function JobNodeMap({ job, r, a, delay, isSelected, isFaded, onSelect, on
         animationFillMode: 'both',
         zIndex: isSelected ? 50 : 10,
       }}
-      title={job.name}
+      title={`${job.name} — Click para abrir / Mantén presionado y arrastra para mover / Doble clic para restablecer`}
     >
       <Icon 
         className="size-6 transition-colors" 

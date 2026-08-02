@@ -1,3 +1,4 @@
+import { useState, useRef } from 'react'
 import { useLocale } from 'next-intl'
 import type { Department, Job } from '../../data'
 import { getSkill } from '../../data'
@@ -21,6 +22,54 @@ export function DepartmentHub({ department, jobs, index, onDive, onSelectJob }: 
   const rawLocale = useLocale()
   const locale = rawLocale === 'en' ? 'en' : 'es'
 
+  const [labelOffset, setLabelOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 })
+  const isDraggingRef = useRef(false)
+  const hasMovedRef = useRef(false)
+  const startPosRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 })
+  const initialOffsetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 })
+
+  const handlePointerDown = (e: React.PointerEvent) => {
+    if (e.button !== undefined && e.button !== 0) return
+    e.stopPropagation()
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      // ignore
+    }
+    isDraggingRef.current = true
+    hasMovedRef.current = false
+    startPosRef.current = { x: e.clientX, y: e.clientY }
+    initialOffsetRef.current = { ...labelOffset }
+  }
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (!isDraggingRef.current) return
+    e.stopPropagation()
+    const dx = e.clientX - startPosRef.current.x
+    const dy = e.clientY - startPosRef.current.y
+    if (Math.hypot(dx, dy) > 4) {
+      hasMovedRef.current = true
+    }
+    setLabelOffset({
+      x: initialOffsetRef.current.x + dx,
+      y: initialOffsetRef.current.y + dy,
+    })
+  }
+
+  const handlePointerUp = (e: React.PointerEvent) => {
+    if (!isDraggingRef.current) return
+    e.stopPropagation()
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId)
+    } catch {
+      // ignore
+    }
+    isDraggingRef.current = false
+    if (!hasMovedRef.current) {
+      onDive(index)
+    }
+  }
+
   // Constellation base angle (points outward from center)
   const deg = index * W_STEP
   const a = (deg * Math.PI) / 180
@@ -40,8 +89,8 @@ export function DepartmentHub({ department, jobs, index, onDive, onSelectJob }: 
         <line
           x1={hx}
           y1={hy}
-          x2={lx}
-          y2={ly}
+          x2={lx + labelOffset.x}
+          y2={ly + labelOffset.y}
           stroke={department.color}
           strokeWidth={1.5}
           strokeDasharray="3 4"
@@ -120,14 +169,21 @@ export function DepartmentHub({ department, jobs, index, onDive, onSelectJob }: 
         })}
       </div>
 
-      {/* Department Title Label (Clean Zone 4, unrotated, zero overlap) */}
+      {/* Department Title Label (Clean Zone 4, unrotated, zero overlap, draggable) */}
       <div
-        onClick={handleSelect}
-        className="pointer-events-auto absolute left-1/2 top-1/2 z-20 max-w-[150px] -translate-x-1/2 -translate-y-1/2 cursor-pointer text-center transition-transform duration-200 hover:scale-105"
-        style={{
-          transform: `translate(calc(-50% + ${lx}px), calc(-50% + ${ly}px))`,
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        onDoubleClick={(e) => {
+          e.stopPropagation()
+          setLabelOffset({ x: 0, y: 0 })
         }}
-        title={`${department.name} (Click para desplegar)`}
+        className="pointer-events-auto absolute left-1/2 top-1/2 z-20 max-w-[150px] -translate-x-1/2 -translate-y-1/2 cursor-grab active:cursor-grabbing text-center transition-transform duration-200 hover:scale-105"
+        style={{
+          transform: `translate(calc(-50% + ${lx + labelOffset.x}px), calc(-50% + ${ly + labelOffset.y}px))`,
+        }}
+        title={`${department.name} — Click para desplegar / Mantén presionado y arrastra para mover / Doble clic para restablecer`}
       >
         <div 
           className="rounded-lg border border-border-subtle bg-background/85 px-2.5 py-1 font-serif text-xs font-bold tracking-wider uppercase backdrop-blur-md shadow-md hover:border-copper transition-colors"

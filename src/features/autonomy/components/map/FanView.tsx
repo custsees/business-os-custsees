@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { getDepartments, getJobsByDepartment } from '../../data'
 import { useAutonomyParams } from '../../hooks/useAutonomyParams'
@@ -22,6 +22,7 @@ export function FanView({ focusedIdx, scaleA, panX = 0, panY = 0, onRise }: FanV
   const rawLocale = useLocale()
   const locale = rawLocale === 'en' ? 'en' : 'es'
   const { job: selectedJobId, setParams } = useAutonomyParams()
+  const [jobOffsets, setJobOffsets] = useState<Record<string, { x: number; y: number }>>({})
   
   const data = useMemo(() => {
     const depts = getDepartments(locale)
@@ -86,20 +87,24 @@ export function FanView({ focusedIdx, scaleA, panX = 0, panY = 0, onRise }: FanV
         const r = 265 + ring * 60 + ringTier * 30
 
         const [jx, jy] = polarToCartesian(r, a)
+        const offset = jobOffsets[job.id] || { x: 0, y: 0 }
+        const targetX = jx + offset.x
+        const targetY = jy + offset.y
+
         const delay = globalIdx * 0.025
         globalIdx++
 
         jobItems.push({ job, r, a, x: jx, y: jy, delay })
 
-        // Secondary Branch Line: Group Hub (gx, gy) -> Job Node (jx, jy)
-        lines.push({ x1: gx, y1: gy, x2: jx, y2: jy, width: 1.5, opacity: 0.35 })
+        // Secondary Branch Line: Group Hub (gx, gy) -> Job Node (targetX, targetY)
+        lines.push({ x1: gx, y1: gy, x2: targetX, y2: targetY, width: 1.5, opacity: 0.35 })
       })
 
       currA += groupSpan
     })
 
     return { jobItems, groupItems, lines }
-  }, [data])
+  }, [data, jobOffsets])
 
   if (!data) return null
 
@@ -190,8 +195,11 @@ export function FanView({ focusedIdx, scaleA, panX = 0, panY = 0, onRise }: FanV
             delay={delay}
             isSelected={isSelected}
             isFaded={isFaded}
+            scaleA={scaleA}
+            dragOffset={jobOffsets[job.id]}
             onSelect={(id) => setParams({ job: id })}
             onSelectSkill={() => setParams({ view: 'skills' })}
+            onDragOffsetChange={(offset) => setJobOffsets((prev: Record<string, { x: number; y: number }>) => ({ ...prev, [job.id]: offset }))}
             departmentColor={dept.color}
           />
         )
