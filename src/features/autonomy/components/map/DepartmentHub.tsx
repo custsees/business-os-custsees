@@ -1,4 +1,6 @@
+import { useLocale } from 'next-intl'
 import type { Department, Job } from '../../data'
+import { getSkill } from '../../data'
 import { getMapNodeTheme } from './map-theme'
 import { polarToCartesian } from './useMapEngine'
 
@@ -16,6 +18,9 @@ const D = 410
 const SPAN = 110 * (Math.PI / 180)
 
 export function DepartmentHub({ department, jobs, index, onDive, onSelectJob }: DepartmentHubProps) {
+  const rawLocale = useLocale()
+  const locale = rawLocale === 'en' ? 'en' : 'es'
+
   // Constellation base angle (points outward from center)
   const deg = index * W_STEP
   const a = (deg * Math.PI) / 180
@@ -91,6 +96,8 @@ export function DepartmentHub({ department, jobs, index, onDive, onSelectJob }: 
           const [jx, jy] = polarToCartesian(rJob, jobA)
           
           const theme = getMapNodeTheme(job.autonomy)
+          const skillNames = job.skills?.map(s => getSkill(s, locale)?.name || s).join(', ') || 'Sin skills'
+
           return (
             <div 
               key={job.id}
@@ -107,7 +114,7 @@ export function DepartmentHub({ department, jobs, index, onDive, onSelectJob }: 
                 opacity: theme.opacity,
                 boxShadow: `0 0 8px ${department.color}`,
               }}
-              title={`${job.name} — Click para abrir en tablero`}
+              title={`${job.group} → ${job.name} (Skills: ${skillNames})`}
             />
           )
         })}
