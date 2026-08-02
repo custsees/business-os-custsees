@@ -1256,7 +1256,17 @@
       "allDepartments": "All departments",
       "requires": "Requires",
       "noResults": "No skills matched your search criteria.",
-      "generalCategory": "General / Cross-functional"
+      "generalCategory": "General / Cross-functional",
+      "coverage": {
+        "statusDeployed": "Deployed",
+        "statusPlanned": "Planned",
+        "statusUnfulfilled": "Unfulfilled",
+        "fulfilledBy": "Implemented by: {label}",
+        "allStatus": "All status",
+        "filterDeployed": "Deployed ({count})",
+        "filterPlanned": "Planned ({count})",
+        "filterUnfulfilled": "Unfulfilled ({count})"
+      }
     },
     "reservedMode": {
       "title": "Family mode isn't built yet",

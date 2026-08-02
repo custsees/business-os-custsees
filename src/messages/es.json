@@ -1256,7 +1256,17 @@
       "allDepartments": "Todos los departamentos",
       "requires": "Requiere",
       "noResults": "No se encontraron skills con los filtros aplicados.",
-      "generalCategory": "General / Cross-functional"
+      "generalCategory": "General / Cross-functional",
+      "coverage": {
+        "statusDeployed": "En vivo",
+        "statusPlanned": "En desarrollo",
+        "statusUnfulfilled": "Sin implementar",
+        "fulfilledBy": "Implementado por: {label}",
+        "allStatus": "Todos los estados",
+        "filterDeployed": "En vivo ({count})",
+        "filterPlanned": "En desarrollo ({count})",
+        "filterUnfulfilled": "Sin implementar ({count})"
+      }
     },
     "reservedMode": {
       "title": "El modo Familia aún no está construido",
