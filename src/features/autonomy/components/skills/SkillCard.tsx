@@ -8,17 +8,33 @@ import { SkillCoverageBadge } from './SkillCoverageBadge'
 interface SkillCardProps {
   skill: Skill
   coverage?: SkillCoverageResult
+  onClick?: () => void
 }
 
-export function SkillCard({ skill, coverage }: SkillCardProps) {
+export function SkillCard({ skill, coverage, onClick }: SkillCardProps) {
   const t = useTranslations('autonomy.skills')
   const rawLocale = useLocale()
   const locale = rawLocale === 'en' ? 'en' : 'es'
 
   const dept = getSkillDepartment(skill.id, locale)
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (onClick && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault()
+      onClick()
+    }
+  }
+
   return (
-    <div className="group relative flex flex-col justify-between rounded-xl border border-border-subtle bg-card/70 p-4 backdrop-blur-md shadow-sm transition-all duration-200 hover:border-copper/40 hover:shadow-md">
+    <div
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onClick={onClick}
+      onKeyDown={handleKeyDown}
+      className={`group relative flex flex-col justify-between rounded-xl border border-border-subtle bg-card/70 p-4 backdrop-blur-md shadow-sm transition-all duration-200 hover:border-copper/40 hover:shadow-md ${
+        onClick ? 'cursor-pointer focus:outline-none focus:ring-2 focus:ring-copper/40' : ''
+      }`}
+    >
       <div>
         {/* Header: Department Badge, ID & Coverage Status */}
         <div className="flex items-start justify-between gap-2 mb-2">

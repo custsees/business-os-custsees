@@ -8,6 +8,7 @@ import { useDeckOverview } from '@/features/deck/hooks/useDeckOverview'
 import { useAutonomyState } from '../../hooks/useAutonomyState'
 import { matchSkillCoverage, type CoverageStatus, type SkillCoverageResult } from '../../lib/match-skill-coverage'
 import { SkillCard } from './SkillCard'
+import { SkillDrawer } from './SkillDrawer'
 
 export function SkillsView() {
   const t = useTranslations('autonomy.skills')
@@ -18,6 +19,7 @@ export function SkillsView() {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedDeptId, setSelectedDeptId] = useState<string | null>(null)
   const [selectedStatus, setSelectedStatus] = useState<CoverageStatus | null>(null)
+  const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null)
 
   const { overview } = useDeckOverview()
   const { stateByJobId } = useAutonomyState()
@@ -279,12 +281,22 @@ export function SkillsView() {
                     key={skill.id}
                     skill={skill}
                     coverage={coverageMap.get(skill.id)}
+                    onClick={() => setSelectedSkill(skill)}
                   />
                 ))}
               </div>
             </section>
           ))}
         </div>
+      )}
+
+      {/* Skill Detail Drawer */}
+      {selectedSkill && (
+        <SkillDrawer
+          skill={selectedSkill}
+          coverage={coverageMap.get(selectedSkill.id)}
+          onClose={() => setSelectedSkill(null)}
+        />
       )}
     </div>
   )
