@@ -1,6 +1,6 @@
 # PRP 01 — Skills Catalog UI
 
-> **Status: 📝 PROPOSED**
+> **Status: ✅ COMPLETED**
 
 ## Goal
 Replace the `EmptyView` placeholder in `/autonomia` with the `SkillsView` component, rendering a grouped list or grid of the 78 canonical skills.

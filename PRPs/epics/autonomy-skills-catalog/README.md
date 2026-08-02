@@ -15,6 +15,6 @@ Build the standalone Skills catalog for `/autonomia`. This provides a centralize
 
 | # | PRP | Status | Goal |
 |---|---|---|---|
-| 01 | [Skills Catalog UI](01-skills-catalog-ui.md) | ⏳ Not started | Render the grid/list layout for the 78 canonical skills grouped by category or department. |
+| 01 | [Skills Catalog UI](01-skills-catalog-ui.md) | ✅ Completed | Render the grid/list layout for the 78 canonical skills grouped by category or department. |
 | 02 | [Fleet Coverage Mapping](02-fleet-coverage-mapping.md) | ⏳ Not started | Bridge the catalog skills with the `DeckInventory` to indicate which skills are fulfilled. |
 | 03 | [Details Panel](03-details-panel.md) | ⏳ Not started | Implement a detail view/drawer for individual skills showing descriptions, prerequisites, and the specific jobs they unlock. |
