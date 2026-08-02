@@ -1272,8 +1272,9 @@
         "noJobsUnlocked": "Ningún trabajo del catálogo requiere directamente esta skill como dependencia.",
         "prerequisitesTitle": "Prerrequisitos y requisitos técnicos",
         "fulfillmentTitle": "Estado de implementación en la flota",
-        "autonomyLevel": "Nivel {level}",
-        "viewJobInBoard": "Ver en el tablero"
+        "autonomyLevel": "Autonomía: {level}",
+        "viewJobInBoard": "Ver en el tablero",
+        "closeLabel": "Cerrar panel de detalle"
       }
     },
     "reservedMode": {

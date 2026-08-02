@@ -1,0 +1,236 @@
+'use client'
+
+import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
+import { useTranslations, useLocale } from 'next-intl'
+import { X, Sparkles, Layers, Briefcase, Bot, Wrench, Calendar, CheckCircle2, Clock, CircleDashed } from 'lucide-react'
+import type { Skill } from '../../data'
+import { getSkillDepartment, getJobsBySkill } from '../../data'
+import { useAutonomyState } from '../../hooks/useAutonomyState'
+import type { SkillCoverageResult } from '../../lib/match-skill-coverage'
+import { SkillCoverageBadge } from './SkillCoverageBadge'
+
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+interface SkillDrawerProps {
+  skill: Skill
+  coverage?: SkillCoverageResult
+  onClose: () => void
+}
+
+export function SkillDrawer({ skill, coverage, onClose }: SkillDrawerProps) {
+  const t = useTranslations('autonomy.skills')
+  const tDrawer = useTranslations('autonomy.skills.drawer')
+  const rawLocale = useLocale()
+  const locale = rawLocale === 'en' ? 'en' : 'es'
+
+  const panelRef = useRef<HTMLDivElement>(null)
+  const previouslyFocused = useRef<HTMLElement | null>(null)
+
+  const { stateByJobId } = useAutonomyState()
+  const dept = getSkillDepartment(skill.id, locale)
+  const unlockedJobs = getJobsBySkill(skill.id, locale)
+
+  useEffect(() => {
+    previouslyFocused.current = document.activeElement as HTMLElement
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    if (panelRef.current) {
+      const focusable = panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+      if (focusable.length > 0) focusable[0].focus()
+    }
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        onClose()
+        return
+      }
+      if (e.key !== 'Tab' || !panelRef.current) return
+      const focusable = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
+      if (focusable.length === 0) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', onKeyDown)
+      previouslyFocused.current?.focus()
+    }
+  }, [onClose, skill.id])
+
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+      {/* Backdrop click to close */}
+      <div className="absolute inset-0" onClick={onClose} />
+
+      {/* Drawer Panel */}
+      <aside
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={skill.name}
+        className="relative z-10 flex h-full w-full max-w-lg flex-col border-l border-border-subtle bg-background p-6 shadow-2xl overflow-y-auto animate-in slide-in-from-right duration-300 scrollbar-none"
+      >
+        {/* Header */}
+        <div className="flex items-start justify-between gap-4 border-b border-border-subtle pb-4">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              {dept ? (
+                <span
+                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider shadow-2xs"
+                  style={{
+                    backgroundColor: `color-mix(in srgb, ${dept.color} 15%, transparent)`,
+                    color: dept.color,
+                    border: `1px solid color-mix(in srgb, ${dept.color} 30%, transparent)`,
+                  }}
+                >
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dept.color }} />
+                  {dept.name}
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-muted/20 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-muted uppercase tracking-wider">
+                  <Layers className="size-3 text-muted" />
+                  {t('generalCategory')}
+                </span>
+              )}
+              <span className="font-mono text-xs text-muted opacity-70">{skill.id}</span>
+            </div>
+
+            <h2 className="font-serif text-xl font-bold text-foreground mt-2">{skill.name}</h2>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <SkillCoverageBadge coverage={coverage} />
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg p-1.5 text-muted hover:bg-card-hover hover:text-foreground transition-colors"
+              aria-label={tDrawer('closeLabel')}
+            >
+              <X className="size-5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Content Body */}
+        <div className="space-y-6 pt-5">
+          {/* Description */}
+          <section className="space-y-1.5">
+            <p className="text-sm text-foreground/90 leading-relaxed font-sans">{skill.description}</p>
+          </section>
+
+          {/* Prerequisites & Requirements (requires) */}
+          {skill.requires && (
+            <section className="rounded-xl border border-copper/30 bg-copper/5 p-4 space-y-2">
+              <div className="flex items-center gap-2 font-mono text-xs font-semibold text-copper">
+                <Sparkles className="size-4 shrink-0" />
+                <span>{tDrawer('prerequisitesTitle')}</span>
+              </div>
+              <p className="text-xs text-foreground/80 font-mono leading-relaxed">{skill.requires}</p>
+            </section>
+          )}
+
+          {/* Fleet Fulfillment Links */}
+          {coverage && coverage.links.length > 0 && (
+            <section className="space-y-3 border-t border-border-subtle pt-4">
+              <h3 className="font-serif text-sm font-semibold text-foreground uppercase tracking-wide">
+                {tDrawer('fulfillmentTitle')}
+              </h3>
+              <div className="space-y-2">
+                {coverage.links.map((link) => (
+                  <div
+                    key={`${link.kind}:${link.ref}`}
+                    className="flex items-center justify-between rounded-lg border border-border-subtle bg-card/60 p-2.5 text-xs"
+                  >
+                    <div className="flex items-center gap-2">
+                      {link.kind === 'agent' && <Bot className="size-4 text-copper shrink-0" />}
+                      {link.kind === 'skill' && <Wrench className="size-4 text-emerald-500 shrink-0" />}
+                      {link.kind === 'cron' && <Calendar className="size-4 text-amber-500 shrink-0" />}
+                      {link.kind === 'job' && <Briefcase className="size-4 text-primary shrink-0" />}
+                      <span className="font-semibold text-foreground">{link.label}</span>
+                    </div>
+                    {link.detail && <span className="font-mono text-[10px] text-muted">{link.detail}</span>}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Reverse Job Lookup: Unlocks Jobs */}
+          <section className="space-y-3 border-t border-border-subtle pt-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-serif text-sm font-semibold text-foreground">
+                {tDrawer('unlocksJobs', { count: unlockedJobs.length })}
+              </h3>
+              <span className="font-mono text-xs text-copper font-semibold bg-copper/10 px-2 py-0.5 rounded-full border border-copper/20">
+                {unlockedJobs.length}
+              </span>
+            </div>
+
+            {unlockedJobs.length === 0 ? (
+              <p className="text-xs text-muted italic bg-card/30 p-3 rounded-lg border border-border-subtle">
+                {tDrawer('noJobsUnlocked')}
+              </p>
+            ) : (
+              <div className="space-y-2.5">
+                {unlockedJobs.map((job) => {
+                  const jobState = stateByJobId?.get(job.id)
+                  const jobStatus = jobState?.status ?? 'not_started'
+
+                  return (
+                    <div
+                      key={job.id}
+                      className="group relative flex flex-col justify-between rounded-xl border border-border-subtle bg-card/70 p-3.5 backdrop-blur-sm transition-all hover:border-copper/40"
+                    >
+                      <div className="flex items-start justify-between gap-2 mb-1.5">
+                        <span className="font-mono text-[10px] font-semibold text-muted uppercase tracking-wider">
+                          {tDrawer('autonomyLevel', { level: job.autonomy.toUpperCase() })} • {job.group}
+                        </span>
+
+                        {/* Status Indicator */}
+                        {jobStatus === 'live' && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-500">
+                            <CheckCircle2 className="size-3" />
+                            Live
+                          </span>
+                        )}
+                        {jobStatus === 'in_development' && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-500">
+                            <Clock className="size-3" />
+                            Dev
+                          </span>
+                        )}
+                        {jobStatus === 'not_started' && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-muted/10 border border-border-subtle px-2 py-0.5 font-mono text-[10px] font-medium text-muted/70">
+                            <CircleDashed className="size-3" />
+                            Plan
+                          </span>
+                        )}
+                      </div>
+
+                      <h4 className="font-serif text-xs font-bold text-foreground group-hover:text-copper transition-colors">
+                        {job.name}
+                      </h4>
+                      <p className="mt-1 text-[11px] text-muted line-clamp-2">{job.what_it_does}</p>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </section>
+        </div>
+      </aside>
+    </div>,
+    document.body
+  )
+}
