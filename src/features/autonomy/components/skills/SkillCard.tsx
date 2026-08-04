@@ -31,8 +31,8 @@ export function SkillCard({ skill, coverage, onClick }: SkillCardProps) {
       tabIndex={onClick ? 0 : undefined}
       onClick={onClick}
       onKeyDown={handleKeyDown}
-      className={`group relative flex flex-col justify-between rounded-xl border border-border-subtle bg-card/70 p-4 backdrop-blur-md shadow-sm transition-all duration-200 hover:border-copper/40 hover:shadow-md ${
-        onClick ? 'cursor-pointer focus:outline-none focus:ring-2 focus:ring-copper/40' : ''
+      className={`group relative flex flex-col justify-between rounded-xl border border-border-subtle bg-card/70 p-4 backdrop-blur-md shadow-sm transition-all duration-200 hover:border-gold/40 hover:shadow-md ${
+        onClick ? 'cursor-pointer focus:outline-none focus:ring-2 focus:ring-gold/40' : ''
       }`}
     >
       <div>
@@ -66,7 +66,7 @@ export function SkillCard({ skill, coverage, onClick }: SkillCardProps) {
         </div>
 
         {/* Skill Title */}
-        <h3 className="font-serif text-sm font-bold text-foreground group-hover:text-copper transition-colors">
+        <h3 className="font-serif text-sm font-bold text-foreground group-hover:text-gold transition-colors">
           {skill.name}
         </h3>
 
@@ -79,7 +79,7 @@ export function SkillCard({ skill, coverage, onClick }: SkillCardProps) {
       {/* Prerequisites / Requirements Tag */}
       {skill.requires && (
         <div className="mt-3.5 flex items-center gap-1.5 border-t border-border-subtle/50 pt-2.5 font-mono text-[10px] text-muted">
-          <Sparkles className="size-3 text-copper shrink-0" />
+          <Sparkles className="size-3 text-gold shrink-0" />
           <span className="font-semibold">{t('requires')}:</span>
           <span className="truncate text-foreground/80">{skill.requires}</span>
         </div>

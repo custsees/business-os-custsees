@@ -99,7 +99,7 @@ export function EffortPicker({ onSelect, onClose }: Props) {
         </div>
         <span className="text-[10px] text-muted uppercase tracking-widest font-semibold">{t('title')}</span>
         <span className="ml-auto text-[9px] text-muted/60 hidden sm:block font-mono">
-          ↑↓ · Enter · Esc
+          {t('kbdHint')}
         </span>
       </div>
 
@@ -141,7 +141,7 @@ export function EffortPicker({ onSelect, onClose }: Props) {
                   )}
                   {active && (
                     <span className="shrink-0 text-[9px] font-mono text-amber-400/60 bg-amber-500/10 px-1.5 py-0.5 rounded-md hidden sm:block">
-                      Enter
+                      {t('enterHint')}
                     </span>
                   )}
                 </button>

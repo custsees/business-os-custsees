@@ -24,6 +24,8 @@ interface SkillDrawerProps {
 export function SkillDrawer({ skill, coverage, onClose }: SkillDrawerProps) {
   const t = useTranslations('autonomy.skills')
   const tDrawer = useTranslations('autonomy.skills.drawer')
+  const tBoard = useTranslations('autonomy.board')
+  const tLinkStats = useTranslations('autonomy.link.stats')
   const rawLocale = useLocale()
   const locale = rawLocale === 'en' ? 'en' : 'es'
 
@@ -134,8 +136,8 @@ export function SkillDrawer({ skill, coverage, onClose }: SkillDrawerProps) {
 
           {/* Prerequisites & Requirements (requires) */}
           {skill.requires && (
-            <section className="rounded-xl border border-copper/30 bg-copper/5 p-4 space-y-2">
-              <div className="flex items-center gap-2 font-mono text-xs font-semibold text-copper">
+            <section className="rounded-xl border border-gold/30 bg-gold/5 p-4 space-y-2">
+              <div className="flex items-center gap-2 font-mono text-xs font-semibold text-gold">
                 <Sparkles className="size-4 shrink-0" />
                 <span>{tDrawer('prerequisitesTitle')}</span>
               </div>
@@ -163,10 +165,10 @@ export function SkillDrawer({ skill, coverage, onClose }: SkillDrawerProps) {
                   return (
                     <div
                       key={`${link.kind}:${link.ref}`}
-                      className="flex items-center justify-between rounded-lg border border-border-subtle bg-card/60 p-2.5 text-xs transition-colors hover:border-copper/40"
+                      className="flex items-center justify-between rounded-lg border border-border-subtle bg-card/60 p-2.5 text-xs transition-colors hover:border-gold/40"
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        {link.kind === 'agent' && <Bot className="size-4 text-copper shrink-0" />}
+                        {link.kind === 'agent' && <Bot className="size-4 text-gold shrink-0" />}
                         {link.kind === 'skill' && <Wrench className="size-4 text-emerald-500 shrink-0" />}
                         {link.kind === 'cron' && <Calendar className="size-4 text-amber-500 shrink-0" />}
                         {link.kind === 'job' && <Briefcase className="size-4 text-primary shrink-0" />}
@@ -175,11 +177,16 @@ export function SkillDrawer({ skill, coverage, onClose }: SkillDrawerProps) {
 
                       <div className="flex items-center gap-2 shrink-0">
                         {link.detail && <span className="font-mono text-[10px] text-muted">{link.detail}</span>}
+                        {link.invocations !== undefined && (
+                          <span className="font-mono text-[10px] text-muted">
+                            {tLinkStats('invocations', { count: link.invocations })}
+                          </span>
+                        )}
                         {capHref ? (
                           <Link
                             href={capHref}
                             onClick={onClose}
-                            className="inline-flex items-center gap-1 rounded-md bg-copper/10 px-2 py-1 font-mono text-[10px] font-medium text-copper hover:bg-copper/20 transition-colors"
+                            className="inline-flex items-center gap-1 rounded-md bg-gold/10 px-2 py-1 font-mono text-[10px] font-medium text-gold hover:bg-gold/20 transition-colors"
                           >
                             <span>{tDrawer('editInCapabilities')}</span>
                             <ExternalLink className="size-3" />
@@ -199,7 +206,7 @@ export function SkillDrawer({ skill, coverage, onClose }: SkillDrawerProps) {
               <h3 className="font-serif text-sm font-semibold text-foreground">
                 {tDrawer('unlocksJobs', { count: unlockedJobs.length })}
               </h3>
-              <span className="font-mono text-xs text-copper font-semibold bg-copper/10 px-2 py-0.5 rounded-full border border-copper/20">
+              <span className="font-mono text-xs text-gold font-semibold bg-gold/10 px-2 py-0.5 rounded-full border border-gold/20">
                 {unlockedJobs.length}
               </span>
             </div>
@@ -231,37 +238,37 @@ export function SkillDrawer({ skill, coverage, onClose }: SkillDrawerProps) {
                           handleOpenJobOnBoard()
                         }
                       }}
-                      className="group relative flex flex-col justify-between rounded-xl border border-border-subtle bg-card/70 p-3.5 backdrop-blur-sm transition-all hover:border-copper/40 cursor-pointer focus:outline-none focus:ring-2 focus:ring-copper/40"
+                      className="group relative flex flex-col justify-between rounded-xl border border-border-subtle bg-card/70 p-3.5 backdrop-blur-sm transition-all hover:border-gold/40 cursor-pointer focus:outline-none focus:ring-2 focus:ring-gold/40"
                     >
                       <div className="flex items-start justify-between gap-2 mb-1.5">
                         <span className="font-mono text-[10px] font-semibold text-muted uppercase tracking-wider">
-                          {tDrawer('autonomyLevel', { level: job.autonomy.toUpperCase() })} • {job.group}
+                          {tDrawer('autonomyLevel', { level: tBoard(`autonomyLevel.${job.autonomy}`) })} • {job.group}
                         </span>
 
                         {/* Status Indicator */}
                         {jobStatus === 'live' && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-500">
                             <CheckCircle2 className="size-3" />
-                            Live
+                            {tBoard('status.live')}
                           </span>
                         )}
                         {jobStatus === 'in_development' && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-500">
                             <Clock className="size-3" />
-                            Dev
+                            {tBoard('status.in_development')}
                           </span>
                         )}
                         {jobStatus === 'not_started' && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-muted/10 border border-border-subtle px-2 py-0.5 font-mono text-[10px] font-medium text-muted/70">
                             <CircleDashed className="size-3" />
-                            Plan
+                            {tBoard('status.not_started')}
                           </span>
                         )}
                       </div>
 
-                      <h4 className="font-serif text-xs font-bold text-foreground group-hover:text-copper transition-colors flex items-center justify-between gap-2">
+                      <h4 className="font-serif text-xs font-bold text-foreground group-hover:text-gold transition-colors flex items-center justify-between gap-2">
                         <span>{job.name}</span>
-                        <span className="inline-flex items-center gap-1 text-[10px] font-mono text-copper opacity-0 group-hover:opacity-100 transition-opacity">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-mono text-gold opacity-0 group-hover:opacity-100 transition-opacity">
                           {tDrawer('openInBoard')}
                           <ArrowRight className="size-3" />
                         </span>

@@ -18,7 +18,7 @@ const RINGS = [145, 235, 325]
 const R_LABEL = 385
 
 export function FanView({ focusedIdx, scaleA, panX = 0, panY = 0, onRise }: FanViewProps) {
-  const t = useTranslations('autonomy')
+  const tMap = useTranslations('autonomy.map')
   const rawLocale = useLocale()
   const locale = rawLocale === 'en' ? 'en' : 'es'
   const { job: selectedJobId, setParams } = useAutonomyParams()
@@ -168,16 +168,16 @@ export function FanView({ focusedIdx, scaleA, panX = 0, panY = 0, onRise }: FanV
         }}
         className="pointer-events-auto absolute left-1/2 top-1/2 z-20 -ml-[50px] -mt-[50px] flex h-[100px] w-[100px] cursor-pointer flex-col items-center justify-center rounded-full border-[3px] border-background p-2 shadow-2xl transition-all duration-200 hover:scale-110 active:scale-95"
         style={{ backgroundColor: dept.color }}
-        title={`${dept.name} — Click para volver a Vista General`}
+        title={tMap('backToSkyHint', { name: dept.name })}
       >
-        <span 
+        <span
           className="w-full text-center font-serif font-bold uppercase leading-tight text-background tracking-tight overflow-hidden text-ellipsis px-0.5"
           style={{ fontSize: dept.name.length > 12 ? '9.5px' : dept.name.length > 8 ? '11px' : '12px' }}
         >
           {dept.name}
         </span>
         <span className="mt-1 text-[8px] font-mono font-medium text-background/80 uppercase tracking-tighter">
-          ← Volver
+          {tMap('backLabel')}
         </span>
       </div>
 

@@ -1,8 +1,33 @@
 # PRP 01 — Design tokens & i18n debt
 
-> **Status: 📝 PROPOSED**
+> **Status: ✅ COMPLETED** (branch `epic/autonomy-map-hardening-prp-01`, PR pending review)
 >
 > Closes findings **F1**, **F2**, **F3** from the epic README.
+>
+> Implemented as specified, with two deviations worth recording:
+>
+> - **F1** used `gold` (not a new `accent` token) as the copper replacement —
+>   the house's existing static, non-theme-swapped accent, already used the
+>   same way for focus rings and highlights elsewhere in the app. No new
+>   token was added to `globals.css`, matching the "move onto house tokens"
+>   decision rather than reintroducing a rejected palette under a new name.
+> - **F3**'s lint fix shipped narrower than first drafted. Letting
+>   `JSX_TEXT_RE`'s capture span newlines directly (matching `\n` inside the
+>   character class) looked right in isolation but produced real false
+>   positives on the whole repo — a `>` closes a TS generic (`useRef<Foo>`)
+>   or a self-closing tag (`/>`) as often as a real JSX open tag, and letting
+>   the match cross line boundaries let those unrelated `>`s bridge to a `<`
+>   many lines away, swallowing whole statements (`return`, `const`
+>   declarations) as fake JSX text. Excluding self-closing `/>` to dodge that
+>   broke the very common same-line `<Icon /> Label</h3>` pattern the
+>   original regex depended on. Shipped instead: the original single-line
+>   regex, unchanged, plus a narrow additive second pass for exactly the bug
+>   shape (a lone text line with no `<>{}` of its own, sandwiched between a
+>   line ending in `>` and a line starting with `<`). That pass also
+>   surfaced 5 real pre-existing violations outside this epic
+>   (`CommandPalette`/`EffortPicker`/`ModelPicker`'s keyboard-shortcut
+>   hints) — fixed rather than allowlisted, since leaving them broken would
+>   fail the lint by default on `main` for everyone.
 
 ## Goal
 

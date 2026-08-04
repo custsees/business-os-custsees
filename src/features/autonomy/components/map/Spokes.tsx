@@ -37,8 +37,8 @@ export function Spokes({ wheelA }: SpokesProps) {
       >
         <g transform={`translate(${center}, ${center})`}>
         {/* Core glow / anchor */}
-        <circle cx={0} cy={0} r={40} fill="var(--copper)" opacity={0.12} />
-        <circle cx={0} cy={0} r={10} fill="var(--copper)" opacity={0.9} />
+        <circle cx={0} cy={0} r={40} fill="var(--gold)" opacity={0.12} />
+        <circle cx={0} cy={0} r={10} fill="var(--gold)" opacity={0.9} />
 
         {/* Concentric Fractal Orbit Rings */}
         {R_ORBITS.map((r, idx) => (
@@ -113,7 +113,7 @@ export function Spokes({ wheelA }: SpokesProps) {
                     fill="none"
                     stroke="none"
                   />
-                  <circle r={2} fill="var(--copper)" opacity={0.8}>
+                  <circle r={2} fill="var(--gold)" opacity={0.8}>
                     <animateMotion
                       dur={`${3 + (i % 3)}s`}
                       repeatCount="indefinite"

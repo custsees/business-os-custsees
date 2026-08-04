@@ -404,14 +404,17 @@
       "title": "Modelo",
       "loading": "Cargando modelos...",
       "loadFailed": "No se pudieron cargar los modelos",
-      "activeModel": "Modelo activo"
+      "activeModel": "Modelo activo",
+      "kbdHint": "↑↓ · Enter · Esc"
     },
     "effortPicker": {
       "title": "Esfuerzo",
       "loading": "Cargando modos...",
       "active": "activo",
       "defaultRowName": "Default",
-      "defaultRowDescription": "Resetea al esfuerzo por defecto del modelo (high)."
+      "defaultRowDescription": "Resetea al esfuerzo por defecto del modelo (high).",
+      "kbdHint": "↑↓ · Enter · Esc",
+      "enterHint": "Enter"
     },
     "agentPanel": {
       "title": "Agentes",
@@ -421,6 +424,8 @@
     "commandPalette": {
       "title": "Comandos",
       "ariaLabel": "Comandos del agente",
+      "kbdHint": "↑↓ · Tab/Enter · Esc",
+      "enterHint": "Enter",
       "commands": {
         "clear": "Nueva conversación — borra el historial",
         "compact": "Comprime el contexto (reduce tokens usados)",
@@ -1393,6 +1398,24 @@
       "updateFailed": "No se pudo guardar el cambio",
       "projectStats": "Proyecto: {name} ({count} tareas abiertas)",
       "viewProject": "Ver proyecto"
+    },
+    "map": {
+      "backToOverview": "Volver a Vista General",
+      "prevDepartment": "Departamento anterior",
+      "nextDepartment": "Departamento siguiente",
+      "hintSky": "Haz clic en un departamento o arrastra para rotar la rueda",
+      "hintFan": "Haz clic en un job para ver sus detalles, o en el centro para volver",
+      "noSkills": "Sin skills",
+      "diveHint": "{name} — clic para desplegar",
+      "dragHint": "{name} — clic para desplegar. Mantén presionado y arrastra para mover. Doble clic para restablecer.",
+      "openJobHint": "{name} — clic para abrir. Mantén presionado y arrastra para mover. Doble clic para restablecer.",
+      "skillTooltip": "Skill: {name} ({id}) — clic para ver en el catálogo",
+      "backToSkyHint": "{name} — clic para volver a Vista General",
+      "backLabel": "← Volver",
+      "zoomIn": "Acercar / Desplegar",
+      "zoomOut": "Alejar / Volver",
+      "resetView": "Restablecer vista",
+      "resetLabel": "Restablecer"
     }
   },
   "cerebro": {

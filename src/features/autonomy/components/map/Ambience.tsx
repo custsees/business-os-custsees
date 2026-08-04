@@ -1,7 +1,9 @@
 import { useEffect, useState, useMemo } from 'react'
+import { useTheme } from '@/shared/contexts/theme-context'
 
 export function Ambience() {
   const [lowFx, setLowFx] = useState(false)
+  const { resolvedTheme } = useTheme()
 
   useEffect(() => {
     const mql = window.matchMedia('(max-width: 700px)')
@@ -26,13 +28,17 @@ export function Ambience() {
   }, [lowFx])
 
   if (lowFx) return null
+  // mix-blend-screen makes a near-black dot a no-op against the backdrop, so
+  // the star field only reads correctly against the dark theme's near-white
+  // --foreground; skip it in light mode rather than ship invisible stars.
+  if (resolvedTheme !== 'dark') return null
 
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden mix-blend-screen">
       {stars.map((star) => (
         <div
           key={star.id}
-          className="absolute rounded-full bg-ivory opacity-0 animate-in fade-in"
+          className="absolute rounded-full bg-foreground opacity-0 animate-in fade-in"
           style={{
             left: `${star.x}%`,
             top: `${star.y}%`,

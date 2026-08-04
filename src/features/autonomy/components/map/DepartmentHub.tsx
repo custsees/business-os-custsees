@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { useLocale } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import type { Department, Job } from '../../data'
 import { getSkill } from '../../data'
 import { getMapNodeTheme } from './map-theme'
@@ -21,6 +21,7 @@ const SPAN = 110 * (Math.PI / 180)
 export function DepartmentHub({ department, jobs, index, onDive, onSelectJob }: DepartmentHubProps) {
   const rawLocale = useLocale()
   const locale = rawLocale === 'en' ? 'en' : 'es'
+  const tMap = useTranslations('autonomy.map')
 
   const [labelOffset, setLabelOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 })
   const isDraggingRef = useRef(false)
@@ -135,7 +136,7 @@ export function DepartmentHub({ department, jobs, index, onDive, onSelectJob }: 
             backgroundColor: department.color,
             boxShadow: `0 0 16px ${department.color}`,
           }}
-          title={`${department.name} (Click para desplegar / Click to dive)`}
+          title={tMap('diveHint', { name: department.name })}
         />
 
         {/* Miniature jobs (branches pointing inward in Zone 2) */}
@@ -145,7 +146,7 @@ export function DepartmentHub({ department, jobs, index, onDive, onSelectJob }: 
           const [jx, jy] = polarToCartesian(rJob, jobA)
           
           const theme = getMapNodeTheme(job.autonomy)
-          const skillNames = job.skills?.map(s => getSkill(s, locale)?.name || s).join(', ') || 'Sin skills'
+          const skillNames = job.skills?.map(s => getSkill(s, locale)?.name || s).join(', ') || tMap('noSkills')
 
           return (
             <div 
@@ -183,10 +184,10 @@ export function DepartmentHub({ department, jobs, index, onDive, onSelectJob }: 
         style={{
           transform: `translate(calc(-50% + ${lx + labelOffset.x}px), calc(-50% + ${ly + labelOffset.y}px))`,
         }}
-        title={`${department.name} — Click para desplegar / Mantén presionado y arrastra para mover / Doble clic para restablecer`}
+        title={tMap('dragHint', { name: department.name })}
       >
         <div 
-          className="rounded-lg border border-border-subtle bg-background/85 px-2.5 py-1 font-serif text-xs font-bold tracking-wider uppercase backdrop-blur-md shadow-md hover:border-copper transition-colors"
+          className="rounded-lg border border-border-subtle bg-background/85 px-2.5 py-1 font-serif text-xs font-bold tracking-wider uppercase backdrop-blur-md shadow-md hover:border-gold transition-colors"
           style={{ color: department.color }}
         >
           {department.name}

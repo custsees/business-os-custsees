@@ -404,14 +404,17 @@
       "title": "Model",
       "loading": "Loading models...",
       "loadFailed": "Could not load models",
-      "activeModel": "Active model"
+      "activeModel": "Active model",
+      "kbdHint": "↑↓ · Enter · Esc"
     },
     "effortPicker": {
       "title": "Effort",
       "loading": "Loading modes...",
       "active": "active",
       "defaultRowName": "Default",
-      "defaultRowDescription": "Resets to the model's default effort (high)."
+      "defaultRowDescription": "Resets to the model's default effort (high).",
+      "kbdHint": "↑↓ · Enter · Esc",
+      "enterHint": "Enter"
     },
     "agentPanel": {
       "title": "Agents",
@@ -421,6 +424,8 @@
     "commandPalette": {
       "title": "Commands",
       "ariaLabel": "Agent commands",
+      "kbdHint": "↑↓ · Tab/Enter · Esc",
+      "enterHint": "Enter",
       "commands": {
         "clear": "New conversation — clears history",
         "compact": "Compresses context (reduces tokens used)",
@@ -1393,6 +1398,24 @@
       "updateFailed": "Could not save the change",
       "projectStats": "Project: {name} ({count} open tasks)",
       "viewProject": "View project"
+    },
+    "map": {
+      "backToOverview": "Back to Overview",
+      "prevDepartment": "Previous department",
+      "nextDepartment": "Next department",
+      "hintSky": "Click a department or drag to rotate the wheel",
+      "hintFan": "Click a job to see its details, or the center to go back",
+      "noSkills": "No skills",
+      "diveHint": "{name} — click to dive",
+      "dragHint": "{name} — click to dive. Press and drag to move. Double-click to reset.",
+      "openJobHint": "{name} — click to open. Press and drag to move. Double-click to reset.",
+      "skillTooltip": "Skill: {name} ({id}) — click to view in catalog",
+      "backToSkyHint": "{name} — click to return to Overview",
+      "backLabel": "← Back",
+      "zoomIn": "Zoom In / Dive",
+      "zoomOut": "Zoom Out / Rise",
+      "resetView": "Reset view",
+      "resetLabel": "Reset"
     }
   },
   "cerebro": {

@@ -236,6 +236,6 @@ works. Fixing the repo-wide usage belongs in its own PRP.
 
 | # | PRP | Status | Goal |
 |---|---|---|---|
-| 01 | [Design tokens & i18n debt](01-tokens-and-i18n.md) | 📝 PROPOSED | Define `copper`/`ivory`, remove the map allowlist entry, translate the map, close the three strings the lint can't see, and fix the lint's multi-line blind spot. F1 · F2 · F3 |
+| 01 | [Design tokens & i18n debt](01-tokens-and-i18n.md) | ✅ COMPLETED | Moved `copper`/`ivory` onto house tokens (`gold`/`foreground`), removed the map's i18n allowlist entry and translated it, fixed the lint's multi-line blind spot (and the 8 real violations it surfaced, 5 outside this epic). F1 · F2 · F3 |
 | 02 | [Map physics & layout conformance](02-map-conformance.md) | 📝 PROPOSED | Rotate the wheel on the hubs, fix fit-on-dive and then settle the fan span, unify the presentation filter, give the hub core its knowledge-base identity, fix hydration, listener churn, and dot centering. F4 · F5 · F6 · F7 · F8 · F9 |
 | 03 | [Skills catalog correctness & docs](03-skills-and-docs.md) | 📝 PROPOSED | Gate the deck fetch by role, join the map→catalog skill bridge, then true up every status block and doc. F10 · F11 · F12 |
