@@ -186,7 +186,7 @@ export function DepartmentHub({ department, jobs, index, onDive, onSelectJob }: 
         title={`${department.name} — Click para desplegar / Mantén presionado y arrastra para mover / Doble clic para restablecer`}
       >
         <div 
-          className="rounded-lg border border-border-subtle bg-background/85 px-2.5 py-1 font-serif text-xs font-bold tracking-wider uppercase backdrop-blur-md shadow-md hover:border-copper transition-colors"
+          className="rounded-lg border border-border-subtle bg-background/85 px-2.5 py-1 font-serif text-xs font-bold tracking-wider uppercase backdrop-blur-md shadow-md hover:border-gold transition-colors"
           style={{ color: department.color }}
         >
           {department.name}

@@ -105,9 +105,9 @@ export function SkillsView() {
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between border-b border-border-subtle pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <Blocks className="size-5 text-copper" />
+            <Blocks className="size-5 text-gold" />
             <h2 className="text-lg font-bold font-serif text-foreground">{t('title')}</h2>
-            <span className="rounded-full bg-copper/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-copper border border-copper/20">
+            <span className="rounded-full bg-gold/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-gold border border-gold/20">
               {allSkills.length}
             </span>
           </div>
@@ -124,7 +124,7 @@ export function SkillsView() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t('searchPlaceholder')}
-            className="w-full rounded-lg border border-border-subtle bg-card/60 py-1.5 pl-9 pr-8 font-sans text-xs text-foreground placeholder:text-muted focus:border-copper focus:outline-none focus:ring-1 focus:ring-copper/40 transition-colors"
+            className="w-full rounded-lg border border-border-subtle bg-card/60 py-1.5 pl-9 pr-8 font-sans text-xs text-foreground placeholder:text-muted focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold/40 transition-colors"
           />
           {searchQuery && (
             <button
@@ -250,7 +250,7 @@ export function SkillsView() {
                 setSelectedDeptId(null)
                 setSelectedStatus(null)
               }}
-              className="mt-3 rounded-md bg-copper/10 px-3 py-1 text-xs font-mono text-copper hover:bg-copper/20 transition-colors"
+              className="mt-3 rounded-md bg-gold/10 px-3 py-1 text-xs font-mono text-gold hover:bg-gold/20 transition-colors"
             >
               {t('allDepartments')}
             </button>

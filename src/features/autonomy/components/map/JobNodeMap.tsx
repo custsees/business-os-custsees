@@ -127,7 +127,7 @@ export function JobNodeMap({
 
       {/* Function Group Badge when selected */}
       {isSelected && job.group && (
-        <div className="absolute -top-[28px] pointer-events-none whitespace-nowrap rounded-full border border-copper/30 bg-background/90 px-2 py-0.5 font-mono text-[9px] font-semibold text-copper uppercase tracking-wider shadow-sm z-30">
+        <div className="absolute -top-[28px] pointer-events-none whitespace-nowrap rounded-full border border-gold/30 bg-background/90 px-2 py-0.5 font-mono text-[9px] font-semibold text-gold uppercase tracking-wider shadow-sm z-30">
           {job.group}
         </div>
       )}
@@ -135,7 +135,7 @@ export function JobNodeMap({
       {/* Job Name Label (Always visible for easy navigation across all departments) */}
       <div className={`absolute top-[80px] w-44 text-center pointer-events-none transition-all duration-200 ${
         isSelected 
-          ? 'text-xs font-bold text-copper drop-shadow-lg scale-110 z-30' 
+          ? 'text-xs font-bold text-gold drop-shadow-lg scale-110 z-30' 
           : 'text-[10px] font-semibold text-foreground/80 drop-shadow-sm'
       }`}>
         {job.name}
