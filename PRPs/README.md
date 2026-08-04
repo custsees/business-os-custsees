@@ -62,6 +62,7 @@ Not yet done. Moves to `completed/epics/` when every sub-PRP has shipped.
 |---|---|
 | [epics/autonomy-radial-map/](epics/autonomy-radial-map/) | Build the two-state zoomable polar coordinate MAP view for `/autonomia`. |
 | [epics/autonomy-skills-catalog/](epics/autonomy-skills-catalog/) | Build the standalone Skills catalog for `/autonomia`, linking canonical skills to local fleet coverage. |
+| [epics/autonomy-map-hardening/](epics/autonomy-map-hardening/) | Remediation for the two above, both implemented outside the usual loop. Moves them off the `copper`/`ivory` palette they are written in — 33 utility classes that resolve to nothing (verified against the compiled CSS) because the completed autonomy-map epic's locked decisions replaced that palette with the house token system — removes the i18n allowlist entry the map was granted instead of being translated, brings the map back to its own spec (the wheel doesn't rotate, the 182° fan is a full circle, sky and fan disagree on the job count), and true up the status blocks and docs — `docs/AUTONOMY-MAP.md` still says the MAP view doesn't exist. No new features. 3 PRPs. |
 
 ## Epics (post-v1, grouped under `completed/epics/`)
 
