@@ -103,19 +103,18 @@ export function JobNodeMap({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       onDoubleClick={handleDoubleClick}
-      className={`group absolute left-1/2 top-1/2 -ml-[37px] -mt-[37px] grid h-[74px] w-[74px] cursor-grab active:cursor-grabbing place-items-center rounded-full bg-background transition-all duration-300 animate-in fade-in zoom-in ${
+      className={`group autonomy-map-nodepop absolute left-1/2 top-1/2 -ml-[37px] -mt-[37px] grid h-[74px] w-[74px] cursor-grab active:cursor-grabbing place-items-center rounded-full bg-background transition-all duration-300 ${
         isFaded ? 'opacity-30 grayscale saturate-0' : ''
       }`}
       style={{
         transform: `translate(${posX}px, ${posY}px) ${isSelected ? 'scale(1.1)' : 'scale(1)'}`,
         backgroundColor: theme.fill,
-        boxShadow: isSelected 
+        boxShadow: isSelected
           ? `0 0 0 4px var(--background), 0 0 0 6px ${departmentColor}, 0 10px 40px rgba(0,0,0,0.5)`
           : theme.shadow,
         border: `${theme.strokeWidth} solid ${theme.stroke}`,
         opacity: theme.opacity,
         animationDelay: `${delay}s`,
-        animationFillMode: 'both',
         zIndex: isSelected ? 50 : 10,
       }}
       title={tMap('openJobHint', { name: job.name })}

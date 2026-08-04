@@ -64,7 +64,9 @@ Surfaces: `/chat` (+ Live voice tab), `/deck` (Command Deck — the fleet's
 observatory: sessions/conversations/logs/timeline/map/recall/projects, see
 `docs/COMMAND-DECK.md`), `/capabilities` (Integrations/Skills/Agents/MCP/
 Automations/Credentials — where you configure the fleet, see
-`docs/CAPABILITIES.md`), `/board`, `/calendar`, `/autonomia`, `/draw3` (canvas),
+`docs/CAPABILITIES.md`), `/board`, `/calendar`,
+`/autonomia` (board/map/coverage/skills — an org's workflow-automation
+progress board, see `docs/AUTONOMY-MAP.md`), `/draw3` (canvas),
 `/segundo-cerebro` (Artificial Brain), `/finanzas`, `/settings`.
 `/command-center` redirects to `/chat?tab=live`; `/ops`, `/cron` and
 `/conversations` are legacy redirects into `/deck` or `/capabilities`
@@ -236,3 +238,20 @@ closes the other.
   due to DPAPI limitations; a genuine second `member`-role user exercising the read-only 
   board live; the Tauri desktop build for this specific surface; and a real agent chat 
   turn exercising the three new MCP daemon tools for linking and querying jobs.
+- **Autonomy MAP + Skills catalog** (`PRPs/completed/epics/autonomy-radial-map/`,
+  `PRPs/completed/epics/autonomy-skills-catalog/`) are done — `/autonomia?view=map` (a
+  two-state zoomable polar wheel over the same catalog, see `docs/AUTONOMY-MAP.md`) and
+  `/autonomia?view=skills` (the 78-skill catalog cross-referenced against fleet
+  coverage). Both were implemented outside this repo's usual PRP loop; a follow-up
+  `autonomy-map-hardening` epic (`PRPs/completed/epics/autonomy-map-hardening/`) found
+  and fixed the resulting defects — a design-token family that resolved to nothing at
+  runtime, an i18n allowlist exemption instead of a translation, the wheel's rotation
+  never reaching the department hubs, the fan's span and its fit-to-container scale, a
+  hydration mismatch, an idle physics loop that never parked, a fleet-inventory fetch
+  that wasn't role-gated, and a map→catalog skill link that discarded its own id — see
+  that epic's README for the full list (F1–F12) and each PRP's status block for what
+  was a bug vs. a deliberate, now-documented deviation from spec. What a live session
+  still couldn't verify: the full click-through this epic's own README flags as never
+  having happened (wheel drag, dive/rise, both themes, both locales, mobile width, a
+  genuine `member` session on either view) — everything here was verified by reading
+  code, the compiled CSS/JS, and `git log`, not by opening a browser.

@@ -1,11 +1,12 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { Search, X, Blocks, Filter, CheckCircle2, Clock, CircleDashed } from 'lucide-react'
-import { getSkills, getDepartments, getSkillDepartment, type Skill, type Department } from '../../data'
-import { useDeckOverview } from '@/features/deck/hooks/useDeckOverview'
+import { getSkills, getSkill, getDepartments, getSkillDepartment, type Skill, type Department } from '../../data'
+import type { DeckInventory } from '@/features/deck/types'
 import { useAutonomyState } from '../../hooks/useAutonomyState'
+import { useAutonomyParams } from '../../hooks/useAutonomyParams'
 import { matchSkillCoverage, type CoverageStatus, type SkillCoverageResult } from '../../lib/match-skill-coverage'
 import { SkillCard } from './SkillCard'
 import { SkillDrawer } from './SkillDrawer'
@@ -19,10 +20,45 @@ export function SkillsView() {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedDeptId, setSelectedDeptId] = useState<string | null>(null)
   const [selectedStatus, setSelectedStatus] = useState<CoverageStatus | null>(null)
-  const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null)
+  // Driven by ?skill= (F11) rather than local state, so a sprouted skill dot
+  // on the map (JobNodeMap -> FanView) has a URL to link to, and so the
+  // drawer survives a reload/back-navigation the way ?job= already does on
+  // the board.
+  const { skill: skillParam, setParams } = useAutonomyParams()
+  const selectedSkill = skillParam ? (getSkill(skillParam, locale) ?? null) : null
 
-  const { overview } = useDeckOverview()
-  const { stateByJobId } = useAutonomyState()
+  const { stateByJobId, canEdit } = useAutonomyState()
+
+  // Fleet inventory is owner/admin-only data (/api/deck/overview 403s for a
+  // member — see requireDeckAccess). Fetched locally, not through
+  // useDeckOverview()/the shared deck-store: that hook fetches
+  // unconditionally as a side effect of being called at all (its own
+  // useEffect has no role check), before any guard on how the *result* is
+  // used could stop it, and it writes into a store /deck itself doesn't
+  // gate. CoverageView's own local-fetch-behind-canEdit is the precedent.
+  const [inventory, setInventory] = useState<DeckInventory | null>(null)
+  useEffect(() => {
+    if (!canEdit) return
+    let mounted = true
+    async function load() {
+      try {
+        const res = await fetch('/api/deck/overview')
+        if (res.ok && mounted) {
+          const data = await res.json()
+          setInventory(data.inventory ?? null)
+        }
+      } catch {
+        // Coverage degrades to job-derived only; not fatal.
+      }
+    }
+    void load()
+    return () => { mounted = false }
+  }, [canEdit])
+  // Absent inventory (member session, or daemon offline for an owner/admin
+  // one) is not evidence a skill is unfulfilled — just that fleet coverage
+  // couldn't be checked. SkillCoverageBadge needs this distinction so it
+  // doesn't render a confident "Unfulfilled" for data it never saw.
+  const hasInventory = inventory !== null
 
   const allSkills = useMemo(() => getSkills(locale), [locale])
   const departments = useMemo(() => getDepartments(locale), [locale])
@@ -31,10 +67,10 @@ export function SkillsView() {
   const coverageMap = useMemo(() => {
     const map = new Map<string, SkillCoverageResult>()
     for (const skill of allSkills) {
-      map.set(skill.id, matchSkillCoverage(skill, overview?.inventory, stateByJobId))
+      map.set(skill.id, matchSkillCoverage(skill, inventory, stateByJobId))
     }
     return map
-  }, [allSkills, overview?.inventory, stateByJobId])
+  }, [allSkills, inventory, stateByJobId])
 
   // Calculate status counts
   const statusCounts = useMemo(() => {
@@ -114,6 +150,9 @@ export function SkillsView() {
           <p className="mt-1 text-xs text-muted">
             {t('subtitle', { count: filteredSkills.length })}
           </p>
+          {!canEdit && (
+            <p className="mt-1 text-xs text-muted/70 italic">{t('memberHint')}</p>
+          )}
         </div>
 
         {/* Search Bar */}
@@ -281,7 +320,8 @@ export function SkillsView() {
                     key={skill.id}
                     skill={skill}
                     coverage={coverageMap.get(skill.id)}
-                    onClick={() => setSelectedSkill(skill)}
+                    hasInventory={hasInventory}
+                    onClick={() => setParams({ skill: skill.id })}
                   />
                 ))}
               </div>
@@ -295,7 +335,8 @@ export function SkillsView() {
         <SkillDrawer
           skill={selectedSkill}
           coverage={coverageMap.get(selectedSkill.id)}
-          onClose={() => setSelectedSkill(null)}
+          hasInventory={hasInventory}
+          onClose={() => setParams({ skill: null })}
         />
       )}
     </div>

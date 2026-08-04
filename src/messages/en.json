@@ -1262,10 +1262,13 @@
       "requires": "Requires",
       "noResults": "No skills matched your search criteria.",
       "generalCategory": "General / Cross-functional",
+      "memberHint": "As a member you see status derived from linked jobs. Fleet detail (which agent, skill, or cron implements each one) requires owner or admin access.",
       "coverage": {
         "statusDeployed": "Deployed",
         "statusPlanned": "Planned",
         "statusUnfulfilled": "Unfulfilled",
+        "statusUnknown": "No fleet data",
+        "unknownHint": "Fleet data unavailable — this may be implemented without this view seeing it.",
         "fulfilledBy": "Implemented by: {label}",
         "allStatus": "All status",
         "filterDeployed": "Deployed ({count})",
@@ -1281,6 +1284,7 @@
         "viewJobInBoard": "View in board",
         "openInBoard": "Open & edit in board",
         "editInCapabilities": "Manage in Capabilities",
+        "viewOnMap": "View on Map",
         "closeLabel": "Close detail panel"
       }
     },

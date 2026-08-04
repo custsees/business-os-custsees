@@ -1262,10 +1262,13 @@
       "requires": "Requiere",
       "noResults": "No se encontraron skills con los filtros aplicados.",
       "generalCategory": "General / Cross-functional",
+      "memberHint": "Como miembro ves el estado derivado de trabajos vinculados. Los detalles de la flota (qué agente, skill o cron implementa cada uno) requieren acceso de owner o admin.",
       "coverage": {
         "statusDeployed": "En vivo",
         "statusPlanned": "En desarrollo",
         "statusUnfulfilled": "Sin implementar",
+        "statusUnknown": "Sin datos de flota",
+        "unknownHint": "No se pudo revisar la flota — puede estar implementado sin que esta vista lo sepa.",
         "fulfilledBy": "Implementado por: {label}",
         "allStatus": "Todos los estados",
         "filterDeployed": "En vivo ({count})",
@@ -1281,6 +1284,7 @@
         "viewJobInBoard": "Ver en el tablero",
         "openInBoard": "Abrir y editar en el tablero",
         "editInCapabilities": "Gestionar en Capacidades",
+        "viewOnMap": "Ver en el Mapa",
         "closeLabel": "Cerrar panel de detalle"
       }
     },

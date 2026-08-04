@@ -19,7 +19,14 @@ The original implementation used DOM + SVG (no `<canvas>`). We preserve this to 
 
 | # | PRP | Status | Goal |
 |---|---|---|---|
-| 01 | [Map Shell & Physics](01-map-shell-physics.md) | ⏳ Not started | Polar coordinate engine, zoom state machine (`sky` ↔ `fan`), continuous scroll integration. |
-| 02 | [Sky View (Constellations)](02-sky-view.md) | ⏳ Not started | Render the 7 department hub constellations at the `R_ROOT` ring with correct CSS rotations. |
-| 03 | [Fan View (Details)](03-fan-view.md) | ⏳ Not started | Explode a department into a 182° fan, allocating arc widths by function and plotting job nodes and skill dots. |
-| 04 | [Interactions & State](04-node-interactions.md) | ⏳ Not started | `.node.selected` state, overlaying the `JobDrawer`, fading unselected items, fleet linkage visibility. |
+| 01 | [Map Shell & Physics](01-map-shell-physics.md) | ✅ Completed | Polar coordinate engine, zoom state machine (`sky` ↔ `fan`), continuous scroll integration. |
+| 02 | [Sky View (Constellations)](02-sky-view.md) | ✅ Completed | Render the 7 department hub constellations at the `R_ROOT` ring with correct CSS rotations. |
+| 03 | [Fan View (Details)](03-fan-view.md) | ✅ Completed | Explode a department into a 182° fan, allocating arc widths by function and plotting job nodes and skill dots. |
+| 04 | [Interactions & State](04-node-interactions.md) | ✅ Completed | `.node.selected` state, overlaying the `JobDrawer`, fading unselected items, fleet linkage visibility. |
+
+All 4 shipped across `2932e29`…`f627551`, plus a further `a717050`…`8544433`
+of drag/zoom/interaction polish not tracked against a specific PRP number.
+Several defects and undocumented deviations from these PRPs' own specs
+were found and fixed by the `autonomy-map-hardening` epic — see each PRP's
+status block above for what changed and why. That epic's README also has
+the fuller cross-file history (`git log`-verified, not just code-reading).

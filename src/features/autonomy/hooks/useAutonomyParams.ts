@@ -6,9 +6,11 @@ import { type AutonomyViewId, isAutonomyViewId } from '../types'
 
 /**
  * URL state for /autonomia (mirrors src/features/deck/hooks/useDeckParams.ts):
- * ?view= + ?dept= + ?job=, so the board is deep-linkable (epic README, D0 /
- * reference §5.3) — dept/job do nothing until PRP 05 lands, but the contract
- * exists from the first commit so PRP 05 doesn't have to touch this hook.
+ * ?view= + ?dept= + ?job= + ?skill=, so the board and the skills catalog are
+ * both deep-linkable (epic README, D0 / reference §5.3). ?skill= drives
+ * SkillsView's drawer the same way ?job= drives the board's — added so the
+ * map's sprouted skill dots (JobNodeMap -> FanView) have something to link
+ * to (autonomy-map-hardening PRP 03, F11).
  */
 export function useAutonomyParams() {
   const router = useRouter()
@@ -18,6 +20,7 @@ export function useAutonomyParams() {
   const view: AutonomyViewId = isAutonomyViewId(rawView) ? rawView : 'board'
   const dept = params.get('dept')
   const job = params.get('job')
+  const skill = params.get('skill')
 
   const setParams = useCallback(
     (patch: Record<string, string | null>) => {
@@ -37,5 +40,5 @@ export function useAutonomyParams() {
     [setParams],
   )
 
-  return { view, dept, job, params, setParams, navigate }
+  return { view, dept, job, skill, params, setParams, navigate }
 }
