@@ -1,10 +1,22 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useEffect, useCallback, type RefObject } from 'react'
 
 export type MapState = 'sky' | 'fan'
 
 const W_STEP = 360 / 7
 
-export function useMapEngine() {
+// Fan layout constants (spec §3 — see FanView.tsx for the layout that
+// consumes these). Live here, not in FanView, because dive()'s fit-to-
+// container scale needs the outermost ring without importing the view
+// component. FAN_SPAN slightly exceeds a half-circle; the guide-arc
+// multiples {0.5, 2, 3.6} double as the radii jobs round-robin across.
+export const FAN_SPAN_DEG = 182
+const FAN_R_BASE = 410
+const FAN_R_STEP = 214
+export const FAN_RINGS = [0.5, 2, 3.6].map((m) => FAN_R_BASE + FAN_R_STEP * m)
+const FAN_NODE_RADIUS = 37 // half of JobNodeMap's 74px node
+const FAN_MAX_EXTENT = FAN_RINGS[FAN_RINGS.length - 1] + FAN_NODE_RADIUS
+
+export function useMapEngine(containerRef?: RefObject<HTMLElement | null>) {
   const [mapState, setMapState] = useState<MapState>('sky')
   const [focusedIdx, setFocusedIdx] = useState<number>(0)
   const [renderTick, setRenderTick] = useState(0)
@@ -68,16 +80,28 @@ export function useMapEngine() {
   const isDragging = useRef(false)
   const lastPos = useRef<{ x: number; y: number }>({ x: 0, y: 0 })
 
+  // Scale that frames the whole fan (outermost ring + a node's own radius)
+  // inside the actual container, instead of hardcoding 1 and hoping the
+  // rendered radii happen to fit. Falls back to 1 if the container hasn't
+  // laid out yet.
+  const computeFitScale = useCallback(() => {
+    const rect = containerRef?.current?.getBoundingClientRect()
+    if (!rect || rect.width === 0 || rect.height === 0) return 1
+    const available = Math.min(rect.width, rect.height) / 2
+    return Math.min(1, (available * 0.9) / FAN_MAX_EXTENT)
+  }, [containerRef])
+
   const dive = useCallback((idx: number) => {
     setFocusedIdx(idx)
     setMapState('fan')
-    physics.current.scaleT = 1
-    physics.current.scaleA = 0.8 // Start slightly zoomed out and spring to 1
+    const fitScale = computeFitScale()
+    physics.current.scaleT = fitScale
+    physics.current.scaleA = fitScale * 0.8 // Start slightly zoomed out and spring to the fit scale
     physics.current.panX = 0
     physics.current.panY = 0
     physics.current.panTargetX = 0
     physics.current.panTargetY = 0
-  }, [])
+  }, [computeFitScale])
 
   const rise = useCallback(() => {
     setMapState('sky')
@@ -127,13 +151,17 @@ export function useMapEngine() {
   )
 
   const resetZoom = useCallback(() => {
-    physics.current.scaleT = 1
-    physics.current.scaleA = 1
+    // In fan state, "reset" should return to the fitted view, not an
+    // untethered 1x that can overflow the container the same way dive()
+    // used to.
+    const fitScale = mapState === 'fan' ? computeFitScale() : 1
+    physics.current.scaleT = fitScale
+    physics.current.scaleA = fitScale
     physics.current.panX = 0
     physics.current.panY = 0
     physics.current.panTargetX = 0
     physics.current.panTargetY = 0
-  }, [])
+  }, [mapState, computeFitScale])
 
   const onPointerDown = useCallback((e: React.PointerEvent) => {
     // Only primary button or touch

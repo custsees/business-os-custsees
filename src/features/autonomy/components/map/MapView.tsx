@@ -16,10 +16,10 @@ export function MapView() {
   const locale = useLocale() === 'en' ? 'en' : 'es'
   const toast = useToast()
   
-  const engine = useMapEngine()
+  const containerRef = useRef<HTMLDivElement>(null)
+  const engine = useMapEngine(containerRef)
   const { job: selectedJobId, setParams } = useAutonomyParams()
   const { stateByJobId, canEdit, setStatus, setNotes, setLink, clearLink } = useAutonomyState()
-  const containerRef = useRef<HTMLDivElement>(null)
 
   const drawerJob = selectedJobId ? getJob(selectedJobId, locale) : null
   const departments = getDepartments(locale)

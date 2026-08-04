@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { getDepartments, getJobsByDepartment } from '../../data'
 import { useAutonomyParams } from '../../hooks/useAutonomyParams'
-import { polarToCartesian } from './useMapEngine'
+import { polarToCartesian, FAN_SPAN_DEG, FAN_RINGS } from './useMapEngine'
 import { JobNodeMap } from './JobNodeMap'
 
 interface FanViewProps {
@@ -13,9 +13,17 @@ interface FanViewProps {
   onRise?: () => void
 }
 
-const FAN_SPAN = 360 * (Math.PI / 180)
-const RINGS = [145, 235, 325]
-const R_LABEL = 385
+// Slightly over a half-circle (spec §3) — see PRP 02 §2 for why this isn't
+// 360° like the previous version, and why it's now affordable: dive()
+// computes a fit-to-container scale instead of assuming the raw radii below
+// happen to fit at 1x.
+const FAN_SPAN = FAN_SPAN_DEG * (Math.PI / 180)
+const R_GROUP = 165 // Level 1: function-group hub ring
+// Job rings round-robin across FAN_RINGS (imported — shared with
+// useMapEngine's fit-to-container calc so the two can't drift apart).
+// Verified against the catalog's densest function group (marketing >
+// Creation, 10 staged jobs): worst-case adjacent-node spacing on the
+// innermost ring is ~137px, comfortably clear of a 74px node.
 
 export function FanView({ focusedIdx, scaleA, panX = 0, panY = 0, onRise }: FanViewProps) {
   const tMap = useTranslations('autonomy.map')
@@ -60,9 +68,8 @@ export function FanView({ focusedIdx, scaleA, panX = 0, panY = 0, onRise }: FanV
     groupEntries.forEach(([groupName, groupJobs], groupIdx) => {
       const groupSpan = (groupJobs.length / data.jobs.length) * FAN_SPAN
       const labelA = currA + groupSpan / 2
-      
-      // Level 1: Function Group Hub Position (R_GROUP = 165px)
-      const R_GROUP = 165
+
+      // Level 1: Function Group Hub Position
       const [gx, gy] = polarToCartesian(R_GROUP, labelA)
       groupItems.push({ groupName, gx, gy, labelA, jobCount: groupJobs.length })
 
@@ -81,10 +88,9 @@ export function FanView({ focusedIdx, scaleA, panX = 0, panY = 0, onRise }: FanV
       groupJobs.forEach((job, i) => {
         // Spread angle within group slice
         const a = currA + (i + 0.5) * (groupSpan / groupJobs.length)
-        // Stagger radii in two fractal outer layers (R_JOB = 265px or 325px)
-        const ring = i % 2
-        const ringTier = Math.floor(i / 2)
-        const r = 265 + ring * 60 + ringTier * 30
+        // Round-robin across the 3 job rings — adjacent job indices land on
+        // different rings, so same-ring neighbours are 3 angular slots apart.
+        const r = FAN_RINGS[i % FAN_RINGS.length]
 
         const [jx, jy] = polarToCartesian(r, a)
         const offset = jobOffsets[job.id] || { x: 0, y: 0 }
@@ -127,8 +133,8 @@ export function FanView({ focusedIdx, scaleA, panX = 0, panY = 0, onRise }: FanV
       <div className="pointer-events-none absolute left-1/2 top-1/2 h-0 w-0">
         <svg className="overflow-visible">
           <g>
-            {/* Concentric Fractal Orbit Guide Arcs */}
-            {[165, 265, 325].map((r, i) => (
+            {/* Concentric Fractal Orbit Guide Arcs — R_GROUP then the 3 job rings */}
+            {[R_GROUP, ...FAN_RINGS].map((r, i) => (
               <circle
                 key={i}
                 cx={0}
