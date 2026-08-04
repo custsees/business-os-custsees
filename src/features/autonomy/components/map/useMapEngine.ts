@@ -32,50 +32,69 @@ export function useMapEngine(containerRef?: RefObject<HTMLElement | null>) {
     panTargetY: 0,
   })
 
-  useEffect(() => {
-    let frame: number
-    const loop = () => {
-      let changed = false
-      const p = physics.current
+  // The rAF loop parks itself once every spring has settled instead of
+  // ticking at 60fps for the component's whole lifetime regardless of
+  // whether anything is moving (F8). frameRef doubles as "is it currently
+  // scheduled" — null means parked. wake() is called by every mutator below
+  // that sets a new physics target, so the loop resumes on the same frame
+  // the interaction happens rather than lagging behind a poll.
+  const frameRef = useRef<number | null>(null)
 
-      // Spring for wheel rotation
-      const dw = p.wheelT - p.wheelA
-      if (Math.abs(dw) > 0.05) {
-        p.wheelA += dw * 0.12
-        changed = true
-      } else {
-        p.wheelA = p.wheelT
-      }
+  const tick = useCallback(() => {
+    let changed = false
+    const p = physics.current
 
-      // Spring for scale
-      const ds = p.scaleT - p.scaleA
-      if (Math.abs(ds) > 0.005) {
-        p.scaleA += ds * 0.15
-        changed = true
-      } else {
-        p.scaleA = p.scaleT
-      }
-
-      // Spring for 2D pan (x, y)
-      const dpx = p.panTargetX - p.panX
-      const dpy = p.panTargetY - p.panY
-      if (Math.abs(dpx) > 0.1 || Math.abs(dpy) > 0.1) {
-        p.panX += dpx * 0.18
-        p.panY += dpy * 0.18
-        changed = true
-      } else {
-        p.panX = p.panTargetX
-        p.panY = p.panTargetY
-      }
-
-      if (changed) {
-        setRenderTick((v) => v + 1)
-      }
-      frame = requestAnimationFrame(loop)
+    // Spring for wheel rotation
+    const dw = p.wheelT - p.wheelA
+    if (Math.abs(dw) > 0.05) {
+      p.wheelA += dw * 0.12
+      changed = true
+    } else {
+      p.wheelA = p.wheelT
     }
-    frame = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(frame)
+
+    // Spring for scale
+    const ds = p.scaleT - p.scaleA
+    if (Math.abs(ds) > 0.005) {
+      p.scaleA += ds * 0.15
+      changed = true
+    } else {
+      p.scaleA = p.scaleT
+    }
+
+    // Spring for 2D pan (x, y)
+    const dpx = p.panTargetX - p.panX
+    const dpy = p.panTargetY - p.panY
+    if (Math.abs(dpx) > 0.1 || Math.abs(dpy) > 0.1) {
+      p.panX += dpx * 0.18
+      p.panY += dpy * 0.18
+      changed = true
+    } else {
+      p.panX = p.panTargetX
+      p.panY = p.panTargetY
+    }
+
+    if (changed) {
+      setRenderTick((v) => v + 1)
+      frameRef.current = requestAnimationFrame(tick)
+    } else {
+      frameRef.current = null
+    }
   }, [])
+
+  const wake = useCallback(() => {
+    if (frameRef.current === null) {
+      frameRef.current = requestAnimationFrame(tick)
+    }
+  }, [tick])
+
+  useEffect(() => {
+    frameRef.current = requestAnimationFrame(tick)
+    return () => {
+      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current)
+      frameRef.current = null
+    }
+  }, [tick])
 
   const isDragging = useRef(false)
   const lastPos = useRef<{ x: number; y: number }>({ x: 0, y: 0 })
@@ -101,7 +120,8 @@ export function useMapEngine(containerRef?: RefObject<HTMLElement | null>) {
     physics.current.panY = 0
     physics.current.panTargetX = 0
     physics.current.panTargetY = 0
-  }, [computeFitScale])
+    wake()
+  }, [computeFitScale, wake])
 
   const rise = useCallback(() => {
     setMapState('sky')
@@ -111,7 +131,8 @@ export function useMapEngine(containerRef?: RefObject<HTMLElement | null>) {
     physics.current.panY = 0
     physics.current.panTargetX = 0
     physics.current.panTargetY = 0
-  }, [])
+    wake()
+  }, [wake])
 
   const zoomStep = useCallback(
     (dir: number) => {
@@ -121,6 +142,7 @@ export function useMapEngine(containerRef?: RefObject<HTMLElement | null>) {
           dive(focusedIdx)
         } else {
           p.scaleT = Math.max(0.5, p.scaleT * 0.85)
+          wake()
         }
         return
       }
@@ -128,12 +150,13 @@ export function useMapEngine(containerRef?: RefObject<HTMLElement | null>) {
       let newScale = p.scaleT * (dir > 0 ? 1.25 : 0.8)
       newScale = Math.max(0.3, Math.min(newScale, 3.5))
       p.scaleT = newScale
+      wake()
 
       if (newScale <= 0.45 && dir < 0) {
         rise()
       }
     },
-    [mapState, dive, rise, focusedIdx]
+    [mapState, dive, rise, focusedIdx, wake]
   )
 
   const stepWheel = useCallback(
@@ -146,8 +169,9 @@ export function useMapEngine(containerRef?: RefObject<HTMLElement | null>) {
       p.panY = 0
       p.panTargetX = 0
       p.panTargetY = 0
+      wake()
     },
-    [focusedIdx]
+    [focusedIdx, wake]
   )
 
   const resetZoom = useCallback(() => {
@@ -161,7 +185,8 @@ export function useMapEngine(containerRef?: RefObject<HTMLElement | null>) {
     physics.current.panY = 0
     physics.current.panTargetX = 0
     physics.current.panTargetY = 0
-  }, [mapState, computeFitScale])
+    wake()
+  }, [mapState, computeFitScale, wake])
 
   const onPointerDown = useCallback((e: React.PointerEvent) => {
     // Only primary button or touch
@@ -177,15 +202,24 @@ export function useMapEngine(containerRef?: RefObject<HTMLElement | null>) {
     lastPos.current = { x: e.clientX, y: e.clientY }
 
     if (mapState === 'sky') {
-      // Dragging horizontally rotates the wheel
+      // Dragging horizontally rotates the wheel. wheelT and wheelA move
+      // together here (1:1 tracking, no spring lag while actively
+      // dragging — the spring only takes over after release, easing into
+      // onPointerUp's snap target) which means the spring loop's own
+      // "did anything change" check never fires for this specific
+      // mutation: target and current are always equal. Force a render
+      // directly rather than relying on some other spring happening to be
+      // unsettled in the same frame.
       physics.current.wheelT += dx * 0.3
       physics.current.wheelA += dx * 0.3
+      setRenderTick((v) => v + 1)
     } else {
       // Dragging in fan view pans the canvas in 2D so user can inspect any child node up close!
       physics.current.panTargetX += dx
       physics.current.panTargetY += dy
+      wake()
     }
-  }, [mapState])
+  }, [mapState, wake])
 
   const onPointerUp = useCallback(() => {
     if (!isDragging.current) return
@@ -198,11 +232,17 @@ export function useMapEngine(containerRef?: RefObject<HTMLElement | null>) {
       p.wheelT = nearestStep
       const rawIdx = ((-nearestStep / W_STEP) % 7 + 7) % 7
       setFocusedIdx(Math.round(rawIdx) % 7)
+      wake()
     }
-  }, [mapState])
+  }, [mapState, wake])
 
   const onWheel = useCallback(
-    (e: React.WheelEvent) => {
+    // Native WheelEvent, not React.WheelEvent — its only caller is
+    // MapView's manual `{ passive: false }` listener (React's synthetic
+    // onWheel can't opt out of passive mode, which is why that listener
+    // exists at all), so the previous `as unknown as React.WheelEvent` cast
+    // there was masking a type mismatch rather than resolving one.
+    (e: WheelEvent) => {
       // Prevent default page scroll if event is cancellable
       if (e.cancelable) {
         e.preventDefault()
@@ -235,14 +275,19 @@ export function useMapEngine(containerRef?: RefObject<HTMLElement | null>) {
 
       // Trackpad horizontal swipe (deltaX) rotates the wheel in sky view, 2D pan in fan view
       if (mapState === 'sky' && Math.abs(e.deltaX) > 5) {
+        // Same 1:1-tracking shape as onPointerMove's sky-drag branch — see
+        // the comment there for why this needs an explicit render trigger.
         p.wheelT -= e.deltaX * 0.3
         p.wheelA -= e.deltaX * 0.3
+        setRenderTick((v) => v + 1)
       } else if (mapState === 'fan' && !e.ctrlKey) {
         p.panTargetX -= e.deltaX * 0.8
         p.panTargetY -= e.deltaY * 0.8
       }
+
+      wake()
     },
-    [mapState, dive, rise, focusedIdx]
+    [mapState, dive, rise, focusedIdx, wake]
   )
 
   return {

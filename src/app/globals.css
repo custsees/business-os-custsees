@@ -2269,3 +2269,17 @@ nextjs-portal,
   color: var(--foreground);
   pointer-events: none;
 }
+
+/* Autonomy Map — Ambience starfield (autonomy-map-hardening PRP 02 F7).
+   Was an inline <style> tag re-injected on every Ambience mount; moved
+   here so it's parsed once. Per-star duration/delay stay inline (dynamic
+   values), only the shared name/iteration/direction live in this class. */
+@keyframes autonomy-map-twinkle {
+  0% { opacity: 0.1; transform: scale(0.8); }
+  100% { opacity: 0.8; transform: scale(1.2); }
+}
+.autonomy-map-twinkle {
+  animation-name: autonomy-map-twinkle;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
