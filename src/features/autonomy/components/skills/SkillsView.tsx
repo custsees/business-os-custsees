@@ -3,9 +3,10 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { Search, X, Blocks, Filter, CheckCircle2, Clock, CircleDashed } from 'lucide-react'
-import { getSkills, getDepartments, getSkillDepartment, type Skill, type Department } from '../../data'
+import { getSkills, getSkill, getDepartments, getSkillDepartment, type Skill, type Department } from '../../data'
 import type { DeckInventory } from '@/features/deck/types'
 import { useAutonomyState } from '../../hooks/useAutonomyState'
+import { useAutonomyParams } from '../../hooks/useAutonomyParams'
 import { matchSkillCoverage, type CoverageStatus, type SkillCoverageResult } from '../../lib/match-skill-coverage'
 import { SkillCard } from './SkillCard'
 import { SkillDrawer } from './SkillDrawer'
@@ -19,7 +20,12 @@ export function SkillsView() {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedDeptId, setSelectedDeptId] = useState<string | null>(null)
   const [selectedStatus, setSelectedStatus] = useState<CoverageStatus | null>(null)
-  const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null)
+  // Driven by ?skill= (F11) rather than local state, so a sprouted skill dot
+  // on the map (JobNodeMap -> FanView) has a URL to link to, and so the
+  // drawer survives a reload/back-navigation the way ?job= already does on
+  // the board.
+  const { skill: skillParam, setParams } = useAutonomyParams()
+  const selectedSkill = skillParam ? (getSkill(skillParam, locale) ?? null) : null
 
   const { stateByJobId, canEdit } = useAutonomyState()
 
@@ -315,7 +321,7 @@ export function SkillsView() {
                     skill={skill}
                     coverage={coverageMap.get(skill.id)}
                     hasInventory={hasInventory}
-                    onClick={() => setSelectedSkill(skill)}
+                    onClick={() => setParams({ skill: skill.id })}
                   />
                 ))}
               </div>
@@ -330,7 +336,7 @@ export function SkillsView() {
           skill={selectedSkill}
           coverage={coverageMap.get(selectedSkill.id)}
           hasInventory={hasInventory}
-          onClose={() => setSelectedSkill(null)}
+          onClose={() => setParams({ skill: null })}
         />
       )}
     </div>

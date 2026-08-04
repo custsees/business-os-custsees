@@ -1284,6 +1284,7 @@
         "viewJobInBoard": "Ver en el tablero",
         "openInBoard": "Abrir y editar en el tablero",
         "editInCapabilities": "Gestionar en Capacidades",
+        "viewOnMap": "Ver en el Mapa",
         "closeLabel": "Cerrar panel de detalle"
       }
     },

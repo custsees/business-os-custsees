@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import { useTranslations, useLocale } from 'next-intl'
-import { X, Sparkles, Layers, Briefcase, Bot, Wrench, Calendar, CheckCircle2, Clock, CircleDashed, ExternalLink, ArrowRight } from 'lucide-react'
+import { X, Sparkles, Layers, Briefcase, Bot, Wrench, Calendar, CheckCircle2, Clock, CircleDashed, ExternalLink, ArrowRight, Radar } from 'lucide-react'
 import type { Skill } from '../../data'
 import { getSkillDepartment, getJobsBySkill } from '../../data'
 import { useAutonomyState } from '../../hooks/useAutonomyState'
@@ -115,6 +115,23 @@ export function SkillDrawer({ skill, coverage, hasInventory = true, onClose }: S
             </div>
 
             <h2 className="font-serif text-xl font-bold text-foreground mt-2">{skill.name}</h2>
+
+            {/* F11: a skill's sprouted dot on the map used to discard its id
+                and land here on an unfiltered catalog with no path back —
+                this is that path, though it lands on the map's default sky
+                view rather than the exact department/job the user came
+                from (the map has no ?dept= deep-link support yet). */}
+            <button
+              type="button"
+              onClick={() => {
+                onClose()
+                setParams({ view: 'map', skill: null, dept: null, job: null })
+              }}
+              className="inline-flex items-center gap-1 mt-1 font-mono text-[10px] font-medium text-gold hover:underline"
+            >
+              <Radar className="size-3" />
+              {tDrawer('viewOnMap')}
+            </button>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
