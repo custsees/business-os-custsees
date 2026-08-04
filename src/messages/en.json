@@ -404,14 +404,17 @@
       "title": "Model",
       "loading": "Loading models...",
       "loadFailed": "Could not load models",
-      "activeModel": "Active model"
+      "activeModel": "Active model",
+      "kbdHint": "↑↓ · Enter · Esc"
     },
     "effortPicker": {
       "title": "Effort",
       "loading": "Loading modes...",
       "active": "active",
       "defaultRowName": "Default",
-      "defaultRowDescription": "Resets to the model's default effort (high)."
+      "defaultRowDescription": "Resets to the model's default effort (high).",
+      "kbdHint": "↑↓ · Enter · Esc",
+      "enterHint": "Enter"
     },
     "agentPanel": {
       "title": "Agents",
@@ -421,6 +424,8 @@
     "commandPalette": {
       "title": "Commands",
       "ariaLabel": "Agent commands",
+      "kbdHint": "↑↓ · Tab/Enter · Esc",
+      "enterHint": "Enter",
       "commands": {
         "clear": "New conversation — clears history",
         "compact": "Compresses context (reduces tokens used)",

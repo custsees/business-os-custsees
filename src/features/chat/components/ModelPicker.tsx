@@ -98,7 +98,7 @@ export function ModelPicker({ onSelect, onClose }: Props) {
         </div>
         <span className="text-[10px] text-muted uppercase tracking-widest font-semibold">{t('title')}</span>
         <span className="ml-auto text-[9px] text-muted/60 hidden sm:block font-mono">
-          ↑↓ · Enter · Esc
+          {t('kbdHint')}
         </span>
       </div>
 

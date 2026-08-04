@@ -404,14 +404,17 @@
       "title": "Modelo",
       "loading": "Cargando modelos...",
       "loadFailed": "No se pudieron cargar los modelos",
-      "activeModel": "Modelo activo"
+      "activeModel": "Modelo activo",
+      "kbdHint": "↑↓ · Enter · Esc"
     },
     "effortPicker": {
       "title": "Esfuerzo",
       "loading": "Cargando modos...",
       "active": "activo",
       "defaultRowName": "Default",
-      "defaultRowDescription": "Resetea al esfuerzo por defecto del modelo (high)."
+      "defaultRowDescription": "Resetea al esfuerzo por defecto del modelo (high).",
+      "kbdHint": "↑↓ · Enter · Esc",
+      "enterHint": "Enter"
     },
     "agentPanel": {
       "title": "Agentes",
@@ -421,6 +424,8 @@
     "commandPalette": {
       "title": "Comandos",
       "ariaLabel": "Comandos del agente",
+      "kbdHint": "↑↓ · Tab/Enter · Esc",
+      "enterHint": "Enter",
       "commands": {
         "clear": "Nueva conversación — borra el historial",
         "compact": "Comprime el contexto (reduce tokens usados)",

@@ -24,6 +24,8 @@ interface SkillDrawerProps {
 export function SkillDrawer({ skill, coverage, onClose }: SkillDrawerProps) {
   const t = useTranslations('autonomy.skills')
   const tDrawer = useTranslations('autonomy.skills.drawer')
+  const tBoard = useTranslations('autonomy.board')
+  const tLinkStats = useTranslations('autonomy.link.stats')
   const rawLocale = useLocale()
   const locale = rawLocale === 'en' ? 'en' : 'es'
 
@@ -175,6 +177,11 @@ export function SkillDrawer({ skill, coverage, onClose }: SkillDrawerProps) {
 
                       <div className="flex items-center gap-2 shrink-0">
                         {link.detail && <span className="font-mono text-[10px] text-muted">{link.detail}</span>}
+                        {link.invocations !== undefined && (
+                          <span className="font-mono text-[10px] text-muted">
+                            {tLinkStats('invocations', { count: link.invocations })}
+                          </span>
+                        )}
                         {capHref ? (
                           <Link
                             href={capHref}
@@ -235,26 +242,26 @@ export function SkillDrawer({ skill, coverage, onClose }: SkillDrawerProps) {
                     >
                       <div className="flex items-start justify-between gap-2 mb-1.5">
                         <span className="font-mono text-[10px] font-semibold text-muted uppercase tracking-wider">
-                          {tDrawer('autonomyLevel', { level: job.autonomy.toUpperCase() })} • {job.group}
+                          {tDrawer('autonomyLevel', { level: tBoard(`autonomyLevel.${job.autonomy}`) })} • {job.group}
                         </span>
 
                         {/* Status Indicator */}
                         {jobStatus === 'live' && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-500">
                             <CheckCircle2 className="size-3" />
-                            Live
+                            {tBoard('status.live')}
                           </span>
                         )}
                         {jobStatus === 'in_development' && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-500">
                             <Clock className="size-3" />
-                            Dev
+                            {tBoard('status.in_development')}
                           </span>
                         )}
                         {jobStatus === 'not_started' && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-muted/10 border border-border-subtle px-2 py-0.5 font-mono text-[10px] font-medium text-muted/70">
                             <CircleDashed className="size-3" />
-                            Plan
+                            {tBoard('status.not_started')}
                           </span>
                         )}
                       </div>

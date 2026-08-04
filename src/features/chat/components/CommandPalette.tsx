@@ -82,7 +82,7 @@ export function CommandPalette({ query, selectedIndex, onSelect, onClose }: Prop
         </div>
         <span className="text-[10px] text-muted uppercase tracking-widest font-semibold">{t('title')}</span>
         <span className="ml-auto text-[9px] text-muted/60 hidden sm:block font-mono">
-          ↑↓ · Tab/Enter · Esc
+          {t('kbdHint')}
         </span>
       </div>
 
@@ -122,7 +122,7 @@ export function CommandPalette({ query, selectedIndex, onSelect, onClose }: Prop
                 {/* Enter hint */}
                 {active && (
                   <span className="shrink-0 text-[9px] font-mono text-violet-400/60 bg-violet-500/10 px-1.5 py-0.5 rounded-md hidden sm:block">
-                    Enter
+                    {t('enterHint')}
                   </span>
                 )}
               </button>

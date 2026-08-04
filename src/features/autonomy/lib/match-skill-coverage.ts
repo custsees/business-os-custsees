@@ -8,7 +8,13 @@ export interface FulfillmentLink {
   kind: 'skill' | 'agent' | 'cron' | 'job'
   ref: string
   label: string
+  /** Pre-formatted technical detail (a model id, a cron schedule) — locale-
+   * invariant, safe to render as-is. */
   detail?: string
+  /** Raw invocation count for a 'skill' link. Kept as a number rather than
+   * pre-rendered "N uses" prose so the UI (which owns i18n) formats it via
+   * autonomy.link.stats.invocations, not this lib. */
+  invocations?: number
 }
 
 export interface SkillCoverageResult {
@@ -80,7 +86,7 @@ export function matchSkillCoverage(
           kind: 'skill',
           ref: deckSkill.name,
           label: deckSkill.name,
-          detail: `${deckSkill.invocations} uses`,
+          invocations: deckSkill.invocations,
         })
       }
     }
