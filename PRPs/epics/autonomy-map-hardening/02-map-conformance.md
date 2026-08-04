@@ -1,8 +1,39 @@
 # PRP 02 — Map physics & layout conformance
 
-> **Status: 📝 PROPOSED**
+> **Status: ✅ COMPLETED** (branch `epic/autonomy-map-hardening-prp-02`, stacked on PRP 01, PR pending review)
 >
 > Closes findings **F4**–**F9** from the epic README.
+>
+> Implemented largely as specified, across 4 phases, with two things worth
+> recording:
+>
+> - **§2 (fan span)** did not open with "set it back to 182°" as first
+>   drafted. The 360° span was a deliberate, reasoned trade-off (`5e02028`)
+>   forced by `dive()` having no fit-to-content step — reverting the span
+>   without fixing that first would have reproduced the same overflow the
+>   360° change was working around. Fixed the constraint (§1: `dive()`/
+>   `resetZoom()` now compute a scale from the container's measured size and
+>   the fan's fixed maximum extent) *before* choosing the span, and 182° won
+>   on its own merits once the constraint was gone — matching the spec, PRP
+>   03, and D2.
+> - **Phase 4 surfaced a bug outside F7/F8's literal wording**: dragging the
+>   sky wheel (and the trackpad-swipe path in `onWheel`) keeps `wheelT` and
+>   `wheelA` in lockstep with no `setRenderTick` call, so nothing forced a
+>   re-render to reflect the rotation while dragging — found while auditing
+>   every physics mutator for F8's wake-on-interaction fix. Fixed alongside
+>   it rather than filed separately, since it's the same file, the same
+>   audit, and leaving a "wheel-drag doesn't visibly rotate" bug in place
+>   while already elbow-deep in this exact function would have been
+>   negligent.
+>
+> One §2 requirement was intentionally not built as literally specified:
+> rather than showing job names "on hover and selection only" via a
+> hover-triggered reveal *or* laying labels out radially (the PRP's either/or),
+> the shipped fix is the hover option — `JobNodeMap`'s always-visible label
+> is now `opacity-0 group-hover:opacity-100`, visible on hover or when
+> `isSelected`. Chosen because it matches the reference spec's own behavior
+> (§5: `.node.selected` gets the persistent label) and required no new
+> layout math, unlike the radial-labels alternative.
 
 ## Goal
 
