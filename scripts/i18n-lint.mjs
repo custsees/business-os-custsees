@@ -32,7 +32,6 @@ const ALLOWLIST_FILES = [
   'src/shared/components/Header.tsx',
   'src/shared/components/KeyboardShortcutsHelp.tsx',
   'src/shared/components/RuntimeStatusPill.tsx',
-  'src/features/autonomy/components/map/',
 ]
 
 // Literal values that are never worth wrapping in t() — acronyms, units,
