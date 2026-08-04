@@ -6,6 +6,10 @@ import type { SkillCoverageResult, FulfillmentLink } from '../../lib/match-skill
 
 interface SkillCoverageBadgeProps {
   coverage?: SkillCoverageResult
+  /** False when fleet inventory couldn't be checked (member session, or
+   * daemon offline) — an 'unfulfilled' status is then unconfirmed, not
+   * evidence the skill isn't implemented, and reads as such. */
+  hasInventory?: boolean
 }
 
 function getLinkIcon(kind: FulfillmentLink['kind']) {
@@ -21,13 +25,14 @@ function getLinkIcon(kind: FulfillmentLink['kind']) {
   }
 }
 
-export function SkillCoverageBadge({ coverage }: SkillCoverageBadgeProps) {
+export function SkillCoverageBadge({ coverage, hasInventory = true }: SkillCoverageBadgeProps) {
   const t = useTranslations('autonomy.skills.coverage')
 
   if (!coverage) return null
 
   const { status, links } = coverage
   const firstLink = links[0]
+  const isUnknown = status === 'unfulfilled' && !hasInventory
 
   return (
     <div className="flex flex-col items-end gap-1">
@@ -47,9 +52,12 @@ export function SkillCoverageBadge({ coverage }: SkillCoverageBadgeProps) {
       )}
 
       {status === 'unfulfilled' && (
-        <span className="inline-flex items-center gap-1 rounded-full border border-border-subtle bg-muted/10 px-2 py-0.5 font-mono text-[10px] font-medium text-muted/70">
+        <span
+          className="inline-flex items-center gap-1 rounded-full border border-border-subtle bg-muted/10 px-2 py-0.5 font-mono text-[10px] font-medium text-muted/70"
+          title={isUnknown ? t('unknownHint') : undefined}
+        >
           <CircleDashed className="size-3 text-muted/60 shrink-0" />
-          {t('statusUnfulfilled')}
+          {isUnknown ? t('statusUnknown') : t('statusUnfulfilled')}
         </span>
       )}
 

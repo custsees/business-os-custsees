@@ -2269,3 +2269,49 @@ nextjs-portal,
   color: var(--foreground);
   pointer-events: none;
 }
+
+/* Autonomy Map — Ambience starfield (autonomy-map-hardening PRP 02 F7).
+   Was an inline <style> tag re-injected on every Ambience mount; moved
+   here so it's parsed once. Per-star duration/delay stay inline (dynamic
+   values), only the shared name/iteration/direction live in this class. */
+@keyframes autonomy-map-twinkle {
+  0% { opacity: 0.1; transform: scale(0.8); }
+  100% { opacity: 0.8; transform: scale(1.2); }
+}
+.autonomy-map-twinkle {
+  animation-name: autonomy-map-twinkle;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+/* Autonomy Map — job node entrance stagger (autonomy-radial-map PRP 03
+   §"Animation", never actually functional: it relied on animate-in/fade-in/
+   zoom-in, utility classes this repo has no tailwindcss-animate-equivalent
+   dependency for, so JobNodeMap's per-node animationDelay drove an
+   animation that didn't exist — nodes just appeared instantly with no
+   stagger. Named nodepop after the reference spec's own .node animation,
+   duration/easing matched to it, but opacity-only rather than also
+   animating scale: JobNodeMap's inline style.transform already owns
+   `transform` for positioning (translate(posX,posY) + the selection
+   scale), and a CSS animation's keyframe values win over an inline style
+   for the same property while active — animating transform here would
+   have snapped every node to (0,0) mid pop-in. Per-node delay stays
+   inline (dynamic per job); only name/duration/easing/fill-mode are
+   shared via this class. fill-mode is backwards, not forwards: a running
+   (or filled) CSS animation wins the cascade over a static class rule for
+   the same property, so `forwards` would permanently pin opacity:1 after
+   the pop-in completed, silently defeating JobNodeMap's later
+   isFaded -> opacity-30 dimming (a real job — that state only turns on
+   well after every node's ~1s-max entrance window). `backwards` holds the
+   0% (invisible) state only through the animation's delay, then hands
+   opacity back to the normal cascade the moment it truly ends. */
+@keyframes autonomy-map-nodepop {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+.autonomy-map-nodepop {
+  animation-name: autonomy-map-nodepop;
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.4);
+  animation-fill-mode: backwards;
+}

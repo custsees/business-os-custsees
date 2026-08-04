@@ -103,19 +103,18 @@ export function JobNodeMap({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       onDoubleClick={handleDoubleClick}
-      className={`absolute left-1/2 top-1/2 -ml-[37px] -mt-[37px] grid h-[74px] w-[74px] cursor-grab active:cursor-grabbing place-items-center rounded-full bg-background transition-all duration-300 animate-in fade-in zoom-in ${
+      className={`group autonomy-map-nodepop absolute left-1/2 top-1/2 -ml-[37px] -mt-[37px] grid h-[74px] w-[74px] cursor-grab active:cursor-grabbing place-items-center rounded-full bg-background transition-all duration-300 ${
         isFaded ? 'opacity-30 grayscale saturate-0' : ''
       }`}
       style={{
         transform: `translate(${posX}px, ${posY}px) ${isSelected ? 'scale(1.1)' : 'scale(1)'}`,
         backgroundColor: theme.fill,
-        boxShadow: isSelected 
+        boxShadow: isSelected
           ? `0 0 0 4px var(--background), 0 0 0 6px ${departmentColor}, 0 10px 40px rgba(0,0,0,0.5)`
           : theme.shadow,
         border: `${theme.strokeWidth} solid ${theme.stroke}`,
         opacity: theme.opacity,
         animationDelay: `${delay}s`,
-        animationFillMode: 'both',
         zIndex: isSelected ? 50 : 10,
       }}
       title={tMap('openJobHint', { name: job.name })}
@@ -133,11 +132,14 @@ export function JobNodeMap({
         </div>
       )}
 
-      {/* Job Name Label (Always visible for easy navigation across all departments) */}
+      {/* Job Name Label — hover/selection only (spec §5: the reference only
+          shows this on `.node.selected`; with 137+ jobs on screen at once
+          and each label 176px wide against a 74px node, always-on labels
+          from neighbouring rings would overlap regardless of node spacing). */}
       <div className={`absolute top-[80px] w-44 text-center pointer-events-none transition-all duration-200 ${
-        isSelected 
-          ? 'text-xs font-bold text-gold drop-shadow-lg scale-110 z-30' 
-          : 'text-[10px] font-semibold text-foreground/80 drop-shadow-sm'
+        isSelected
+          ? 'opacity-100 text-xs font-bold text-gold drop-shadow-lg scale-110 z-30'
+          : 'opacity-0 group-hover:opacity-100 text-[10px] font-semibold text-foreground/80 drop-shadow-sm'
       }`}>
         {job.name}
       </div>

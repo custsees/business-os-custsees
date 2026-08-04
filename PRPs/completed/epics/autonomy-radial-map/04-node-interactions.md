@@ -1,6 +1,21 @@
 # PRP 04 — Interactions & State
 
-> **Status: 📝 PROPOSED**
+> **Status: ✅ COMPLETED** (shipped `f627551`)
+>
+> Shipped as specified: `.node.selected` focus + fading (`isFaded`), skill
+> dots sprouting from the selected job, `JobDrawer` overlaid with the map
+> dimmed behind it, and `LOWFX` disabling stars/`animateMotion` below 700px
+> (via `useMediaQuery`, SSR-safe). One implementation detail differs from the
+> letter of requirement 1: the "pseudo-element rings" around a selected node
+> are a layered `box-shadow` (`0 0 0 4px var(--background), 0 0 0 6px
+> {departmentColor}, ...`), not literal `::before`/`::after` elements — same
+> visual result, different CSS technique, not a gap.
+>
+> `autonomy-map-hardening` PRP 02 made the persistent name label hover-only
+> for *unselected* nodes (137+ nodes with 176px-wide always-on labels
+> overlapped regardless of node spacing) — the *selected* label this PRP
+> asks for is unaffected and still shows permanently, so that change brings
+> the code closer to this PRP's literal wording, not further from it.
 
 ## Goal
 Implement node interactions in the `fan` view: selection states, fading unselected items, and bridging to the `JobDrawer` for fleet linkage.

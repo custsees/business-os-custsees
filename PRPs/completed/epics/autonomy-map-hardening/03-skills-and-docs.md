@@ -1,9 +1,40 @@
 # PRP 03 — Skills catalog correctness & docs
 
-> **Status: 📝 PROPOSED**
+> **Status: ✅ COMPLETED** (branch `epic/autonomy-map-hardening-prp-03`, stacked
+> on PRP 02, PR pending review) — **except §5, the QA pass, which did not run.**
 >
-> Closes findings **F10**, **F11**, **F12** from the epic README, and ends with
-> the browser QA pass neither epic has had.
+> Closes findings **F10**, **F11**, **F12** from the epic README.
+>
+> §1–§4 shipped as specified, plus one addition beyond the written scope: while
+> auditing whether `match-skill-coverage.ts`'s weak 2-token-overlap heuristic
+> was accurately described in the new doc section (§4), it became clear
+> documenting it honestly wasn't enough — the heuristic itself needed fixing
+> (the doc's own §4 requirement 2 said as much: *"Prefer the latter [raising
+> the threshold]: it matches the epic this one builds on"*). `deployed` now
+> requires an exact name match or an agent's explicitly configured `skills`
+> entry; a token-overlap match downgrades to `planned` instead. Also
+> implemented the job-node entrance stagger that PRP 01's own "out of scope"
+> note had promised for PRP 02 but PRP 02 never actually built — found while
+> reconciling the epic's docs with what shipped, fixed here instead of left as
+> a second undocumented gap.
+>
+> **§5 did not run.** `/autonomia` is gated behind a real Supabase session
+> (owner/admin/member via `handle_new_user`); this environment has no test
+> credentials for this installation, and a port was found listening on 3000
+> that this session didn't start — using it without knowing what it's serving
+> or interfering with whoever's session it belongs to wasn't a reasonable
+> risk to take for a QA pass that would fail at the login screen anyway.
+> Every item on the checklist below is unverified by a live session, exactly
+> the gap this PRP set out to close and didn't: sky→dive→fan→rise by scroll/
+> click/chevron, both themes (the `--ivory`-derived light-mode risk from PRP
+> 01 in particular), both locales including tooltips, mobile width (`LOWFX`),
+> a real `member` session on both views, a clean console (no hydration
+> warnings), and keyboard navigation through a skill card into the drawer
+> (tab-trap, Escape, focus restored). All of this was verified by reading
+> code, the compiled CSS/JS output, and `git log` — not a browser. Matches
+> the same limitation `AGENTS.md`'s completed `autonomy-map` epic entry
+> already documents for this repo (DPAPI/no browser access in this sandboxed
+> shell) rather than a new gap this epic introduced.
 
 ## Goal
 

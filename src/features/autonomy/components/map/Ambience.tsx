@@ -1,30 +1,42 @@
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState } from 'react'
 import { useTheme } from '@/shared/contexts/theme-context'
+import { useMediaQuery } from '@/shared/hooks/useMediaQuery'
+
+interface Star {
+  id: number
+  x: number
+  y: number
+  size: number
+  delay: number
+  duration: number
+}
 
 export function Ambience() {
-  const [lowFx, setLowFx] = useState(false)
+  const lowFx = useMediaQuery('(max-width: 700px)')
   const { resolvedTheme } = useTheme()
+  const [stars, setStars] = useState<Star[]>([])
 
+  // Math.random() belongs here, not in render: this is a client component,
+  // but Next still renders it once server-side for the initial HTML, then
+  // again on the client during hydration. Generating positions in render
+  // (previously useMemo) gave those two passes different random values —
+  // a hydration mismatch on every load. Populating post-mount means both
+  // the server output and the client's first paint agree on an empty field.
   useEffect(() => {
-    const mql = window.matchMedia('(max-width: 700px)')
-    setLowFx(mql.matches)
-
-    const handler = (e: MediaQueryListEvent) => setLowFx(e.matches)
-    mql.addEventListener('change', handler)
-    return () => mql.removeEventListener('change', handler)
-  }, [])
-
-  const stars = useMemo(() => {
-    if (lowFx) return []
-    // 150 stars is enough for the effect
-    return Array.from({ length: 150 }).map((_, i) => ({
-      id: i,
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      size: Math.random() * 2 + 1,
-      delay: Math.random() * 5,
-      duration: Math.random() * 3 + 2,
-    }))
+    if (lowFx) {
+      setStars([])
+      return
+    }
+    setStars(
+      Array.from({ length: 150 }).map((_, i) => ({
+        id: i,
+        x: Math.random() * 100,
+        y: Math.random() * 100,
+        size: Math.random() * 2 + 1,
+        delay: Math.random() * 5,
+        duration: Math.random() * 3 + 2,
+      }))
+    )
   }, [lowFx])
 
   if (lowFx) return null
@@ -38,22 +50,17 @@ export function Ambience() {
       {stars.map((star) => (
         <div
           key={star.id}
-          className="absolute rounded-full bg-foreground opacity-0 animate-in fade-in"
+          className="autonomy-map-twinkle absolute rounded-full bg-foreground opacity-0 animate-in fade-in"
           style={{
             left: `${star.x}%`,
             top: `${star.y}%`,
             width: star.size,
             height: star.size,
-            animation: `twinkle ${star.duration}s infinite alternate ${star.delay}s`,
+            animationDuration: `${star.duration}s`,
+            animationDelay: `${star.delay}s`,
           }}
         />
       ))}
-      <style>{`
-        @keyframes twinkle {
-          0% { opacity: 0.1; transform: scale(0.8); }
-          100% { opacity: 0.8; transform: scale(1.2); }
-        }
-      `}</style>
     </div>
   )
 }

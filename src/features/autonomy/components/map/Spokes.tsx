@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery'
 import { polarToCartesian } from './useMapEngine'
 
@@ -10,6 +11,7 @@ const W_STEP = 360 / N
 const R_ORBITS = [40, 160, 310, 470, 560]
 
 export function Spokes({ wheelA }: SpokesProps) {
+  const tMap = useTranslations('autonomy.map')
   // SVG spans 1600x1600, centered at 0,0
   const size = 1600
   const center = size / 2
@@ -129,6 +131,25 @@ export function Spokes({ wheelA }: SpokesProps) {
         })}
       </g>
     </svg>
+
+    {/* Company Knowledge Base — node zero. No single catalog job maps to
+        this concept (see PRP 02 §4), so it's a static labelled anchor
+        rather than a fake link into JobDrawer. The SVG glow above is purely
+        visual; this HTML overlay is what makes it hoverable and readable,
+        the same split every other map node uses (SVG for lines, HTML for
+        the interactive/labelled surface). */}
+    <div
+      className="pointer-events-auto absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 cursor-default rounded-full"
+      style={{ width: 80, height: 80 }}
+      title={tMap('knowledgeBaseHint')}
+      role="img"
+      aria-label={tMap('knowledgeBaseLabel')}
+    />
+    <div className="pointer-events-none absolute left-1/2 top-[56px] z-20 -translate-x-1/2 select-none whitespace-nowrap text-center">
+      <span className="font-mono text-[9px] font-semibold uppercase tracking-widest text-muted">
+        {tMap('knowledgeBaseLabel')}
+      </span>
+    </div>
   </div>
   )
 }

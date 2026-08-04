@@ -16,28 +16,31 @@ export function MapView() {
   const locale = useLocale() === 'en' ? 'en' : 'es'
   const toast = useToast()
   
-  const engine = useMapEngine()
+  const containerRef = useRef<HTMLDivElement>(null)
+  const engine = useMapEngine(containerRef)
   const { job: selectedJobId, setParams } = useAutonomyParams()
   const { stateByJobId, canEdit, setStatus, setNotes, setLink, clearLink } = useAutonomyState()
-  const containerRef = useRef<HTMLDivElement>(null)
 
   const drawerJob = selectedJobId ? getJob(selectedJobId, locale) : null
   const departments = getDepartments(locale)
   const drawerDept = drawerJob ? departments.find(d => d.id === drawerJob.department) : null
 
-  // Attach non-passive wheel listener so browser page scrolling is prevented
+  // Attach non-passive wheel listener so browser page scrolling is
+  // prevented (React's synthetic onWheel prop can't opt out of passive
+  // mode, hence the manual listener). Depends on engine.onWheel specifically
+  // — a useCallback with its own stable deps — not the whole `engine`
+  // object: that object is a fresh literal every render, and the physics
+  // loop re-renders on every animating frame, so depending on `engine`
+  // detached and reattached this listener ~60x/sec during any motion.
+  // preventDefault lives in onWheel itself now (it already checks
+  // e.cancelable), so it isn't called twice.
   useEffect(() => {
     const el = containerRef.current
     if (!el) return
 
-    const handleNativeWheel = (e: WheelEvent) => {
-      e.preventDefault()
-      engine.onWheel(e as unknown as React.WheelEvent)
-    }
-
-    el.addEventListener('wheel', handleNativeWheel, { passive: false })
-    return () => el.removeEventListener('wheel', handleNativeWheel)
-  }, [engine])
+    el.addEventListener('wheel', engine.onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', engine.onWheel)
+  }, [engine.onWheel])
 
   // Dim the map when the drawer is open
   const isDimmed = !!drawerJob
@@ -96,7 +99,6 @@ export function MapView() {
         <div className="absolute inset-0 z-0 overflow-hidden">
           {engine.mapState === 'sky' && (
             <SkyView
-              focusedIdx={engine.focusedIdx}
               wheelA={engine.wheelA}
               scaleA={engine.scaleA}
               onDive={engine.dive}

@@ -45,6 +45,79 @@ A job connects to a real skill, agent, or cron via the `LinkPicker` component on
 - Once linked, the `linkedLabel` is denormalized and saved on the state row so that members (who cannot load the full Deck inventory due to RLS) can still see what artifact is powering the job. 
 - Note that if an artifact is renamed in `daemon/agents.json` or `skills/`, the `linkedLabel` can go stale. The `CoverageView` includes a drift signal to detect missing references.
 
+## The MAP view
+
+`/autonomia?view=map` is a second way to browse the same catalog as the
+board — a two-state zoomable polar wheel instead of a lane grid.
+
+- **`sky`**: all 7 departments as constellations arranged around a fixed
+  centre. Scrolling in (or clicking a hub) dives into the focused
+  department; the wheel itself rotates rather than the camera panning, so
+  the centre never moves.
+- **`fan`**: one department exploded into a 182° arc, jobs grouped by
+  function and laid out across 3 concentric rings. Scrolling out below a
+  threshold rises back to `sky` — one continuous gesture crosses the whole
+  hierarchy, and diving into a department computes a scale that fits the
+  fan to the actual panel size rather than assuming a fixed zoom level
+  happens to fit.
+- **Encoding is inverted from the board's**: here fill *weight* carries
+  autonomy level (solid = autonomous, outlined = assisted, dim = manual)
+  and colour marks *department* — the opposite of the board's colour-by-
+  autonomy-level convention. Read it as a different lens on the same data,
+  not a second source of truth: status/notes/linkage all come from the
+  same `autonomy_job_state` rows the board writes and read through the
+  same `useAutonomyState` hook.
+- **Only staged jobs appear** (137 of 165), matching the sky constellations
+  and the fan 1:1. Always-on jobs carry no `ladder`/`how_to_run`/`replaces`
+  by catalog invariant, so there is no progression for them to show on a
+  surface built around climbing an autonomy ladder — the board's
+  `AlwaysOnBand` is where those 28 live instead.
+- Clicking a job opens the same `JobDrawer` the board uses. Clicking a
+  selected job's sprouted skill dot jumps to the Skills catalog with that
+  skill's drawer open (`?view=skills&skill=<id>`), though it lands on the
+  Skills catalog's own default state rather than restoring the exact map
+  position — the map has no `?dept=` deep-link support (yet) to return to.
+
+## The Skills catalog
+
+`/autonomia?view=skills` lists the 78 canonical skills from `catalog.json`,
+grouped by department, searchable, and cross-referenced against two
+independent sources:
+
+- **Job-derived status** — a skill reads "planned" if some job requiring it
+  is `in_development`, "deployed" if some job requiring it is `live`. Built
+  from `autonomy_job_state`, so it is RLS-visible to a `member` session the
+  same way the board is.
+- **Fleet inventory** — the live Deck inventory (`GET /api/deck/overview`,
+  owner/admin only — a `member` session never calls it, since the endpoint
+  would 403 anyway), matched against each skill's name/id. Only two signals
+  count as strong enough evidence to mark a skill "deployed": an exact name
+  match against a Deck skill, or an id listed in an agent's own configured
+  `skills` array (`daemon/agents.json` — a real, human-authored link). Any
+  looser token-overlap similarity (2+ shared words against a skill name,
+  agent persona, or cron label/prompt) downgrades to "planned" instead —
+  "something similar exists, not yet confirmed" — never a confident
+  "deployed" on an algorithm's guess alone. This mirrors the board's own
+  evidence rule (a job only reaches `live` via an explicit `LinkPicker`
+  link, with a required `selfReported: true` flag if it isn't one). Crons
+  have no configured-skills field to check at all, so a cron match can only
+  ever land on "planned", regardless of whether the cron itself is active.
+- A skill with **no fleet inventory to check at all** — a `member` session,
+  or the daemon offline for an owner/admin one — does not silently read as
+  "unfulfilled". The UI shows "No fleet data" instead, since an absent
+  inventory is not evidence of absence.
+- `getSkillDepartment()` assigns each skill to the *first* job that
+  references it; 4 of the 78 skills span more than one department, so
+  those 4 cards sit under a somewhat arbitrary heading — not worth a schema
+  change for 4 skills.
+
+This matching lives in `src/features/autonomy/lib/match-skill-coverage.ts`,
+separate from `src/features/autonomy/lib/suggest-links.ts` (the board's own
+job→artifact suggestion scorer, from the completed `autonomy-map` epic).
+Reconciling the two into one scorer is a reasonable future cleanup, not a
+required one — but two independent implementations of "does this text look
+like that text" will drift from each other over time.
+
 ## Operating it as an agent
 
 The daemon exposes three powerful MCP tools via `/api/openclaw/action` to interact with the catalog:
@@ -83,6 +156,6 @@ If a linked artifact is renamed in the fleet, the `linkedRef` pointer becomes in
 
 ## What this is not
 
-- **No MAP view yet**: The third core tab (MAP) is reserved for a future epic.
+- **No `?dept=` deep-link on the MAP view yet**: a skill's "View on Map" link from the Skills catalog lands on the map's default sky view, not the exact department/job it came from — the map has no support for restoring a specific department from the URL.
 - **No custom jobs**: The catalog is static and curated; users cannot create their own job definitions via the UI.
 - **Licensing**: The structural inspiration stems from a public reference, but **all shipped prose is completely original**. The `docs/skilltree-reference/` directory contains build-time briefs used during drafting and must **not** be deployed to a client installation.
