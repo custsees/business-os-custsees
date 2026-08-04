@@ -8,10 +8,14 @@ import { SkillCoverageBadge } from './SkillCoverageBadge'
 interface SkillCardProps {
   skill: Skill
   coverage?: SkillCoverageResult
+  /** False when fleet inventory couldn't be checked (member session, or
+   * daemon offline) — an 'unfulfilled' coverage status is then unconfirmed,
+   * not evidence of absence. See SkillCoverageBadge. */
+  hasInventory?: boolean
   onClick?: () => void
 }
 
-export function SkillCard({ skill, coverage, onClick }: SkillCardProps) {
+export function SkillCard({ skill, coverage, hasInventory = true, onClick }: SkillCardProps) {
   const t = useTranslations('autonomy.skills')
   const rawLocale = useLocale()
   const locale = rawLocale === 'en' ? 'en' : 'es'
@@ -62,7 +66,7 @@ export function SkillCard({ skill, coverage, onClick }: SkillCardProps) {
             </span>
           </div>
 
-          <SkillCoverageBadge coverage={coverage} />
+          <SkillCoverageBadge coverage={coverage} hasInventory={hasInventory} />
         </div>
 
         {/* Skill Title */}

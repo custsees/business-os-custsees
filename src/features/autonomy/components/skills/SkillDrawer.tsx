@@ -18,10 +18,13 @@ const FOCUSABLE_SELECTOR =
 interface SkillDrawerProps {
   skill: Skill
   coverage?: SkillCoverageResult
+  /** False when fleet inventory couldn't be checked (member session, or
+   * daemon offline) — see SkillCoverageBadge. */
+  hasInventory?: boolean
   onClose: () => void
 }
 
-export function SkillDrawer({ skill, coverage, onClose }: SkillDrawerProps) {
+export function SkillDrawer({ skill, coverage, hasInventory = true, onClose }: SkillDrawerProps) {
   const t = useTranslations('autonomy.skills')
   const tDrawer = useTranslations('autonomy.skills.drawer')
   const tBoard = useTranslations('autonomy.board')
@@ -115,7 +118,7 @@ export function SkillDrawer({ skill, coverage, onClose }: SkillDrawerProps) {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <SkillCoverageBadge coverage={coverage} />
+            <SkillCoverageBadge coverage={coverage} hasInventory={hasInventory} />
             <button
               type="button"
               onClick={onClose}
