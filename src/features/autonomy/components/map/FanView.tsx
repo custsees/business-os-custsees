@@ -224,7 +224,7 @@ export function FanView({ focusedIdx, scaleA, panX = 0, panY = 0, onRise }: FanV
 
           {/* Group Name Label Badge */}
           <div
-            className="pointer-events-none absolute left-1/2 top-1/2 z-15 -translate-x-1/2 -translate-y-1/2 select-none rounded-full border border-border-subtle bg-background/80 px-2 py-0.5 text-center font-mono text-[9px] font-semibold tracking-widest text-muted uppercase backdrop-blur-md shadow-sm"
+            className="pointer-events-none absolute left-1/2 top-1/2 z-15 select-none rounded-full border border-border-subtle bg-background/80 px-2 py-0.5 text-center font-mono text-[9px] font-semibold tracking-widest text-muted uppercase backdrop-blur-md shadow-sm"
             style={{
               transform: `translate(calc(-50% + ${gx}px), calc(-50% + ${gy + 18}px))`,
             }}

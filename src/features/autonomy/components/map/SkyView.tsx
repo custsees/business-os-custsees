@@ -3,20 +3,15 @@ import { useLocale } from 'next-intl'
 import { getDepartments, getJobsByDepartment } from '../../data'
 import { Spokes } from './Spokes'
 import { DepartmentHub } from './DepartmentHub'
-import { polarToCartesian } from './useMapEngine'
 import { useAutonomyParams } from '../../hooks/useAutonomyParams'
 
 interface SkyViewProps {
-  focusedIdx: number
   wheelA: number
   scaleA: number
   onDive: (index: number) => void
 }
 
-const R_ROOT = 310
-const W_STEP = 360 / 7
-
-export function SkyView({ focusedIdx, wheelA, scaleA, onDive }: SkyViewProps) {
+export function SkyView({ wheelA, scaleA, onDive }: SkyViewProps) {
   const { setParams } = useAutonomyParams()
   const rawLocale = useLocale()
   const locale = rawLocale === 'en' ? 'en' : 'es'
@@ -30,23 +25,26 @@ export function SkyView({ focusedIdx, wheelA, scaleA, onDive }: SkyViewProps) {
     })
   }, [locale])
 
-  // Translate the constellation wheel so the focused department hub sits directly on the center back dot (0, 0)
-  const focusedAngle = ((focusedIdx * W_STEP) * Math.PI) / 180
-  const [focusX, focusY] = polarToCartesian(R_ROOT, focusedAngle)
-
+  // The centre (0,0) is fixed — the wheel spins the hubs around it via
+  // wheelA (F4). No camera pan: `stepWheel` already sets wheelT so the
+  // focused hub lands at angle 0, so there's nothing left to compensate for.
+  // No CSS transition on scale either — scaleA is already spring-eased every
+  // frame by useMapEngine's rAF loop; layering a CSS transition on top of an
+  // already-animating value fights it rather than smoothing it.
   return (
-    <div 
-      className="absolute inset-0 origin-center transition-transform duration-500 ease-out"
-      style={{ transform: `translate(${-focusX}px, ${-focusY}px) scale(${scaleA})` }}
+    <div
+      className="absolute inset-0 origin-center"
+      style={{ transform: `scale(${scaleA})` }}
     >
       <Spokes wheelA={wheelA} />
-      
+
       {data.map(({ dept, jobs }, index) => (
         <DepartmentHub
           key={dept.id}
           department={dept}
           jobs={jobs}
           index={index}
+          wheelA={wheelA}
           onDive={onDive}
           onSelectJob={(jobId) => setParams({ job: jobId })}
         />

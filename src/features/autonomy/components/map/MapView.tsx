@@ -96,7 +96,6 @@ export function MapView() {
         <div className="absolute inset-0 z-0 overflow-hidden">
           {engine.mapState === 'sky' && (
             <SkyView
-              focusedIdx={engine.focusedIdx}
               wheelA={engine.wheelA}
               scaleA={engine.scaleA}
               onDive={engine.dive}

@@ -1415,7 +1415,9 @@
       "zoomIn": "Acercar / Desplegar",
       "zoomOut": "Alejar / Volver",
       "resetView": "Restablecer vista",
-      "resetLabel": "Restablecer"
+      "resetLabel": "Restablecer",
+      "knowledgeBaseLabel": "Base de Conocimiento",
+      "knowledgeBaseHint": "El punto de partida — cada departamento se apoya en esta base"
     }
   },
   "cerebro": {

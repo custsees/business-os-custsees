@@ -9,6 +9,7 @@ interface DepartmentHubProps {
   department: Department
   jobs: Job[]
   index: number
+  wheelA: number
   onDive: (index: number) => void
   onSelectJob?: (jobId: string) => void
 }
@@ -18,7 +19,7 @@ const R_ROOT = 310
 const D = 410
 const SPAN = 110 * (Math.PI / 180)
 
-export function DepartmentHub({ department, jobs, index, onDive, onSelectJob }: DepartmentHubProps) {
+export function DepartmentHub({ department, jobs, index, wheelA, onDive, onSelectJob }: DepartmentHubProps) {
   const rawLocale = useLocale()
   const locale = rawLocale === 'en' ? 'en' : 'es'
   const tMap = useTranslations('autonomy.map')
@@ -71,8 +72,11 @@ export function DepartmentHub({ department, jobs, index, onDive, onSelectJob }: 
     }
   }
 
-  // Constellation base angle (points outward from center)
-  const deg = index * W_STEP
+  // World angle: the wheel's current rotation plus this hub's fixed slot.
+  // Reading wheelA here is the fix for F4 — previously this was `index *
+  // W_STEP` with no wheelA term, so the wheel's rotation only ever reached
+  // the Spokes SVG, never the hubs, and they'd desync on the first drag.
+  const deg = wheelA + index * W_STEP
   const a = (deg * Math.PI) / 180
 
   const [hx, hy] = polarToCartesian(R_ROOT, a)
@@ -155,11 +159,16 @@ export function DepartmentHub({ department, jobs, index, onDive, onSelectJob }: 
                 e.stopPropagation()
                 onSelectJob?.(job.id)
               }}
-              className="pointer-events-auto absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-background z-15 cursor-pointer transition-transform duration-200 hover:scale-175 hover:z-30"
+              className="pointer-events-auto absolute left-1/2 top-1/2 rounded-full border border-background z-15 cursor-pointer transition-transform duration-200 hover:scale-175 hover:z-30"
               style={{
                 width: 9,
                 height: 9,
-                transform: `translate(${jx}px, ${jy}px)`,
+                // Centering folded into this transform rather than left as a
+                // separate -translate-x/y-1/2 className: an inline `style`
+                // transform silently overrides any class-based transform, so
+                // the two can never compose — the previous version's dots
+                // sat 4.5px off the end of their own connector lines.
+                transform: `translate(calc(${jx}px - 50%), calc(${jy}px - 50%))`,
                 backgroundColor: theme.fill,
                 opacity: theme.opacity,
                 boxShadow: `0 0 8px ${department.color}`,
@@ -180,7 +189,7 @@ export function DepartmentHub({ department, jobs, index, onDive, onSelectJob }: 
           e.stopPropagation()
           setLabelOffset({ x: 0, y: 0 })
         }}
-        className="pointer-events-auto absolute left-1/2 top-1/2 z-20 max-w-[150px] -translate-x-1/2 -translate-y-1/2 cursor-grab active:cursor-grabbing text-center transition-transform duration-200 hover:scale-105"
+        className="pointer-events-auto absolute left-1/2 top-1/2 z-20 max-w-[150px] cursor-grab active:cursor-grabbing text-center transition-transform duration-200 hover:scale-105"
         style={{
           transform: `translate(calc(-50% + ${lx + labelOffset.x}px), calc(-50% + ${ly + labelOffset.y}px))`,
         }}

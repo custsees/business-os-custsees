@@ -1415,7 +1415,9 @@
       "zoomIn": "Zoom In / Dive",
       "zoomOut": "Zoom Out / Rise",
       "resetView": "Reset view",
-      "resetLabel": "Reset"
+      "resetLabel": "Reset",
+      "knowledgeBaseLabel": "Knowledge Base",
+      "knowledgeBaseHint": "The starting point — every department builds on this base"
     }
   },
   "cerebro": {
