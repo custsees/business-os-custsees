@@ -37,8 +37,12 @@ export function FanView({ focusedIdx, scaleA, panX = 0, panY = 0, onRise }: FanV
     const dept = depts[focusedIdx % depts.length]
     if (!dept) return null
 
-    // In fan view we show all jobs, not just staged
-    const jobs = getJobsByDepartment(dept.id, locale)
+    // Staged only, matching SkyView (F6) — always-on jobs carry empty
+    // ladder/how_to_run/replaces by catalog invariant, so there's no ladder
+    // for them to climb on a surface built around autonomy progression.
+    // Diving into a department used to show more nodes than its
+    // constellation had dots for; now the count matches both states.
+    const jobs = getJobsByDepartment(dept.id, locale, { presentation: 'staged' })
     
     // Group jobs by their 'group' string (e.g. 'Targeting', 'Outreach', etc.)
     const groups: Record<string, typeof jobs> = {}
