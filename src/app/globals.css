@@ -127,6 +127,27 @@
   --success: #10b981;
   --error: #ef4444;
   --warning: #f59e0b;
+
+  /* ===== AUTONOMY MAP (epic autonomy-map, PRP 05) =====
+     Lane ramp: darkness = machine ownership (reference §4/§6). Preserve the
+     RELATIONSHIP (progressively darker as autonomy rises), not the literal
+     hexes — --autonomy-lane-1 already equals --card, kept explicit so the
+     ramp reads as one deliberate system rather than three unrelated tokens. */
+  --autonomy-lane-1: var(--card);        /* manual/human-led */
+  --autonomy-lane-2: var(--card-hover);  /* assisted */
+  --autonomy-lane-3: #18181b;            /* autonomous — darkest, both themes */
+  --autonomy-lane-3-ink: #fafafa;
+
+  /* Department accents — the ONLY new hues (§6.2), never reused to encode
+     status. Same 7 hex values as skilltree_jobs_canonical.json departments[].
+     Static across themes on purpose: a department's identity color. */
+  --dept-sales: #FF9D5C;
+  --dept-deals: #EF4444;
+  --dept-marketing: #A78BFA;
+  --dept-operations: #5EEAD4;
+  --dept-intelligence: #7DD3FC;
+  --dept-customer: #FB7185;
+  --dept-back-office: #FACC15;
 }
 
 /* =============================================================================
@@ -217,6 +238,17 @@
   --bubble-user: #26262e;
   /* Texto de marca legible sobre fondo oscuro (#8C27F1 puro queda en ~3.4:1) */
   --brand-ink: #A968F7;
+
+  /* Autonomy map lane ramp — explicit overrides, NOT aliased to --card/
+     --card-hover: those two are nearly equal luminance in dark mode
+     (--card-hover is even slightly LIGHTER, a hover-affordance choice that
+     breaks a "progressively darker" reading). These three are chosen to be
+     monotonically darker so the encoding relationship (§4/§6) survives in
+     both themes, not just light. */
+  --autonomy-lane-1: #232329;
+  --autonomy-lane-2: #18181c;
+  --autonomy-lane-3: #0a0a0c;
+  --autonomy-lane-3-ink: #fafafa;
 }
 
 /* =============================================================================
@@ -2236,4 +2268,50 @@ nextjs-portal,
   font-size: 10px;
   color: var(--foreground);
   pointer-events: none;
+}
+
+/* Autonomy Map — Ambience starfield (autonomy-map-hardening PRP 02 F7).
+   Was an inline <style> tag re-injected on every Ambience mount; moved
+   here so it's parsed once. Per-star duration/delay stay inline (dynamic
+   values), only the shared name/iteration/direction live in this class. */
+@keyframes autonomy-map-twinkle {
+  0% { opacity: 0.1; transform: scale(0.8); }
+  100% { opacity: 0.8; transform: scale(1.2); }
+}
+.autonomy-map-twinkle {
+  animation-name: autonomy-map-twinkle;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+/* Autonomy Map — job node entrance stagger (autonomy-radial-map PRP 03
+   §"Animation", never actually functional: it relied on animate-in/fade-in/
+   zoom-in, utility classes this repo has no tailwindcss-animate-equivalent
+   dependency for, so JobNodeMap's per-node animationDelay drove an
+   animation that didn't exist — nodes just appeared instantly with no
+   stagger. Named nodepop after the reference spec's own .node animation,
+   duration/easing matched to it, but opacity-only rather than also
+   animating scale: JobNodeMap's inline style.transform already owns
+   `transform` for positioning (translate(posX,posY) + the selection
+   scale), and a CSS animation's keyframe values win over an inline style
+   for the same property while active — animating transform here would
+   have snapped every node to (0,0) mid pop-in. Per-node delay stays
+   inline (dynamic per job); only name/duration/easing/fill-mode are
+   shared via this class. fill-mode is backwards, not forwards: a running
+   (or filled) CSS animation wins the cascade over a static class rule for
+   the same property, so `forwards` would permanently pin opacity:1 after
+   the pop-in completed, silently defeating JobNodeMap's later
+   isFaded -> opacity-30 dimming (a real job — that state only turns on
+   well after every node's ~1s-max entrance window). `backwards` holds the
+   0% (invisible) state only through the animation's delay, then hands
+   opacity back to the normal cascade the moment it truly ends. */
+@keyframes autonomy-map-nodepop {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+.autonomy-map-nodepop {
+  animation-name: autonomy-map-nodepop;
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.4);
+  animation-fill-mode: backwards;
 }

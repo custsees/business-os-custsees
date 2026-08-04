@@ -4,6 +4,7 @@ import { taskAssignedTitle } from '@/lib/notifications'
 import { PROJECT_COLOR_HEXES } from '@/features/projects/palette'
 import webpush from 'web-push'
 import { z } from 'zod'
+import { getJobs, type JobFilter } from '@/features/autonomy/data'
 
 // ---------------------------------------------------------------------------
 // VAPID (lazy init for push notifications)
@@ -105,6 +106,33 @@ const logConversationSchema = baseSchema.extend({
   source: z.string().optional().default('business-os'),
 })
 
+const queryJobsSchema = baseSchema.extend({
+  action: z.literal('query_jobs'),
+  department: z.string().optional(),
+  autonomy: z.enum(['manual', 'assisted', 'autonomous']).optional(),
+  status: z.enum(['not_started', 'in_development', 'live']).optional(),
+  presentation: z.enum(['staged', 'always_on']).optional(),
+})
+
+const updateJobStatusSchema = baseSchema.extend({
+  action: z.literal('update_job_status'),
+  jobId: z.string().min(1),
+  status: z.enum(['not_started', 'in_development', 'live']).optional(),
+  notes: z.string().nullable().optional(),
+  selfReported: z.boolean().optional(),
+})
+
+const linkJobSchema = baseSchema.extend({
+  action: z.literal('link_job'),
+  jobId: z.string().min(1),
+  link: z.object({
+    kind: z.enum(['skill', 'agent', 'cron']),
+    ref: z.string().min(1),
+    label: z.string().min(1),
+  }).optional(),
+  unlink: z.boolean().optional(),
+})
+
 const actionSchema = z.discriminatedUnion('action', [
   createTaskSchema,
   updateTaskSchema,
@@ -116,6 +144,9 @@ const actionSchema = z.discriminatedUnion('action', [
   updateAgentSchema,
   queryAgentsSchema,
   logConversationSchema,
+  queryJobsSchema,
+  updateJobStatusSchema,
+  linkJobSchema,
 ])
 
 type ActionPayload = z.infer<typeof actionSchema>
@@ -554,6 +585,112 @@ async function handleLogConversation(
 }
 
 // ---------------------------------------------------------------------------
+// Autonomy handlers
+// ---------------------------------------------------------------------------
+
+async function handleQueryJobs(
+  supabase: ReturnType<typeof createServiceClient>,
+  payload: z.infer<typeof queryJobsSchema>,
+) {
+  const filter: JobFilter = {}
+  if (payload.department) filter.department = payload.department
+  if (payload.autonomy) filter.autonomy = payload.autonomy
+  if (payload.presentation) filter.presentation = payload.presentation
+
+  const jobs = getJobs('es', filter)
+
+  const { data: stateRows, error } = await supabase.from('autonomy_job_state').select('*')
+  if (error) return { error: error.message }
+
+  const stateMap = new Map((stateRows || []).map((r) => [r.job_id, r]))
+
+  const resultJobs = jobs.map((j) => {
+    const s = stateMap.get(j.id)
+    return {
+      id: j.id,
+      name: j.name,
+      department: j.department,
+      autonomy: j.autonomy,
+      presentation: j.presentation,
+      status: s?.status ?? 'not_started',
+      notes: s?.notes ?? null,
+      linkedRef: s?.linked_ref ?? null,
+    }
+  })
+
+  const finalJobs = payload.status ? resultJobs.filter((j) => j.status === payload.status) : resultJobs
+
+  const countStaged = finalJobs.filter((j) => j.presentation === 'staged').length
+  const countAlwaysOn = finalJobs.filter((j) => j.presentation === 'always_on').length
+
+  return {
+    jobs: finalJobs,
+    counts: { staged: countStaged, always_on: countAlwaysOn },
+  }
+}
+
+async function handleUpdateJobStatus(
+  supabase: ReturnType<typeof createServiceClient>,
+  payload: z.infer<typeof updateJobStatusSchema>,
+) {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'}/api/autonomy/state`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${process.env.OPENCLAW_GATEWAY_TOKEN}`,
+    },
+    body: JSON.stringify({
+      jobId: payload.jobId,
+      status: payload.status,
+      notes: payload.notes,
+      selfReported: payload.selfReported,
+    }),
+  })
+  const body = await res.json().catch(() => ({}))
+  if (!res.ok) return { error: body.error ?? `Failed (${res.status})` }
+  return { state: body.state }
+}
+
+async function handleLinkJob(
+  supabase: ReturnType<typeof createServiceClient>,
+  payload: z.infer<typeof linkJobSchema>,
+) {
+  if (payload.link) {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'}/api/deck/overview`, {
+      headers: { Authorization: `Bearer ${process.env.OPENCLAW_GATEWAY_TOKEN}` },
+    })
+    const overview = await res.json().catch(() => null)
+    if (!res.ok || !overview || !overview.inventory) {
+      return { error: 'Failed to fetch fleet inventory to validate link' }
+    }
+    const inv = overview.inventory
+    let valid = false
+    if (payload.link.kind === 'skill') {
+      valid = inv.skills.some((s: any) => s.name === payload.link!.ref)
+    } else if (payload.link.kind === 'agent') {
+      valid = inv.agents.some((a: any) => a.id === payload.link!.ref)
+    } else if (payload.link.kind === 'cron') {
+      valid = inv.crons.some((c: any) => c.id === payload.link!.ref)
+    }
+    if (!valid) {
+      return { error: `Ref "${payload.link.ref}" of kind "${payload.link.kind}" does not exist in the live fleet inventory.` }
+    }
+  }
+
+  const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'}/api/autonomy/state`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${process.env.OPENCLAW_GATEWAY_TOKEN}`,
+    },
+    body: JSON.stringify({ jobId: payload.jobId, link: payload.link, unlink: payload.unlink }),
+  })
+  const body = await res.json().catch(() => ({}))
+  if (!res.ok) return { error: body.error ?? `Failed (${res.status})` }
+  return { state: body.state }
+}
+
+// ---------------------------------------------------------------------------
 // POST handler
 // ---------------------------------------------------------------------------
 
@@ -619,6 +756,15 @@ export async function POST(request: Request) {
         break
       case 'log_conversation':
         result = await handleLogConversation(supabase, payload)
+        break
+      case 'query_jobs':
+        result = await handleQueryJobs(supabase, payload)
+        break
+      case 'update_job_status':
+        result = await handleUpdateJobStatus(supabase, payload)
+        break
+      case 'link_job':
+        result = await handleLinkJob(supabase, payload)
         break
     }
 

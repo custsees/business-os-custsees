@@ -1,0 +1,161 @@
+# Autonomy Map (`/autonomia`)
+
+The Autonomy Map is a white-label module designed for businesses to track and manage their migration from manual processes to AI-assisted and autonomous systems. It answers questions that the `/deck` and `/capabilities` modules don't: *what processes do we have, and which ones are currently running on their own?* 
+
+This module provides a bird's-eye view of your entire organization's workflow automation progress, acting as a live status board for AI adoption rather than just a list of technical agents.
+
+## Turning it on
+
+The Autonomy Map is disabled by default to keep the interface clean for installations that don't need it. 
+
+To enable it, navigate to **Settings → Módulos**. There you will find an option to enable the `business` module. 
+- **Business**: Shows the full organizational board (7 departments, 165 jobs).
+- **Family**: This mode is reserved for a future household-departments version (currently displays a "Reserved" notice).
+
+## The model
+
+The catalog is built around a rigorous taxonomy:
+- **Departments (7):** Sales, Deals, Marketing, Operations, Intelligence, Customer, Back Office.
+- **Jobs (165 total):** Represent specific responsibilities. 
+  - **Staged (137):** Discrete processes that are migrated across a maturity ladder (e.g. from manual → assisted → autonomous).
+  - **Always-on (28):** Continuous flows (like background reporting or cron jobs). These skip the stage column entirely and are displayed in a distinct `AlwaysOnBand` component at the bottom of each department.
+- **Autonomy Levels (3):**
+  - Manual (94)
+  - Assisted (35)
+  - Autonomous (36)
+- **Skills (78):** Component blocks that can be assigned to jobs to grant them the abilities they need.
+
+*Note: Whenever counts are displayed on the screen, they explicitly state what they include to ensure you don't confuse staged vs. always-on metrics.*
+
+## Status, notes and the evidence rule
+
+Jobs go through a lifecycle from `not_started` → `in_development` → `live`.
+
+The system strictly enforces an **evidence rule** when marking a job as `live`:
+- A job marked `live` **must** be linked to a concrete artifact (an agent, skill, or cron) using the `LinkPicker`.
+- If an agent or human attempts to push a job to `live` without a link, they will receive a `422 Unprocessable Entity` error from the API (`PATCH /api/autonomy/state`), *unless* they explicitly supply the `selfReported: true` flag. 
+- A `selfReported` live job indicates that the process is running autonomously outside of the platform, and will display a warning hint in the UI. 
+
+This ensures that the progress counters reflect genuine, provable automation.
+
+## Linkage
+
+A job connects to a real skill, agent, or cron via the `LinkPicker` component on the job's drawer. 
+- Suggestions are never auto-applied; they are explicit bindings.
+- Once linked, the `linkedLabel` is denormalized and saved on the state row so that members (who cannot load the full Deck inventory due to RLS) can still see what artifact is powering the job. 
+- Note that if an artifact is renamed in `daemon/agents.json` or `skills/`, the `linkedLabel` can go stale. The `CoverageView` includes a drift signal to detect missing references.
+
+## The MAP view
+
+`/autonomia?view=map` is a second way to browse the same catalog as the
+board — a two-state zoomable polar wheel instead of a lane grid.
+
+- **`sky`**: all 7 departments as constellations arranged around a fixed
+  centre. Scrolling in (or clicking a hub) dives into the focused
+  department; the wheel itself rotates rather than the camera panning, so
+  the centre never moves.
+- **`fan`**: one department exploded into a 182° arc, jobs grouped by
+  function and laid out across 3 concentric rings. Scrolling out below a
+  threshold rises back to `sky` — one continuous gesture crosses the whole
+  hierarchy, and diving into a department computes a scale that fits the
+  fan to the actual panel size rather than assuming a fixed zoom level
+  happens to fit.
+- **Encoding is inverted from the board's**: here fill *weight* carries
+  autonomy level (solid = autonomous, outlined = assisted, dim = manual)
+  and colour marks *department* — the opposite of the board's colour-by-
+  autonomy-level convention. Read it as a different lens on the same data,
+  not a second source of truth: status/notes/linkage all come from the
+  same `autonomy_job_state` rows the board writes and read through the
+  same `useAutonomyState` hook.
+- **Only staged jobs appear** (137 of 165), matching the sky constellations
+  and the fan 1:1. Always-on jobs carry no `ladder`/`how_to_run`/`replaces`
+  by catalog invariant, so there is no progression for them to show on a
+  surface built around climbing an autonomy ladder — the board's
+  `AlwaysOnBand` is where those 28 live instead.
+- Clicking a job opens the same `JobDrawer` the board uses. Clicking a
+  selected job's sprouted skill dot jumps to the Skills catalog with that
+  skill's drawer open (`?view=skills&skill=<id>`), though it lands on the
+  Skills catalog's own default state rather than restoring the exact map
+  position — the map has no `?dept=` deep-link support (yet) to return to.
+
+## The Skills catalog
+
+`/autonomia?view=skills` lists the 78 canonical skills from `catalog.json`,
+grouped by department, searchable, and cross-referenced against two
+independent sources:
+
+- **Job-derived status** — a skill reads "planned" if some job requiring it
+  is `in_development`, "deployed" if some job requiring it is `live`. Built
+  from `autonomy_job_state`, so it is RLS-visible to a `member` session the
+  same way the board is.
+- **Fleet inventory** — the live Deck inventory (`GET /api/deck/overview`,
+  owner/admin only — a `member` session never calls it, since the endpoint
+  would 403 anyway), matched against each skill's name/id. Only two signals
+  count as strong enough evidence to mark a skill "deployed": an exact name
+  match against a Deck skill, or an id listed in an agent's own configured
+  `skills` array (`daemon/agents.json` — a real, human-authored link). Any
+  looser token-overlap similarity (2+ shared words against a skill name,
+  agent persona, or cron label/prompt) downgrades to "planned" instead —
+  "something similar exists, not yet confirmed" — never a confident
+  "deployed" on an algorithm's guess alone. This mirrors the board's own
+  evidence rule (a job only reaches `live` via an explicit `LinkPicker`
+  link, with a required `selfReported: true` flag if it isn't one). Crons
+  have no configured-skills field to check at all, so a cron match can only
+  ever land on "planned", regardless of whether the cron itself is active.
+- A skill with **no fleet inventory to check at all** — a `member` session,
+  or the daemon offline for an owner/admin one — does not silently read as
+  "unfulfilled". The UI shows "No fleet data" instead, since an absent
+  inventory is not evidence of absence.
+- `getSkillDepartment()` assigns each skill to the *first* job that
+  references it; 4 of the 78 skills span more than one department, so
+  those 4 cards sit under a somewhat arbitrary heading — not worth a schema
+  change for 4 skills.
+
+This matching lives in `src/features/autonomy/lib/match-skill-coverage.ts`,
+separate from `src/features/autonomy/lib/suggest-links.ts` (the board's own
+job→artifact suggestion scorer, from the completed `autonomy-map` epic).
+Reconciling the two into one scorer is a reasonable future cleanup, not a
+required one — but two independent implementations of "does this text look
+like that text" will drift from each other over time.
+
+## Operating it as an agent
+
+The daemon exposes three powerful MCP tools via `/api/openclaw/action` to interact with the catalog:
+
+| You want to | Do this |
+|---|---|
+| Query the catalog | Use the `query_jobs` tool with `{ department?, autonomy?, status?, presentation? }`. If the user wants to see what to migrate, filter by `presentation: "staged"`. For background tasks, use `presentation: "always_on"`. |
+| Update a job's progress | Use the `update_job_status` tool with `{ jobId, status, notes, selfReported }`. To push a job to `live` without a linked artifact, you **must** pass `selfReported: true`. |
+| Link a job | Use the `link_job` tool with `{ jobId, link: { kind: "agent"\|"skill"\|"cron", ref, label } }`. The server validates that the artifact exists in the `/deck` inventory before persisting the link. |
+
+*If the module is turned off in Settings, all tools correctly return a soft "Module disabled" response (`404`) instead of a `403 Forbidden` error, so the agent can report its absence naturally.*
+
+## The catalog
+
+The job definitions are stored entirely in code, not in the database. The single source of truth is:
+- `src/features/autonomy/data/catalog.json` (Structure)
+- `src/features/autonomy/data/copy.{en,es}.json` (Prose & Translations)
+
+**Modifying the catalog:**
+To change a description, edit the `copy.*.json` files, run `npm run validate:autonomy` to ensure structure matches translations, and open a PR. 
+
+**Changing an ID:**
+Changing a job `id` is a breaking change because the database (`autonomy_job_state`) tracks progress by `jobId`. If you rename an ID, the old state row will be orphaned and the job will reset to `not_started`. 
+
+## Maintenance
+
+If job IDs are removed or renamed in the catalog, their corresponding state in the database becomes an orphan. You can query for orphans using:
+```sql
+SELECT state.job_id
+FROM autonomy_job_state state
+WHERE state.job_id NOT IN (/* list of all current catalog IDs */);
+```
+Progress events are tracked immutably in `autonomy_job_events`. The `actor_id` allows distinguishing human actions from agent actions (if `null`, it was updated by an agent). 
+
+If a linked artifact is renamed in the fleet, the `linkedRef` pointer becomes invalid. The `CoverageView` highlights broken links, and they can be cleared via the UI or the `link_job` tool (passing `unlink: true`).
+
+## What this is not
+
+- **No `?dept=` deep-link on the MAP view yet**: a skill's "View on Map" link from the Skills catalog lands on the map's default sky view, not the exact department/job it came from — the map has no support for restoring a specific department from the URL.
+- **No custom jobs**: The catalog is static and curated; users cannot create their own job definitions via the UI.
+- **Licensing**: The structural inspiration stems from a public reference, but **all shipped prose is completely original**. The `docs/skilltree-reference/` directory contains build-time briefs used during drafting and must **not** be deployed to a client installation.

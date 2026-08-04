@@ -11,6 +11,7 @@ import {
   MessageCircle,
   Terminal,
   CalendarRange,
+  Gauge,
   Telescope,
   RefreshCw,
   FlaskConical,
@@ -29,6 +30,7 @@ import { MapView } from './map/MapView'
 import { SessionsView } from './sessions/SessionsView'
 import { ProjectsView } from './projects/ProjectsView'
 import { TimelineView } from './timeline/TimelineView'
+import { UsageView } from './usage/UsageView'
 import { RecallView } from './recall/RecallView'
 
 interface RailItem {
@@ -47,6 +49,7 @@ const ACTIVITY_ITEMS: RailItem[] = [
   { id: 'conversations', icon: MessageCircle },
   { id: 'logs', icon: Terminal },
   { id: 'timeline', icon: CalendarRange },
+  { id: 'usage', icon: Gauge },
 ]
 const EXPLORE_ITEMS: RailItem[] = [
   { id: 'map', icon: Network },
@@ -181,6 +184,7 @@ export function DeckShell() {
           {view === 'timeline' && (
             overview ? <TimelineView overview={overview} /> : <div className="deck-card deck-skeleton h-[220px]" />
           )}
+          {view === 'usage' && <UsageView />}
           {view === 'recall' && <RecallView />}
         </main>
       </div>

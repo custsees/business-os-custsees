@@ -1,5 +1,17 @@
-import 'dotenv/config'
+import dotenv from 'dotenv'
 import path from 'node:path'
+import fs from 'node:fs'
+
+for (const dir of [process.cwd(), path.resolve(process.cwd(), '..')]) {
+  const envLocal = path.join(dir, '.env.local')
+  if (fs.existsSync(envLocal)) {
+    dotenv.config({ path: envLocal })
+  }
+  const envMain = path.join(dir, '.env')
+  if (fs.existsSync(envMain)) {
+    dotenv.config({ path: envMain })
+  }
+}
 import { z } from 'zod'
 import { DEFAULT_MODEL } from './agent/models.js'
 
@@ -35,6 +47,12 @@ const envSchema = z.object({
   ELEVENLABS_VOICE_ID: z.string().optional(),
   ELEVENLABS_TTS_MODEL: z.string().default('eleven_flash_v2_5'),
   LOG_LEVEL: z.string().default('info'),
+  // Umbral de utilización (0-100) al que usage-watch avisa por Telegram (PRP
+  // 27) — una ventana de cupo que cruza esto una vez avisa una sola vez,
+  // hasta que baje de nuevo. No confundir con el `status` que el propio SDK
+  // reporta en rate_limit_event: ese dispara un aviso inmediato aparte,
+  // independiente de este umbral.
+  USAGE_ALERT_THRESHOLD: z.coerce.number().min(0).max(100).default(80),
 })
 
 function load() {

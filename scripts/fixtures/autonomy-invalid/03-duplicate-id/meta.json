@@ -1,0 +1,1 @@
+{ "rule": "duplicate-job-id", "expectSubstring": "job-a", "description": "two jobs share the same id" }

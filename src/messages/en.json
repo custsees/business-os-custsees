@@ -18,6 +18,7 @@
     "canvas": "Canvas",
     "brain": "Brain",
     "finances": "Finances",
+    "autonomy": "Autonomy",
     "ops": "Ops",
     "capabilities": "Capabilities",
     "search": "Search",
@@ -152,6 +153,7 @@
       "conversations": "Conversations",
       "logs": "Logs",
       "timeline": "Timeline",
+      "usage": "Usage",
       "map": "Map",
       "recall": "Recall",
       "projects": "Projects"
@@ -190,7 +192,50 @@
       },
       "loadError": "Could not load the deck: {error}",
       "loadEmpty": "No data yet.",
-      "retry": "Retry"
+      "retry": "Retry",
+      "usageStripTitle": "Usage (7 days)",
+      "usageStripDetail": "See detail",
+      "usageStripCost": "Equivalent to {cost} in API rates",
+      "usageStripUnavailable": "No rate-limit data available"
+    },
+    "usage": {
+      "subtitle": "Subscription rate-limit cupo and USD-equivalent cost — cupo is the headline, not the dollar.",
+      "daysOption": "{days}d",
+      "retry": "Retry",
+      "loadError": "Could not load usage: {error}",
+      "loadEmpty": "No data yet.",
+      "limitsTitle": "Rate limit",
+      "daemonUnreachable": "Couldn't reach the daemon — couldn't ask about rate limits. The cost-equivalent below still comes from Supabase and stays valid.",
+      "reasonNoSubscription": "This installation doesn't use a plan with rate limits (API key or another provider) — the concept doesn't apply here.",
+      "reasonSdkUnsupported": "The SDK doesn't expose rate limits in this version (the experimental method changed or is gone).",
+      "reasonProbeFailed": "Couldn't check the rate limit — will retry.",
+      "subscriptionType": "Plan: {type}",
+      "noWindows": "The SDK didn't report any rate-limit windows.",
+      "unknownUtilization": "no data",
+      "resets": "resets {when}",
+      "lastEventWarning": "Last SDK notice: {status} ({ago})",
+      "windows": {
+        "five_hour": "Last 5 hours",
+        "seven_day": "Last 7 days",
+        "seven_day_opus": "7 days · Opus",
+        "seven_day_sonnet": "7 days · Sonnet",
+        "seven_day_oauth_apps": "7 days · OAuth apps"
+      },
+      "costTitle": "Cost-equivalent",
+      "costNote": "Equivalent to API rates — your plan is a flat fee, this is not a charge.",
+      "totalInputTokens": "{n} input tokens (incl. cache)",
+      "outputTokens": "{n} output tokens",
+      "runsCounted": "{n} runs counted",
+      "breakdownTitle": "Who's consuming it",
+      "noBreakdown": "No runs with usage data in this window.",
+      "byJob": "By cron job",
+      "byModel": "By model",
+      "bySource": "By source",
+      "coverageTitle": "Coverage",
+      "coverageBody": "{withUsage} runs with usage data, {withoutUsage} without — the total above is a FLOOR, not the real total.",
+      "coverageErrored": "{n} of those runs errored.",
+      "coverageErroredLink": "See in Logs",
+      "coverageTruncated": "This window has more rows than could be processed — the total is an even lower floor than usual."
     }
   },
   "capabilities": {
@@ -359,14 +404,17 @@
       "title": "Model",
       "loading": "Loading models...",
       "loadFailed": "Could not load models",
-      "activeModel": "Active model"
+      "activeModel": "Active model",
+      "kbdHint": "↑↓ · Enter · Esc"
     },
     "effortPicker": {
       "title": "Effort",
       "loading": "Loading modes...",
       "active": "active",
       "defaultRowName": "Default",
-      "defaultRowDescription": "Resets to the model's default effort (high)."
+      "defaultRowDescription": "Resets to the model's default effort (high).",
+      "kbdHint": "↑↓ · Enter · Esc",
+      "enterHint": "Enter"
     },
     "agentPanel": {
       "title": "Agents",
@@ -376,6 +424,8 @@
     "commandPalette": {
       "title": "Commands",
       "ariaLabel": "Agent commands",
+      "kbdHint": "↑↓ · Tab/Enter · Esc",
+      "enterHint": "Enter",
       "commands": {
         "clear": "New conversation — clears history",
         "compact": "Compresses context (reduces tokens used)",
@@ -1189,6 +1239,191 @@
       "noAverageYet": "The average line needs at least two complete years."
     }
   },
+  "autonomy": {
+    "title": "Autonomy",
+    "root": "Root",
+    "nav": {
+      "board": "Board",
+      "coverage": "Coverage",
+      "skills": "Skills",
+      "map": "Radial Map"
+    },
+    "empty": {
+      "board": "No catalog loaded yet. The board lands in a later phase of this module.",
+      "coverage": "No coverage data yet. The status summary lands in a later phase of this module.",
+      "skills": "No catalog skills yet. This view lands in a later phase of this module.",
+      "map": "Scroll or drag to zoom and rotate the map."
+    },
+    "skills": {
+      "title": "Skills Catalog",
+      "subtitle": "{count} canonical skills unlocking AI capabilities by department",
+      "searchPlaceholder": "Search by name, description or prerequisite…",
+      "allDepartments": "All departments",
+      "requires": "Requires",
+      "noResults": "No skills matched your search criteria.",
+      "generalCategory": "General / Cross-functional",
+      "memberHint": "As a member you see status derived from linked jobs. Fleet detail (which agent, skill, or cron implements each one) requires owner or admin access.",
+      "coverage": {
+        "statusDeployed": "Deployed",
+        "statusPlanned": "Planned",
+        "statusUnfulfilled": "Unfulfilled",
+        "statusUnknown": "No fleet data",
+        "unknownHint": "Fleet data unavailable — this may be implemented without this view seeing it.",
+        "fulfilledBy": "Implemented by: {label}",
+        "allStatus": "All status",
+        "filterDeployed": "Deployed ({count})",
+        "filterPlanned": "Planned ({count})",
+        "filterUnfulfilled": "Unfulfilled ({count})"
+      },
+      "drawer": {
+        "unlocksJobs": "Unlocks {count} jobs in catalog",
+        "noJobsUnlocked": "No catalog jobs currently require this skill as a direct dependency.",
+        "prerequisitesTitle": "Prerequisites & Technical Requirements",
+        "fulfillmentTitle": "Fleet Implementation Status",
+        "autonomyLevel": "Autonomy: {level}",
+        "viewJobInBoard": "View in board",
+        "openInBoard": "Open & edit in board",
+        "editInCapabilities": "Manage in Capabilities",
+        "viewOnMap": "View on Map",
+        "closeLabel": "Close detail panel"
+      }
+    },
+    "reservedMode": {
+      "title": "Family mode isn't built yet",
+      "body": "This module runs in Business mode today. Family mode (household departments on the same board) is reserved for a future phase — switch it from Settings → Modules."
+    },
+    "coverage": {
+      "title": "Automation progress",
+      "loading": "Loading coverage…",
+      "loadError": "Could not load state: {error}",
+      "liveCount": "{live} of {total} live",
+      "evidenceSplit": "{evidenced} evidenced · {selfReported} self-reported",
+      "statusNotStarted": "Not started",
+      "statusInDevelopment": "In development",
+      "statusLive": "Live",
+      "byDepartment": "By department",
+      "byAutonomy": "By autonomy level",
+      "liveOfTotal": "{live} / {total}",
+      "autonomyLevel": {
+        "manual": "Manual",
+        "assisted": "Assisted",
+        "autonomous": "Autonomous"
+      },
+      "unevidencedTitle": "{count} live with no evidence",
+      "unevidencedHint": "Marked live with no linked skill, agent, or cron — a self-report, not a verified fact.",
+      "driftedTitle": "{count} live but drifted",
+      "driftedHint": "A live job whose linked cron errored or linked skill has 0 invocations."
+    },
+    "link": {
+      "pickerTitle": "Link an artifact",
+      "loading": "Loading fleet…",
+      "daemonOffline": "Couldn't reach the fleet right now",
+      "unlink": "Unlink",
+      "searchPlaceholder": "Search skills, agents, crons…",
+      "suggested": "Suggested",
+      "noSuggestions": "Nothing similar found",
+      "noResults": "No results",
+      "kind": {
+        "skill": "Skills",
+        "agent": "Agents",
+        "cron": "Crons"
+      },
+      "stats": {
+        "invocations": "{count, plural, one {# use} other {# uses}}",
+        "sessions": "{count, plural, one {# session} other {# sessions}}",
+        "lastRunStatus": "Last run: {status}",
+        "neverRun": "Never run"
+      }
+    },
+    "board": {
+      "rollout": {
+        "order": "Rollout order",
+        "direction": "first → last"
+      },
+      "rolloutSuffix": "the AI rollout",
+      "summary": "<bold>{autonomous} of {total}</bold> jobs run autonomously · <bold>{assisted}</bold> assisted · the rest stay human.",
+      "lane": {
+        "manual": {
+          "name": "Human-led",
+          "desc": "A person drives it."
+        },
+        "assisted": {
+          "name": "Human-assisted",
+          "desc": "AI drafts, a human approves."
+        },
+        "autonomous": {
+          "name": "Fully autonomous",
+          "desc": "AI runs it unattended."
+        },
+        "jobCount": "{count, plural, one {# job} other {# jobs}}"
+      },
+      "ongoing": "Ongoing",
+      "personOwnsThis": "A person owns this",
+      "moreDetail": "More detail",
+      "status": {
+        "not_started": "Not started",
+        "in_development": "In development",
+        "live": "Live"
+      },
+      "searchPlaceholder": "Search jobs…",
+      "alwaysOnBand": "Always on · no stage",
+      "ladderTitle": "From manual to autonomous",
+      "now": "Now",
+      "autonomyLevel": {
+        "manual": "Manual",
+        "assisted": "Assisted",
+        "autonomous": "Autonomous"
+      },
+      "replaces": "Replaces",
+      "whatItDoes": "What it does",
+      "whyStaysHuman": "Why it stays human",
+      "skillsOwnedByPerson": "A person owns this",
+      "skillsAssist": "Skills that assist",
+      "skillsTitle": "Skills",
+      "tools": "Tools",
+      "howToRun": "How to run it",
+      "yourStatus": "Your status",
+      "implementedBy": "Implemented by",
+      "notLinkedYet": "Not linked yet.",
+      "editLink": "Edit link",
+      "addLink": "Add link",
+      "viewInLibrary": "View in Library",
+      "linkNow": "Link now",
+      "selfReportedHint": "Marked live with no evidence — a self-report.",
+      "confirmLiveNoLink": "Nothing in this installation is linked to this job yet.",
+      "markLiveAnyway": "Mark live anyway",
+      "cancel": "Cancel",
+      "yourNotes": "Your notes",
+      "notesPlaceholder": "Notes on this job's progress…",
+      "noNotes": "No notes yet.",
+      "implementedBy": "Implemented by",
+      "notLinkedYet": "Not linked to a skill, agent, or cron yet.",
+      "close": "Close",
+      "updateFailed": "Could not save the change",
+      "projectStats": "Project: {name} ({count} open tasks)",
+      "viewProject": "View project"
+    },
+    "map": {
+      "backToOverview": "Back to Overview",
+      "prevDepartment": "Previous department",
+      "nextDepartment": "Next department",
+      "hintSky": "Click a department or drag to rotate the wheel",
+      "hintFan": "Click a job to see its details, or the center to go back",
+      "noSkills": "No skills",
+      "diveHint": "{name} — click to dive",
+      "dragHint": "{name} — click to dive. Press and drag to move. Double-click to reset.",
+      "openJobHint": "{name} — click to open. Press and drag to move. Double-click to reset.",
+      "skillTooltip": "Skill: {name} ({id}) — click to view in catalog",
+      "backToSkyHint": "{name} — click to return to Overview",
+      "backLabel": "← Back",
+      "zoomIn": "Zoom In / Dive",
+      "zoomOut": "Zoom Out / Rise",
+      "resetView": "Reset view",
+      "resetLabel": "Reset",
+      "knowledgeBaseLabel": "Knowledge Base",
+      "knowledgeBaseHint": "The starting point — every department builds on this base"
+    }
+  },
   "cerebro": {
     "title": "Artificial Brain",
     "rooms": {
@@ -1710,17 +1945,22 @@
       "confirm": "Confirm",
       "toggleAria": "Enable or disable {module}",
       "names": {
-        "finances": "Finances"
+        "finances": "Finances",
+        "autonomy": "Autonomy"
       },
       "descriptions": {
-        "finances": "Household money: accounts, movements, statements and monthly closes."
+        "finances": "Household money: accounts, movements, statements and monthly closes.",
+        "autonomy": "The AI rollout map by department — what's manual, what's assisted, what runs unattended. Built for businesses, not households."
       },
       "modes": {
         "family": "Family",
         "business": "Business"
       },
       "fieldMode": "Mode",
-      "fieldModeHint": "Family adds statements and the balance sheet. Business keeps the plain ledger.",
+      "fieldModeHint": {
+        "finances": "Family adds statements and the balance sheet. Business keeps the plain ledger.",
+        "autonomy": "Business shows the full board. Family is reserved for a future household-departments version."
+      },
       "fieldBaseCurrency": "Base currency",
       "fieldBaseCurrencyHint": "The currency every total is calculated in — not just how amounts are displayed.",
       "confirmDisableTitle": "Turn off this module?",

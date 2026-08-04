@@ -15,8 +15,10 @@ import { registerScheduleRoutes } from './http/routes/schedule.js'
 import { registerDeckRoutes } from './http/routes/deck.js'
 import { registerTtsRoutes } from './http/routes/tts.js'
 import { registerCredentialsRoutes } from './http/routes/credentials.js'
+import { registerUsageRoutes } from './http/routes/usage.js'
 import { scheduler } from './scheduler/scheduler.js'
 import { telegramChannel } from './channels/telegram/bot.js'
+import { startUsageWatch, stopUsageWatch } from './agent/usage-watch.js'
 
 // Sin esto, cualquier promesa no atrapada (fuera de los try/catch ya
 // existentes en engine.ts/handlers.ts) tumba el proceso SIN dejar rastro —
@@ -74,6 +76,7 @@ registerScheduleRoutes()
 registerDeckRoutes()
 registerTtsRoutes()
 registerCredentialsRoutes()
+registerUsageRoutes()
 
 // El puerto HTTP es el segundo cinturón: se liga ANTES de prender el scheduler
 // y el canal de Telegram. Así un proceso que no pudo ligar el puerto (otra
@@ -93,6 +96,7 @@ server.listen(config.PORT, () => {
   // Solo aquí, con lock + puerto nuestros, prendemos los singletons.
   scheduler.start()
   void telegramChannel.start()
+  startUsageWatch()
   log.info(
     { port: config.PORT, model: config.AGENT_MODEL, missionControl: config.MISSION_CONTROL_URL, dataDir: config.DATA_DIR },
     'business-os daemon listening',
@@ -106,6 +110,7 @@ function shutdown(signal: string) {
   log.info({ signal }, 'shutting down')
   scheduler.stop()
   void telegramChannel.stop()
+  stopUsageWatch()
   releaseLock()
   server.close(() => process.exit(0))
   // Salida dura si algo queda colgado (streams SSE abiertos, etc.)

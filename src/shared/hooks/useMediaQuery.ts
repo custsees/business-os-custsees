@@ -8,7 +8,7 @@ import { useCallback, useSyncExternalStore } from 'react'
  * shell no parpadea desktop→móvil en cada apertura. El servidor devuelve false
  * (no conoce el viewport) sin disparar hydration error — React lo reconcilia.
  */
-function useMediaQuery(query: string): boolean {
+export function useMediaQuery(query: string): boolean {
   const subscribe = useCallback((onChange: () => void) => {
     if (typeof window === 'undefined' || !window.matchMedia) return () => {}
     const mql = window.matchMedia(query)

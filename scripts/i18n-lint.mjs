@@ -69,6 +69,16 @@ function* walk(dir) {
 // `{expr}` and mixed `text {expr}` nodes are skipped — see script header).
 // The `(?<!=)` excludes the `>` half of a `=>` arrow, the single biggest
 // source of false positives from TS arrow-function type annotations.
+// Deliberately single-line only — an earlier attempt to let this span lines
+// (matching `\n` inside the character class) turned out worse than the blind
+// spot it fixed: `>` closes just as often on a generic (`useRef<Foo>`) or a
+// self-closing tag (`/>`) as on a real JSX open tag, and allowing the capture
+// to cross line boundaries let those unrelated `>`s bridge to a `<` many
+// lines away, swallowing whole statements as fake "JSX text" — and excluding
+// self-closing `/>` specifically to dodge that broke the very common
+// same-line `<Icon /> Label</h3>` pattern the original regex relied on.
+// Multi-line JSX text (PLAN/DEV/LIVE-shaped: a bare word alone on its own
+// line) is instead caught by the second, much narrower pass below.
 const JSX_TEXT_RE = /(?<!=)>([^<>{}\n]+)</g
 
 // Plain string-literal attribute values for the handful of attrs that are
@@ -89,6 +99,35 @@ function isFlaggable(value) {
   // Skip pure interpolation leftovers, template artifacts, whitespace runs.
   if (/^[\s·•\-–—:/|.,()[\]{}%$#@!?'"0-9]*$/.test(trimmed)) return false
   return true
+}
+
+/**
+ * Second pass: a lone line of plain text sandwiched between a line ending in
+ * `>` and a (later, possibly non-adjacent across blank lines) line starting
+ * with `<` — exactly the shape a per-line scan misses (JSX text that got its
+ * own line rather than sharing one with its tags), and narrow enough not to
+ * reopen the cross-statement bridging problem above: the candidate line
+ * itself must contain no `<`, `>`, `{`, or `}` at all, so it can never be
+ * code, only prose that happens to sit alone.
+ */
+function findLoneTextLines(lines) {
+  const hits = []
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i].trim()
+    if (!trimmed || trimmed.startsWith('//') || trimmed.startsWith('*')) continue
+    if (/[<>{}]/.test(trimmed)) continue
+
+    let p = i - 1
+    while (p >= 0 && lines[p].trim() === '') p--
+    if (p < 0 || !lines[p].trim().endsWith('>')) continue
+
+    let n = i + 1
+    while (n < lines.length && lines[n].trim() === '') n++
+    if (n >= lines.length || !lines[n].trim().startsWith('<')) continue
+
+    hits.push({ line: i + 1, value: trimmed })
+  }
+  return hits
 }
 
 let violations = []
@@ -113,6 +152,12 @@ for (const file of walk(SRC)) {
       }
     }
   })
+
+  for (const hit of findLoneTextLines(lines)) {
+    if (isFlaggable(hit.value)) {
+      violations.push({ file: rel, line: hit.line, value: hit.value })
+    }
+  }
 }
 
 if (violations.length === 0) {

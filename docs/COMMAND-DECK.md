@@ -24,16 +24,17 @@ Owner/admin only (`src/lib/permissions.ts`).
 
 ## Views
 
-The rail (a horizontal strip on mobile) groups eight stops under Home,
+The rail (a horizontal strip on mobile) groups nine stops under Home,
 Activity, and Explore:
 
 | View | What it shows |
 |---|---|
-| **Home** | KPI strip (agents/skills/crons/sessions), a 30/90-day activity chart, your streak, usage by category, top skills |
+| **Home** | KPI strip (agents/skills/crons/sessions), a compact usage strip, a 30/90-day activity chart, your streak, usage by category, top skills |
 | **Sessions** | Every SDK conversation the daemon has on disk, with a transcript viewer and a **Resume in Chat** button |
 | **Conversations** | The `conversations` table (every source: web chat, Telegram, cron) with search, favorites, and sortable columns — folded in from `/ops` in PRP 25 |
 | **Logs** | The daemon's lifecycle event stream (turn start/end, tool calls, errors) — folded in from `/ops` |
 | **Timeline** | A GitHub-style heatmap of the last 90 days — conversations, tasks completed, cron runs |
+| **Usage** | Rate-limit utilization (5-hour/7-day windows), a USD-equivalent cost breakdown by cron job/model/source, and a coverage note — see "Cupo, not dollars" below (PRP 27) |
 | **Map** | The fleet as an org-chart (agents → skills, delegation arrows) — or toggle to Projects mode (projects → tasks). Clicking an agent/skill node now sends you to its tab in Capabilities |
 | **Recall** | Search your whole history by keyword, or ask a plain-language question and let the agent search it for you |
 | **Projects** | Board projects with a done/open ratio and a link to `/board` |
@@ -65,6 +66,30 @@ stops overlapping the other.
 
 For what "Invocations" and "shipped vs. custom" mean on a skill, see
 [`CAPABILITIES.md`](CAPABILITIES.md) — that's the Skills tab's own doc now.
+
+## Usage: cupo, not dollars (PRP 27)
+
+This installation authenticates the SDK with `CLAUDE_CODE_OAUTH_TOKEN` (a
+Claude subscription), not an `ANTHROPIC_API_KEY`. That changes what the Usage
+view's numbers mean:
+
+- **The headline is rate-limit *utilization*** — the SDK's own 5-hour/7-day
+  windows, fetched live (cached 5 min) via a control request on an ephemeral,
+  never-actually-prompted session. That's the real constraint on a
+  subscription plan.
+- **The USD figure is a cost-*equivalent*, never a charge.** The SDK reports
+  `total_cost_usd` regardless of auth method — on a subscription that number
+  is "what this would have cost at API rates," and the view always labels it
+  that way. It's still useful for comparing *what* consumes (a cron job
+  eating 90% of the total is worth knowing), just never phrased as money spent.
+- **The total is a floor, not a claim of completeness.** The Coverage block
+  says how many runs in the window carry no usage data at all — errored cron
+  runs report nothing, so a job failing repeatedly (visible in Logs) silently
+  drops out of any total unless you check coverage.
+- Three distinct "can't show you a number" states, never collapsed into one:
+  daemon unreachable, this installation doesn't use a subscription plan (rate
+  limits genuinely don't apply — not an error), and the SDK's usage endpoint
+  is unavailable (it's explicitly experimental upstream).
 
 ## Data flow
 
@@ -164,3 +189,9 @@ skill specifically doesn't appear, check the daemon can see it (a
 widget has a designed empty state, and everything reads from this
 installation's own Supabase project and daemon, not from any shared or
 hardcoded source.
+
+**Usage's total looks too low for how much a cron job actually runs.** Check
+the Coverage block first — an errored run reports no usage at all (there was
+nothing to bill), so a job failing repeatedly (visible in full in Logs) is
+invisible to the cost total even though it burned real rate-limit cupo.
+Coverage exists specifically to make that gap visible instead of silent.

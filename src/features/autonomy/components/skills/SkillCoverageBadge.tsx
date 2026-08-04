@@ -1,0 +1,76 @@
+'use client'
+
+import { useTranslations } from 'next-intl'
+import { CheckCircle2, Clock, CircleDashed, Bot, Wrench, Calendar, Briefcase } from 'lucide-react'
+import type { SkillCoverageResult, FulfillmentLink } from '../../lib/match-skill-coverage'
+
+interface SkillCoverageBadgeProps {
+  coverage?: SkillCoverageResult
+  /** False when fleet inventory couldn't be checked (member session, or
+   * daemon offline) — an 'unfulfilled' status is then unconfirmed, not
+   * evidence the skill isn't implemented, and reads as such. */
+  hasInventory?: boolean
+}
+
+function getLinkIcon(kind: FulfillmentLink['kind']) {
+  switch (kind) {
+    case 'agent':
+      return Bot
+    case 'skill':
+      return Wrench
+    case 'cron':
+      return Calendar
+    case 'job':
+      return Briefcase
+  }
+}
+
+export function SkillCoverageBadge({ coverage, hasInventory = true }: SkillCoverageBadgeProps) {
+  const t = useTranslations('autonomy.skills.coverage')
+
+  if (!coverage) return null
+
+  const { status, links } = coverage
+  const firstLink = links[0]
+  const isUnknown = status === 'unfulfilled' && !hasInventory
+
+  return (
+    <div className="flex flex-col items-end gap-1">
+      {/* Status Pill */}
+      {status === 'deployed' && (
+        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 shadow-2xs">
+          <CheckCircle2 className="size-3 text-emerald-500 shrink-0" />
+          {t('statusDeployed')}
+        </span>
+      )}
+
+      {status === 'planned' && (
+        <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-600 dark:text-amber-400 shadow-2xs">
+          <Clock className="size-3 text-amber-500 shrink-0" />
+          {t('statusPlanned')}
+        </span>
+      )}
+
+      {status === 'unfulfilled' && (
+        <span
+          className="inline-flex items-center gap-1 rounded-full border border-border-subtle bg-muted/10 px-2 py-0.5 font-mono text-[10px] font-medium text-muted/70"
+          title={isUnknown ? t('unknownHint') : undefined}
+        >
+          <CircleDashed className="size-3 text-muted/60 shrink-0" />
+          {isUnknown ? t('statusUnknown') : t('statusUnfulfilled')}
+        </span>
+      )}
+
+      {/* Linked Fleet Detail Pill (if deployed/planned) */}
+      {firstLink && (
+        <div className="flex items-center gap-1 font-mono text-[9px] text-muted max-w-[130px] truncate" title={t('fulfilledBy', { label: firstLink.label })}>
+          {(() => {
+            const Icon = getLinkIcon(firstLink.kind)
+            return <Icon className="size-2.5 shrink-0 opacity-70" />
+          })()}
+          <span className="truncate">{firstLink.label}</span>
+        </div>
+      )}
+    </div>
+  )
+}

@@ -18,6 +18,7 @@
     "canvas": "Canvas",
     "brain": "Brain",
     "finances": "Finanzas",
+    "autonomy": "Autonomía",
     "ops": "Ops",
     "capabilities": "Capabilities",
     "search": "Buscar",
@@ -152,6 +153,7 @@
       "conversations": "Conversaciones",
       "logs": "Logs",
       "timeline": "Timeline",
+      "usage": "Consumo",
       "map": "Mapa",
       "recall": "Recall",
       "projects": "Proyectos"
@@ -190,7 +192,50 @@
       },
       "loadError": "No se pudo cargar el deck: {error}",
       "loadEmpty": "Sin datos aún.",
-      "retry": "Reintentar"
+      "retry": "Reintentar",
+      "usageStripTitle": "Consumo (7 días)",
+      "usageStripDetail": "Ver detalle",
+      "usageStripCost": "Equivalente a {cost} en tarifas de API",
+      "usageStripUnavailable": "Sin dato de cupo disponible"
+    },
+    "usage": {
+      "subtitle": "Cupo de la suscripción y costo-equivalente — el titular es el cupo, no el dólar.",
+      "daysOption": "{days} d",
+      "retry": "Reintentar",
+      "loadError": "No se pudo cargar el consumo: {error}",
+      "loadEmpty": "Sin datos aún.",
+      "limitsTitle": "Cupo",
+      "daemonUnreachable": "No se pudo consultar el daemon — no se pudo preguntar el cupo. El costo-equivalente de abajo sí viene de Supabase y sigue siendo válido.",
+      "reasonNoSubscription": "Esta instalación no usa un plan con cupo (API key u otro proveedor) — el concepto de cupo no aplica aquí.",
+      "reasonSdkUnsupported": "El SDK no expone el cupo en esta versión (método experimental cambiado o ausente).",
+      "reasonProbeFailed": "No se pudo consultar el cupo — se reintentará.",
+      "subscriptionType": "Plan: {type}",
+      "noWindows": "El SDK no reportó ventanas de cupo.",
+      "unknownUtilization": "sin dato",
+      "resets": "resetea {when}",
+      "lastEventWarning": "Último aviso del SDK: {status} (hace {ago})",
+      "windows": {
+        "five_hour": "Últimas 5 horas",
+        "seven_day": "Últimos 7 días",
+        "seven_day_opus": "7 días · Opus",
+        "seven_day_sonnet": "7 días · Sonnet",
+        "seven_day_oauth_apps": "7 días · apps OAuth"
+      },
+      "costTitle": "Costo-equivalente",
+      "costNote": "Equivalente a tarifas de API — tu plan es una cuota fija, esto no es un cargo.",
+      "totalInputTokens": "{n} tokens de entrada (incl. cache)",
+      "outputTokens": "{n} tokens de salida",
+      "runsCounted": "{n} corridas contadas",
+      "breakdownTitle": "Quién consume",
+      "noBreakdown": "Sin corridas con datos de consumo en esta ventana.",
+      "byJob": "Por cron job",
+      "byModel": "Por modelo",
+      "bySource": "Por origen",
+      "coverageTitle": "Cobertura",
+      "coverageBody": "{withUsage} corridas con datos de consumo, {withoutUsage} sin ellos — el total de arriba es un PISO, no el total real.",
+      "coverageErrored": "{n} de esas corridas fallaron.",
+      "coverageErroredLink": "Ver en Logs",
+      "coverageTruncated": "Esta ventana tiene más filas de las que se pudieron procesar — el total es un piso aún más bajo de lo normal."
     }
   },
   "capabilities": {
@@ -359,14 +404,17 @@
       "title": "Modelo",
       "loading": "Cargando modelos...",
       "loadFailed": "No se pudieron cargar los modelos",
-      "activeModel": "Modelo activo"
+      "activeModel": "Modelo activo",
+      "kbdHint": "↑↓ · Enter · Esc"
     },
     "effortPicker": {
       "title": "Esfuerzo",
       "loading": "Cargando modos...",
       "active": "activo",
       "defaultRowName": "Default",
-      "defaultRowDescription": "Resetea al esfuerzo por defecto del modelo (high)."
+      "defaultRowDescription": "Resetea al esfuerzo por defecto del modelo (high).",
+      "kbdHint": "↑↓ · Enter · Esc",
+      "enterHint": "Enter"
     },
     "agentPanel": {
       "title": "Agentes",
@@ -376,6 +424,8 @@
     "commandPalette": {
       "title": "Comandos",
       "ariaLabel": "Comandos del agente",
+      "kbdHint": "↑↓ · Tab/Enter · Esc",
+      "enterHint": "Enter",
       "commands": {
         "clear": "Nueva conversación — borra el historial",
         "compact": "Comprime el contexto (reduce tokens usados)",
@@ -1189,6 +1239,191 @@
       "noAverageYet": "La línea de promedio necesita al menos dos años completos."
     }
   },
+  "autonomy": {
+    "title": "Autonomía",
+    "root": "Raíz",
+    "nav": {
+      "board": "Tablero",
+      "coverage": "Cobertura",
+      "skills": "Skills",
+      "map": "Mapa Radial"
+    },
+    "empty": {
+      "board": "Aún no hay catálogo cargado. El tablero llega en una fase siguiente de este módulo.",
+      "coverage": "Aún no hay datos de cobertura. El resumen de estado llega en una fase siguiente de este módulo.",
+      "skills": "Aún no hay skills del catálogo. Esta vista llega en una fase siguiente de este módulo.",
+      "map": "Scroll o gesto de arrastre para hacer zoom y rotar el mapa."
+    },
+    "skills": {
+      "title": "Catálogo de Skills",
+      "subtitle": "{count} skills canónicas que desbloquean capacidades de IA por departamento",
+      "searchPlaceholder": "Buscar por nombre, descripción o prerrequisito…",
+      "allDepartments": "Todos los departamentos",
+      "requires": "Requiere",
+      "noResults": "No se encontraron skills con los filtros aplicados.",
+      "generalCategory": "General / Cross-functional",
+      "memberHint": "Como miembro ves el estado derivado de trabajos vinculados. Los detalles de la flota (qué agente, skill o cron implementa cada uno) requieren acceso de owner o admin.",
+      "coverage": {
+        "statusDeployed": "En vivo",
+        "statusPlanned": "En desarrollo",
+        "statusUnfulfilled": "Sin implementar",
+        "statusUnknown": "Sin datos de flota",
+        "unknownHint": "No se pudo revisar la flota — puede estar implementado sin que esta vista lo sepa.",
+        "fulfilledBy": "Implementado por: {label}",
+        "allStatus": "Todos los estados",
+        "filterDeployed": "En vivo ({count})",
+        "filterPlanned": "En desarrollo ({count})",
+        "filterUnfulfilled": "Sin implementar ({count})"
+      },
+      "drawer": {
+        "unlocksJobs": "Desbloquea {count} trabajos en el catálogo",
+        "noJobsUnlocked": "Ningún trabajo del catálogo requiere directamente esta skill como dependencia.",
+        "prerequisitesTitle": "Prerrequisitos y requisitos técnicos",
+        "fulfillmentTitle": "Estado de implementación en la flota",
+        "autonomyLevel": "Autonomía: {level}",
+        "viewJobInBoard": "Ver en el tablero",
+        "openInBoard": "Abrir y editar en el tablero",
+        "editInCapabilities": "Gestionar en Capacidades",
+        "viewOnMap": "Ver en el Mapa",
+        "closeLabel": "Cerrar panel de detalle"
+      }
+    },
+    "reservedMode": {
+      "title": "El modo Familia aún no está construido",
+      "body": "Este módulo corre hoy solo en modo Negocio. El modo Familia (departamentos del hogar sobre el mismo tablero) está reservado para una fase futura — cámbialo desde Settings → Módulos."
+    },
+    "coverage": {
+      "title": "Progreso de automatización",
+      "loading": "Cargando cobertura…",
+      "loadError": "No se pudo cargar el estado: {error}",
+      "liveCount": "{live} de {total} en vivo",
+      "evidenceSplit": "{evidenced} con evidencia · {selfReported} autorreportados",
+      "statusNotStarted": "Sin empezar",
+      "statusInDevelopment": "En desarrollo",
+      "statusLive": "En vivo",
+      "byDepartment": "Por departamento",
+      "byAutonomy": "Por nivel de autonomía",
+      "liveOfTotal": "{live} / {total}",
+      "autonomyLevel": {
+        "manual": "Humano",
+        "assisted": "Asistido",
+        "autonomous": "Autónomo"
+      },
+      "unevidencedTitle": "{count} en vivo sin evidencia",
+      "unevidencedHint": "Marcados como en vivo sin un skill, agente o cron vinculado — un autorreporte, no un hecho verificado.",
+      "driftedTitle": "{count} en vivo pero desviados",
+      "driftedHint": "Un trabajo en vivo cuyo cron vinculado falló o cuyo skill vinculado tiene 0 usos."
+    },
+    "link": {
+      "pickerTitle": "Vincular un artefacto",
+      "loading": "Cargando flota…",
+      "daemonOffline": "No se pudo contactar a la flota ahora mismo",
+      "unlink": "Desvincular",
+      "searchPlaceholder": "Buscar skills, agentes, crons…",
+      "suggested": "Sugeridos",
+      "noSuggestions": "No se encontró nada similar",
+      "noResults": "Sin resultados",
+      "kind": {
+        "skill": "Skills",
+        "agent": "Agentes",
+        "cron": "Crons"
+      },
+      "stats": {
+        "invocations": "{count, plural, one {# uso} other {# usos}}",
+        "sessions": "{count, plural, one {# sesión} other {# sesiones}}",
+        "lastRunStatus": "Última ejecución: {status}",
+        "neverRun": "Nunca ejecutado"
+      }
+    },
+    "board": {
+      "rollout": {
+        "order": "Orden de despliegue",
+        "direction": "primero → último"
+      },
+      "rolloutSuffix": "el despliegue de IA",
+      "summary": "<bold>{autonomous} de {total}</bold> trabajos corren de forma autónoma · <bold>{assisted}</bold> asistidos · el resto sigue siendo humano.",
+      "lane": {
+        "manual": {
+          "name": "Humano",
+          "desc": "Una persona lo hace."
+        },
+        "assisted": {
+          "name": "Asistido",
+          "desc": "La IA redacta, una persona aprueba."
+        },
+        "autonomous": {
+          "name": "Autónomo",
+          "desc": "La IA lo corre sin supervisión."
+        },
+        "jobCount": "{count, plural, one {# trabajo} other {# trabajos}}"
+      },
+      "ongoing": "Continuo",
+      "personOwnsThis": "Una persona es dueña de esto",
+      "moreDetail": "Más detalle",
+      "status": {
+        "not_started": "Sin empezar",
+        "in_development": "En desarrollo",
+        "live": "En vivo"
+      },
+      "searchPlaceholder": "Buscar trabajos…",
+      "alwaysOnBand": "Siempre activo · sin etapa",
+      "ladderTitle": "De manual a autónomo",
+      "now": "Ahora",
+      "autonomyLevel": {
+        "manual": "Manual",
+        "assisted": "Asistido",
+        "autonomous": "Autónomo"
+      },
+      "replaces": "Reemplaza a",
+      "whatItDoes": "Qué hace",
+      "whyStaysHuman": "Por qué sigue siendo humano",
+      "skillsOwnedByPerson": "Una persona es dueña de esto",
+      "skillsAssist": "Skills que asisten",
+      "skillsTitle": "Skills",
+      "tools": "Herramientas",
+      "howToRun": "Cómo ejecutarlo",
+      "yourStatus": "Tu estado",
+      "implementedBy": "Implementado por",
+      "notLinkedYet": "Aún no vinculado.",
+      "editLink": "Editar vínculo",
+      "addLink": "Agregar vínculo",
+      "viewInLibrary": "Ver en Librería",
+      "linkNow": "Vincular ahora",
+      "selfReportedHint": "Marcado en vivo sin evidencia — un autorreporte.",
+      "confirmLiveNoLink": "Nada en esta instalación está vinculado a este trabajo todavía.",
+      "markLiveAnyway": "Marcar en vivo de todas formas",
+      "cancel": "Cancelar",
+      "yourNotes": "Tus notas",
+      "notesPlaceholder": "Notas sobre el avance de este trabajo…",
+      "noNotes": "Sin notas todavía.",
+      "implementedBy": "Implementado por",
+      "notLinkedYet": "Aún no vinculado a un skill, agente o cron.",
+      "close": "Cerrar",
+      "updateFailed": "No se pudo guardar el cambio",
+      "projectStats": "Proyecto: {name} ({count} tareas abiertas)",
+      "viewProject": "Ver proyecto"
+    },
+    "map": {
+      "backToOverview": "Volver a Vista General",
+      "prevDepartment": "Departamento anterior",
+      "nextDepartment": "Departamento siguiente",
+      "hintSky": "Haz clic en un departamento o arrastra para rotar la rueda",
+      "hintFan": "Haz clic en un job para ver sus detalles, o en el centro para volver",
+      "noSkills": "Sin skills",
+      "diveHint": "{name} — clic para desplegar",
+      "dragHint": "{name} — clic para desplegar. Mantén presionado y arrastra para mover. Doble clic para restablecer.",
+      "openJobHint": "{name} — clic para abrir. Mantén presionado y arrastra para mover. Doble clic para restablecer.",
+      "skillTooltip": "Skill: {name} ({id}) — clic para ver en el catálogo",
+      "backToSkyHint": "{name} — clic para volver a Vista General",
+      "backLabel": "← Volver",
+      "zoomIn": "Acercar / Desplegar",
+      "zoomOut": "Alejar / Volver",
+      "resetView": "Restablecer vista",
+      "resetLabel": "Restablecer",
+      "knowledgeBaseLabel": "Base de Conocimiento",
+      "knowledgeBaseHint": "El punto de partida — cada departamento se apoya en esta base"
+    }
+  },
   "cerebro": {
     "title": "Artificial Brain",
     "rooms": {
@@ -1710,17 +1945,22 @@
       "confirm": "Confirmar",
       "toggleAria": "Activar o desactivar {module}",
       "names": {
-        "finances": "Finanzas"
+        "finances": "Finanzas",
+        "autonomy": "Autonomía"
       },
       "descriptions": {
-        "finances": "Dinero del hogar: cuentas, movimientos, estados de cuenta y cierres mensuales."
+        "finances": "Dinero del hogar: cuentas, movimientos, estados de cuenta y cierres mensuales.",
+        "autonomy": "El mapa de despliegue de IA por departamento — qué es manual, qué es asistido y qué corre solo. Pensado para negocios, no para el hogar."
       },
       "modes": {
         "family": "Familia",
         "business": "Negocio"
       },
       "fieldMode": "Modo",
-      "fieldModeHint": "Familia agrega estados de cuenta y balance. Negocio deja el registro simple.",
+      "fieldModeHint": {
+        "finances": "Familia agrega estados de cuenta y balance. Negocio deja el registro simple.",
+        "autonomy": "Negocio muestra el tablero completo. Familia está reservado para una versión futura con departamentos del hogar."
+      },
       "fieldBaseCurrency": "Moneda base",
       "fieldBaseCurrencyHint": "La moneda en la que se calculan todos los totales, no solo cómo se muestran.",
       "confirmDisableTitle": "¿Apagar este módulo?",

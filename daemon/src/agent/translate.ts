@@ -7,6 +7,8 @@
  * también el consumidor. Regla de orden: `usage` SIEMPRE antes de `result`.
  */
 
+import { recordRateLimitEvent } from './rate-limit-store.js'
+
 export interface TodoItem {
   content: string
   status: 'pending' | 'in_progress' | 'completed'
@@ -32,7 +34,8 @@ export type AppSseEvent =
   | { type: 'todos_update'; todos: TodoItem[] }
   | { type: 'status'; status: string }
   | { type: 'compact'; tokensBefore?: number; tokensAfter?: number }
-  | { type: 'usage'; costUsd: number; inputTokens: number; outputTokens: number; durationMs: number; numTurns: number; model?: string; contextUsed?: number; contextTotal?: number }
+  | { type: 'usage'; costUsd: number; inputTokens: number; outputTokens: number; cacheReadTokens?: number; cacheCreationTokens?: number; durationMs: number; numTurns: number; model?: string; contextUsed?: number; contextTotal?: number }
+  | { type: 'rate_limit'; status: 'allowed' | 'allowed_warning' | 'rejected'; rateLimitType?: string; utilization?: number; resetsAt?: number }
   | { type: 'result'; text: string; terminalReason?: string }
   | { type: 'file_attachment'; url: string; filename: string; mimeType: string }
   | { type: 'model_changed'; model: string | null; display?: string; resolved?: string | null }
@@ -56,6 +59,9 @@ export interface UsageMeta {
   costUsd: number
   inputTokens: number
   outputTokens: number
+  /** Tokens leídos de cache — donde vive casi todo el input real (PRP 27, ver rawUsage.cache_read_input_tokens del SDK). Nunca graficar inputTokens solo. */
+  cacheReadTokens: number
+  cacheCreationTokens: number
   durationMs: number
   numTurns: number
   model?: string
@@ -126,6 +132,9 @@ export class TurnTranslator {
         break
       case 'result':
         this.handleResult(msg)
+        break
+      case 'rate_limit_event':
+        this.handleRateLimitEvent(msg)
         break
       default:
         break
@@ -219,6 +228,32 @@ export class TurnTranslator {
     })
   }
 
+  /**
+   * `rate_limit_event` es independiente del contrato usage→result: puede
+   * llegar en cualquier momento del turno (o en ninguno). Se persiste al
+   * store de PROCESO (rate-limit-store.ts) — sobrevive a este turno, porque
+   * el cupo es de la cuenta/instalación, no de esta conversación — y además
+   * se emite como evento SSE informativo para quien esté viendo el chat en
+   * vivo. La app NUNCA debe tratarlo como señal de fin de turno.
+   */
+  private handleRateLimitEvent(msg: Record<string, any>): void {
+    const info = msg.rate_limit_info ?? {}
+    const status = info.status === 'allowed_warning' || info.status === 'rejected' ? info.status : 'allowed'
+    recordRateLimitEvent({
+      status,
+      rateLimitType: info.rateLimitType,
+      utilization: typeof info.utilization === 'number' ? info.utilization : undefined,
+      resetsAt: typeof info.resetsAt === 'number' ? info.resetsAt : undefined,
+    })
+    this.emit({
+      type: 'rate_limit',
+      status,
+      rateLimitType: info.rateLimitType,
+      utilization: typeof info.utilization === 'number' ? info.utilization : undefined,
+      resetsAt: typeof info.resetsAt === 'number' ? info.resetsAt : undefined,
+    })
+  }
+
   private handleResult(msg: Record<string, any>): void {
     if (msg.session_id) this.sessionId = msg.session_id
     const rawUsage = msg.usage ?? {}
@@ -226,6 +261,8 @@ export class TurnTranslator {
       costUsd: Number(msg.total_cost_usd ?? 0),
       inputTokens: Number(rawUsage.input_tokens ?? 0),
       outputTokens: Number(rawUsage.output_tokens ?? 0),
+      cacheReadTokens: Number(rawUsage.cache_read_input_tokens ?? 0),
+      cacheCreationTokens: Number(rawUsage.cache_creation_input_tokens ?? 0),
       durationMs: Number(msg.duration_ms ?? 0),
       numTurns: Number(msg.num_turns ?? 0),
       model: this.opts.model,

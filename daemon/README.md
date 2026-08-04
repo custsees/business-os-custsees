@@ -51,11 +51,14 @@ of the *same* installation. Set `DAEMON_ALLOW_MULTIPLE=1` to bypass the lock
 `GET /deck/inventory` + `POST /deck/scan` + `GET /deck/sessions/:id/transcript`
 (Command Deck, `docs/COMMAND-DECK.md` — skills/agents/crons/sessions snapshot
 + transcript viewer, scoped to sessions with `cwd === AGENT_HOME` so a dev
-machine's own Claude Code sessions never leak in), `GET /healthz`.
+machine's own Claude Code sessions never leak in),
+`GET /usage/limits` + `POST /usage/limits/refresh` (subscription rate-limit +
+cost probe, PRP 27 — see `docs/COMMAND-DECK.md`'s "Usage: cupo, not
+dollars"), `GET /healthz`.
 
 ## What it calls back (daemon → app)
 
-`/api/openclaw/event` (run bus), `/api/openclaw/action` (board), `/api/chat/complete`
+`/api/openclaw/event` (run bus), `/api/openclaw/action` (board, autonomy catalog, job linkage), `/api/chat/complete`
 (turn persistence), `/api/calendar/agent`, `/api/finanzas`, `/api/notifications/send`.
 
 ## Layout
@@ -76,14 +79,20 @@ src/
                       newest curated one the API recognizes), skills (skill
                       bundles), delegation-context (AsyncLocalStorage chain
                       guard), turn-registry, questions, commands, system-prompt,
-                      tools/* (incl. delegate_to_agent)
+                      tools/* (incl. delegate_to_agent, autonomy tools),
+                      rate-limit-store.ts (last SDK rate_limit_event, PRP 27),
+                      usage-probe(-core).ts (cached 5-min probe of the SDK's
+                      experimental usage/rate-limit endpoint),
+                      usage-watch(-core/-state).ts (30-min threshold check +
+                      immediate reaction to a rate_limit_event — an internal
+                      timer, not a scheduler cron job, see below)
   sessions/           chatKey→sdkSessionId store, agent-pin (/use), transcripts
   mc/                 mission-control client, complete, run-bus events
   scheduler/          croner + crons.json + persisted state
   channels/telegram/  grammY bot + handlers + markdown→HTML
   voice.ts media.ts   Groq STT / ElevenLabs TTS + Telegram downloads
   security*.ts        injection scan (log-only) + external-data preamble
-skills/               shipped skill bundles (finance-analyst), committed —
+skills/               shipped skill bundles (finance-analyst, autonomy-map), committed —
                       not per-deployment config like agents.json/crons.json
 test/                 golden tests (translate, security, format, registry, skills)
 ```
@@ -142,6 +151,19 @@ The bot must be a member of the target group with permission to post (and to pos
 the topic). Editable from Settings → `/cron` (owner/admin) or `crons.json` directly.
 See `daemon/src/channels/telegram/bot.ts`'s `sendTo`/`broadcastToAllowed` and
 `telegramDestinations` in `daemon/src/scheduler/types.ts`.
+
+**`usage-watch` is NOT a scheduler job** (PRP 27) — every job above runs
+through `runTurn()`, an actual agent prompt, and there's no way to declare a
+job that just runs deterministic code. The Telegram rate-limit alert needs
+exact threshold comparison and anti-spam state across ephemeral, memory-less
+cron runs — not something an LLM prompt can reliably guarantee — so it's an
+internal `setInterval` (`agent/usage-watch.ts`, 30 min, same idiom as
+`registry.ts`'s `AGENTS_CONFIG_REFRESH_MS`), started/stopped alongside the
+scheduler and Telegram channel in `index.ts`. It broadcasts to
+`TELEGRAM_ALLOWED_USER_IDS` when any rate-limit window crosses
+`USAGE_ALERT_THRESHOLD` (default 80), or immediately when the SDK's own
+`rate_limit_event` reports `allowed_warning`/`rejected` — one alert per
+window per crossing, persisted state in `usage-watch-state.json`.
 
 ## Agent fleet (multi-agent epic PRP 01, storage moved to Supabase in PRP 13)
 

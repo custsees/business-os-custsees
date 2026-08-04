@@ -64,7 +64,9 @@ Surfaces: `/chat` (+ Live voice tab), `/deck` (Command Deck — the fleet's
 observatory: sessions/conversations/logs/timeline/map/recall/projects, see
 `docs/COMMAND-DECK.md`), `/capabilities` (Integrations/Skills/Agents/MCP/
 Automations/Credentials — where you configure the fleet, see
-`docs/CAPABILITIES.md`), `/board`, `/calendar`, `/draw3` (canvas),
+`docs/CAPABILITIES.md`), `/board`, `/calendar`,
+`/autonomia` (board/map/coverage/skills — an org's workflow-automation
+progress board, see `docs/AUTONOMY-MAP.md`), `/draw3` (canvas),
 `/segundo-cerebro` (Artificial Brain), `/finanzas`, `/settings`.
 `/command-center` redirects to `/chat?tab=live`; `/ops`, `/cron` and
 `/conversations` are legacy redirects into `/deck` or `/capabilities`
@@ -110,6 +112,7 @@ an existing installation later) before standing up a new one.
    - Local events digest: `docs/LOCAL-EVENTS.md` — configure URLs/interests/location/
      kid ages in Capabilities → Integrations, a daily `events-scout` cron scrapes
      them (WebFetch) and pushes new nearby events to Telegram.
+   - Autonomy Map: `docs/AUTONOMY-MAP.md` — an organization's workflow automation progress board (requires enabling the `business` module in Settings).
 
 ## How YOU operate each module (API, not UI)
 
@@ -119,6 +122,7 @@ All server-to-server calls authenticate with `Authorization: Bearer $OPENCLAW_GA
 |---|---|
 | Create/update/query tasks | `POST /api/openclaw/action` with `{action: "create_task" \| "update_task" \| "query_tasks" \| "log_activity", ...}` (contract in `docs/AGENT-SERVER.md`). Task actions accept a `project` name to file the task under a board project — `docs/PROJECTS.md` |
 | Group tasks into a project | `POST /api/openclaw/action` with `{action: "create_project" \| "query_projects" \| "update_project", ...}` — projects are colored buckets on `/board` with an open/closed lifecycle; closing one unassigns its still-open tasks — `docs/PROJECTS.md` |
+| View/update autonomy progress | `POST /api/openclaw/action` with `{action: "query_jobs" \| "update_job_status" \| "link_job", ...}` — read from the catalog or mark a job live with an evidence link — `docs/AUTONOMY-MAP.md` |
 | Put something on the calendar | `python3 integrations/calendar/agent-event.py create --calendar primary --title ... --start ... --end ...` — NEVER write to Google directly; this pen updates Google + the local mirror in one move |
 | Record money in/out | `POST /api/finanzas` with `{action: "add_movement", movement: {...}}` (also `add_snapshot` for monthly closes, `add_recurring` for fixed charges) — `docs/FINANCES.md` |
 | Turn a statement PDF into ledger rows | Upload to `POST /api/finanzas/documents`, then work it with the `statement-ingestion` skill: claim + fetch, transcribe to markdown, `update_document`, `import_movements` (ALL of a document's rows in ONE call — the dedup ordinal is scoped to the call). Honest counts come back; report them verbatim — `docs/FINANCES.md` |
@@ -132,6 +136,7 @@ All server-to-server calls authenticate with `Authorization: Bearer $OPENCLAW_GA
 | Read/synthesize the human's knowledge | Brain APIs under `/api/cerebro/*` (graph, synthesis) — they read from `MEMORY_ROOT` |
 | Search the whole conversation history | You already have this as a tool: `search_history` (granted to every agent by default) — same endpoint the Command Deck's Recall view uses, `POST /api/deck/recall` — `docs/COMMAND-DECK.md` |
 | Inspect the fleet's own skills/agents/crons/sessions | `GET /api/deck/overview` (owner/admin session only — not a bearer route, this one's for the human via the browser) — `docs/COMMAND-DECK.md` |
+| Check subscription rate-limit cupo / cost-equivalent | `GET /api/deck/usage` (owner/admin session; not a bearer route) — `/deck?view=usage`, `docs/COMMAND-DECK.md`'s "Usage: cupo, not dollars" |
 
 Sync tasks to the human's phone: add the Todoist label (`TODOIST_SYNC_LABEL`,
 default `business-os`) — only labeled tasks cross. Completing on either side
@@ -226,3 +231,27 @@ closes the other.
   reboot; and the full click-through QA pass (both themes, both locales,
   mobile width) is scripted but needs a human with a browser to actually
   watch it render.
+- **Autonomy Map epic** (`PRPs/completed/epics/autonomy-map/`) is done — `/autonomia`:
+  A live status board of process migration from manual to autonomous, backed by a 
+  curated JSON catalog. Four things a live session couldn't verify: the full browser 
+  click-through (search dimming, drawer focus trap, keyboard nav, responsive rendering) 
+  due to DPAPI limitations; a genuine second `member`-role user exercising the read-only 
+  board live; the Tauri desktop build for this specific surface; and a real agent chat 
+  turn exercising the three new MCP daemon tools for linking and querying jobs.
+- **Autonomy MAP + Skills catalog** (`PRPs/completed/epics/autonomy-radial-map/`,
+  `PRPs/completed/epics/autonomy-skills-catalog/`) are done — `/autonomia?view=map` (a
+  two-state zoomable polar wheel over the same catalog, see `docs/AUTONOMY-MAP.md`) and
+  `/autonomia?view=skills` (the 78-skill catalog cross-referenced against fleet
+  coverage). Both were implemented outside this repo's usual PRP loop; a follow-up
+  `autonomy-map-hardening` epic (`PRPs/completed/epics/autonomy-map-hardening/`) found
+  and fixed the resulting defects — a design-token family that resolved to nothing at
+  runtime, an i18n allowlist exemption instead of a translation, the wheel's rotation
+  never reaching the department hubs, the fan's span and its fit-to-container scale, a
+  hydration mismatch, an idle physics loop that never parked, a fleet-inventory fetch
+  that wasn't role-gated, and a map→catalog skill link that discarded its own id — see
+  that epic's README for the full list (F1–F12) and each PRP's status block for what
+  was a bug vs. a deliberate, now-documented deviation from spec. What a live session
+  still couldn't verify: the full click-through this epic's own README flags as never
+  having happened (wheel drag, dive/rise, both themes, both locales, mobile width, a
+  genuine `member` session on either view) — everything here was verified by reading
+  code, the compiled CSS/JS, and `git log`, not by opening a browser.

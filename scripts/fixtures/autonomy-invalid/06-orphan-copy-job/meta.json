@@ -1,0 +1,1 @@
+{ "rule": "orphan-copy-job", "expectSubstring": "job-ghost", "description": "copy.json has a job key absent from catalog.json" }

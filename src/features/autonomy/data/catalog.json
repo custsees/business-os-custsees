@@ -1,0 +1,2663 @@
+{
+  "schema_version": "1.0",
+  "stages": [
+    {
+      "wave": 1
+    },
+    {
+      "wave": 2
+    },
+    {
+      "wave": 3
+    },
+    {
+      "wave": 4
+    }
+  ],
+  "departments": [
+    {
+      "id": "sales",
+      "color": "#FF9D5C"
+    },
+    {
+      "id": "deals",
+      "color": "#EF4444"
+    },
+    {
+      "id": "marketing",
+      "color": "#A78BFA"
+    },
+    {
+      "id": "operations",
+      "color": "#5EEAD4"
+    },
+    {
+      "id": "intelligence",
+      "color": "#7DD3FC"
+    },
+    {
+      "id": "customer",
+      "color": "#FB7185"
+    },
+    {
+      "id": "back-office",
+      "color": "#FACC15"
+    }
+  ],
+  "archetypes": [
+    "Strategy",
+    "Relationships",
+    "Quality",
+    "Judgment",
+    "Taste"
+  ],
+  "skills": [
+    "billing-manager",
+    "brand-deal-producer",
+    "brand-visual-designer",
+    "business-data-analyst",
+    "buying-signals-analyst",
+    "call-prep-researcher",
+    "campaign-operations-manager",
+    "carousel-designer",
+    "case-study-curator",
+    "client-onboarding-manager",
+    "client-portal-manager",
+    "cold-email-copywriter",
+    "community-manager",
+    "company-knowledge-base",
+    "company-research-analyst",
+    "competitive-intelligence-analyst",
+    "content-performance-analyst",
+    "content-repurposing-manager",
+    "contracts-coordinator",
+    "conversion-copywriter",
+    "creative-strategist",
+    "customer-success-manager",
+    "dm-fulfillment-specialist",
+    "data-enrichment-specialist",
+    "deal-debrief-analyst",
+    "deal-room-producer",
+    "deliverability-manager",
+    "delivery-status-reporter",
+    "document-extraction-engineer",
+    "executive-assistant",
+    "finance-operations-analyst",
+    "financial-reporting-analyst",
+    "follow-up-coordinator",
+    "help-content-writer",
+    "icp-strategist",
+    "inbound-response-manager",
+    "inbox-manager",
+    "instagram-content-analyst",
+    "integration-engineer",
+    "lead-magnet-producer",
+    "lead-scoring-analyst",
+    "lead-sourcing-manager",
+    "linkedin-outreach-specialist",
+    "market-mapper",
+    "meeting-booking-coordinator",
+    "meeting-intelligence-engineer",
+    "newsletter-editor",
+    "outbound-inbox-manager",
+    "outbound-scriptwriter",
+    "people-operations-assistant",
+    "personal-brand-designer",
+    "pipeline-operations-manager",
+    "playbook-writer",
+    "presentation-designer",
+    "pricing-analyst",
+    "proposal-writer",
+    "prospect-research-analyst",
+    "publishing-manager",
+    "qa-engineer",
+    "reactivation-specialist",
+    "records-administrator",
+    "red-team-reviewer",
+    "relationship-mapper",
+    "reliability-engineer",
+    "research-reporter",
+    "seo-engineer",
+    "scriptwriter",
+    "signal-monitoring-analyst",
+    "social-copywriter",
+    "social-prospecting-specialist",
+    "solutions-engineer",
+    "support-answerer",
+    "support-operations-manager",
+    "talent-coordinator",
+    "tiktok-content-analyst",
+    "trend-analyst",
+    "vertical-analyst",
+    "video-editor"
+  ],
+  "jobs": [
+    {
+      "id": "sales--icp-definition",
+      "department": "sales",
+      "group": "Targeting",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "icp-strategist"
+      ],
+      "tools": [],
+      "icon": "Target"
+    },
+    {
+      "id": "sales--market-mapping",
+      "department": "sales",
+      "group": "Targeting",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "market-mapper"
+      ],
+      "tools": [
+        "Exa",
+        "Apollo"
+      ],
+      "icon": "Target"
+    },
+    {
+      "id": "sales--database-mining",
+      "department": "sales",
+      "group": "Lead Sourcing",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "lead-sourcing-manager"
+      ],
+      "tools": [
+        "Apollo"
+      ],
+      "icon": "Database"
+    },
+    {
+      "id": "sales--web-maps-scraping",
+      "department": "sales",
+      "group": "Lead Sourcing",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "lead-sourcing-manager"
+      ],
+      "tools": [
+        "Apify"
+      ],
+      "icon": "Globe"
+    },
+    {
+      "id": "sales--social-mining",
+      "department": "sales",
+      "group": "Lead Sourcing",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "social-prospecting-specialist"
+      ],
+      "tools": [
+        "Apify",
+        "HeyReach"
+      ],
+      "icon": "Users"
+    },
+    {
+      "id": "sales--list-building",
+      "department": "sales",
+      "group": "Lead Sourcing",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "lead-sourcing-manager"
+      ],
+      "tools": [],
+      "icon": "ListChecks"
+    },
+    {
+      "id": "sales--contact-enrichment",
+      "department": "sales",
+      "group": "Enrichment",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "data-enrichment-specialist"
+      ],
+      "tools": [
+        "Apollo",
+        "Apify"
+      ],
+      "icon": "Search"
+    },
+    {
+      "id": "sales--email-verification",
+      "department": "sales",
+      "group": "Enrichment",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "data-enrichment-specialist"
+      ],
+      "tools": [
+        "Instantly"
+      ],
+      "icon": "Search"
+    },
+    {
+      "id": "sales--account-enrichment",
+      "department": "sales",
+      "group": "Enrichment",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "data-enrichment-specialist"
+      ],
+      "tools": [
+        "Exa",
+        "Firecrawl"
+      ],
+      "icon": "Search"
+    },
+    {
+      "id": "sales--fit-scoring",
+      "department": "sales",
+      "group": "Enrichment",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "lead-scoring-analyst"
+      ],
+      "tools": [],
+      "icon": "Search"
+    },
+    {
+      "id": "sales--personalization-research",
+      "department": "sales",
+      "group": "Outreach Writing",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "prospect-research-analyst"
+      ],
+      "tools": [
+        "Exa",
+        "Firecrawl"
+      ],
+      "icon": "UserSearch"
+    },
+    {
+      "id": "sales--cold-email-drafting",
+      "department": "sales",
+      "group": "Outreach Writing",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "cold-email-copywriter"
+      ],
+      "tools": [],
+      "icon": "PenLine"
+    },
+    {
+      "id": "sales--linkedin-messaging",
+      "department": "sales",
+      "group": "Outreach Writing",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "linkedin-outreach-specialist"
+      ],
+      "tools": [],
+      "icon": "MessageSquare"
+    },
+    {
+      "id": "sales--proof-matching",
+      "department": "sales",
+      "group": "Outreach Writing",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "case-study-curator"
+      ],
+      "tools": [],
+      "icon": "BadgeCheck"
+    },
+    {
+      "id": "sales--cold-call-scripting",
+      "department": "sales",
+      "group": "Outreach Writing",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "outbound-scriptwriter"
+      ],
+      "tools": [],
+      "icon": "Phone"
+    },
+    {
+      "id": "sales--video-prospecting",
+      "department": "sales",
+      "group": "Outreach Writing",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "outbound-scriptwriter"
+      ],
+      "tools": [],
+      "icon": "Video"
+    },
+    {
+      "id": "sales--campaign-orchestration",
+      "department": "sales",
+      "group": "Sequencing & Send",
+      "autonomy": "autonomous",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "campaign-operations-manager"
+      ],
+      "tools": [],
+      "icon": "Workflow"
+    },
+    {
+      "id": "sales--campaign-launch",
+      "department": "sales",
+      "group": "Sequencing & Send",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "campaign-operations-manager"
+      ],
+      "tools": [
+        "Instantly",
+        "HeyReach"
+      ],
+      "icon": "Rocket"
+    },
+    {
+      "id": "sales--send-optimization",
+      "department": "sales",
+      "group": "Sequencing & Send",
+      "autonomy": "autonomous",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "campaign-operations-manager"
+      ],
+      "tools": [],
+      "icon": "Send"
+    },
+    {
+      "id": "deals--reply-classification",
+      "department": "deals",
+      "group": "Reply Handling",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "outbound-inbox-manager"
+      ],
+      "tools": [],
+      "icon": "Inbox"
+    },
+    {
+      "id": "deals--hot-lead-routing",
+      "department": "deals",
+      "group": "Reply Handling",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "outbound-inbox-manager"
+      ],
+      "tools": [
+        "Attio"
+      ],
+      "icon": "ArrowRightCircle"
+    },
+    {
+      "id": "deals--meeting-booking",
+      "department": "deals",
+      "group": "Reply Handling",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "meeting-booking-coordinator"
+      ],
+      "tools": [
+        "Cal.com"
+      ],
+      "icon": "CalendarClock"
+    },
+    {
+      "id": "deals--referral-capture",
+      "department": "deals",
+      "group": "Reply Handling",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "inbound-response-manager"
+      ],
+      "tools": [],
+      "icon": "Share2"
+    },
+    {
+      "id": "deals--speed-to-lead",
+      "department": "deals",
+      "group": "Inbound",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "inbound-response-manager"
+      ],
+      "tools": [],
+      "icon": "Zap"
+    },
+    {
+      "id": "deals--lead-qualification",
+      "department": "deals",
+      "group": "Inbound",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "inbound-response-manager"
+      ],
+      "tools": [],
+      "icon": "Zap"
+    },
+    {
+      "id": "deals--comment-cta-fulfillment",
+      "department": "deals",
+      "group": "Inbound",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "dm-fulfillment-specialist"
+      ],
+      "tools": [
+        "Instagram",
+        "API"
+      ],
+      "icon": "MessageCircle"
+    },
+    {
+      "id": "deals--inbox-triage",
+      "department": "deals",
+      "group": "Inbound",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "inbound-response-manager"
+      ],
+      "tools": [],
+      "icon": "Mail"
+    },
+    {
+      "id": "deals--pre-call-briefing",
+      "department": "deals",
+      "group": "Call Cycle",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "call-prep-researcher"
+      ],
+      "tools": [
+        "Fireflies",
+        "Attio"
+      ],
+      "icon": "Handshake"
+    },
+    {
+      "id": "deals--call-capture",
+      "department": "deals",
+      "group": "Call Cycle",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "meeting-intelligence-engineer"
+      ],
+      "tools": [
+        "Fireflies"
+      ],
+      "icon": "Phone"
+    },
+    {
+      "id": "deals--post-call-debrief",
+      "department": "deals",
+      "group": "Call Cycle",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "deal-debrief-analyst"
+      ],
+      "tools": [],
+      "icon": "ClipboardList"
+    },
+    {
+      "id": "deals--follow-up-drafting",
+      "department": "deals",
+      "group": "Call Cycle",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "deal-debrief-analyst"
+      ],
+      "tools": [],
+      "icon": "ClipboardList"
+    },
+    {
+      "id": "deals--demo-prototyping",
+      "department": "deals",
+      "group": "Deal Artifacts",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "solutions-engineer"
+      ],
+      "tools": [],
+      "icon": "FlaskConical"
+    },
+    {
+      "id": "deals--proposal-generation",
+      "department": "deals",
+      "group": "Deal Artifacts",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "proposal-writer"
+      ],
+      "tools": [],
+      "icon": "FileText"
+    },
+    {
+      "id": "deals--deal-room-assembly",
+      "department": "deals",
+      "group": "Deal Artifacts",
+      "autonomy": "autonomous",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "deal-room-producer"
+      ],
+      "tools": [],
+      "icon": "Presentation"
+    },
+    {
+      "id": "deals--pricing-support",
+      "department": "deals",
+      "group": "Deal Artifacts",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "pricing-analyst"
+      ],
+      "tools": [],
+      "icon": "DollarSign"
+    },
+    {
+      "id": "deals--crm-hygiene",
+      "department": "deals",
+      "group": "Pipeline Ops",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "pipeline-operations-manager"
+      ],
+      "tools": [
+        "Attio"
+      ],
+      "icon": "Database"
+    },
+    {
+      "id": "deals--pipeline-reporting",
+      "department": "deals",
+      "group": "Pipeline Ops",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "pipeline-operations-manager"
+      ],
+      "tools": [],
+      "icon": "BarChart3"
+    },
+    {
+      "id": "deals--reactivation",
+      "department": "deals",
+      "group": "Pipeline Ops",
+      "autonomy": "autonomous",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "reactivation-specialist"
+      ],
+      "tools": [],
+      "icon": "RefreshCw"
+    },
+    {
+      "id": "marketing--performance-mining",
+      "department": "marketing",
+      "group": "Insights",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "content-performance-analyst"
+      ],
+      "tools": [],
+      "icon": "BarChart3"
+    },
+    {
+      "id": "marketing--trend-monitoring",
+      "department": "marketing",
+      "group": "Insights",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "trend-analyst"
+      ],
+      "tools": [
+        "Exa"
+      ],
+      "icon": "Radar"
+    },
+    {
+      "id": "marketing--competitor-analysis",
+      "department": "marketing",
+      "group": "Insights",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "instagram-content-analyst",
+        "tiktok-content-analyst"
+      ],
+      "tools": [
+        "Apify",
+        "Deepgram"
+      ],
+      "icon": "Search"
+    },
+    {
+      "id": "marketing--audience-analysis",
+      "department": "marketing",
+      "group": "Insights",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "content-performance-analyst"
+      ],
+      "tools": [],
+      "icon": "Megaphone"
+    },
+    {
+      "id": "marketing--hook-writing",
+      "department": "marketing",
+      "group": "Creation",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "creative-strategist"
+      ],
+      "tools": [],
+      "icon": "Sparkles"
+    },
+    {
+      "id": "marketing--script-writing",
+      "department": "marketing",
+      "group": "Creation",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "scriptwriter"
+      ],
+      "tools": [],
+      "icon": "FileEdit"
+    },
+    {
+      "id": "marketing--caption-writing",
+      "department": "marketing",
+      "group": "Creation",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "social-copywriter"
+      ],
+      "tools": [],
+      "icon": "Captions"
+    },
+    {
+      "id": "marketing--carousel-production",
+      "department": "marketing",
+      "group": "Creation",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "carousel-designer"
+      ],
+      "tools": [],
+      "icon": "Image"
+    },
+    {
+      "id": "marketing--video-production",
+      "department": "marketing",
+      "group": "Creation",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "video-editor"
+      ],
+      "tools": [
+        "Remotion"
+      ],
+      "icon": "Video"
+    },
+    {
+      "id": "marketing--landing-page-copy",
+      "department": "marketing",
+      "group": "Creation",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "conversion-copywriter"
+      ],
+      "tools": [],
+      "icon": "LayoutTemplate"
+    },
+    {
+      "id": "marketing--deck-production",
+      "department": "marketing",
+      "group": "Creation",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "presentation-designer"
+      ],
+      "tools": [],
+      "icon": "Presentation"
+    },
+    {
+      "id": "marketing--cross-platform-adaptation",
+      "department": "marketing",
+      "group": "Repurposing",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "content-repurposing-manager"
+      ],
+      "tools": [],
+      "icon": "Repeat"
+    },
+    {
+      "id": "marketing--lead-magnet-builds",
+      "department": "marketing",
+      "group": "Repurposing",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "lead-magnet-producer"
+      ],
+      "tools": [],
+      "icon": "Magnet"
+    },
+    {
+      "id": "marketing--newsletter-broadcast",
+      "department": "marketing",
+      "group": "Distribution",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "newsletter-editor"
+      ],
+      "tools": [
+        "Beehiiv",
+        "Resend"
+      ],
+      "icon": "Mail"
+    },
+    {
+      "id": "marketing--seo-geo",
+      "department": "marketing",
+      "group": "Distribution",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "seo-engineer"
+      ],
+      "tools": [],
+      "icon": "Globe2"
+    },
+    {
+      "id": "marketing--og-share-surface",
+      "department": "marketing",
+      "group": "Distribution",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "seo-engineer"
+      ],
+      "tools": [],
+      "icon": "Globe2"
+    },
+    {
+      "id": "marketing--deal-scripting",
+      "department": "marketing",
+      "group": "Brand Deals",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "brand-deal-producer"
+      ],
+      "tools": [],
+      "icon": "Phone"
+    },
+    {
+      "id": "marketing--approval-docs",
+      "department": "marketing",
+      "group": "Brand Deals",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "brand-deal-producer"
+      ],
+      "tools": [
+        "Google",
+        "Docs"
+      ],
+      "icon": "Handshake"
+    },
+    {
+      "id": "operations--kickoff-pack",
+      "department": "operations",
+      "group": "Onboarding",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "client-onboarding-manager"
+      ],
+      "tools": [],
+      "icon": "Sparkles"
+    },
+    {
+      "id": "operations--project-scaffolding",
+      "department": "operations",
+      "group": "Onboarding",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "client-onboarding-manager"
+      ],
+      "tools": [],
+      "icon": "Sparkles"
+    },
+    {
+      "id": "operations--document-extraction",
+      "department": "operations",
+      "group": "Build Ops",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "document-extraction-engineer"
+      ],
+      "tools": [],
+      "icon": "FileScan"
+    },
+    {
+      "id": "operations--integration-builds",
+      "department": "operations",
+      "group": "Build Ops",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "integration-engineer"
+      ],
+      "tools": [
+        "Inngest"
+      ],
+      "icon": "Plug"
+    },
+    {
+      "id": "operations--portal-provisioning",
+      "department": "operations",
+      "group": "Build Ops",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "client-portal-manager"
+      ],
+      "tools": [],
+      "icon": "LayoutDashboard"
+    },
+    {
+      "id": "operations--cost-usage-tracking",
+      "department": "operations",
+      "group": "Reliability",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "reliability-engineer"
+      ],
+      "tools": [],
+      "icon": "Settings2"
+    },
+    {
+      "id": "operations--status-updates",
+      "department": "operations",
+      "group": "Client Comms",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "delivery-status-reporter"
+      ],
+      "tools": [],
+      "icon": "Settings2"
+    },
+    {
+      "id": "operations--meeting-follow-ups",
+      "department": "operations",
+      "group": "Client Comms",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "follow-up-coordinator"
+      ],
+      "tools": [
+        "Fireflies"
+      ],
+      "icon": "ClipboardList"
+    },
+    {
+      "id": "operations--portal-sync",
+      "department": "operations",
+      "group": "Client Comms",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "client-portal-manager"
+      ],
+      "tools": [],
+      "icon": "LayoutDashboard"
+    },
+    {
+      "id": "operations--transcript-processing",
+      "department": "operations",
+      "group": "Knowledge",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "meeting-intelligence-engineer"
+      ],
+      "tools": [],
+      "icon": "Settings2"
+    },
+    {
+      "id": "operations--context-maintenance",
+      "department": "operations",
+      "group": "Knowledge",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "company-knowledge-base"
+      ],
+      "tools": [],
+      "icon": "Settings2"
+    },
+    {
+      "id": "intelligence--company-deep-dive",
+      "department": "intelligence",
+      "group": "Companies",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "company-research-analyst"
+      ],
+      "tools": [
+        "Exa",
+        "Firecrawl"
+      ],
+      "icon": "Search"
+    },
+    {
+      "id": "intelligence--tech-stack-detection",
+      "department": "intelligence",
+      "group": "Companies",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "company-research-analyst"
+      ],
+      "tools": [],
+      "icon": "Search"
+    },
+    {
+      "id": "intelligence--funding-financials-lookup",
+      "department": "intelligence",
+      "group": "Companies",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "company-research-analyst"
+      ],
+      "tools": [
+        "Exa"
+      ],
+      "icon": "Search"
+    },
+    {
+      "id": "intelligence--person-research",
+      "department": "intelligence",
+      "group": "People",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "prospect-research-analyst"
+      ],
+      "tools": [],
+      "icon": "UserSearch"
+    },
+    {
+      "id": "intelligence--competitor-teardown",
+      "department": "intelligence",
+      "group": "Markets",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "competitive-intelligence-analyst"
+      ],
+      "tools": [],
+      "icon": "Search"
+    },
+    {
+      "id": "intelligence--vertical-analysis",
+      "department": "intelligence",
+      "group": "Markets",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "vertical-analyst"
+      ],
+      "tools": [],
+      "icon": "Target"
+    },
+    {
+      "id": "intelligence--pricing-research",
+      "department": "intelligence",
+      "group": "Markets",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "competitive-intelligence-analyst"
+      ],
+      "tools": [],
+      "icon": "DollarSign"
+    },
+    {
+      "id": "intelligence--tam-market-sizing",
+      "department": "intelligence",
+      "group": "Markets",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "market-mapper"
+      ],
+      "tools": [
+        "Exa",
+        "Apollo"
+      ],
+      "icon": "Target"
+    },
+    {
+      "id": "intelligence--alert-routing",
+      "department": "intelligence",
+      "group": "Monitoring",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "signal-monitoring-analyst"
+      ],
+      "tools": [],
+      "icon": "Radar"
+    },
+    {
+      "id": "intelligence--research-reports",
+      "department": "intelligence",
+      "group": "Synthesis",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "research-reporter"
+      ],
+      "tools": [],
+      "icon": "BarChart3"
+    },
+    {
+      "id": "intelligence--data-visualization",
+      "department": "intelligence",
+      "group": "Synthesis",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "business-data-analyst"
+      ],
+      "tools": [],
+      "icon": "Image"
+    },
+    {
+      "id": "intelligence--adversarial-verification",
+      "department": "intelligence",
+      "group": "Synthesis",
+      "autonomy": "autonomous",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "red-team-reviewer"
+      ],
+      "tools": [],
+      "icon": "FileSearch"
+    },
+    {
+      "id": "customer--faq-self-serve",
+      "department": "customer",
+      "group": "Support",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "support-answerer",
+        "help-content-writer"
+      ],
+      "tools": [],
+      "icon": "HelpCircle"
+    },
+    {
+      "id": "customer--macro-authoring",
+      "department": "customer",
+      "group": "Support",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "support-operations-manager"
+      ],
+      "tools": [],
+      "icon": "HelpCircle"
+    },
+    {
+      "id": "customer--onboarding-journeys",
+      "department": "customer",
+      "group": "Success",
+      "autonomy": "autonomous",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "customer-success-manager"
+      ],
+      "tools": [],
+      "icon": "Sparkles"
+    },
+    {
+      "id": "customer--qbr-prep",
+      "department": "customer",
+      "group": "Success",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "customer-success-manager"
+      ],
+      "tools": [],
+      "icon": "FileBarChart"
+    },
+    {
+      "id": "customer--engagement-replies",
+      "department": "customer",
+      "group": "Community",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "community-manager"
+      ],
+      "tools": [],
+      "icon": "Users"
+    },
+    {
+      "id": "back-office--invoice-generation",
+      "department": "back-office",
+      "group": "Money In",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "billing-manager"
+      ],
+      "tools": [],
+      "icon": "Receipt"
+    },
+    {
+      "id": "back-office--payment-tracking",
+      "department": "back-office",
+      "group": "Money In",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "billing-manager"
+      ],
+      "tools": [
+        "Stripe",
+        "Wise"
+      ],
+      "icon": "CircleDollarSign"
+    },
+    {
+      "id": "back-office--revenue-reporting",
+      "department": "back-office",
+      "group": "Reporting",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "financial-reporting-analyst"
+      ],
+      "tools": [],
+      "icon": "BarChart3"
+    },
+    {
+      "id": "back-office--goal-pacing",
+      "department": "back-office",
+      "group": "Reporting",
+      "autonomy": "autonomous",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "financial-reporting-analyst"
+      ],
+      "tools": [],
+      "icon": "BarChart3"
+    },
+    {
+      "id": "back-office--budget-tracking",
+      "department": "back-office",
+      "group": "Finance Ops",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "finance-operations-analyst"
+      ],
+      "tools": [
+        "Xero"
+      ],
+      "icon": "Wallet"
+    },
+    {
+      "id": "back-office--crm-sync",
+      "department": "back-office",
+      "group": "Records",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "records-administrator"
+      ],
+      "tools": [
+        "Attio"
+      ],
+      "icon": "Database"
+    },
+    {
+      "id": "back-office--document-filing-retrieval",
+      "department": "back-office",
+      "group": "Records",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "records-administrator"
+      ],
+      "tools": [],
+      "icon": "Database"
+    },
+    {
+      "id": "back-office--calendar-management",
+      "department": "back-office",
+      "group": "Office",
+      "autonomy": "autonomous",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "executive-assistant"
+      ],
+      "tools": [
+        "Cal.com"
+      ],
+      "icon": "CalendarClock"
+    },
+    {
+      "id": "back-office--email-triage",
+      "department": "back-office",
+      "group": "Office",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "inbox-manager"
+      ],
+      "tools": [],
+      "icon": "Mail"
+    },
+    {
+      "id": "back-office--onboarding-training",
+      "department": "back-office",
+      "group": "Talent",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "talent-coordinator"
+      ],
+      "tools": [],
+      "icon": "Sparkles"
+    },
+    {
+      "id": "sales--trigger-detection",
+      "department": "sales",
+      "group": "Targeting",
+      "autonomy": "assisted",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "buying-signals-analyst"
+      ],
+      "tools": [
+        "Exa",
+        "Apify"
+      ],
+      "icon": "Target"
+    },
+    {
+      "id": "sales--lookalike-modeling",
+      "department": "sales",
+      "group": "Targeting",
+      "autonomy": "assisted",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "lead-scoring-analyst"
+      ],
+      "tools": [
+        "Apollo"
+      ],
+      "icon": "Target"
+    },
+    {
+      "id": "sales--deliverability",
+      "department": "sales",
+      "group": "Sequencing & Send",
+      "autonomy": "assisted",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "deliverability-manager"
+      ],
+      "tools": [
+        "Instantly"
+      ],
+      "icon": "Send"
+    },
+    {
+      "id": "deals--objection-response",
+      "department": "deals",
+      "group": "Reply Handling",
+      "autonomy": "assisted",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "outbound-inbox-manager"
+      ],
+      "tools": [],
+      "icon": "ShieldQuestion"
+    },
+    {
+      "id": "deals--objection-library",
+      "department": "deals",
+      "group": "Call Cycle",
+      "autonomy": "assisted",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "deal-debrief-analyst"
+      ],
+      "tools": [
+        "Fireflies"
+      ],
+      "icon": "ShieldQuestion"
+    },
+    {
+      "id": "deals--agreement-drafting",
+      "department": "deals",
+      "group": "Deal Artifacts",
+      "autonomy": "assisted",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "contracts-coordinator"
+      ],
+      "tools": [],
+      "icon": "FileText"
+    },
+    {
+      "id": "deals--forecasting",
+      "department": "deals",
+      "group": "Pipeline Ops",
+      "autonomy": "assisted",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "pipeline-operations-manager"
+      ],
+      "tools": [],
+      "icon": "TrendingUp"
+    },
+    {
+      "id": "marketing--image-generation",
+      "department": "marketing",
+      "group": "Creation",
+      "autonomy": "assisted",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "brand-visual-designer",
+        "personal-brand-designer"
+      ],
+      "tools": [
+        "FAL"
+      ],
+      "icon": "Image"
+    },
+    {
+      "id": "marketing--thumbnail-cover-design",
+      "department": "marketing",
+      "group": "Creation",
+      "autonomy": "assisted",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "brand-visual-designer"
+      ],
+      "tools": [
+        "FAL"
+      ],
+      "icon": "Image"
+    },
+    {
+      "id": "marketing--ad-creative",
+      "department": "marketing",
+      "group": "Creation",
+      "autonomy": "assisted",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "creative-strategist"
+      ],
+      "tools": [
+        "FAL"
+      ],
+      "icon": "Image"
+    },
+    {
+      "id": "marketing--clip-extraction",
+      "department": "marketing",
+      "group": "Repurposing",
+      "autonomy": "assisted",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "video-editor"
+      ],
+      "tools": [
+        "Deepgram"
+      ],
+      "icon": "Repeat"
+    },
+    {
+      "id": "marketing--publishing",
+      "department": "marketing",
+      "group": "Distribution",
+      "autonomy": "assisted",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "publishing-manager"
+      ],
+      "tools": [
+        "Zernio"
+      ],
+      "icon": "UploadCloud"
+    },
+    {
+      "id": "operations--access-collection",
+      "department": "operations",
+      "group": "Onboarding",
+      "autonomy": "assisted",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "client-onboarding-manager"
+      ],
+      "tools": [],
+      "icon": "Sparkles"
+    },
+    {
+      "id": "operations--data-migration",
+      "department": "operations",
+      "group": "Build Ops",
+      "autonomy": "assisted",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "integration-engineer"
+      ],
+      "tools": [
+        "Inngest"
+      ],
+      "icon": "Database"
+    },
+    {
+      "id": "operations--qa-verification",
+      "department": "operations",
+      "group": "Build Ops",
+      "autonomy": "assisted",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "qa-engineer"
+      ],
+      "tools": [],
+      "icon": "FileSearch"
+    },
+    {
+      "id": "operations--agent-evaluation",
+      "department": "operations",
+      "group": "Build Ops",
+      "autonomy": "assisted",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "qa-engineer"
+      ],
+      "tools": [],
+      "icon": "Settings2"
+    },
+    {
+      "id": "operations--monitoring-alerting",
+      "department": "operations",
+      "group": "Reliability",
+      "autonomy": "assisted",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "reliability-engineer"
+      ],
+      "tools": [
+        "Inngest"
+      ],
+      "icon": "Radar"
+    },
+    {
+      "id": "operations--incident-response",
+      "department": "operations",
+      "group": "Reliability",
+      "autonomy": "assisted",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "reliability-engineer"
+      ],
+      "tools": [],
+      "icon": "Settings2"
+    },
+    {
+      "id": "operations--handoff-docs",
+      "department": "operations",
+      "group": "Knowledge",
+      "autonomy": "assisted",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "playbook-writer"
+      ],
+      "tools": [],
+      "icon": "Settings2"
+    },
+    {
+      "id": "intelligence--buying-committee-mapping",
+      "department": "intelligence",
+      "group": "Companies",
+      "autonomy": "assisted",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "relationship-mapper"
+      ],
+      "tools": [],
+      "icon": "Users2"
+    },
+    {
+      "id": "intelligence--warm-path-finding",
+      "department": "intelligence",
+      "group": "People",
+      "autonomy": "assisted",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "relationship-mapper"
+      ],
+      "tools": [],
+      "icon": "Waypoints"
+    },
+    {
+      "id": "intelligence--account-monitoring",
+      "department": "intelligence",
+      "group": "Monitoring",
+      "autonomy": "assisted",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "signal-monitoring-analyst"
+      ],
+      "tools": [
+        "Exa",
+        "Firecrawl"
+      ],
+      "icon": "Radar"
+    },
+    {
+      "id": "intelligence--news-mention-tracking",
+      "department": "intelligence",
+      "group": "Monitoring",
+      "autonomy": "assisted",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "signal-monitoring-analyst"
+      ],
+      "tools": [
+        "Exa"
+      ],
+      "icon": "Radar"
+    },
+    {
+      "id": "customer--ticket-triage",
+      "department": "customer",
+      "group": "Support",
+      "autonomy": "assisted",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "support-operations-manager"
+      ],
+      "tools": [],
+      "icon": "Inbox"
+    },
+    {
+      "id": "customer--escalations",
+      "department": "customer",
+      "group": "Support",
+      "autonomy": "assisted",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "support-operations-manager"
+      ],
+      "tools": [],
+      "icon": "AlertTriangle"
+    },
+    {
+      "id": "customer--health-scoring",
+      "department": "customer",
+      "group": "Success",
+      "autonomy": "assisted",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "customer-success-manager"
+      ],
+      "tools": [],
+      "icon": "Gauge"
+    },
+    {
+      "id": "customer--churn-prediction",
+      "department": "customer",
+      "group": "Success",
+      "autonomy": "assisted",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "customer-success-manager"
+      ],
+      "tools": [],
+      "icon": "TrendingDown"
+    },
+    {
+      "id": "customer--advocacy-referrals",
+      "department": "customer",
+      "group": "Success",
+      "autonomy": "assisted",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "customer-success-manager"
+      ],
+      "tools": [],
+      "icon": "Share2"
+    },
+    {
+      "id": "customer--moderation",
+      "department": "customer",
+      "group": "Community",
+      "autonomy": "assisted",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "community-manager"
+      ],
+      "tools": [],
+      "icon": "Users"
+    },
+    {
+      "id": "back-office--collections",
+      "department": "back-office",
+      "group": "Money In",
+      "autonomy": "assisted",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "billing-manager"
+      ],
+      "tools": [],
+      "icon": "BadgeDollarSign"
+    },
+    {
+      "id": "back-office--cash-flow-forecasting",
+      "department": "back-office",
+      "group": "Finance Ops",
+      "autonomy": "assisted",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "finance-operations-analyst"
+      ],
+      "tools": [
+        "Xero",
+        "Stripe"
+      ],
+      "icon": "TrendingUp"
+    },
+    {
+      "id": "back-office--expense-categorization",
+      "department": "back-office",
+      "group": "Records",
+      "autonomy": "assisted",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "financial-reporting-analyst"
+      ],
+      "tools": [],
+      "icon": "Database"
+    },
+    {
+      "id": "back-office--contract-lifecycle",
+      "department": "back-office",
+      "group": "Records",
+      "autonomy": "assisted",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "contracts-coordinator"
+      ],
+      "tools": [],
+      "icon": "Database"
+    },
+    {
+      "id": "back-office--screening-scheduling",
+      "department": "back-office",
+      "group": "Talent",
+      "autonomy": "assisted",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "talent-coordinator"
+      ],
+      "tools": [],
+      "icon": "CalendarClock"
+    },
+    {
+      "id": "back-office--hr-policy-assistant",
+      "department": "back-office",
+      "group": "Talent",
+      "autonomy": "assisted",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "people-operations-assistant"
+      ],
+      "tools": [],
+      "icon": "BookUser"
+    },
+    {
+      "id": "deals--win-loss-analysis",
+      "department": "deals",
+      "group": "Pipeline Ops",
+      "autonomy": "manual",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "reactivation-specialist"
+      ],
+      "tools": [],
+      "icon": "Scale"
+    },
+    {
+      "id": "operations--sop-generation",
+      "department": "operations",
+      "group": "Knowledge",
+      "autonomy": "manual",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "playbook-writer"
+      ],
+      "tools": [],
+      "icon": "Settings2"
+    },
+    {
+      "id": "intelligence--network-mapping",
+      "department": "intelligence",
+      "group": "People",
+      "autonomy": "manual",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "relationship-mapper"
+      ],
+      "tools": [],
+      "icon": "Waypoints"
+    },
+    {
+      "id": "customer--renewals-expansion",
+      "department": "customer",
+      "group": "Success",
+      "autonomy": "manual",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "customer-success-manager"
+      ],
+      "tools": [],
+      "icon": "RotateCw"
+    },
+    {
+      "id": "customer--member-spotlights",
+      "department": "customer",
+      "group": "Community",
+      "autonomy": "manual",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "community-manager"
+      ],
+      "tools": [],
+      "icon": "Users"
+    },
+    {
+      "id": "customer--event-coordination",
+      "department": "customer",
+      "group": "Community",
+      "autonomy": "manual",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "community-manager"
+      ],
+      "tools": [
+        "Cal.com"
+      ],
+      "icon": "Users"
+    },
+    {
+      "id": "back-office--entity-compliance",
+      "department": "back-office",
+      "group": "Records",
+      "autonomy": "manual",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "records-administrator"
+      ],
+      "tools": [],
+      "icon": "Database"
+    },
+    {
+      "id": "back-office--candidate-sourcing",
+      "department": "back-office",
+      "group": "Talent",
+      "autonomy": "manual",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "talent-coordinator"
+      ],
+      "tools": [],
+      "icon": "UserSearch"
+    },
+    {
+      "id": "sales--offer-positioning",
+      "department": "sales",
+      "group": "Strategy",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Strategy",
+      "skills": [],
+      "tools": [],
+      "icon": "Target"
+    },
+    {
+      "id": "sales--key-account-relationships",
+      "department": "sales",
+      "group": "Relationships",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Relationships",
+      "skills": [],
+      "tools": [],
+      "icon": "Target"
+    },
+    {
+      "id": "sales--brand-voice-final-approvals",
+      "department": "sales",
+      "group": "Quality",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Quality",
+      "skills": [],
+      "tools": [],
+      "icon": "Target"
+    },
+    {
+      "id": "sales--deal-strategy-on-big-accounts",
+      "department": "sales",
+      "group": "Strategy",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Strategy",
+      "skills": [],
+      "tools": [],
+      "icon": "Target"
+    },
+    {
+      "id": "deals--closing-the-deal",
+      "department": "deals",
+      "group": "Relationships",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Relationships",
+      "skills": [],
+      "tools": [],
+      "icon": "Handshake"
+    },
+    {
+      "id": "deals--discounting-concessions",
+      "department": "deals",
+      "group": "Judgment",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Judgment",
+      "skills": [],
+      "tools": [],
+      "icon": "Handshake"
+    },
+    {
+      "id": "deals--strategic-account-calls",
+      "department": "deals",
+      "group": "Strategy",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Strategy",
+      "skills": [],
+      "tools": [],
+      "icon": "Handshake"
+    },
+    {
+      "id": "deals--proposal-final-sign-off",
+      "department": "deals",
+      "group": "Quality",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Quality",
+      "skills": [],
+      "tools": [],
+      "icon": "FileText"
+    },
+    {
+      "id": "marketing--brand-voice-taste",
+      "department": "marketing",
+      "group": "Taste",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Taste",
+      "skills": [],
+      "tools": [],
+      "icon": "Megaphone"
+    },
+    {
+      "id": "marketing--content-strategy-bets",
+      "department": "marketing",
+      "group": "Strategy",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Strategy",
+      "skills": [],
+      "tools": [],
+      "icon": "Megaphone"
+    },
+    {
+      "id": "marketing--sponsor-relationships",
+      "department": "marketing",
+      "group": "Relationships",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Relationships",
+      "skills": [],
+      "tools": [],
+      "icon": "Megaphone"
+    },
+    {
+      "id": "marketing--final-publish-approval",
+      "department": "marketing",
+      "group": "Quality",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Quality",
+      "skills": [],
+      "tools": [],
+      "icon": "Megaphone"
+    },
+    {
+      "id": "operations--scope-trade-off-calls",
+      "department": "operations",
+      "group": "Judgment",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Judgment",
+      "skills": [],
+      "tools": [],
+      "icon": "Settings2"
+    },
+    {
+      "id": "operations--client-trust-escalations",
+      "department": "operations",
+      "group": "Relationships",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Relationships",
+      "skills": [],
+      "tools": [],
+      "icon": "AlertTriangle"
+    },
+    {
+      "id": "operations--architecture-decisions",
+      "department": "operations",
+      "group": "Strategy",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Strategy",
+      "skills": [],
+      "tools": [],
+      "icon": "Settings2"
+    },
+    {
+      "id": "operations--final-ship-approval",
+      "department": "operations",
+      "group": "Quality",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Quality",
+      "skills": [],
+      "tools": [],
+      "icon": "Settings2"
+    },
+    {
+      "id": "intelligence--what-to-research-next",
+      "department": "intelligence",
+      "group": "Strategy",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Strategy",
+      "skills": [],
+      "tools": [],
+      "icon": "Search"
+    },
+    {
+      "id": "intelligence--reading-between-the-lines",
+      "department": "intelligence",
+      "group": "Judgment",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Judgment",
+      "skills": [],
+      "tools": [],
+      "icon": "Search"
+    },
+    {
+      "id": "intelligence--making-the-warm-intro",
+      "department": "intelligence",
+      "group": "Relationships",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Relationships",
+      "skills": [],
+      "tools": [],
+      "icon": "Search"
+    },
+    {
+      "id": "intelligence--trusting-the-call",
+      "department": "intelligence",
+      "group": "Quality",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Quality",
+      "skills": [],
+      "tools": [],
+      "icon": "Search"
+    },
+    {
+      "id": "customer--renewal-negotiation",
+      "department": "customer",
+      "group": "Relationships",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Relationships",
+      "skills": [],
+      "tools": [],
+      "icon": "Heart"
+    },
+    {
+      "id": "customer--strategic-accounts",
+      "department": "customer",
+      "group": "Relationships",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Relationships",
+      "skills": [],
+      "tools": [],
+      "icon": "Heart"
+    },
+    {
+      "id": "customer--community-voice",
+      "department": "customer",
+      "group": "Taste",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Taste",
+      "skills": [],
+      "tools": [],
+      "icon": "Users"
+    },
+    {
+      "id": "customer--save-calls",
+      "department": "customer",
+      "group": "Judgment",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Judgment",
+      "skills": [],
+      "tools": [],
+      "icon": "Heart"
+    },
+    {
+      "id": "back-office--hiring-decisions",
+      "department": "back-office",
+      "group": "Judgment",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Judgment",
+      "skills": [],
+      "tools": [],
+      "icon": "UserPlus"
+    },
+    {
+      "id": "back-office--compliance-sign-off",
+      "department": "back-office",
+      "group": "Quality",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Quality",
+      "skills": [],
+      "tools": [],
+      "icon": "ShieldCheck"
+    },
+    {
+      "id": "back-office--banking-relationships",
+      "department": "back-office",
+      "group": "Relationships",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Relationships",
+      "skills": [],
+      "tools": [],
+      "icon": "Building2"
+    },
+    {
+      "id": "back-office--spend-authority",
+      "department": "back-office",
+      "group": "Strategy",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Strategy",
+      "skills": [],
+      "tools": [],
+      "icon": "Building2"
+    }
+  ]
+}

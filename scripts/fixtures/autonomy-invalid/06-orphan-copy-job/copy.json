@@ -1,0 +1,52 @@
+{
+  "departments": {
+    "d1": { "name": "Dept One", "sub": "sub one" },
+    "d2": { "name": "Dept Two", "sub": "sub two" }
+  },
+  "stages": {
+    "1": { "name": "Foundation", "sub": "sub" },
+    "2": { "name": "Capture", "sub": "sub" },
+    "3": { "name": "Generate", "sub": "sub" },
+    "4": { "name": "Orchestrate", "sub": "sub" }
+  },
+  "archetypes": {
+    "Strategy": "why strategy stays human"
+  },
+  "skills": {
+    "skill-x": { "name": "Skill X", "description": "does x", "requires": "none" }
+  },
+  "jobs": {
+    "job-a": {
+      "name": "Job A",
+      "what_it_does": "does a",
+      "replaces": "the old way",
+      "why_it_stays_human": "",
+      "ladder": { "manual": "manual a", "assisted": "assisted a", "autonomous": "autonomous a" },
+      "how_to_run": "run it"
+    },
+    "job-b": {
+      "name": "Job B",
+      "what_it_does": "does b",
+      "replaces": "the old way b",
+      "why_it_stays_human": "a person owns this",
+      "ladder": { "manual": "manual b", "assisted": "assisted b", "autonomous": "autonomous b" },
+      "how_to_run": "run it b"
+    },
+    "job-c": {
+      "name": "Job C",
+      "what_it_does": "does c",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": { "manual": "", "assisted": "", "autonomous": "" },
+      "how_to_run": ""
+    },
+    "job-ghost": {
+      "name": "Ghost Job",
+      "what_it_does": "does not exist in catalog.json",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": { "manual": "", "assisted": "", "autonomous": "" },
+      "how_to_run": ""
+    }
+  }
+}
