@@ -3,6 +3,28 @@
 > **Status:** Proposed — vocabulary decided, implementation not started
 > **Prerequisites:** `docs/AGENT-TAXONOMY.md` (decision record, resolved 2026-08-05)
 > **Out of scope:** the hiring flow (follow-on epic, not scoped here) and the `public.agents` rename (separate future epic, tracked in `AGENTS.md`)
+> **Must ship before:** `epics/software-dev-department/` — see below
+
+---
+
+## Sequencing: this epic blocks `software-dev-department`
+
+Found during a pre-flight audit (2026-08-05); neither epic referenced the
+other when written. Both write the **same four files** — `catalog.json`,
+`copy.es.json`, `copy.en.json`, and `scripts/validate-autonomy-catalog.mjs`:
+
+| | This epic (PRP 01) | `software-dev` (PRPs 01–02) |
+|---|---|---|
+| `catalog.json` | renames `skills[]` → `blueprints[]`, `jobs[].skills[]` → scalar `blueprint` | adds an 8th department, **24 jobs, 12 skills** |
+| `copy.{es,en}.json` | renames the `skills{}` dict | adds 24 job + 12 skill entries |
+| validator | rewrites every `skill`-named rule and counter | must raise its frozen `BUSINESS_EXPECTED` totals |
+
+Running `software-dev` first means authoring 12 skills and 24 jobs into a
+schema that is about to be renamed — this epic would then migrate 90 skills
+instead of 78, and that fresh content gets rewritten weeks after it lands.
+Running this epic first lets `software-dev` author `blueprints[]` natively.
+Same total work, minus a migration. **`software-dev` PRPs 01–02 must be
+rebased onto blueprint vocabulary after this epic ships.**
 
 ---
 

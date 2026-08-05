@@ -17,11 +17,27 @@ presenting itself as fact).
 
 ## Ground truth (verified against the real files, 2026-08-05)
 
-- `src/features/autonomy/data/index.ts` exports a `Skill` type (confirmed via
-  `import type { Catalog, Skill } from '../data'` in
-  `match-skill-coverage.ts`), plus a data-lookup surface that includes
-  `getJobsBySkill` per `docs/AGENT-TAXONOMY.md` §6 — audit the file's full
-  export list when this PRP runs, this document doesn't re-derive it.
+- `src/features/autonomy/data/index.ts` — the full `skill`-named surface,
+  enumerated by reading the file (2026-08-05), not hedged:
+
+  | Symbol | Line | Kind |
+  |---|---|---|
+  | `Skill` | 39 | exported interface |
+  | `Catalog.getSkill(id, locale?)` | 155 | interface method |
+  | `Catalog.getSkills(locale?)` | 156 | interface method |
+  | `Catalog.getJobsBySkill(skillId, locale?)` | 157 | interface method |
+  | `Job.skill_names: string[]` | 64 | **derived public field** |
+  | `buildSkill(id, locale)` | 192 | internal factory |
+
+  **`Job.skill_names` is the easy one to miss** — it's a derived display
+  field (`raw.skills.map(id => buildSkill(id, locale).name)`, line 239) with
+  four consumers outside the data layer:
+  `components/board/JobCard.tsx:81,83`, `components/board/JobDrawer.tsx:216,218`,
+  `lib/job-brief.ts:40-41` (the agent-facing brief text), and
+  `lib/suggest-links.ts:32` (tokenized for LinkPicker suggestions). Renaming
+  it to `blueprint_name` also flips it from array to scalar, since a job now
+  owns exactly one blueprint — check each consumer's `.length`/`.map()`/
+  `.join()` usage rather than a blind find-replace.
 - `src/features/autonomy/lib/match-skill-coverage.ts` exports
   `CoverageStatus` (`'deployed' | 'planned' | 'unfulfilled'`),
   `FulfillmentLink` (`kind: 'skill' | 'agent' | 'cron' | 'job'`),
@@ -31,21 +47,44 @@ presenting itself as fact).
 - `src/features/autonomy/components/skills/` has exactly 4 components:
   `SkillCard.tsx`, `SkillCoverageBadge.tsx`, `SkillsView.tsx`,
   `SkillDrawer.tsx`.
-- `src/messages/en.json` has `"skills"` keys in at least 5 places (line-grep
-  hits as of this writing: 164, 246, 252, 433, 1248) — **not all of them are
-  the autonomy catalog**. The hit at line 433 ("Available skills
-  (.claude/skills/)") belongs to the Artificial Brain's memory-skills
-  surface, unrelated to this rename. Confirm each hit's containing object
-  before touching it. Same audit needed in `es.json`.
+- `src/messages/{en,es}.json` each have **7** `"skills"` keys, not 5 — and
+  both files share identical line numbers, so one audit covers both. Resolved
+  to their JSON paths (2026-08-05), with the verdict per hit:
+
+  | Line | JSON path | Rename? |
+  |---|---|---|
+  | 164 | `deck.home.stats.skills` | ❌ daemon skills — leave |
+  | 246 | `capabilities.tabs.skills` | ❌ daemon skills — leave |
+  | 252 | `capabilities.skills` | ❌ daemon skills — leave |
+  | 433 | `chat.commandPalette.commands.skills` | ❌ leave |
+  | 1248 | `autonomy.nav.skills` | ✅ rename |
+  | 1254 | `autonomy.empty.skills` | ✅ rename |
+  | 1257 | `autonomy.skills` | ✅ rename — **the main object** |
+
+  Two corrections to an earlier draft of this PRP: the 5-hit list omitted
+  **1257, the very object being renamed**, plus 1254; and line 433 was
+  attributed to the Artificial Brain's `.claude/skills/` surface — its string
+  mentions that path but the key lives under `chat.commandPalette.commands`.
+  The conclusion was right (don't touch it), the reason wasn't.
+
+  The four ❌ rows are the payoff described in `docs/AGENT-TAXONOMY.md` §4:
+  after this epic they are the *only* remaining "skills" in the UI, and they
+  all correctly mean `daemon/skills/` capability packs.
 
 ## Detailed changes
 
 ### 1. Types and data layer (`src/features/autonomy/data/index.ts`)
 
+Per the enumerated table above — all six symbols, not just the first two:
+
 - `Skill` → `Blueprint`
+- `getSkill` → `getBlueprint`, `getSkills` → `getBlueprints`
 - `getJobsBySkill` → `getJobsByBlueprint`
-- Any other `*Skill*`-named export reading the catalog's renamed fields —
-  audit the full file, the list above isn't exhaustive.
+- `buildSkill` → `buildBlueprint` (internal, but keep it consistent)
+- `Job.skill_names: string[]` → `Job.blueprint_name: string | null` —
+  **array to scalar**, since PRP 01 makes `jobs[].blueprint` single-valued
+  and nullable for always-on jobs. Update all four consumers listed above;
+  `job-brief.ts` and `suggest-links.ts` both assume an array today.
 
 ### 2. Coverage library
 

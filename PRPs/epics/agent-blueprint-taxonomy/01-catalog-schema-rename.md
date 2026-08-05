@@ -21,7 +21,7 @@ currently carry two skills.
 
 ```json
 {
-  "schema_version": 1.0,
+  "schema_version": "1.0",
   "stages": [...],
   "departments": [{ "id": "sales", "color": "#FF9D5C" }, ...],
   "archetypes": [...],
@@ -103,7 +103,14 @@ co-ownership). Concretely:
   jobs, using the single-owner nominations from step 1 for the 7 affected.
   Always-on jobs keep the "nothing here" idiom the object already uses for
   `archetype: null` — propose `blueprint: null` rather than an empty string.
-- Bump `schema_version` to `1.1`.
+- Bump `schema_version` to `"1.1"`. **It is a JSON string, not a number**
+  (`typeof` confirms `"1.0"`, and `src/features/autonomy/data/index.ts:103`
+  types it `schema_version: string`) — writing a bare `1.1` typechecks as a
+  number and breaks that interface. Note also that **nothing in the app,
+  daemon, or validator reads this field** (the only `schema_version` readers
+  in the repo belong to draw3/canvas, a different subsystem), so the bump is
+  provenance for humans, not a runtime switch. Don't build migration logic
+  around it.
 
 ### 3. Rename the field in both copy files, per locale
 

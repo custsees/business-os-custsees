@@ -68,12 +68,17 @@ depending on how the original `check` was declared inline vs. named.)
 
 ### 2. `LinkPicker` component (app-side)
 
-- Whatever component backs the evidence-link picker on a job's drawer (per
-  `docs/AUTONOMY-MAP.md`'s "Linkage" section: "A job connects to a real
-  skill, agent, or cron via the `LinkPicker` component") gains two more
-  source types: `tool` (an MCP tool) and `api` (an API route). Locate the
-  actual component before starting — `docs/AUTONOMY-MAP.md` doesn't give its
-  file path, only its name.
+- `src/features/autonomy/components/board/LinkPicker.tsx` (located
+  2026-08-05, so this PRP no longer needs to hunt for it; its only consumer
+  is `board/JobDrawer.tsx`) gains two more source types: `tool` (an MCP tool)
+  and `api` (an API route).
+- The constraint name guessed in step 1 is **correct**: the original is
+  declared as an inline column check
+  (`linked_kind text check (...)`, `20260801000000_autonomy_map.sql:29`), and
+  Postgres auto-names those `<table>_<column>_check` — i.e.
+  `autonomy_job_state_linked_kind_check`. Verified by reading the migration;
+  the `drop constraint if exists` hedge can stay as belt-and-braces but is
+  not load-bearing.
 
 ### 3. Daemon: new `query_blueprints` tool + `query_jobs` extension
 

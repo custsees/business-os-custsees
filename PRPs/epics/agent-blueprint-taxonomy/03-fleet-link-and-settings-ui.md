@@ -63,6 +63,29 @@ Settings UI lives in `src/features/agents-admin/` — `AgentDetailModal.tsx`
 tools/skills/delegation editing here — `blueprint_ids` is one more field of
 the same shape (a multi-select array), not a new UI pattern.
 
+**⚠ These routes do not use `select('*')`.** `route.ts:26` reads an explicit
+column list:
+
+```
+.select('id, name, description, persona, model, effort, is_default, is_active,
+         tools, skills, can_delegate_to, visible_to_roles, avatar, color')
+```
+
+`mode` is already missing from it — the `agent_fleet_config.mode` column
+added by `autonomy-family-mode` PRP 06 never made it into this list, which
+`daemon/README.md` flags explicitly. Adding the migration alone is therefore
+**not enough**: a column absent from this list silently never reaches the UI,
+with no error anywhere. `blueprint_ids` needs adding in **three places per
+route**, not one:
+
+| File | Touch points |
+|---|---|
+| `route.ts` | the `.select()` list (~L26), the response mapper (~L47-53), the inline zod schema (~L74-77), the `.insert({…})` object (~L116-125) |
+| `[id]/route.ts` | the inline zod schema (~L12-17), the `if ('x' in parsed.data)` update guard (~L80-82) |
+
+Consider fixing `mode`'s omission in the same pass — it's the identical bug,
+one line, and leaving it means the next person rediscovers it.
+
 ## Detailed changes
 
 ### 1. Migration: `agent_fleet_config.blueprint_ids`
@@ -98,10 +121,20 @@ comment on column public.agent_fleet_config.blueprint_ids is
   (update): accept/persist `blueprint_ids` alongside the existing
   `tools`/`skills`/`can_delegate_to` array fields — same validation shape, no
   new pattern.
-- `src/lib/agent-fleet-validation.ts`: extend whatever schema validates the
-  create/update payload today with an optional `blueprint_ids: string[]`,
-  validated against the active catalog's known blueprint ids (business or
-  family, per the agent's `mode` if set).
+- **Payload validation does NOT live in `src/lib/agent-fleet-validation.ts`.**
+  That file (read 2026-08-05) exports only `fetchToolAllowlist`,
+  `unknownTools`, and `invalidDelegateTargets` — helpers, no schema. The zod
+  schemas are **inline in each route** (`route.ts:74-77`,
+  `[id]/route.ts:12-17`) and must both gain
+  `blueprint_ids: z.array(z.string()).nullable().optional()`, matching the
+  existing `tools`/`skills` field shape exactly.
+- A `unknownBlueprints(ids, catalog)` helper *does* belong in
+  `agent-fleet-validation.ts`, alongside `unknownTools` — but note the
+  asymmetry: `unknownTools` degrades to "accept everything" when the daemon
+  is unreachable (documented design goal — Settings stays usable with the
+  daemon down). The catalog is **local JSON with no network dependency**, so
+  a blueprint check can and should be strict, always. Don't copy the
+  graceful-degradation branch; it has no reason to exist here.
 
 ### 3. Settings UI (`src/features/agents-admin/`)
 
