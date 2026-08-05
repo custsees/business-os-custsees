@@ -3,7 +3,8 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { Search, X, Blocks, Filter, CheckCircle2, Clock, CircleDashed } from 'lucide-react'
-import { getSkills, getSkill, getDepartments, getSkillDepartment, type Skill, type Department } from '../../data'
+import type { Skill, Department } from '../../data'
+import { useCatalog } from '../../data/CatalogProvider'
 import type { DeckInventory } from '@/features/deck/types'
 import { useAutonomyState } from '../../hooks/useAutonomyState'
 import { useAutonomyParams } from '../../hooks/useAutonomyParams'
@@ -16,6 +17,7 @@ export function SkillsView() {
   const tCoverage = useTranslations('autonomy.skills.coverage')
   const rawLocale = useLocale()
   const locale = rawLocale === 'en' ? 'en' : 'es'
+  const catalog = useCatalog()
 
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedDeptId, setSelectedDeptId] = useState<string | null>(null)
@@ -25,7 +27,7 @@ export function SkillsView() {
   // drawer survives a reload/back-navigation the way ?job= already does on
   // the board.
   const { skill: skillParam, setParams } = useAutonomyParams()
-  const selectedSkill = skillParam ? (getSkill(skillParam, locale) ?? null) : null
+  const selectedSkill = skillParam ? (catalog.getSkill(skillParam, locale) ?? null) : null
 
   const { stateByJobId, canEdit } = useAutonomyState()
 
@@ -60,17 +62,17 @@ export function SkillsView() {
   // doesn't render a confident "Unfulfilled" for data it never saw.
   const hasInventory = inventory !== null
 
-  const allSkills = useMemo(() => getSkills(locale), [locale])
-  const departments = useMemo(() => getDepartments(locale), [locale])
+  const allSkills = useMemo(() => catalog.getSkills(locale), [catalog, locale])
+  const departments = useMemo(() => catalog.getDepartments(locale), [catalog, locale])
 
   // Precompute coverage matching for all skills
   const coverageMap = useMemo(() => {
     const map = new Map<string, SkillCoverageResult>()
     for (const skill of allSkills) {
-      map.set(skill.id, matchSkillCoverage(skill, inventory, stateByJobId))
+      map.set(skill.id, matchSkillCoverage(catalog, skill, inventory, stateByJobId))
     }
     return map
-  }, [allSkills, inventory, stateByJobId])
+  }, [catalog, allSkills, inventory, stateByJobId])
 
   // Calculate status counts
   const statusCounts = useMemo(() => {
@@ -96,7 +98,7 @@ export function SkillsView() {
 
       // Department filter
       if (selectedDeptId !== null) {
-        const dept = getSkillDepartment(skill.id, locale)
+        const dept = catalog.getSkillDepartment(skill.id, locale)
         if (selectedDeptId === 'general') {
           if (dept !== undefined) return false
         } else {
@@ -116,14 +118,14 @@ export function SkillsView() {
 
       return true
     })
-  }, [allSkills, coverageMap, selectedStatus, selectedDeptId, searchQuery, locale])
+  }, [catalog, allSkills, coverageMap, selectedStatus, selectedDeptId, searchQuery, locale])
 
   // Group filtered skills by department
   const groupedSkills = useMemo(() => {
     const map = new Map<string | 'general', { dept?: Department; skills: Skill[] }>()
 
     for (const skill of filteredSkills) {
-      const dept = getSkillDepartment(skill.id, locale)
+      const dept = catalog.getSkillDepartment(skill.id, locale)
       const key = dept ? dept.id : 'general'
 
       if (!map.has(key)) {
@@ -133,7 +135,7 @@ export function SkillsView() {
     }
 
     return Array.from(map.entries())
-  }, [filteredSkills, locale])
+  }, [catalog, filteredSkills, locale])
 
   return (
     <div className="space-y-6">

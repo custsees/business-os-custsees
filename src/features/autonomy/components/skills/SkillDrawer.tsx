@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useTranslations, useLocale } from 'next-intl'
 import { X, Sparkles, Layers, Briefcase, Bot, Wrench, Calendar, CheckCircle2, Clock, CircleDashed, ExternalLink, ArrowRight, Radar } from 'lucide-react'
 import type { Skill } from '../../data'
-import { getSkillDepartment, getJobsBySkill } from '../../data'
+import { useCatalog } from '../../data/CatalogProvider'
 import { useAutonomyState } from '../../hooks/useAutonomyState'
 import { useAutonomyParams } from '../../hooks/useAutonomyParams'
 import type { SkillCoverageResult } from '../../lib/match-skill-coverage'
@@ -35,10 +35,11 @@ export function SkillDrawer({ skill, coverage, hasInventory = true, onClose }: S
   const panelRef = useRef<HTMLDivElement>(null)
   const previouslyFocused = useRef<HTMLElement | null>(null)
 
+  const catalog = useCatalog()
   const { stateByJobId } = useAutonomyState()
   const { setParams } = useAutonomyParams()
-  const dept = getSkillDepartment(skill.id, locale)
-  const unlockedJobs = getJobsBySkill(skill.id, locale)
+  const dept = catalog.getSkillDepartment(skill.id, locale)
+  const unlockedJobs = catalog.getJobsBySkill(skill.id, locale)
 
   useEffect(() => {
     previouslyFocused.current = document.activeElement as HTMLElement
