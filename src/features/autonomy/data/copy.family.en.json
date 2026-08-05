@@ -126,9 +126,9 @@
       "requires": "[content pending — PRP 04]"
     },
     "grocery-list-builder": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Grocery list builder",
+      "description": "Turns the weekly menu into a shopping list, subtracting what's already in the pantry.",
+      "requires": "No API keys"
     },
     "home-maintenance-tracker": {
       "name": "Home maintenance tracker",
@@ -156,9 +156,9 @@
       "requires": "No API keys"
     },
     "meal-planner": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Meal planner",
+      "description": "Proposes the weekly menu based on what's in the pantry and what the family likes.",
+      "requires": "No API keys"
     },
     "medication-tracker": {
       "name": "[content pending — PRP 04]",
@@ -166,9 +166,9 @@
       "requires": "[content pending — PRP 04]"
     },
     "nutrition-tracker": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Nutrition tracker",
+      "description": "Reviews the weekly menu for missing variety or nutritional balance.",
+      "requires": "No API keys"
     },
     "packing-list-builder": {
       "name": "Packing list builder",
@@ -176,9 +176,9 @@
       "requires": "No API keys"
     },
     "pantry-inventory-tracker": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Pantry inventory tracker",
+      "description": "Tracks the pantry inventory from purchases, without manual entry.",
+      "requires": "No API keys"
     },
     "password-vault-manager": {
       "name": "Password vault manager",
@@ -196,9 +196,9 @@
       "requires": "[content pending — PRP 04]"
     },
     "recipe-curator": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Recipe curator",
+      "description": "Saves and tags the recipes the family actually cooks, ready for the next menu.",
+      "requires": "Artificial Brain configured (MEMORY_ROOT)"
     },
     "records-requester": {
       "name": "[content pending — PRP 04]",
@@ -551,100 +551,100 @@
       "how_to_run": ""
     },
     "food--weekly-meal-planning": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Weekly meal planning",
+      "what_it_does": "Deciding what to eat this week before hitting 6pm with no idea what to cook.",
+      "replaces": "Deciding dinner from scratch every night, already hungry.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Thinking through the week's menu from memory, never writing it down.",
+        "assisted": "An agent proposes a weekly menu based on what's on hand and what the family likes; someone tweaks it.",
+        "autonomous": "The week's menu builds itself, varying enough to not repeat the same thing every time."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Ask for the week's menu — today it's a conversation that starts from what's in the pantry."
     },
     "food--grocery-list-building": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Grocery list building",
+      "what_it_does": "Turning the week's menu into the exact list of what to buy.",
+      "replaces": "Wandering the store trying to remember what's missing at home.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Writing the grocery list from memory before heading out.",
+        "assisted": "An agent builds the list from the week's menu; someone checks it before going.",
+        "autonomous": "The list generates itself as soon as the menu's decided, subtracting what's already in the pantry."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Generated from the weekly menu and the pantry inventory already logged."
     },
     "food--pantry-inventory": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Pantry inventory",
+      "what_it_does": "Knowing what's in the pantry without having to open the cabinet and check.",
+      "replaces": "Buying something already there, or missing something that was needed, from not knowing what's on hand.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Eyeballing the cabinet every time the grocery list gets made.",
+        "assisted": "An agent tracks the pantry inventory from what's purchased; someone adjusts it as things get used.",
+        "autonomous": "The inventory updates itself with every purchase, with nobody keeping it by hand."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Built from what's bought at the store — every purchase updates the pantry on its own."
     },
     "food--recipe-curation": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Recipe curation",
+      "what_it_does": "Keeping the recipes the family actually cooks and likes, all in one place.",
+      "replaces": "Searching for the same recipe online every time because nobody saved it.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Saving stray recipes in browser bookmarks or screenshots.",
+        "assisted": "An agent saves the recipe when it's shared and tags it; someone decides if it stays in the rotation.",
+        "autonomous": "The recipes that keep getting repeated stay in the rotation on their own, with nobody having to curate them."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Share the recipe and ask for it to be saved in the Artificial Brain — it's there for the next weekly menu."
     },
     "food--nutrition-check-ins": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Nutrition check-ins",
+      "what_it_does": "Checking whether the week's menu is actually balanced, not just quick to make.",
+      "replaces": "Only noticing the week's eating has been off once it's already Friday.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Nobody checks the menu's balance on purpose; whatever's easy gets cooked.",
+        "assisted": "An agent reviews the week's menu and flags if it's missing variety; someone decides whether to adjust it.",
+        "autonomous": "The menu adjusts itself once it's repeated the same kind of meal for several days running."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Ask for a review of the already-built weekly menu — it flags patterns, it doesn't replace the family's own judgment."
     },
     "food--grocery-budget-tracking": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Grocery budget tracking",
+      "what_it_does": "Seeing how much is being spent on groceries this month against what was planned.",
+      "replaces": "Only finding out groceries cost more than expected once the statement shows up.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Keeping the grocery receipt and adding it up by hand at month's end.",
+        "assisted": "An agent tallies the month's grocery spend from the imported movements; someone checks it against the budget.",
+        "autonomous": "Grocery spend updates itself with every purchase and flags if it's running over budget."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Calculated from the grocery movements already categorized in Finances — ask for the summary via finance-analyst."
     },
     "food--meal-prep-scheduling": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Meal prep scheduling",
+      "what_it_does": "Blocking calendar time for batch-cooking the rest of the week's meals.",
+      "replaces": "Deciding to batch-cook and never finding the time to actually do it.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Trying to remember to set aside batch-cooking time, without ever putting it on a calendar.",
+        "assisted": "An agent suggests a time block for meal prep based on the week's menu; someone confirms it.",
+        "autonomous": "The meal-prep block schedules itself as soon as the week's menu is decided."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "As soon as the weekly menu is set, the meal-prep block gets added to the shared calendar."
     },
     "food--special-diet-tracking": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
-      "why_it_stays_human": "[content pending — PRP 04]",
+      "name": "Special diet tracking",
+      "what_it_does": "Making sure the menu respects an allergy, restriction, or medical diet for someone in the family.",
+      "replaces": "Finding out mid-dinner that a dish wasn't safe for someone.",
+      "why_it_stays_human": "What's safe to eat for someone with an allergy or a medical condition isn't a call that gets automated without a family member confirming it every time.",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "The family checks every menu item by hand against the person's restriction.",
+        "assisted": "An agent flags on the menu which dishes might conflict with the known restriction; the family confirms each one.",
+        "autonomous": "Never fully — confirming something's safe to eat for someone always stays with the family."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Before locking in the weekly menu, check each dish against the person's logged restriction."
     },
     "food--noticing-whats-off": {
       "name": "Noticing when someone's not eating well",

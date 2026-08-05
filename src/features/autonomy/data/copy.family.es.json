@@ -126,9 +126,9 @@
       "requires": "[contenido pendiente — PRP 04]"
     },
     "grocery-list-builder": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Constructor de listas del súper",
+      "description": "Convierte el menú semanal en lista de compras, restando lo que ya hay en la despensa.",
+      "requires": "Ninguna llave de API"
     },
     "home-maintenance-tracker": {
       "name": "Rastreador de mantenimiento del hogar",
@@ -156,9 +156,9 @@
       "requires": "Ninguna llave de API"
     },
     "meal-planner": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Planificador de comidas",
+      "description": "Propone el menú semanal según lo que hay en la despensa y lo que le gusta a la familia.",
+      "requires": "Ninguna llave de API"
     },
     "medication-tracker": {
       "name": "[contenido pendiente — PRP 04]",
@@ -166,9 +166,9 @@
       "requires": "[contenido pendiente — PRP 04]"
     },
     "nutrition-tracker": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Rastreador de nutrición",
+      "description": "Revisa el menú semanal buscando falta de variedad o de balance nutricional.",
+      "requires": "Ninguna llave de API"
     },
     "packing-list-builder": {
       "name": "Constructor de listas de empacado",
@@ -176,9 +176,9 @@
       "requires": "Ninguna llave de API"
     },
     "pantry-inventory-tracker": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Rastreador de inventario de despensa",
+      "description": "Lleva el inventario de despensa a partir de las compras, sin captura manual.",
+      "requires": "Ninguna llave de API"
     },
     "password-vault-manager": {
       "name": "Gestor del vault de contraseñas",
@@ -196,9 +196,9 @@
       "requires": "[contenido pendiente — PRP 04]"
     },
     "recipe-curator": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Curador de recetas",
+      "description": "Guarda y etiqueta las recetas que la familia de verdad cocina, listas para el próximo menú.",
+      "requires": "Cerebro Artificial configurado (MEMORY_ROOT)"
     },
     "records-requester": {
       "name": "[contenido pendiente — PRP 04]",
@@ -551,100 +551,100 @@
       "how_to_run": ""
     },
     "food--weekly-meal-planning": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Planeación semanal de comidas",
+      "what_it_does": "Decidir qué se va a comer esta semana antes de llegar a las 6pm sin saber qué cocinar.",
+      "replaces": "Decidir la cena cada noche desde cero, ya con hambre.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Pensar el menú de la semana de memoria, sin escribirlo en ningún lado.",
+        "assisted": "Un agente propone un menú semanal según lo que ya hay y lo que le gusta a la familia; alguien lo ajusta.",
+        "autonomous": "El menú de la semana se arma solo, variando lo suficiente para no repetir lo mismo siempre."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Pide el menú de la semana — hoy es una conversación que parte de lo que hay en la despensa."
     },
     "food--grocery-list-building": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Armado de lista del súper",
+      "what_it_does": "Convertir el menú de la semana en la lista exacta de qué comprar.",
+      "replaces": "Recorrer el súper tratando de recordar qué faltaba en casa.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Escribir la lista del súper de memoria antes de salir.",
+        "assisted": "Un agente arma la lista a partir del menú de la semana; alguien la revisa antes de ir.",
+        "autonomous": "La lista se genera sola en cuanto el menú queda decidido, restando lo que ya hay en la despensa."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Se genera a partir del menú semanal y del inventario de despensa ya registrado."
     },
     "food--pantry-inventory": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Inventario de despensa",
+      "what_it_does": "Saber qué hay en la despensa sin tener que abrir la alacena a revisar.",
+      "replaces": "Comprar algo que ya había, o no comprar algo que hacía falta, por no saber qué había en casa.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Revisar la alacena a ojo cada vez que se hace la lista del súper.",
+        "assisted": "Un agente lleva el inventario de despensa a partir de lo que se compra; alguien lo ajusta cuando algo se usa.",
+        "autonomous": "El inventario se actualiza solo con cada compra, sin que nadie tenga que llevarlo a mano."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Se arma a partir de lo que se compra en el súper — cada compra actualiza la despensa sola."
     },
     "food--recipe-curation": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Curaduría de recetas",
+      "what_it_does": "Guardar las recetas que de verdad se cocinan y le gustan a la familia, en un solo lugar.",
+      "replaces": "Buscar la misma receta en internet cada vez porque nadie la guardó.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Guardar recetas sueltas en marcadores del navegador o capturas de pantalla.",
+        "assisted": "Un agente guarda la receta cuando se le comparte y la etiqueta; alguien decide si se queda en la rotación.",
+        "autonomous": "Las recetas que más se repiten se quedan solas en la rotación, sin que nadie tenga que curarlas."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Comparte la receta y pide que se guarde en el Cerebro Artificial — queda ahí para el próximo menú semanal."
     },
     "food--nutrition-check-ins": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Revisiones de nutrición",
+      "what_it_does": "Ver si el menú de la semana está balanceado, no solo si es rápido de hacer.",
+      "replaces": "Notar que se ha comido mal toda la semana hasta que ya es viernes.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Nadie revisa el balance del menú a propósito; se cocina lo que es fácil.",
+        "assisted": "Un agente revisa el menú de la semana y señala si falta variedad; alguien decide si ajustarlo.",
+        "autonomous": "El menú se ajusta solo cuando lleva varios días repitiendo el mismo tipo de comida."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Pide la revisión del menú de la semana ya armado — señala patrones, no reemplaza el criterio de la familia."
     },
     "food--grocery-budget-tracking": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Seguimiento del presupuesto del súper",
+      "what_it_does": "Ver cuánto se está gastando en súper este mes contra lo planeado.",
+      "replaces": "Descubrir que el súper costó más de lo pensado hasta ver el estado de cuenta.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Guardar el ticket del súper y sumarlo a mano al final del mes.",
+        "assisted": "Un agente suma el gasto de súper del mes según los movimientos importados; alguien lo compara contra el presupuesto.",
+        "autonomous": "El gasto de súper se actualiza solo con cada compra y avisa si se está pasando del presupuesto."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Se calcula a partir de los movimientos de súper ya categorizados en Finanzas — pide el resumen con finance-analyst."
     },
     "food--meal-prep-scheduling": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Programación de meal prep",
+      "what_it_does": "Marcar en el calendario cuándo toca cocinar en lote para el resto de la semana.",
+      "replaces": "Decidir cocinar en lote y nunca encontrar el momento para hacerlo.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Tratar de acordarse de apartar tiempo para cocinar en lote, sin ponerlo en ningún calendario.",
+        "assisted": "Un agente sugiere un bloque de tiempo para meal prep según el menú de la semana; alguien lo confirma.",
+        "autonomous": "El bloque de meal prep se agenda solo en cuanto el menú de la semana queda decidido."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "En cuanto el menú semanal queda listo, el bloque de meal prep se agrega al calendario compartido."
     },
     "food--special-diet-tracking": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
-      "why_it_stays_human": "[contenido pendiente — PRP 04]",
+      "name": "Seguimiento de dietas especiales",
+      "what_it_does": "Asegurarse de que el menú respete una alergia, restricción o dieta médica de alguien en la familia.",
+      "replaces": "Descubrir a media cena que un platillo no era seguro para alguien.",
+      "why_it_stays_human": "Qué es seguro comer para alguien con una alergia o una condición médica no es una decisión que se pueda automatizar sin que alguien de la familia lo confirme cada vez.",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "La familia revisa cada platillo del menú a mano contra la restricción de la persona.",
+        "assisted": "Un agente marca en el menú qué platillos podrían chocar con la restricción conocida; la familia confirma cada uno.",
+        "autonomous": "Nunca del todo — confirmar que algo es seguro de comer para alguien se queda siempre con la familia."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Antes de fijar el menú semanal, revisa cada platillo contra la restricción registrada de la persona."
     },
     "food--noticing-whats-off": {
       "name": "Notar cuando alguien no está comiendo bien",
