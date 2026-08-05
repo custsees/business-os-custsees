@@ -61,9 +61,9 @@
       "requires": "[contenido pendiente — PRP 04]"
     },
     "appointment-scheduler": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Programador de citas médicas",
+      "description": "Coordina horarios disponibles y agrega la cita confirmada al calendario compartido.",
+      "requires": "Ninguna llave de API"
     },
     "bill-pay-scheduler": {
       "name": "Programador de pagos fijos",
@@ -141,9 +141,9 @@
       "requires": "Ninguna llave de API"
     },
     "insurance-claims-tracker": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Rastreador de reclamos de seguro",
+      "description": "Lleva el estado de cada reclamo de seguro médico y avisa si algo se atora.",
+      "requires": "Ninguna llave de API"
     },
     "itinerary-builder": {
       "name": "Constructor de itinerarios",
@@ -161,9 +161,9 @@
       "requires": "Ninguna llave de API"
     },
     "medication-tracker": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Rastreador de medicamentos",
+      "description": "Arma recordatorios de dosis y calcula cuándo hace falta resurtir cada medicamento.",
+      "requires": "Ninguna llave de API"
     },
     "nutrition-tracker": {
       "name": "Rastreador de nutrición",
@@ -191,9 +191,9 @@
       "requires": "[contenido pendiente — PRP 04]"
     },
     "provider-directory-manager": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Gestor del directorio de médicos",
+      "description": "Guarda el contacto de cada médico de la familia y lo mantiene a la mano.",
+      "requires": "Cerebro Artificial configurado (MEMORY_ROOT)"
     },
     "recipe-curator": {
       "name": "Curador de recetas",
@@ -201,9 +201,9 @@
       "requires": "Cerebro Artificial configurado (MEMORY_ROOT)"
     },
     "records-requester": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Solicitador de expedientes",
+      "description": "Arma la carta de solicitud de expediente médico para un consultorio anterior.",
+      "requires": "Ninguna llave de API"
     },
     "reminder-dispatcher": {
       "name": "Despachador de recordatorios",
@@ -241,9 +241,9 @@
       "requires": "Ninguna llave de API"
     },
     "symptom-logger": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Registrador de síntomas",
+      "description": "Arma la línea de tiempo de un síntoma según se va reportando, lista para la próxima cita.",
+      "requires": "Ninguna llave de API"
     },
     "tax-document-organizer": {
       "name": "Organizador de documentos fiscales",
@@ -695,100 +695,100 @@
       "how_to_run": ""
     },
     "health--appointment-scheduling": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Agendado de citas médicas",
+      "what_it_does": "Coordinar y confirmar citas médicas de todos en la familia, y ponerlas en el calendario.",
+      "replaces": "Llamar al consultorio, esperar en línea y luego acordarse de apuntar la cita en algún lado.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Llamar a cada consultorio y anotar la cita en el calendario personal de quien llamó.",
+        "assisted": "Un agente propone horarios disponibles y arma el recordatorio; alguien confirma la cita con el consultorio.",
+        "autonomous": "La cita queda en el calendario compartido en cuanto se confirma, sin que nadie la vuelva a anotar."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Una vez confirmada la cita, se agrega al calendario compartido con el script agent-event.py."
     },
     "health--medication-reminders": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Recordatorios de medicamentos",
+      "what_it_does": "Avisar a la hora de tomar cada medicamento, sin que nadie tenga que llevar la cuenta.",
+      "replaces": "Confiar en la memoria para saber si ya se tomó la dosis del día.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Acordarse solo, o poner una alarma que a veces se ignora.",
+        "assisted": "Un agente arma el recordatorio según la receta que se le comparte; alguien confirma el horario.",
+        "autonomous": "El recordatorio llega solo a la hora correcta, todos los días, sin que nadie lo reconfigure."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Comparte la receta y el horario — el recordatorio se agrega al calendario compartido como evento recurrente."
     },
     "health--symptom-logging": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Registro de síntomas",
+      "what_it_does": "Anotar cuándo empezó un síntoma y cómo ha cambiado, para no llegar al doctor sin ese dato.",
+      "replaces": "Tratar de recordar, ya en el consultorio, desde cuándo empezó el síntoma.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Nadie anota nada; se intenta recordar de memoria en la cita.",
+        "assisted": "Un agente arma la línea de tiempo del síntoma con lo que se le va contando; alguien la revisa antes de la cita.",
+        "autonomous": "La línea de tiempo se arma sola conforme se reportan los síntomas, lista para cualquier cita."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Cuenta el síntoma según va pasando y pide que se guarde la línea de tiempo — útil para la próxima cita."
     },
     "health--insurance-claims-tracking": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Seguimiento de reclamos de seguro",
+      "what_it_does": "Saber en qué va cada reclamo de seguro médico, sin llamar a preguntar.",
+      "replaces": "Perder de vista un reclamo hasta que ya pasó el plazo para reclamarlo.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Llevar los reclamos de memoria o en una carpeta de papel.",
+        "assisted": "Un agente lleva el estado de cada reclamo según lo que se le reporta; alguien decide si hay que insistir.",
+        "autonomous": "El estado del reclamo se actualiza solo y avisa si algo se está atorando más de lo normal."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Registra cada reclamo con su número y fecha, y pide el estado cuando haga falta dar seguimiento."
     },
     "health--provider-directory": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Directorio de médicos",
+      "what_it_does": "Tener a la mano el médico, teléfono y última visita de cada especialista de la familia.",
+      "replaces": "Buscar el teléfono del pediatra cada vez que se necesita, porque nadie lo guardó.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Buscar el contacto del médico desde cero cada vez que hace falta.",
+        "assisted": "Un agente guarda el contacto del médico cuando se le comparte; alguien lo revisa después.",
+        "autonomous": "El directorio se actualiza solo con cada cita nueva, sin que nadie lo mantenga a mano."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Comparte el contacto del médico una vez y pide que se guarde en el Cerebro Artificial — queda a la mano para siempre."
     },
     "health--records-requests": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Solicitud de expedientes médicos",
+      "what_it_does": "Pedir el expediente médico a un consultorio anterior cuando se cambia de médico.",
+      "replaces": "Empezar el historial médico desde cero con cada médico nuevo.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Llamar al consultorio anterior y esperar a que manden el expediente por su cuenta.",
+        "assisted": "Un agente arma la carta de solicitud del expediente; alguien la firma y la envía.",
+        "autonomous": "La solicitud se arma y se envía sola en cuanto se registra un cambio de médico."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Pide la carta de solicitud del expediente con el nombre del consultorio anterior — se firma y se envía a mano."
     },
     "health--refill-tracking": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Seguimiento de resurtido de recetas",
+      "what_it_does": "Avisar antes de que se acabe un medicamento de uso continuo, para resurtir a tiempo.",
+      "replaces": "Descubrir que ya no quedan pastillas justo cuando toca tomar la dosis.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Contar las pastillas que quedan de vez en cuando, a ojo.",
+        "assisted": "Un agente calcula cuándo se va a acabar según la dosis y avisa con tiempo; alguien pide el resurtido.",
+        "autonomous": "El aviso de resurtido sale solo, con tiempo suficiente antes de que se acabe el medicamento."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Se calcula a partir del recordatorio de medicamento ya configurado — avisa unos días antes de que se termine."
     },
     "health--care-decision-prep": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
-      "why_it_stays_human": "[contenido pendiente — PRP 04]",
+      "name": "Preparación de decisiones de salud",
+      "what_it_does": "Juntar toda la información antes de una decisión médica importante — segunda opinión, cirugía, tratamiento.",
+      "replaces": "Decidir un tratamiento importante en el consultorio, sin haber comparado opciones antes.",
+      "why_it_stays_human": "Una decisión médica importante depende de valores y circunstancias de esta familia que ningún resumen puede decidir por ella.",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "La decisión se toma en el momento, con la información que se tenga a mano en ese instante.",
+        "assisted": "Un agente junta el historial relevante y las preguntas que vale la pena hacer antes de la cita; la familia decide.",
+        "autonomous": "Nunca del todo — una decisión médica importante se queda siempre con la familia, sin importar cuánta información se junte."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Pide el resumen del historial médico relevante antes de la cita — la decisión en sí sigue siendo de la familia."
     },
     "health--sensing-somethings-wrong": {
       "name": "Sentir cuando alguien no está bien",

@@ -61,9 +61,9 @@
       "requires": "[content pending — PRP 04]"
     },
     "appointment-scheduler": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Appointment scheduler",
+      "description": "Coordinates available times and adds the confirmed appointment to the shared calendar.",
+      "requires": "No API keys"
     },
     "bill-pay-scheduler": {
       "name": "Bill pay scheduler",
@@ -141,9 +141,9 @@
       "requires": "No API keys"
     },
     "insurance-claims-tracker": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Insurance claims tracker",
+      "description": "Tracks each insurance claim's status and flags when something's stuck.",
+      "requires": "No API keys"
     },
     "itinerary-builder": {
       "name": "Itinerary builder",
@@ -161,9 +161,9 @@
       "requires": "No API keys"
     },
     "medication-tracker": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Medication tracker",
+      "description": "Builds dose reminders and calculates when each medication needs a refill.",
+      "requires": "No API keys"
     },
     "nutrition-tracker": {
       "name": "Nutrition tracker",
@@ -191,9 +191,9 @@
       "requires": "[content pending — PRP 04]"
     },
     "provider-directory-manager": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Provider directory manager",
+      "description": "Saves each family doctor's contact info and keeps it on hand.",
+      "requires": "Artificial Brain configured (MEMORY_ROOT)"
     },
     "recipe-curator": {
       "name": "Recipe curator",
@@ -201,9 +201,9 @@
       "requires": "Artificial Brain configured (MEMORY_ROOT)"
     },
     "records-requester": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Records requester",
+      "description": "Drafts the medical records request letter for a previous office.",
+      "requires": "No API keys"
     },
     "reminder-dispatcher": {
       "name": "Reminder dispatcher",
@@ -241,9 +241,9 @@
       "requires": "No API keys"
     },
     "symptom-logger": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Symptom logger",
+      "description": "Builds a symptom's timeline as it's reported, ready for the next appointment.",
+      "requires": "No API keys"
     },
     "tax-document-organizer": {
       "name": "Tax document organizer",
@@ -695,100 +695,100 @@
       "how_to_run": ""
     },
     "health--appointment-scheduling": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Appointment scheduling",
+      "what_it_does": "Coordinating and confirming everyone's medical appointments, and putting them on the calendar.",
+      "replaces": "Calling the office, waiting on hold, and then remembering to write the appointment down somewhere.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Calling each office and jotting the appointment into whoever called's personal calendar.",
+        "assisted": "An agent proposes available times and drafts the reminder; someone confirms the appointment with the office.",
+        "autonomous": "The appointment lands in the shared calendar as soon as it's confirmed, with nobody re-entering it."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Once the appointment's confirmed, it gets added to the shared calendar via the agent-event.py script."
     },
     "health--medication-reminders": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Medication reminders",
+      "what_it_does": "Flagging when it's time to take each medication, without anyone having to keep track.",
+      "replaces": "Relying on memory to know whether today's dose already happened.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Remembering on their own, or setting an alarm that sometimes gets ignored.",
+        "assisted": "An agent builds the reminder from the prescription shared with it; someone confirms the schedule.",
+        "autonomous": "The reminder shows up on its own at the right time, every day, without anyone reconfiguring it."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Share the prescription and schedule — the reminder gets added to the shared calendar as a recurring event."
     },
     "health--symptom-logging": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Symptom logging",
+      "what_it_does": "Logging when a symptom started and how it's changed, so the doctor's visit isn't missing that context.",
+      "replaces": "Trying to remember, already in the office, when the symptom actually started.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Nobody logs anything; it gets recalled from memory at the appointment.",
+        "assisted": "An agent builds a timeline of the symptom from what it's told; someone reviews it before the appointment.",
+        "autonomous": "The timeline builds itself as symptoms get reported, ready for any appointment."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Report the symptom as it happens and ask for the timeline to be kept — useful for the next appointment."
     },
     "health--insurance-claims-tracking": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Insurance claims tracking",
+      "what_it_does": "Knowing where each insurance claim stands, without calling to ask.",
+      "replaces": "Losing track of a claim until the window to dispute it has already closed.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Tracking claims from memory or in a paper folder.",
+        "assisted": "An agent tracks each claim's status from what it's told; someone decides whether to push back.",
+        "autonomous": "The claim's status updates itself and flags when something's stuck longer than it should be."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Log each claim with its number and date, and ask for the status whenever a follow-up's needed."
     },
     "health--provider-directory": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Provider directory",
+      "what_it_does": "Having each specialist's contact info and last visit date on hand for the whole family.",
+      "replaces": "Searching for the pediatrician's number every time it's needed, because nobody saved it.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Looking up the doctor's contact from scratch every time it's needed.",
+        "assisted": "An agent saves the doctor's contact when it's shared; someone checks it over afterward.",
+        "autonomous": "The directory updates itself with every new appointment, with nobody maintaining it by hand."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Share the doctor's contact once and ask for it to be saved in the Artificial Brain — it's on hand from then on."
     },
     "health--records-requests": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Records requests",
+      "what_it_does": "Requesting medical records from a previous office when switching doctors.",
+      "replaces": "Starting the medical history from scratch with every new doctor.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Calling the old office and waiting for them to send the records on their own.",
+        "assisted": "An agent drafts the records request letter; someone signs and sends it.",
+        "autonomous": "The request drafts and sends itself as soon as a doctor change is logged."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Ask for the records request letter with the previous office's name — it gets signed and sent by hand."
     },
     "health--refill-tracking": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Refill tracking",
+      "what_it_does": "Flagging before an ongoing medication runs out, so it gets refilled in time.",
+      "replaces": "Discovering there are no pills left right when the dose is due.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Eyeballing the pill count every so often.",
+        "assisted": "An agent calculates when it'll run out based on the dose and flags it early; someone requests the refill.",
+        "autonomous": "The refill alert fires on its own, with enough lead time before the medication runs out."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Calculated from the medication reminder already set up — flags a few days before it runs out."
     },
     "health--care-decision-prep": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
-      "why_it_stays_human": "[content pending — PRP 04]",
+      "name": "Care decision prep",
+      "what_it_does": "Pulling together all the information before a major medical decision — a second opinion, surgery, treatment.",
+      "replaces": "Deciding on a major treatment right there in the office, without having compared options beforehand.",
+      "why_it_stays_human": "A major medical decision depends on this family's own values and circumstances, which no summary can decide for it.",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "The decision gets made on the spot, with whatever information happens to be at hand.",
+        "assisted": "An agent pulls together the relevant history and questions worth asking before the appointment; the family decides.",
+        "autonomous": "Never fully — a major medical decision always stays with the family, no matter how much information gets gathered."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Ask for the relevant medical history summary before the appointment — the decision itself stays with the family."
     },
     "health--sensing-somethings-wrong": {
       "name": "Sensing when someone's not okay",
