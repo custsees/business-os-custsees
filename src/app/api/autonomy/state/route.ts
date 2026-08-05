@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { getUserRole } from '@/lib/auth-utils'
 import { getModuleState } from '@/lib/modules'
-import { getJob } from '@/features/autonomy/data'
+import { getActiveCatalog } from '@/features/autonomy/data/server'
 import type { AutonomyJobState } from '@/features/autonomy/types'
 
 /**
@@ -130,8 +130,12 @@ export async function PATCH(request: NextRequest) {
   const { jobId, status, notes, selfReported, link, unlink, projectId } = parsed.data
 
   // Catalog-id validation: the guard that keeps the events table meaningful
-  // (PRP 04) — an unknown id is rejected, never silently upserted.
-  if (!getJob(jobId)) {
+  // (PRP 04) — an unknown id is rejected, never silently upserted. Resolved
+  // against the ACTIVE catalog (autonomy-family-mode PRP 01) so a family job
+  // id is accepted only while family mode is active, and vice versa — this
+  // is what makes PRP 05's per-catalog state scoping trustworthy.
+  const catalog = await getActiveCatalog()
+  if (!catalog.getJob(jobId)) {
     return NextResponse.json({ error: `Unknown job id: ${jobId}` }, { status: 400 })
   }
 
