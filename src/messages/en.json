@@ -1366,6 +1366,7 @@
         "live": "Live"
       },
       "searchPlaceholder": "Search jobs…",
+      "noDepartments": "The active catalog has no departments configured. This is a data problem, not an empty board.",
       "alwaysOnBand": "Always on · no stage",
       "ladderTitle": "From manual to autonomous",
       "now": "Now",
@@ -1420,8 +1421,16 @@
       "zoomOut": "Zoom Out / Rise",
       "resetView": "Reset view",
       "resetLabel": "Reset",
-      "knowledgeBaseLabel": "Knowledge Base",
-      "knowledgeBaseHint": "The starting point — every department builds on this base"
+      "knowledgeBase": {
+        "business": {
+          "label": "Knowledge Base",
+          "hint": "The starting point — every department builds on this base"
+        },
+        "family": {
+          "label": "Artificial Brain",
+          "hint": "The starting point — the shared memory every household department builds on"
+        }
+      }
     }
   },
   "cerebro": {

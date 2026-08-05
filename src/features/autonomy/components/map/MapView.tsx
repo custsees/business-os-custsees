@@ -16,14 +16,14 @@ export function MapView() {
   const locale = useLocale() === 'en' ? 'en' : 'es'
   const catalog = useCatalog()
   const toast = useToast()
+  const departments = catalog.getDepartments(locale)
 
   const containerRef = useRef<HTMLDivElement>(null)
-  const engine = useMapEngine(containerRef)
+  const engine = useMapEngine(departments.length, containerRef)
   const { job: selectedJobId, setParams } = useAutonomyParams()
   const { stateByJobId, canEdit, setStatus, setNotes, setLink, clearLink } = useAutonomyState()
 
   const drawerJob = selectedJobId ? catalog.getJob(selectedJobId, locale) : null
-  const departments = catalog.getDepartments(locale)
   const drawerDept = drawerJob ? departments.find(d => d.id === drawerJob.department) : null
 
   // Attach non-passive wheel listener so browser page scrolling is

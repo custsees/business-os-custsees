@@ -1366,6 +1366,7 @@
         "live": "En vivo"
       },
       "searchPlaceholder": "Buscar trabajos…",
+      "noDepartments": "El catálogo activo no tiene departamentos configurados. Esto es un problema de datos, no un tablero vacío.",
       "alwaysOnBand": "Siempre activo · sin etapa",
       "ladderTitle": "De manual a autónomo",
       "now": "Ahora",
@@ -1420,8 +1421,16 @@
       "zoomOut": "Alejar / Volver",
       "resetView": "Restablecer vista",
       "resetLabel": "Restablecer",
-      "knowledgeBaseLabel": "Base de Conocimiento",
-      "knowledgeBaseHint": "El punto de partida — cada departamento se apoya en esta base"
+      "knowledgeBase": {
+        "business": {
+          "label": "Base de Conocimiento",
+          "hint": "El punto de partida — cada departamento se apoya en esta base"
+        },
+        "family": {
+          "label": "Cerebro Artificial",
+          "hint": "El punto de partida — la memoria compartida en la que se apoya cada departamento del hogar"
+        }
+      }
     }
   },
   "cerebro": {

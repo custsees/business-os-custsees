@@ -9,21 +9,24 @@ interface DepartmentHubProps {
   department: Department
   jobs: Job[]
   index: number
+  /** Live department count (autonomy-family-mode PRP 02) — replaces the
+   * hardcoded 7 the hub's angular step used to assume. */
+  deptCount: number
   wheelA: number
   onDive: (index: number) => void
   onSelectJob?: (jobId: string) => void
 }
 
-const W_STEP = 360 / 7
 const R_ROOT = 310
 const D = 410
 const SPAN = 110 * (Math.PI / 180)
 
-export function DepartmentHub({ department, jobs, index, wheelA, onDive, onSelectJob }: DepartmentHubProps) {
+export function DepartmentHub({ department, jobs, index, deptCount, wheelA, onDive, onSelectJob }: DepartmentHubProps) {
   const rawLocale = useLocale()
   const locale = rawLocale === 'en' ? 'en' : 'es'
   const tMap = useTranslations('autonomy.map')
   const catalog = useCatalog()
+  const W_STEP = 360 / deptCount
 
   const [labelOffset, setLabelOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 })
   const isDraggingRef = useRef(false)

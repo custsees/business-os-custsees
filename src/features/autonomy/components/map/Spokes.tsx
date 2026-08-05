@@ -1,26 +1,32 @@
 import { useTranslations } from 'next-intl'
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery'
+import { useCatalog } from '../../data/CatalogProvider'
 import { polarToCartesian } from './useMapEngine'
 
 interface SpokesProps {
   wheelA: number
+  /** Live department count (autonomy-family-mode PRP 02) — the webbing
+   * geometry follows this rather than a hardcoded 7. It happens to draw a
+   * heptagram at 7 departments; that shape isn't load-bearing at any other
+   * count, the connect-every-2nd-hub webbing pattern below works for any N. */
+  deptCount: number
 }
 
-const N = 7
-const W_STEP = 360 / N
 const R_ORBITS = [40, 160, 310, 470, 560]
 
-export function Spokes({ wheelA }: SpokesProps) {
+export function Spokes({ wheelA, deptCount }: SpokesProps) {
   const tMap = useTranslations('autonomy.map')
+  const catalog = useCatalog()
   // SVG spans 1600x1600, centered at 0,0
   const size = 1600
   const center = size / 2
+  const W_STEP = 360 / deptCount
 
   // The spec requires disabling particles when width < 700px (LOWFX)
   const isLowFx = useMediaQuery('(max-width: 700px)')
 
-  // Pre-calculate 7 primary hub positions for fractal heptagram webbing
-  const hubPositions = Array.from({ length: N }).map((_, i) => {
+  // Pre-calculate primary hub positions for the fractal webbing
+  const hubPositions = Array.from({ length: deptCount }).map((_, i) => {
     const deg = i * W_STEP
     const a = (deg * Math.PI) / 180
     return polarToCartesian(310, a)
@@ -57,10 +63,10 @@ export function Spokes({ wheelA }: SpokesProps) {
           />
         ))}
 
-        {/* Fractal Heptagram Inter-Hub Webbing (Connecting Hubs to form fractal mandala) */}
+        {/* Fractal Inter-Hub Webbing (Connecting Hubs to form fractal mandala) */}
         {hubPositions.map(([x1, y1], i) => {
-          const [x2, y2] = hubPositions[(i + 1) % N]
-          const [x3, y3] = hubPositions[(i + 2) % N]
+          const [x2, y2] = hubPositions[(i + 1) % deptCount]
+          const [x3, y3] = hubPositions[(i + 2) % deptCount]
           return (
             <g key={`web-${i}`}>
               <line
@@ -88,7 +94,7 @@ export function Spokes({ wheelA }: SpokesProps) {
         })}
 
         {/* Primary Radial Spokes */}
-        {Array.from({ length: N }).map((_, i) => {
+        {Array.from({ length: deptCount }).map((_, i) => {
           const deg = i * W_STEP
           const a = (deg * Math.PI) / 180
           const [x1, y1] = polarToCartesian(40, a)
@@ -132,22 +138,25 @@ export function Spokes({ wheelA }: SpokesProps) {
       </g>
     </svg>
 
-    {/* Company Knowledge Base — node zero. No single catalog job maps to
-        this concept (see PRP 02 §4), so it's a static labelled anchor
-        rather than a fake link into JobDrawer. The SVG glow above is purely
-        visual; this HTML overlay is what makes it hoverable and readable,
-        the same split every other map node uses (SVG for lines, HTML for
-        the interactive/labelled surface). */}
+    {/* Knowledge Base / Artificial Brain — node zero. No single catalog job
+        maps to this concept (see PRP 02 §4), so it's a static labelled
+        anchor rather than a fake link into JobDrawer. Wording depends on the
+        active catalog's mode (autonomy-family-mode PRP 02) — the family
+        wording points at the Artificial Brain, the household equivalent of
+        this "everything builds on this" anchor. The SVG glow above is
+        purely visual; this HTML overlay is what makes it hoverable and
+        readable, the same split every other map node uses (SVG for lines,
+        HTML for the interactive/labelled surface). */}
     <div
       className="pointer-events-auto absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 cursor-default rounded-full"
       style={{ width: 80, height: 80 }}
-      title={tMap('knowledgeBaseHint')}
+      title={tMap(`knowledgeBase.${catalog.mode}.hint`)}
       role="img"
-      aria-label={tMap('knowledgeBaseLabel')}
+      aria-label={tMap(`knowledgeBase.${catalog.mode}.label`)}
     />
     <div className="pointer-events-none absolute left-1/2 top-[56px] z-20 -translate-x-1/2 select-none whitespace-nowrap text-center">
       <span className="font-mono text-[9px] font-semibold uppercase tracking-widest text-muted">
-        {tMap('knowledgeBaseLabel')}
+        {tMap(`knowledgeBase.${catalog.mode}.label`)}
       </span>
     </div>
   </div>
