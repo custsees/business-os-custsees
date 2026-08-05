@@ -2,7 +2,7 @@
 // (mismo motivo que registry-core.ts: config.ts exige OPENCLAW_GATEWAY_TOKEN
 // sin default y falla al importarse sin él; config.ts necesita DEFAULT_MODEL
 // como su propio default, así que el ciclo solo se rompe si este archivo no
-// depende de config.ts). Ver PRPs/26-model-catalog-freshness.md.
+// depende de config.ts). Ver PRPs/completed/26-model-catalog-freshness.md.
 //
 // Este es el ÚNICO lugar del repo donde un id de modelo curado debería
 // escribirse a mano — model-discovery.ts añade lo que la API de Anthropic

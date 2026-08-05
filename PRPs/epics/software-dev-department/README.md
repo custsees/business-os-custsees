@@ -2,7 +2,7 @@
 
 > **Status:** Proposed Blueprint  
 > **Target Release:** Business OS v2.4  
-> **Prerequisites:** Autonomy Map Epic (`PRPs/completed/epics/autonomy-map/`), Multi-Agent Epic (`PRPs/completed/epics/multi-agent/`), Capabilities Hub (`PRPs/25-capabilities-hub.md`)
+> **Prerequisites:** Autonomy Map Epic (`PRPs/completed/epics/autonomy-map/`), Multi-Agent Epic (`PRPs/completed/epics/multi-agent/`), Capabilities Hub (`PRPs/completed/25-capabilities-hub.md`)
 
 ---
 
