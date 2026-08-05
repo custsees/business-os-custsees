@@ -37,7 +37,7 @@ export function SkyView({ wheelA, scaleA, onDive }: SkyViewProps) {
       className="absolute inset-0 origin-center"
       style={{ transform: `scale(${scaleA})` }}
     >
-      <Spokes wheelA={wheelA} />
+      <Spokes wheelA={wheelA} deptCount={data.length} />
 
       {data.map(({ dept, jobs }, index) => (
         <DepartmentHub
@@ -45,6 +45,7 @@ export function SkyView({ wheelA, scaleA, onDive }: SkyViewProps) {
           department={dept}
           jobs={jobs}
           index={index}
+          deptCount={data.length}
           wheelA={wheelA}
           onDive={onDive}
           onSelectJob={(jobId) => setParams({ job: jobId })}

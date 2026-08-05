@@ -1,10 +1,11 @@
 import { Cron } from 'croner'
 import { config } from '../config.js'
 import { log } from '../log.js'
+import { registry } from '../agent/registry.js'
 import { loadCronConfig, writeCronConfig } from './config.js'
 import { cronState } from './state.js'
 import { runJob, isRunning } from './run-job.js'
-import { cronJobSchema, telegramDestinations, type CronJobConfig, type ScheduleTask } from './types.js'
+import { cronJobSchema, telegramDestinations, matchesAutonomyMode, type CronJobConfig, type ScheduleTask } from './types.js'
 
 export type MutationResult =
   | { ok: true }
@@ -22,9 +23,19 @@ class Scheduler {
   start(): void {
     for (const job of loadCronConfig()) {
       this.jobs.set(job.id, job)
-      if (job.enabled) this.schedule(job)
+      if (this.shouldSchedule(job)) this.schedule(job)
     }
     log.info({ scheduled: this.crons.size, tz: config.CRON_TZ }, 'scheduler iniciado')
+  }
+
+  /**
+   * `enabled` (el toggle del usuario) Y el filtro de modo (autonomy-family-
+   * mode PRP 06) deben coincidir para que un job corra. `job.mode` ausente
+   * ⇒ corre en todos los modos — la regla de carry-over, satisfecha por
+   * omisión para los 5 crons de hoy, que no traen este campo.
+   */
+  private shouldSchedule(job: CronJobConfig): boolean {
+    return job.enabled && matchesAutonomyMode(job.mode, registry.getActiveAutonomyMode())
   }
 
   private schedule(job: CronJobConfig): void {
@@ -48,6 +59,13 @@ class Scheduler {
       const st = cronState.get(job.id)
       const cron = this.crons.get(job.id)
       const next = cron?.nextRun() ?? null
+      // Un job saltado por modo nunca tiene instancia de croner (next ya es
+      // null), pero sin este check mostraría status 'active' con next_run
+      // null — inconsistente. Tratado igual que 'paused' visualmente: no es
+      // el toggle del usuario, pero tampoco está corriendo ahora mismo, y
+      // cronState.paused en sí NUNCA se toca por esto (la pausa del usuario
+      // sobrevive intacta al flip, como pide la aceptación de PRP 06).
+      const modeSkipped = !matchesAutonomyMode(job.mode, registry.getActiveAutonomyMode())
       tasks.push({
         id: job.id,
         label: job.label,
@@ -55,10 +73,11 @@ class Scheduler {
         next_run: st.paused ? null : next ? next.toISOString() : null,
         last_run: st.lastRun,
         last_result: st.lastResult,
-        status: isRunning(job.id) ? 'running' : st.paused ? 'paused' : 'active',
+        status: isRunning(job.id) ? 'running' : (st.paused || modeSkipped) ? 'paused' : 'active',
         prompt: job.prompt,
         telegram: telegramDestinations(job),
         agentId: job.agentId,
+        mode: job.mode,
       })
     }
     return { tasks, tz: config.CRON_TZ }
@@ -99,11 +118,33 @@ class Scheduler {
     writeCronConfig([...this.jobs.values()])
   }
 
-  /** Para+quita la instancia croner de `id` si existe, luego la re-crea si `job.enabled`. */
+  /**
+   * Re-evalúa shouldSchedule() sobre los jobs YA cargados en memoria —
+   * arranca o para instancias de croner según haya cambiado, sin releer
+   * crons.json ni tocar cronState (autonomy-family-mode PRP 06). Llamado
+   * tras `registry.reload()` (POST /agents/reload) para que un flip de modo
+   * tome efecto de inmediato en vez de esperar a que ALGÚN job específico
+   * se cree/actualice. Deliberadamente no llama a persist() — nada del
+   * job cambió, solo si corre ahora mismo.
+   */
+  resyncMode(): void {
+    for (const job of this.jobs.values()) {
+      const isScheduled = this.crons.has(job.id)
+      const should = this.shouldSchedule(job)
+      if (should && !isScheduled) {
+        this.schedule(job)
+      } else if (!should && isScheduled) {
+        this.crons.get(job.id)?.stop()
+        this.crons.delete(job.id)
+      }
+    }
+  }
+
+  /** Para+quita la instancia croner de `id` si existe, luego la re-crea si corresponde (enabled + modo). */
   private reschedule(job: CronJobConfig): void {
     this.crons.get(job.id)?.stop()
     this.crons.delete(job.id)
-    if (job.enabled) this.schedule(job)
+    if (this.shouldSchedule(job)) this.schedule(job)
   }
 
   /** POST /schedule — crea un job nuevo. Id duplicado o schedule/campos inválidos ⇒ error, nada se persiste. */
@@ -123,7 +164,7 @@ class Scheduler {
     }
     this.jobs.set(job.id, job)
     this.persist()
-    if (job.enabled) this.schedule(job)
+    if (this.shouldSchedule(job)) this.schedule(job)
     log.info({ id: job.id }, 'cron job creado')
     return { ok: true }
   }

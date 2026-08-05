@@ -1,0 +1,1309 @@
+{
+  "schema_version": "1.0",
+  "stages": [
+    {
+      "wave": 1
+    },
+    {
+      "wave": 2
+    },
+    {
+      "wave": 3
+    },
+    {
+      "wave": 4
+    }
+  ],
+  "departments": [
+    {
+      "id": "home",
+      "color": "#FF9D5C"
+    },
+    {
+      "id": "money",
+      "color": "#FACC15"
+    },
+    {
+      "id": "food",
+      "color": "#5EEAD4"
+    },
+    {
+      "id": "health",
+      "color": "#FB7185"
+    },
+    {
+      "id": "care",
+      "color": "#A78BFA"
+    },
+    {
+      "id": "time",
+      "color": "#7DD3FC"
+    },
+    {
+      "id": "records",
+      "color": "#6366F1"
+    }
+  ],
+  "archetypes": [
+    "Care",
+    "Judgment",
+    "Memory",
+    "Values",
+    "Presence"
+  ],
+  "skills": [
+    "activity-coordinator",
+    "appointment-scheduler",
+    "bill-pay-scheduler",
+    "budget-analyst",
+    "calendar-consolidator",
+    "carpool-coordinator",
+    "cashflow-forecaster",
+    "contractor-vetter",
+    "debt-payoff-planner",
+    "device-inventory-tracker",
+    "digital-legacy-planner",
+    "document-organizer",
+    "elder-care-coordinator",
+    "gift-planner",
+    "grocery-list-builder",
+    "home-maintenance-tracker",
+    "home-project-planner",
+    "insurance-claims-tracker",
+    "itinerary-builder",
+    "local-events-finder",
+    "meal-planner",
+    "medication-tracker",
+    "nutrition-tracker",
+    "packing-list-builder",
+    "pantry-inventory-tracker",
+    "password-vault-manager",
+    "pet-care-scheduler",
+    "provider-directory-manager",
+    "recipe-curator",
+    "records-requester",
+    "reminder-dispatcher",
+    "repair-scheduler",
+    "school-calendar-tracker",
+    "seasonal-checklist-manager",
+    "statement-reader",
+    "subscription-tracker",
+    "supply-inventory-tracker",
+    "symptom-logger",
+    "tax-document-organizer",
+    "travel-planner",
+    "warranty-tracker"
+  ],
+  "jobs": [
+    {
+      "id": "home--repair-triage",
+      "department": "home",
+      "group": "Maintenance",
+      "autonomy": "assisted",
+      "wave": 1,
+      "stage": "Groundwork",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "repair-scheduler"
+      ],
+      "tools": [],
+      "icon": "Wrench"
+    },
+    {
+      "id": "home--contractor-shortlisting",
+      "department": "home",
+      "group": "Maintenance",
+      "autonomy": "assisted",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "contractor-vetter"
+      ],
+      "tools": [],
+      "icon": "Users"
+    },
+    {
+      "id": "home--repair-scheduling",
+      "department": "home",
+      "group": "Maintenance",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Handling",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "repair-scheduler"
+      ],
+      "tools": [],
+      "icon": "CalendarClock"
+    },
+    {
+      "id": "home--maintenance-calendar",
+      "department": "home",
+      "group": "Seasonal",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Groundwork",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "home-maintenance-tracker"
+      ],
+      "tools": [],
+      "icon": "CalendarDays"
+    },
+    {
+      "id": "home--seasonal-checklist-prep",
+      "department": "home",
+      "group": "Seasonal",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "seasonal-checklist-manager"
+      ],
+      "tools": [],
+      "icon": "Snowflake"
+    },
+    {
+      "id": "home--supply-reorder",
+      "department": "home",
+      "group": "Supplies",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Handling",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "supply-inventory-tracker"
+      ],
+      "tools": [],
+      "icon": "Package"
+    },
+    {
+      "id": "home--warranty-log",
+      "department": "home",
+      "group": "Supplies",
+      "autonomy": "assisted",
+      "wave": 4,
+      "stage": "Running Itself",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "supply-inventory-tracker"
+      ],
+      "tools": [],
+      "icon": "ShieldCheck"
+    },
+    {
+      "id": "home--project-planning",
+      "department": "home",
+      "group": "Maintenance",
+      "autonomy": "manual",
+      "wave": 4,
+      "stage": "Running Itself",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "home-project-planner"
+      ],
+      "tools": [],
+      "icon": "ClipboardCheck"
+    },
+    {
+      "id": "home--repair-or-pro-call",
+      "department": "home",
+      "group": "Judgment",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Judgment",
+      "skills": [],
+      "tools": [],
+      "icon": "Wrench"
+    },
+    {
+      "id": "home--house-history",
+      "department": "home",
+      "group": "Memory",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Memory",
+      "skills": [],
+      "tools": [],
+      "icon": "FileText"
+    },
+    {
+      "id": "home--home-standards",
+      "department": "home",
+      "group": "Values",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Values",
+      "skills": [],
+      "tools": [],
+      "icon": "Home"
+    },
+    {
+      "id": "home--being-there-for-repairs",
+      "department": "home",
+      "group": "Presence",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Presence",
+      "skills": [],
+      "tools": [],
+      "icon": "Users2"
+    },
+    {
+      "id": "money--statement-transcription",
+      "department": "money",
+      "group": "Statements",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Groundwork",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "statement-reader"
+      ],
+      "tools": [],
+      "icon": "FileScan"
+    },
+    {
+      "id": "money--budget-tracking",
+      "department": "money",
+      "group": "Budget",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Groundwork",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "budget-analyst"
+      ],
+      "tools": [],
+      "icon": "PiggyBank"
+    },
+    {
+      "id": "money--bill-reminders",
+      "department": "money",
+      "group": "Bills",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "bill-pay-scheduler"
+      ],
+      "tools": [],
+      "icon": "Receipt"
+    },
+    {
+      "id": "money--cashflow-forecast",
+      "department": "money",
+      "group": "Budget",
+      "autonomy": "assisted",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "cashflow-forecaster"
+      ],
+      "tools": [],
+      "icon": "TrendingUp"
+    },
+    {
+      "id": "money--debt-payoff-tracking",
+      "department": "money",
+      "group": "Budget",
+      "autonomy": "assisted",
+      "wave": 3,
+      "stage": "Handling",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "debt-payoff-planner"
+      ],
+      "tools": [],
+      "icon": "Scale"
+    },
+    {
+      "id": "money--tax-doc-organizing",
+      "department": "money",
+      "group": "Taxes",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Handling",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "tax-document-organizer"
+      ],
+      "tools": [],
+      "icon": "FileText"
+    },
+    {
+      "id": "money--tax-filing-prep",
+      "department": "money",
+      "group": "Taxes",
+      "autonomy": "manual",
+      "wave": 4,
+      "stage": "Running Itself",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "tax-document-organizer"
+      ],
+      "tools": [],
+      "icon": "FileBarChart"
+    },
+    {
+      "id": "money--spend-categorization",
+      "department": "money",
+      "group": "Statements",
+      "autonomy": "autonomous",
+      "wave": 4,
+      "stage": "Running Itself",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "statement-reader",
+        "budget-analyst"
+      ],
+      "tools": [],
+      "icon": "BarChart3"
+    },
+    {
+      "id": "money--financial-care-check-ins",
+      "department": "money",
+      "group": "Care",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Care",
+      "skills": [],
+      "tools": [],
+      "icon": "Heart"
+    },
+    {
+      "id": "money--financial-history",
+      "department": "money",
+      "group": "Memory",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Memory",
+      "skills": [],
+      "tools": [],
+      "icon": "FileText"
+    },
+    {
+      "id": "money--spending-values",
+      "department": "money",
+      "group": "Values",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Values",
+      "skills": [],
+      "tools": [],
+      "icon": "PiggyBank"
+    },
+    {
+      "id": "money--big-decision-presence",
+      "department": "money",
+      "group": "Presence",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Presence",
+      "skills": [],
+      "tools": [],
+      "icon": "Handshake"
+    },
+    {
+      "id": "food--weekly-meal-planning",
+      "department": "food",
+      "group": "Planning",
+      "autonomy": "assisted",
+      "wave": 1,
+      "stage": "Groundwork",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "meal-planner"
+      ],
+      "tools": [],
+      "icon": "Utensils"
+    },
+    {
+      "id": "food--grocery-list-building",
+      "department": "food",
+      "group": "Shopping",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Groundwork",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "grocery-list-builder"
+      ],
+      "tools": [],
+      "icon": "ShoppingCart"
+    },
+    {
+      "id": "food--pantry-inventory",
+      "department": "food",
+      "group": "Shopping",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "pantry-inventory-tracker"
+      ],
+      "tools": [],
+      "icon": "Package"
+    },
+    {
+      "id": "food--recipe-curation",
+      "department": "food",
+      "group": "Cooking",
+      "autonomy": "assisted",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "recipe-curator"
+      ],
+      "tools": [],
+      "icon": "BookOpen"
+    },
+    {
+      "id": "food--nutrition-check-ins",
+      "department": "food",
+      "group": "Cooking",
+      "autonomy": "assisted",
+      "wave": 3,
+      "stage": "Handling",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "nutrition-tracker"
+      ],
+      "tools": [],
+      "icon": "Apple"
+    },
+    {
+      "id": "food--grocery-budget-tracking",
+      "department": "food",
+      "group": "Shopping",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Handling",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "grocery-list-builder",
+        "budget-analyst"
+      ],
+      "tools": [],
+      "icon": "ShoppingCart"
+    },
+    {
+      "id": "food--meal-prep-scheduling",
+      "department": "food",
+      "group": "Planning",
+      "autonomy": "autonomous",
+      "wave": 4,
+      "stage": "Running Itself",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "meal-planner"
+      ],
+      "tools": [],
+      "icon": "CalendarClock"
+    },
+    {
+      "id": "food--special-diet-tracking",
+      "department": "food",
+      "group": "Cooking",
+      "autonomy": "manual",
+      "wave": 4,
+      "stage": "Running Itself",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "nutrition-tracker"
+      ],
+      "tools": [],
+      "icon": "Heart"
+    },
+    {
+      "id": "food--noticing-whats-off",
+      "department": "food",
+      "group": "Care",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Care",
+      "skills": [],
+      "tools": [],
+      "icon": "Heart"
+    },
+    {
+      "id": "food--cook-or-order-call",
+      "department": "food",
+      "group": "Judgment",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Judgment",
+      "skills": [],
+      "tools": [],
+      "icon": "Utensils"
+    },
+    {
+      "id": "food--food-values",
+      "department": "food",
+      "group": "Values",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Values",
+      "skills": [],
+      "tools": [],
+      "icon": "Apple"
+    },
+    {
+      "id": "food--being-at-the-table",
+      "department": "food",
+      "group": "Presence",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Presence",
+      "skills": [],
+      "tools": [],
+      "icon": "Users"
+    },
+    {
+      "id": "health--appointment-scheduling",
+      "department": "health",
+      "group": "Appointments",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Groundwork",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "appointment-scheduler"
+      ],
+      "tools": [],
+      "icon": "CalendarClock"
+    },
+    {
+      "id": "health--medication-reminders",
+      "department": "health",
+      "group": "Medication",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Groundwork",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "medication-tracker"
+      ],
+      "tools": [],
+      "icon": "Pill"
+    },
+    {
+      "id": "health--symptom-logging",
+      "department": "health",
+      "group": "Medication",
+      "autonomy": "assisted",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "symptom-logger"
+      ],
+      "tools": [],
+      "icon": "Syringe"
+    },
+    {
+      "id": "health--insurance-claims-tracking",
+      "department": "health",
+      "group": "Coverage",
+      "autonomy": "assisted",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "insurance-claims-tracker"
+      ],
+      "tools": [],
+      "icon": "ShieldCheck"
+    },
+    {
+      "id": "health--provider-directory",
+      "department": "health",
+      "group": "Appointments",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Handling",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "provider-directory-manager"
+      ],
+      "tools": [],
+      "icon": "Stethoscope"
+    },
+    {
+      "id": "health--records-requests",
+      "department": "health",
+      "group": "Coverage",
+      "autonomy": "assisted",
+      "wave": 3,
+      "stage": "Handling",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "records-requester"
+      ],
+      "tools": [],
+      "icon": "FileSearch"
+    },
+    {
+      "id": "health--refill-tracking",
+      "department": "health",
+      "group": "Medication",
+      "autonomy": "autonomous",
+      "wave": 4,
+      "stage": "Running Itself",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "medication-tracker"
+      ],
+      "tools": [],
+      "icon": "Pill"
+    },
+    {
+      "id": "health--care-decision-prep",
+      "department": "health",
+      "group": "Coverage",
+      "autonomy": "manual",
+      "wave": 4,
+      "stage": "Running Itself",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "insurance-claims-tracker"
+      ],
+      "tools": [],
+      "icon": "HeartPulse"
+    },
+    {
+      "id": "health--sensing-somethings-wrong",
+      "department": "health",
+      "group": "Care",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Care",
+      "skills": [],
+      "tools": [],
+      "icon": "HeartPulse"
+    },
+    {
+      "id": "health--doctor-or-wait-call",
+      "department": "health",
+      "group": "Judgment",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Judgment",
+      "skills": [],
+      "tools": [],
+      "icon": "Stethoscope"
+    },
+    {
+      "id": "health--medical-history",
+      "department": "health",
+      "group": "Memory",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Memory",
+      "skills": [],
+      "tools": [],
+      "icon": "FileText"
+    },
+    {
+      "id": "health--being-in-the-room",
+      "department": "health",
+      "group": "Presence",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Presence",
+      "skills": [],
+      "tools": [],
+      "icon": "Users"
+    },
+    {
+      "id": "care--school-calendar-tracking",
+      "department": "care",
+      "group": "School",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Groundwork",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "school-calendar-tracker"
+      ],
+      "tools": [],
+      "icon": "GraduationCap"
+    },
+    {
+      "id": "care--activity-signup-tracking",
+      "department": "care",
+      "group": "Activities",
+      "autonomy": "assisted",
+      "wave": 1,
+      "stage": "Groundwork",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "activity-coordinator"
+      ],
+      "tools": [],
+      "icon": "Backpack"
+    },
+    {
+      "id": "care--carpool-coordination",
+      "department": "care",
+      "group": "Activities",
+      "autonomy": "assisted",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "carpool-coordinator"
+      ],
+      "tools": [],
+      "icon": "Car"
+    },
+    {
+      "id": "care--pet-care-scheduling",
+      "department": "care",
+      "group": "Pets",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "pet-care-scheduler"
+      ],
+      "tools": [],
+      "icon": "PawPrint"
+    },
+    {
+      "id": "care--elder-check-in-tracking",
+      "department": "care",
+      "group": "Elders",
+      "autonomy": "assisted",
+      "wave": 3,
+      "stage": "Handling",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "elder-care-coordinator"
+      ],
+      "tools": [],
+      "icon": "Heart"
+    },
+    {
+      "id": "care--gift-occasion-tracking",
+      "department": "care",
+      "group": "Activities",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Handling",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "gift-planner"
+      ],
+      "tools": [],
+      "icon": "Gift"
+    },
+    {
+      "id": "care--school-comms-triage",
+      "department": "care",
+      "group": "School",
+      "autonomy": "assisted",
+      "wave": 4,
+      "stage": "Running Itself",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "school-calendar-tracker"
+      ],
+      "tools": [],
+      "icon": "Mail"
+    },
+    {
+      "id": "care--elder-appointment-coordination",
+      "department": "care",
+      "group": "Elders",
+      "autonomy": "manual",
+      "wave": 4,
+      "stage": "Running Itself",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "elder-care-coordinator"
+      ],
+      "tools": [],
+      "icon": "Users2"
+    },
+    {
+      "id": "care--who-needs-a-call",
+      "department": "care",
+      "group": "Care",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Care",
+      "skills": [],
+      "tools": [],
+      "icon": "Phone"
+    },
+    {
+      "id": "care--activity-tradeoffs",
+      "department": "care",
+      "group": "Judgment",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Judgment",
+      "skills": [],
+      "tools": [],
+      "icon": "Scale"
+    },
+    {
+      "id": "care--knowing-each-person",
+      "department": "care",
+      "group": "Memory",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Memory",
+      "skills": [],
+      "tools": [],
+      "icon": "Heart"
+    },
+    {
+      "id": "care--how-we-show-up",
+      "department": "care",
+      "group": "Values",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Values",
+      "skills": [],
+      "tools": [],
+      "icon": "Users2"
+    },
+    {
+      "id": "time--calendar-consolidation",
+      "department": "time",
+      "group": "Calendar",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Groundwork",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "calendar-consolidator"
+      ],
+      "tools": [
+        "Google Calendar"
+      ],
+      "icon": "CalendarClock"
+    },
+    {
+      "id": "time--local-events-digest",
+      "department": "time",
+      "group": "Events",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Groundwork",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "local-events-finder"
+      ],
+      "tools": [],
+      "icon": "Megaphone"
+    },
+    {
+      "id": "time--trip-planning",
+      "department": "time",
+      "group": "Travel",
+      "autonomy": "assisted",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "travel-planner"
+      ],
+      "tools": [],
+      "icon": "Plane"
+    },
+    {
+      "id": "time--itinerary-building",
+      "department": "time",
+      "group": "Travel",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "itinerary-builder"
+      ],
+      "tools": [],
+      "icon": "Luggage"
+    },
+    {
+      "id": "time--reminder-dispatch",
+      "department": "time",
+      "group": "Calendar",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Handling",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "reminder-dispatcher"
+      ],
+      "tools": [],
+      "icon": "Send"
+    },
+    {
+      "id": "time--packing-list-building",
+      "department": "time",
+      "group": "Travel",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Handling",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "packing-list-builder"
+      ],
+      "tools": [],
+      "icon": "Luggage"
+    },
+    {
+      "id": "time--trip-budgeting",
+      "department": "time",
+      "group": "Travel",
+      "autonomy": "assisted",
+      "wave": 4,
+      "stage": "Running Itself",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "travel-planner",
+        "budget-analyst"
+      ],
+      "tools": [],
+      "icon": "Wallet"
+    },
+    {
+      "id": "time--event-rsvp-tracking",
+      "department": "time",
+      "group": "Events",
+      "autonomy": "assisted",
+      "wave": 4,
+      "stage": "Running Itself",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "local-events-finder"
+      ],
+      "tools": [],
+      "icon": "Mail"
+    },
+    {
+      "id": "time--whats-worth-the-slot",
+      "department": "time",
+      "group": "Judgment",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Judgment",
+      "skills": [],
+      "tools": [],
+      "icon": "CalendarClock"
+    },
+    {
+      "id": "time--tradition-memory",
+      "department": "time",
+      "group": "Memory",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Memory",
+      "skills": [],
+      "tools": [],
+      "icon": "FileText"
+    },
+    {
+      "id": "time--time-values",
+      "department": "time",
+      "group": "Values",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Values",
+      "skills": [],
+      "tools": [],
+      "icon": "CalendarDays"
+    },
+    {
+      "id": "time--being-at-the-recital",
+      "department": "time",
+      "group": "Presence",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Presence",
+      "skills": [],
+      "tools": [],
+      "icon": "Users"
+    },
+    {
+      "id": "records--document-filing",
+      "department": "records",
+      "group": "Documents",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Groundwork",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "document-organizer"
+      ],
+      "tools": [],
+      "icon": "FileText"
+    },
+    {
+      "id": "records--password-vault-audit",
+      "department": "records",
+      "group": "Devices",
+      "autonomy": "assisted",
+      "wave": 1,
+      "stage": "Groundwork",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "password-vault-manager"
+      ],
+      "tools": [],
+      "icon": "KeyRound"
+    },
+    {
+      "id": "records--subscription-audit",
+      "department": "records",
+      "group": "Subscriptions",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "subscription-tracker"
+      ],
+      "tools": [],
+      "icon": "Receipt"
+    },
+    {
+      "id": "records--device-inventory",
+      "department": "records",
+      "group": "Devices",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "device-inventory-tracker"
+      ],
+      "tools": [],
+      "icon": "Smartphone"
+    },
+    {
+      "id": "records--warranty-doc-tracking",
+      "department": "records",
+      "group": "Documents",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Handling",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "warranty-tracker"
+      ],
+      "tools": [],
+      "icon": "ScrollText"
+    },
+    {
+      "id": "records--subscription-renewal-reminders",
+      "department": "records",
+      "group": "Subscriptions",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Handling",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "subscription-tracker",
+        "reminder-dispatcher"
+      ],
+      "tools": [],
+      "icon": "RefreshCw"
+    },
+    {
+      "id": "records--digital-legacy-planning",
+      "department": "records",
+      "group": "Documents",
+      "autonomy": "manual",
+      "wave": 4,
+      "stage": "Running Itself",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "digital-legacy-planner"
+      ],
+      "tools": [],
+      "icon": "ScrollText"
+    },
+    {
+      "id": "records--device-retirement",
+      "department": "records",
+      "group": "Devices",
+      "autonomy": "assisted",
+      "wave": 4,
+      "stage": "Running Itself",
+      "presentation": "staged",
+      "archetype": null,
+      "skills": [
+        "device-inventory-tracker"
+      ],
+      "tools": [],
+      "icon": "HardDrive"
+    },
+    {
+      "id": "records--digital-overwhelm-check-ins",
+      "department": "records",
+      "group": "Care",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Care",
+      "skills": [],
+      "tools": [],
+      "icon": "HardDrive"
+    },
+    {
+      "id": "records--knowing-where-things-are",
+      "department": "records",
+      "group": "Memory",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Memory",
+      "skills": [],
+      "tools": [],
+      "icon": "Search"
+    },
+    {
+      "id": "records--privacy-values",
+      "department": "records",
+      "group": "Values",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Values",
+      "skills": [],
+      "tools": [],
+      "icon": "ShieldCheck"
+    },
+    {
+      "id": "records--walking-through-first-times",
+      "department": "records",
+      "group": "Presence",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Presence",
+      "skills": [],
+      "tools": [],
+      "icon": "KeyRound"
+    }
+  ]
+}

@@ -10,7 +10,7 @@ import {
   type AgentConfigEntry,
 } from './registry-core.js'
 import { BUSINESS_OS_TOOL_NAMES, BUILTIN_TOOL_IDS, DAEMON_ALLOWLIST_IDS, DELEGATE_TOOL_NAME, qualifyToolId } from './tools/index.js'
-import { readLegacyAgentsConfig, fetchRemoteFleet, readCachedFleet, writeCachedFleet } from './agents-config.js'
+import { readLegacyAgentsConfig, fetchRemoteFleet, readCachedFleet, writeCachedFleet, type AutonomyMode } from './agents-config.js'
 
 export type { AgentConfigEntry } from './registry-core.js'
 export { AgentRegistryError } from './registry-core.js'
@@ -80,6 +80,7 @@ async function initialLoad(): Promise<RegistryState> {
 
   const remote = await fetchRemoteFleet()
   if (remote.status === 'ok') {
+    activeAutonomyMode = remote.autonomyMode
     if (remote.agents.length === 0) {
       log.info('flota remota vacía (0 agentes activos) — un solo agente por defecto (env)')
       return toState([synthesizeDefaultAgent(defaultAgentOpts())])
@@ -138,6 +139,7 @@ async function refresh(): Promise<void> {
     log.warn('refresh de la flota: app inalcanzable — se mantiene el estado actual')
     return
   }
+  activeAutonomyMode = remote.autonomyMode
   const skillsDir = skillsDirFor()
   const fallback = fallbackModelEffort()
   try {
@@ -155,6 +157,18 @@ async function refresh(): Promise<void> {
 // esto exige red/IO al solo importar el módulo, igual que antes de PRP 13.
 let state: RegistryState | undefined
 let refreshTimer: ReturnType<typeof setInterval> | undefined
+
+/**
+ * Último modo de autonomía visto desde la app (autonomy-family-mode PRP 06),
+ * actualizado en cada fetch remoto exitoso — initialLoad() y refresh(), el
+ * mismo ciclo boot/periódico/POST-reload que ya trae la flota. 'business' es
+ * el default hasta el primer fetch exitoso (boot sin red, caché local,
+ * agents.json legacy) — el mismo default que installation_modules usa en
+ * todo el resto del sistema. El scheduler de crons lo lee vía
+ * registry.getActiveAutonomyMode() para decidir si un job con `mode` fijo
+ * corre ahora.
+ */
+let activeAutonomyMode: AutonomyMode = 'business'
 
 /**
  * Debe awaitearse UNA vez al boot (daemon/src/index.ts), antes de aceptar
@@ -203,6 +217,10 @@ export const registry = {
   /** A diferencia de resolve(), no cae al default — para validar un id antes de fijarlo (p.ej. /use). */
   exists(id: string): boolean {
     return ensureLoaded().byId.has(id)
+  },
+  /** Autonomy mode activo, del último fetch remoto exitoso — ver activeAutonomyMode arriba. */
+  getActiveAutonomyMode(): AutonomyMode {
+    return activeAutonomyMode
   },
   reload,
   init,

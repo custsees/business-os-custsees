@@ -1,6 +1,9 @@
 import catalogJson from './catalog.json'
 import copyEs from './copy.es.json'
 import copyEn from './copy.en.json'
+import familyCatalogJson from './catalog.family.json'
+import familyCopyEs from './copy.family.es.json'
+import familyCopyEn from './copy.family.en.json'
 import type { AutonomyMode } from '@/lib/modules'
 
 /**
@@ -170,17 +173,17 @@ const businessSource = (): CatalogSource => ({
 })
 
 /**
- * Per-mode raw source. `family` intentionally points at the SAME business
- * JSON as of this PRP — autonomy-family-mode PRP 01 (catalog seam) ships with
- * zero behaviour change by design; PRP 03 swaps this entry for a real
- * catalog.family.json / copy.family.*.json pair. Until then, selecting
- * family mode renders business content rather than throwing, so this PRP's
- * acceptance criterion (business mode byte-identical) is checkable in
- * isolation from any family content work.
+ * Family mode's own catalog (autonomy-family-mode PRP 03): 7 departments,
+ * 84 jobs, ~40 skills — structurally complete, prose authored in PRP 04.
  */
+const familySource = (): CatalogSource => ({
+  catalog: familyCatalogJson as RawCatalog,
+  copy: { es: familyCopyEs as LocaleCopy, en: familyCopyEn as LocaleCopy },
+})
+
 const SOURCES: Record<AutonomyMode, () => CatalogSource> = {
   business: businessSource,
-  family: businessSource,
+  family: familySource,
 }
 
 function buildCatalogImpl(mode: AutonomyMode): Catalog {

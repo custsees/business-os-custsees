@@ -1288,10 +1288,6 @@
         "closeLabel": "Close detail panel"
       }
     },
-    "reservedMode": {
-      "title": "Family mode isn't built yet",
-      "body": "This module runs in Business mode today. Family mode (household departments on the same board) is reserved for a future phase — switch it from Settings → Modules."
-    },
     "coverage": {
       "title": "Automation progress",
       "loading": "Loading coverage…",
@@ -1366,6 +1362,7 @@
         "live": "Live"
       },
       "searchPlaceholder": "Search jobs…",
+      "noDepartments": "The active catalog has no departments configured. This is a data problem, not an empty board.",
       "alwaysOnBand": "Always on · no stage",
       "ladderTitle": "From manual to autonomous",
       "now": "Now",
@@ -1420,8 +1417,16 @@
       "zoomOut": "Zoom Out / Rise",
       "resetView": "Reset view",
       "resetLabel": "Reset",
-      "knowledgeBaseLabel": "Knowledge Base",
-      "knowledgeBaseHint": "The starting point — every department builds on this base"
+      "knowledgeBase": {
+        "business": {
+          "label": "Knowledge Base",
+          "hint": "The starting point — every department builds on this base"
+        },
+        "family": {
+          "label": "Artificial Brain",
+          "hint": "The starting point — the shared memory every household department builds on"
+        }
+      }
     }
   },
   "cerebro": {
@@ -1950,7 +1955,7 @@
       },
       "descriptions": {
         "finances": "Household money: accounts, movements, statements and monthly closes.",
-        "autonomy": "The AI rollout map by department — what's manual, what's assisted, what runs unattended. Built for businesses, not households."
+        "autonomy": "The AI rollout map by department — what's manual, what's assisted, what runs unattended. One board for the business, another for the household."
       },
       "modes": {
         "family": "Family",
@@ -1959,7 +1964,7 @@
       "fieldMode": "Mode",
       "fieldModeHint": {
         "finances": "Family adds statements and the balance sheet. Business keeps the plain ledger.",
-        "autonomy": "Business shows the full board. Family is reserved for a future household-departments version."
+        "autonomy": "Business shows the company board (7 departments, 165 processes); Family shows the household one (7 departments, 84 processes) — independent catalogs, each with its own progress. Flipping this also activates/deactivates the agents and automations that belong to each one."
       },
       "fieldBaseCurrency": "Base currency",
       "fieldBaseCurrencyHint": "The currency every total is calculated in — not just how amounts are displayed.",

@@ -174,15 +174,26 @@ named agents instead, create at least one row in this installation's
 agente" does this for you; no file, no server access, no rebuild.
 
 Each row: `id, name, description?, persona?, model?, effort?, is_default,
-is_active, tools?, skills?, can_delegate_to?, visible_to_roles`. Exactly one
-**active** row should have `is_default: true` (enforced by a partial unique
-index at the DB level for "at most one"; "at least one" is enforced by
+is_active, tools?, skills?, can_delegate_to?, visible_to_roles, mode?`. Exactly
+one **active** row should have `is_default: true` (enforced by a partial
+unique index at the DB level for "at most one"; "at least one" is enforced by
 `/api/settings/agents(/:id)` refusing to unset/disable the last one).
 `model`/`effort` fall back to `AGENT_MODEL`/`AGENT_EFFORT` when omitted.
 `tools`/`skills`/`canDelegateTo` are scoping — see "Tool scoping, skills,
 delegation" below. Deleting is always a **soft-disable** (`is_active: false`,
 via `DELETE /api/settings/agents/:id`) — never a hard delete, so cron jobs,
 `canDelegateTo` entries, and run-bus history referencing the id never dangle.
+
+`mode` (`'business' | 'family' | null`, autonomy-family-mode PRP 06) scopes an
+agent to one autonomy mode; `null` (the default, and what every pre-existing
+row was backfilled to) means *every mode*. `GET /api/openclaw/agents-config`
+filters by the installation's current `autonomy.mode` after the query, with a
+guard that falls back to the unfiltered set if the filter would otherwise
+exclude every agent — a misconfigured `mode` should never take the fleet down.
+There is no UI to edit this yet, and `/api/settings/agents(/:id)`'s explicit
+column lists don't include `mode` either (checked, not just unmentioned) — set
+it in SQL for now; wiring both is a follow-up, not this PRP. See
+`PRPs/completed/epics/autonomy-family-mode/06-fleet-mode.md`.
 
 ### How the daemon loads it (`registry.ts`, `agents-config.ts`)
 

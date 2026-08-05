@@ -2,8 +2,6 @@ import { useState, useRef, useEffect, useCallback, type RefObject } from 'react'
 
 export type MapState = 'sky' | 'fan'
 
-const W_STEP = 360 / 7
-
 // Fan layout constants (spec §3 — see FanView.tsx for the layout that
 // consumes these). Live here, not in FanView, because dive()'s fit-to-
 // container scale needs the outermost ring without importing the view
@@ -16,7 +14,15 @@ export const FAN_RINGS = [0.5, 2, 3.6].map((m) => FAN_R_BASE + FAN_R_STEP * m)
 const FAN_NODE_RADIUS = 37 // half of JobNodeMap's 74px node
 const FAN_MAX_EXTENT = FAN_RINGS[FAN_RINGS.length - 1] + FAN_NODE_RADIUS
 
-export function useMapEngine(containerRef?: RefObject<HTMLElement | null>) {
+/**
+ * `deptCount` (autonomy-family-mode PRP 02) replaces the hardcoded 7 the
+ * wheel's rotation math used to assume — the department step angle
+ * (W_STEP = 360 / deptCount) and every modulo that wraps a department
+ * index now follow the live catalog's department count instead of a
+ * business-only constant.
+ */
+export function useMapEngine(deptCount: number, containerRef?: RefObject<HTMLElement | null>) {
+  const W_STEP = 360 / deptCount
   const [mapState, setMapState] = useState<MapState>('sky')
   const [focusedIdx, setFocusedIdx] = useState<number>(0)
   const [renderTick, setRenderTick] = useState(0)
@@ -162,7 +168,7 @@ export function useMapEngine(containerRef?: RefObject<HTMLElement | null>) {
   const stepWheel = useCallback(
     (d: number) => {
       const p = physics.current
-      const nextIdx = (focusedIdx + d + 7) % 7
+      const nextIdx = (focusedIdx + d + deptCount) % deptCount
       setFocusedIdx(nextIdx)
       p.wheelT = -nextIdx * W_STEP
       p.panX = 0
@@ -171,7 +177,7 @@ export function useMapEngine(containerRef?: RefObject<HTMLElement | null>) {
       p.panTargetY = 0
       wake()
     },
-    [focusedIdx, wake]
+    [focusedIdx, deptCount, W_STEP, wake]
   )
 
   const resetZoom = useCallback(() => {
@@ -230,11 +236,11 @@ export function useMapEngine(containerRef?: RefObject<HTMLElement | null>) {
       const currentRawA = p.wheelA
       const nearestStep = Math.round(currentRawA / W_STEP) * W_STEP
       p.wheelT = nearestStep
-      const rawIdx = ((-nearestStep / W_STEP) % 7 + 7) % 7
-      setFocusedIdx(Math.round(rawIdx) % 7)
+      const rawIdx = ((-nearestStep / W_STEP) % deptCount + deptCount) % deptCount
+      setFocusedIdx(Math.round(rawIdx) % deptCount)
       wake()
     }
-  }, [mapState, wake])
+  }, [mapState, deptCount, W_STEP, wake])
 
   const onWheel = useCallback(
     // Native WheelEvent, not React.WheelEvent — its only caller is

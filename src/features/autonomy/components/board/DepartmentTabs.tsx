@@ -26,7 +26,7 @@ export function DepartmentTabs({ activeId, onSelect, locale }: DepartmentTabsPro
             className={`shrink-0 whitespace-nowrap pb-2.5 pt-1 text-sm font-medium border-b-2 transition-colors ${
               isActive ? 'text-foreground' : 'text-muted hover:text-foreground/80 border-transparent'
             }`}
-            style={isActive ? { borderColor: departmentColorVar(dept.id) } : undefined}
+            style={isActive ? { borderColor: departmentColorVar(dept) } : undefined}
           >
             {dept.name}
           </button>

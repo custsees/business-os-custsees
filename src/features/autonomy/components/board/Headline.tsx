@@ -21,7 +21,7 @@ export function Headline({ departmentId, locale }: { departmentId: string; local
   return (
     <div className="mb-4">
       <h1 className="text-lg font-bold text-foreground">
-        <span style={{ color: departmentColorVar(departmentId) }}>{dept?.name}</span>
+        <span style={{ color: departmentColorVar(dept) }}>{dept?.name}</span>
         {' · '}
         <span className="text-muted font-medium">{t('rolloutSuffix')}</span>
       </h1>

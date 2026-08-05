@@ -1,7 +1,56 @@
 # PRP 03 — Family catalog structure
 
-> **Status: 📋 NOT STARTED.** Third phase of the autonomy-family-mode epic
-> (see `README.md` §"The family catalog").
+> **Status: ✅ IMPLEMENTED (2026-08-04).** Third phase of the
+> autonomy-family-mode epic (see `README.md` §"The family catalog"). 2
+> commits on `epic/autonomy-family-mode-prp-03`.
+>
+> **Shipped:** `catalog.family.json` (7 departments, 84 jobs — 56 staged + 28
+> always_on, 41 skills), `copy.family.{es,en}.json` stubs, `buildCatalog`
+> wired to the real family source (no longer aliasing business), 13 new
+> lucide icons, and `validate-autonomy-catalog.mjs` restructured to check
+> both catalogs with per-catalog `EXPECTED` blocks.
+>
+> **Verified**: `npm run typecheck` / `build` / `i18n:lint` /
+> `validate:autonomy` all clean for **both** catalogs. `verify:catalog-seam`
+> (business, byte-for-byte vs. the pre-seam singleton) still passes —
+> touching the family source didn't perturb business. The new
+> `unresolved-icon` validator rule was verified live: an unknown icon name
+> injected into `catalog.family.json` fails the run naming the exact job and
+> icon, then the file was restored via `git checkout` and re-verified clean.
+> A standalone Node structural-render simulation (no browser in this
+> environment — same substitute the prior epics used) imported the real data
+> layer + `board-model.ts` / `progress.ts` / `match-skill-coverage.ts` /
+> `department-color.ts` against `buildCatalog('family')` directly: all 7
+> departments resolve their own literal colour (none falls through to
+> `--muted`), all 56 staged + 28 always_on jobs land in the right board
+> lanes, `computeProgress` totals 84, and `matchSkillCoverage` runs clean
+> across all 41 skills with no fleet inventory wired yet (expected —
+> PRP 06). The two deliberately cross-department skills resolve ownership
+> correctly: `budget-analyst` → `money`, `reminder-dispatcher` → `time`. The
+> map wheel itself (`Spokes`/`DepartmentHub`/`useMapEngine`) was not
+> separately re-verified for family's `deptCount=7` — that path is identical
+> to business's already-shipped, already-working 7-department case, and
+> PRP 02's math simulation already proved the geometry is correct for
+> arbitrary counts.
+>
+> **Two decisions worth flagging:**
+> - **`records`' colour is `#6366F1` (indigo), not the sketched `#94A3B8`.**
+>   That slate reads too close to `--muted` in dark mode (RGB distance ~19 —
+>   the same "reads as disabled" failure PRP 02 warned about); indigo clears
+>   both themes by >85. Chosen here per the PRP's own instruction to pick a
+>   different hue if the provisional one fails the check.
+> - **Always_on jobs got real names now, not placeholders.** The validator's
+>   own `jobIsAuthored` comment says it plainly: "nothing to author beyond
+>   the name" — business's finished catalog confirms this (its always_on
+>   entries hold empty `what_it_does`/`why_it_stays_human`/etc., never real
+>   prose, forever). So all 28 always_on jobs ship with real bilingual names
+>   (chosen to read as deliberate, per the epic's "human edge" framing) and
+>   empty dead fields; the 56 staged jobs carry the `[content pending — PRP
+>   04]` / `[contenido pendiente — PRP 04]` markers. Net effect: **job
+>   coverage reports 28/84 (33%), not the acceptance criterion's literal
+>   "~0%"** — but it's the correct number given the validator's own designed
+>   behaviour, not a bug. Skill coverage is genuinely 0/41 (0%), since skills
+>   have no such "nothing to author" shortcut.
 >
 > **Depends on:** 01, 02. **Blocks:** 04.
 

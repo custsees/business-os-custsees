@@ -1,7 +1,35 @@
 # PRP 02 — Deshardcode the business shape
 
-> **Status: 📋 NOT STARTED.** Second phase of the autonomy-family-mode epic
-> (see `README.md` §0.2).
+> **Status: ✅ IMPLEMENTED (2026-08-04).** Second phase of the
+> autonomy-family-mode epic (see `README.md` §0.2). 4 phases, 4 commits on
+> `epic/autonomy-family-mode-prp-02`.
+>
+> **Verified**: `npm run typecheck` / `build` / `i18n:lint` /
+> `validate:autonomy` / `verify:catalog-seam` all clean. Every business
+> department's colour resolves to its catalog hex, none to `--muted`
+> (checked programmatically). The wheel's index math verified at
+> `deptCount=5` via a standalone simulation — forward/backward stepping and
+> the snap-to-nearest-spoke logic both stay in `[0, 4]` across a wide angle
+> sweep, no out-of-range hub.
+>
+> **One deviation from the design, simpler than specified**:
+> `departmentColorVar()` ships as `(dept: Department | undefined) => string`
+> using CSS's own `var(--dept-<id>, <catalog-color>)` fallback syntax —
+> not the `(dept: Department | string, catalog?: Catalog) => string` the
+> design sketched. The browser's CSS engine already does the "prefer a
+> themed token, else the catalog's literal colour" resolution for free; no
+> JS-side detection or catalog parameter needed. A side effect: **no
+> `--dept-*` CSS tokens were added to `globals.css`** for a family palette
+> that doesn't exist until PRP 03 — the fallback covers it, so there was
+> nothing to add yet. PRP 03 should pick real family department colours and
+> check them against `--muted` per this PRP's original contrast note
+> (`--dept-records`'s provisional `#94A3B8` in particular).
+>
+> **Not verified live**: the 5-department wheel render (dive/rise, ←/→
+> cycling through all 5 with no visual glitch) — no browser available in
+> this environment, consistent with this epic's and the prior map epics'
+> documented gap. Verified by math simulation instead (above); a human
+> should confirm the visual once a real second catalog exists (PRP 03).
 >
 > **Depends on:** 01. **Blocks:** 03, 04.
 

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { isOwnerSession } from '@/lib/role-auth'
 import { createServiceClient } from '@/lib/supabase/service'
+import { forwardToDaemon } from '@/lib/daemon-proxy'
 import {
   BASE_CURRENCIES,
   MODULE_IDS,
@@ -90,6 +91,17 @@ export async function PATCH(req: NextRequest) {
 
   // Without this the change would take up to the 30s TTL to show up.
   invalidateModulesCache()
+
+  // autonomy-family-mode PRP 06: a mode/enabled flip changes which fleet
+  // rows GET /api/openclaw/agents-config returns. Trigger the same reload
+  // the existing agent-mutation routes already use (settings/agents/route.ts)
+  // so the daemon picks up the new fleet immediately instead of waiting out
+  // AGENTS_CONFIG_REFRESH_MS (300s). Errors are swallowed the same way those
+  // routes swallow them — a daemon that's offline must not fail this save.
+  const modeChanged = moduleId === 'autonomy' && (enabled !== undefined || mode !== undefined)
+  if (modeChanged) {
+    await forwardToDaemon('/agents/reload', { method: 'POST' }).catch(() => {})
+  }
 
   const states = await getModuleStates()
   return NextResponse.json({ module: states[moduleId] })

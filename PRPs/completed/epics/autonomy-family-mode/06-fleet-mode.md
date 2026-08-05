@@ -1,7 +1,85 @@
 # PRP 06 — Fleet mode
 
-> **Status: 📋 NOT STARTED.** Sixth phase of the autonomy-family-mode epic
-> (see `README.md` §0.5, §0.6, D1, D7).
+> **Status: ✅ IMPLEMENTED (2026-08-04).** Sixth phase of the
+> autonomy-family-mode epic (see `README.md` §0.5, §0.6, D1, D7). 3 commits
+> on `epic/autonomy-family-mode-prp-06`.
+>
+> **The carry-over rule held**: the migration adds `mode` with no backfill
+> statement, so every existing row (3 agents, all 5 crons) stays `NULL` —
+> verified with a standalone simulation of both the agent filter and the
+> guard (below), not just by reading the code.
+>
+> **Shipped — Layer 1 (agents):** `agent_fleet_config.mode` (nullable),
+> `GET /api/openclaw/agents-config` filters by active mode with an
+> empty-fleet guard (falls back to unfiltered + logs a warning rather than
+> collapsing the daemon to its synthesized default), and now also returns
+> `autonomyMode` alongside `agents` — layer 2 needs it daemon-side, and this
+> avoids a new endpoint or daemon Supabase credentials. Settings' mode-flip
+> route triggers `POST /agents/reload` the same way the existing
+> agent-mutation routes already do.
+>
+> **Shipped — Layer 2 (crons):** `cronJobSchema` gains an optional `mode`
+> field (same carry-over semantics). `matchesAutonomyMode()` is the pure
+> predicate `shouldSchedule()` calls, extracted specifically so it's
+> testable without instantiating `Scheduler` (which drags in fs/croner/
+> registry) — 5 new unit tests, `npm test -w daemon` 165/165 clean. A
+> mode-mismatched job is skipped at `schedule()` time, never deleted or
+> rewritten — `crons.json`, pause state, and run history all survive a flip
+> untouched. `registry.ts` now tracks `activeAutonomyMode` from every
+> successful fleet fetch and exposes `getActiveAutonomyMode()`.
+>
+> **A real gap found and fixed, not in the original design**: `POST
+> /agents/reload` only ever called `registry.reload()` (refetches the fleet
+> + the new mode) — nothing told the **scheduler** to re-evaluate its
+> already-loaded jobs against that new mode. Without a fix, a flip would sit
+> inert for any cron until something unrelated happened to mutate that
+> specific job. Added `scheduler.resyncMode()`, called right after
+> `registry.reload()` in the reload route: starts/stops `croner` instances
+> for jobs whose `shouldSchedule()` outcome changed, touching neither
+> `crons.json` nor `cronState.json`. This is what actually makes "flipping
+> the mode in Settings triggers `/agents/reload`; the daemon picks up the
+> new fleet" (acceptance) true for crons, not just agents.
+>
+> **Verified**: `npm run typecheck` (app + daemon), `npm run build`,
+> `npm run i18n:lint`, `npm run validate:autonomy`, `npm test -w daemon`
+> (165/165) all clean. The no-op proof and the empty-fleet guard were both
+> verified with a standalone Node simulation of the exact filter logic
+> (all-`NULL` rows produce byte-identical output in both modes; a
+> mixed-mode set correctly includes/excludes the right rows per mode; every
+> row mismatched correctly triggers the guard and falls back to unfiltered;
+> zero rows never misfires the guard) — see this PRP's PR body for the
+> transcript.
+>
+> **Family fleet artifacts — deliberately not added.** §"Family fleet
+> artifacts" invited authoring household-specific agents/skills once the
+> mechanism works; §"Coverage becomes meaningful" warned against weakening
+> the evidence bar to make that happen artificially. Manually traced
+> `match-skill-coverage.ts`'s actual algorithm (token-overlap fuzzy match,
+> ≥2 shared words) against the real skill directory names
+> (`listSkillNames()` returns the bare slug, no display-name layer) and
+> PRP 03's family skill ids: `local-events-finder` shares 2 tokens
+> (`local`, `events`) with the real `local-events-scout` skill and clears
+> the bar — **it lands as `planned` today, with zero new fleet code**,
+> proving the carry-over payoff is real, not theoretical. `statement-reader`
+> vs `statement-ingestion` and `budget-analyst` vs `finance-analyst` each
+> share only 1 token and do **not** clear the bar — they read `unfulfilled`
+> today. Per this PRP's own instruction ("do not weaken those rules... the
+> correct fix is to list its id in the relevant agent's `skills[]` array —
+> a real, human-authored link"), closing that gap means an owner editing
+> the live fleet, not a code change here — and doing it via a new/duplicate
+> skill directory would be exactly the fleet sprawl §"Family fleet
+> artifacts" warns against. Left as a follow-up, documented rather than
+> silently claimed as solved or paved over with a weakened match rule.
+>
+> **Not verified live** (same pre-existing gap as PRP 05 and the epic's
+> other DB-dependent items): no Supabase project connected in this
+> environment, so the literal "flip the mode twice and diff the response"
+> and "a cron with `mode: 'family'` is skipped in business mode" checks
+> were verified by the standalone simulation and code review above, not
+> against a running daemon + live fleet. `docker compose up` on a clean VPS
+> has never been run (pre-existing `AGENTS.md` gap, unchanged by this PRP)
+> — if that verification happens, do it after this lands, per this PRP's
+> own instruction.
 >
 > **Depends on:** 01, 05. Runs in parallel with 02/03/04.
 >

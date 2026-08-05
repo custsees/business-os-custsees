@@ -1,0 +1,1274 @@
+{
+  "departments": {
+    "home": {
+      "name": "Hogar",
+      "sub": "Mantenimiento, reparaciones, insumos y las tareas de temporada que mantienen la casa en pie."
+    },
+    "money": {
+      "name": "Dinero",
+      "sub": "Presupuesto, pagos, estados de cuenta e impuestos — para saber siempre en qué está parada la familia."
+    },
+    "food": {
+      "name": "Comida",
+      "sub": "Planeación de comidas, súper y nutrición — lo que se cocina y por qué."
+    },
+    "health": {
+      "name": "Salud",
+      "sub": "Citas, medicamentos, seguros y el historial médico de cada quien."
+    },
+    "care": {
+      "name": "Familia",
+      "sub": "Escuela, actividades, mascotas y las personas mayores que también son responsabilidad de esta casa."
+    },
+    "time": {
+      "name": "Agenda",
+      "sub": "Calendario, viajes y los eventos que hay que atrapar antes de que se pasen."
+    },
+    "records": {
+      "name": "Vida Digital",
+      "sub": "Documentos, suscripciones y dispositivos — todo lo que esta casa necesita encontrar rápido."
+    }
+  },
+  "stages": {
+    "1": {
+      "name": "Cimientos",
+      "sub": "Lo que hay que tener por escrito antes de que algo más funcione."
+    },
+    "2": {
+      "name": "Captura",
+      "sub": "Registrar lo que entra antes de que se olvide."
+    },
+    "3": {
+      "name": "Gestión",
+      "sub": "Hacer que la tarea realmente suceda."
+    },
+    "4": {
+      "name": "Autopiloto",
+      "sub": "El ciclo que sigue corriendo sin que nadie lo pida."
+    }
+  },
+  "archetypes": {
+    "Care": "Hay atención que no se puede delegar — notar que alguien no está bien antes de que lo diga.",
+    "Judgment": "Una decisión que depende del contexto particular de esta familia, el que un agente no tiene.",
+    "Memory": "La historia y el porqué de esta familia — por qué se hacen las cosas como se hacen aquí.",
+    "Values": "Lo que esta familia elige defender, incluso cuando cuesta más o toma más tiempo.",
+    "Presence": "Estar ahí de verdad — en persona, en el momento en que importa."
+  },
+  "skills": {
+    "activity-coordinator": {
+      "name": "Coordinador de actividades",
+      "description": "Avisa con tiempo de fechas de inscripción a actividades ya registradas.",
+      "requires": "Ninguna llave de API"
+    },
+    "appointment-scheduler": {
+      "name": "Programador de citas médicas",
+      "description": "Coordina horarios disponibles y agrega la cita confirmada al calendario compartido.",
+      "requires": "Ninguna llave de API"
+    },
+    "bill-pay-scheduler": {
+      "name": "Programador de pagos fijos",
+      "description": "Detecta los pagos recurrentes en el historial y avisa antes de cada fecha límite.",
+      "requires": "Ninguna llave de API"
+    },
+    "budget-analyst": {
+      "name": "Analista de presupuesto",
+      "description": "Categoriza el gasto, arma el resumen mensual y proyecta el flujo de efectivo a partir de los movimientos ya importados.",
+      "requires": "Ninguna llave de API"
+    },
+    "calendar-consolidator": {
+      "name": "Consolidador de calendario",
+      "description": "Junta los eventos de todos los calendarios de la familia en uno solo y marca los choques de horario.",
+      "requires": "Google Calendar conectado"
+    },
+    "carpool-coordinator": {
+      "name": "Coordinador de carpool",
+      "description": "Propone el turno de carpool de la semana según el patrón acordado con otras familias.",
+      "requires": "Ninguna llave de API"
+    },
+    "cashflow-forecaster": {
+      "name": "Proyector de flujo de efectivo",
+      "description": "Estima el saldo de las próximas semanas a partir de los movimientos recurrentes y avisa si va a quedar apretado.",
+      "requires": "Ninguna llave de API"
+    },
+    "contractor-vetter": {
+      "name": "Investigador de contratistas",
+      "description": "Junta opciones de contratistas con reseñas por tipo de trabajo y zona.",
+      "requires": "Ninguna llave de API"
+    },
+    "debt-payoff-planner": {
+      "name": "Planificador de pago de deudas",
+      "description": "Junta el saldo de todas las deudas en un solo resumen y sugiere a cuál conviene abonar de más.",
+      "requires": "Ninguna llave de API"
+    },
+    "device-inventory-tracker": {
+      "name": "Rastreador de inventario de dispositivos",
+      "description": "Registra cada dispositivo con número de serie y fecha de compra a partir de la factura.",
+      "requires": "Ninguna llave de API"
+    },
+    "digital-legacy-planner": {
+      "name": "Planificador de legado digital",
+      "description": "Arma la lista de cuentas y accesos digitales que habría que resolver, para que la familia decida a quién confiarlos.",
+      "requires": "Ninguna llave de API"
+    },
+    "document-organizer": {
+      "name": "Organizador de documentos",
+      "description": "Archiva documentos importantes en el Cerebro Artificial y los deja indexados para buscarlos después.",
+      "requires": "Cerebro Artificial configurado (MEMORY_ROOT)"
+    },
+    "elder-care-coordinator": {
+      "name": "Coordinador de cuidado de personas mayores",
+      "description": "Lleva la fecha del último contacto con cada familiar mayor y avisa cuándo hace falta uno nuevo.",
+      "requires": "Ninguna llave de API"
+    },
+    "gift-planner": {
+      "name": "Planificador de regalos",
+      "description": "Avisa con anticipación de cumpleaños y fechas importantes ya registradas.",
+      "requires": "Ninguna llave de API"
+    },
+    "grocery-list-builder": {
+      "name": "Constructor de listas del súper",
+      "description": "Convierte el menú semanal en lista de compras, restando lo que ya hay en la despensa.",
+      "requires": "Ninguna llave de API"
+    },
+    "home-maintenance-tracker": {
+      "name": "Rastreador de mantenimiento del hogar",
+      "description": "Lleva el calendario de tareas de mantenimiento recurrentes de la casa y avisa cuando toca cada una.",
+      "requires": "Ninguna llave de API"
+    },
+    "home-project-planner": {
+      "name": "Planificador de proyectos de casa",
+      "description": "Junta opciones y costos estimados de un proyecto grande de la casa para que la familia decida.",
+      "requires": "Ninguna llave de API"
+    },
+    "insurance-claims-tracker": {
+      "name": "Rastreador de reclamos de seguro",
+      "description": "Lleva el estado de cada reclamo de seguro médico y avisa si algo se atora.",
+      "requires": "Ninguna llave de API"
+    },
+    "itinerary-builder": {
+      "name": "Constructor de itinerarios",
+      "description": "Convierte confirmaciones de vuelo y hotel en un itinerario día por día.",
+      "requires": "Ninguna llave de API"
+    },
+    "local-events-finder": {
+      "name": "Buscador de eventos locales",
+      "description": "Rastrea páginas de eventos cercanos según los intereses y edades configuradas, y avisa de lo nuevo.",
+      "requires": "Ninguna llave de API"
+    },
+    "meal-planner": {
+      "name": "Planificador de comidas",
+      "description": "Propone el menú semanal según lo que hay en la despensa y lo que le gusta a la familia.",
+      "requires": "Ninguna llave de API"
+    },
+    "medication-tracker": {
+      "name": "Rastreador de medicamentos",
+      "description": "Arma recordatorios de dosis y calcula cuándo hace falta resurtir cada medicamento.",
+      "requires": "Ninguna llave de API"
+    },
+    "nutrition-tracker": {
+      "name": "Rastreador de nutrición",
+      "description": "Revisa el menú semanal buscando falta de variedad o de balance nutricional.",
+      "requires": "Ninguna llave de API"
+    },
+    "packing-list-builder": {
+      "name": "Constructor de listas de empacado",
+      "description": "Genera la lista de empacado según destino, clima y quién va, a partir del itinerario del viaje.",
+      "requires": "Ninguna llave de API"
+    },
+    "pantry-inventory-tracker": {
+      "name": "Rastreador de inventario de despensa",
+      "description": "Lleva el inventario de despensa a partir de las compras, sin captura manual.",
+      "requires": "Ninguna llave de API"
+    },
+    "password-vault-manager": {
+      "name": "Gestor del vault de contraseñas",
+      "description": "Revisa el estado general de las contraseñas guardadas y señala lo que urge cambiar.",
+      "requires": "Ninguna llave de API"
+    },
+    "pet-care-scheduler": {
+      "name": "Programador de cuidado de mascotas",
+      "description": "Calcula y agenda las próximas fechas de cuidado de la mascota según su historial.",
+      "requires": "Ninguna llave de API"
+    },
+    "provider-directory-manager": {
+      "name": "Gestor del directorio de médicos",
+      "description": "Guarda el contacto de cada médico de la familia y lo mantiene a la mano.",
+      "requires": "Cerebro Artificial configurado (MEMORY_ROOT)"
+    },
+    "recipe-curator": {
+      "name": "Curador de recetas",
+      "description": "Guarda y etiqueta las recetas que la familia de verdad cocina, listas para el próximo menú.",
+      "requires": "Cerebro Artificial configurado (MEMORY_ROOT)"
+    },
+    "records-requester": {
+      "name": "Solicitador de expedientes",
+      "description": "Arma la carta de solicitud de expediente médico para un consultorio anterior.",
+      "requires": "Ninguna llave de API"
+    },
+    "reminder-dispatcher": {
+      "name": "Despachador de recordatorios",
+      "description": "Detecta lo que se acerca en el calendario compartido y manda el recordatorio a la persona correcta.",
+      "requires": "Ninguna llave de API"
+    },
+    "repair-scheduler": {
+      "name": "Programador de reparaciones",
+      "description": "Prioriza reparaciones pendientes por urgencia y coordina fecha con el contratista elegido.",
+      "requires": "Ninguna llave de API"
+    },
+    "school-calendar-tracker": {
+      "name": "Rastreador del calendario escolar",
+      "description": "Detecta fechas importantes en los comunicados de la escuela y las agrega al calendario familiar.",
+      "requires": "Ninguna llave de API"
+    },
+    "seasonal-checklist-manager": {
+      "name": "Gestor de checklist de temporada",
+      "description": "Genera la checklist de tareas de cada temporada con anticipación suficiente para resolverlas.",
+      "requires": "Ninguna llave de API"
+    },
+    "statement-reader": {
+      "name": "Lector de estados de cuenta",
+      "description": "Transcribe PDFs de bancos y tarjetas a movimientos estructurados, detectando duplicados entre estados.",
+      "requires": "Ninguna llave de API"
+    },
+    "subscription-tracker": {
+      "name": "Rastreador de suscripciones",
+      "description": "Detecta suscripciones activas en los movimientos importados y avisa antes de cada renovación.",
+      "requires": "Ninguna llave de API"
+    },
+    "supply-inventory-tracker": {
+      "name": "Rastreador de inventario de insumos",
+      "description": "Lleva el inventario de insumos básicos de la casa y avisa cuando algo está por acabarse.",
+      "requires": "Ninguna llave de API"
+    },
+    "symptom-logger": {
+      "name": "Registrador de síntomas",
+      "description": "Arma la línea de tiempo de un síntoma según se va reportando, lista para la próxima cita.",
+      "requires": "Ninguna llave de API"
+    },
+    "tax-document-organizer": {
+      "name": "Organizador de documentos fiscales",
+      "description": "Etiqueta los movimientos deducibles conforme entran y arma el resumen anual para declarar.",
+      "requires": "Ninguna llave de API"
+    },
+    "travel-planner": {
+      "name": "Planificador de viajes",
+      "description": "Arma el borrador de un viaje con fechas, pendientes y presupuesto a partir de lo que la familia decide.",
+      "requires": "Ninguna llave de API"
+    },
+    "warranty-tracker": {
+      "name": "Rastreador de garantías",
+      "description": "Calcula cuándo vence la garantía de cada dispositivo a partir de su fecha de compra y avisa a tiempo.",
+      "requires": "Ninguna llave de API"
+    }
+  },
+  "jobs": {
+    "home--repair-triage": {
+      "name": "Triaje de reparaciones",
+      "what_it_does": "Anotar qué se rompió y decidir qué tan urgente es antes de que empeore.",
+      "replaces": "Acordarse de que algo está roto solo cuando alguien se tropieza con eso otra vez.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Llevar la lista de reparaciones pendientes de memoria, hasta que se olvida.",
+        "assisted": "Un agente arma la lista de reparaciones pendientes con su urgencia; alguien decide el orden.",
+        "autonomous": "La urgencia se calcula sola según cuánto tiempo lleva pendiente y qué tan seguido se usa lo roto."
+      },
+      "how_to_run": "Registra lo que se rompió en el tablero de tareas con la etiqueta de mantenimiento — de ahí se prioriza."
+    },
+    "home--contractor-shortlisting": {
+      "name": "Preselección de contratistas",
+      "what_it_does": "Juntar dos o tres opciones de plomero, electricista o quien haga falta, antes de necesitarlo con urgencia.",
+      "replaces": "Buscar contratista desde cero, con prisa, cuando ya hay una fuga.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Preguntar recomendaciones a vecinos o buscar en línea cada vez que se necesita a alguien.",
+        "assisted": "Un agente junta opciones con reseñas cuando se le pide un tipo de contratista; alguien elige y contacta.",
+        "autonomous": "La lista de contratistas de confianza ya está lista antes de necesitarla, actualizada con cada trabajo hecho."
+      },
+      "how_to_run": "Pide una búsqueda de contratistas por tipo de trabajo y zona — hoy es investigación puntual, no una lista que se mantenga sola."
+    },
+    "home--repair-scheduling": {
+      "name": "Agendado de reparaciones",
+      "what_it_does": "Coordinar fecha y hora con el contratista elegido y ponerlo en el calendario.",
+      "replaces": "Ir y venir de mensajes con el contratista tratando de cuadrar un horario.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Llamar o escribir al contratista y anotar la cita en un papel.",
+        "assisted": "Un agente propone horarios disponibles y confirma con el contratista; alguien aprueba antes de cerrar.",
+        "autonomous": "La cita se agenda sola en cuanto el contratista confirma disponibilidad, y aparece directo en el calendario."
+      },
+      "how_to_run": "Una vez elegido el contratista, la cita se agrega al calendario compartido con el script agent-event.py."
+    },
+    "home--maintenance-calendar": {
+      "name": "Calendario de mantenimiento",
+      "what_it_does": "Saber cuándo toca cambiar el filtro, revisar la caldera o hacer el mantenimiento de rutina.",
+      "replaces": "Acordarse del mantenimiento solo cuando algo ya falló por no haberlo hecho.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Tratar de acordarse de cada tarea de mantenimiento sin ningún calendario que lo respalde.",
+        "assisted": "Un agente propone fechas de mantenimiento según el tipo de tarea; alguien las confirma en el calendario.",
+        "autonomous": "Cada tarea de mantenimiento aparece sola en el calendario en su fecha, sin que nadie la vuelva a programar."
+      },
+      "how_to_run": "Las tareas recurrentes de mantenimiento se agregan al calendario compartido una sola vez y se repiten solas."
+    },
+    "home--seasonal-checklist-prep": {
+      "name": "Preparación de checklist de temporada",
+      "what_it_does": "Armar la lista de qué hay que revisar antes de cada temporada — calefacción antes del frío, riego antes del calor.",
+      "replaces": "Descubrir que la calefacción no sirve el primer día frío del año.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Acordarse a último momento de lo que hay que revisar antes de cada temporada.",
+        "assisted": "Un agente propone la checklist de temporada con anticipación; alguien la revisa y la ejecuta.",
+        "autonomous": "La checklist aparece sola cada temporada, con tiempo suficiente para resolver lo que encuentre."
+      },
+      "how_to_run": "La checklist de temporada se agrega como tareas recurrentes en el tablero, unas semanas antes de cada cambio de clima."
+    },
+    "home--supply-reorder": {
+      "name": "Reabasto de insumos",
+      "what_it_does": "Avisar cuando se está por acabar algo que la casa usa siempre — filtros, focos, pilas.",
+      "replaces": "Darse cuenta de que ya no hay filtros justo cuando se necesitan.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Revisar el estante de insumos de vez en cuando, si es que se hace.",
+        "assisted": "Un agente lleva el inventario de insumos básicos y avisa cuando algo está bajo; alguien lo repone.",
+        "autonomous": "El aviso de reabasto sale solo según el ritmo de consumo de cada insumo."
+      },
+      "how_to_run": "Registra el inventario de insumos básicos una vez y el aviso de reabasto se calcula desde ahí."
+    },
+    "home--warranty-log": {
+      "name": "Registro de garantías de la casa",
+      "what_it_does": "Guardar las garantías de electrodomésticos y equipo de la casa en un solo lugar.",
+      "replaces": "Buscar la factura de la lavadora entre papeles cuando se descompone.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Guardar cada factura donde se pueda, sin ningún registro central.",
+        "assisted": "Un agente registra la garantía cuando se le comparte la factura de un electrodoméstico; alguien lo confirma.",
+        "autonomous": "La garantía se registra sola en cuanto se sube la factura, junto con el resto de los documentos de la casa."
+      },
+      "how_to_run": "Sube la factura del electrodoméstico al Cerebro Artificial — queda archivada con el resto de las garantías."
+    },
+    "home--project-planning": {
+      "name": "Planeación de proyectos de casa",
+      "what_it_does": "Decidir qué proyecto grande de la casa vale la pena este año y con qué presupuesto.",
+      "replaces": "Empezar un proyecto grande a medias, sin haber decidido de verdad si valía la pena.",
+      "why_it_stays_human": "Qué proyecto vale la pena este año depende de lo que esta familia quiere de su casa, no solo de lo que cuesta — y eso no lo puede decidir nadie más.",
+      "ladder": {
+        "manual": "Los proyectos grandes se deciden a último momento, sin comparar opciones ni presupuesto.",
+        "assisted": "Un agente junta opciones y costos estimados de un proyecto; la familia decide si sigue adelante.",
+        "autonomous": "Nunca del todo — qué proyecto vale la pena para esta casa se queda siempre como decisión de la familia."
+      },
+      "how_to_run": "Pide opciones y costos estimados para el proyecto que se esté considerando — la decisión final sigue siendo una conversación familiar."
+    },
+    "home--repair-or-pro-call": {
+      "name": "Decidir si el arreglo lo hacemos nosotros o llamamos a alguien",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "home--house-history": {
+      "name": "Guardar la historia propia de la casa",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "home--home-standards": {
+      "name": "Definir los estándares de esta casa",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "home--being-there-for-repairs": {
+      "name": "Estar en casa para reparaciones e inspecciones",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "money--statement-transcription": {
+      "name": "Transcripción de estados de cuenta",
+      "what_it_does": "Convertir cada PDF de banco o tarjeta en movimientos reales dentro de Finanzas, sin capturar nada a mano.",
+      "replaces": "Abrir el PDF, copiar cada cargo a una hoja de cálculo y esperar no perder ninguno.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Capturar cada movimiento a mano desde el PDF, un banco a la vez.",
+        "assisted": "Un agente transcribe el PDF a un borrador y alguien lo revisa antes de importarlo.",
+        "autonomous": "El PDF se sube y los movimientos aparecen en Finanzas ya categorizados, sin revisión manual."
+      },
+      "how_to_run": "Sube el estado de cuenta en /finanzas y pide que se procese con la skill statement-ingestion — ya transcribe y deduplica solo."
+    },
+    "money--budget-tracking": {
+      "name": "Seguimiento del presupuesto",
+      "what_it_does": "Comparar lo que realmente se gastó contra lo planeado, categoría por categoría, cada mes.",
+      "replaces": "Adivinar en qué se fue el dinero revisando el estado de cuenta al final del mes.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Revisar el estado de cuenta a mano y sumar categorías en una libreta.",
+        "assisted": "Un agente arma el resumen mensual por categoría; alguien lo revisa antes de darlo por bueno.",
+        "autonomous": "El resumen se actualiza solo conforme entran movimientos nuevos, sin que nadie lo pida."
+      },
+      "how_to_run": "Se calcula solo a partir de los movimientos ya importados en Finanzas con la skill finance-analyst — no hay nada que capturar aparte."
+    },
+    "money--bill-reminders": {
+      "name": "Recordatorios de pago",
+      "what_it_does": "Avisar antes de la fecha límite de cada pago fijo, para que ninguno se pase por accidente.",
+      "replaces": "Confiar en la memoria, o en la fecha de recargo del banco, para saber que algo se venció.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Revisar el calendario y el estado de cuenta cada semana para no perder ninguna fecha.",
+        "assisted": "Un agente detecta los pagos fijos en el historial y sugiere recordatorios; alguien los confirma.",
+        "autonomous": "El recordatorio llega solo unos días antes, sin que nadie lo tenga que configurar cada vez."
+      },
+      "how_to_run": "Se apoya en los movimientos recurrentes ya registrados en Finanzas — cada pago fijo nuevo se detecta del historial."
+    },
+    "money--cashflow-forecast": {
+      "name": "Proyección de flujo de efectivo",
+      "what_it_does": "Estimar cómo se ve el saldo de las próximas semanas antes de que llegue un gasto grande.",
+      "replaces": "Revisar el saldo del banco y esperar que alcance.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Sumar a mano los ingresos y gastos esperados del mes en una hoja aparte.",
+        "assisted": "Un agente proyecta el saldo con base en los movimientos recurrentes; alguien decide si hay que ajustar algo antes de un gasto grande.",
+        "autonomous": "La proyección se actualiza sola y avisa con anticipación si el saldo va a quedar apretado."
+      },
+      "how_to_run": "Pide la proyección con la skill finance-analyst cuando haya un gasto grande a la vista — usa los movimientos recurrentes ya importados."
+    },
+    "money--debt-payoff-tracking": {
+      "name": "Seguimiento de pago de deudas",
+      "what_it_does": "Ver cuánto se ha abonado a cada deuda y cuánto falta, sin sumar tarjeta por tarjeta.",
+      "replaces": "Entrar a cada cuenta por separado para saber cuánto queda de cada deuda.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Anotar el saldo de cada tarjeta a mano después de revisar cada estado de cuenta.",
+        "assisted": "Un agente arma el resumen de todas las deudas a partir de los estados importados; alguien decide a cuál abonar más.",
+        "autonomous": "El resumen se actualiza solo con cada estado nuevo y sugiere a cuál deuda conviene abonar de más."
+      },
+      "how_to_run": "Se arma solo a partir de los estados de tarjetas ya procesados en Finanzas — pide el resumen con finance-analyst."
+    },
+    "money--tax-doc-organizing": {
+      "name": "Organización de documentos fiscales",
+      "what_it_does": "Juntar los comprobantes, recibos deducibles y formas del año en una sola carpeta, listos para cuando toque declarar.",
+      "replaces": "Buscar comprobantes sueltos en el correo y en cajones un mes antes de la fecha límite.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Guardar cada comprobante deducible a mano conforme llega, en una carpeta física o digital.",
+        "assisted": "Un agente separa los movimientos deducibles del resto en Finanzas; alguien revisa la lista antes de declarar.",
+        "autonomous": "Los documentos deducibles se etiquetan solos durante el año, sin esperar a la temporada de impuestos."
+      },
+      "how_to_run": "Los movimientos deducibles ya quedan etiquetados en Finanzas conforme se importan los estados — pide el resumen anual antes de declarar."
+    },
+    "money--tax-filing-prep": {
+      "name": "Preparación para declarar impuestos",
+      "what_it_does": "Revisar el resumen del año y decidir cómo se va a declarar, con quién y qué se va a deducir.",
+      "replaces": "Llegar a la fecha límite sin haber decidido nada y declarar con lo primero que salga.",
+      "why_it_stays_human": "Cómo declarar — solo, con pareja, qué deducir, a quién contratar — depende de decisiones de esta familia que nadie más puede tomar por ella, y un error aquí cuesta dinero real.",
+      "ladder": {
+        "manual": "Juntar todo a último momento y decidir con prisa cómo declarar.",
+        "assisted": "El resumen anual ya viene armado; la familia solo decide y firma.",
+        "autonomous": "Nunca del todo — la decisión de cómo declarar se queda siempre con la familia, aunque el resumen se arme solo."
+      },
+      "how_to_run": "Parte del resumen anual ya armado en Finanzas y decide desde ahí — el resto sigue siendo una conversación familiar, no algo que un agente resuelva."
+    },
+    "money--spend-categorization": {
+      "name": "Categorización del gasto",
+      "what_it_does": "Asignar cada movimiento a una categoría (comida, casa, salud...) sin que nadie lo etiquete a mano.",
+      "replaces": "Repasar el estado de cuenta línea por línea decidiendo en qué categoría va cada cargo.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Etiquetar cada cargo a mano en una hoja de cálculo aparte.",
+        "assisted": "Un agente propone la categoría de cada movimiento nuevo; alguien la confirma o la corrige.",
+        "autonomous": "Cada movimiento nuevo se categoriza solo en cuanto entra, aprendiendo de las correcciones anteriores."
+      },
+      "how_to_run": "Ya corre sobre los movimientos importados en Finanzas con la skill statement-reader y finance-analyst — no requiere revisión mes a mes."
+    },
+    "money--financial-care-check-ins": {
+      "name": "Estar al pendiente cuando el dinero pesa",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "money--financial-history": {
+      "name": "Guardar la historia financiera de la familia",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "money--spending-values": {
+      "name": "Decidir para qué es el dinero",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "money--big-decision-presence": {
+      "name": "Estar presente en las conversaciones grandes de dinero",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "food--weekly-meal-planning": {
+      "name": "Planeación semanal de comidas",
+      "what_it_does": "Decidir qué se va a comer esta semana antes de llegar a las 6pm sin saber qué cocinar.",
+      "replaces": "Decidir la cena cada noche desde cero, ya con hambre.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Pensar el menú de la semana de memoria, sin escribirlo en ningún lado.",
+        "assisted": "Un agente propone un menú semanal según lo que ya hay y lo que le gusta a la familia; alguien lo ajusta.",
+        "autonomous": "El menú de la semana se arma solo, variando lo suficiente para no repetir lo mismo siempre."
+      },
+      "how_to_run": "Pide el menú de la semana — hoy es una conversación que parte de lo que hay en la despensa."
+    },
+    "food--grocery-list-building": {
+      "name": "Armado de lista del súper",
+      "what_it_does": "Convertir el menú de la semana en la lista exacta de qué comprar.",
+      "replaces": "Recorrer el súper tratando de recordar qué faltaba en casa.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Escribir la lista del súper de memoria antes de salir.",
+        "assisted": "Un agente arma la lista a partir del menú de la semana; alguien la revisa antes de ir.",
+        "autonomous": "La lista se genera sola en cuanto el menú queda decidido, restando lo que ya hay en la despensa."
+      },
+      "how_to_run": "Se genera a partir del menú semanal y del inventario de despensa ya registrado."
+    },
+    "food--pantry-inventory": {
+      "name": "Inventario de despensa",
+      "what_it_does": "Saber qué hay en la despensa sin tener que abrir la alacena a revisar.",
+      "replaces": "Comprar algo que ya había, o no comprar algo que hacía falta, por no saber qué había en casa.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Revisar la alacena a ojo cada vez que se hace la lista del súper.",
+        "assisted": "Un agente lleva el inventario de despensa a partir de lo que se compra; alguien lo ajusta cuando algo se usa.",
+        "autonomous": "El inventario se actualiza solo con cada compra, sin que nadie tenga que llevarlo a mano."
+      },
+      "how_to_run": "Se arma a partir de lo que se compra en el súper — cada compra actualiza la despensa sola."
+    },
+    "food--recipe-curation": {
+      "name": "Curaduría de recetas",
+      "what_it_does": "Guardar las recetas que de verdad se cocinan y le gustan a la familia, en un solo lugar.",
+      "replaces": "Buscar la misma receta en internet cada vez porque nadie la guardó.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Guardar recetas sueltas en marcadores del navegador o capturas de pantalla.",
+        "assisted": "Un agente guarda la receta cuando se le comparte y la etiqueta; alguien decide si se queda en la rotación.",
+        "autonomous": "Las recetas que más se repiten se quedan solas en la rotación, sin que nadie tenga que curarlas."
+      },
+      "how_to_run": "Comparte la receta y pide que se guarde en el Cerebro Artificial — queda ahí para el próximo menú semanal."
+    },
+    "food--nutrition-check-ins": {
+      "name": "Revisiones de nutrición",
+      "what_it_does": "Ver si el menú de la semana está balanceado, no solo si es rápido de hacer.",
+      "replaces": "Notar que se ha comido mal toda la semana hasta que ya es viernes.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Nadie revisa el balance del menú a propósito; se cocina lo que es fácil.",
+        "assisted": "Un agente revisa el menú de la semana y señala si falta variedad; alguien decide si ajustarlo.",
+        "autonomous": "El menú se ajusta solo cuando lleva varios días repitiendo el mismo tipo de comida."
+      },
+      "how_to_run": "Pide la revisión del menú de la semana ya armado — señala patrones, no reemplaza el criterio de la familia."
+    },
+    "food--grocery-budget-tracking": {
+      "name": "Seguimiento del presupuesto del súper",
+      "what_it_does": "Ver cuánto se está gastando en súper este mes contra lo planeado.",
+      "replaces": "Descubrir que el súper costó más de lo pensado hasta ver el estado de cuenta.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Guardar el ticket del súper y sumarlo a mano al final del mes.",
+        "assisted": "Un agente suma el gasto de súper del mes según los movimientos importados; alguien lo compara contra el presupuesto.",
+        "autonomous": "El gasto de súper se actualiza solo con cada compra y avisa si se está pasando del presupuesto."
+      },
+      "how_to_run": "Se calcula a partir de los movimientos de súper ya categorizados en Finanzas — pide el resumen con finance-analyst."
+    },
+    "food--meal-prep-scheduling": {
+      "name": "Programación de meal prep",
+      "what_it_does": "Marcar en el calendario cuándo toca cocinar en lote para el resto de la semana.",
+      "replaces": "Decidir cocinar en lote y nunca encontrar el momento para hacerlo.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Tratar de acordarse de apartar tiempo para cocinar en lote, sin ponerlo en ningún calendario.",
+        "assisted": "Un agente sugiere un bloque de tiempo para meal prep según el menú de la semana; alguien lo confirma.",
+        "autonomous": "El bloque de meal prep se agenda solo en cuanto el menú de la semana queda decidido."
+      },
+      "how_to_run": "En cuanto el menú semanal queda listo, el bloque de meal prep se agrega al calendario compartido."
+    },
+    "food--special-diet-tracking": {
+      "name": "Seguimiento de dietas especiales",
+      "what_it_does": "Asegurarse de que el menú respete una alergia, restricción o dieta médica de alguien en la familia.",
+      "replaces": "Descubrir a media cena que un platillo no era seguro para alguien.",
+      "why_it_stays_human": "Qué es seguro comer para alguien con una alergia o una condición médica no es una decisión que se pueda automatizar sin que alguien de la familia lo confirme cada vez.",
+      "ladder": {
+        "manual": "La familia revisa cada platillo del menú a mano contra la restricción de la persona.",
+        "assisted": "Un agente marca en el menú qué platillos podrían chocar con la restricción conocida; la familia confirma cada uno.",
+        "autonomous": "Nunca del todo — confirmar que algo es seguro de comer para alguien se queda siempre con la familia."
+      },
+      "how_to_run": "Antes de fijar el menú semanal, revisa cada platillo contra la restricción registrada de la persona."
+    },
+    "food--noticing-whats-off": {
+      "name": "Notar cuando alguien no está comiendo bien",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "food--cook-or-order-call": {
+      "name": "Decidir si se cocina o se pide",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "food--food-values": {
+      "name": "Decidir qué come esta familia y por qué",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "food--being-at-the-table": {
+      "name": "Estar en la mesa",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "health--appointment-scheduling": {
+      "name": "Agendado de citas médicas",
+      "what_it_does": "Coordinar y confirmar citas médicas de todos en la familia, y ponerlas en el calendario.",
+      "replaces": "Llamar al consultorio, esperar en línea y luego acordarse de apuntar la cita en algún lado.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Llamar a cada consultorio y anotar la cita en el calendario personal de quien llamó.",
+        "assisted": "Un agente propone horarios disponibles y arma el recordatorio; alguien confirma la cita con el consultorio.",
+        "autonomous": "La cita queda en el calendario compartido en cuanto se confirma, sin que nadie la vuelva a anotar."
+      },
+      "how_to_run": "Una vez confirmada la cita, se agrega al calendario compartido con el script agent-event.py."
+    },
+    "health--medication-reminders": {
+      "name": "Recordatorios de medicamentos",
+      "what_it_does": "Avisar a la hora de tomar cada medicamento, sin que nadie tenga que llevar la cuenta.",
+      "replaces": "Confiar en la memoria para saber si ya se tomó la dosis del día.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Acordarse solo, o poner una alarma que a veces se ignora.",
+        "assisted": "Un agente arma el recordatorio según la receta que se le comparte; alguien confirma el horario.",
+        "autonomous": "El recordatorio llega solo a la hora correcta, todos los días, sin que nadie lo reconfigure."
+      },
+      "how_to_run": "Comparte la receta y el horario — el recordatorio se agrega al calendario compartido como evento recurrente."
+    },
+    "health--symptom-logging": {
+      "name": "Registro de síntomas",
+      "what_it_does": "Anotar cuándo empezó un síntoma y cómo ha cambiado, para no llegar al doctor sin ese dato.",
+      "replaces": "Tratar de recordar, ya en el consultorio, desde cuándo empezó el síntoma.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Nadie anota nada; se intenta recordar de memoria en la cita.",
+        "assisted": "Un agente arma la línea de tiempo del síntoma con lo que se le va contando; alguien la revisa antes de la cita.",
+        "autonomous": "La línea de tiempo se arma sola conforme se reportan los síntomas, lista para cualquier cita."
+      },
+      "how_to_run": "Cuenta el síntoma según va pasando y pide que se guarde la línea de tiempo — útil para la próxima cita."
+    },
+    "health--insurance-claims-tracking": {
+      "name": "Seguimiento de reclamos de seguro",
+      "what_it_does": "Saber en qué va cada reclamo de seguro médico, sin llamar a preguntar.",
+      "replaces": "Perder de vista un reclamo hasta que ya pasó el plazo para reclamarlo.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Llevar los reclamos de memoria o en una carpeta de papel.",
+        "assisted": "Un agente lleva el estado de cada reclamo según lo que se le reporta; alguien decide si hay que insistir.",
+        "autonomous": "El estado del reclamo se actualiza solo y avisa si algo se está atorando más de lo normal."
+      },
+      "how_to_run": "Registra cada reclamo con su número y fecha, y pide el estado cuando haga falta dar seguimiento."
+    },
+    "health--provider-directory": {
+      "name": "Directorio de médicos",
+      "what_it_does": "Tener a la mano el médico, teléfono y última visita de cada especialista de la familia.",
+      "replaces": "Buscar el teléfono del pediatra cada vez que se necesita, porque nadie lo guardó.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Buscar el contacto del médico desde cero cada vez que hace falta.",
+        "assisted": "Un agente guarda el contacto del médico cuando se le comparte; alguien lo revisa después.",
+        "autonomous": "El directorio se actualiza solo con cada cita nueva, sin que nadie lo mantenga a mano."
+      },
+      "how_to_run": "Comparte el contacto del médico una vez y pide que se guarde en el Cerebro Artificial — queda a la mano para siempre."
+    },
+    "health--records-requests": {
+      "name": "Solicitud de expedientes médicos",
+      "what_it_does": "Pedir el expediente médico a un consultorio anterior cuando se cambia de médico.",
+      "replaces": "Empezar el historial médico desde cero con cada médico nuevo.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Llamar al consultorio anterior y esperar a que manden el expediente por su cuenta.",
+        "assisted": "Un agente arma la carta de solicitud del expediente; alguien la firma y la envía.",
+        "autonomous": "La solicitud se arma y se envía sola en cuanto se registra un cambio de médico."
+      },
+      "how_to_run": "Pide la carta de solicitud del expediente con el nombre del consultorio anterior — se firma y se envía a mano."
+    },
+    "health--refill-tracking": {
+      "name": "Seguimiento de resurtido de recetas",
+      "what_it_does": "Avisar antes de que se acabe un medicamento de uso continuo, para resurtir a tiempo.",
+      "replaces": "Descubrir que ya no quedan pastillas justo cuando toca tomar la dosis.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Contar las pastillas que quedan de vez en cuando, a ojo.",
+        "assisted": "Un agente calcula cuándo se va a acabar según la dosis y avisa con tiempo; alguien pide el resurtido.",
+        "autonomous": "El aviso de resurtido sale solo, con tiempo suficiente antes de que se acabe el medicamento."
+      },
+      "how_to_run": "Se calcula a partir del recordatorio de medicamento ya configurado — avisa unos días antes de que se termine."
+    },
+    "health--care-decision-prep": {
+      "name": "Preparación de decisiones de salud",
+      "what_it_does": "Juntar toda la información antes de una decisión médica importante — segunda opinión, cirugía, tratamiento.",
+      "replaces": "Decidir un tratamiento importante en el consultorio, sin haber comparado opciones antes.",
+      "why_it_stays_human": "Una decisión médica importante depende de valores y circunstancias de esta familia que ningún resumen puede decidir por ella.",
+      "ladder": {
+        "manual": "La decisión se toma en el momento, con la información que se tenga a mano en ese instante.",
+        "assisted": "Un agente junta el historial relevante y las preguntas que vale la pena hacer antes de la cita; la familia decide.",
+        "autonomous": "Nunca del todo — una decisión médica importante se queda siempre con la familia, sin importar cuánta información se junte."
+      },
+      "how_to_run": "Pide el resumen del historial médico relevante antes de la cita — la decisión en sí sigue siendo de la familia."
+    },
+    "health--sensing-somethings-wrong": {
+      "name": "Sentir cuando alguien no está bien",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "health--doctor-or-wait-call": {
+      "name": "Decidir si es momento de ir al doctor o esperar",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "health--medical-history": {
+      "name": "Guardar el historial médico de la familia",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "health--being-in-the-room": {
+      "name": "Estar en el cuarto cuando importa",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "care--school-calendar-tracking": {
+      "name": "Seguimiento del calendario escolar",
+      "what_it_does": "Meter días festivos, juntas y entregas de la escuela al calendario familiar en cuanto se anuncian.",
+      "replaces": "Enterarse de un día sin clases la noche anterior, por un mensaje perdido del grupo de la escuela.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Revisar el correo de la escuela de vez en cuando y anotar lo importante a mano.",
+        "assisted": "Un agente detecta fechas importantes en los comunicados de la escuela; alguien las confirma en el calendario.",
+        "autonomous": "Cada fecha escolar entra sola al calendario compartido en cuanto se anuncia."
+      },
+      "how_to_run": "Comparte el comunicado de la escuela y pide que las fechas se agreguen al calendario compartido."
+    },
+    "care--activity-signup-tracking": {
+      "name": "Seguimiento de inscripciones a actividades",
+      "what_it_does": "Saber cuándo abren y cierran las inscripciones a clases y actividades antes de que se llenen.",
+      "replaces": "Perder el lugar en una actividad por enterarse tarde de que ya abrió inscripción.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Acordarse solo de revisar cada tanto si ya abrió inscripción.",
+        "assisted": "Un agente avisa cuando se acerca una fecha de inscripción conocida; alguien se inscribe.",
+        "autonomous": "El aviso de inscripción llega solo con tiempo, sin que nadie tenga que llevar la cuenta de fechas."
+      },
+      "how_to_run": "Registra la fecha de inscripción de la actividad en el calendario compartido — el aviso sale desde ahí."
+    },
+    "care--carpool-coordination": {
+      "name": "Coordinación de carpool",
+      "what_it_does": "Cuadrar quién lleva y quién recoge a los niños de cada actividad esta semana.",
+      "replaces": "Renegociar el carpool por mensaje cada semana desde cero.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Coordinar con otras familias por mensaje cada semana, sin ningún registro de quién quedó de qué.",
+        "assisted": "Un agente propone el turno de carpool de la semana según el patrón habitual; alguien lo confirma con las otras familias.",
+        "autonomous": "El turno de carpool se arma solo cada semana, siguiendo el patrón ya acordado con las otras familias."
+      },
+      "how_to_run": "Se apoya en el patrón de carpool ya acordado con las otras familias — pide el turno de la semana."
+    },
+    "care--pet-care-scheduling": {
+      "name": "Agendado del cuidado de mascotas",
+      "what_it_does": "Poner en el calendario las vacunas, baños y visitas al veterinario de la mascota.",
+      "replaces": "Acordarse de la vacuna del perro varios meses tarde.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Tratar de acordarse de las fechas de cuidado de la mascota sin ningún calendario.",
+        "assisted": "Un agente propone fechas de cuidado según el historial de la mascota; alguien las confirma.",
+        "autonomous": "Las fechas de cuidado de la mascota aparecen solas en el calendario, según su historial."
+      },
+      "how_to_run": "Registra la última vacuna o visita al veterinario y las próximas fechas se calculan y agregan al calendario solas."
+    },
+    "care--elder-check-in-tracking": {
+      "name": "Seguimiento de visitas a personas mayores",
+      "what_it_does": "Llevar la cuenta de cuándo fue la última vez que alguien habló o visitó a cada familiar mayor.",
+      "replaces": "Darse cuenta de que ha pasado un mes sin hablarle a la abuela.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Acordarse solo, sin ningún registro, de cuándo fue el último check-in.",
+        "assisted": "Un agente lleva la fecha del último check-in con cada familiar mayor y avisa cuando lleva tiempo; alguien decide cuándo llamar.",
+        "autonomous": "El aviso de check-in sale solo según cuánto tiempo ha pasado, sin que nadie lleve la cuenta."
+      },
+      "how_to_run": "Registra cada llamada o visita a un familiar mayor — el aviso de la próxima sale desde ese historial."
+    },
+    "care--gift-occasion-tracking": {
+      "name": "Seguimiento de fechas de regalo",
+      "what_it_does": "Avisar con tiempo de cumpleaños y fechas importantes de toda la familia extendida.",
+      "replaces": "Acordarse del cumpleaños de un primo el mismo día, sin tiempo de conseguir nada.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Llevar las fechas importantes de memoria o en una agenda que rara vez se revisa.",
+        "assisted": "Un agente avisa con anticipación de una fecha importante ya registrada; alguien decide el regalo.",
+        "autonomous": "El aviso llega solo, cada año, con tiempo suficiente para conseguir algo pensado."
+      },
+      "how_to_run": "Registra el cumpleaños o fecha importante una sola vez — el aviso se repite solo cada año desde el calendario."
+    },
+    "care--school-comms-triage": {
+      "name": "Triaje de comunicados escolares",
+      "what_it_does": "Separar lo urgente de lo informativo entre todos los correos y mensajes que manda la escuela.",
+      "replaces": "Leer o ignorar cada comunicado de la escuela sin saber cuál sí importaba.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Leer cada correo de la escuela completo, o dejar de leerlos por el volumen.",
+        "assisted": "Un agente separa lo que necesita acción de lo que es solo informativo; alguien revisa lo urgente.",
+        "autonomous": "Lo urgente se marca solo y lo informativo se archiva, sin que nadie tenga que leer todo."
+      },
+      "how_to_run": "Comparte el comunicado de la escuela y pide que se marque si necesita acción o es solo informativo."
+    },
+    "care--elder-appointment-coordination": {
+      "name": "Coordinación de citas de personas mayores",
+      "what_it_does": "Decidir quién acompaña a una cita médica importante de un familiar mayor.",
+      "replaces": "Que el familiar mayor vaya solo a una cita importante porque nadie se organizó a tiempo.",
+      "why_it_stays_human": "Quién acompaña a un familiar mayor a una cita importante es una decisión de quién está disponible y de confianza para esa persona — no algo que un agente pueda decidir.",
+      "ladder": {
+        "manual": "Se decide a último momento quién puede acompañar, si es que alguien puede.",
+        "assisted": "Un agente avisa con tiempo de la cita y pregunta quién puede acompañar; la familia decide.",
+        "autonomous": "Nunca del todo — quién acompaña a un familiar mayor sigue siendo siempre decisión de la familia."
+      },
+      "how_to_run": "En cuanto se registra la cita del familiar mayor, pregunta con tiempo quién puede acompañar."
+    },
+    "care--who-needs-a-call": {
+      "name": "Saber quién necesita una llamada",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "care--activity-tradeoffs": {
+      "name": "Decidir qué actividades valen la pena",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "care--knowing-each-person": {
+      "name": "Conocer de verdad a cada quien",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "care--how-we-show-up": {
+      "name": "Decidir cómo se presenta esta familia",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "time--calendar-consolidation": {
+      "name": "Consolidación del calendario",
+      "what_it_does": "Juntar escuela, trabajo, citas y actividades de todos en un solo calendario compartido.",
+      "replaces": "Revisar cuatro calendarios distintos para saber si hay algo ese día.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Cada quien lleva su propio calendario y se avisan por mensaje si algo choca.",
+        "assisted": "Un agente junta los eventos nuevos en un calendario compartido; alguien revisa que no haya choques.",
+        "autonomous": "Todo evento nuevo entra solo al calendario compartido y el choque se marca sin que nadie lo busque."
+      },
+      "how_to_run": "Corre sobre Google Calendar a través del script agent-event.py — cualquier evento nuevo se agrega ahí y aparece consolidado."
+    },
+    "time--local-events-digest": {
+      "name": "Resumen de eventos locales",
+      "what_it_does": "Encontrar eventos cercanos que le interesan a la familia antes de que se pasen.",
+      "replaces": "Enterarse por redes sociales, después de que el evento ya pasó.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Buscar en varias páginas de eventos cada fin de semana a ver qué hay.",
+        "assisted": "Un agente busca eventos cercanos según los intereses configurados y los manda por Telegram; alguien decide si van.",
+        "autonomous": "El resumen llega solo, todos los días, sin que nadie tenga que pedirlo."
+      },
+      "how_to_run": "Ya corre como el cron events-scout diario — configura intereses, ubicación y edades en Capabilities → Integraciones."
+    },
+    "time--trip-planning": {
+      "name": "Planeación de viajes",
+      "what_it_does": "Armar el esqueleto de un viaje: fechas, destino, quién va, qué falta reservar.",
+      "replaces": "Empezar a planear un viaje desde cero cada vez, en un chat disperso.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Anotar fechas y pendientes del viaje en notas sueltas.",
+        "assisted": "Un agente arma el borrador del viaje con fechas y pendientes; la familia decide destino y presupuesto.",
+        "autonomous": "El borrador se arma solo en cuanto se confirman las fechas, listo para que la familia decida encima."
+      },
+      "how_to_run": "Pide el borrador del viaje con fechas tentativas — se arma en el calendario compartido y desde ahí se completa a mano."
+    },
+    "time--itinerary-building": {
+      "name": "Construcción del itinerario",
+      "what_it_does": "Convertir vuelos, hoteles y reservas confirmadas en un itinerario día por día.",
+      "replaces": "Juntar confirmaciones de correo sueltas para armar el itinerario a mano.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Copiar cada confirmación de vuelo y hotel a un documento aparte.",
+        "assisted": "Un agente arma el itinerario a partir de las confirmaciones que se le compartan; alguien lo revisa.",
+        "autonomous": "El itinerario se arma solo conforme llegan las confirmaciones, sin que nadie las junte a mano."
+      },
+      "how_to_run": "Comparte las confirmaciones de vuelo y hotel y pide el itinerario armado — queda como evento del viaje en el calendario."
+    },
+    "time--reminder-dispatch": {
+      "name": "Envío de recordatorios",
+      "what_it_does": "Mandar el recordatorio correcto a la persona correcta antes de que algo pase.",
+      "replaces": "Que cada quien se acuerde solo, o que alguien tenga que estar avisando a todos.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Poner una alarma o avisar por mensaje cada vez que algo se acerca.",
+        "assisted": "Un agente detecta lo que se acerca en el calendario y sugiere a quién avisar; alguien lo manda.",
+        "autonomous": "El recordatorio sale solo a la persona correcta, en el momento correcto, sin que nadie lo configure."
+      },
+      "how_to_run": "Corre sobre los eventos ya consolidados en el calendario compartido — no necesita configuración por evento."
+    },
+    "time--packing-list-building": {
+      "name": "Armado de lista de empacado",
+      "what_it_does": "Armar la lista de qué llevar según el destino, el clima y quién va en el viaje.",
+      "replaces": "Empezar la lista de empacado la noche antes, tratando de no olvidar nada.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Escribir la lista de memoria justo antes de empacar.",
+        "assisted": "Un agente propone la lista según destino y clima; alguien la ajusta antes de empacar.",
+        "autonomous": "La lista se genera sola en cuanto el viaje tiene fechas y destino confirmados."
+      },
+      "how_to_run": "Se genera desde el itinerario del viaje ya armado — solo hay que pedirla."
+    },
+    "time--trip-budgeting": {
+      "name": "Presupuesto de viaje",
+      "what_it_does": "Poner un número a lo que va a costar el viaje y avisar si se está pasando.",
+      "replaces": "Descubrir cuánto costó el viaje hasta ver el estado de cuenta del mes siguiente.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Sumar los gastos del viaje a mano en una nota conforme se hacen.",
+        "assisted": "Un agente suma los gastos del viaje conforme se importan y compara contra lo presupuestado; alguien decide si hay que frenar.",
+        "autonomous": "El presupuesto se actualiza solo durante el viaje y avisa apenas se acerca al límite."
+      },
+      "how_to_run": "Etiqueta los movimientos del viaje en Finanzas y pide el resumen con finance-analyst mientras el viaje sigue en curso."
+    },
+    "time--event-rsvp-tracking": {
+      "name": "Seguimiento de confirmaciones a eventos",
+      "what_it_does": "Llevar registro de a qué eventos ya se confirmó asistencia y a cuáles sigue pendiente responder.",
+      "replaces": "Olvidar responder una invitación hasta que ya es tarde.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Llevar la cuenta de invitaciones pendientes de memoria o en notas sueltas.",
+        "assisted": "Un agente detecta los eventos del resumen local que necesitan respuesta y recuerda cuáles siguen pendientes; alguien decide y confirma.",
+        "autonomous": "El pendiente se marca solo como resuelto en cuanto alguien confirma, sin que nadie lleve la lista a mano."
+      },
+      "how_to_run": "Se apoya en el resumen de eventos locales ya generado — marca ahí cuáles ya se confirmaron."
+    },
+    "time--whats-worth-the-slot": {
+      "name": "Decidir qué merece un lugar en el calendario",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "time--tradition-memory": {
+      "name": "Recordar por qué empezaron las tradiciones",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "time--time-values": {
+      "name": "Decidir para qué es el tiempo de esta familia",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "time--being-at-the-recital": {
+      "name": "Estar en el recital, no solo agendarlo",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "records--document-filing": {
+      "name": "Archivo de documentos",
+      "what_it_does": "Guardar actas, pólizas y contratos importantes en un solo lugar donde se puedan encontrar después.",
+      "replaces": "Buscar un documento importante en cajones, correos viejos y carpetas sueltas.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Guardar cada documento donde se pueda, sin un sistema claro de dónde va cada cosa.",
+        "assisted": "Un agente sugiere dónde archivar cada documento nuevo; alguien lo confirma.",
+        "autonomous": "El documento se archiva solo en el lugar correcto en cuanto se sube, sin que nadie decida dónde."
+      },
+      "how_to_run": "Sube el documento al Cerebro Artificial y pide que se guarde — queda indexado y se puede buscar después."
+    },
+    "records--password-vault-audit": {
+      "name": "Auditoría del gestor de contraseñas",
+      "what_it_does": "Revisar qué contraseñas están repetidas, viejas o débiles antes de que sea un problema.",
+      "replaces": "Enterarse de una contraseña débil hasta después de que ya causó un problema.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Revisar cada cuenta a mano de vez en cuando, si es que se hace.",
+        "assisted": "Un agente revisa el estado general del gestor de contraseñas y señala lo urgente; alguien decide qué cambiar.",
+        "autonomous": "La revisión corre sola cada cierto tiempo y solo avisa cuando hay algo que de verdad urge cambiar."
+      },
+      "how_to_run": "Pide la revisión del gestor de contraseñas cada tanto — hoy es una conversación, no algo automatizado todavía."
+    },
+    "records--subscription-audit": {
+      "name": "Auditoría de suscripciones",
+      "what_it_does": "Listar todas las suscripciones activas y cuánto cuesta cada una al mes.",
+      "replaces": "Descubrir una suscripción olvidada hasta que aparece cobrada en el estado de cuenta.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Repasar el estado de cuenta buscando cargos recurrentes que ya nadie usa.",
+        "assisted": "Un agente detecta los cargos recurrentes del estado de cuenta y arma la lista; alguien decide cuáles cancelar.",
+        "autonomous": "La lista de suscripciones se actualiza sola con cada estado nuevo, sin que nadie la arme a mano."
+      },
+      "how_to_run": "Se arma de los movimientos recurrentes ya importados en Finanzas — pide la lista con finance-analyst."
+    },
+    "records--device-inventory": {
+      "name": "Inventario de dispositivos",
+      "what_it_does": "Llevar el registro de qué dispositivo tiene cada quien, con número de serie y fecha de compra.",
+      "replaces": "No saber en qué caja quedó la factura cuando un dispositivo se descompone.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Anotar los dispositivos en una lista que rara vez se actualiza.",
+        "assisted": "Un agente propone agregar un dispositivo nuevo al inventario cuando ve la factura; alguien lo confirma.",
+        "autonomous": "El dispositivo se agrega solo al inventario en cuanto se sube la factura de compra."
+      },
+      "how_to_run": "Sube la factura de compra al Cerebro Artificial — el dispositivo queda registrado con serie y fecha."
+    },
+    "records--warranty-doc-tracking": {
+      "name": "Seguimiento de garantías",
+      "what_it_does": "Saber qué dispositivos siguen en garantía y hasta cuándo, sin buscar la factura cada vez.",
+      "replaces": "Pagar una reparación que en realidad todavía estaba cubierta por garantía.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Guardar la factura y calcular a mano cuándo se vence la garantía.",
+        "assisted": "Un agente calcula la fecha de vencimiento a partir de la factura; alguien la confirma.",
+        "autonomous": "La fecha de vencimiento queda calculada sola en cuanto se registra el dispositivo, y avisa antes de que se venza."
+      },
+      "how_to_run": "Se calcula a partir de la fecha de compra ya registrada en el inventario de dispositivos."
+    },
+    "records--subscription-renewal-reminders": {
+      "name": "Recordatorios de renovación de suscripciones",
+      "what_it_does": "Avisar antes de que una suscripción se renueve sola, para decidir a tiempo si vale la pena seguir pagándola.",
+      "replaces": "Descubrir la renovación hasta que ya se cobró.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Acordarse solo, o no acordarse, de cuándo se renueva cada suscripción.",
+        "assisted": "Un agente detecta cuándo se acerca una renovación y avisa; alguien decide si la cancela o la deja seguir.",
+        "autonomous": "El aviso llega solo unos días antes de cada renovación, sin que nadie tenga que llevar la cuenta."
+      },
+      "how_to_run": "Corre sobre la lista de suscripciones ya detectada — el aviso sale con tiempo antes de la fecha de cobro."
+    },
+    "records--digital-legacy-planning": {
+      "name": "Planeación del legado digital",
+      "what_it_does": "Decidir qué pasa con las cuentas, fotos y accesos digitales de la familia si algo pasara.",
+      "replaces": "No tener ningún plan y dejar que alguien más lo resuelva después, sin acceso a nada.",
+      "why_it_stays_human": "A quién confiarle el acceso, qué guardar y qué borrar es una decisión sobre esta familia y su privacidad que nadie más puede tomar por ella.",
+      "ladder": {
+        "manual": "No existe un plan escrito; si algo pasara, nadie sabría por dónde empezar.",
+        "assisted": "Un agente arma la lista de cuentas y accesos que habría que resolver; la familia decide a quién confiarle qué.",
+        "autonomous": "Nunca del todo — a quién confiarle el legado digital de la familia sigue siendo, siempre, una decisión de la familia."
+      },
+      "how_to_run": "Empieza con la lista de cuentas ya archivadas en el Cerebro Artificial y decide desde ahí quién tiene acceso a qué."
+    },
+    "records--device-retirement": {
+      "name": "Retiro de dispositivos",
+      "what_it_does": "Decidir qué hacer con un dispositivo viejo — vender, donar, reciclar — antes de que se quede juntando polvo.",
+      "replaces": "Guardar dispositivos viejos indefinidamente porque nadie decide qué hacer con ellos.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "El dispositivo viejo se queda en un cajón hasta que alguien se acuerda de él.",
+        "assisted": "Un agente marca un dispositivo como candidato a retiro cuando ve que hay uno más nuevo en su lugar; alguien decide qué hacer con él.",
+        "autonomous": "El dispositivo se marca solo para retiro en cuanto deja de usarse, sin que nadie tenga que notarlo."
+      },
+      "how_to_run": "Revisa el inventario de dispositivos de vez en cuando y marca ahí los que ya no se usan."
+    },
+    "records--digital-overwhelm-check-ins": {
+      "name": "Estar al pendiente del agobio digital",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "records--knowing-where-things-are": {
+      "name": "Saber dónde está realmente cada cosa",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "records--privacy-values": {
+      "name": "Decidir qué se queda en privado",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "records--walking-through-first-times": {
+      "name": "Acompañar a alguien en una primera vez",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    }
+  }
+}
