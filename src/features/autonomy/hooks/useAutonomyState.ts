@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocale } from 'next-intl'
 import { useAuth } from '@/hooks/useAuth'
+import { useCatalog } from '../data/CatalogProvider'
 import { computeProgress } from '../lib/progress'
 import type { AutonomyJobState, AutonomyStatus } from '../types'
 
@@ -26,6 +27,7 @@ interface UseAutonomyStateResult {
  * not per-browser localStorage like the reference implementation. */
 export function useAutonomyState(): UseAutonomyStateResult {
   const locale = useLocale() === 'en' ? 'en' : 'es'
+  const catalog = useCatalog()
   const { role } = useAuth()
   const [stateByJobId, setStateByJobId] = useState<Map<string, AutonomyJobState>>(new Map())
   const [loading, setLoading] = useState(true)
@@ -86,8 +88,8 @@ export function useAutonomyState(): UseAutonomyStateResult {
   const clearLink = useCallback((jobId: string) => patch(jobId, { unlink: true }), [patch])
 
   const progress = useMemo(
-    () => (loading ? null : computeProgress(locale, stateByJobId)),
-    [loading, locale, stateByJobId],
+    () => (loading ? null : computeProgress(catalog, locale, stateByJobId)),
+    [loading, catalog, locale, stateByJobId],
   )
 
   return { stateByJobId, progress, loading, error, canEdit, setStatus, setNotes, setLink, clearLink, refresh }

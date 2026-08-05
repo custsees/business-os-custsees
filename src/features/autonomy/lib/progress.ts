@@ -1,4 +1,4 @@
-import { getJobs, type Job } from '../data'
+import type { Catalog, Job } from '../data'
 import type { AutonomyJobState, AutonomyProgress, AutonomyStatus } from '../types'
 
 /**
@@ -6,13 +6,16 @@ import type { AutonomyJobState, AutonomyProgress, AutonomyStatus } from '../type
  * fetching, no framework imports. Scope is explicit: `total` includes
  * always_on jobs by default, following the accessor rule from PRP 02 (§3's
  * "trap that caught the original" — an implicit exclusion is how the source
- * got three of seven department summaries wrong).
+ * got three of seven department summaries wrong). Takes a Catalog explicitly
+ * (autonomy-family-mode PRP 01) so progress is computed against whichever
+ * catalog is active, not a hardcoded singleton.
  */
 export function computeProgress(
+  catalog: Catalog,
   locale: 'es' | 'en',
   stateByJobId: Map<string, AutonomyJobState>,
 ): AutonomyProgress {
-  const jobs = getJobs(locale)
+  const jobs = catalog.getJobs(locale)
   return computeProgressForJobs(jobs, stateByJobId)
 }
 
