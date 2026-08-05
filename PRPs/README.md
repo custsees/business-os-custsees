@@ -56,8 +56,12 @@ Each package leaves the combined system runnable: app (`npm run dev`) + daemon
 
 ## Epics in flight (`epics/`)
 
-Empty right now — nothing is mid-epic. A new epic starts here (`PRPs/epics/`)
-and moves to `completed/epics/` when every sub-PRP has shipped.
+A new epic starts here (`PRPs/epics/`) and moves to `completed/epics/` when
+every sub-PRP has shipped.
+
+| Epic | Goal |
+|---|---|
+| [epics/agent-blueprint-taxonomy/](epics/agent-blueprint-taxonomy/) | Ships the vocabulary decided in `docs/AGENT-TAXONOMY.md`: the autonomy catalog's `skills[]` (really job titles like "Billing Manager") become **Agent Blueprints**, with an explicit `agent_fleet_config.blueprint_ids` link replacing the fuzzy `match-skill-coverage.ts` guess. Naming + linkage only — the hiring flow and the separate `public.agents` rename are deliberately out of scope. 4 PRPs. |
 
 ## Epics (post-v1, grouped under `completed/epics/`)
 
