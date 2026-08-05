@@ -56,9 +56,9 @@
   },
   "skills": {
     "activity-coordinator": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Activity coordinator",
+      "description": "Flags already-logged activity signup dates with time to spare.",
+      "requires": "No API keys"
     },
     "appointment-scheduler": {
       "name": "Appointment scheduler",
@@ -81,9 +81,9 @@
       "requires": "Google Calendar connected"
     },
     "carpool-coordinator": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Carpool coordinator",
+      "description": "Proposes the week's carpool rotation based on the pattern agreed with other families.",
+      "requires": "No API keys"
     },
     "cashflow-forecaster": {
       "name": "Cashflow forecaster",
@@ -116,14 +116,14 @@
       "requires": "Artificial Brain configured (MEMORY_ROOT)"
     },
     "elder-care-coordinator": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Elder care coordinator",
+      "description": "Tracks the date of the last contact with each older relative and flags when a new one's due.",
+      "requires": "No API keys"
     },
     "gift-planner": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Gift planner",
+      "description": "Flags already-logged birthdays and important dates ahead of time.",
+      "requires": "No API keys"
     },
     "grocery-list-builder": {
       "name": "Grocery list builder",
@@ -186,9 +186,9 @@
       "requires": "No API keys"
     },
     "pet-care-scheduler": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Pet care scheduler",
+      "description": "Calculates and schedules the pet's next care dates based on its history.",
+      "requires": "No API keys"
     },
     "provider-directory-manager": {
       "name": "Provider directory manager",
@@ -216,9 +216,9 @@
       "requires": "No API keys"
     },
     "school-calendar-tracker": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "School calendar tracker",
+      "description": "Spots important dates in school communications and adds them to the family calendar.",
+      "requires": "No API keys"
     },
     "seasonal-checklist-manager": {
       "name": "Seasonal checklist manager",
@@ -839,100 +839,100 @@
       "how_to_run": ""
     },
     "care--school-calendar-tracking": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "School calendar tracking",
+      "what_it_does": "Getting school holidays, meetings, and due dates onto the family calendar as soon as they're announced.",
+      "replaces": "Finding out about a no-school day the night before, buried in a school group chat.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Checking the school's email every so often and jotting down what matters by hand.",
+        "assisted": "An agent spots important dates in the school's communications; someone confirms them on the calendar.",
+        "autonomous": "Every school date lands on the shared calendar on its own as soon as it's announced."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Share the school's communication and ask for the dates to be added to the shared calendar."
     },
     "care--activity-signup-tracking": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Activity signup tracking",
+      "what_it_does": "Knowing when signups open and close for classes and activities before they fill up.",
+      "replaces": "Losing a spot in an activity by finding out too late that signups had opened.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Remembering on their own to check every so often whether signups have opened.",
+        "assisted": "An agent flags when a known signup date is approaching; someone signs up.",
+        "autonomous": "The signup alert shows up on its own with time to spare, without anyone tracking dates."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Log the activity's signup date on the shared calendar — the alert fires from there."
     },
     "care--carpool-coordination": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Carpool coordination",
+      "what_it_does": "Sorting out who's driving and who's picking up the kids from each activity this week.",
+      "replaces": "Renegotiating the carpool over text from scratch every single week.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Coordinating with other families over text every week, with no record of who agreed to what.",
+        "assisted": "An agent proposes the week's carpool rotation based on the usual pattern; someone confirms it with the other families.",
+        "autonomous": "The carpool rotation builds itself each week, following the pattern already agreed with the other families."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Runs off the carpool pattern already agreed with the other families — ask for the week's rotation."
     },
     "care--pet-care-scheduling": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Pet care scheduling",
+      "what_it_does": "Putting the pet's vaccines, grooming, and vet visits on the calendar.",
+      "replaces": "Remembering the dog's vaccine several months late.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Trying to remember the pet's care dates with no calendar at all.",
+        "assisted": "An agent proposes care dates based on the pet's history; someone confirms them.",
+        "autonomous": "The pet's care dates show up on their own on the calendar, based on its history."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Log the last vaccine or vet visit and the next dates get calculated and added to the calendar on their own."
     },
     "care--elder-check-in-tracking": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Elder check-in tracking",
+      "what_it_does": "Tracking when someone last called or visited each older family member.",
+      "replaces": "Realizing a month's gone by without calling grandma.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Remembering on their own, with no record, when the last check-in happened.",
+        "assisted": "An agent tracks the date of the last check-in with each older relative and flags when it's been a while; someone decides when to call.",
+        "autonomous": "The check-in reminder fires on its own based on how much time has passed, with nobody keeping count."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Log each call or visit to an older relative — the next reminder fires off that history."
     },
     "care--gift-occasion-tracking": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Gift occasion tracking",
+      "what_it_does": "Flagging birthdays and important dates for the whole extended family, with time to spare.",
+      "replaces": "Remembering a cousin's birthday the same day, with no time to get anything.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Keeping important dates in memory or in a planner that rarely gets checked.",
+        "assisted": "An agent flags an already-logged important date ahead of time; someone decides on the gift.",
+        "autonomous": "The reminder shows up on its own, every year, with enough time to get something thoughtful."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Log the birthday or important date once — the reminder repeats itself every year from the calendar."
     },
     "care--school-comms-triage": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "School comms triage",
+      "what_it_does": "Sorting what's urgent from what's just informational across everything the school sends.",
+      "replaces": "Reading or ignoring every school communication with no way to tell which one actually mattered.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Reading every school email in full, or tuning them all out from the sheer volume.",
+        "assisted": "An agent separates what needs action from what's just informational; someone reviews the urgent items.",
+        "autonomous": "Urgent items flag themselves and the informational ones get filed, without anyone having to read everything."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Share the school's communication and ask whether it needs action or is just informational."
     },
     "care--elder-appointment-coordination": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
-      "why_it_stays_human": "[content pending — PRP 04]",
+      "name": "Elder appointment coordination",
+      "what_it_does": "Deciding who goes along to an older relative's important medical appointment.",
+      "replaces": "The older relative going alone to an important appointment because nobody organized it in time.",
+      "why_it_stays_human": "Who goes with an older relative to an important appointment comes down to who's available and trusted by that person — not something an agent can decide.",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Who can go gets decided at the last minute, if anyone can go at all.",
+        "assisted": "An agent flags the appointment ahead of time and asks who can go; the family decides.",
+        "autonomous": "Never fully — who goes with an older relative always stays a decision the family makes."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "As soon as the older relative's appointment is logged, ask ahead of time who can go."
     },
     "care--who-needs-a-call": {
       "name": "Knowing who needs a call",

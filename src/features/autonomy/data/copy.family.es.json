@@ -56,9 +56,9 @@
   },
   "skills": {
     "activity-coordinator": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Coordinador de actividades",
+      "description": "Avisa con tiempo de fechas de inscripción a actividades ya registradas.",
+      "requires": "Ninguna llave de API"
     },
     "appointment-scheduler": {
       "name": "Programador de citas médicas",
@@ -81,9 +81,9 @@
       "requires": "Google Calendar conectado"
     },
     "carpool-coordinator": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Coordinador de carpool",
+      "description": "Propone el turno de carpool de la semana según el patrón acordado con otras familias.",
+      "requires": "Ninguna llave de API"
     },
     "cashflow-forecaster": {
       "name": "Proyector de flujo de efectivo",
@@ -116,14 +116,14 @@
       "requires": "Cerebro Artificial configurado (MEMORY_ROOT)"
     },
     "elder-care-coordinator": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Coordinador de cuidado de personas mayores",
+      "description": "Lleva la fecha del último contacto con cada familiar mayor y avisa cuándo hace falta uno nuevo.",
+      "requires": "Ninguna llave de API"
     },
     "gift-planner": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Planificador de regalos",
+      "description": "Avisa con anticipación de cumpleaños y fechas importantes ya registradas.",
+      "requires": "Ninguna llave de API"
     },
     "grocery-list-builder": {
       "name": "Constructor de listas del súper",
@@ -186,9 +186,9 @@
       "requires": "Ninguna llave de API"
     },
     "pet-care-scheduler": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Programador de cuidado de mascotas",
+      "description": "Calcula y agenda las próximas fechas de cuidado de la mascota según su historial.",
+      "requires": "Ninguna llave de API"
     },
     "provider-directory-manager": {
       "name": "Gestor del directorio de médicos",
@@ -216,9 +216,9 @@
       "requires": "Ninguna llave de API"
     },
     "school-calendar-tracker": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Rastreador del calendario escolar",
+      "description": "Detecta fechas importantes en los comunicados de la escuela y las agrega al calendario familiar.",
+      "requires": "Ninguna llave de API"
     },
     "seasonal-checklist-manager": {
       "name": "Gestor de checklist de temporada",
@@ -839,100 +839,100 @@
       "how_to_run": ""
     },
     "care--school-calendar-tracking": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Seguimiento del calendario escolar",
+      "what_it_does": "Meter días festivos, juntas y entregas de la escuela al calendario familiar en cuanto se anuncian.",
+      "replaces": "Enterarse de un día sin clases la noche anterior, por un mensaje perdido del grupo de la escuela.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Revisar el correo de la escuela de vez en cuando y anotar lo importante a mano.",
+        "assisted": "Un agente detecta fechas importantes en los comunicados de la escuela; alguien las confirma en el calendario.",
+        "autonomous": "Cada fecha escolar entra sola al calendario compartido en cuanto se anuncia."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Comparte el comunicado de la escuela y pide que las fechas se agreguen al calendario compartido."
     },
     "care--activity-signup-tracking": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Seguimiento de inscripciones a actividades",
+      "what_it_does": "Saber cuándo abren y cierran las inscripciones a clases y actividades antes de que se llenen.",
+      "replaces": "Perder el lugar en una actividad por enterarse tarde de que ya abrió inscripción.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Acordarse solo de revisar cada tanto si ya abrió inscripción.",
+        "assisted": "Un agente avisa cuando se acerca una fecha de inscripción conocida; alguien se inscribe.",
+        "autonomous": "El aviso de inscripción llega solo con tiempo, sin que nadie tenga que llevar la cuenta de fechas."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Registra la fecha de inscripción de la actividad en el calendario compartido — el aviso sale desde ahí."
     },
     "care--carpool-coordination": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Coordinación de carpool",
+      "what_it_does": "Cuadrar quién lleva y quién recoge a los niños de cada actividad esta semana.",
+      "replaces": "Renegociar el carpool por mensaje cada semana desde cero.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Coordinar con otras familias por mensaje cada semana, sin ningún registro de quién quedó de qué.",
+        "assisted": "Un agente propone el turno de carpool de la semana según el patrón habitual; alguien lo confirma con las otras familias.",
+        "autonomous": "El turno de carpool se arma solo cada semana, siguiendo el patrón ya acordado con las otras familias."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Se apoya en el patrón de carpool ya acordado con las otras familias — pide el turno de la semana."
     },
     "care--pet-care-scheduling": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Agendado del cuidado de mascotas",
+      "what_it_does": "Poner en el calendario las vacunas, baños y visitas al veterinario de la mascota.",
+      "replaces": "Acordarse de la vacuna del perro varios meses tarde.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Tratar de acordarse de las fechas de cuidado de la mascota sin ningún calendario.",
+        "assisted": "Un agente propone fechas de cuidado según el historial de la mascota; alguien las confirma.",
+        "autonomous": "Las fechas de cuidado de la mascota aparecen solas en el calendario, según su historial."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Registra la última vacuna o visita al veterinario y las próximas fechas se calculan y agregan al calendario solas."
     },
     "care--elder-check-in-tracking": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Seguimiento de visitas a personas mayores",
+      "what_it_does": "Llevar la cuenta de cuándo fue la última vez que alguien habló o visitó a cada familiar mayor.",
+      "replaces": "Darse cuenta de que ha pasado un mes sin hablarle a la abuela.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Acordarse solo, sin ningún registro, de cuándo fue el último check-in.",
+        "assisted": "Un agente lleva la fecha del último check-in con cada familiar mayor y avisa cuando lleva tiempo; alguien decide cuándo llamar.",
+        "autonomous": "El aviso de check-in sale solo según cuánto tiempo ha pasado, sin que nadie lleve la cuenta."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Registra cada llamada o visita a un familiar mayor — el aviso de la próxima sale desde ese historial."
     },
     "care--gift-occasion-tracking": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Seguimiento de fechas de regalo",
+      "what_it_does": "Avisar con tiempo de cumpleaños y fechas importantes de toda la familia extendida.",
+      "replaces": "Acordarse del cumpleaños de un primo el mismo día, sin tiempo de conseguir nada.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Llevar las fechas importantes de memoria o en una agenda que rara vez se revisa.",
+        "assisted": "Un agente avisa con anticipación de una fecha importante ya registrada; alguien decide el regalo.",
+        "autonomous": "El aviso llega solo, cada año, con tiempo suficiente para conseguir algo pensado."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Registra el cumpleaños o fecha importante una sola vez — el aviso se repite solo cada año desde el calendario."
     },
     "care--school-comms-triage": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Triaje de comunicados escolares",
+      "what_it_does": "Separar lo urgente de lo informativo entre todos los correos y mensajes que manda la escuela.",
+      "replaces": "Leer o ignorar cada comunicado de la escuela sin saber cuál sí importaba.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Leer cada correo de la escuela completo, o dejar de leerlos por el volumen.",
+        "assisted": "Un agente separa lo que necesita acción de lo que es solo informativo; alguien revisa lo urgente.",
+        "autonomous": "Lo urgente se marca solo y lo informativo se archiva, sin que nadie tenga que leer todo."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Comparte el comunicado de la escuela y pide que se marque si necesita acción o es solo informativo."
     },
     "care--elder-appointment-coordination": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
-      "why_it_stays_human": "[contenido pendiente — PRP 04]",
+      "name": "Coordinación de citas de personas mayores",
+      "what_it_does": "Decidir quién acompaña a una cita médica importante de un familiar mayor.",
+      "replaces": "Que el familiar mayor vaya solo a una cita importante porque nadie se organizó a tiempo.",
+      "why_it_stays_human": "Quién acompaña a un familiar mayor a una cita importante es una decisión de quién está disponible y de confianza para esa persona — no algo que un agente pueda decidir.",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Se decide a último momento quién puede acompañar, si es que alguien puede.",
+        "assisted": "Un agente avisa con tiempo de la cita y pregunta quién puede acompañar; la familia decide.",
+        "autonomous": "Nunca del todo — quién acompaña a un familiar mayor sigue siendo siempre decisión de la familia."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "En cuanto se registra la cita del familiar mayor, pregunta con tiempo quién puede acompañar."
     },
     "care--who-needs-a-call": {
       "name": "Saber quién necesita una llamada",
