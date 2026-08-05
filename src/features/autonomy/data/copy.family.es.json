@@ -76,9 +76,9 @@
       "requires": "Ninguna llave de API"
     },
     "calendar-consolidator": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Consolidador de calendario",
+      "description": "Junta los eventos de todos los calendarios de la familia en uno solo y marca los choques de horario.",
+      "requires": "Google Calendar conectado"
     },
     "carpool-coordinator": {
       "name": "[contenido pendiente — PRP 04]",
@@ -146,14 +146,14 @@
       "requires": "[contenido pendiente — PRP 04]"
     },
     "itinerary-builder": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Constructor de itinerarios",
+      "description": "Convierte confirmaciones de vuelo y hotel en un itinerario día por día.",
+      "requires": "Ninguna llave de API"
     },
     "local-events-finder": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Buscador de eventos locales",
+      "description": "Rastrea páginas de eventos cercanos según los intereses y edades configuradas, y avisa de lo nuevo.",
+      "requires": "Ninguna llave de API"
     },
     "meal-planner": {
       "name": "[contenido pendiente — PRP 04]",
@@ -171,9 +171,9 @@
       "requires": "[contenido pendiente — PRP 04]"
     },
     "packing-list-builder": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Constructor de listas de empacado",
+      "description": "Genera la lista de empacado según destino, clima y quién va, a partir del itinerario del viaje.",
+      "requires": "Ninguna llave de API"
     },
     "pantry-inventory-tracker": {
       "name": "[contenido pendiente — PRP 04]",
@@ -206,9 +206,9 @@
       "requires": "[contenido pendiente — PRP 04]"
     },
     "reminder-dispatcher": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Despachador de recordatorios",
+      "description": "Detecta lo que se acerca en el calendario compartido y manda el recordatorio a la persona correcta.",
+      "requires": "Ninguna llave de API"
     },
     "repair-scheduler": {
       "name": "[contenido pendiente — PRP 04]",
@@ -251,9 +251,9 @@
       "requires": "Ninguna llave de API"
     },
     "travel-planner": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Planificador de viajes",
+      "description": "Arma el borrador de un viaje con fechas, pendientes y presupuesto a partir de lo que la familia decide.",
+      "requires": "Ninguna llave de API"
     },
     "warranty-tracker": {
       "name": "[contenido pendiente — PRP 04]",
@@ -983,100 +983,100 @@
       "how_to_run": ""
     },
     "time--calendar-consolidation": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Consolidación del calendario",
+      "what_it_does": "Juntar escuela, trabajo, citas y actividades de todos en un solo calendario compartido.",
+      "replaces": "Revisar cuatro calendarios distintos para saber si hay algo ese día.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Cada quien lleva su propio calendario y se avisan por mensaje si algo choca.",
+        "assisted": "Un agente junta los eventos nuevos en un calendario compartido; alguien revisa que no haya choques.",
+        "autonomous": "Todo evento nuevo entra solo al calendario compartido y el choque se marca sin que nadie lo busque."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Corre sobre Google Calendar a través del script agent-event.py — cualquier evento nuevo se agrega ahí y aparece consolidado."
     },
     "time--local-events-digest": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Resumen de eventos locales",
+      "what_it_does": "Encontrar eventos cercanos que le interesan a la familia antes de que se pasen.",
+      "replaces": "Enterarse por redes sociales, después de que el evento ya pasó.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Buscar en varias páginas de eventos cada fin de semana a ver qué hay.",
+        "assisted": "Un agente busca eventos cercanos según los intereses configurados y los manda por Telegram; alguien decide si van.",
+        "autonomous": "El resumen llega solo, todos los días, sin que nadie tenga que pedirlo."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Ya corre como el cron events-scout diario — configura intereses, ubicación y edades en Capabilities → Integraciones."
     },
     "time--trip-planning": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Planeación de viajes",
+      "what_it_does": "Armar el esqueleto de un viaje: fechas, destino, quién va, qué falta reservar.",
+      "replaces": "Empezar a planear un viaje desde cero cada vez, en un chat disperso.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Anotar fechas y pendientes del viaje en notas sueltas.",
+        "assisted": "Un agente arma el borrador del viaje con fechas y pendientes; la familia decide destino y presupuesto.",
+        "autonomous": "El borrador se arma solo en cuanto se confirman las fechas, listo para que la familia decida encima."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Pide el borrador del viaje con fechas tentativas — se arma en el calendario compartido y desde ahí se completa a mano."
     },
     "time--itinerary-building": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Construcción del itinerario",
+      "what_it_does": "Convertir vuelos, hoteles y reservas confirmadas en un itinerario día por día.",
+      "replaces": "Juntar confirmaciones de correo sueltas para armar el itinerario a mano.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Copiar cada confirmación de vuelo y hotel a un documento aparte.",
+        "assisted": "Un agente arma el itinerario a partir de las confirmaciones que se le compartan; alguien lo revisa.",
+        "autonomous": "El itinerario se arma solo conforme llegan las confirmaciones, sin que nadie las junte a mano."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Comparte las confirmaciones de vuelo y hotel y pide el itinerario armado — queda como evento del viaje en el calendario."
     },
     "time--reminder-dispatch": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Envío de recordatorios",
+      "what_it_does": "Mandar el recordatorio correcto a la persona correcta antes de que algo pase.",
+      "replaces": "Que cada quien se acuerde solo, o que alguien tenga que estar avisando a todos.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Poner una alarma o avisar por mensaje cada vez que algo se acerca.",
+        "assisted": "Un agente detecta lo que se acerca en el calendario y sugiere a quién avisar; alguien lo manda.",
+        "autonomous": "El recordatorio sale solo a la persona correcta, en el momento correcto, sin que nadie lo configure."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Corre sobre los eventos ya consolidados en el calendario compartido — no necesita configuración por evento."
     },
     "time--packing-list-building": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Armado de lista de empacado",
+      "what_it_does": "Armar la lista de qué llevar según el destino, el clima y quién va en el viaje.",
+      "replaces": "Empezar la lista de empacado la noche antes, tratando de no olvidar nada.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Escribir la lista de memoria justo antes de empacar.",
+        "assisted": "Un agente propone la lista según destino y clima; alguien la ajusta antes de empacar.",
+        "autonomous": "La lista se genera sola en cuanto el viaje tiene fechas y destino confirmados."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Se genera desde el itinerario del viaje ya armado — solo hay que pedirla."
     },
     "time--trip-budgeting": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Presupuesto de viaje",
+      "what_it_does": "Poner un número a lo que va a costar el viaje y avisar si se está pasando.",
+      "replaces": "Descubrir cuánto costó el viaje hasta ver el estado de cuenta del mes siguiente.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Sumar los gastos del viaje a mano en una nota conforme se hacen.",
+        "assisted": "Un agente suma los gastos del viaje conforme se importan y compara contra lo presupuestado; alguien decide si hay que frenar.",
+        "autonomous": "El presupuesto se actualiza solo durante el viaje y avisa apenas se acerca al límite."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Etiqueta los movimientos del viaje en Finanzas y pide el resumen con finance-analyst mientras el viaje sigue en curso."
     },
     "time--event-rsvp-tracking": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Seguimiento de confirmaciones a eventos",
+      "what_it_does": "Llevar registro de a qué eventos ya se confirmó asistencia y a cuáles sigue pendiente responder.",
+      "replaces": "Olvidar responder una invitación hasta que ya es tarde.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Llevar la cuenta de invitaciones pendientes de memoria o en notas sueltas.",
+        "assisted": "Un agente detecta los eventos del resumen local que necesitan respuesta y recuerda cuáles siguen pendientes; alguien decide y confirma.",
+        "autonomous": "El pendiente se marca solo como resuelto en cuanto alguien confirma, sin que nadie lleve la lista a mano."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Se apoya en el resumen de eventos locales ya generado — marca ahí cuáles ya se confirmaron."
     },
     "time--whats-worth-the-slot": {
       "name": "Decidir qué merece un lugar en el calendario",

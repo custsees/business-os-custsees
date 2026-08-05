@@ -76,9 +76,9 @@
       "requires": "No API keys"
     },
     "calendar-consolidator": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Calendar consolidator",
+      "description": "Pulls every family member's calendar events into one place and flags scheduling conflicts.",
+      "requires": "Google Calendar connected"
     },
     "carpool-coordinator": {
       "name": "[content pending — PRP 04]",
@@ -146,14 +146,14 @@
       "requires": "[content pending — PRP 04]"
     },
     "itinerary-builder": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Itinerary builder",
+      "description": "Turns flight and hotel confirmations into a day-by-day itinerary.",
+      "requires": "No API keys"
     },
     "local-events-finder": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Local events finder",
+      "description": "Scans nearby events pages against the configured interests and kid ages, and flags what's new.",
+      "requires": "No API keys"
     },
     "meal-planner": {
       "name": "[content pending — PRP 04]",
@@ -171,9 +171,9 @@
       "requires": "[content pending — PRP 04]"
     },
     "packing-list-builder": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Packing list builder",
+      "description": "Generates the packing list from destination, weather, and who's going, based on the trip's itinerary.",
+      "requires": "No API keys"
     },
     "pantry-inventory-tracker": {
       "name": "[content pending — PRP 04]",
@@ -206,9 +206,9 @@
       "requires": "[content pending — PRP 04]"
     },
     "reminder-dispatcher": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Reminder dispatcher",
+      "description": "Spots what's coming up on the shared calendar and sends the reminder to the right person.",
+      "requires": "No API keys"
     },
     "repair-scheduler": {
       "name": "[content pending — PRP 04]",
@@ -251,9 +251,9 @@
       "requires": "No API keys"
     },
     "travel-planner": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Travel planner",
+      "description": "Drafts a trip's dates, to-dos, and budget from what the family decides.",
+      "requires": "No API keys"
     },
     "warranty-tracker": {
       "name": "[content pending — PRP 04]",
@@ -983,100 +983,100 @@
       "how_to_run": ""
     },
     "time--calendar-consolidation": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Calendar consolidation",
+      "what_it_does": "Pulling school, work, appointments, and everyone's activities into one shared calendar.",
+      "replaces": "Checking four different calendars to find out if anything's happening that day.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Everyone keeps their own calendar and texts each other when something overlaps.",
+        "assisted": "An agent pulls new events into a shared calendar; someone checks for conflicts.",
+        "autonomous": "Every new event lands in the shared calendar on its own, and a conflict gets flagged without anyone looking for it."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Runs on top of Google Calendar via the agent-event.py script — any new event gets added there and shows up consolidated."
     },
     "time--local-events-digest": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Local events digest",
+      "what_it_does": "Finding nearby events the family would actually want to go to, before they pass.",
+      "replaces": "Finding out about it on social media, after the event already happened.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Checking a handful of events pages every weekend to see what's on.",
+        "assisted": "An agent searches nearby events based on the configured interests and sends them over Telegram; someone decides whether to go.",
+        "autonomous": "The digest shows up on its own, every day, without anyone having to ask for it."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Already runs as the daily events-scout cron — configure interests, location, and kid ages in Capabilities → Integrations."
     },
     "time--trip-planning": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Trip planning",
+      "what_it_does": "Sketching out the skeleton of a trip: dates, destination, who's going, what's left to book.",
+      "replaces": "Starting trip planning from scratch every time, scattered across a group chat.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Jotting trip dates and to-dos down in scattered notes.",
+        "assisted": "An agent drafts the trip with dates and to-dos; the family decides destination and budget.",
+        "autonomous": "The draft builds itself as soon as dates are confirmed, ready for the family to decide on top of it."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Ask for the trip draft with tentative dates — it gets built into the shared calendar and filled in by hand from there."
     },
     "time--itinerary-building": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Itinerary building",
+      "what_it_does": "Turning confirmed flights, hotels, and bookings into a day-by-day itinerary.",
+      "replaces": "Piecing together scattered email confirmations to build the itinerary by hand.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Copying every flight and hotel confirmation into a separate document.",
+        "assisted": "An agent builds the itinerary from confirmations shared with it; someone checks it over.",
+        "autonomous": "The itinerary assembles itself as confirmations come in, with nobody pulling them together by hand."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Share the flight and hotel confirmations and ask for the itinerary — it lands as the trip's calendar event."
     },
     "time--reminder-dispatch": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Reminder dispatch",
+      "what_it_does": "Sending the right reminder to the right person before something happens.",
+      "replaces": "Everyone remembering on their own, or one person having to nag everyone else.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Setting an alarm or texting a heads-up every time something's coming up.",
+        "assisted": "An agent spots what's coming up on the calendar and suggests who to notify; someone sends it.",
+        "autonomous": "The reminder goes out on its own to the right person at the right time, without anyone setting it up."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Runs off the events already consolidated in the shared calendar — no per-event setup needed."
     },
     "time--packing-list-building": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Packing list building",
+      "what_it_does": "Building the packing list based on destination, weather, and who's going on the trip.",
+      "replaces": "Starting the packing list the night before, trying not to forget anything.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Writing the list from memory right before packing.",
+        "assisted": "An agent proposes the list based on destination and weather; someone tweaks it before packing.",
+        "autonomous": "The list generates itself as soon as the trip has confirmed dates and a destination."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Generated from the trip's already-built itinerary — just ask for it."
     },
     "time--trip-budgeting": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Trip budgeting",
+      "what_it_does": "Putting a number on what the trip is going to cost and flagging if it's running over.",
+      "replaces": "Finding out what the trip cost only once next month's statement shows up.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Adding up trip expenses by hand in a note as they happen.",
+        "assisted": "An agent tallies trip expenses as they're imported and checks them against the budget; someone decides whether to pull back.",
+        "autonomous": "The budget updates itself during the trip and flags the moment it's getting close to the limit."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Tag the trip's movements in Finances and ask for the summary via finance-analyst while the trip is still underway."
     },
     "time--event-rsvp-tracking": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Event RSVP tracking",
+      "what_it_does": "Keeping track of which events have been confirmed and which still need a response.",
+      "replaces": "Forgetting to respond to an invite until it's too late.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Keeping track of pending invites from memory or in scattered notes.",
+        "assisted": "An agent spots which events from the local digest need a response and tracks which are still pending; someone decides and confirms.",
+        "autonomous": "The pending item clears itself the moment someone confirms, with nobody keeping the list by hand."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Runs off the local events digest already generated — mark there which ones are already confirmed."
     },
     "time--whats-worth-the-slot": {
       "name": "Deciding what's worth a calendar slot",
