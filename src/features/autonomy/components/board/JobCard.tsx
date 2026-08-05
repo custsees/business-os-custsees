@@ -3,7 +3,8 @@
 import { useTranslations } from 'next-intl'
 import { ChevronDown } from 'lucide-react'
 import { getJobIcon } from '../../lib/icon-registry'
-import { getStages, type Job } from '../../data'
+import type { Job } from '../../data'
+import { useCatalog } from '../../data/CatalogProvider'
 import { Pips } from './Pips'
 import type { AutonomyJobState, AutonomyStatus } from '../../types'
 import { LinkedArtifact } from './LinkedArtifact'
@@ -26,9 +27,10 @@ interface JobCardProps {
 
 export function JobCard({ job, status, state, isOpen, onToggle, onOpenDrawer, locale }: JobCardProps) {
   const t = useTranslations('autonomy.board')
+  const catalog = useCatalog()
   const Icon = getJobIcon(job.icon)
   const isAlwaysOn = job.presentation === 'always_on'
-  const stageName = job.wave ? getStages(locale).find((s) => s.wave === job.wave)?.name : null
+  const stageName = job.wave ? catalog.getStages(locale).find((s) => s.wave === job.wave)?.name : null
 
   return (
     <div className="card rounded-[10px] border border-border-subtle bg-card overflow-hidden">

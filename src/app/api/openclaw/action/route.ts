@@ -4,7 +4,8 @@ import { taskAssignedTitle } from '@/lib/notifications'
 import { PROJECT_COLOR_HEXES } from '@/features/projects/palette'
 import webpush from 'web-push'
 import { z } from 'zod'
-import { getJobs, type JobFilter } from '@/features/autonomy/data'
+import type { JobFilter } from '@/features/autonomy/data'
+import { getActiveCatalog } from '@/features/autonomy/data/server'
 
 // ---------------------------------------------------------------------------
 // VAPID (lazy init for push notifications)
@@ -597,7 +598,17 @@ async function handleQueryJobs(
   if (payload.autonomy) filter.autonomy = payload.autonomy
   if (payload.presentation) filter.presentation = payload.presentation
 
-  const jobs = getJobs('es', filter)
+  // Reads through the ACTIVE catalog now (autonomy-family-mode PRP 01), so
+  // this returns family jobs while family mode is on instead of always the
+  // business ones. Locale is still hardcoded 'es': neither this route's zod
+  // schema nor the daemon's queryJobsTool passes one, and there's no
+  // installation-wide locale resolver for a bearer-token call with no user
+  // session to key off of (src/i18n/getLocale.ts reads cookies/headers,
+  // which don't exist here). TODO(autonomy-family-mode PRP 01): thread a
+  // real locale through once that plumbing exists — out of scope for a
+  // catalog-seam refactor.
+  const catalog = await getActiveCatalog()
+  const jobs = catalog.getJobs('es', filter)
 
   const { data: stateRows, error } = await supabase.from('autonomy_job_state').select('*')
   if (error) return { error: error.message }

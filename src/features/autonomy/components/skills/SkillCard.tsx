@@ -1,7 +1,7 @@
 import { useTranslations, useLocale } from 'next-intl'
 import { Sparkles, Layers } from 'lucide-react'
 import type { Skill } from '../../data'
-import { getSkillDepartment } from '../../data'
+import { useCatalog } from '../../data/CatalogProvider'
 import type { SkillCoverageResult } from '../../lib/match-skill-coverage'
 import { SkillCoverageBadge } from './SkillCoverageBadge'
 
@@ -19,8 +19,9 @@ export function SkillCard({ skill, coverage, hasInventory = true, onClick }: Ski
   const t = useTranslations('autonomy.skills')
   const rawLocale = useLocale()
   const locale = rawLocale === 'en' ? 'en' : 'es'
+  const catalog = useCatalog()
 
-  const dept = getSkillDepartment(skill.id, locale)
+  const dept = catalog.getSkillDepartment(skill.id, locale)
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (onClick && (e.key === 'Enter' || e.key === ' ')) {

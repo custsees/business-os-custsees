@@ -43,8 +43,12 @@ are pure functions closed over that one frozen object.
 
 **No accessor takes a mode parameter. There is no seam anywhere.**
 
-Measured blast radius: **43 accessor call sites across 28 files** — 4 views, 8
-libs, 2 API routes. Verified by grep, listed in PRP 01.
+Measured blast radius: **43 files import from the data layer** across 4
+views, 8 libs, 2 API routes — but that grep counted type-only imports
+(`import type { Job }`) alongside real accessor calls. PRP 01's
+implementation found the real number smaller: **19 accessor call sites
+across 16 files** (see that PRP's status block). The type-only importers
+needed no migration at all.
 
 Two consequences that make family mode impossible today, not merely empty:
 
@@ -239,7 +243,7 @@ business's Strategy / Relationships / Quality / Judgment / Taste:
 
 | # | PRP | Deliverable | Depends on |
 |---|---|---|---|
-| 01 | [Catalog seam](01-catalog-seam.md) | `buildCatalog(mode)` + `CatalogProvider`; 43 call sites; mode-aware API routes. **Pure refactor, zero behaviour change** | — |
+| 01 | [Catalog seam](01-catalog-seam.md) ✅ | `buildCatalog(mode)` + `CatalogProvider`; mode-aware API routes. **Pure refactor, verified byte-for-byte equivalent** — 19 real call sites across 16 files, not 43 (see the PRP's status block) | — |
 | 02 | [Deshardcode the shape](02-deshardcode-shape.md) | Dynamic dept colours/tokens, `N` from catalog, icon registry, drop `'sales'` fallback | 01 |
 | 03 | [Family catalog structure](03-family-catalog-structure.md) | `catalog.family.json`; validator parameterized per catalog | 01, 02 |
 | 04 | [Family content, es + en](04-family-content.md) | ~1,500 bilingual prose fields. **Splits by department** | 03 |

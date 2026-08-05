@@ -1,5 +1,4 @@
-import type { Skill } from '../data'
-import { getJobsBySkill } from '../data'
+import type { Catalog, Skill } from '../data'
 import type { DeckInventory } from '@/features/deck/types'
 
 export type CoverageStatus = 'deployed' | 'planned' | 'unfulfilled'
@@ -37,6 +36,7 @@ function intersection(a: Set<string>, b: Set<string>): number {
 }
 
 export function matchSkillCoverage(
+  catalog: Catalog,
   skill: Skill,
   inventory?: DeckInventory | null,
   jobStateMap?: Map<string, { status: string; linkedRef?: string | null; linkedKind?: string | null }> | null
@@ -46,7 +46,7 @@ export function matchSkillCoverage(
   let isPlanned = false
 
   // 1. Check Autonomy Jobs that require this skill
-  const relatedJobs = getJobsBySkill(skill.id)
+  const relatedJobs = catalog.getJobsBySkill(skill.id)
   for (const job of relatedJobs) {
     const state = jobStateMap?.get(job.id)
     if (state) {
