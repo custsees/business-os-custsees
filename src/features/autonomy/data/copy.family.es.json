@@ -91,9 +91,9 @@
       "requires": "Ninguna llave de API"
     },
     "contractor-vetter": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Investigador de contratistas",
+      "description": "Junta opciones de contratistas con reseñas por tipo de trabajo y zona.",
+      "requires": "Ninguna llave de API"
     },
     "debt-payoff-planner": {
       "name": "Planificador de pago de deudas",
@@ -131,14 +131,14 @@
       "requires": "[contenido pendiente — PRP 04]"
     },
     "home-maintenance-tracker": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Rastreador de mantenimiento del hogar",
+      "description": "Lleva el calendario de tareas de mantenimiento recurrentes de la casa y avisa cuando toca cada una.",
+      "requires": "Ninguna llave de API"
     },
     "home-project-planner": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Planificador de proyectos de casa",
+      "description": "Junta opciones y costos estimados de un proyecto grande de la casa para que la familia decida.",
+      "requires": "Ninguna llave de API"
     },
     "insurance-claims-tracker": {
       "name": "[contenido pendiente — PRP 04]",
@@ -211,9 +211,9 @@
       "requires": "Ninguna llave de API"
     },
     "repair-scheduler": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Programador de reparaciones",
+      "description": "Prioriza reparaciones pendientes por urgencia y coordina fecha con el contratista elegido.",
+      "requires": "Ninguna llave de API"
     },
     "school-calendar-tracker": {
       "name": "[contenido pendiente — PRP 04]",
@@ -221,9 +221,9 @@
       "requires": "[contenido pendiente — PRP 04]"
     },
     "seasonal-checklist-manager": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Gestor de checklist de temporada",
+      "description": "Genera la checklist de tareas de cada temporada con anticipación suficiente para resolverlas.",
+      "requires": "Ninguna llave de API"
     },
     "statement-reader": {
       "name": "Lector de estados de cuenta",
@@ -236,9 +236,9 @@
       "requires": "Ninguna llave de API"
     },
     "supply-inventory-tracker": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Rastreador de inventario de insumos",
+      "description": "Lleva el inventario de insumos básicos de la casa y avisa cuando algo está por acabarse.",
+      "requires": "Ninguna llave de API"
     },
     "symptom-logger": {
       "name": "[contenido pendiente — PRP 04]",
@@ -263,100 +263,100 @@
   },
   "jobs": {
     "home--repair-triage": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Triaje de reparaciones",
+      "what_it_does": "Anotar qué se rompió y decidir qué tan urgente es antes de que empeore.",
+      "replaces": "Acordarse de que algo está roto solo cuando alguien se tropieza con eso otra vez.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Llevar la lista de reparaciones pendientes de memoria, hasta que se olvida.",
+        "assisted": "Un agente arma la lista de reparaciones pendientes con su urgencia; alguien decide el orden.",
+        "autonomous": "La urgencia se calcula sola según cuánto tiempo lleva pendiente y qué tan seguido se usa lo roto."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Registra lo que se rompió en el tablero de tareas con la etiqueta de mantenimiento — de ahí se prioriza."
     },
     "home--contractor-shortlisting": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Preselección de contratistas",
+      "what_it_does": "Juntar dos o tres opciones de plomero, electricista o quien haga falta, antes de necesitarlo con urgencia.",
+      "replaces": "Buscar contratista desde cero, con prisa, cuando ya hay una fuga.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Preguntar recomendaciones a vecinos o buscar en línea cada vez que se necesita a alguien.",
+        "assisted": "Un agente junta opciones con reseñas cuando se le pide un tipo de contratista; alguien elige y contacta.",
+        "autonomous": "La lista de contratistas de confianza ya está lista antes de necesitarla, actualizada con cada trabajo hecho."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Pide una búsqueda de contratistas por tipo de trabajo y zona — hoy es investigación puntual, no una lista que se mantenga sola."
     },
     "home--repair-scheduling": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Agendado de reparaciones",
+      "what_it_does": "Coordinar fecha y hora con el contratista elegido y ponerlo en el calendario.",
+      "replaces": "Ir y venir de mensajes con el contratista tratando de cuadrar un horario.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Llamar o escribir al contratista y anotar la cita en un papel.",
+        "assisted": "Un agente propone horarios disponibles y confirma con el contratista; alguien aprueba antes de cerrar.",
+        "autonomous": "La cita se agenda sola en cuanto el contratista confirma disponibilidad, y aparece directo en el calendario."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Una vez elegido el contratista, la cita se agrega al calendario compartido con el script agent-event.py."
     },
     "home--maintenance-calendar": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Calendario de mantenimiento",
+      "what_it_does": "Saber cuándo toca cambiar el filtro, revisar la caldera o hacer el mantenimiento de rutina.",
+      "replaces": "Acordarse del mantenimiento solo cuando algo ya falló por no haberlo hecho.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Tratar de acordarse de cada tarea de mantenimiento sin ningún calendario que lo respalde.",
+        "assisted": "Un agente propone fechas de mantenimiento según el tipo de tarea; alguien las confirma en el calendario.",
+        "autonomous": "Cada tarea de mantenimiento aparece sola en el calendario en su fecha, sin que nadie la vuelva a programar."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Las tareas recurrentes de mantenimiento se agregan al calendario compartido una sola vez y se repiten solas."
     },
     "home--seasonal-checklist-prep": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Preparación de checklist de temporada",
+      "what_it_does": "Armar la lista de qué hay que revisar antes de cada temporada — calefacción antes del frío, riego antes del calor.",
+      "replaces": "Descubrir que la calefacción no sirve el primer día frío del año.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Acordarse a último momento de lo que hay que revisar antes de cada temporada.",
+        "assisted": "Un agente propone la checklist de temporada con anticipación; alguien la revisa y la ejecuta.",
+        "autonomous": "La checklist aparece sola cada temporada, con tiempo suficiente para resolver lo que encuentre."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "La checklist de temporada se agrega como tareas recurrentes en el tablero, unas semanas antes de cada cambio de clima."
     },
     "home--supply-reorder": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Reabasto de insumos",
+      "what_it_does": "Avisar cuando se está por acabar algo que la casa usa siempre — filtros, focos, pilas.",
+      "replaces": "Darse cuenta de que ya no hay filtros justo cuando se necesitan.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Revisar el estante de insumos de vez en cuando, si es que se hace.",
+        "assisted": "Un agente lleva el inventario de insumos básicos y avisa cuando algo está bajo; alguien lo repone.",
+        "autonomous": "El aviso de reabasto sale solo según el ritmo de consumo de cada insumo."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Registra el inventario de insumos básicos una vez y el aviso de reabasto se calcula desde ahí."
     },
     "home--warranty-log": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Registro de garantías de la casa",
+      "what_it_does": "Guardar las garantías de electrodomésticos y equipo de la casa en un solo lugar.",
+      "replaces": "Buscar la factura de la lavadora entre papeles cuando se descompone.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Guardar cada factura donde se pueda, sin ningún registro central.",
+        "assisted": "Un agente registra la garantía cuando se le comparte la factura de un electrodoméstico; alguien lo confirma.",
+        "autonomous": "La garantía se registra sola en cuanto se sube la factura, junto con el resto de los documentos de la casa."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Sube la factura del electrodoméstico al Cerebro Artificial — queda archivada con el resto de las garantías."
     },
     "home--project-planning": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
-      "why_it_stays_human": "[contenido pendiente — PRP 04]",
+      "name": "Planeación de proyectos de casa",
+      "what_it_does": "Decidir qué proyecto grande de la casa vale la pena este año y con qué presupuesto.",
+      "replaces": "Empezar un proyecto grande a medias, sin haber decidido de verdad si valía la pena.",
+      "why_it_stays_human": "Qué proyecto vale la pena este año depende de lo que esta familia quiere de su casa, no solo de lo que cuesta — y eso no lo puede decidir nadie más.",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Los proyectos grandes se deciden a último momento, sin comparar opciones ni presupuesto.",
+        "assisted": "Un agente junta opciones y costos estimados de un proyecto; la familia decide si sigue adelante.",
+        "autonomous": "Nunca del todo — qué proyecto vale la pena para esta casa se queda siempre como decisión de la familia."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Pide opciones y costos estimados para el proyecto que se esté considerando — la decisión final sigue siendo una conversación familiar."
     },
     "home--repair-or-pro-call": {
       "name": "Decidir si el arreglo lo hacemos nosotros o llamamos a alguien",

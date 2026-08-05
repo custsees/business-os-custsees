@@ -91,9 +91,9 @@
       "requires": "No API keys"
     },
     "contractor-vetter": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Contractor vetter",
+      "description": "Pulls together reviewed contractor options by job type and area.",
+      "requires": "No API keys"
     },
     "debt-payoff-planner": {
       "name": "Debt payoff planner",
@@ -131,14 +131,14 @@
       "requires": "[content pending — PRP 04]"
     },
     "home-maintenance-tracker": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Home maintenance tracker",
+      "description": "Tracks the house's recurring maintenance calendar and flags when each task is due.",
+      "requires": "No API keys"
     },
     "home-project-planner": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Home project planner",
+      "description": "Pulls together options and estimated costs for a big home project, for the family to decide on.",
+      "requires": "No API keys"
     },
     "insurance-claims-tracker": {
       "name": "[content pending — PRP 04]",
@@ -211,9 +211,9 @@
       "requires": "No API keys"
     },
     "repair-scheduler": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Repair scheduler",
+      "description": "Prioritizes pending repairs by urgency and coordinates a date with the chosen contractor.",
+      "requires": "No API keys"
     },
     "school-calendar-tracker": {
       "name": "[content pending — PRP 04]",
@@ -221,9 +221,9 @@
       "requires": "[content pending — PRP 04]"
     },
     "seasonal-checklist-manager": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Seasonal checklist manager",
+      "description": "Generates each season's task checklist with enough lead time to work through it.",
+      "requires": "No API keys"
     },
     "statement-reader": {
       "name": "Statement reader",
@@ -236,9 +236,9 @@
       "requires": "No API keys"
     },
     "supply-inventory-tracker": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Supply inventory tracker",
+      "description": "Tracks the house's basic supply inventory and flags when something's about to run out.",
+      "requires": "No API keys"
     },
     "symptom-logger": {
       "name": "[content pending — PRP 04]",
@@ -263,100 +263,100 @@
   },
   "jobs": {
     "home--repair-triage": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Repair triage",
+      "what_it_does": "Logging what broke and deciding how urgent it is before it gets worse.",
+      "replaces": "Only remembering something's broken when someone trips over it again.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Keeping the list of pending repairs in memory, until it's forgotten.",
+        "assisted": "An agent builds the list of pending repairs with urgency; someone decides the order.",
+        "autonomous": "Urgency gets calculated on its own based on how long it's been pending and how often the broken thing gets used."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Log what broke on the task board under the maintenance label — priority gets sorted out from there."
     },
     "home--contractor-shortlisting": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Contractor shortlisting",
+      "what_it_does": "Lining up two or three options for a plumber, electrician, or whoever's needed, before it's urgent.",
+      "replaces": "Starting the contractor search from scratch, in a rush, once there's already a leak.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Asking neighbors for recommendations or searching online every single time someone's needed.",
+        "assisted": "An agent pulls together reviewed options when asked for a type of contractor; someone picks and reaches out.",
+        "autonomous": "The trusted-contractor list is already ready before it's needed, updated with every job done."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Ask for a contractor search by job type and area — today it's a one-off lookup, not a list that maintains itself yet."
     },
     "home--repair-scheduling": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Repair scheduling",
+      "what_it_does": "Coordinating date and time with the chosen contractor and putting it on the calendar.",
+      "replaces": "Going back and forth in messages with the contractor trying to nail down a time.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Calling or texting the contractor and jotting the appointment down on paper.",
+        "assisted": "An agent proposes available time slots and confirms with the contractor; someone approves before it's locked in.",
+        "autonomous": "The appointment schedules itself as soon as the contractor confirms availability, and lands straight on the calendar."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Once the contractor's picked, the appointment gets added to the shared calendar via the agent-event.py script."
     },
     "home--maintenance-calendar": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Maintenance calendar",
+      "what_it_does": "Knowing when it's time to change the filter, check the boiler, or handle routine upkeep.",
+      "replaces": "Only remembering maintenance once something's already failed from skipping it.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Trying to remember every maintenance task with no calendar backing it up.",
+        "assisted": "An agent proposes maintenance dates based on the task type; someone confirms them on the calendar.",
+        "autonomous": "Every maintenance task shows up on its own on the calendar at the right time, with nobody having to reschedule it."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Recurring maintenance tasks get added to the shared calendar once and repeat on their own."
     },
     "home--seasonal-checklist-prep": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Seasonal checklist prep",
+      "what_it_does": "Building the checklist for what needs checking before each season — heating before the cold, sprinklers before the heat.",
+      "replaces": "Finding out the heating's broken on the first cold day of the year.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Remembering at the last minute what needs checking before each season.",
+        "assisted": "An agent proposes the seasonal checklist ahead of time; someone reviews and works through it.",
+        "autonomous": "The checklist shows up on its own each season, with enough lead time to handle whatever it finds."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "The seasonal checklist gets added as recurring tasks on the board, a few weeks ahead of each weather change."
     },
     "home--supply-reorder": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Supply reorder",
+      "what_it_does": "Flagging when something the house always needs — filters, light bulbs, batteries — is about to run out.",
+      "replaces": "Realizing there are no filters left exactly when one's needed.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Checking the supply shelf every so often, if it happens at all.",
+        "assisted": "An agent tracks basic supplies and flags when something's running low; someone restocks it.",
+        "autonomous": "The restock alert fires on its own based on how fast each supply actually gets used."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Log the basic supplies inventory once and the restock alert gets calculated from there."
     },
     "home--warranty-log": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Home warranty log",
+      "what_it_does": "Keeping appliance and home equipment warranties in one place.",
+      "replaces": "Digging through papers for the washer's receipt once it breaks.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Keeping each receipt wherever, with no central log.",
+        "assisted": "An agent logs the warranty when the appliance receipt is shared with it; someone confirms it.",
+        "autonomous": "The warranty logs itself as soon as the receipt is uploaded, alongside the rest of the home's documents."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Upload the appliance receipt to the Artificial Brain — it gets filed alongside the rest of the warranties."
     },
     "home--project-planning": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
-      "why_it_stays_human": "[content pending — PRP 04]",
+      "name": "Home project planning",
+      "what_it_does": "Deciding which big home project is worth doing this year, and with what budget.",
+      "replaces": "Starting a big project halfway, without ever really deciding if it was worth it.",
+      "why_it_stays_human": "Which project is worth it this year depends on what this family actually wants from its home, not just what it costs — and nobody else can decide that.",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Big projects get decided at the last minute, with no comparison of options or budget.",
+        "assisted": "An agent pulls together options and estimated costs for a project; the family decides whether to move forward.",
+        "autonomous": "Never fully — which project is worth it for this house always stays a decision the family makes."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Ask for options and estimated costs for the project under consideration — the final call stays a family conversation."
     },
     "home--repair-or-pro-call": {
       "name": "Repair-or-pro judgment calls",
