@@ -20,6 +20,9 @@ const patchAgentSchema = z.object({
   /** `null` explicitly clears back to the derived fallback; omit to leave unchanged. */
   avatar: z.string().max(8).nullable().optional(),
   color: z.string().max(32).nullable().optional(),
+  /** `null` explicitly means "runs in every mode" (the carry-over rule in
+   * 20260804010000_agent_fleet_mode.sql); omit to leave unchanged. */
+  mode: z.enum(['business', 'family']).nullable().optional(),
 })
 
 // PATCH /api/settings/agents/:id — partial patch, straight to Supabase
@@ -83,6 +86,9 @@ export async function PATCH(
   if (parsed.data.visibleToRoles !== undefined) updates.visible_to_roles = parsed.data.visibleToRoles
   if ('avatar' in parsed.data) updates.avatar = parsed.data.avatar
   if ('color' in parsed.data) updates.color = parsed.data.color
+  // `in` rather than `!== undefined`: an explicit null must reach the column
+  // to clear a mode back to "every mode", same as avatar/color above.
+  if ('mode' in parsed.data) updates.mode = parsed.data.mode
 
   if (Object.keys(updates).length === 0) {
     return NextResponse.json({ error: 'No fields to update' }, { status: 400 })

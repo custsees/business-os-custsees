@@ -31,6 +31,10 @@ export interface AgentDetail {
   /** Visual identity in the /chat agent panel (PRP 22) — undefined ⇒ client derives a fallback. */
   avatar?: string
   color?: string
+  /** Autonomy mode this agent runs in (autonomy-family-mode PRP 06).
+   * `null` = every mode, which is what every pre-existing agent carries —
+   * NOT "unset/unknown". See 20260804010000_agent_fleet_mode.sql. */
+  mode: 'business' | 'family' | null
 }
 
 export interface AgentCapabilities {

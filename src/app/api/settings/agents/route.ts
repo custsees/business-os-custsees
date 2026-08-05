@@ -23,7 +23,7 @@ export async function GET() {
   const supabase = createServiceClient()
   const { data: rows, error } = await supabase
     .from('agent_fleet_config')
-    .select('id, name, description, persona, model, effort, is_default, is_active, tools, skills, can_delegate_to, visible_to_roles, avatar, color')
+    .select('id, name, description, persona, model, effort, is_default, is_active, tools, skills, can_delegate_to, visible_to_roles, avatar, color, mode')
     .order('created_at', { ascending: true })
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 })
@@ -55,6 +55,9 @@ export async function GET() {
     effectiveAllowedTools: effectiveById.get(row.id as string) ?? [],
     avatar: (row.avatar as string | null) ?? undefined,
     color: (row.color as string | null) ?? undefined,
+    // null is meaningful here ("runs in every mode"), so it's preserved
+    // rather than coerced to undefined like avatar/color above.
+    mode: (row.mode as 'business' | 'family' | null) ?? null,
   }))
 
   return NextResponse.json({
@@ -79,6 +82,9 @@ const createAgentSchema = z.object({
   visibleToRoles: z.array(z.enum(['owner', 'admin', 'member'])).optional(),
   avatar: z.string().max(8).optional(),
   color: z.string().max(32).optional(),
+  /** Autonomy mode this agent belongs to. Omitted/null = every mode — see
+   * 20260804010000_agent_fleet_mode.sql's carry-over rule. */
+  mode: z.enum(['business', 'family']).nullable().optional(),
 })
 
 // POST /api/settings/agents — create a new agent. Never accepts `default` or
@@ -126,6 +132,7 @@ export async function POST(request: Request) {
     visible_to_roles: parsed.data.visibleToRoles ?? ['owner', 'admin'],
     avatar: parsed.data.avatar,
     color: parsed.data.color,
+    mode: parsed.data.mode ?? null,
   })
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 400 })
