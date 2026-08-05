@@ -56,8 +56,11 @@ Each package leaves the combined system runnable: app (`npm run dev`) + daemon
 
 ## Epics in flight (`epics/`)
 
-None right now. Moves here when a new epic starts at the top level; moves to
-`completed/epics/` when every sub-PRP has shipped.
+| Epic | Goal |
+|---|---|
+| [`autonomy-family-mode`](epics/autonomy-family-mode/README.md) | Make `autonomy.mode = 'family'` a real mode instead of a `ReservedModeNotice`: a second catalog (7 household departments, 84 jobs, ~40 skills) behind a `buildCatalog(mode)` seam, catalog-scoped board state, and a mode-aware fleet — flipping the switch in Settings reshapes the surface *and* which agents/crons run. 7 PRPs; **01 is a 43-call-site pure refactor, 04 is the timeline driver, 06 is the riskiest** (it can deactivate a working fleet — see D7). Discovery also found `AGENTS.md`'s fleet documentation is stale (PRP 07). |
+
+Moves to `completed/epics/` when every sub-PRP has shipped.
 
 ## Epics (post-v1, grouped under `completed/epics/`)
 
