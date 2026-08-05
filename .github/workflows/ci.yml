@@ -9,6 +9,14 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      # tsc --noEmit OOMs on the default ~2GB heap ceiling against this
+      # project's size (Next.js + Tauri + Tiptap/mermaid/recharts/googleapis
+      # type surface) — hit here for the first time once `npm ci` started
+      # succeeding (see the lockfile fix this env block landed alongside).
+      # Covers both the Typecheck step and `next build`'s own internal
+      # type-checking pass.
+      NODE_OPTIONS: --max-old-space-size=4096
     steps:
       - uses: actions/checkout@v4
 
