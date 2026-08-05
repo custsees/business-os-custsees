@@ -295,3 +295,15 @@ closes the other.
   match-strength bar against their real counterparts and read `unfulfilled` — closing
   that gap is a live-fleet edit (adding the id to an agent's `skills[]`), not a code
   change, per the epic's own instruction not to weaken the matching rules.
+- **Agent taxonomy vocabulary decided, not yet implemented** (`docs/AGENT-TAXONOMY.md`):
+  the autonomy catalog's `skills[]` (really job titles like "Billing Manager")
+  are becoming **Agent Blueprints** — design-time positions that a real fleet
+  agent gets *built from* (a future `agent_fleet_config.blueprint_ids`,
+  replacing today's fuzzy `match-skill-coverage.ts` guess). Decided
+  2026-08-05; the PRPs that actually rename the catalog/code/i18n have not
+  started. The "hire this blueprint" flow is deliberately split into a
+  follow-on epic, to ship once the renamed vocabulary has settled in real use
+  rather than launching both at once. A third "agent" collision —
+  `public.agents`, the Kanban board's AI-teammate roster — is deliberately
+  **not** touched by this rename; it's its own future cleanup, noted here so
+  it isn't forgotten.
