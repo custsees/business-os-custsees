@@ -1,0 +1,416 @@
+# Agent taxonomy — Roles, Jobs, Actions, and the Fleet
+
+**Status: proposal, awaiting a decision.** Nothing here is implemented. This
+document exists to make one call — *what do we name the things in this product,
+and how do they relate* — so an epic can be written against a settled model
+instead of re-litigating vocabulary in every PRP.
+
+It came out of a plain observation: the autonomy catalog's "skills" are not
+skills. `Billing Manager`, `Carpool coordinator`, `Executive Assistant`,
+`QA Engineer` — those are **job titles**. They read like people you'd hire, and
+the catalog already treats them that way.
+
+That observation is correct, and the data backs it harder than expected.
+
+---
+
+## 1. The problem, stated precisely
+
+Right now this product uses the word **"agent"** for three different things and
+**"skill"** for two. Two of each collision are visible to the end user, in
+adjacent navigation items.
+
+| Term | Thing #1 | Thing #2 | Thing #3 |
+|---|---|---|---|
+| **"Agent"** | `agent_fleet_config` — the runtime fleet you chat with (3 live: `operator`, `assistant`, `events-scout`) | `public.agents` — the Kanban board's AI-teammate roster (uuid PK, live in 5 files) | The role-shaped entries in the autonomy catalog (78 business / 41 family) |
+| **"Skill"** | `daemon/skills/<name>/{skill.json, SKILL.md}` — a prompt fragment + tool allowlist an agent equips (4 exist) | The autonomy catalog's `skills[]` — 78/41 role names | — |
+
+This is not a theoretical concern. Two pieces of evidence from the repo itself:
+
+- `supabase/migrations/20260721000000_agent_fleet_config.sql` opens with a
+  comment explaining the table is *deliberately not* named `agents` because
+  `public.agents` already exists — and that **confusing the two was already a
+  real bug once** (`PRPs/11-brain-cron-ingestion-bug.md`).
+- A user can open `/capabilities` → **Skills** (4 filesystem capability packs)
+  and `/autonomia?view=skills` (78 role names) in the same session. Same word,
+  unrelated meanings, no signpost between them.
+
+There is also a structural symptom: `src/features/autonomy/lib/match-skill-coverage.ts`
+exists solely to **guess**, by token overlap, whether a catalog "skill" is
+fulfilled by anything in the real fleet. It is a fuzzy string matcher standing
+in for a foreign key. Its own source comments apologise for this — the fuzzy
+path was downgraded from `deployed` to `planned` precisely because an unverified
+guess was being presented as fact. That function is not a bad implementation;
+it is the correct implementation of a **missing relationship**.
+
+---
+
+## 2. What the catalog data actually says
+
+Before proposing names, I measured the shape of both catalogs. The numbers are
+unambiguous:
+
+| Measurement | Business | Family |
+|---|---|---|
+| Departments | 7 | 7 |
+| Jobs | 165 | 84 |
+| "Skills" | 78 | 41 |
+| Jobs with **exactly one** skill | 134 | 52 |
+| Jobs with two skills | 3 | 4 |
+| Jobs with **zero** skills | 28 | 28 |
+| Skills referenced by zero jobs | **0** | **0** |
+| Avg jobs per skill | 1.79 | 1.46 |
+| Skills spanning >1 department | 4 of 78 | 2 of 41 |
+
+And the finding that settles it — **all 28 zero-skill jobs, in both catalogs,
+are exactly the `always_on` + `manual` jobs.** Not approximately. Exactly.
+
+Read that table again as an org chart and it snaps into focus:
+
+- Every job meant to be automated is owned by **one** named specialist (97% of
+  skilled jobs have exactly one).
+- Every specialist owns at least one job — no dead entries.
+- Specialists are almost entirely **department-scoped** (94–95% live in one
+  department), so they nest cleanly under departments.
+- The jobs with **no** owner are precisely the work the catalog says stays
+  human forever.
+
+**The autonomy catalog is already an org chart. It simply doesn't say so.** The
+`skills[]` array is a roster of positions; `jobs[]` is each position's
+responsibilities; the always-on jobs are what the human keeps. The only thing
+missing is the vocabulary, and an explicit link to who has actually been hired.
+
+---
+
+## 3. How the industry names these layers
+
+Roughly, as of early 2026 — worth re-verifying before locking anything in, since
+this space renames itself often.
+
+| Platform | Top layer | Middle layer | Atomic layer |
+|---|---|---|---|
+| **Salesforce Agentforce** | Agent (with a role) | **Topic** — a job-to-be-done, with scope + instructions | **Action** — Flow, Apex, prompt template, API |
+| **Microsoft Copilot Studio** | Agent | Topic + Knowledge | Action / connector |
+| **Anthropic Claude Agent SDK** | Agent (prompt + model + tools) | — | **Skill** (SKILL.md + scripts), Tool / MCP server |
+| **CrewAI** | Agent (`role`, `goal`, `backstory`) | **Task** | Tool |
+| **OpenAI Agents SDK** | Agent (instructions) | Handoff | Tool |
+
+Two things stand out.
+
+**First, there is real convergence on a three-layer shape:** a named identity at
+the top, a mid-tier grouping of responsibilities, and atomic invocable
+capabilities at the bottom. The middle layer is where vendors differ most in
+naming (Topic / Task) but agree in function: *a coherent unit of work with an
+outcome, which the agent knows when to engage.*
+
+**Second — and this is the important one — nobody except Anthropic uses "skill"
+to mean a role.** In the SDK this product is actually built on, a Skill is a
+reusable capability pack: a prompt fragment plus a tool allowlist, equipped by
+an agent. That is exactly what `daemon/skills/` already is. The autonomy
+catalog is the outlier, and it is the one squatting on a word the runtime
+already owns.
+
+Notably, CrewAI's `Agent(role=…)` is the closest existing analogue to what the
+catalog entries are: a named role, with a goal, that owns tasks. The instinct
+that these are agent-shaped is well-founded.
+
+---
+
+## 4. Recommendation
+
+### The model
+
+```
+Department  →  Role  →  Job  →  Action
+                ▲         ▲
+                │         │
+             filled    executed
+               by        by
+                │         │
+              Agent ──────┘   (the runtime fleet)
+```
+
+| Layer | Definition | Plane | Where it lives today |
+|---|---|---|---|
+| **Department** | An area of the business or household | Design-time | `catalog*.json` → `departments[]` |
+| **Role** | A named specialist position — "Billing Manager" | Design-time | `catalog*.json` → `skills[]` *(renamed)* |
+| **Job** | A discrete outcome that role owns | Design-time | `catalog*.json` → `jobs[]` *(unchanged)* |
+| **Action** | An atomic invocable thing: a daemon skill, a cron, an MCP tool, an API route | Runtime | `daemon/skills/`, `crons.json`, MCP tools |
+| **Agent** | A deployed worker that **fills** one or more Roles | Runtime | `agent_fleet_config` |
+
+The sentence that has to make sense to a non-technical user is:
+
+> **"Billing Manager is a role. It owns 3 jobs. Your `operator` agent currently
+> fills it."**
+
+That sentence works. It maps 1:1 onto Salesforce's Agent → Topic → Action, with
+one extra layer above (the org chart) that Salesforce doesn't have and that this
+product genuinely needs — because `/autonomia`'s entire premise is showing the
+*whole* org, including the parts nobody has automated yet.
+
+### The metaphor: hiring
+
+Roles are **positions**. Agents are **hires**. The catalog is the org chart; the
+fleet is the payroll. Coverage stops being an abstract status badge and becomes
+a hiring report:
+
+> *Back office: 11 positions. 2 filled, 3 in progress, 6 open.*
+
+This is worth adopting for reasons beyond tidiness. It gives the product its
+single most valuable action: **click an open Role → hire it**, which scaffolds
+an `agent_fleet_config` row pre-filled from the catalog — persona from the
+role's description, suggested skills, the tools its jobs already declare. That
+turns `/autonomia` from a poster you look at into a control surface you operate,
+and it is a natural fit for a product whose stated design rule is "the UI is a
+mirror, the agent is the operator."
+
+### Why "Role" and not "Agent"
+
+The instinct to call them agents is right about their *nature* and wrong about
+their *lifecycle stage*. A job posting and an employee are the same kind of
+thing at different stages, and every functioning organisation still gives them
+different words — because you constantly need to say which one you mean.
+
+Calling the catalog entries "agents" would put 78 aspirational agents next to
+3 real ones in adjacent nav items. That is the exact failure this repo has
+already shipped a bug from, and it would make the most important question in
+the product — *does this actually exist?* — unanswerable from the noun alone.
+
+**Runner-up, honestly considered: "Agent blueprint" / "Agent template."** This
+is what Salesforce and Copilot Studio ship, it is more literal to the original
+instinct, and it would be a defensible call. Two things push me off it:
+
+1. "Blueprint" and "template" are jargon; "role" is not. The target reader here
+   is a person running a household or a small business.
+2. Template implies 1:1 instantiation. Reality is many-to-many — `operator`
+   already covers work spanning many roles, and one role may eventually be
+   filled by several specialised agents. "Fills a role" carries that naturally;
+   "instantiated from a template" does not.
+
+If the decision goes to *blueprint*, the rest of this document holds unchanged —
+only the noun differs.
+
+### The payoff nobody should undersell
+
+Renaming catalog `skills[]` → `roles[]` **frees the word "skill" to mean exactly
+one thing**: the Anthropic-SDK capability pack in `daemon/skills/`, which is
+what `/capabilities` → Skills already shows. One of the two user-visible
+collisions disappears entirely, for free, as a side effect.
+
+### The one thing that must NOT happen
+
+**Do not merge the catalog into `agent_fleet_config`.** They are different planes
+with different lifecycles:
+
+| | Catalog (Roles/Jobs) | Fleet (Agents) |
+|---|---|---|
+| Ownership | Framework — git-versioned, shipped with the repo | Per-installation — Supabase, owner-edited |
+| Mutability | Curated, reviewed, bilingual | Changes whenever the owner wants |
+| Scope | Identical for every family/company | Unique to one installation |
+| Validated by | `npm run validate:autonomy` in CI | Runtime schema + API guards |
+
+`docs/MULTI-DEPLOYMENT.md`'s entire strategy rests on that split. Collapsing the
+two would mean every installation forks the catalog and framework updates stop
+being pullable. **The relationship between the planes is a link, never a merge.**
+
+---
+
+## 5. Direct answers to the three questions asked
+
+### Q1 — "Should the skills catalog become an agent catalog?"
+
+**Yes in substance, with a naming correction.** The entries are role definitions
+and should be called **Roles**, presented as an org chart, and explicitly linked
+to the fleet agents that fill them. They should not be renamed "agents" outright,
+for the lifecycle-collision reason above.
+
+### Q2 — "How do we differentiate these from the agents already in Settings?"
+
+By **plane and by lifecycle**, made visible in the vocabulary and the UI:
+
+- **Roles** (`/autonomia`) — *what your organisation needs done.* Aspirational,
+  catalog-defined, same for everyone, 78 of them.
+- **Agents** (`/capabilities` → Agents) — *who you have actually hired.* Real,
+  per-installation, chattable, 3 of them.
+
+The link between them is a new explicit field — `agent_fleet_config.fills_roles
+text[]` — replacing today's token-overlap guess. Once that exists:
+
+- Coverage becomes **derived fact, not inference**. `match-skill-coverage.ts`
+  demotes to a *suggestion* engine ("this looks like it might fill Billing
+  Manager — confirm?"), which is an honest use of fuzzy matching.
+- Every fleet agent's detail page can answer "what is this thing *for*?" by
+  listing the roles it fills and the jobs those roles own.
+- The third collision — `public.agents`, the Kanban roster — should be renamed
+  too, but **not in this epic**. Flagged in §8.
+
+### Q3 — "Is 'agents with jobs, jobs pulled from actions/skills/crons/agents' the right approach?"
+
+**Nearly — with one correction that matters.**
+
+The proposal conflates *what a job is* with *how it is implemented*. A Job is a
+unit of work with an outcome ("generate the invoice"). It is not "pulled from" a
+cron; it may be **implemented by** one. Keeping those separate is what lets a
+job survive its implementation changing — swapping a cron for an agent turn
+shouldn't redefine the job.
+
+So the correct shape is:
+
+```
+Job  ── spec ──────────→  catalog (immutable, git, bilingual)
+     ── state ─────────→  autonomy_job_state (manual | in_development | live)
+     ── implementation →  binding to one or more Actions
+```
+
+**The good news: this plumbing already exists.** `autonomy_job_state` already
+carries `linked_kind text check (linked_kind in ('skill','agent','cron'))` plus
+`linked_ref`, and the board already enforces an evidence rule (a job only reaches
+`live` via an explicit link, with a `selfReported: true` flag if unverified).
+The daemon already exposes `query_jobs` / `update_job_status` / `link_job`.
+
+What is missing is not the mechanism — it is:
+
+1. the **Role** layer above Job (currently mis-named "skill"),
+2. `fills_roles` on the fleet side, and
+3. widening `linked_kind` to cover the Action kinds that exist but can't be
+   linked today (`tool`, `api`, `integration`).
+
+That is a far smaller change than the framing suggests, and it is a strong
+argument for doing this: **most of the hard part is already built and named
+wrong.**
+
+---
+
+## 6. What changes
+
+### Schema
+
+| Change | Migration |
+|---|---|
+| `agent_fleet_config.fills_roles text[]` — explicit Role→Agent link | new, additive, nullable |
+| `autonomy_job_state.linked_kind` — widen enum to add `tool`, `api` | new, `check` constraint replacement |
+
+Both additive. No backfill required for `fills_roles` (NULL/empty = "fills no
+declared role," honest for the 3 pre-existing agents until someone declares it) —
+same carry-over idiom as `agent_fleet_config.mode`.
+
+### Catalog (mechanical rename, prose untouched)
+
+- `catalog.json`, `catalog.family.json` — `skills[]` → `roles[]`;
+  `jobs[].skills[]` → `jobs[].role` (single-valued, since 97% already are — the
+  7 two-skill jobs across both catalogs need a one-time human call: pick the
+  owner, or keep an array). **Bump `schema_version`.**
+- `copy.{es,en}.json`, `copy.family.{es,en}.json` — `skills{}` → `roles{}`. The
+  ~119 name/description/requires values are **unchanged**; only the container
+  key moves. This is not a re-authoring job.
+
+### Code
+
+- `src/features/autonomy/data/index.ts` — `Skill` → `Role`, `getJobsBySkill` →
+  `getJobsByRole`
+- `src/features/autonomy/lib/match-skill-coverage.ts` → `suggest-role-coverage.ts`,
+  demoted to suggestions; explicit `fills_roles` becomes the source of truth
+- `src/features/autonomy/components/skills/` → `roles/` (4 components)
+- `src/features/autonomy/components/CoverageView.tsx` — reframe as hiring report
+- `scripts/validate-autonomy-catalog.mjs` — updated keys; the
+  `AUTONOMY_REQUIRE_FULL_COVERAGE` gate carries over unchanged
+- `daemon/src/agent/tools/autonomy.ts` — `query_jobs` gains role fields; likely a
+  new `query_roles`
+- `src/messages/{es,en}.json` — `autonomy.skills.*` → `autonomy.roles.*`, plus
+  new hiring-flow strings, both locales
+
+### Docs
+
+`docs/AUTONOMY-MAP.md`, `docs/CAPABILITIES.md`, `AGENTS.md`, `daemon/README.md`,
+and this file (promoted from proposal to reference).
+
+### What does NOT change
+
+- `daemon/skills/` — untouched. It was right all along; it just gets its word back.
+- The catalogs' actual prose — 165+84 jobs of bilingual content is safe.
+- `agent_fleet_config`'s existing columns, including `mode`.
+- `public.agents` (Kanban) — deliberately deferred, see §8.
+- The two-plane split, the mode/catalog scoping, and the evidence rule for
+  `live`. All of it survives intact.
+
+---
+
+## 7. Risks and honest costs
+
+1. **Broad but shallow rename.** It touches ~15 files plus 4 catalog JSONs and 2
+   message catalogs. Every individual change is mechanical; the risk is a missed
+   reference, not a hard problem. `npm run typecheck`, `npm run i18n:lint`, and
+   `npm run validate:autonomy` between them catch nearly all of it — the seam
+   that stays uncovered is the browser, which this environment has never been
+   able to exercise (a standing gap across every autonomy epic to date).
+2. **The 7 two-skill jobs need a human decision.** 3 business, 4 family. Either
+   nominate one owning role each, or keep `roles[]` as an array and accept a
+   slightly softer org chart. Recommend: **look at all 7 and nominate**, falling
+   back to an array only if a genuine co-ownership case appears.
+3. **`schema_version` bump on a catalog with live board state.** `autonomy_job_state`
+   keys on `job_id`, and job ids are **not** changing — so existing board state
+   survives. Worth an explicit verification step in the epic rather than an
+   assumption.
+4. **Bilingual surface.** Two locales × two catalogs. The rename is key-level,
+   not prose-level, but the *new* hiring-flow UI strings are genuinely new
+   content in both locales.
+5. **"Role" is now overloaded against `owner`/`admin`/`member`.** The repo already
+   uses "role" for permissions (`src/lib/permissions.ts`, `visible_to_roles`).
+   This is a real collision — mitigate by always saying **"agent role"** or
+   **"position"** in user-facing copy where ambiguity is possible, and never
+   renaming the permissions concept. It is a milder collision than the current
+   one (different surfaces, rarely adjacent), but it should be a deliberate
+   choice, not a surprise. *If this is judged unacceptable, "Position" is the
+   clean escape hatch and costs nothing but a find-replace in this proposal.*
+
+---
+
+## 8. Deliberately out of scope
+
+- **Renaming `public.agents`** (the Kanban AI-teammate roster). It is the third
+  "agent" and it should eventually become `board_teammates` or similar. But it
+  is live in 5 files across tasks/search/openclaw routes, it has its own uuid
+  identity, and bundling it here doubles the blast radius for an unrelated
+  cleanup. **Separate epic.** Note it in `AGENTS.md` so it isn't forgotten.
+- **Making the catalog user-editable.** Tempting once it looks like an org chart,
+  and it directly contradicts §4's plane split. If it is ever wanted, it needs
+  its own design — probably per-installation *overlays* on top of the framework
+  catalog, never a fork of it.
+- **Auto-hiring.** The "hire this role" flow should scaffold an agent and open it
+  for review. It should not create and activate a live agent unattended.
+
+---
+
+## 9. If this is approved, the epic shape
+
+Sketch only — the epic's own README supersedes this.
+
+| PRP | Scope | Depends on |
+|---|---|---|
+| 01 | Vocabulary decision recorded; this doc promoted to reference; `AGENTS.md` + `docs/AUTONOMY-MAP.md` updated | — |
+| 02 | Catalog schema rename (`skills[]`→`roles[]`, `jobs[].role`), `schema_version` bump, validator updated, the 7 two-skill jobs resolved | 01 |
+| 03 | App-side rename: types, components, i18n keys, coverage lib → suggestions | 02 |
+| 04 | `agent_fleet_config.fills_roles` migration + Settings UI to declare it; coverage switches to explicit-link-first | 03 |
+| 05 | Widen `linked_kind` to `tool`/`api`; daemon `query_roles` tool; `query_jobs` returns role context | 04 |
+| 06 | The hiring flow: open Role → scaffold agent pre-filled from catalog → review → activate | 04, 05 |
+| 07 | Coverage view reframed as a hiring report; docs + `AGENTS.md` final pass | all |
+
+PRPs 01–03 are the de-risking half: they fix the user-visible collision and the
+fuzzy-match dishonesty and are shippable on their own. **04–06 are the payoff.**
+If the epic has to be cut short, cutting after 04 leaves the product coherent.
+
+---
+
+## 10. Decisions needed before an epic can be written
+
+1. **Is the recommended vocabulary accepted?** *Department → Role → Job → Action,
+   with Agent as the runtime filler.* If "Role" collides too badly with
+   permissions (§7.5), say so now — **"Position"** is the drop-in alternative,
+   and switching later is expensive.
+2. **Role or Blueprint?** Recommendation is Role (§4). Blueprint is defensible.
+3. **The 7 two-skill jobs** — nominate a single owner each, or keep an array?
+   Recommendation: nominate.
+4. **Does the hiring flow (PRP 06) belong in this epic**, or should it be split
+   into a follow-on once the vocabulary has settled in use?
+5. **Scope confirmation** — is deferring the `public.agents` rename (§8)
+   acceptable, leaving one "agent" collision alive but out of the user's way?
