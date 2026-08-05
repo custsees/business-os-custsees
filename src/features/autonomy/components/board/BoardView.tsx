@@ -25,11 +25,10 @@ export function BoardView() {
   const toast = useToast()
   const { dept, job: jobParam, setParams } = useAutonomyParams()
   const departments = useMemo(() => catalog.getDepartments(locale), [catalog, locale])
-  // The `?? 'sales'` fallback only fires when `departments` is empty — a
-  // hardcoded business id here is a pre-existing PRP02 cleanup item
-  // (autonomy-family-mode epic), not touched by this PRP's data-access-only
-  // scope. Left as-is deliberately.
-  const activeDeptId = dept && departments.some((d) => d.id === dept) ? dept : (departments[0]?.id ?? 'sales')
+  // No hardcoded department fallback (autonomy-family-mode PRP 02) — an
+  // empty `departments` is a catalog data bug, not a state a business id
+  // should paper over. Rendered as an explicit empty state below instead.
+  const activeDeptId = dept && departments.some((d) => d.id === dept) ? dept : (departments[0]?.id ?? '')
 
   const [query, setQuery] = useState('')
   const [openJobId, setOpenJobId] = useState<string | null>(null)
@@ -105,6 +104,14 @@ export function BoardView() {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('updateFailed'))
     }
+  }
+
+  if (departments.length === 0) {
+    return (
+      <div className="flex h-full min-h-[320px] items-center justify-center rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">
+        {t('noDepartments')}
+      </div>
+    )
   }
 
   return (
