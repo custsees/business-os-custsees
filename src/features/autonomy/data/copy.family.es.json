@@ -101,19 +101,19 @@
       "requires": "Ninguna llave de API"
     },
     "device-inventory-tracker": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Rastreador de inventario de dispositivos",
+      "description": "Registra cada dispositivo con número de serie y fecha de compra a partir de la factura.",
+      "requires": "Ninguna llave de API"
     },
     "digital-legacy-planner": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Planificador de legado digital",
+      "description": "Arma la lista de cuentas y accesos digitales que habría que resolver, para que la familia decida a quién confiarlos.",
+      "requires": "Ninguna llave de API"
     },
     "document-organizer": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Organizador de documentos",
+      "description": "Archiva documentos importantes en el Cerebro Artificial y los deja indexados para buscarlos después.",
+      "requires": "Cerebro Artificial configurado (MEMORY_ROOT)"
     },
     "elder-care-coordinator": {
       "name": "[contenido pendiente — PRP 04]",
@@ -181,9 +181,9 @@
       "requires": "[contenido pendiente — PRP 04]"
     },
     "password-vault-manager": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Gestor del vault de contraseñas",
+      "description": "Revisa el estado general de las contraseñas guardadas y señala lo que urge cambiar.",
+      "requires": "Ninguna llave de API"
     },
     "pet-care-scheduler": {
       "name": "[contenido pendiente — PRP 04]",
@@ -231,9 +231,9 @@
       "requires": "Ninguna llave de API"
     },
     "subscription-tracker": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Rastreador de suscripciones",
+      "description": "Detecta suscripciones activas en los movimientos importados y avisa antes de cada renovación.",
+      "requires": "Ninguna llave de API"
     },
     "supply-inventory-tracker": {
       "name": "[contenido pendiente — PRP 04]",
@@ -256,9 +256,9 @@
       "requires": "Ninguna llave de API"
     },
     "warranty-tracker": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Rastreador de garantías",
+      "description": "Calcula cuándo vence la garantía de cada dispositivo a partir de su fecha de compra y avisa a tiempo.",
+      "requires": "Ninguna llave de API"
     }
   },
   "jobs": {
@@ -1127,100 +1127,100 @@
       "how_to_run": ""
     },
     "records--document-filing": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Archivo de documentos",
+      "what_it_does": "Guardar actas, pólizas y contratos importantes en un solo lugar donde se puedan encontrar después.",
+      "replaces": "Buscar un documento importante en cajones, correos viejos y carpetas sueltas.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Guardar cada documento donde se pueda, sin un sistema claro de dónde va cada cosa.",
+        "assisted": "Un agente sugiere dónde archivar cada documento nuevo; alguien lo confirma.",
+        "autonomous": "El documento se archiva solo en el lugar correcto en cuanto se sube, sin que nadie decida dónde."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Sube el documento al Cerebro Artificial y pide que se guarde — queda indexado y se puede buscar después."
     },
     "records--password-vault-audit": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Auditoría del gestor de contraseñas",
+      "what_it_does": "Revisar qué contraseñas están repetidas, viejas o débiles antes de que sea un problema.",
+      "replaces": "Enterarse de una contraseña débil hasta después de que ya causó un problema.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Revisar cada cuenta a mano de vez en cuando, si es que se hace.",
+        "assisted": "Un agente revisa el estado general del gestor de contraseñas y señala lo urgente; alguien decide qué cambiar.",
+        "autonomous": "La revisión corre sola cada cierto tiempo y solo avisa cuando hay algo que de verdad urge cambiar."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Pide la revisión del gestor de contraseñas cada tanto — hoy es una conversación, no algo automatizado todavía."
     },
     "records--subscription-audit": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Auditoría de suscripciones",
+      "what_it_does": "Listar todas las suscripciones activas y cuánto cuesta cada una al mes.",
+      "replaces": "Descubrir una suscripción olvidada hasta que aparece cobrada en el estado de cuenta.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Repasar el estado de cuenta buscando cargos recurrentes que ya nadie usa.",
+        "assisted": "Un agente detecta los cargos recurrentes del estado de cuenta y arma la lista; alguien decide cuáles cancelar.",
+        "autonomous": "La lista de suscripciones se actualiza sola con cada estado nuevo, sin que nadie la arme a mano."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Se arma de los movimientos recurrentes ya importados en Finanzas — pide la lista con finance-analyst."
     },
     "records--device-inventory": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Inventario de dispositivos",
+      "what_it_does": "Llevar el registro de qué dispositivo tiene cada quien, con número de serie y fecha de compra.",
+      "replaces": "No saber en qué caja quedó la factura cuando un dispositivo se descompone.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Anotar los dispositivos en una lista que rara vez se actualiza.",
+        "assisted": "Un agente propone agregar un dispositivo nuevo al inventario cuando ve la factura; alguien lo confirma.",
+        "autonomous": "El dispositivo se agrega solo al inventario en cuanto se sube la factura de compra."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Sube la factura de compra al Cerebro Artificial — el dispositivo queda registrado con serie y fecha."
     },
     "records--warranty-doc-tracking": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Seguimiento de garantías",
+      "what_it_does": "Saber qué dispositivos siguen en garantía y hasta cuándo, sin buscar la factura cada vez.",
+      "replaces": "Pagar una reparación que en realidad todavía estaba cubierta por garantía.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Guardar la factura y calcular a mano cuándo se vence la garantía.",
+        "assisted": "Un agente calcula la fecha de vencimiento a partir de la factura; alguien la confirma.",
+        "autonomous": "La fecha de vencimiento queda calculada sola en cuanto se registra el dispositivo, y avisa antes de que se venza."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Se calcula a partir de la fecha de compra ya registrada en el inventario de dispositivos."
     },
     "records--subscription-renewal-reminders": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Recordatorios de renovación de suscripciones",
+      "what_it_does": "Avisar antes de que una suscripción se renueve sola, para decidir a tiempo si vale la pena seguir pagándola.",
+      "replaces": "Descubrir la renovación hasta que ya se cobró.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Acordarse solo, o no acordarse, de cuándo se renueva cada suscripción.",
+        "assisted": "Un agente detecta cuándo se acerca una renovación y avisa; alguien decide si la cancela o la deja seguir.",
+        "autonomous": "El aviso llega solo unos días antes de cada renovación, sin que nadie tenga que llevar la cuenta."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Corre sobre la lista de suscripciones ya detectada — el aviso sale con tiempo antes de la fecha de cobro."
     },
     "records--digital-legacy-planning": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
-      "why_it_stays_human": "[contenido pendiente — PRP 04]",
+      "name": "Planeación del legado digital",
+      "what_it_does": "Decidir qué pasa con las cuentas, fotos y accesos digitales de la familia si algo pasara.",
+      "replaces": "No tener ningún plan y dejar que alguien más lo resuelva después, sin acceso a nada.",
+      "why_it_stays_human": "A quién confiarle el acceso, qué guardar y qué borrar es una decisión sobre esta familia y su privacidad que nadie más puede tomar por ella.",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "No existe un plan escrito; si algo pasara, nadie sabría por dónde empezar.",
+        "assisted": "Un agente arma la lista de cuentas y accesos que habría que resolver; la familia decide a quién confiarle qué.",
+        "autonomous": "Nunca del todo — a quién confiarle el legado digital de la familia sigue siendo, siempre, una decisión de la familia."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Empieza con la lista de cuentas ya archivadas en el Cerebro Artificial y decide desde ahí quién tiene acceso a qué."
     },
     "records--device-retirement": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Retiro de dispositivos",
+      "what_it_does": "Decidir qué hacer con un dispositivo viejo — vender, donar, reciclar — antes de que se quede juntando polvo.",
+      "replaces": "Guardar dispositivos viejos indefinidamente porque nadie decide qué hacer con ellos.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "El dispositivo viejo se queda en un cajón hasta que alguien se acuerda de él.",
+        "assisted": "Un agente marca un dispositivo como candidato a retiro cuando ve que hay uno más nuevo en su lugar; alguien decide qué hacer con él.",
+        "autonomous": "El dispositivo se marca solo para retiro en cuanto deja de usarse, sin que nadie tenga que notarlo."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Revisa el inventario de dispositivos de vez en cuando y marca ahí los que ya no se usan."
     },
     "records--digital-overwhelm-check-ins": {
       "name": "Estar al pendiente del agobio digital",
