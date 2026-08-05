@@ -1,0 +1,1274 @@
+{
+  "departments": {
+    "home": {
+      "name": "Hogar",
+      "sub": "Mantenimiento, reparaciones, insumos y las tareas de temporada que mantienen la casa en pie."
+    },
+    "money": {
+      "name": "Dinero",
+      "sub": "Presupuesto, pagos, estados de cuenta e impuestos — para saber siempre en qué está parada la familia."
+    },
+    "food": {
+      "name": "Comida",
+      "sub": "Planeación de comidas, súper y nutrición — lo que se cocina y por qué."
+    },
+    "health": {
+      "name": "Salud",
+      "sub": "Citas, medicamentos, seguros y el historial médico de cada quien."
+    },
+    "care": {
+      "name": "Familia",
+      "sub": "Escuela, actividades, mascotas y las personas mayores que también son responsabilidad de esta casa."
+    },
+    "time": {
+      "name": "Agenda",
+      "sub": "Calendario, viajes y los eventos que hay que atrapar antes de que se pasen."
+    },
+    "records": {
+      "name": "Vida Digital",
+      "sub": "Documentos, suscripciones y dispositivos — todo lo que esta casa necesita encontrar rápido."
+    }
+  },
+  "stages": {
+    "1": {
+      "name": "Cimientos",
+      "sub": "Lo que hay que tener por escrito antes de que algo más funcione."
+    },
+    "2": {
+      "name": "Captura",
+      "sub": "Registrar lo que entra antes de que se olvide."
+    },
+    "3": {
+      "name": "Gestión",
+      "sub": "Hacer que la tarea realmente suceda."
+    },
+    "4": {
+      "name": "Autopiloto",
+      "sub": "El ciclo que sigue corriendo sin que nadie lo pida."
+    }
+  },
+  "archetypes": {
+    "Care": "Hay atención que no se puede delegar — notar que alguien no está bien antes de que lo diga.",
+    "Judgment": "Una decisión que depende del contexto particular de esta familia, el que un agente no tiene.",
+    "Memory": "La historia y el porqué de esta familia — por qué se hacen las cosas como se hacen aquí.",
+    "Values": "Lo que esta familia elige defender, incluso cuando cuesta más o toma más tiempo.",
+    "Presence": "Estar ahí de verdad — en persona, en el momento en que importa."
+  },
+  "skills": {
+    "activity-coordinator": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "appointment-scheduler": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "bill-pay-scheduler": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "budget-analyst": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "calendar-consolidator": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "carpool-coordinator": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "cashflow-forecaster": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "contractor-vetter": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "debt-payoff-planner": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "device-inventory-tracker": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "digital-legacy-planner": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "document-organizer": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "elder-care-coordinator": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "gift-planner": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "grocery-list-builder": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "home-maintenance-tracker": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "home-project-planner": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "insurance-claims-tracker": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "itinerary-builder": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "local-events-finder": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "meal-planner": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "medication-tracker": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "nutrition-tracker": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "packing-list-builder": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "pantry-inventory-tracker": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "password-vault-manager": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "pet-care-scheduler": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "provider-directory-manager": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "recipe-curator": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "records-requester": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "reminder-dispatcher": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "repair-scheduler": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "school-calendar-tracker": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "seasonal-checklist-manager": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "statement-reader": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "subscription-tracker": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "supply-inventory-tracker": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "symptom-logger": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "tax-document-organizer": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "travel-planner": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    },
+    "warranty-tracker": {
+      "name": "[contenido pendiente — PRP 04]",
+      "description": "[contenido pendiente — PRP 04]",
+      "requires": "[contenido pendiente — PRP 04]"
+    }
+  },
+  "jobs": {
+    "home--repair-triage": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "home--contractor-shortlisting": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "home--repair-scheduling": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "home--maintenance-calendar": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "home--seasonal-checklist-prep": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "home--supply-reorder": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "home--warranty-log": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "home--project-planning": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "[contenido pendiente — PRP 04]",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "home--repair-or-pro-call": {
+      "name": "Decidir si el arreglo lo hacemos nosotros o llamamos a alguien",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "home--house-history": {
+      "name": "Guardar la historia propia de la casa",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "home--home-standards": {
+      "name": "Definir los estándares de esta casa",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "home--being-there-for-repairs": {
+      "name": "Estar en casa para reparaciones e inspecciones",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "money--statement-transcription": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "money--budget-tracking": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "money--bill-reminders": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "money--cashflow-forecast": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "money--debt-payoff-tracking": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "money--tax-doc-organizing": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "money--tax-filing-prep": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "[contenido pendiente — PRP 04]",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "money--spend-categorization": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "money--financial-care-check-ins": {
+      "name": "Estar al pendiente cuando el dinero pesa",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "money--financial-history": {
+      "name": "Guardar la historia financiera de la familia",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "money--spending-values": {
+      "name": "Decidir para qué es el dinero",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "money--big-decision-presence": {
+      "name": "Estar presente en las conversaciones grandes de dinero",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "food--weekly-meal-planning": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "food--grocery-list-building": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "food--pantry-inventory": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "food--recipe-curation": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "food--nutrition-check-ins": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "food--grocery-budget-tracking": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "food--meal-prep-scheduling": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "food--special-diet-tracking": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "[contenido pendiente — PRP 04]",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "food--noticing-whats-off": {
+      "name": "Notar cuando alguien no está comiendo bien",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "food--cook-or-order-call": {
+      "name": "Decidir si se cocina o se pide",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "food--food-values": {
+      "name": "Decidir qué come esta familia y por qué",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "food--being-at-the-table": {
+      "name": "Estar en la mesa",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "health--appointment-scheduling": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "health--medication-reminders": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "health--symptom-logging": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "health--insurance-claims-tracking": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "health--provider-directory": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "health--records-requests": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "health--refill-tracking": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "health--care-decision-prep": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "[contenido pendiente — PRP 04]",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "health--sensing-somethings-wrong": {
+      "name": "Sentir cuando alguien no está bien",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "health--doctor-or-wait-call": {
+      "name": "Decidir si es momento de ir al doctor o esperar",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "health--medical-history": {
+      "name": "Guardar el historial médico de la familia",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "health--being-in-the-room": {
+      "name": "Estar en el cuarto cuando importa",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "care--school-calendar-tracking": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "care--activity-signup-tracking": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "care--carpool-coordination": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "care--pet-care-scheduling": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "care--elder-check-in-tracking": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "care--gift-occasion-tracking": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "care--school-comms-triage": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "care--elder-appointment-coordination": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "[contenido pendiente — PRP 04]",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "care--who-needs-a-call": {
+      "name": "Saber quién necesita una llamada",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "care--activity-tradeoffs": {
+      "name": "Decidir qué actividades valen la pena",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "care--knowing-each-person": {
+      "name": "Conocer de verdad a cada quien",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "care--how-we-show-up": {
+      "name": "Decidir cómo se presenta esta familia",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "time--calendar-consolidation": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "time--local-events-digest": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "time--trip-planning": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "time--itinerary-building": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "time--reminder-dispatch": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "time--packing-list-building": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "time--trip-budgeting": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "time--event-rsvp-tracking": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "time--whats-worth-the-slot": {
+      "name": "Decidir qué merece un lugar en el calendario",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "time--tradition-memory": {
+      "name": "Recordar por qué empezaron las tradiciones",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "time--time-values": {
+      "name": "Decidir para qué es el tiempo de esta familia",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "time--being-at-the-recital": {
+      "name": "Estar en el recital, no solo agendarlo",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "records--document-filing": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "records--password-vault-audit": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "records--subscription-audit": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "records--device-inventory": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "records--warranty-doc-tracking": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "records--subscription-renewal-reminders": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "records--digital-legacy-planning": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "[contenido pendiente — PRP 04]",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "records--device-retirement": {
+      "name": "[contenido pendiente — PRP 04]",
+      "what_it_does": "[contenido pendiente — PRP 04]",
+      "replaces": "[contenido pendiente — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[contenido pendiente — PRP 04]",
+        "assisted": "[contenido pendiente — PRP 04]",
+        "autonomous": "[contenido pendiente — PRP 04]"
+      },
+      "how_to_run": "[contenido pendiente — PRP 04]"
+    },
+    "records--digital-overwhelm-check-ins": {
+      "name": "Estar al pendiente del agobio digital",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "records--knowing-where-things-are": {
+      "name": "Saber dónde está realmente cada cosa",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "records--privacy-values": {
+      "name": "Decidir qué se queda en privado",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "records--walking-through-first-times": {
+      "name": "Acompañar a alguien en una primera vez",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    }
+  }
+}

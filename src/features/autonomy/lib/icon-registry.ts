@@ -8,13 +8,13 @@ import {
   RotateCw, Scale, Search, Send, Settings2, Share2, ShieldCheck, ShieldQuestion,
   Sparkles, Target, TrendingDown, TrendingUp, UploadCloud, UserPlus, UserSearch,
   Users, Users2, Video, Wallet, Waypoints, Workflow, Zap, Circle,
-  // Family catalog starting set (autonomy-family-mode PRP 02) — PRP 03
-  // finalises the exact list once the family catalog is authored; this is
-  // a starting allowlist so the family board doesn't render Circle for
-  // every job the moment PRP 03 lands.
+  // Family catalog set (autonomy-family-mode PRP 02 starting set + PRP 03
+  // additions once catalog.family.json was authored against it).
   Home, Utensils, ShoppingCart, Baby, Dog, HeartPulse, Pill, Stethoscope,
   GraduationCap, Car, Plane, Luggage, Wrench, Trash2, Shirt, Bed, Lightbulb,
   Thermometer, PiggyBank, KeyRound,
+  Apple, Backpack, BookOpen, CalendarDays, ClipboardCheck, Gift, HardDrive,
+  Package, PawPrint, ScrollText, Smartphone, Snowflake, Syringe,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -37,6 +37,8 @@ const REGISTRY: Record<string, LucideIcon> = {
   Home, Utensils, ShoppingCart, Baby, Dog, HeartPulse, Pill, Stethoscope,
   GraduationCap, Car, Plane, Luggage, Wrench, Trash2, Shirt, Bed, Lightbulb,
   Thermometer, PiggyBank, KeyRound,
+  Apple, Backpack, BookOpen, CalendarDays, ClipboardCheck, Gift, HardDrive,
+  Package, PawPrint, ScrollText, Smartphone, Snowflake, Syringe,
 }
 
 export function getJobIcon(name: string): LucideIcon {

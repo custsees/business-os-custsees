@@ -1,0 +1,1274 @@
+{
+  "departments": {
+    "home": {
+      "name": "Home",
+      "sub": "Maintenance, repairs, supplies, and the seasonal work that keeps the house running."
+    },
+    "money": {
+      "name": "Money",
+      "sub": "Budget, bills, statements and taxes — always knowing where the household actually stands."
+    },
+    "food": {
+      "name": "Food",
+      "sub": "Meal planning, groceries and nutrition — what gets cooked, and why."
+    },
+    "health": {
+      "name": "Health",
+      "sub": "Appointments, medication, insurance and everyone's medical history."
+    },
+    "care": {
+      "name": "People & Care",
+      "sub": "School, activities, pets, and the elders this household looks after too."
+    },
+    "time": {
+      "name": "Time & Logistics",
+      "sub": "Calendar, travel, and the events worth catching before they pass."
+    },
+    "records": {
+      "name": "Records & Digital",
+      "sub": "Documents, subscriptions and devices — everything this household needs to find fast."
+    }
+  },
+  "stages": {
+    "1": {
+      "name": "Groundwork",
+      "sub": "What has to be written down before anything else works."
+    },
+    "2": {
+      "name": "Capture",
+      "sub": "Logging what comes in before it gets forgotten."
+    },
+    "3": {
+      "name": "Handling",
+      "sub": "Actually getting the task done."
+    },
+    "4": {
+      "name": "Running Itself",
+      "sub": "The loop that keeps going without being asked."
+    }
+  },
+  "archetypes": {
+    "Care": "Some attention can't be delegated — noticing someone isn't okay before they say so.",
+    "Judgment": "A call that depends on this family's own context — the kind an agent doesn't have.",
+    "Memory": "This family's own history and the reasons behind it — why things are done the way they are here.",
+    "Values": "What this household chooses to stand for, even when it costs more or takes longer.",
+    "Presence": "Actually being there — in person, at the moment it counts."
+  },
+  "skills": {
+    "activity-coordinator": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "appointment-scheduler": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "bill-pay-scheduler": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "budget-analyst": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "calendar-consolidator": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "carpool-coordinator": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "cashflow-forecaster": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "contractor-vetter": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "debt-payoff-planner": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "device-inventory-tracker": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "digital-legacy-planner": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "document-organizer": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "elder-care-coordinator": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "gift-planner": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "grocery-list-builder": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "home-maintenance-tracker": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "home-project-planner": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "insurance-claims-tracker": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "itinerary-builder": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "local-events-finder": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "meal-planner": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "medication-tracker": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "nutrition-tracker": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "packing-list-builder": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "pantry-inventory-tracker": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "password-vault-manager": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "pet-care-scheduler": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "provider-directory-manager": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "recipe-curator": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "records-requester": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "reminder-dispatcher": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "repair-scheduler": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "school-calendar-tracker": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "seasonal-checklist-manager": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "statement-reader": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "subscription-tracker": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "supply-inventory-tracker": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "symptom-logger": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "tax-document-organizer": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "travel-planner": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    },
+    "warranty-tracker": {
+      "name": "[content pending — PRP 04]",
+      "description": "[content pending — PRP 04]",
+      "requires": "[content pending — PRP 04]"
+    }
+  },
+  "jobs": {
+    "home--repair-triage": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "home--contractor-shortlisting": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "home--repair-scheduling": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "home--maintenance-calendar": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "home--seasonal-checklist-prep": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "home--supply-reorder": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "home--warranty-log": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "home--project-planning": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "[content pending — PRP 04]",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "home--repair-or-pro-call": {
+      "name": "Repair-or-pro judgment calls",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "home--house-history": {
+      "name": "Keeping the house's own history",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "home--home-standards": {
+      "name": "Setting the household's home standards",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "home--being-there-for-repairs": {
+      "name": "Being home for repairs and inspections",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "money--statement-transcription": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "money--budget-tracking": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "money--bill-reminders": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "money--cashflow-forecast": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "money--debt-payoff-tracking": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "money--tax-doc-organizing": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "money--tax-filing-prep": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "[content pending — PRP 04]",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "money--spend-categorization": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "money--financial-care-check-ins": {
+      "name": "Checking in when money stress shows",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "money--financial-history": {
+      "name": "Holding the family's financial history",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "money--spending-values": {
+      "name": "Deciding what money is for",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "money--big-decision-presence": {
+      "name": "Sitting through the big money conversations",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "food--weekly-meal-planning": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "food--grocery-list-building": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "food--pantry-inventory": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "food--recipe-curation": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "food--nutrition-check-ins": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "food--grocery-budget-tracking": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "food--meal-prep-scheduling": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "food--special-diet-tracking": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "[content pending — PRP 04]",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "food--noticing-whats-off": {
+      "name": "Noticing when someone's not eating well",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "food--cook-or-order-call": {
+      "name": "Cook-or-order judgment calls",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "food--food-values": {
+      "name": "Deciding what this family eats and why",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "food--being-at-the-table": {
+      "name": "Being at the table",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "health--appointment-scheduling": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "health--medication-reminders": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "health--symptom-logging": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "health--insurance-claims-tracking": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "health--provider-directory": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "health--records-requests": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "health--refill-tracking": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "health--care-decision-prep": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "[content pending — PRP 04]",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "health--sensing-somethings-wrong": {
+      "name": "Sensing when someone's not okay",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "health--doctor-or-wait-call": {
+      "name": "Doctor-or-wait judgment calls",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "health--medical-history": {
+      "name": "Holding the family's medical history",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "health--being-in-the-room": {
+      "name": "Being in the room when it matters",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "care--school-calendar-tracking": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "care--activity-signup-tracking": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "care--carpool-coordination": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "care--pet-care-scheduling": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "care--elder-check-in-tracking": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "care--gift-occasion-tracking": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "care--school-comms-triage": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "care--elder-appointment-coordination": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "[content pending — PRP 04]",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "care--who-needs-a-call": {
+      "name": "Knowing who needs a call",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "care--activity-tradeoffs": {
+      "name": "Activity trade-off calls",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "care--knowing-each-person": {
+      "name": "Really knowing each person",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "care--how-we-show-up": {
+      "name": "Deciding how this family shows up",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "time--calendar-consolidation": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "time--local-events-digest": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "time--trip-planning": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "time--itinerary-building": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "time--reminder-dispatch": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "time--packing-list-building": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "time--trip-budgeting": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "time--event-rsvp-tracking": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "time--whats-worth-the-slot": {
+      "name": "Deciding what's worth a calendar slot",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "time--tradition-memory": {
+      "name": "Remembering why traditions started",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "time--time-values": {
+      "name": "Deciding what this family's time is for",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "time--being-at-the-recital": {
+      "name": "Being at the recital, not just scheduling it",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "records--document-filing": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "records--password-vault-audit": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "records--subscription-audit": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "records--device-inventory": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "records--warranty-doc-tracking": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "records--subscription-renewal-reminders": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "records--digital-legacy-planning": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "[content pending — PRP 04]",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "records--device-retirement": {
+      "name": "[content pending — PRP 04]",
+      "what_it_does": "[content pending — PRP 04]",
+      "replaces": "[content pending — PRP 04]",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "[content pending — PRP 04]",
+        "assisted": "[content pending — PRP 04]",
+        "autonomous": "[content pending — PRP 04]"
+      },
+      "how_to_run": "[content pending — PRP 04]"
+    },
+    "records--digital-overwhelm-check-ins": {
+      "name": "Checking in on digital overwhelm",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "records--knowing-where-things-are": {
+      "name": "Knowing where everything actually is",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "records--privacy-values": {
+      "name": "Deciding what stays private",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "records--walking-through-first-times": {
+      "name": "Walking someone through a first time",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    }
+  }
+}
