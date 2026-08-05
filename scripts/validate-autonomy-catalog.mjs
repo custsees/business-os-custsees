@@ -52,7 +52,7 @@ function loadJson(path) {
 const BUSINESS_EXPECTED = {
   departments: 7,
   jobs: 165,
-  skills: 78,
+  blueprints: 78,
   byAutonomy: { autonomous: 94, assisted: 35, manual: 36 },
   byPresentation: { staged: 137, always_on: 28 },
   byDepartment: {
@@ -77,7 +77,7 @@ const BUSINESS_EXPECTED = {
 const FAMILY_EXPECTED = {
   departments: 7,
   jobs: 84,
-  skills: 41,
+  blueprints: 41,
   byAutonomy: { autonomous: 30, assisted: 20, manual: 34 },
   byPresentation: { staged: 56, always_on: 28 },
   byDepartment: {
@@ -122,7 +122,7 @@ const CATALOGS = [
 export function validateCatalog(catalog, copyByLocale) {
   const issues = []
   const jobIds = new Set()
-  const skillSet = new Set(catalog.skills)
+  const blueprintSet = new Set(catalog.blueprints)
 
   for (const job of catalog.jobs) {
     if (jobIds.has(job.id)) {
@@ -147,15 +147,13 @@ export function validateCatalog(catalog, copyByLocale) {
       if (!job.archetype) {
         issues.push({ rule: 'always-on-archetype', message: `${job.id}: always_on job must have a non-null archetype` })
       }
-      if (job.skills && job.skills.length > 0) {
-        issues.push({ rule: 'always-on-nonempty-skills', message: `${job.id}: always_on job must have empty skills[], got [${job.skills.join(', ')}]` })
+      if (job.blueprint) {
+        issues.push({ rule: 'always-on-nonempty-blueprint', message: `${job.id}: always_on job must have a null blueprint, got '${job.blueprint}'` })
       }
     }
 
-    for (const skillId of job.skills ?? []) {
-      if (!skillSet.has(skillId)) {
-        issues.push({ rule: 'unresolved-skill-id', message: `${job.id}: references unknown skill id '${skillId}'` })
-      }
+    if (job.blueprint && !blueprintSet.has(job.blueprint)) {
+      issues.push({ rule: 'unresolved-blueprint-id', message: `${job.id}: references unknown blueprint id '${job.blueprint}'` })
     }
 
     // autonomy-family-mode PRP 02/03: a job icon not in the registry
@@ -225,8 +223,8 @@ function checkCounts(catalog, EXPECTED) {
   if (catalog.jobs.length !== EXPECTED.jobs) {
     errs.push(`jobs: expected ${EXPECTED.jobs}, got ${catalog.jobs.length}`)
   }
-  if (catalog.skills.length !== EXPECTED.skills) {
-    errs.push(`skills: expected ${EXPECTED.skills}, got ${catalog.skills.length}`)
+  if (catalog.blueprints.length !== EXPECTED.blueprints) {
+    errs.push(`blueprints: expected ${EXPECTED.blueprints}, got ${catalog.blueprints.length}`)
   }
   for (const key of ['autonomous', 'assisted', 'manual']) {
     if (c.byAutonomy[key] !== EXPECTED.byAutonomy[key]) {
@@ -283,19 +281,19 @@ function jobIsAuthored(job, presentation) {
   return fields.some((f) => f) && !fields.some((f) => isPlaceholder(f))
 }
 
-function skillIsAuthored(skill) {
-  return !!skill && !isPlaceholder(skill.description)
+function blueprintIsAuthored(blueprint) {
+  return !!blueprint && !isPlaceholder(blueprint.description)
 }
 
 function coverageReport(catalog, copy, locale) {
   const jobIds = catalog.jobs.map((j) => j.id)
   const jobsCovered = catalog.jobs.filter((j) => jobIsAuthored(copy.jobs?.[j.id], j.presentation)).length
-  const skillsCovered = catalog.skills.filter((id) => skillIsAuthored(copy.skills?.[id])).length
+  const blueprintsCovered = catalog.blueprints.filter((id) => blueprintIsAuthored(copy.blueprints?.[id])).length
   console.log(
     `  ${locale}: jobs ${jobsCovered}/${jobIds.length} (${Math.round((100 * jobsCovered) / jobIds.length)}%), ` +
-    `skills ${skillsCovered}/${catalog.skills.length} (${Math.round((100 * skillsCovered) / catalog.skills.length)}%)`,
+    `blueprints ${blueprintsCovered}/${catalog.blueprints.length} (${Math.round((100 * blueprintsCovered) / catalog.blueprints.length)}%)`,
   )
-  return { jobsCovered, jobsTotal: jobIds.length, skillsCovered, skillsTotal: catalog.skills.length }
+  return { jobsCovered, jobsTotal: jobIds.length, blueprintsCovered, blueprintsTotal: catalog.blueprints.length }
 }
 
 /**
@@ -335,7 +333,7 @@ function longestSharedRun(a, b) {
 function checkProvenance(sourceJobs, sourceSkills, catalog, copyByLocale) {
   const issues = []
   const sourceById = new Map(sourceJobs.map((j) => [j.id, j]))
-  const sourceSkillById = new Map(sourceSkills.map((s) => [s.id, s]))
+  const sourceBlueprintById = new Map(sourceSkills.map((s) => [s.id, s]))
   const FIELDS = ['what_it_does', 'replaces', 'why_it_stays_human', 'how_to_run']
 
   for (const [locale, copy] of Object.entries(copyByLocale)) {
@@ -356,13 +354,13 @@ function checkProvenance(sourceJobs, sourceSkills, catalog, copyByLocale) {
         }
       }
     }
-    for (const skillId of catalog.skills) {
-      const authored = copy.skills?.[skillId]
-      const source = sourceSkillById.get(skillId)
+    for (const blueprintId of catalog.blueprints) {
+      const authored = copy.blueprints?.[blueprintId]
+      const source = sourceBlueprintById.get(blueprintId)
       if (!authored || !source) continue
       const run = longestSharedRun(authored.description, source.description)
       if (run >= SHARED_RUN_THRESHOLD) {
-        issues.push({ rule: 'provenance', message: `${skillId} (${locale}.description): shares a run of ${run} consecutive words with the source` })
+        issues.push({ rule: 'provenance', message: `${blueprintId} (${locale}.description): shares a run of ${run} consecutive words with the source` })
       }
     }
   }
@@ -417,7 +415,7 @@ function runReal() {
     // Full-completion gate: once every job/skill is authored in both
     // locales, 100% coverage becomes mandatory, not informational.
     const fullyAuthored = esCoverage.jobsCovered === esCoverage.jobsTotal && enCoverage.jobsCovered === enCoverage.jobsTotal
-      && esCoverage.skillsCovered === esCoverage.skillsTotal && enCoverage.skillsCovered === enCoverage.skillsTotal
+      && esCoverage.blueprintsCovered === esCoverage.blueprintsTotal && enCoverage.blueprintsCovered === enCoverage.blueprintsTotal
     const coverageErrs = []
     if (process.env.AUTONOMY_REQUIRE_FULL_COVERAGE === '1' && !fullyAuthored) {
       coverageErrs.push('AUTONOMY_REQUIRE_FULL_COVERAGE=1 but coverage is not 100% in both locales')

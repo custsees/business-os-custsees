@@ -5,28 +5,28 @@ import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import { useTranslations, useLocale } from 'next-intl'
 import { X, Sparkles, Layers, Briefcase, Bot, Wrench, Calendar, CheckCircle2, Clock, CircleDashed, ExternalLink, ArrowRight, Radar } from 'lucide-react'
-import type { Skill } from '../../data'
+import type { Blueprint } from '../../data'
 import { useCatalog } from '../../data/CatalogProvider'
 import { useAutonomyState } from '../../hooks/useAutonomyState'
 import { useAutonomyParams } from '../../hooks/useAutonomyParams'
-import type { SkillCoverageResult } from '../../lib/match-skill-coverage'
-import { SkillCoverageBadge } from './SkillCoverageBadge'
+import type { BlueprintCoverageResult } from '../../lib/suggest-blueprint-coverage'
+import { BlueprintCoverageBadge } from './BlueprintCoverageBadge'
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-interface SkillDrawerProps {
-  skill: Skill
-  coverage?: SkillCoverageResult
+interface BlueprintDrawerProps {
+  blueprint: Blueprint
+  coverage?: BlueprintCoverageResult
   /** False when fleet inventory couldn't be checked (member session, or
-   * daemon offline) — see SkillCoverageBadge. */
+   * daemon offline) — see BlueprintCoverageBadge. */
   hasInventory?: boolean
   onClose: () => void
 }
 
-export function SkillDrawer({ skill, coverage, hasInventory = true, onClose }: SkillDrawerProps) {
-  const t = useTranslations('autonomy.skills')
-  const tDrawer = useTranslations('autonomy.skills.drawer')
+export function BlueprintDrawer({ blueprint, coverage, hasInventory = true, onClose }: BlueprintDrawerProps) {
+  const t = useTranslations('autonomy.blueprints')
+  const tDrawer = useTranslations('autonomy.blueprints.drawer')
   const tBoard = useTranslations('autonomy.board')
   const tLinkStats = useTranslations('autonomy.link.stats')
   const rawLocale = useLocale()
@@ -38,8 +38,8 @@ export function SkillDrawer({ skill, coverage, hasInventory = true, onClose }: S
   const catalog = useCatalog()
   const { stateByJobId } = useAutonomyState()
   const { setParams } = useAutonomyParams()
-  const dept = catalog.getSkillDepartment(skill.id, locale)
-  const unlockedJobs = catalog.getJobsBySkill(skill.id, locale)
+  const dept = catalog.getBlueprintDepartment(blueprint.id, locale)
+  const unlockedJobs = catalog.getJobsByBlueprint(blueprint.id, locale)
 
   useEffect(() => {
     previouslyFocused.current = document.activeElement as HTMLElement
@@ -75,7 +75,7 @@ export function SkillDrawer({ skill, coverage, hasInventory = true, onClose }: S
       document.removeEventListener('keydown', onKeyDown)
       previouslyFocused.current?.focus()
     }
-  }, [onClose, skill.id])
+  }, [onClose, blueprint.id])
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
@@ -87,7 +87,7 @@ export function SkillDrawer({ skill, coverage, hasInventory = true, onClose }: S
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-label={skill.name}
+        aria-label={blueprint.name}
         className="relative z-10 flex h-full w-full max-w-lg flex-col border-l border-border-subtle bg-background p-6 shadow-2xl overflow-y-auto animate-in slide-in-from-right duration-300 scrollbar-none"
       >
         {/* Header */}
@@ -112,13 +112,13 @@ export function SkillDrawer({ skill, coverage, hasInventory = true, onClose }: S
                   {t('generalCategory')}
                 </span>
               )}
-              <span className="font-mono text-xs text-muted opacity-70">{skill.id}</span>
+              <span className="font-mono text-xs text-muted opacity-70">{blueprint.id}</span>
             </div>
 
-            <h2 className="font-serif text-xl font-bold text-foreground mt-2">{skill.name}</h2>
+            <h2 className="font-serif text-xl font-bold text-foreground mt-2">{blueprint.name}</h2>
 
-            {/* F11: a skill's sprouted dot on the map used to discard its id
-                and land here on an unfiltered catalog with no path back —
+            {/* F11: a blueprint's sprouted dot on the map used to discard its
+                id and land here on an unfiltered catalog with no path back —
                 this is that path, though it lands on the map's default sky
                 view rather than the exact department/job the user came
                 from (the map has no ?dept= deep-link support yet). */}
@@ -126,7 +126,7 @@ export function SkillDrawer({ skill, coverage, hasInventory = true, onClose }: S
               type="button"
               onClick={() => {
                 onClose()
-                setParams({ view: 'map', skill: null, dept: null, job: null })
+                setParams({ view: 'map', blueprint: null, dept: null, job: null })
               }}
               className="inline-flex items-center gap-1 mt-1 font-mono text-[10px] font-medium text-gold hover:underline"
             >
@@ -136,7 +136,7 @@ export function SkillDrawer({ skill, coverage, hasInventory = true, onClose }: S
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <SkillCoverageBadge coverage={coverage} hasInventory={hasInventory} />
+            <BlueprintCoverageBadge coverage={coverage} hasInventory={hasInventory} />
             <button
               type="button"
               onClick={onClose}
@@ -152,17 +152,17 @@ export function SkillDrawer({ skill, coverage, hasInventory = true, onClose }: S
         <div className="space-y-6 pt-5">
           {/* Description */}
           <section className="space-y-1.5">
-            <p className="text-sm text-foreground/90 leading-relaxed font-sans">{skill.description}</p>
+            <p className="text-sm text-foreground/90 leading-relaxed font-sans">{blueprint.description}</p>
           </section>
 
           {/* Prerequisites & Requirements (requires) */}
-          {skill.requires && (
+          {blueprint.requires && (
             <section className="rounded-xl border border-gold/30 bg-gold/5 p-4 space-y-2">
               <div className="flex items-center gap-2 font-mono text-xs font-semibold text-gold">
                 <Sparkles className="size-4 shrink-0" />
                 <span>{tDrawer('prerequisitesTitle')}</span>
               </div>
-              <p className="text-xs text-foreground/80 font-mono leading-relaxed">{skill.requires}</p>
+              <p className="text-xs text-foreground/80 font-mono leading-relaxed">{blueprint.requires}</p>
             </section>
           )}
 

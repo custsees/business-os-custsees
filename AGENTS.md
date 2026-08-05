@@ -65,7 +65,7 @@ observatory: sessions/conversations/logs/timeline/map/recall/projects, see
 `docs/COMMAND-DECK.md`), `/capabilities` (Integrations/Skills/Agents/MCP/
 Automations/Credentials — where you configure the fleet, see
 `docs/CAPABILITIES.md`), `/board`, `/calendar`,
-`/autonomia` (board/map/coverage/skills — a workflow-automation progress
+`/autonomia` (board/map/coverage/blueprints — a workflow-automation progress
 board, business or family mode, see `docs/AUTONOMY-MAP.md`), `/draw3` (canvas),
 `/segundo-cerebro` (Artificial Brain), `/finanzas`, `/settings`.
 `/command-center` redirects to `/chat?tab=live`; `/ops`, `/cron` and
@@ -249,7 +249,8 @@ closes the other.
 - **Autonomy MAP + Skills catalog** (`PRPs/completed/epics/autonomy-radial-map/`,
   `PRPs/completed/epics/autonomy-skills-catalog/`) are done — `/autonomia?view=map` (a
   two-state zoomable polar wheel over the same catalog, see `docs/AUTONOMY-MAP.md`) and
-  `/autonomia?view=skills` (the 78-skill catalog cross-referenced against fleet
+  `/autonomia?view=blueprints` (the 78-blueprint catalog — "skills" until
+  `agent-blueprint-taxonomy` PRP 02 renamed it — cross-referenced against fleet
   coverage). Both were implemented outside this repo's usual PRP loop; a follow-up
   `autonomy-map-hardening` epic (`PRPs/completed/epics/autonomy-map-hardening/`) found
   and fixed the resulting defects — a design-token family that resolved to nothing at
@@ -295,12 +296,21 @@ closes the other.
   match-strength bar against their real counterparts and read `unfulfilled` — closing
   that gap is a live-fleet edit (adding the id to an agent's `skills[]`), not a code
   change, per the epic's own instruction not to weaken the matching rules.
-- **Agent taxonomy vocabulary decided, not yet implemented** (`docs/AGENT-TAXONOMY.md`):
-  the autonomy catalog's `skills[]` (really job titles like "Billing Manager")
-  are becoming **Agent Blueprints** — design-time positions that a real fleet
-  agent gets *built from* (a future `agent_fleet_config.blueprint_ids`,
-  replacing today's fuzzy `match-skill-coverage.ts` guess). Decided
-  2026-08-05; scaffolded as three epics under `PRPs/epics/`, none started:
+- **Agent taxonomy: `agent-blueprint-taxonomy` PRPs 01-02 landed, 03-04
+  pending** (`docs/AGENT-TAXONOMY.md`): the autonomy catalog's `skills[]`
+  (really job titles like "Billing Manager") is now **`blueprints[]`**
+  everywhere — both catalogs, all four copy files, the app's types/
+  components/i18n, and the coverage library (renamed
+  `suggest-blueprint-coverage.ts`, and honesty-fixed: a fleet-inventory name
+  match used to count as "deployed" on its own; now every inventory match
+  caps at "planned" until PRP 03's explicit link exists — the only path left
+  to "deployed" is real job-board evidence). The 7 jobs that used to carry
+  two skills each now have exactly one owning blueprint, per
+  `docs/AGENT-TAXONOMY.md` §10's decision to reject an array fallback. Still
+  pending: PRP 03 (`agent_fleet_config.blueprint_ids`, the explicit
+  Blueprint→Agent link + Settings UI) and PRP 04 (widen `linked_kind` to
+  `tool`/`api`, a daemon `query_blueprints` tool). Decided 2026-08-05;
+  scaffolded as three epics under `PRPs/epics/`:
   `agent-blueprint-taxonomy/` (the rename + explicit link itself, 4 PRPs),
   `agent-blueprint-hiring-flow/` (the "hire this blueprint" payoff, deliberately
   split off to ship once the renamed vocabulary has settled in real use, 4

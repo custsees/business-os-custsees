@@ -1,27 +1,27 @@
 import { useTranslations, useLocale } from 'next-intl'
 import { Sparkles, Layers } from 'lucide-react'
-import type { Skill } from '../../data'
+import type { Blueprint } from '../../data'
 import { useCatalog } from '../../data/CatalogProvider'
-import type { SkillCoverageResult } from '../../lib/match-skill-coverage'
-import { SkillCoverageBadge } from './SkillCoverageBadge'
+import type { BlueprintCoverageResult } from '../../lib/suggest-blueprint-coverage'
+import { BlueprintCoverageBadge } from './BlueprintCoverageBadge'
 
-interface SkillCardProps {
-  skill: Skill
-  coverage?: SkillCoverageResult
+interface BlueprintCardProps {
+  blueprint: Blueprint
+  coverage?: BlueprintCoverageResult
   /** False when fleet inventory couldn't be checked (member session, or
    * daemon offline) — an 'unfulfilled' coverage status is then unconfirmed,
-   * not evidence of absence. See SkillCoverageBadge. */
+   * not evidence of absence. See BlueprintCoverageBadge. */
   hasInventory?: boolean
   onClick?: () => void
 }
 
-export function SkillCard({ skill, coverage, hasInventory = true, onClick }: SkillCardProps) {
-  const t = useTranslations('autonomy.skills')
+export function BlueprintCard({ blueprint, coverage, hasInventory = true, onClick }: BlueprintCardProps) {
+  const t = useTranslations('autonomy.blueprints')
   const rawLocale = useLocale()
   const locale = rawLocale === 'en' ? 'en' : 'es'
   const catalog = useCatalog()
 
-  const dept = catalog.getSkillDepartment(skill.id, locale)
+  const dept = catalog.getBlueprintDepartment(blueprint.id, locale)
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (onClick && (e.key === 'Enter' || e.key === ' ')) {
@@ -63,30 +63,30 @@ export function SkillCard({ skill, coverage, hasInventory = true, onClick }: Ski
               </span>
             )}
             <span className="font-mono text-[10px] text-muted opacity-60">
-              {skill.id}
+              {blueprint.id}
             </span>
           </div>
 
-          <SkillCoverageBadge coverage={coverage} hasInventory={hasInventory} />
+          <BlueprintCoverageBadge coverage={coverage} hasInventory={hasInventory} />
         </div>
 
-        {/* Skill Title */}
+        {/* Blueprint Title */}
         <h3 className="font-serif text-sm font-bold text-foreground group-hover:text-gold transition-colors">
-          {skill.name}
+          {blueprint.name}
         </h3>
 
-        {/* Skill Description */}
+        {/* Blueprint Description */}
         <p className="mt-1.5 text-xs text-muted leading-relaxed line-clamp-3">
-          {skill.description}
+          {blueprint.description}
         </p>
       </div>
 
       {/* Prerequisites / Requirements Tag */}
-      {skill.requires && (
+      {blueprint.requires && (
         <div className="mt-3.5 flex items-center gap-1.5 border-t border-border-subtle/50 pt-2.5 font-mono text-[10px] text-muted">
           <Sparkles className="size-3 text-gold shrink-0" />
           <span className="font-semibold">{t('requires')}:</span>
-          <span className="truncate text-foreground/80">{skill.requires}</span>
+          <span className="truncate text-foreground/80">{blueprint.requires}</span>
         </div>
       )}
     </div>

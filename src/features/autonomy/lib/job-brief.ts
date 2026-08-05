@@ -10,7 +10,7 @@ export function buildJobBrief(job: Job, locale: 'es' | 'en'): string {
   const targetLabel = isEs ? 'Objetivo (Autónomo):' : 'Target (Autonomous):'
   const howToRunLabel = isEs ? 'Cómo se ejecuta:' : 'How to run:'
   const toolsLabel = isEs ? 'Herramientas requeridas:' : 'Required tools:'
-  const skillsLabel = isEs ? 'Skills requeridos:' : 'Required skills:'
+  const blueprintLabel = isEs ? 'Blueprint:' : 'Blueprint:'
   const projectLabel = isEs ? 'Proyecto donde archivar las tareas:' : 'Project to file tasks under:'
 
   let brief = `# ${title}
@@ -37,8 +37,8 @@ ${job.what_it_does}
     brief += `\n**${toolsLabel}** ${job.tools.join(', ')}\n`
   }
 
-  if (job.skill_names && job.skill_names.length > 0) {
-    brief += `\n**${skillsLabel}** ${job.skill_names.join(', ')}\n`
+  if (job.blueprint_name) {
+    brief += `\n**${blueprintLabel}** ${job.blueprint_name}\n`
   }
 
   brief += `\n**${projectLabel}** ${job.name}\n`

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "stages": [
     {
       "wave": 1
@@ -51,7 +51,7 @@
     "Judgment",
     "Taste"
   ],
-  "skills": [
+  "blueprints": [
     "billing-manager",
     "brand-deal-producer",
     "brand-visual-designer",
@@ -141,9 +141,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "icp-strategist"
-      ],
+      "blueprint": "icp-strategist",
       "tools": [],
       "icon": "Target"
     },
@@ -156,9 +154,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "market-mapper"
-      ],
+      "blueprint": "market-mapper",
       "tools": [
         "Exa",
         "Apollo"
@@ -174,9 +170,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "lead-sourcing-manager"
-      ],
+      "blueprint": "lead-sourcing-manager",
       "tools": [
         "Apollo"
       ],
@@ -191,9 +185,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "lead-sourcing-manager"
-      ],
+      "blueprint": "lead-sourcing-manager",
       "tools": [
         "Apify"
       ],
@@ -208,9 +200,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "social-prospecting-specialist"
-      ],
+      "blueprint": "social-prospecting-specialist",
       "tools": [
         "Apify",
         "HeyReach"
@@ -226,9 +216,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "lead-sourcing-manager"
-      ],
+      "blueprint": "lead-sourcing-manager",
       "tools": [],
       "icon": "ListChecks"
     },
@@ -241,9 +229,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "data-enrichment-specialist"
-      ],
+      "blueprint": "data-enrichment-specialist",
       "tools": [
         "Apollo",
         "Apify"
@@ -259,9 +245,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "data-enrichment-specialist"
-      ],
+      "blueprint": "data-enrichment-specialist",
       "tools": [
         "Instantly"
       ],
@@ -276,9 +260,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "data-enrichment-specialist"
-      ],
+      "blueprint": "data-enrichment-specialist",
       "tools": [
         "Exa",
         "Firecrawl"
@@ -294,9 +276,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "lead-scoring-analyst"
-      ],
+      "blueprint": "lead-scoring-analyst",
       "tools": [],
       "icon": "Search"
     },
@@ -309,9 +289,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "prospect-research-analyst"
-      ],
+      "blueprint": "prospect-research-analyst",
       "tools": [
         "Exa",
         "Firecrawl"
@@ -327,9 +305,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "cold-email-copywriter"
-      ],
+      "blueprint": "cold-email-copywriter",
       "tools": [],
       "icon": "PenLine"
     },
@@ -342,9 +318,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "linkedin-outreach-specialist"
-      ],
+      "blueprint": "linkedin-outreach-specialist",
       "tools": [],
       "icon": "MessageSquare"
     },
@@ -357,9 +331,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "case-study-curator"
-      ],
+      "blueprint": "case-study-curator",
       "tools": [],
       "icon": "BadgeCheck"
     },
@@ -372,9 +344,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "outbound-scriptwriter"
-      ],
+      "blueprint": "outbound-scriptwriter",
       "tools": [],
       "icon": "Phone"
     },
@@ -387,9 +357,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "outbound-scriptwriter"
-      ],
+      "blueprint": "outbound-scriptwriter",
       "tools": [],
       "icon": "Video"
     },
@@ -402,9 +370,7 @@
       "stage": "Orchestrate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "campaign-operations-manager"
-      ],
+      "blueprint": "campaign-operations-manager",
       "tools": [],
       "icon": "Workflow"
     },
@@ -417,9 +383,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "campaign-operations-manager"
-      ],
+      "blueprint": "campaign-operations-manager",
       "tools": [
         "Instantly",
         "HeyReach"
@@ -435,9 +399,7 @@
       "stage": "Orchestrate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "campaign-operations-manager"
-      ],
+      "blueprint": "campaign-operations-manager",
       "tools": [],
       "icon": "Send"
     },
@@ -450,9 +412,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "outbound-inbox-manager"
-      ],
+      "blueprint": "outbound-inbox-manager",
       "tools": [],
       "icon": "Inbox"
     },
@@ -465,9 +425,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "outbound-inbox-manager"
-      ],
+      "blueprint": "outbound-inbox-manager",
       "tools": [
         "Attio"
       ],
@@ -482,9 +440,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "meeting-booking-coordinator"
-      ],
+      "blueprint": "meeting-booking-coordinator",
       "tools": [
         "Cal.com"
       ],
@@ -499,9 +455,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "inbound-response-manager"
-      ],
+      "blueprint": "inbound-response-manager",
       "tools": [],
       "icon": "Share2"
     },
@@ -514,9 +468,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "inbound-response-manager"
-      ],
+      "blueprint": "inbound-response-manager",
       "tools": [],
       "icon": "Zap"
     },
@@ -529,9 +481,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "inbound-response-manager"
-      ],
+      "blueprint": "inbound-response-manager",
       "tools": [],
       "icon": "Zap"
     },
@@ -544,9 +494,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "dm-fulfillment-specialist"
-      ],
+      "blueprint": "dm-fulfillment-specialist",
       "tools": [
         "Instagram",
         "API"
@@ -562,9 +510,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "inbound-response-manager"
-      ],
+      "blueprint": "inbound-response-manager",
       "tools": [],
       "icon": "Mail"
     },
@@ -577,9 +523,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "call-prep-researcher"
-      ],
+      "blueprint": "call-prep-researcher",
       "tools": [
         "Fireflies",
         "Attio"
@@ -595,9 +539,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "meeting-intelligence-engineer"
-      ],
+      "blueprint": "meeting-intelligence-engineer",
       "tools": [
         "Fireflies"
       ],
@@ -612,9 +554,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "deal-debrief-analyst"
-      ],
+      "blueprint": "deal-debrief-analyst",
       "tools": [],
       "icon": "ClipboardList"
     },
@@ -627,9 +567,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "deal-debrief-analyst"
-      ],
+      "blueprint": "deal-debrief-analyst",
       "tools": [],
       "icon": "ClipboardList"
     },
@@ -642,9 +580,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "solutions-engineer"
-      ],
+      "blueprint": "solutions-engineer",
       "tools": [],
       "icon": "FlaskConical"
     },
@@ -657,9 +593,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "proposal-writer"
-      ],
+      "blueprint": "proposal-writer",
       "tools": [],
       "icon": "FileText"
     },
@@ -672,9 +606,7 @@
       "stage": "Orchestrate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "deal-room-producer"
-      ],
+      "blueprint": "deal-room-producer",
       "tools": [],
       "icon": "Presentation"
     },
@@ -687,9 +619,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "pricing-analyst"
-      ],
+      "blueprint": "pricing-analyst",
       "tools": [],
       "icon": "DollarSign"
     },
@@ -702,9 +632,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "pipeline-operations-manager"
-      ],
+      "blueprint": "pipeline-operations-manager",
       "tools": [
         "Attio"
       ],
@@ -719,9 +647,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "pipeline-operations-manager"
-      ],
+      "blueprint": "pipeline-operations-manager",
       "tools": [],
       "icon": "BarChart3"
     },
@@ -734,9 +660,7 @@
       "stage": "Orchestrate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "reactivation-specialist"
-      ],
+      "blueprint": "reactivation-specialist",
       "tools": [],
       "icon": "RefreshCw"
     },
@@ -749,9 +673,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "content-performance-analyst"
-      ],
+      "blueprint": "content-performance-analyst",
       "tools": [],
       "icon": "BarChart3"
     },
@@ -764,9 +686,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "trend-analyst"
-      ],
+      "blueprint": "trend-analyst",
       "tools": [
         "Exa"
       ],
@@ -781,10 +701,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "instagram-content-analyst",
-        "tiktok-content-analyst"
-      ],
+      "blueprint": "instagram-content-analyst",
       "tools": [
         "Apify",
         "Deepgram"
@@ -800,9 +717,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "content-performance-analyst"
-      ],
+      "blueprint": "content-performance-analyst",
       "tools": [],
       "icon": "Megaphone"
     },
@@ -815,9 +730,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "creative-strategist"
-      ],
+      "blueprint": "creative-strategist",
       "tools": [],
       "icon": "Sparkles"
     },
@@ -830,9 +743,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "scriptwriter"
-      ],
+      "blueprint": "scriptwriter",
       "tools": [],
       "icon": "FileEdit"
     },
@@ -845,9 +756,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "social-copywriter"
-      ],
+      "blueprint": "social-copywriter",
       "tools": [],
       "icon": "Captions"
     },
@@ -860,9 +769,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "carousel-designer"
-      ],
+      "blueprint": "carousel-designer",
       "tools": [],
       "icon": "Image"
     },
@@ -875,9 +782,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "video-editor"
-      ],
+      "blueprint": "video-editor",
       "tools": [
         "Remotion"
       ],
@@ -892,9 +797,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "conversion-copywriter"
-      ],
+      "blueprint": "conversion-copywriter",
       "tools": [],
       "icon": "LayoutTemplate"
     },
@@ -907,9 +810,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "presentation-designer"
-      ],
+      "blueprint": "presentation-designer",
       "tools": [],
       "icon": "Presentation"
     },
@@ -922,9 +823,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "content-repurposing-manager"
-      ],
+      "blueprint": "content-repurposing-manager",
       "tools": [],
       "icon": "Repeat"
     },
@@ -937,9 +836,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "lead-magnet-producer"
-      ],
+      "blueprint": "lead-magnet-producer",
       "tools": [],
       "icon": "Magnet"
     },
@@ -952,9 +849,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "newsletter-editor"
-      ],
+      "blueprint": "newsletter-editor",
       "tools": [
         "Beehiiv",
         "Resend"
@@ -970,9 +865,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "seo-engineer"
-      ],
+      "blueprint": "seo-engineer",
       "tools": [],
       "icon": "Globe2"
     },
@@ -985,9 +878,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "seo-engineer"
-      ],
+      "blueprint": "seo-engineer",
       "tools": [],
       "icon": "Globe2"
     },
@@ -1000,9 +891,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "brand-deal-producer"
-      ],
+      "blueprint": "brand-deal-producer",
       "tools": [],
       "icon": "Phone"
     },
@@ -1015,9 +904,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "brand-deal-producer"
-      ],
+      "blueprint": "brand-deal-producer",
       "tools": [
         "Google",
         "Docs"
@@ -1033,9 +920,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "client-onboarding-manager"
-      ],
+      "blueprint": "client-onboarding-manager",
       "tools": [],
       "icon": "Sparkles"
     },
@@ -1048,9 +933,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "client-onboarding-manager"
-      ],
+      "blueprint": "client-onboarding-manager",
       "tools": [],
       "icon": "Sparkles"
     },
@@ -1063,9 +946,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "document-extraction-engineer"
-      ],
+      "blueprint": "document-extraction-engineer",
       "tools": [],
       "icon": "FileScan"
     },
@@ -1078,9 +959,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "integration-engineer"
-      ],
+      "blueprint": "integration-engineer",
       "tools": [
         "Inngest"
       ],
@@ -1095,9 +974,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "client-portal-manager"
-      ],
+      "blueprint": "client-portal-manager",
       "tools": [],
       "icon": "LayoutDashboard"
     },
@@ -1110,9 +987,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "reliability-engineer"
-      ],
+      "blueprint": "reliability-engineer",
       "tools": [],
       "icon": "Settings2"
     },
@@ -1125,9 +1000,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "delivery-status-reporter"
-      ],
+      "blueprint": "delivery-status-reporter",
       "tools": [],
       "icon": "Settings2"
     },
@@ -1140,9 +1013,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "follow-up-coordinator"
-      ],
+      "blueprint": "follow-up-coordinator",
       "tools": [
         "Fireflies"
       ],
@@ -1157,9 +1028,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "client-portal-manager"
-      ],
+      "blueprint": "client-portal-manager",
       "tools": [],
       "icon": "LayoutDashboard"
     },
@@ -1172,9 +1041,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "meeting-intelligence-engineer"
-      ],
+      "blueprint": "meeting-intelligence-engineer",
       "tools": [],
       "icon": "Settings2"
     },
@@ -1187,9 +1054,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "company-knowledge-base"
-      ],
+      "blueprint": "company-knowledge-base",
       "tools": [],
       "icon": "Settings2"
     },
@@ -1202,9 +1067,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "company-research-analyst"
-      ],
+      "blueprint": "company-research-analyst",
       "tools": [
         "Exa",
         "Firecrawl"
@@ -1220,9 +1083,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "company-research-analyst"
-      ],
+      "blueprint": "company-research-analyst",
       "tools": [],
       "icon": "Search"
     },
@@ -1235,9 +1096,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "company-research-analyst"
-      ],
+      "blueprint": "company-research-analyst",
       "tools": [
         "Exa"
       ],
@@ -1252,9 +1111,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "prospect-research-analyst"
-      ],
+      "blueprint": "prospect-research-analyst",
       "tools": [],
       "icon": "UserSearch"
     },
@@ -1267,9 +1124,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "competitive-intelligence-analyst"
-      ],
+      "blueprint": "competitive-intelligence-analyst",
       "tools": [],
       "icon": "Search"
     },
@@ -1282,9 +1137,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "vertical-analyst"
-      ],
+      "blueprint": "vertical-analyst",
       "tools": [],
       "icon": "Target"
     },
@@ -1297,9 +1150,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "competitive-intelligence-analyst"
-      ],
+      "blueprint": "competitive-intelligence-analyst",
       "tools": [],
       "icon": "DollarSign"
     },
@@ -1312,9 +1163,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "market-mapper"
-      ],
+      "blueprint": "market-mapper",
       "tools": [
         "Exa",
         "Apollo"
@@ -1330,9 +1179,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "signal-monitoring-analyst"
-      ],
+      "blueprint": "signal-monitoring-analyst",
       "tools": [],
       "icon": "Radar"
     },
@@ -1345,9 +1192,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "research-reporter"
-      ],
+      "blueprint": "research-reporter",
       "tools": [],
       "icon": "BarChart3"
     },
@@ -1360,9 +1205,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "business-data-analyst"
-      ],
+      "blueprint": "business-data-analyst",
       "tools": [],
       "icon": "Image"
     },
@@ -1375,9 +1218,7 @@
       "stage": "Orchestrate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "red-team-reviewer"
-      ],
+      "blueprint": "red-team-reviewer",
       "tools": [],
       "icon": "FileSearch"
     },
@@ -1390,10 +1231,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "support-answerer",
-        "help-content-writer"
-      ],
+      "blueprint": "support-answerer",
       "tools": [],
       "icon": "HelpCircle"
     },
@@ -1406,9 +1244,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "support-operations-manager"
-      ],
+      "blueprint": "support-operations-manager",
       "tools": [],
       "icon": "HelpCircle"
     },
@@ -1421,9 +1257,7 @@
       "stage": "Orchestrate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "customer-success-manager"
-      ],
+      "blueprint": "customer-success-manager",
       "tools": [],
       "icon": "Sparkles"
     },
@@ -1436,9 +1270,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "customer-success-manager"
-      ],
+      "blueprint": "customer-success-manager",
       "tools": [],
       "icon": "FileBarChart"
     },
@@ -1451,9 +1283,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "community-manager"
-      ],
+      "blueprint": "community-manager",
       "tools": [],
       "icon": "Users"
     },
@@ -1466,9 +1296,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "billing-manager"
-      ],
+      "blueprint": "billing-manager",
       "tools": [],
       "icon": "Receipt"
     },
@@ -1481,9 +1309,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "billing-manager"
-      ],
+      "blueprint": "billing-manager",
       "tools": [
         "Stripe",
         "Wise"
@@ -1499,9 +1325,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "financial-reporting-analyst"
-      ],
+      "blueprint": "financial-reporting-analyst",
       "tools": [],
       "icon": "BarChart3"
     },
@@ -1514,9 +1338,7 @@
       "stage": "Orchestrate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "financial-reporting-analyst"
-      ],
+      "blueprint": "financial-reporting-analyst",
       "tools": [],
       "icon": "BarChart3"
     },
@@ -1529,9 +1351,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "finance-operations-analyst"
-      ],
+      "blueprint": "finance-operations-analyst",
       "tools": [
         "Xero"
       ],
@@ -1546,9 +1366,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "records-administrator"
-      ],
+      "blueprint": "records-administrator",
       "tools": [
         "Attio"
       ],
@@ -1563,9 +1381,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "records-administrator"
-      ],
+      "blueprint": "records-administrator",
       "tools": [],
       "icon": "Database"
     },
@@ -1578,9 +1394,7 @@
       "stage": "Orchestrate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "executive-assistant"
-      ],
+      "blueprint": "executive-assistant",
       "tools": [
         "Cal.com"
       ],
@@ -1595,9 +1409,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "inbox-manager"
-      ],
+      "blueprint": "inbox-manager",
       "tools": [],
       "icon": "Mail"
     },
@@ -1610,9 +1422,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "talent-coordinator"
-      ],
+      "blueprint": "talent-coordinator",
       "tools": [],
       "icon": "Sparkles"
     },
@@ -1625,9 +1435,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "buying-signals-analyst"
-      ],
+      "blueprint": "buying-signals-analyst",
       "tools": [
         "Exa",
         "Apify"
@@ -1643,9 +1451,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "lead-scoring-analyst"
-      ],
+      "blueprint": "lead-scoring-analyst",
       "tools": [
         "Apollo"
       ],
@@ -1660,9 +1466,7 @@
       "stage": "Orchestrate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "deliverability-manager"
-      ],
+      "blueprint": "deliverability-manager",
       "tools": [
         "Instantly"
       ],
@@ -1677,9 +1481,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "outbound-inbox-manager"
-      ],
+      "blueprint": "outbound-inbox-manager",
       "tools": [],
       "icon": "ShieldQuestion"
     },
@@ -1692,9 +1494,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "deal-debrief-analyst"
-      ],
+      "blueprint": "deal-debrief-analyst",
       "tools": [
         "Fireflies"
       ],
@@ -1709,9 +1509,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "contracts-coordinator"
-      ],
+      "blueprint": "contracts-coordinator",
       "tools": [],
       "icon": "FileText"
     },
@@ -1724,9 +1522,7 @@
       "stage": "Orchestrate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "pipeline-operations-manager"
-      ],
+      "blueprint": "pipeline-operations-manager",
       "tools": [],
       "icon": "TrendingUp"
     },
@@ -1739,10 +1535,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "brand-visual-designer",
-        "personal-brand-designer"
-      ],
+      "blueprint": "brand-visual-designer",
       "tools": [
         "FAL"
       ],
@@ -1757,9 +1550,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "brand-visual-designer"
-      ],
+      "blueprint": "brand-visual-designer",
       "tools": [
         "FAL"
       ],
@@ -1774,9 +1565,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "creative-strategist"
-      ],
+      "blueprint": "creative-strategist",
       "tools": [
         "FAL"
       ],
@@ -1791,9 +1580,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "video-editor"
-      ],
+      "blueprint": "video-editor",
       "tools": [
         "Deepgram"
       ],
@@ -1808,9 +1595,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "publishing-manager"
-      ],
+      "blueprint": "publishing-manager",
       "tools": [
         "Zernio"
       ],
@@ -1825,9 +1610,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "client-onboarding-manager"
-      ],
+      "blueprint": "client-onboarding-manager",
       "tools": [],
       "icon": "Sparkles"
     },
@@ -1840,9 +1623,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "integration-engineer"
-      ],
+      "blueprint": "integration-engineer",
       "tools": [
         "Inngest"
       ],
@@ -1857,9 +1638,7 @@
       "stage": "Orchestrate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "qa-engineer"
-      ],
+      "blueprint": "qa-engineer",
       "tools": [],
       "icon": "FileSearch"
     },
@@ -1872,9 +1651,7 @@
       "stage": "Orchestrate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "qa-engineer"
-      ],
+      "blueprint": "qa-engineer",
       "tools": [],
       "icon": "Settings2"
     },
@@ -1887,9 +1664,7 @@
       "stage": "Orchestrate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "reliability-engineer"
-      ],
+      "blueprint": "reliability-engineer",
       "tools": [
         "Inngest"
       ],
@@ -1904,9 +1679,7 @@
       "stage": "Orchestrate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "reliability-engineer"
-      ],
+      "blueprint": "reliability-engineer",
       "tools": [],
       "icon": "Settings2"
     },
@@ -1919,9 +1692,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "playbook-writer"
-      ],
+      "blueprint": "playbook-writer",
       "tools": [],
       "icon": "Settings2"
     },
@@ -1934,9 +1705,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "relationship-mapper"
-      ],
+      "blueprint": "relationship-mapper",
       "tools": [],
       "icon": "Users2"
     },
@@ -1949,9 +1718,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "relationship-mapper"
-      ],
+      "blueprint": "relationship-mapper",
       "tools": [],
       "icon": "Waypoints"
     },
@@ -1964,9 +1731,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "signal-monitoring-analyst"
-      ],
+      "blueprint": "signal-monitoring-analyst",
       "tools": [
         "Exa",
         "Firecrawl"
@@ -1982,9 +1747,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "signal-monitoring-analyst"
-      ],
+      "blueprint": "signal-monitoring-analyst",
       "tools": [
         "Exa"
       ],
@@ -1999,9 +1762,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "support-operations-manager"
-      ],
+      "blueprint": "support-operations-manager",
       "tools": [],
       "icon": "Inbox"
     },
@@ -2014,9 +1775,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "support-operations-manager"
-      ],
+      "blueprint": "support-operations-manager",
       "tools": [],
       "icon": "AlertTriangle"
     },
@@ -2029,9 +1788,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "customer-success-manager"
-      ],
+      "blueprint": "customer-success-manager",
       "tools": [],
       "icon": "Gauge"
     },
@@ -2044,9 +1801,7 @@
       "stage": "Orchestrate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "customer-success-manager"
-      ],
+      "blueprint": "customer-success-manager",
       "tools": [],
       "icon": "TrendingDown"
     },
@@ -2059,9 +1814,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "customer-success-manager"
-      ],
+      "blueprint": "customer-success-manager",
       "tools": [],
       "icon": "Share2"
     },
@@ -2074,9 +1827,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "community-manager"
-      ],
+      "blueprint": "community-manager",
       "tools": [],
       "icon": "Users"
     },
@@ -2089,9 +1840,7 @@
       "stage": "Orchestrate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "billing-manager"
-      ],
+      "blueprint": "billing-manager",
       "tools": [],
       "icon": "BadgeDollarSign"
     },
@@ -2104,9 +1853,7 @@
       "stage": "Orchestrate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "finance-operations-analyst"
-      ],
+      "blueprint": "finance-operations-analyst",
       "tools": [
         "Xero",
         "Stripe"
@@ -2122,9 +1869,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "financial-reporting-analyst"
-      ],
+      "blueprint": "financial-reporting-analyst",
       "tools": [],
       "icon": "Database"
     },
@@ -2137,9 +1882,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "contracts-coordinator"
-      ],
+      "blueprint": "contracts-coordinator",
       "tools": [],
       "icon": "Database"
     },
@@ -2152,9 +1895,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "talent-coordinator"
-      ],
+      "blueprint": "talent-coordinator",
       "tools": [],
       "icon": "CalendarClock"
     },
@@ -2167,9 +1908,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "people-operations-assistant"
-      ],
+      "blueprint": "people-operations-assistant",
       "tools": [],
       "icon": "BookUser"
     },
@@ -2182,9 +1921,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "reactivation-specialist"
-      ],
+      "blueprint": "reactivation-specialist",
       "tools": [],
       "icon": "Scale"
     },
@@ -2197,9 +1934,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "playbook-writer"
-      ],
+      "blueprint": "playbook-writer",
       "tools": [],
       "icon": "Settings2"
     },
@@ -2212,9 +1947,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "relationship-mapper"
-      ],
+      "blueprint": "relationship-mapper",
       "tools": [],
       "icon": "Waypoints"
     },
@@ -2227,9 +1960,7 @@
       "stage": "Orchestrate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "customer-success-manager"
-      ],
+      "blueprint": "customer-success-manager",
       "tools": [],
       "icon": "RotateCw"
     },
@@ -2242,9 +1973,7 @@
       "stage": "Generate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "community-manager"
-      ],
+      "blueprint": "community-manager",
       "tools": [],
       "icon": "Users"
     },
@@ -2257,9 +1986,7 @@
       "stage": "Orchestrate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "community-manager"
-      ],
+      "blueprint": "community-manager",
       "tools": [
         "Cal.com"
       ],
@@ -2274,9 +2001,7 @@
       "stage": "Orchestrate",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "records-administrator"
-      ],
+      "blueprint": "records-administrator",
       "tools": [],
       "icon": "Database"
     },
@@ -2289,9 +2014,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "talent-coordinator"
-      ],
+      "blueprint": "talent-coordinator",
       "tools": [],
       "icon": "UserSearch"
     },
@@ -2304,7 +2027,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Strategy",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Target"
     },
@@ -2317,7 +2040,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Relationships",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Target"
     },
@@ -2330,7 +2053,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Quality",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Target"
     },
@@ -2343,7 +2066,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Strategy",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Target"
     },
@@ -2356,7 +2079,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Relationships",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Handshake"
     },
@@ -2369,7 +2092,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Judgment",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Handshake"
     },
@@ -2382,7 +2105,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Strategy",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Handshake"
     },
@@ -2395,7 +2118,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Quality",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "FileText"
     },
@@ -2408,7 +2131,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Taste",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Megaphone"
     },
@@ -2421,7 +2144,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Strategy",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Megaphone"
     },
@@ -2434,7 +2157,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Relationships",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Megaphone"
     },
@@ -2447,7 +2170,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Quality",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Megaphone"
     },
@@ -2460,7 +2183,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Judgment",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Settings2"
     },
@@ -2473,7 +2196,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Relationships",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "AlertTriangle"
     },
@@ -2486,7 +2209,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Strategy",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Settings2"
     },
@@ -2499,7 +2222,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Quality",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Settings2"
     },
@@ -2512,7 +2235,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Strategy",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Search"
     },
@@ -2525,7 +2248,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Judgment",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Search"
     },
@@ -2538,7 +2261,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Relationships",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Search"
     },
@@ -2551,7 +2274,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Quality",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Search"
     },
@@ -2564,7 +2287,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Relationships",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Heart"
     },
@@ -2577,7 +2300,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Relationships",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Heart"
     },
@@ -2590,7 +2313,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Taste",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Users"
     },
@@ -2603,7 +2326,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Judgment",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Heart"
     },
@@ -2616,7 +2339,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Judgment",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "UserPlus"
     },
@@ -2629,7 +2352,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Quality",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "ShieldCheck"
     },
@@ -2642,7 +2365,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Relationships",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Building2"
     },
@@ -2655,7 +2378,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Strategy",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Building2"
     }

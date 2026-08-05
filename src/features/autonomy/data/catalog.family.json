@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "stages": [
     {
       "wave": 1
@@ -51,7 +51,7 @@
     "Values",
     "Presence"
   ],
-  "skills": [
+  "blueprints": [
     "activity-coordinator",
     "appointment-scheduler",
     "bill-pay-scheduler",
@@ -104,9 +104,7 @@
       "stage": "Groundwork",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "repair-scheduler"
-      ],
+      "blueprint": "repair-scheduler",
       "tools": [],
       "icon": "Wrench"
     },
@@ -119,9 +117,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "contractor-vetter"
-      ],
+      "blueprint": "contractor-vetter",
       "tools": [],
       "icon": "Users"
     },
@@ -134,9 +130,7 @@
       "stage": "Handling",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "repair-scheduler"
-      ],
+      "blueprint": "repair-scheduler",
       "tools": [],
       "icon": "CalendarClock"
     },
@@ -149,9 +143,7 @@
       "stage": "Groundwork",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "home-maintenance-tracker"
-      ],
+      "blueprint": "home-maintenance-tracker",
       "tools": [],
       "icon": "CalendarDays"
     },
@@ -164,9 +156,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "seasonal-checklist-manager"
-      ],
+      "blueprint": "seasonal-checklist-manager",
       "tools": [],
       "icon": "Snowflake"
     },
@@ -179,9 +169,7 @@
       "stage": "Handling",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "supply-inventory-tracker"
-      ],
+      "blueprint": "supply-inventory-tracker",
       "tools": [],
       "icon": "Package"
     },
@@ -194,9 +182,7 @@
       "stage": "Running Itself",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "supply-inventory-tracker"
-      ],
+      "blueprint": "supply-inventory-tracker",
       "tools": [],
       "icon": "ShieldCheck"
     },
@@ -209,9 +195,7 @@
       "stage": "Running Itself",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "home-project-planner"
-      ],
+      "blueprint": "home-project-planner",
       "tools": [],
       "icon": "ClipboardCheck"
     },
@@ -224,7 +208,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Judgment",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Wrench"
     },
@@ -237,7 +221,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Memory",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "FileText"
     },
@@ -250,7 +234,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Values",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Home"
     },
@@ -263,7 +247,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Presence",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Users2"
     },
@@ -276,9 +260,7 @@
       "stage": "Groundwork",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "statement-reader"
-      ],
+      "blueprint": "statement-reader",
       "tools": [],
       "icon": "FileScan"
     },
@@ -291,9 +273,7 @@
       "stage": "Groundwork",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "budget-analyst"
-      ],
+      "blueprint": "budget-analyst",
       "tools": [],
       "icon": "PiggyBank"
     },
@@ -306,9 +286,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "bill-pay-scheduler"
-      ],
+      "blueprint": "bill-pay-scheduler",
       "tools": [],
       "icon": "Receipt"
     },
@@ -321,9 +299,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "cashflow-forecaster"
-      ],
+      "blueprint": "cashflow-forecaster",
       "tools": [],
       "icon": "TrendingUp"
     },
@@ -336,9 +312,7 @@
       "stage": "Handling",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "debt-payoff-planner"
-      ],
+      "blueprint": "debt-payoff-planner",
       "tools": [],
       "icon": "Scale"
     },
@@ -351,9 +325,7 @@
       "stage": "Handling",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "tax-document-organizer"
-      ],
+      "blueprint": "tax-document-organizer",
       "tools": [],
       "icon": "FileText"
     },
@@ -366,9 +338,7 @@
       "stage": "Running Itself",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "tax-document-organizer"
-      ],
+      "blueprint": "tax-document-organizer",
       "tools": [],
       "icon": "FileBarChart"
     },
@@ -381,10 +351,7 @@
       "stage": "Running Itself",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "statement-reader",
-        "budget-analyst"
-      ],
+      "blueprint": "statement-reader",
       "tools": [],
       "icon": "BarChart3"
     },
@@ -397,7 +364,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Care",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Heart"
     },
@@ -410,7 +377,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Memory",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "FileText"
     },
@@ -423,7 +390,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Values",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "PiggyBank"
     },
@@ -436,7 +403,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Presence",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Handshake"
     },
@@ -449,9 +416,7 @@
       "stage": "Groundwork",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "meal-planner"
-      ],
+      "blueprint": "meal-planner",
       "tools": [],
       "icon": "Utensils"
     },
@@ -464,9 +429,7 @@
       "stage": "Groundwork",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "grocery-list-builder"
-      ],
+      "blueprint": "grocery-list-builder",
       "tools": [],
       "icon": "ShoppingCart"
     },
@@ -479,9 +442,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "pantry-inventory-tracker"
-      ],
+      "blueprint": "pantry-inventory-tracker",
       "tools": [],
       "icon": "Package"
     },
@@ -494,9 +455,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "recipe-curator"
-      ],
+      "blueprint": "recipe-curator",
       "tools": [],
       "icon": "BookOpen"
     },
@@ -509,9 +468,7 @@
       "stage": "Handling",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "nutrition-tracker"
-      ],
+      "blueprint": "nutrition-tracker",
       "tools": [],
       "icon": "Apple"
     },
@@ -524,10 +481,7 @@
       "stage": "Handling",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "grocery-list-builder",
-        "budget-analyst"
-      ],
+      "blueprint": "grocery-list-builder",
       "tools": [],
       "icon": "ShoppingCart"
     },
@@ -540,9 +494,7 @@
       "stage": "Running Itself",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "meal-planner"
-      ],
+      "blueprint": "meal-planner",
       "tools": [],
       "icon": "CalendarClock"
     },
@@ -555,9 +507,7 @@
       "stage": "Running Itself",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "nutrition-tracker"
-      ],
+      "blueprint": "nutrition-tracker",
       "tools": [],
       "icon": "Heart"
     },
@@ -570,7 +520,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Care",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Heart"
     },
@@ -583,7 +533,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Judgment",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Utensils"
     },
@@ -596,7 +546,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Values",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Apple"
     },
@@ -609,7 +559,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Presence",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Users"
     },
@@ -622,9 +572,7 @@
       "stage": "Groundwork",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "appointment-scheduler"
-      ],
+      "blueprint": "appointment-scheduler",
       "tools": [],
       "icon": "CalendarClock"
     },
@@ -637,9 +585,7 @@
       "stage": "Groundwork",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "medication-tracker"
-      ],
+      "blueprint": "medication-tracker",
       "tools": [],
       "icon": "Pill"
     },
@@ -652,9 +598,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "symptom-logger"
-      ],
+      "blueprint": "symptom-logger",
       "tools": [],
       "icon": "Syringe"
     },
@@ -667,9 +611,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "insurance-claims-tracker"
-      ],
+      "blueprint": "insurance-claims-tracker",
       "tools": [],
       "icon": "ShieldCheck"
     },
@@ -682,9 +624,7 @@
       "stage": "Handling",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "provider-directory-manager"
-      ],
+      "blueprint": "provider-directory-manager",
       "tools": [],
       "icon": "Stethoscope"
     },
@@ -697,9 +637,7 @@
       "stage": "Handling",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "records-requester"
-      ],
+      "blueprint": "records-requester",
       "tools": [],
       "icon": "FileSearch"
     },
@@ -712,9 +650,7 @@
       "stage": "Running Itself",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "medication-tracker"
-      ],
+      "blueprint": "medication-tracker",
       "tools": [],
       "icon": "Pill"
     },
@@ -727,9 +663,7 @@
       "stage": "Running Itself",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "insurance-claims-tracker"
-      ],
+      "blueprint": "insurance-claims-tracker",
       "tools": [],
       "icon": "HeartPulse"
     },
@@ -742,7 +676,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Care",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "HeartPulse"
     },
@@ -755,7 +689,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Judgment",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Stethoscope"
     },
@@ -768,7 +702,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Memory",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "FileText"
     },
@@ -781,7 +715,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Presence",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Users"
     },
@@ -794,9 +728,7 @@
       "stage": "Groundwork",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "school-calendar-tracker"
-      ],
+      "blueprint": "school-calendar-tracker",
       "tools": [],
       "icon": "GraduationCap"
     },
@@ -809,9 +741,7 @@
       "stage": "Groundwork",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "activity-coordinator"
-      ],
+      "blueprint": "activity-coordinator",
       "tools": [],
       "icon": "Backpack"
     },
@@ -824,9 +754,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "carpool-coordinator"
-      ],
+      "blueprint": "carpool-coordinator",
       "tools": [],
       "icon": "Car"
     },
@@ -839,9 +767,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "pet-care-scheduler"
-      ],
+      "blueprint": "pet-care-scheduler",
       "tools": [],
       "icon": "PawPrint"
     },
@@ -854,9 +780,7 @@
       "stage": "Handling",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "elder-care-coordinator"
-      ],
+      "blueprint": "elder-care-coordinator",
       "tools": [],
       "icon": "Heart"
     },
@@ -869,9 +793,7 @@
       "stage": "Handling",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "gift-planner"
-      ],
+      "blueprint": "gift-planner",
       "tools": [],
       "icon": "Gift"
     },
@@ -884,9 +806,7 @@
       "stage": "Running Itself",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "school-calendar-tracker"
-      ],
+      "blueprint": "school-calendar-tracker",
       "tools": [],
       "icon": "Mail"
     },
@@ -899,9 +819,7 @@
       "stage": "Running Itself",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "elder-care-coordinator"
-      ],
+      "blueprint": "elder-care-coordinator",
       "tools": [],
       "icon": "Users2"
     },
@@ -914,7 +832,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Care",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Phone"
     },
@@ -927,7 +845,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Judgment",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Scale"
     },
@@ -940,7 +858,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Memory",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Heart"
     },
@@ -953,7 +871,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Values",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Users2"
     },
@@ -966,9 +884,7 @@
       "stage": "Groundwork",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "calendar-consolidator"
-      ],
+      "blueprint": "calendar-consolidator",
       "tools": [
         "Google Calendar"
       ],
@@ -983,9 +899,7 @@
       "stage": "Groundwork",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "local-events-finder"
-      ],
+      "blueprint": "local-events-finder",
       "tools": [],
       "icon": "Megaphone"
     },
@@ -998,9 +912,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "travel-planner"
-      ],
+      "blueprint": "travel-planner",
       "tools": [],
       "icon": "Plane"
     },
@@ -1013,9 +925,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "itinerary-builder"
-      ],
+      "blueprint": "itinerary-builder",
       "tools": [],
       "icon": "Luggage"
     },
@@ -1028,9 +938,7 @@
       "stage": "Handling",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "reminder-dispatcher"
-      ],
+      "blueprint": "reminder-dispatcher",
       "tools": [],
       "icon": "Send"
     },
@@ -1043,9 +951,7 @@
       "stage": "Handling",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "packing-list-builder"
-      ],
+      "blueprint": "packing-list-builder",
       "tools": [],
       "icon": "Luggage"
     },
@@ -1058,10 +964,7 @@
       "stage": "Running Itself",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "travel-planner",
-        "budget-analyst"
-      ],
+      "blueprint": "travel-planner",
       "tools": [],
       "icon": "Wallet"
     },
@@ -1074,9 +977,7 @@
       "stage": "Running Itself",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "local-events-finder"
-      ],
+      "blueprint": "local-events-finder",
       "tools": [],
       "icon": "Mail"
     },
@@ -1089,7 +990,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Judgment",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "CalendarClock"
     },
@@ -1102,7 +1003,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Memory",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "FileText"
     },
@@ -1115,7 +1016,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Values",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "CalendarDays"
     },
@@ -1128,7 +1029,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Presence",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Users"
     },
@@ -1141,9 +1042,7 @@
       "stage": "Groundwork",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "document-organizer"
-      ],
+      "blueprint": "document-organizer",
       "tools": [],
       "icon": "FileText"
     },
@@ -1156,9 +1055,7 @@
       "stage": "Groundwork",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "password-vault-manager"
-      ],
+      "blueprint": "password-vault-manager",
       "tools": [],
       "icon": "KeyRound"
     },
@@ -1171,9 +1068,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "subscription-tracker"
-      ],
+      "blueprint": "subscription-tracker",
       "tools": [],
       "icon": "Receipt"
     },
@@ -1186,9 +1081,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "device-inventory-tracker"
-      ],
+      "blueprint": "device-inventory-tracker",
       "tools": [],
       "icon": "Smartphone"
     },
@@ -1201,9 +1094,7 @@
       "stage": "Handling",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "warranty-tracker"
-      ],
+      "blueprint": "warranty-tracker",
       "tools": [],
       "icon": "ScrollText"
     },
@@ -1216,10 +1107,7 @@
       "stage": "Handling",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "subscription-tracker",
-        "reminder-dispatcher"
-      ],
+      "blueprint": "subscription-tracker",
       "tools": [],
       "icon": "RefreshCw"
     },
@@ -1232,9 +1120,7 @@
       "stage": "Running Itself",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "digital-legacy-planner"
-      ],
+      "blueprint": "digital-legacy-planner",
       "tools": [],
       "icon": "ScrollText"
     },
@@ -1247,9 +1133,7 @@
       "stage": "Running Itself",
       "presentation": "staged",
       "archetype": null,
-      "skills": [
-        "device-inventory-tracker"
-      ],
+      "blueprint": "device-inventory-tracker",
       "tools": [],
       "icon": "HardDrive"
     },
@@ -1262,7 +1146,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Care",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "HardDrive"
     },
@@ -1275,7 +1159,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Memory",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "Search"
     },
@@ -1288,7 +1172,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Values",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "ShieldCheck"
     },
@@ -1301,7 +1185,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Presence",
-      "skills": [],
+      "blueprint": null,
       "tools": [],
       "icon": "KeyRound"
     }

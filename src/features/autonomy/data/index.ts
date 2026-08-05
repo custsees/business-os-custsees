@@ -36,7 +36,7 @@ export interface Stage {
   sub: string
 }
 
-export interface Skill {
+export interface Blueprint {
   id: string
   name: string
   description: string
@@ -60,8 +60,9 @@ export interface Job {
   why_it_stays_human: string
   ladder: { manual: string; assisted: string; autonomous: string }
   current_rung: Autonomy
-  skills: string[]
-  skill_names: string[]
+  /** The single owning blueprint id, or null for always_on jobs (agent-blueprint-taxonomy PRP 01/02 — was a 0/1/2-length skills[] array). */
+  blueprint: string | null
+  blueprint_name: string | null
   tools: string[]
   how_to_run: string
 }
@@ -69,7 +70,7 @@ export interface Job {
 export interface CatalogCounts {
   departments: number
   jobs: number
-  skills: number
+  blueprints: number
   byAutonomy: Record<Autonomy, number>
   byPresentation: Record<Presentation, number>
   byDepartment: Record<string, number>
@@ -95,7 +96,7 @@ interface RawJob {
   stage: string | null
   presentation: Presentation
   archetype: string | null
-  skills: string[]
+  blueprint: string | null
   tools: string[]
 }
 
@@ -104,7 +105,7 @@ interface RawCatalog {
   stages: { wave: 1 | 2 | 3 | 4 }[]
   departments: { id: string; color: string }[]
   archetypes: string[]
-  skills: string[]
+  blueprints: string[]
   jobs: RawJob[]
 }
 
@@ -117,7 +118,7 @@ interface JobCopy {
   how_to_run: string
 }
 
-interface SkillCopy {
+interface BlueprintCopy {
   name: string
   description: string
   requires: string
@@ -127,7 +128,7 @@ interface LocaleCopy {
   departments: Record<string, { name: string; sub: string }>
   stages: Record<string, { name: string; sub: string }>
   archetypes: Record<string, string>
-  skills: Record<string, SkillCopy>
+  blueprints: Record<string, BlueprintCopy>
   jobs: Record<string, JobCopy>
 }
 
@@ -152,10 +153,10 @@ export interface Catalog {
   readonly mode: AutonomyMode
   getDepartments(locale?: Locale): Department[]
   getStages(locale?: Locale): Stage[]
-  getSkill(id: string, locale?: Locale): Skill | undefined
-  getSkills(locale?: Locale): Skill[]
-  getJobsBySkill(skillId: string, locale?: Locale): Job[]
-  getSkillDepartment(skillId: string, locale?: Locale): Department | undefined
+  getBlueprint(id: string, locale?: Locale): Blueprint | undefined
+  getBlueprints(locale?: Locale): Blueprint[]
+  getJobsByBlueprint(blueprintId: string, locale?: Locale): Job[]
+  getBlueprintDepartment(blueprintId: string, locale?: Locale): Department | undefined
   getJobs(locale?: Locale, filter?: JobFilter): Job[]
   getJob(id: string, locale?: Locale): Job | undefined
   getJobsByDepartment(departmentId: string, locale?: Locale, filter?: Omit<JobFilter, 'department'>): Job[]
@@ -189,11 +190,11 @@ const SOURCES: Record<AutonomyMode, () => CatalogSource> = {
 function buildCatalogImpl(mode: AutonomyMode): Catalog {
   const { catalog, copy: COPY } = SOURCES[mode]()
 
-  function buildSkill(id: string, locale: Locale): Skill {
+  function buildBlueprint(id: string, locale: Locale): Blueprint {
     const copy = COPY[locale]
     const other = COPY[OTHER_LOCALE[locale]]
-    const c = copy.skills[id]
-    const oc = other.skills[id]
+    const c = copy.blueprints[id]
+    const oc = other.blueprints[id]
     return {
       id,
       name: resolveString(c?.name, oc?.name, `[${id}]`),
@@ -235,8 +236,8 @@ function buildCatalogImpl(mode: AutonomyMode): Catalog {
             : '',
       ladder: raw.presentation === 'always_on' ? emptyLadder : (c?.ladder ?? oc?.ladder ?? emptyLadder),
       current_rung: raw.autonomy,
-      skills: raw.skills,
-      skill_names: raw.skills.map((id) => buildSkill(id, locale).name),
+      blueprint: raw.blueprint,
+      blueprint_name: raw.blueprint ? buildBlueprint(raw.blueprint, locale).name : null,
       tools: raw.tools,
       how_to_run: raw.presentation === 'always_on' ? '' : resolveString(c?.how_to_run, oc?.how_to_run, '[missing]'),
     }
@@ -272,23 +273,23 @@ function buildCatalogImpl(mode: AutonomyMode): Catalog {
     })
   }
 
-  function getSkill(id: string, locale: Locale = 'es'): Skill | undefined {
-    if (!catalog.skills.includes(id)) return undefined
-    return buildSkill(id, locale)
+  function getBlueprint(id: string, locale: Locale = 'es'): Blueprint | undefined {
+    if (!catalog.blueprints.includes(id)) return undefined
+    return buildBlueprint(id, locale)
   }
 
-  function getSkills(locale: Locale = 'es'): Skill[] {
-    return catalog.skills.map((id) => buildSkill(id, locale))
+  function getBlueprints(locale: Locale = 'es'): Blueprint[] {
+    return catalog.blueprints.map((id) => buildBlueprint(id, locale))
   }
 
-  function getJobsBySkill(skillId: string, locale: Locale = 'es'): Job[] {
+  function getJobsByBlueprint(blueprintId: string, locale: Locale = 'es'): Job[] {
     return catalog.jobs
-      .filter((j) => j.skills.includes(skillId))
+      .filter((j) => j.blueprint === blueprintId)
       .map((j) => buildJob(j, locale))
   }
 
-  function getSkillDepartment(skillId: string, locale: Locale = 'es'): Department | undefined {
-    const job = catalog.jobs.find((j) => j.skills.includes(skillId))
+  function getBlueprintDepartment(blueprintId: string, locale: Locale = 'es'): Department | undefined {
+    const job = catalog.jobs.find((j) => j.blueprint === blueprintId)
     if (!job) return undefined
     return getDepartments(locale).find((d) => d.id === job.department)
   }
@@ -323,7 +324,7 @@ function buildCatalogImpl(mode: AutonomyMode): Catalog {
     return {
       departments: catalog.departments.length,
       jobs: catalog.jobs.length,
-      skills: catalog.skills.length,
+      blueprints: catalog.blueprints.length,
       byAutonomy,
       byPresentation,
       byDepartment,
@@ -334,10 +335,10 @@ function buildCatalogImpl(mode: AutonomyMode): Catalog {
     mode,
     getDepartments,
     getStages,
-    getSkill,
-    getSkills,
-    getJobsBySkill,
-    getSkillDepartment,
+    getBlueprint,
+    getBlueprints,
+    getJobsByBlueprint,
+    getBlueprintDepartment,
     getJobs,
     getJob,
     getJobsByDepartment,

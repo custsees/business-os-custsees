@@ -54,7 +54,7 @@
     "Values": "Lo que esta familia elige defender, incluso cuando cuesta más o toma más tiempo.",
     "Presence": "Estar ahí de verdad — en persona, en el momento en que importa."
   },
-  "skills": {
+  "blueprints": {
     "activity-coordinator": {
       "name": "Coordinador de actividades",
       "description": "Avisa con tiempo de fechas de inscripción a actividades ya registradas.",

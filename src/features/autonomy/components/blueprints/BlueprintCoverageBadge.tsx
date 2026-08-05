@@ -2,13 +2,13 @@
 
 import { useTranslations } from 'next-intl'
 import { CheckCircle2, Clock, CircleDashed, Bot, Wrench, Calendar, Briefcase } from 'lucide-react'
-import type { SkillCoverageResult, FulfillmentLink } from '../../lib/match-skill-coverage'
+import type { BlueprintCoverageResult, FulfillmentLink } from '../../lib/suggest-blueprint-coverage'
 
-interface SkillCoverageBadgeProps {
-  coverage?: SkillCoverageResult
+interface BlueprintCoverageBadgeProps {
+  coverage?: BlueprintCoverageResult
   /** False when fleet inventory couldn't be checked (member session, or
    * daemon offline) — an 'unfulfilled' status is then unconfirmed, not
-   * evidence the skill isn't implemented, and reads as such. */
+   * evidence the blueprint isn't implemented, and reads as such. */
   hasInventory?: boolean
 }
 
@@ -25,8 +25,8 @@ function getLinkIcon(kind: FulfillmentLink['kind']) {
   }
 }
 
-export function SkillCoverageBadge({ coverage, hasInventory = true }: SkillCoverageBadgeProps) {
-  const t = useTranslations('autonomy.skills.coverage')
+export function BlueprintCoverageBadge({ coverage, hasInventory = true }: BlueprintCoverageBadgeProps) {
+  const t = useTranslations('autonomy.blueprints.coverage')
 
   if (!coverage) return null
 

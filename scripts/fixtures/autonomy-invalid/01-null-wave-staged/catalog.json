@@ -1,9 +1,9 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "stages": [{ "wave": 1 }, { "wave": 2 }, { "wave": 3 }, { "wave": 4 }],
   "departments": [{ "id": "d1", "color": "#FF0000" }],
   "archetypes": ["Strategy"],
-  "skills": [],
+  "blueprints": [],
   "jobs": [
     {
       "id": "job-a",
@@ -14,7 +14,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": [],
+      "blueprint": null,
       "tools": []
     }
   ]

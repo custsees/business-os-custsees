@@ -78,13 +78,11 @@ export function JobCard({ job, status, state, isOpen, onToggle, onOpenDrawer, lo
 
           {isAlwaysOn ? (
             <p className="mt-2.5 text-[11px] font-medium text-muted/70">{t('personOwnsThis')}</p>
-          ) : job.skill_names.length > 0 ? (
+          ) : job.blueprint_name ? (
             <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {job.skill_names.map((name) => (
-                <span key={name} className="chip text-[11px] font-medium px-2 py-1 rounded-md bg-card-hover text-muted">
-                  {name}
-                </span>
-              ))}
+              <span className="chip text-[11px] font-medium px-2 py-1 rounded-md bg-card-hover text-muted">
+                {job.blueprint_name}
+              </span>
             </div>
           ) : null}
 
