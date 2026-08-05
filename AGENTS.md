@@ -295,3 +295,29 @@ closes the other.
   match-strength bar against their real counterparts and read `unfulfilled` — closing
   that gap is a live-fleet edit (adding the id to an agent's `skills[]`), not a code
   change, per the epic's own instruction not to weaken the matching rules.
+- **Agent taxonomy vocabulary decided, not yet implemented** (`docs/AGENT-TAXONOMY.md`):
+  the autonomy catalog's `skills[]` (really job titles like "Billing Manager")
+  are becoming **Agent Blueprints** — design-time positions that a real fleet
+  agent gets *built from* (a future `agent_fleet_config.blueprint_ids`,
+  replacing today's fuzzy `match-skill-coverage.ts` guess). Decided
+  2026-08-05; scaffolded as three epics under `PRPs/epics/`, none started:
+  `agent-blueprint-taxonomy/` (the rename + explicit link itself, 4 PRPs),
+  `agent-blueprint-hiring-flow/` (the "hire this blueprint" payoff, deliberately
+  split off to ship once the renamed vocabulary has settled in real use, 4
+  PRPs, depends on the first epic), and `board-teammates-rename/` (the third
+  "agent" collision — `public.agents`, the Kanban board's AI-teammate roster,
+  renamed to `board_teammates` — pure hygiene, no urgency, 2 PRPs). A
+  follow-up analysis pass on that third epic (2026-08-05, same day) found and
+  scoped in two more items: a fourth "agent" collision (a hand-maintained
+  `export interface Agent` in `src/types/database.ts`, renamed to
+  `BoardTeammate`) and the table's own `role text default 'agent'` column,
+  confirmed live in `TaskDetailPanel.tsx`'s `@mention` picker and renamed to
+  `title` rather than dropped. That same pass declined a full rename of the
+  7 dependent tables' FK columns (`agent_id` etc.) and adopting Supabase's
+  type codegen — both worth doing eventually, neither bundled in. It also
+  surfaced a genuinely open, unscoped question: no code path anywhere in the
+  app creates a `public.agents` row (only lookups by session_key/name/uuid),
+  and no seed data ships, so whether this table has real rows in any actual
+  installation is unknown — that answer decides a bigger follow-up (finish
+  the missing "create a teammate" UI, or reconsider the feature) that isn't
+  scoped into any epic yet. Noted here so none of it gets forgotten.

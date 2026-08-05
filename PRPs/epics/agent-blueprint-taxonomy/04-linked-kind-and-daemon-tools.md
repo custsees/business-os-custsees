@@ -1,0 +1,121 @@
+# PRP 04: Widen `linked_kind`, Daemon `query_blueprints` Tool
+
+> **Epic:** Agent Blueprint Taxonomy (`agent-blueprint-taxonomy`)
+> **Status:** Proposed
+> **Dependencies:** 03 (blueprint context in daemon tools is most useful once
+> `blueprint_ids` actually exists to report on)
+
+---
+
+## Goal
+
+Widen `autonomy_job_state.linked_kind` to accept `tool` and `api` alongside
+the existing `skill`/`agent`/`cron`, so a job can be marked `live` with
+evidence pointing at the Action kinds the catalog's own model
+(`docs/AGENT-TAXONOMY.md` §4) already recognizes but the schema can't record
+yet. Add a daemon `query_blueprints` MCP tool and extend `query_jobs` to
+return blueprint context.
+
+## Ground truth (verified against the real files, 2026-08-05)
+
+`supabase/migrations/20260801000000_autonomy_map.sql` currently defines:
+
+```sql
+status        text not null default 'not_started'
+              check (status in ('not_started', 'in_development', 'live')),
+notes         text,
+linked_kind   text check (linked_kind in ('skill', 'agent', 'cron')),
+linked_ref    text,
+linked_label  text,
+-- Set true when a job is marked 'live' with no linked artifact (PRP 06's
+-- selfReported flag) ...
+```
+
+`daemon/src/agent/tools/autonomy.ts` currently exposes 3 MCP tools:
+`query_jobs`, `update_job_status`, `link_job` (all proxying to
+`POST /api/openclaw/action` per `docs/AGENT-SERVER.md`, never touching
+Supabase directly — this repo's daemon is stateless about business data by
+design, see `AGENTS.md`'s "Divergences from the v1 reference").
+
+## Detailed changes
+
+### 1. Migration: widen `linked_kind`
+
+New file
+`supabase/migrations/20260805010000_autonomy_linked_kind_widen.sql`:
+
+```sql
+-- agent-blueprint-taxonomy epic, PRP 04 — the catalog's Action layer
+-- (docs/AGENT-TAXONOMY.md §4) already covers more than skill/agent/cron;
+-- this widens the evidence-link check constraint to match, additively.
+-- Existing rows are unaffected: postgres re-validates a check constraint
+-- replacement against current data, and every existing linked_kind value
+-- is still in the new, wider set.
+
+alter table public.autonomy_job_state
+  drop constraint if exists autonomy_job_state_linked_kind_check;
+
+alter table public.autonomy_job_state
+  add constraint autonomy_job_state_linked_kind_check
+  check (linked_kind is null or linked_kind in ('skill', 'agent', 'cron', 'tool', 'api'));
+```
+
+(Exact constraint name must be confirmed against the live schema when this
+PRP runs — `drop constraint if exists` makes the guess safe either way, but
+grep the actual name from `information_schema` or a fresh `pg_dump` before
+finalizing, since Postgres auto-generates constraint names differently
+depending on how the original `check` was declared inline vs. named.)
+
+### 2. `LinkPicker` component (app-side)
+
+- Whatever component backs the evidence-link picker on a job's drawer (per
+  `docs/AUTONOMY-MAP.md`'s "Linkage" section: "A job connects to a real
+  skill, agent, or cron via the `LinkPicker` component") gains two more
+  source types: `tool` (an MCP tool) and `api` (an API route). Locate the
+  actual component before starting — `docs/AUTONOMY-MAP.md` doesn't give its
+  file path, only its name.
+
+### 3. Daemon: new `query_blueprints` tool + `query_jobs` extension
+
+- `daemon/src/agent/tools/autonomy.ts`: add `query_blueprints`, mirroring
+  the existing `query_jobs` tool's shape (proxies to a new or extended
+  `POST /api/openclaw/action` action — `query_blueprints` — rather than
+  touching Supabase directly, per this daemon's stateless-about-business-data
+  rule). Returns blueprint id, name, department, the job ids it owns, and
+  (once PRP 03 has shipped) which `agent_fleet_config` rows declare it via
+  `blueprint_ids`.
+- `query_jobs`: extend its response shape to include each job's owning
+  blueprint (id + name), not just the raw catalog fields it returns today.
+
+### 4. App-side API action handler
+
+- `src/app/api/openclaw/action/route.ts` (or wherever `query_jobs` /
+  `update_job_status` / `link_job` are actually handled — confirm the exact
+  file when this PRP runs): add the `query_blueprints` action, and extend
+  `query_jobs`'s handler to join in blueprint context.
+
+## Verification Plan
+
+### Automated
+
+```bash
+npm run typecheck
+npm run build
+```
+
+Migration smoke test: confirm all existing `autonomy_job_state` rows (both
+`catalog` scopes) keep their current `linked_kind` values after the
+constraint swap, and that inserting a row with `linked_kind = 'tool'` now
+succeeds where it would have previously violated the check.
+
+### Manual
+
+1. Mark a job `live` with `linked_kind: 'tool'` via `link_job` (through a
+   real or scripted daemon tool call) — confirm it's accepted and renders
+   correctly in the job drawer, same as an existing `'skill'`/`'agent'`/
+   `'cron'` link does today.
+2. Call `query_blueprints` from a live agent chat turn — confirm it returns
+   real catalog data plus (if PRP 03 already shipped in the same install)
+   real `blueprint_ids` matches, not fabricated coverage.
+3. Call `query_jobs` — confirm each job in the response now carries its
+   owning blueprint's id/name.

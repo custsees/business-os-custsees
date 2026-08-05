@@ -4,6 +4,12 @@ The Autonomy Map tracks and manages the migration from manual processes to AI-as
 
 This module provides a bird's-eye view of an organization's (or a family's) workflow automation progress, acting as a live status board for AI adoption rather than just a list of technical agents.
 
+*Naming note: this doc describes what's actually shipped today, including the
+catalog's current `skills[]` field and "Skill" in the UI. A rename to
+**Agent Blueprint** has been decided but not yet implemented — see
+`docs/AGENT-TAXONOMY.md` for the full model and rollout plan. Until that
+lands, "Skill" below means the same thing it always has on this page.*
+
 ## Turning it on
 
 The Autonomy Map is disabled by default to keep the interface clean for installations that don't need it.
