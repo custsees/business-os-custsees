@@ -54,7 +54,7 @@
     "Values": "What this household chooses to stand for, even when it costs more or takes longer.",
     "Presence": "Actually being there — in person, at the moment it counts."
   },
-  "skills": {
+  "blueprints": {
     "activity-coordinator": {
       "name": "Activity coordinator",
       "description": "Flags already-logged activity signup dates with time to spare.",
