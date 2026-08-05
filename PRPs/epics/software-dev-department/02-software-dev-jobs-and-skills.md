@@ -42,7 +42,45 @@ Populate `catalog.json`, `copy.es.json`, and `copy.en.json` with a complete soft
 
 ---
 
-### Always-On Jobs (4 Continuous Background Flows)
+### Always-On Jobs — ⚠️ THE TABLE BELOW IS WRONG, REDESIGN REQUIRED
+
+**`always_on` in this catalog does not mean "runs continuously." It means
+"stays human forever."** The four jobs below invert that meaning and would be
+rejected by the validator on two of its three always-on rules.
+
+`docs/AUTONOMY-MAP.md:35` defines it:
+
+> **Always-on jobs** are continuous flows — the **"human edge" jobs that stay
+> manual on purpose** (business: Strategy/Relationships/Quality/Judgment/Taste;
+> family: Care/Judgment/Memory/Values/Presence).
+
+Confirmed by the data: all 28 always-on jobs in *each* existing catalog are
+`autonomy: manual` with an empty `skills[]`, without exception. And
+`scripts/validate-autonomy-catalog.mjs:143-153` enforces three hard rules on
+every always-on job:
+
+| Rule | Requirement | The table below |
+|---|---|---|
+| `always-on-autonomy` | `autonomy` must be `'manual'` | ❌ these are cron-driven automations — `autonomous` by nature |
+| `always-on-nonempty-skills` | `skills[]` must be **empty** | ❌ all four assign a Primary Skill |
+| `always-on-archetype` | `archetype` must be non-null | ✅ passes |
+
+A nightly vulnerability scanner is the *most* automatable job imaginable — it
+is the opposite of human-edge work. **These four belong as staged Wave 3–4
+`autonomous` jobs**, moved up into the staged table, where they'd sit
+naturally beside `cicd-pipeline-automation` and `rollback-disaster-recovery`.
+
+The department still needs **4 genuine always-on jobs** to match the
+`alwaysOnPerDepartment: 4` invariant every other department satisfies. They
+must be the software work a human never hands over — the judgment calls, not
+the cron jobs. Sketches, for whoever authors this (a content decision, not
+settled here): deciding *what* to build and what to kill; architectural bets
+with multi-year consequences; setting the code-quality bar the agents are held
+to; owning the call during a live incident. Map them to Strategy / Judgment /
+Quality / Taste, give each an empty `skills[]`, and mark them `manual`.
+
+<details>
+<summary>Original (incorrect) table, kept for reference</summary>
 
 | ID | Title (ES) | Archetype | Primary Skill | Frequency / Trigger |
 |---|---|---|---|---|
@@ -50,6 +88,8 @@ Populate `catalog.json`, `copy.es.json`, and `copy.en.json` with a complete soft
 | `software-dev--dependency-updater` | Actualización Automatizada de Dependencias | Quality | `vulnerability-scanner` | Weekly Cron (Mon 04:00 AM) |
 | `software-dev--runtime-error-sentinel` | Monitoreo Activo de Errores y Excepciones | Judgment | `runtime-sentinel` | Event-driven (Webhook / Log Stream) |
 | `software-dev--codebase-health-digest` | Ingesta Nocturna de Salud de Código al Cerebro | Strategy | `schema-architect` | Daily Cron (05:00 AM) |
+
+</details>
 
 ---
 
@@ -77,6 +117,40 @@ Each skill includes complete bilingual metadata in `copy.es.json` and `copy.en.j
 - `sub`: Clear 1-sentence description of the skill capability.
 - `how_it_works`: Explanation of agent execution and inputs.
 - `replaces`: Legacy manual engineering labor replaced by the AI skill.
+
+---
+
+## Validator — every frozen count this PRP breaks
+
+`scripts/validate-autonomy-catalog.mjs`'s `BUSINESS_EXPECTED` (line 53) is a
+frozen regression guard, and **CI runs it with
+`AUTONOMY_REQUIRE_FULL_COVERAGE=1`**. Adding a department with 24 jobs and 12
+skills trips essentially all of it. Every one of these must be updated in the
+same PR, with the final authored numbers:
+
+| Key | Today | Notes |
+|---|---|---|
+| `departments` | 7 → 8 | raised by PRP 01 |
+| `jobs` | 165 → 189 | +20 staged, +4 always-on |
+| `skills` | 78 → 90 | +12 |
+| `byDepartment` | add `'software-dev': 24` | |
+| `byPresentation` | `staged 137→157`, `always_on 28→32` | |
+| `byAutonomy` | recount all three | depends on the always-on redesign above |
+| `deptAutonomy` | add a `'software-dev'` entry | per-wave autonomy split |
+| `alwaysOnPerDepartment: 4` | unchanged | the new department must supply exactly 4 |
+
+**Provenance.** `checkProvenance` compares each catalog skill's copy against
+the SkillTree source (`docs/skilltree-reference/`) to catch copy-pasted prose.
+The 12 new skills have no source entry. The established precedent is
+`autonomy-family-mode`'s D9 — `provenanceSource: null` for a catalog with no
+upstream (line 111). Software-dev is a *partial* case: the business catalog
+keeps its source, but these 12 ids aren't in it. Confirm `checkProvenance`
+skips ids absent from `sourceSkillById` rather than erroring, and if it
+doesn't, that's a one-line guard, not a reason to weaken the check for the
+other 78.
+
+Run `npm run validate:autonomy` after each batch — it names the failing
+assertion, which is much faster to act on than a red build.
 
 ---
 
