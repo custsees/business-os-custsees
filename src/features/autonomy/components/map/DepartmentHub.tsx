@@ -1,7 +1,6 @@
 import { useState, useRef } from 'react'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import type { Department, Job } from '../../data'
-import { useCatalog } from '../../data/CatalogProvider'
 import { getMapNodeTheme } from './map-theme'
 import { polarToCartesian } from './useMapEngine'
 
@@ -22,10 +21,7 @@ const D = 410
 const SPAN = 110 * (Math.PI / 180)
 
 export function DepartmentHub({ department, jobs, index, deptCount, wheelA, onDive, onSelectJob }: DepartmentHubProps) {
-  const rawLocale = useLocale()
-  const locale = rawLocale === 'en' ? 'en' : 'es'
   const tMap = useTranslations('autonomy.map')
-  const catalog = useCatalog()
   const W_STEP = 360 / deptCount
 
   const [labelOffset, setLabelOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 })
@@ -154,7 +150,7 @@ export function DepartmentHub({ department, jobs, index, deptCount, wheelA, onDi
           const [jx, jy] = polarToCartesian(rJob, jobA)
           
           const theme = getMapNodeTheme(job.autonomy)
-          const skillNames = job.skills?.map(s => catalog.getSkill(s, locale)?.name || s).join(', ') || tMap('noSkills')
+          const blueprintName = job.blueprint_name ?? tMap('noBlueprint')
 
           return (
             <div 
@@ -177,7 +173,7 @@ export function DepartmentHub({ department, jobs, index, deptCount, wheelA, onDi
                 opacity: theme.opacity,
                 boxShadow: `0 0 8px ${department.color}`,
               }}
-              title={`${job.group} → ${job.name} (Skills: ${skillNames})`}
+              title={`${job.group} → ${job.name} (${blueprintName})`}
             />
           )
         })}

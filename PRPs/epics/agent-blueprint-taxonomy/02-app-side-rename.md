@@ -1,7 +1,57 @@
 # PRP 02: App-Side Rename — Types, Components, i18n, Coverage Lib
 
 > **Epic:** Agent Blueprint Taxonomy (`agent-blueprint-taxonomy`)
-> **Status:** Proposed
+> **Status: ✅ IMPLEMENTED (2026-08-05).** Landed together with PRP 01 (see
+> that PRP's status block for why). `npm run typecheck`, `npm run i18n:lint`,
+> `npm run build`, `npm run validate:autonomy`, and `npm test -w daemon`
+> (165/165, unaffected) all clean.
+>
+> **The real scope was larger than this PRP's own ground truth found.**
+> Auditing the actual files during implementation (not just following the
+> PRP's file list) turned up several gaps:
+> - `Job.skill_names: string[]` — a derived public field with 4 consumers
+>   (`JobCard.tsx`, `JobDrawer.tsx`, `job-brief.ts`, `suggest-links.ts`) —
+>   wasn't in the original ground-truth table. It's now `blueprint_name:
+>   string | null`, flipping array→scalar with the rest of the model.
+> - **The MAP view was untouched by the written plan entirely.**
+>   `DepartmentHub.tsx` (sky tooltips) and `JobNodeMap.tsx` (the sprouted
+>   dot on a selected job, `FanView.tsx`'s wiring) all consumed the old
+>   `job.skills[]` array directly. A job now owns at most one blueprint, so
+>   the "arc of sprouted dots" `JobNodeMap.tsx` used to draw collapses to at
+>   most one dot — implemented as such, not left as a dead multi-item branch.
+>   `DepartmentHub.tsx`'s redundant `catalog.getSkill()` re-lookup (the `Job`
+>   already carries the resolved name) is gone along with its now-dead
+>   `useCatalog()`/`useLocale()` calls — an incidental simplification, not
+>   scope creep: the old code was strictly worse at doing the same thing.
+> - `i18n`: the ground truth's 5-hit list of `"skills"` keys in `en.json`
+>   missed 2 real ones (`autonomy.blueprints` itself, and `autonomy.empty.
+>   blueprints`) and misattributed a 4th. Also found 3 more under
+>   `autonomy.board` (`skillsOwnedByPerson`/`skillsAssist`/`skillsTitle`,
+>   now `blueprint*`) and 2 under `autonomy.map` (`noSkills`→`noBlueprint`,
+>   `skillTooltip`→`blueprintTooltip`) the ground truth never mentioned.
+> - **Decided the URL param too** — the PRP left "whether the URL changes,
+>   not just the label" as an open question for whoever implements it. It
+>   changed: `?view=skills&skill=<id>` → `?view=blueprints&blueprint=<id>`,
+>   and `AutonomyViewId`'s `'skills'` literal → `'blueprints'`. Leaving the
+>   URL on the old word while everything it points at says "blueprint" would
+>   have reintroduced the exact collision this epic exists to remove.
+> - Fixed the fuzzy-coverage downgrade slightly more broadly than the PRP's
+>   literal wording: not just "the fuzzy path" but the **entire** fleet-
+>   inventory section (including what used to read as an "exact" name/id
+>   match), since none of it is a genuine declared Blueprint↔Agent link
+>   until PRP 03's `blueprint_ids` exists — an exact string coincidence is
+>   still a guess, just a more confident-sounding one.
+> - The `en.json`/`es.json` round-trip through `JSON.parse`/`stringify`
+>   incidentally fixed a **pre-existing, unrelated duplicate-key bug**:
+>   `autonomy.board.implementedBy`/`notLinkedYet` were each defined twice in
+>   both locale files (lines ~1383 and ~1396 pre-existing), with the second
+>   occurrence silently winning per JS object semantics — so the app's actual
+>   behavior is unchanged, but the JSON source no longer lies about it.
+>
+> `docs/AUTONOMY-MAP.md` updated to match (view id, query param, the now-
+> single sprouted dot, and the coverage section's stale claim that a
+> fleet-inventory match alone could reach "deployed" — no longer true).
+>
 > **Dependencies:** 01 (catalog fields must already be `blueprints`/`blueprint`
 > before app code can read them)
 

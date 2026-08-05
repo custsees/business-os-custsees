@@ -1,6 +1,7 @@
 # EPIC: Agent Blueprint Taxonomy (`agent-blueprint-taxonomy`)
 
-> **Status:** Proposed — vocabulary decided, implementation not started
+> **Status:** In progress — PRPs 01–02 shipped 2026-08-05 (the user-visible
+> word collision is fixed), 03–04 pending
 > **Prerequisites:** `docs/AGENT-TAXONOMY.md` (decision record, resolved 2026-08-05)
 > **Out of scope:** the hiring flow (follow-on epic, not scoped here) and the `public.agents` rename (separate future epic, tracked in `AGENTS.md`)
 > **Must ship before:** `epics/software-dev-department/` — see below
@@ -71,11 +72,14 @@ alternatives (Role, Position, Job Title, Persona) are in
 
 ## Sub-PRP execution plan
 
-1. **[01-catalog-schema-rename.md](01-catalog-schema-rename.md)** — Catalog +
+1. **[01-catalog-schema-rename.md](01-catalog-schema-rename.md)** ✅ — Catalog +
    copy JSON rename, `schema_version` bump, validator updated, the 7
    two-skill jobs resolved to single owners.
-2. **[02-app-side-rename.md](02-app-side-rename.md)** — Types, components,
-   i18n, coverage lib demoted to a suggestion engine.
+2. **[02-app-side-rename.md](02-app-side-rename.md)** ✅ — Types, components,
+   i18n, coverage lib demoted to a suggestion engine. Landed together with 01
+   (see 01's status block for why) — real scope ended up wider than the
+   written plan (the MAP view, `Job.skill_names`, several more i18n keys);
+   see 02's own status block for the full list.
 3. **[03-fleet-link-and-settings-ui.md](03-fleet-link-and-settings-ui.md)** —
    `blueprint_ids` migration + agents-admin UI, coverage switches to
    explicit-link-first.
@@ -102,21 +106,23 @@ stopping after 03 leaves the product coherent (per `docs/AGENT-TAXONOMY.md`
 
 ## Verification & acceptance criteria
 
-- [ ] `npm run typecheck` passes
-- [ ] `npm run build` succeeds, no missing i18n keys
-- [ ] `npm run i18n:lint` passes
-- [ ] `npm run validate:autonomy` passes against both catalogs under the new
+- [x] `npm run typecheck` passes
+- [x] `npm run build` succeeds, no missing i18n keys
+- [x] `npm run i18n:lint` passes
+- [x] `npm run validate:autonomy` passes against both catalogs under the new
       schema, including the 6 negative fixtures in
       `scripts/fixtures/autonomy-invalid/`
-- [ ] `/autonomia?view=skills` (or its renamed route) renders blueprint names
-      correctly in `es` and `en`
+- [ ] `/autonomia?view=blueprints` renders blueprint names correctly in `es`
+      and `en` — code-verified (typecheck/build/data integrity), not a live
+      browser render; see the standing gap noted below
 - [ ] An agent with `blueprint_ids` set shows explicit (not fuzzy-guessed)
-      coverage in `CoverageView`
-- [ ] Existing `autonomy_job_state` rows survive the `schema_version` bump
-      untouched — job ids don't change, so board state (status/notes/links)
-      carries over
+      coverage in `CoverageView` — PRP 03, not yet built
+- [x] Existing `autonomy_job_state` rows survive the `schema_version` bump
+      untouched — job ids don't change (verified: every job's id is
+      byte-identical before/after PRP 01's rename), so board state
+      (status/notes/links) carries over
 - [ ] Existing `agent_fleet_config` rows behave identically with
-      `blueprint_ids` NULL (no forced backfill)
+      `blueprint_ids` NULL (no forced backfill) — PRP 03, not yet built
 - [ ] Browser click-through (both themes, both locales, mobile width) —
       flagged as a standing gap across every autonomy epic to date; this
       environment has never been able to exercise it either

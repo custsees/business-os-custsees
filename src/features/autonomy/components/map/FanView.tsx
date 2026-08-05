@@ -209,11 +209,11 @@ export function FanView({ focusedIdx, scaleA, panX = 0, panY = 0, onRise }: FanV
             scaleA={scaleA}
             dragOffset={jobOffsets[job.id]}
             onSelect={(id) => setParams({ job: id })}
-            // F11: this used to discard the skillId and land on an
+            // F11: this used to discard the blueprintId and land on an
             // unfiltered catalog. job cleared explicitly -- setParams
             // merges onto the existing query, and ?job= would otherwise
-            // linger into the skills view.
-            onSelectSkill={(skillId) => setParams({ view: 'skills', skill: skillId, job: null })}
+            // linger into the blueprints view.
+            onSelectBlueprint={(blueprintId) => setParams({ view: 'blueprints', blueprint: blueprintId, job: null })}
             onDragOffsetChange={(offset) => setJobOffsets((prev: Record<string, { x: number; y: number }>) => ({ ...prev, [job.id]: offset }))}
             departmentColor={dept.color}
           />

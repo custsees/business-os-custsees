@@ -1,7 +1,25 @@
 # PRP 01: Catalog Schema Rename — `skills[]` → `blueprints[]`
 
 > **Epic:** Agent Blueprint Taxonomy (`agent-blueprint-taxonomy`)
-> **Status:** Proposed
+> **Status: ✅ IMPLEMENTED (2026-08-05).** Landed together with PRP 02 in one
+> phase/PR — the two are coupled (this PRP's renamed catalog fields don't
+> typecheck against the app until PRP 02 renames the consuming types), so
+> splitting them across two merges would have put a red build on `main`
+> between them.
+>
+> All 7 two-skill jobs resolved to the PRP's own recommended single owner (3
+> business: `instagram-content-analyst`, `support-answerer`,
+> `brand-visual-designer`; 4 family: `statement-reader`,
+> `grocery-list-builder`, `travel-planner`, `subscription-tracker`) — no
+> array fallback needed, confirming §10's "none present genuine
+> co-ownership" call. Verified programmatically, not eyeballed: every job's
+> id/department/group/autonomy/wave/stage/presentation/archetype/tools/icon
+> is byte-identical before/after across all 249 jobs, and every nominated
+> owner is confirmed present in that job's original two-skill set.
+> `npm run validate:autonomy` (`AUTONOMY_REQUIRE_FULL_COVERAGE=1`): both
+> catalogs 100% coverage both locales, all 6 fixtures passing under their
+> renamed rule ids, provenance clean.
+>
 > **Dependencies:** None — first PRP in this epic
 
 ---

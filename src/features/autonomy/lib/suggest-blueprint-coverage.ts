@@ -1,4 +1,4 @@
-import type { Catalog, Skill } from '../data'
+import type { Catalog, Blueprint } from '../data'
 import type { DeckInventory } from '@/features/deck/types'
 
 export type CoverageStatus = 'deployed' | 'planned' | 'unfulfilled'
@@ -16,7 +16,7 @@ export interface FulfillmentLink {
   invocations?: number
 }
 
-export interface SkillCoverageResult {
+export interface BlueprintCoverageResult {
   status: CoverageStatus
   links: FulfillmentLink[]
 }
@@ -35,18 +35,33 @@ function intersection(a: Set<string>, b: Set<string>): number {
   return count
 }
 
-export function matchSkillCoverage(
+/**
+ * agent-blueprint-taxonomy PRP 02: renamed from matchSkillCoverage. Also
+ * narrows what counts as 'deployed' — until PRP 03's explicit
+ * `agent_fleet_config.blueprint_ids` link exists, NOTHING in the fleet
+ * inventory section below is a genuine declared "this agent is built from
+ * this blueprint" statement, only a name/id coincidence. Keeping any of
+ * those at 'deployed' would be the exact honesty problem
+ * docs/AGENT-TAXONOMY.md §1 opens with: a guess presenting itself as fact.
+ * The only surviving 'deployed' source is job-board evidence (an explicit
+ * LinkPicker link reaching `status: 'live'`) — that's real, independently
+ * vetted evidence, not a guess. PRP 03 will give this function's fleet
+ * section a real 'deployed' path back.
+ */
+export function suggestBlueprintCoverage(
   catalog: Catalog,
-  skill: Skill,
+  blueprint: Blueprint,
   inventory?: DeckInventory | null,
   jobStateMap?: Map<string, { status: string; linkedRef?: string | null; linkedKind?: string | null }> | null
-): SkillCoverageResult {
+): BlueprintCoverageResult {
   const links: FulfillmentLink[] = []
   let isDeployed = false
   let isPlanned = false
 
-  // 1. Check Autonomy Jobs that require this skill
-  const relatedJobs = catalog.getJobsBySkill(skill.id)
+  // 1. Check Autonomy Jobs owned by this blueprint. This is real evidence —
+  // a job only reaches 'live' via an explicit LinkPicker link (or a flagged
+  // selfReported: true) — so it's the one path allowed to set 'deployed'.
+  const relatedJobs = catalog.getJobsByBlueprint(blueprint.id)
   for (const job of relatedJobs) {
     const state = jobStateMap?.get(job.id)
     if (state) {
@@ -69,31 +84,23 @@ export function matchSkillCoverage(
     }
   }
 
-  // 2. Check Fleet Inventory (Local skills, agents, crons).
-  //
-  // 'deployed' requires a *strong* signal — an exact name/id match, or an
-  // agent explicitly configured with this skill's id — never a token-overlap
-  // guess. That guess used to count as full deployment on its own: any 2
-  // shared words >2 chars (stopwords like "the"/"and" included) between a
-  // canonical skill and a deck skill/agent persona/cron prompt was enough,
-  // no human ever confirmed it. That's the opposite of the board's own
-  // evidence rule — a job only reaches 'live' via an explicit LinkPicker
-  // link, with a required `selfReported: true` flag if it isn't. A fuzzy
-  // match here now downgrades to 'planned' ("something similar exists, not
-  // yet confirmed") instead of a confident, unverified 'deployed'.
+  // 2. Check Fleet Inventory (Local skills, agents, crons) — suggestions
+  // only, per the comment above. Every match here, even a name/id
+  // coincidence that used to read as "exact", caps at 'planned' until an
+  // owner explicitly declares blueprint_ids (PRP 03).
   if (inventory) {
-    const skillTokens = tokenize(`${skill.name} ${skill.id}`)
+    const blueprintTokens = tokenize(`${blueprint.name} ${blueprint.id}`)
 
-    // Local Deck Skills
+    // Local Deck Skills (daemon/skills/ capability packs — a real, different
+    // "skill" than this catalog's blueprints; see docs/AGENT-TAXONOMY.md §3).
     for (const deckSkill of inventory.skills) {
       const nameTokens = tokenize(deckSkill.name)
-      const isExactMatch =
-        deckSkill.name.toLowerCase() === skill.name.toLowerCase() ||
-        deckSkill.name.toLowerCase() === skill.id.toLowerCase()
-      const isFuzzyMatch = intersection(skillTokens, nameTokens) >= 2
-      if (isExactMatch || isFuzzyMatch) {
-        if (isExactMatch) isDeployed = true
-        else isPlanned = true
+      const isNameMatch =
+        deckSkill.name.toLowerCase() === blueprint.name.toLowerCase() ||
+        deckSkill.name.toLowerCase() === blueprint.id.toLowerCase()
+      const isFuzzyMatch = intersection(blueprintTokens, nameTokens) >= 2
+      if (isNameMatch || isFuzzyMatch) {
+        isPlanned = true
         links.push({
           kind: 'skill',
           ref: deckSkill.name,
@@ -104,16 +111,16 @@ export function matchSkillCoverage(
     }
 
     // Local Deck Agents. An id listed in the agent's own configured `skills`
-    // array (daemon/agents.json) is a real, human-authored link — strong
-    // signal, unlike the persona-excerpt token overlap below it.
+    // array (daemon capability packs) shares a string with this blueprint's
+    // id at most by coincidence — it isn't a declared "built from" link
+    // (that's blueprint_ids, PRP 03), so it no longer earns 'deployed'.
     for (const agent of inventory.agents) {
       const agentSkills = agent.skills || []
       const agentTokens = tokenize(`${agent.name} ${agent.personaExcerpt}`)
-      const isExplicitMatch = agentSkills.some((s) => s.toLowerCase().includes(skill.id.toLowerCase()))
-      const isFuzzyMatch = intersection(skillTokens, agentTokens) >= 2
-      if (isExplicitMatch || isFuzzyMatch) {
-        if (isExplicitMatch) isDeployed = true
-        else isPlanned = true
+      const isIdMatch = agentSkills.some((s) => s.toLowerCase().includes(blueprint.id.toLowerCase()))
+      const isFuzzyMatch = intersection(blueprintTokens, agentTokens) >= 2
+      if (isIdMatch || isFuzzyMatch) {
+        isPlanned = true
         links.push({
           kind: 'agent',
           ref: agent.id,
@@ -124,12 +131,10 @@ export function matchSkillCoverage(
     }
 
     // Local Deck Crons. No configured-skills field exists here (DeckCronInfo
-    // has none) — every cron match is a schedule/label/prompt token guess,
-    // so none of them can reach 'deployed', regardless of the cron's own
-    // active/running status.
+    // has none) — every cron match is a schedule/label/prompt token guess.
     for (const cron of inventory.crons) {
       const cronTokens = tokenize(`${cron.label || ''} ${cron.prompt}`)
-      if (intersection(skillTokens, cronTokens) >= 2) {
+      if (intersection(blueprintTokens, cronTokens) >= 2) {
         isPlanned = true
         links.push({
           kind: 'cron',

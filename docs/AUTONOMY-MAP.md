@@ -4,19 +4,22 @@ The Autonomy Map tracks and manages the migration from manual processes to AI-as
 
 This module provides a bird's-eye view of an organization's (or a family's) workflow automation progress, acting as a live status board for AI adoption rather than just a list of technical agents.
 
-*Naming note: this doc describes what's actually shipped today, including the
-catalog's current `skills[]` field and "Skill" in the UI. A rename to
-**Agent Blueprint** has been decided but not yet implemented — see
-`docs/AGENT-TAXONOMY.md` for the full model and rollout plan. Until that
-lands, "Skill" below means the same thing it always has on this page.*
+*Naming note: the catalog's former `skills[]` field and the UI's "Skill"
+label are now **Agent Blueprint** (`agent-blueprint-taxonomy` PRPs 01-02,
+landed) — see `docs/AGENT-TAXONOMY.md` for the full model and decision log.
+"Skill" elsewhere in this doc (the `LinkPicker`'s evidence-link kind,
+`daemon/skills/` capability packs) is a different, correctly-scoped concept
+that epic deliberately did not touch — see AGENT-TAXONOMY.md §3 for why the
+two words used to collide. PRPs 03-04 (an explicit `blueprint_ids` fleet
+link, and widening `linked_kind` to `tool`/`api`) are still pending.*
 
 ## Turning it on
 
 The Autonomy Map is disabled by default to keep the interface clean for installations that don't need it.
 
 To enable it, navigate to **Settings → Módulos**. There you will find an option to enable the module and pick its mode:
-- **Business**: the full organizational board — 7 departments, 165 jobs, 78 skills.
-- **Family**: the household board — 7 departments, 84 jobs, 41 skills (autonomy-family-mode epic).
+- **Business**: the full organizational board — 7 departments, 165 jobs, 78 blueprints.
+- **Family**: the household board — 7 departments, 84 jobs, 41 blueprints (autonomy-family-mode epic).
 
 Both are fully built, independent catalogs — see "The two catalogs" below for what flipping this actually changes.
 
@@ -29,11 +32,11 @@ Both catalogs share the same taxonomy — 4 waves, 3 autonomy levels, 5 archetyp
 | Departments | 7: Sales, Deals, Marketing, Operations, Intelligence, Customer, Back Office | 7: Home, Money, Food, Health, People & Care, Time & Logistics, Records & Digital |
 | Jobs | 165 (137 staged + 28 always-on) | 84 (56 staged + 28 always-on) |
 | — by autonomy | autonomous 94, assisted 35, manual 36 | autonomous 30, assisted 20, manual 34 |
-| Skills | 78 | 41 |
+| Blueprints | 78 | 41 |
 
 - **Staged jobs** are discrete processes migrated across a maturity ladder (manual → assisted → autonomous).
 - **Always-on jobs** are continuous flows — the "human edge" jobs that stay manual on purpose (business: Strategy/Relationships/Quality/Judgment/Taste; family: Care/Judgment/Memory/Values/Presence). These skip the stage column entirely and display in a distinct `AlwaysOnBand` component at the bottom of each department.
-- **Skills** are component blocks assigned to jobs to grant them the abilities they need.
+- **Blueprints** are named specialist roles — "Billing Manager", "Carpool coordinator". Each staged job is owned by exactly one; always-on jobs own none (`blueprint: null`), since that work stays human by design. See `docs/AGENT-TAXONOMY.md` §2 for how this reading of the catalog was arrived at.
 
 *Note: Whenever counts are displayed on the screen, they explicitly state what they include (and which catalog) so you don't confuse staged vs. always-on metrics, or one mode's numbers with the other's.*
 
@@ -120,52 +123,60 @@ board — a two-state zoomable polar wheel instead of a lane grid.
   autonomy ladder — the board's `AlwaysOnBand` is where those 28 live
   instead (in either catalog).
 - Clicking a job opens the same `JobDrawer` the board uses. Clicking a
-  selected job's sprouted skill dot jumps to the Skills catalog with that
-  skill's drawer open (`?view=skills&skill=<id>`), though it lands on the
-  Skills catalog's own default state rather than restoring the exact map
-  position — the map has no `?dept=` deep-link support (yet) to return to.
+  selected job's sprouted blueprint dot jumps to the Blueprints catalog with
+  that blueprint's drawer open (`?view=blueprints&blueprint=<id>`), though it
+  lands on the Blueprints catalog's own default state rather than restoring
+  the exact map position — the map has no `?dept=` deep-link support (yet)
+  to return to. A job owns at most one blueprint now (agent-blueprint-
+  taxonomy PRP 01), so this sprouts a single dot, not the arc of dots an
+  earlier version of this page showed.
 
-## The Skills catalog
+## The Blueprints catalog
 
-`/autonomia?view=skills` lists the active catalog's canonical skills (78 for
-business, 41 for family), grouped by department, searchable, and
+`/autonomia?view=blueprints` lists the active catalog's canonical blueprints
+(78 for business, 41 for family), grouped by department, searchable, and
 cross-referenced against two independent sources:
 
-- **Job-derived status** — a skill reads "planned" if some job requiring it
-  is `in_development`, "deployed" if some job requiring it is `live`. Built
-  from `autonomy_job_state`, so it is RLS-visible to a `member` session the
-  same way the board is.
+- **Job-derived status** — a blueprint reads "planned" if some job it owns
+  is `in_development`, "deployed" if some job it owns is `live`. Built from
+  `autonomy_job_state`, so it is RLS-visible to a `member` session the same
+  way the board is. This is the one path that can reach "deployed" today —
+  it's real evidence, since a job only reaches `live` via an explicit
+  `LinkPicker` link (or a flagged `selfReported: true`).
 - **Fleet inventory** — the live Deck inventory (`GET /api/deck/overview`,
   owner/admin only — a `member` session never calls it, since the endpoint
-  would 403 anyway), matched against each skill's name/id. Only two signals
-  count as strong enough evidence to mark a skill "deployed": an exact name
-  match against a Deck skill, or an id listed in an agent's own configured
-  `skills` array (`agent_fleet_config` — a real, human-authored link). Any
-  looser token-overlap similarity (2+ shared words against a skill name,
-  agent persona, or cron label/prompt) downgrades to "planned" instead —
-  "something similar exists, not yet confirmed" — never a confident
-  "deployed" on an algorithm's guess alone. This mirrors the board's own
-  evidence rule (a job only reaches `live` via an explicit `LinkPicker`
-  link, with a required `selfReported: true` flag if it isn't one). Crons
-  have no configured-skills field to check at all, so a cron match can only
-  ever land on "planned", regardless of whether the cron itself is active.
-- A skill with **no fleet inventory to check at all** — a `member` session,
-  or the daemon offline for an owner/admin one — does not silently read as
-  "unfulfilled". The UI shows "No fleet data" instead, since an absent
-  inventory is not evidence of absence.
-- `getSkillDepartment()` assigns each skill to the *first* job that
-  references it; a handful of skills in each catalog span more than one
-  department (4 of business's 78, 2 of family's 41 — `budget-analyst` and
-  `reminder-dispatcher`, both deliberately kept few per catalog), so those
-  cards sit under a somewhat arbitrary heading — not worth a schema change
-  for that few.
+  would 403 anyway), matched against each blueprint's name/id. As of PRP 02,
+  **nothing from this source reaches "deployed"** — an exact name match
+  against a Deck skill, or an id listed in an agent's own configured
+  `skills` array (`agent_fleet_config`), used to count as strong evidence,
+  but neither is a human declaring "this agent is built from this
+  blueprint," only a name/id coincidence. Every inventory match — exact or
+  fuzzy — now caps at "planned": "something similar exists, not yet
+  confirmed." PRP 03 (`agent_fleet_config.blueprint_ids`, pending) will give
+  this source a real "deployed" path back, sourced from an explicit,
+  owner-declared link instead of a guess. Crons have no configured-skills
+  field to check at all, so a cron match landed on "planned" even before
+  this change.
+- A blueprint with **no fleet inventory to check at all** — a `member`
+  session, or the daemon offline for an owner/admin one — does not silently
+  read as "unfulfilled". The UI shows "No fleet data" instead, since an
+  absent inventory is not evidence of absence.
+- `getBlueprintDepartment()` assigns each blueprint to the *first* job that
+  references it; a handful of blueprints in each catalog are referenced by
+  jobs in more than one department (4 of business's 78, 2 of family's 41 —
+  `budget-analyst` and `reminder-dispatcher`, both deliberately kept few per
+  catalog), so those cards sit under a somewhat arbitrary heading — not
+  worth a schema change for that few.
 
-This matching lives in `src/features/autonomy/lib/match-skill-coverage.ts`,
-separate from `src/features/autonomy/lib/suggest-links.ts` (the board's own
-job→artifact suggestion scorer, from the completed `autonomy-map` epic).
-Reconciling the two into one scorer is a reasonable future cleanup, not a
-required one — but two independent implementations of "does this text look
-like that text" will drift from each other over time.
+This matching lives in
+`src/features/autonomy/lib/suggest-blueprint-coverage.ts` (renamed from
+`match-skill-coverage.ts` by PRP 02, and its own module comment now says so
+explicitly rather than presenting a guess as fact), separate from
+`src/features/autonomy/lib/suggest-links.ts` (the board's own job→artifact
+suggestion scorer, from the completed `autonomy-map` epic). Reconciling the
+two into one scorer is a reasonable future cleanup, not a required one — but
+two independent implementations of "does this text look like that text" will
+drift from each other over time.
 
 ## Operating it as an agent
 
@@ -253,6 +264,6 @@ If a linked artifact is renamed in the fleet, the `linkedRef` pointer becomes in
 
 ## What this is not
 
-- **No `?dept=` deep-link on the MAP view yet**: a skill's "View on Map" link from the Skills catalog lands on the map's default sky view, not the exact department/job it came from — the map has no support for restoring a specific department from the URL.
+- **No `?dept=` deep-link on the MAP view yet**: a blueprint's "View on Map" link from the Blueprints catalog lands on the map's default sky view, not the exact department/job it came from — the map has no support for restoring a specific department from the URL.
 - **No custom jobs**: The catalog is static and curated; users cannot create their own job definitions via the UI.
 - **Licensing**: The structural inspiration stems from a public reference, but **all shipped prose is completely original**. The `docs/skilltree-reference/` directory contains build-time briefs used during drafting and must **not** be deployed to a client installation.

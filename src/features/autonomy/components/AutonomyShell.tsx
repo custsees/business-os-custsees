@@ -7,7 +7,7 @@ import type { AutonomyViewId } from '../types'
 import { CoverageView } from './CoverageView'
 import { BoardView } from './board/BoardView'
 import { MapView } from './map/MapView'
-import { SkillsView } from './skills/SkillsView'
+import { BlueprintsView } from './blueprints/BlueprintsView'
 
 /**
  * Rail shell for /autonomia (PRP 01). Copies the DeckShell/FinancesShell
@@ -31,7 +31,7 @@ const RAIL_ITEMS: RailItem[] = [
   { id: 'board', icon: Grid3x3 },
   { id: 'map', icon: Radar },
   { id: 'coverage', icon: Gauge },
-  { id: 'skills', icon: Blocks },
+  { id: 'blueprints', icon: Blocks },
 ]
 
 function EmptyView({ label }: { label: string }) {
@@ -75,7 +75,7 @@ export function AutonomyShell() {
           {view === 'board' && <BoardView />}
           {view === 'map' && <MapView />}
           {view === 'coverage' && <CoverageView />}
-          {view === 'skills' && <SkillsView />}
+          {view === 'blueprints' && <BlueprintsView />}
         </main>
       </div>
     </div>
