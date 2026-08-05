@@ -28,12 +28,17 @@ caller (PRP 03's button) can navigate straight to the review screen (PRP 02).
 - The blueprint's owned job(s) and their `tools[]` — reachable via the
   catalog data layer (`getJobsByBlueprint` per the taxonomy epic's PRP 02
   rename).
-- Whether `id` for a new `agent_fleet_config` row is caller-supplied or
-  server-generated today (the table's `id` is `text primary key`, not
-  `uuid`) — check `NewAgentForm.tsx`'s existing create flow for the current
-  id-generation convention, e.g. a slug from the name. The hire flow needs
-  the same convention, likely slugged from the blueprint's name with a
-  disambiguating suffix if it collides with an existing agent id.
+- **`id` is caller-supplied** (answered 2026-08-05, no longer open):
+  `NewAgentForm.tsx:129-134` renders a free-text field the human types by
+  hand, validated client-side against `/^[a-z0-9-]+$/` (line 48). There is no
+  server-side slug generator to reuse. The hire endpoint must therefore
+  **generate** the id — slug the blueprint's name to that same charset, and
+  de-duplicate against existing `agent_fleet_config` ids (blueprint
+  `billing-manager` → agent `billing-manager`, then `billing-manager-2`, …).
+  Blueprint ids already satisfy the regex, so slugging the **blueprint id**
+  rather than its display name is the simpler, collision-free-by-construction
+  route — prefer it unless product wants the agent id to track a renamed
+  agent.
 
 ## Detailed changes
 
@@ -52,8 +57,34 @@ proves awkward.
 - `persona`: seeded from the blueprint's `what_it_does`/description copy
   (locale-aware — use the installation's default locale, editable
   immediately on the review screen regardless).
-- `tools`: union of `tools[]` across every job the blueprint owns (per
-  catalog data, deduplicated).
+- `tools`: **leave `null`.** The original plan here — "union of `tools[]`
+  across every job the blueprint owns" — does not survive contact with the
+  data, on two independent counts (measured 2026-08-05):
+
+  1. **It's mostly empty.** The union is empty for **42 of 78** business
+     blueprints and **40 of 41** family ones (only one job in the entire
+     family catalog declares any tool at all). For the large majority of
+     hires the pre-fill would contribute nothing.
+  2. **It's the wrong vocabulary, and would be rejected.** The catalog's
+     `job.tools[]` holds *integration product names* — `Exa`, `Apollo`,
+     `Attio`, `Cal.com`, `Firecrawl`, `Google Calendar`. The fleet's
+     `tools` column holds *daemon tool ids* — `create_task`, `query_tasks`,
+     `add_movement`, `search_history`, `WebSearch`, `Read`
+     (`daemon/src/agent/tools/index.ts`, `DAEMON_ALLOWLIST_IDS`). These sets
+     are disjoint. Seeding one from the other produces a payload that
+     `unknownTools()` rejects **100% of the time** — which this PRP's own
+     ground-truth section instructs the implementer to reuse. The plan
+     contradicted itself.
+
+  `null` is the correct value and needs no new logic: it already means
+  "unrestricted, inherit the daemon's built-in set" (`engine.ts`
+  backward-compat path), and the reviewer sets real tools on PRP 02's screen
+  where the picker is already populated from the live allowlist.
+
+  The catalog's `job.tools[]` is still **worth showing** on that review
+  screen as read-only context — "this blueprint's jobs mention Stripe and
+  Wise" is a useful hint to a human choosing tools and integrations. It is
+  just not a value that can be written into this column.
 - `blueprint_ids`: `[blueprintId]`.
 - `model` / `effort`: leave `null` (falls back to
   `AGENT_MODEL`/`AGENT_EFFORT` per the existing column comments — no new

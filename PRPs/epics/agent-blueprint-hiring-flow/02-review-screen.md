@@ -47,10 +47,28 @@ actual routing convention in use) that:
 - An **Activate** button that flips `is_active: true` (via the existing
   update route) and returns to the blueprint drawer or the agent's normal
   detail view.
-- A **Discard** option that deletes the draft row outright (a hire that was
-  created by mistake, or that the reviewer decides not to keep) — confirm
-  whether `agent_fleet_config` rows are hard- or soft-deletable today before
-  assuming a plain `DELETE`.
+- A **Discard** option for a hire created by mistake. **The open question is
+  answered (2026-08-05): today's `DELETE /api/settings/agents/[id]` is a soft
+  delete** — it sets `is_active: false` (`[id]/route.ts:118`) and refuses
+  outright if the row is `is_default`. Reusing it on a discarded draft would
+  leave the row behind forever, and since the draft is *already*
+  `is_active: false` from PRP 01, calling it would be a no-op that looks like
+  success.
+
+  So Discard needs a genuine hard-delete path that does not exist yet.
+  Recommended shape, to avoid weakening the existing route: a narrow
+  `DELETE …?hard=true` branch (or a separate route) that hard-deletes **only**
+  when the row is a never-activated draft — `is_active = false` **and**
+  `is_default = false` **and** `blueprint_ids` is non-empty. That predicate
+  makes it structurally impossible to hard-delete a real, previously-live
+  agent through this path, which is exactly why the existing route soft-deletes
+  in the first place.
+
+  Check for FK dependents before finalizing: `chat_sessions.agent_id` and cron
+  `agentId` reference fleet ids as **plain text, not FKs**
+  (`20260721000000_agent_fleet_config.sql`'s own comment), so a hard delete
+  won't be blocked by the database — but a draft that was never activated
+  cannot have accumulated sessions anyway.
 
 ### 2. What this screen does NOT need to solve
 
