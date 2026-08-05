@@ -8,9 +8,11 @@
 
 ## Goal
 
-Rename the table itself. Confirm every dependent object (7 foreign keys, any
-RLS policy or index whose auto-generated name embeds the old table name)
-survives the rename or gets an explicit follow-up rename of its own.
+Rename the table itself, and its `role` column to `title` (decision 5 in the
+epic README — confirmed live in the UI, kept rather than dropped). Confirm
+every dependent object (7 foreign keys, any RLS policy or index whose
+auto-generated name embeds the old table name) survives the rename or gets
+an explicit follow-up rename of its own.
 
 ## Ground truth (verified against the real schema, 2026-08-05)
 
@@ -37,6 +39,16 @@ create table if not exists public.agents (
 create index if not exists agents_session_key_idx on public.agents(session_key);
 ```
 
+`role text not null default 'agent'` is confirmed live: it renders in
+`TaskDetailPanel.tsx`'s `@mention` picker as a small tag next to the
+teammate's avatar and name (`src/features/tasks/components/TaskDetailPanel.tsx:772`).
+No code path anywhere in the app sets it to anything but the schema default
+— `resolveAgentId()` in `openclaw/action/route.ts` only looks up existing
+rows (`session_key`, name, or uuid), never creates one — but that's a
+separate, bigger, still-open question (see the epic README's "Still open"
+section) about whether the table is used at all. Renaming the column is
+independent of that question and low-risk either way.
+
 7 tables reference `public.agents(id)` via foreign key:
 `task_assignees.agent_id`, `saved_views.created_by_agent_id`,
 `documents.created_by_agent_id`, `messages.from_agent_id`,
@@ -53,14 +65,16 @@ work is finding anything keyed by *name* instead: RLS policies, the
 New file `supabase/migrations/<today>_rename_agents_to_board_teammates.sql`:
 
 ```sql
--- board-teammates-rename epic, PRP 01. Table rename only — the 7 tables
--- with a foreign key into this one (task_assignees, saved_views, documents,
--- messages, activities, notifications, conversations) need no changes:
--- Postgres foreign keys track the referenced table by OID, not name.
--- Column names on those tables (agent_id, created_by_agent_id, etc.) are
--- deliberately NOT touched by this epic — see its README's scope note.
+-- board-teammates-rename epic, PRP 01. Table + role column rename. The 7
+-- tables with a foreign key into this one (task_assignees, saved_views,
+-- documents, messages, activities, notifications, conversations) need no
+-- changes: Postgres foreign keys track the referenced table by OID, not
+-- name. Their FK column names (agent_id, created_by_agent_id, etc.) are
+-- deliberately NOT touched by this epic — see its README's scope note
+-- (decision 7: confirmed declined, table/role rename is enough for now).
 
 alter table public.agents rename to board_teammates;
+alter table public.board_teammates rename column role to title;
 alter index if exists agents_session_key_idx rename to board_teammates_session_key_idx;
 -- Any RLS policy created with an explicit name embedding "agents" needs its
 -- own `alter policy ... rename to ...` here — enumerate the real policy
@@ -100,3 +114,6 @@ show as valid (no orphaned constraint errors).
    teammate names correctly post-migration — it's reading through
    `task_assignees` → the renamed table, so this is really testing PRP 02's
    app-side changes together with this migration, not this PRP in isolation.
+3. Confirm existing `role` values survive the column rename unchanged
+   (`select id, title from board_teammates` shows the same values the
+   pre-migration `role` column had).

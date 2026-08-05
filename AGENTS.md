@@ -306,5 +306,18 @@ closes the other.
   split off to ship once the renamed vocabulary has settled in real use, 4
   PRPs, depends on the first epic), and `board-teammates-rename/` (the third
   "agent" collision — `public.agents`, the Kanban board's AI-teammate roster,
-  renamed to `board_teammates` — pure hygiene, no urgency, 2 PRPs). Noted here
-  so none of the three get forgotten.
+  renamed to `board_teammates` — pure hygiene, no urgency, 2 PRPs). A
+  follow-up analysis pass on that third epic (2026-08-05, same day) found and
+  scoped in two more items: a fourth "agent" collision (a hand-maintained
+  `export interface Agent` in `src/types/database.ts`, renamed to
+  `BoardTeammate`) and the table's own `role text default 'agent'` column,
+  confirmed live in `TaskDetailPanel.tsx`'s `@mention` picker and renamed to
+  `title` rather than dropped. That same pass declined a full rename of the
+  7 dependent tables' FK columns (`agent_id` etc.) and adopting Supabase's
+  type codegen — both worth doing eventually, neither bundled in. It also
+  surfaced a genuinely open, unscoped question: no code path anywhere in the
+  app creates a `public.agents` row (only lookups by session_key/name/uuid),
+  and no seed data ships, so whether this table has real rows in any actual
+  installation is unknown — that answer decides a bigger follow-up (finish
+  the missing "create a teammate" UI, or reconsider the feature) that isn't
+  scoped into any epic yet. Noted here so none of it gets forgotten.
