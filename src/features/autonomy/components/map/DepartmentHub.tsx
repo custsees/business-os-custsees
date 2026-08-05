@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { Department, Job } from '../../data'
-import { getSkill } from '../../data'
+import { useCatalog } from '../../data/CatalogProvider'
 import { getMapNodeTheme } from './map-theme'
 import { polarToCartesian } from './useMapEngine'
 
@@ -23,6 +23,7 @@ export function DepartmentHub({ department, jobs, index, wheelA, onDive, onSelec
   const rawLocale = useLocale()
   const locale = rawLocale === 'en' ? 'en' : 'es'
   const tMap = useTranslations('autonomy.map')
+  const catalog = useCatalog()
 
   const [labelOffset, setLabelOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 })
   const isDraggingRef = useRef(false)
@@ -150,7 +151,7 @@ export function DepartmentHub({ department, jobs, index, wheelA, onDive, onSelec
           const [jx, jy] = polarToCartesian(rJob, jobA)
           
           const theme = getMapNodeTheme(job.autonomy)
-          const skillNames = job.skills?.map(s => getSkill(s, locale)?.name || s).join(', ') || tMap('noSkills')
+          const skillNames = job.skills?.map(s => catalog.getSkill(s, locale)?.name || s).join(', ') || tMap('noSkills')
 
           return (
             <div 

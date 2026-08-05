@@ -1,7 +1,8 @@
 import { useRef } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { getJobIcon } from '../../lib/icon-registry'
-import { type Job, getSkill } from '../../data'
+import type { Job } from '../../data'
+import { useCatalog } from '../../data/CatalogProvider'
 import { getMapNodeTheme } from './map-theme'
 import { polarToCartesian } from './useMapEngine'
 
@@ -37,6 +38,7 @@ export function JobNodeMap({
   const rawLocale = useLocale()
   const locale = rawLocale === 'en' ? 'en' : 'es'
   const tMap = useTranslations('autonomy.map')
+  const catalog = useCatalog()
   const Icon = getJobIcon(job.icon)
   const theme = getMapNodeTheme(job.autonomy)
   const [baseX, baseY] = polarToCartesian(r, a)
@@ -148,7 +150,7 @@ export function JobNodeMap({
       {isSelected && job.skills && job.skills.length > 0 && (
         <div className="pointer-events-auto absolute left-1/2 top-1/2 h-0 w-0">
           {job.skills.map((skillId, idx) => {
-            const skillObj = getSkill(skillId, locale)
+            const skillObj = catalog.getSkill(skillId, locale)
             const skillName = skillObj ? skillObj.name : skillId
 
             // Sprout skills in an arc above the node
