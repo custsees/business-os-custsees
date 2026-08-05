@@ -355,25 +355,4 @@ export function buildCatalog(mode: AutonomyMode): Catalog {
   return built
 }
 
-// ---- deprecated top-level accessors -----------------------------------
-//
-// Thin wrappers over buildCatalog('business'), kept ONLY so call sites can
-// migrate incrementally to useCatalog()/getActiveCatalog() across this PRP's
-// phases without every commit needing to touch every caller at once. Removed
-// once the last call site migrates (autonomy-family-mode PRP 01, final
-// phase) — if you're adding a new call site, use useCatalog() or
-// getActiveCatalog() instead of these.
-
-const businessCatalog = buildCatalog('business')
-
-export const getDepartments = businessCatalog.getDepartments
-export const getStages = businessCatalog.getStages
-export const getSkill = businessCatalog.getSkill
-export const getSkills = businessCatalog.getSkills
-export const getJobsBySkill = businessCatalog.getJobsBySkill
-export const getSkillDepartment = businessCatalog.getSkillDepartment
-export const getJobs = businessCatalog.getJobs
-export const getJob = businessCatalog.getJob
-export const getJobsByDepartment = businessCatalog.getJobsByDepartment
-export const getCounts = businessCatalog.getCounts
 

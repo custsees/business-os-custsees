@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "i18n:lint": "node scripts/i18n-lint.mjs",
     "validate:autonomy": "node scripts/validate-autonomy-catalog.mjs",
+    "verify:catalog-seam": "node --experimental-strip-types scripts/verify-catalog-seam.mjs",
     "desktop:dev": "BUSINESS_OS_DESKTOP_PORT=3000 tauri dev",
     "desktop:build": "tauri build --debug --no-bundle",
     "desktop:app": "tauri build --bundles app --no-sign",
