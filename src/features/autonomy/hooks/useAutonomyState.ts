@@ -50,9 +50,15 @@ export function useAutonomyState(): UseAutonomyStateResult {
     }
   }, [])
 
+  // `refresh` itself never references `catalog` (the fetch is scoped
+  // server-side, PRP 05) so its own identity is stable — but the EFFECT
+  // still needs `catalog` in its deps: without it, a mode flip that
+  // re-renders this component in place (rather than remounting it) would
+  // leave `stateByJobId` holding the previous catalog's rows. Exactly the
+  // "useMemo missing catalog" trap PRP 05 flagged, just on a useEffect.
   useEffect(() => {
     void refresh()
-  }, [refresh])
+  }, [refresh, catalog])
 
   const patch = useCallback(async (jobId: string, body: Record<string, unknown>): Promise<AutonomyJobState> => {
     const res = await fetch('/api/autonomy/state', {

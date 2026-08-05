@@ -142,6 +142,51 @@ To change a description, edit the `copy.*.json` files, run `npm run validate:aut
 **Changing an ID:**
 Changing a job `id` is a breaking change because the database (`autonomy_job_state`) tracks progress by `jobId`. If you rename an ID, the old state row will be orphaned and the job will reset to `not_started`. 
 
+## Modes and persistence (autonomy-family-mode PRP 05)
+
+`autonomy_job_state` and `autonomy_job_events` carry a `catalog` column
+(`business` | `family`, default `business` — every pre-existing row was
+written under business, the only catalog that has ever shipped). `GET
+/api/autonomy/state` filters by the active catalog, so the inactive mode's
+progress never ships to the browser; `PATCH` stamps `catalog` on both the
+state row and its event row, using the same `getActiveCatalog()` resolution
+already used to reject a job id that doesn't belong to the active catalog.
+
+The column is deliberately **not** part of the primary key — job ids are
+namespaced by department (`money--…` vs `sales--…`) and therefore already
+globally unique across both catalogs, so `(catalog, job_id)` would guard
+against a collision that cannot occur. If a future third catalog ever reused
+an id, that would be the moment to revisit this; don't pre-build for it.
+
+**Flipping the mode.** Settings → Módulos calls `router.refresh()` after a
+successful mode/enabled change, which re-renders `/autonomia`'s server
+component with the new module state — `CatalogProvider` receives the new
+`mode` prop and every `useCatalog()` consumer re-renders with the right
+catalog. This covers the same browser tab (e.g., navigating back to
+`/autonomia` after changing the mode in Settings). It does **not** reach a
+*different, already-open* browser tab still showing the old mode — there is
+no cross-tab signal (no `BroadcastChannel`, no polling, no websocket) in
+this design, and building one is out of this PRP's scope. That tab updates
+on its own next navigation or manual reload, same as any other Next.js app.
+
+**Multi-worker cache invalidation — documented, not fixed.**
+`getModuleStates()` (`src/lib/modules.ts`) caches in a **module-level
+variable** with a 30 s TTL, and `invalidateModulesCache()` clears only the
+process that handled the write. With more than one Next server worker or
+container, the other workers keep serving the old mode for up to 30 s after
+a flip. Today this deploys as a single container (`DEPLOY.md`), so it is not
+a live defect — but it is the first thing to revisit if that ever changes to
+a multi-worker topology (cross-process invalidation, e.g. via a Postgres
+`LISTEN/NOTIFY` or a shared cache, would be the fix at that point).
+
+**The two mode axes are independent (D8).** `installation_modules` carries a
+separate `mode` for `finances` (`family` | `business`) and for `autonomy`.
+An installation can legitimately run `finances = business, autonomy =
+family` or any other combination — they answer different questions (how
+money is modelled here vs. what this org's automation ladder looks like).
+The autonomy mode governs **only** which catalog `/autonomia` renders and
+which fleet artifacts are active (PRP 06) — it never touches finances.
+
 ## Maintenance
 
 If job IDs are removed or renamed in the catalog, their corresponding state in the database becomes an orphan. You can query for orphans using:
