@@ -26,10 +26,20 @@ export const FINANCE_MODES = ['family', 'business'] as const
 export type FinanceMode = (typeof FINANCE_MODES)[number]
 
 /**
- * Autonomy-map epic: the AI job-to-be-done board (PRP 01). `business` is
- * built; `family` is a reserved value — same posture finances took with
- * `business` before this epic — documented in docs/AUTONOMY-MAP.md, not
- * built here.
+ * Autonomy-map epic: the AI job-to-be-done board (PRP 01), extended to a
+ * second full catalog by the autonomy-family-mode epic. Both values are
+ * fully built: `business` (7 departments, 165 jobs) and `family` (7
+ * departments, 84 jobs) are each a real `catalog.*.json` + `copy.*.*.json`
+ * pair resolved by `buildCatalog(mode)`
+ * (`src/features/autonomy/data/index.ts`). This one value governs three
+ * things, not just which board renders:
+ *   - the catalog `/autonomia` shows (`CatalogProvider`)
+ *   - which catalog's rows `autonomy_job_state`/`_events` read and write
+ *     (the `catalog` column, autonomy-family-mode PRP 05)
+ *   - which `agent_fleet_config` rows and `crons.json` jobs are active on
+ *     the daemon (the nullable `mode` column/field, PRP 06 — `NULL` runs in
+ *     every mode)
+ * Documented in full in docs/AUTONOMY-MAP.md.
  */
 export const AUTONOMY_MODES = ['business', 'family'] as const
 export type AutonomyMode = (typeof AUTONOMY_MODES)[number]

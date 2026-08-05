@@ -1288,10 +1288,6 @@
         "closeLabel": "Cerrar panel de detalle"
       }
     },
-    "reservedMode": {
-      "title": "El modo Familia aún no está construido",
-      "body": "Este módulo corre hoy solo en modo Negocio. El modo Familia (departamentos del hogar sobre el mismo tablero) está reservado para una fase futura — cámbialo desde Settings → Módulos."
-    },
     "coverage": {
       "title": "Progreso de automatización",
       "loading": "Cargando cobertura…",
@@ -1959,7 +1955,7 @@
       },
       "descriptions": {
         "finances": "Dinero del hogar: cuentas, movimientos, estados de cuenta y cierres mensuales.",
-        "autonomy": "El mapa de despliegue de IA por departamento — qué es manual, qué es asistido y qué corre solo. Pensado para negocios, no para el hogar."
+        "autonomy": "El mapa de despliegue de IA por departamento — qué es manual, qué es asistido y qué corre solo. Un tablero para el negocio, otro para el hogar."
       },
       "modes": {
         "family": "Familia",
@@ -1968,7 +1964,7 @@
       "fieldMode": "Modo",
       "fieldModeHint": {
         "finances": "Familia agrega estados de cuenta y balance. Negocio deja el registro simple.",
-        "autonomy": "Negocio muestra el tablero completo. Familia está reservado para una versión futura con departamentos del hogar."
+        "autonomy": "Negocio muestra el tablero de la empresa (7 departamentos, 165 procesos); Familia muestra el del hogar (7 departamentos, 84 procesos) — catálogos independientes, cada uno con su propio progreso. El cambio también activa/desactiva los agentes y automatizaciones que le corresponden a cada uno."
       },
       "fieldBaseCurrency": "Moneda base",
       "fieldBaseCurrencyHint": "La moneda en la que se calculan todos los totales, no solo cómo se muestran.",
