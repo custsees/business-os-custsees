@@ -1,12 +1,13 @@
 import { useTranslations } from 'next-intl'
-import { getStages } from '../../data'
+import { useCatalog } from '../../data/CatalogProvider'
 import { Pips } from './Pips'
 
 /** Fixed 4-column header, same for every department (chart-spec §5). Shares
  * the exact column template with every LaneRow so headers and cells align. */
 export function StageRibbon({ locale }: { locale: 'es' | 'en' }) {
   const t = useTranslations('autonomy.board')
-  const stages = getStages(locale)
+  const catalog = useCatalog()
+  const stages = catalog.getStages(locale)
 
   return (
     <div

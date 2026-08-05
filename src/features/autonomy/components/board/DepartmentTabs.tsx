@@ -1,6 +1,6 @@
 'use client'
 
-import { getDepartments } from '../../data'
+import { useCatalog } from '../../data/CatalogProvider'
 import { departmentColorVar } from '../../lib/department-color'
 
 interface DepartmentTabsProps {
@@ -10,7 +10,8 @@ interface DepartmentTabsProps {
 }
 
 export function DepartmentTabs({ activeId, onSelect, locale }: DepartmentTabsProps) {
-  const departments = getDepartments(locale)
+  const catalog = useCatalog()
+  const departments = catalog.getDepartments(locale)
 
   return (
     <div role="tablist" className="flex items-center gap-4 overflow-x-auto border-b border-border-subtle px-1 mb-4">

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useToast } from '@/shared/components/toast'
-import { getDepartments, getJobsByDepartment, getJob } from '../../data'
+import { useCatalog } from '../../data/CatalogProvider'
 import { buildBoardModel } from '../../lib/board-model'
 import { useAutonomyParams } from '../../hooks/useAutonomyParams'
 import { useAutonomyState } from '../../hooks/useAutonomyState'
@@ -21,9 +21,14 @@ import { JobDrawer } from './JobDrawer'
 export function BoardView() {
   const t = useTranslations('autonomy.board')
   const locale = useLocale() === 'en' ? 'en' : 'es'
+  const catalog = useCatalog()
   const toast = useToast()
   const { dept, job: jobParam, setParams } = useAutonomyParams()
-  const departments = useMemo(() => getDepartments(locale), [locale])
+  const departments = useMemo(() => catalog.getDepartments(locale), [catalog, locale])
+  // The `?? 'sales'` fallback only fires when `departments` is empty — a
+  // hardcoded business id here is a pre-existing PRP02 cleanup item
+  // (autonomy-family-mode epic), not touched by this PRP's data-access-only
+  // scope. Left as-is deliberately.
   const activeDeptId = dept && departments.some((d) => d.id === dept) ? dept : (departments[0]?.id ?? 'sales')
 
   const [query, setQuery] = useState('')
@@ -34,23 +39,23 @@ export function BoardView() {
   // different board makes no sense once the grid underneath it changes.
   useEffect(() => setOpenJobId(null), [activeDeptId])
 
-  const model = useMemo(() => buildBoardModel(activeDeptId, locale), [activeDeptId, locale])
+  const model = useMemo(() => buildBoardModel(catalog, activeDeptId, locale), [catalog, activeDeptId, locale])
 
   const dimmedIds = useMemo(() => {
     const q = query.trim().toLowerCase()
     if (!q) return null
-    const jobs = getJobsByDepartment(activeDeptId, locale)
+    const jobs = catalog.getJobsByDepartment(activeDeptId, locale)
     const matching = new Set(
       jobs
         .filter((j) => `${j.name} ${j.what_it_does} ${j.group}`.toLowerCase().includes(q))
         .map((j) => j.id),
     )
     return new Set(jobs.filter((j) => !matching.has(j.id)).map((j) => j.id))
-  }, [query, activeDeptId, locale])
+  }, [catalog, query, activeDeptId, locale])
 
   // Deep link: ?job= restores the drawer, degrading silently if the id is
   // stale (reference §5.3 — a bad bookmark should land on the board).
-  const drawerJob = jobParam ? getJob(jobParam, locale) : undefined
+  const drawerJob = jobParam ? catalog.getJob(jobParam, locale) : undefined
   const drawerDept = drawerJob ? departments.find((d) => d.id === drawerJob.department) : undefined
 
   function openDrawer(jobId: string) {
