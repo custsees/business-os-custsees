@@ -66,14 +66,14 @@
       "requires": "[content pending — PRP 04]"
     },
     "bill-pay-scheduler": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Bill pay scheduler",
+      "description": "Spots recurring payments in the history and flags them ahead of each due date.",
+      "requires": "No API keys"
     },
     "budget-analyst": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Budget analyst",
+      "description": "Categorizes spending, builds the monthly summary, and projects cashflow from the movements already imported.",
+      "requires": "No API keys"
     },
     "calendar-consolidator": {
       "name": "[content pending — PRP 04]",
@@ -86,9 +86,9 @@
       "requires": "[content pending — PRP 04]"
     },
     "cashflow-forecaster": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Cashflow forecaster",
+      "description": "Estimates the balance for the next few weeks from recurring movements and flags when it's going to run tight.",
+      "requires": "No API keys"
     },
     "contractor-vetter": {
       "name": "[content pending — PRP 04]",
@@ -96,9 +96,9 @@
       "requires": "[content pending — PRP 04]"
     },
     "debt-payoff-planner": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Debt payoff planner",
+      "description": "Pulls every debt's balance into one summary and suggests which one is worth paying down faster.",
+      "requires": "No API keys"
     },
     "device-inventory-tracker": {
       "name": "[content pending — PRP 04]",
@@ -226,9 +226,9 @@
       "requires": "[content pending — PRP 04]"
     },
     "statement-reader": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Statement reader",
+      "description": "Transcribes bank and card statement PDFs into structured movements, catching duplicates across statements.",
+      "requires": "No API keys"
     },
     "subscription-tracker": {
       "name": "[content pending — PRP 04]",
@@ -246,9 +246,9 @@
       "requires": "[content pending — PRP 04]"
     },
     "tax-document-organizer": {
-      "name": "[content pending — PRP 04]",
-      "description": "[content pending — PRP 04]",
-      "requires": "[content pending — PRP 04]"
+      "name": "Tax document organizer",
+      "description": "Tags deductible movements as they come in and builds the yearly summary for filing.",
+      "requires": "No API keys"
     },
     "travel-planner": {
       "name": "[content pending — PRP 04]",
@@ -407,100 +407,100 @@
       "how_to_run": ""
     },
     "money--statement-transcription": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Statement transcription",
+      "what_it_does": "Turn every bank or card statement PDF into real ledger movements inside Finances, with nothing typed by hand.",
+      "replaces": "Opening the PDF, copying every charge into a spreadsheet, and hoping none get missed.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Typing every movement in by hand from the PDF, one bank at a time.",
+        "assisted": "An agent transcribes the PDF into a draft and someone checks it before it's imported.",
+        "autonomous": "The PDF gets uploaded and the movements show up in Finances already categorized, no manual review."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Upload the statement at /finanzas and ask for it to be processed with the statement-ingestion skill — it transcribes and dedupes on its own."
     },
     "money--budget-tracking": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Budget tracking",
+      "what_it_does": "Comparing what actually got spent against what was planned, category by category, every month.",
+      "replaces": "Guessing where the money went by scrolling back through the statement at month's end.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Going through the statement by hand and adding up categories in a notebook.",
+        "assisted": "An agent builds the monthly category summary; someone checks it before calling it final.",
+        "autonomous": "The summary updates itself as new movements come in, without anyone asking."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "It's computed automatically from the movements already imported in Finances via the finance-analyst skill — nothing extra to enter."
     },
     "money--bill-reminders": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Bill reminders",
+      "what_it_does": "Flagging every fixed bill before its due date, so none slip by accident.",
+      "replaces": "Relying on memory, or the bank's own late fee, to find out something was due.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Checking the calendar and the statement every week to not miss a date.",
+        "assisted": "An agent spots the fixed payments in the history and suggests reminders; someone confirms them.",
+        "autonomous": "The reminder shows up on its own a few days early, with nobody having to set it up each time."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Runs off the recurring movements already logged in Finances — every new fixed payment gets picked up from the history."
     },
     "money--cashflow-forecast": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Cashflow forecast",
+      "what_it_does": "Estimating what the balance looks like over the next few weeks before a big expense lands.",
+      "replaces": "Checking the bank balance and hoping it's enough.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Adding up the month's expected income and expenses by hand in a separate sheet.",
+        "assisted": "An agent projects the balance from the recurring movements; someone decides whether anything needs adjusting before a big expense.",
+        "autonomous": "The projection updates itself and flags ahead of time if the balance is going to run tight."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Ask for the projection via the finance-analyst skill whenever a big expense is coming up — it works off the recurring movements already imported."
     },
     "money--debt-payoff-tracking": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Debt payoff tracking",
+      "what_it_does": "Seeing how much has gone toward each debt and how much is left, without adding up card by card.",
+      "replaces": "Logging into each account separately to find out how much is left on each debt.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Writing down each card's balance by hand after checking every statement.",
+        "assisted": "An agent builds the all-debts summary from the imported statements; someone decides which one gets the extra payment.",
+        "autonomous": "The summary updates itself with every new statement and suggests which debt is worth paying down faster."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Builds itself from the card statements already processed in Finances — ask for the summary via finance-analyst."
     },
     "money--tax-doc-organizing": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Tax document organizing",
+      "what_it_does": "Gathering the year's receipts, deductible expenses, and tax forms into one folder, ready for filing season.",
+      "replaces": "Digging up scattered receipts from email and drawers a month before the deadline.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Filing every deductible receipt by hand as it comes in, in a physical or digital folder.",
+        "assisted": "An agent separates the deductible movements from the rest in Finances; someone reviews the list before filing.",
+        "autonomous": "Deductible documents get tagged automatically all year, without waiting for tax season to sort them."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Deductible movements are already tagged in Finances as statements get imported — ask for the yearly summary before filing."
     },
     "money--tax-filing-prep": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
-      "why_it_stays_human": "[content pending — PRP 04]",
+      "name": "Tax filing prep",
+      "what_it_does": "Reviewing the year's summary and deciding how to file, with whom, and what gets deducted.",
+      "replaces": "Hitting the deadline without having decided anything and filing with whatever comes first.",
+      "why_it_stays_human": "How to file — alone, jointly, what to deduct, who to hire — comes down to decisions only this family can make, and a mistake here costs real money.",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Scrambling everything together at the last minute and deciding how to file in a rush.",
+        "assisted": "The yearly summary already comes assembled; the family just decides and signs.",
+        "autonomous": "Never fully — the decision of how to file always stays with the family, even once the summary builds itself."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Start from the yearly summary already built in Finances and decide from there — the rest stays a family conversation, not something an agent settles."
     },
     "money--spend-categorization": {
-      "name": "[content pending — PRP 04]",
-      "what_it_does": "[content pending — PRP 04]",
-      "replaces": "[content pending — PRP 04]",
+      "name": "Spend categorization",
+      "what_it_does": "Sorting every movement into a category (food, home, health...) without anyone tagging it by hand.",
+      "replaces": "Going through the statement line by line deciding which bucket each charge belongs in.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[content pending — PRP 04]",
-        "assisted": "[content pending — PRP 04]",
-        "autonomous": "[content pending — PRP 04]"
+        "manual": "Tagging every charge by hand in a separate spreadsheet.",
+        "assisted": "An agent proposes a category for each new movement; someone confirms or corrects it.",
+        "autonomous": "Every new movement gets categorized on its own as it comes in, learning from past corrections."
       },
-      "how_to_run": "[content pending — PRP 04]"
+      "how_to_run": "Already runs on the movements imported into Finances via the statement-reader and finance-analyst skills — no month-by-month review needed."
     },
     "money--financial-care-check-ins": {
       "name": "Checking in when money stress shows",

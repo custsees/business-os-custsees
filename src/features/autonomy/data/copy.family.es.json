@@ -66,14 +66,14 @@
       "requires": "[contenido pendiente — PRP 04]"
     },
     "bill-pay-scheduler": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Programador de pagos fijos",
+      "description": "Detecta los pagos recurrentes en el historial y avisa antes de cada fecha límite.",
+      "requires": "Ninguna llave de API"
     },
     "budget-analyst": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Analista de presupuesto",
+      "description": "Categoriza el gasto, arma el resumen mensual y proyecta el flujo de efectivo a partir de los movimientos ya importados.",
+      "requires": "Ninguna llave de API"
     },
     "calendar-consolidator": {
       "name": "[contenido pendiente — PRP 04]",
@@ -86,9 +86,9 @@
       "requires": "[contenido pendiente — PRP 04]"
     },
     "cashflow-forecaster": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Proyector de flujo de efectivo",
+      "description": "Estima el saldo de las próximas semanas a partir de los movimientos recurrentes y avisa si va a quedar apretado.",
+      "requires": "Ninguna llave de API"
     },
     "contractor-vetter": {
       "name": "[contenido pendiente — PRP 04]",
@@ -96,9 +96,9 @@
       "requires": "[contenido pendiente — PRP 04]"
     },
     "debt-payoff-planner": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Planificador de pago de deudas",
+      "description": "Junta el saldo de todas las deudas en un solo resumen y sugiere a cuál conviene abonar de más.",
+      "requires": "Ninguna llave de API"
     },
     "device-inventory-tracker": {
       "name": "[contenido pendiente — PRP 04]",
@@ -226,9 +226,9 @@
       "requires": "[contenido pendiente — PRP 04]"
     },
     "statement-reader": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Lector de estados de cuenta",
+      "description": "Transcribe PDFs de bancos y tarjetas a movimientos estructurados, detectando duplicados entre estados.",
+      "requires": "Ninguna llave de API"
     },
     "subscription-tracker": {
       "name": "[contenido pendiente — PRP 04]",
@@ -246,9 +246,9 @@
       "requires": "[contenido pendiente — PRP 04]"
     },
     "tax-document-organizer": {
-      "name": "[contenido pendiente — PRP 04]",
-      "description": "[contenido pendiente — PRP 04]",
-      "requires": "[contenido pendiente — PRP 04]"
+      "name": "Organizador de documentos fiscales",
+      "description": "Etiqueta los movimientos deducibles conforme entran y arma el resumen anual para declarar.",
+      "requires": "Ninguna llave de API"
     },
     "travel-planner": {
       "name": "[contenido pendiente — PRP 04]",
@@ -407,100 +407,100 @@
       "how_to_run": ""
     },
     "money--statement-transcription": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Transcripción de estados de cuenta",
+      "what_it_does": "Convertir cada PDF de banco o tarjeta en movimientos reales dentro de Finanzas, sin capturar nada a mano.",
+      "replaces": "Abrir el PDF, copiar cada cargo a una hoja de cálculo y esperar no perder ninguno.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Capturar cada movimiento a mano desde el PDF, un banco a la vez.",
+        "assisted": "Un agente transcribe el PDF a un borrador y alguien lo revisa antes de importarlo.",
+        "autonomous": "El PDF se sube y los movimientos aparecen en Finanzas ya categorizados, sin revisión manual."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Sube el estado de cuenta en /finanzas y pide que se procese con la skill statement-ingestion — ya transcribe y deduplica solo."
     },
     "money--budget-tracking": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Seguimiento del presupuesto",
+      "what_it_does": "Comparar lo que realmente se gastó contra lo planeado, categoría por categoría, cada mes.",
+      "replaces": "Adivinar en qué se fue el dinero revisando el estado de cuenta al final del mes.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Revisar el estado de cuenta a mano y sumar categorías en una libreta.",
+        "assisted": "Un agente arma el resumen mensual por categoría; alguien lo revisa antes de darlo por bueno.",
+        "autonomous": "El resumen se actualiza solo conforme entran movimientos nuevos, sin que nadie lo pida."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Se calcula solo a partir de los movimientos ya importados en Finanzas con la skill finance-analyst — no hay nada que capturar aparte."
     },
     "money--bill-reminders": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Recordatorios de pago",
+      "what_it_does": "Avisar antes de la fecha límite de cada pago fijo, para que ninguno se pase por accidente.",
+      "replaces": "Confiar en la memoria, o en la fecha de recargo del banco, para saber que algo se venció.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Revisar el calendario y el estado de cuenta cada semana para no perder ninguna fecha.",
+        "assisted": "Un agente detecta los pagos fijos en el historial y sugiere recordatorios; alguien los confirma.",
+        "autonomous": "El recordatorio llega solo unos días antes, sin que nadie lo tenga que configurar cada vez."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Se apoya en los movimientos recurrentes ya registrados en Finanzas — cada pago fijo nuevo se detecta del historial."
     },
     "money--cashflow-forecast": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Proyección de flujo de efectivo",
+      "what_it_does": "Estimar cómo se ve el saldo de las próximas semanas antes de que llegue un gasto grande.",
+      "replaces": "Revisar el saldo del banco y esperar que alcance.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Sumar a mano los ingresos y gastos esperados del mes en una hoja aparte.",
+        "assisted": "Un agente proyecta el saldo con base en los movimientos recurrentes; alguien decide si hay que ajustar algo antes de un gasto grande.",
+        "autonomous": "La proyección se actualiza sola y avisa con anticipación si el saldo va a quedar apretado."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Pide la proyección con la skill finance-analyst cuando haya un gasto grande a la vista — usa los movimientos recurrentes ya importados."
     },
     "money--debt-payoff-tracking": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Seguimiento de pago de deudas",
+      "what_it_does": "Ver cuánto se ha abonado a cada deuda y cuánto falta, sin sumar tarjeta por tarjeta.",
+      "replaces": "Entrar a cada cuenta por separado para saber cuánto queda de cada deuda.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Anotar el saldo de cada tarjeta a mano después de revisar cada estado de cuenta.",
+        "assisted": "Un agente arma el resumen de todas las deudas a partir de los estados importados; alguien decide a cuál abonar más.",
+        "autonomous": "El resumen se actualiza solo con cada estado nuevo y sugiere a cuál deuda conviene abonar de más."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Se arma solo a partir de los estados de tarjetas ya procesados en Finanzas — pide el resumen con finance-analyst."
     },
     "money--tax-doc-organizing": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Organización de documentos fiscales",
+      "what_it_does": "Juntar los comprobantes, recibos deducibles y formas del año en una sola carpeta, listos para cuando toque declarar.",
+      "replaces": "Buscar comprobantes sueltos en el correo y en cajones un mes antes de la fecha límite.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Guardar cada comprobante deducible a mano conforme llega, en una carpeta física o digital.",
+        "assisted": "Un agente separa los movimientos deducibles del resto en Finanzas; alguien revisa la lista antes de declarar.",
+        "autonomous": "Los documentos deducibles se etiquetan solos durante el año, sin esperar a la temporada de impuestos."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Los movimientos deducibles ya quedan etiquetados en Finanzas conforme se importan los estados — pide el resumen anual antes de declarar."
     },
     "money--tax-filing-prep": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
-      "why_it_stays_human": "[contenido pendiente — PRP 04]",
+      "name": "Preparación para declarar impuestos",
+      "what_it_does": "Revisar el resumen del año y decidir cómo se va a declarar, con quién y qué se va a deducir.",
+      "replaces": "Llegar a la fecha límite sin haber decidido nada y declarar con lo primero que salga.",
+      "why_it_stays_human": "Cómo declarar — solo, con pareja, qué deducir, a quién contratar — depende de decisiones de esta familia que nadie más puede tomar por ella, y un error aquí cuesta dinero real.",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Juntar todo a último momento y decidir con prisa cómo declarar.",
+        "assisted": "El resumen anual ya viene armado; la familia solo decide y firma.",
+        "autonomous": "Nunca del todo — la decisión de cómo declarar se queda siempre con la familia, aunque el resumen se arme solo."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Parte del resumen anual ya armado en Finanzas y decide desde ahí — el resto sigue siendo una conversación familiar, no algo que un agente resuelva."
     },
     "money--spend-categorization": {
-      "name": "[contenido pendiente — PRP 04]",
-      "what_it_does": "[contenido pendiente — PRP 04]",
-      "replaces": "[contenido pendiente — PRP 04]",
+      "name": "Categorización del gasto",
+      "what_it_does": "Asignar cada movimiento a una categoría (comida, casa, salud...) sin que nadie lo etiquete a mano.",
+      "replaces": "Repasar el estado de cuenta línea por línea decidiendo en qué categoría va cada cargo.",
       "why_it_stays_human": "",
       "ladder": {
-        "manual": "[contenido pendiente — PRP 04]",
-        "assisted": "[contenido pendiente — PRP 04]",
-        "autonomous": "[contenido pendiente — PRP 04]"
+        "manual": "Etiquetar cada cargo a mano en una hoja de cálculo aparte.",
+        "assisted": "Un agente propone la categoría de cada movimiento nuevo; alguien la confirma o la corrige.",
+        "autonomous": "Cada movimiento nuevo se categoriza solo en cuanto entra, aprendiendo de las correcciones anteriores."
       },
-      "how_to_run": "[contenido pendiente — PRP 04]"
+      "how_to_run": "Ya corre sobre los movimientos importados en Finanzas con la skill statement-reader y finance-analyst — no requiere revisión mes a mes."
     },
     "money--financial-care-check-ins": {
       "name": "Estar al pendiente cuando el dinero pesa",
