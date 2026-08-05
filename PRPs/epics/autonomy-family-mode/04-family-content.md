@@ -1,8 +1,47 @@
 # PRP 04 — Family content, es + en
 
-> **Status: 📋 NOT STARTED.** Fourth phase of the autonomy-family-mode epic.
-> **This is the epic's timeline driver** — six PRPs of engineering, one of
-> sustained bilingual authoring.
+> **Status: ✅ IMPLEMENTED (2026-08-04).** Fourth phase of the
+> autonomy-family-mode epic. 7 commits on `epic/autonomy-family-mode-prp-04`,
+> one per department batch (money → time → records → home → food → health →
+> care), exactly the order the PRP specified.
+>
+> **Shipped:** all 56 staged jobs' `name` / `what_it_does` / `replaces` /
+> `why_it_stays_human` (6 manual jobs only) / `ladder.{manual,assisted,
+> autonomous}` / `how_to_run`, and all 41 skills' `name` / `description` /
+> `requires`, in both locales. `npm run validate:autonomy` reports
+> **84/84 jobs and 41/41 skills authored, both locales, 0 placeholder
+> markers** — confirmed with `AUTONOMY_REQUIRE_FULL_COVERAGE=1` passing.
+> That gate is now wired into `.github/workflows/ci.yml` (it previously ran
+> nowhere in CI, not even without the gate), so a later PR can't silently
+> reintroduce a placeholder.
+>
+> **Verified**: `npm run typecheck` / `build` / `i18n:lint` clean. All PRP 03
+> invariants still hold — no always_on job acquired a non-empty `replaces`,
+> `how_to_run`, or `ladder` rung during authoring. The manual
+> "no 8-word run shared with `copy.{es,en}.json`" check the PRP flagged as
+> not machine-enforced was actually automated here — a one-off script reused
+> the validator's own shared-run algorithm against every business prose
+> field flattened into one blob, checked every family field against it: 0
+> violations across both locales. The drawer spot-check (no browser in this
+> environment) was substituted with a structural simulation reading the
+> real resolved `Job` objects via `buildCatalog('family').getJob(...)` for
+> one manual staged job and one always_on job, both locales: the staged job
+> shows real prose in all 8 fields with no placeholder/empty leakage; the
+> always_on job shows its real name, its archetype-derived
+> `why_it_stays_human`, and confirms `replaces`/`how_to_run`/`ladder` are
+> genuinely empty strings, not placeholder markers.
+>
+> **Register note**: `how_to_run` for `money`, `time`, and `records` jobs
+> names real, working paths this installation already has — `/finanzas` +
+> the `statement-ingestion`/`finance-analyst` skills, the `agent-event.py`
+> calendar pen, the `events-scout` cron, the Artificial Brain. `home`,
+> `food`, `health`, and `care` mostly don't have an existing capability
+> behind them yet, so their `how_to_run` fields are honest about what's
+> still a conversation today (per the PRP's explicit instruction not to
+> invent PRP 06 artifacts early). All 6 manual staged jobs'
+> `why_it_stays_human` defend a genuine per-instance human judgment (privacy,
+> money, medical, project spend, elder trust, food safety) rather than
+> reading as leftover business register.
 >
 > **Depends on:** 03. **Blocks:** 07.
 
