@@ -247,7 +247,7 @@ business's Strategy / Relationships / Quality / Judgment / Taste:
 | 02 | [Deshardcode the shape](02-deshardcode-shape.md) ✅ | Dynamic dept colours (CSS `var()` fallback, simpler than the sketched design), `N`/wheel math from catalog, icon registry, drop `'sales'` fallback | 01 |
 | 03 | [Family catalog structure](03-family-catalog-structure.md) ✅ | `catalog.family.json` (7 depts, 84 jobs, 41 skills); validator parameterized per catalog, new `unresolved-icon` rule | 01, 02 |
 | 04 | [Family content, es + en](04-family-content.md) ✅ | 84/84 jobs + 41/41 skills authored, both locales, 0 placeholders; coverage gate now wired into CI | 03 |
-| 05 | [Persistence + flip semantics](05-persistence-and-flip.md) | `catalog` column, scoped GET, `router.refresh()` on flip | 01 |
+| 05 | [Persistence + flip semantics](05-persistence-and-flip.md) ✅ | `catalog` column, scoped GET, `router.refresh()` on flip, one real useEffect staleness bug found + fixed | 01 |
 | 06 | [Fleet mode](06-fleet-mode.md) | `mode` column (nullable), mode-scoped activation, cron enable/disable, **existing fleet carried into family** | 01, 05 |
 | 07 | [Docs + cleanup](07-docs-and-cleanup.md) | Delete `ReservedModeNotice`, update docs, **fix `AGENTS.md`'s stale fleet claim** | all |
 

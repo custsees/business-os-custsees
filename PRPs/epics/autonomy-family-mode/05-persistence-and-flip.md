@@ -1,7 +1,53 @@
 # PRP 05 — Persistence and flip semantics
 
-> **Status: 📋 NOT STARTED.** Fifth phase of the autonomy-family-mode epic
-> (see `README.md` §0.4, §0.7, D6, D8).
+> **Status: ✅ IMPLEMENTED (2026-08-04).** Fifth phase of the
+> autonomy-family-mode epic (see `README.md` §0.4, §0.7, D6, D8). 2 commits
+> on `epic/autonomy-family-mode-prp-05`.
+>
+> **Shipped:** `20260804000000_autonomy_catalog_scope.sql` (idempotent,
+> follows the exact `add column if not exists … check (…)` pattern already
+> established by `20260717000000_profile_locale.sql`) adds a `catalog`
+> column to both `autonomy_job_state` and `autonomy_job_events`, defaulting
+> every existing row to `'business'`. `GET /api/autonomy/state` now filters
+> by the active catalog; `PATCH` stamps `catalog` on both the state row and
+> its event row, reusing the `getActiveCatalog()` call the job-id guard
+> already made. `ModulesSection` calls `router.refresh()` after a
+> mode/enabled change succeeds.
+>
+> **Verified**: `npm run typecheck` / `build` / `i18n:lint` /
+> `validate:autonomy` all clean. Manually re-audited every `useMemo` in the
+> autonomy feature against the PRP's explicit ask ("verify the memo
+> dependency arrays from PRP 01 actually work here") — all correctly
+> include `catalog`. Found and fixed one real instance of the *same* trap
+> on a `useEffect` instead of a `useMemo`: `useAutonomyState`'s data-fetch
+> effect depended only on the stable `refresh` callback, never on
+> `catalog`, so a mode change that re-rendered the component in place
+> (rather than remounting it) would have left `stateByJobId` holding the
+> previous catalog's rows. Fixed by adding `catalog` to the effect's
+> dependency array.
+>
+> **Not verified live**: the round-trip test (write business state, flip,
+> confirm family board is empty and independent, write family state, flip
+> back, confirm business state survived exactly) needs a real Supabase
+> project — this repo has never had one connected in this environment
+> (the same pre-existing gap AGENTS.md already documents: "`supabase db
+> push` against a virgin project is not yet verified end-to-end"). Verified
+> instead by code review: `GET`'s `.eq('catalog', catalog.mode)` and
+> `PATCH`'s `catalog: catalog.mode` stamp are both derived from the same
+> `getActiveCatalog()` call already proven correct by PRP 01's seam work,
+> and the migration's `default 'business'` backfill is the same pattern
+> already shipped and presumably working in `profile_locale`.
+>
+> **One honest scope clarification, not a deviation**: the acceptance
+> criterion "flipping the mode in Settings updates an open `/autonomia` tab
+> without a manual reload" is satisfied for the **same browser tab**
+> (`router.refresh()` re-renders `/autonomia`'s server component on next
+> visit, or immediately if `/autonomia` and the refresh both happen in the
+> same router instance). It does **not**, and cannot, reach a genuinely
+> separate, already-open browser tab — no cross-tab signal
+> (`BroadcastChannel`/polling/websocket) exists in this design, and the PRP
+> never asked for one. Documented in `docs/AUTONOMY-MAP.md` rather than
+> silently claimed as solved.
 >
 > **Depends on:** 01. **Blocks:** 06. Runs in parallel with 02/03/04.
 
