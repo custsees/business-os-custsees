@@ -146,7 +146,7 @@ The Cron Lens projects upcoming runs using that `tz`.
 
 `mode` (`'business' | 'family'`, optional — autonomy-family-mode PRP 06) scopes a job to one
 autonomy mode. Omitted ⇒ runs in every mode, which is why all 5 jobs shipped before this PRP
-carry no `mode` at all — the carry-over rule (`PRPs/epics/autonomy-family-mode/README.md`
+carry no `mode` at all — the carry-over rule (`PRPs/completed/epics/autonomy-family-mode/README.md`
 §0.6). A mode-mismatched job is **skipped at schedule time**, never deleted or rewritten —
 its `crons.json` entry, pause state, and run history all survive a flip untouched. The
 scheduler re-syncs against the active mode right after `POST /agents/reload` (the same call

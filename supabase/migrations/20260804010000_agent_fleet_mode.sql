@@ -18,4 +18,4 @@ alter table public.agent_fleet_config
   check (mode is null or mode in ('business', 'family'));
 
 comment on column public.agent_fleet_config.mode is
-  'Autonomy mode this agent belongs to. NULL = every mode (the default, and what every pre-existing agent is backfilled to — no backfill statement needed since add column with no default already leaves it NULL). See PRPs/epics/autonomy-family-mode/06-fleet-mode.md.';
+  'Autonomy mode this agent belongs to. NULL = every mode (the default, and what every pre-existing agent is backfilled to — no backfill statement needed since add column with no default already leaves it NULL). See PRPs/completed/epics/autonomy-family-mode/06-fleet-mode.md.';

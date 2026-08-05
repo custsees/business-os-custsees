@@ -193,7 +193,7 @@ exclude every agent — a misconfigured `mode` should never take the fleet down.
 There is no UI to edit this yet, and `/api/settings/agents(/:id)`'s explicit
 column lists don't include `mode` either (checked, not just unmentioned) — set
 it in SQL for now; wiring both is a follow-up, not this PRP. See
-`PRPs/epics/autonomy-family-mode/06-fleet-mode.md`.
+`PRPs/completed/epics/autonomy-family-mode/06-fleet-mode.md`.
 
 ### How the daemon loads it (`registry.ts`, `agents-config.ts`)
 

@@ -1,6 +1,62 @@
 # PRP 07 — Docs and cleanup
 
-> **Status: 📋 NOT STARTED.** Final phase of the autonomy-family-mode epic.
+> **Status: ✅ IMPLEMENTED (2026-08-04).** Final phase of the
+> autonomy-family-mode epic. 1 commit series on
+> `epic/autonomy-family-mode-prp-07`.
+>
+> **Shipped:** `ReservedModeNotice.tsx` deleted; `AutonomyPage.tsx` always
+> renders `AutonomyShell` regardless of mode; `autonomy.reservedMode.{title,
+> body}` removed from both message catalogs (confirmed zero remaining
+> references anywhere in `src/`, not just a `grep` for the key name — checked
+> the component import too). `src/lib/modules.ts`'s `AUTONOMY_MODES` comment
+> rewritten to describe what the mode actually selects (catalog, board-state
+> scope, fleet subset) instead of calling family "reserved." Settings'
+> `fieldModeHint.autonomy` and `descriptions.autonomy` rewritten in both
+> locales — the hint now says the flip also activates/deactivates agents and
+> crons, per the PRP's explicit instruction that an owner flipping this
+> switch should know it reaches the daemon, not just the board.
+>
+> `docs/AUTONOMY-MAP.md` rewritten substantially: "Turning it on" and "The
+> model" now present both catalogs (a table replaces the business-only
+> counts); a new "The two catalogs" section explains what the mode selects
+> and that business progress survives a flip; a new "The fleet's mode"
+> subsection under Linkage explains the nullable `mode` column/field and
+> *why* the existing fleet is `NULL` (the carry-over rule); the orphan-query
+> SQL in Maintenance gained a `catalog` predicate; two more stale
+> `daemon/agents.json`-as-source-of-truth mentions found nearby (Linkage,
+> the Skills catalog section) were corrected to `agent_fleet_config` while
+> already in the file for the larger rewrite — not explicitly named in this
+> PRP's design section, but the same defect class the epic's Phase 0
+> discovery flagged, directly adjacent to text already being corrected.
+>
+> `AGENTS.md`'s stale fleet claim is fixed in both places it appeared (the
+> multi-agent epic bullet, and "Reusing this repo across installations"),
+> plus two smaller surface-list mentions of `/autonomia` that still called
+> it business-only. A new epic entry was added to the Known alpha gaps list
+> naming what was verified and the honest gap list (see this PRP's own
+> Acceptance section — browser click-through, a genuine `member` session,
+> Tauri desktop, a live Supabase round-trip, `docker compose up` on a clean
+> VPS).
+>
+> `PRPs/README.md`: the epic's row moved from "Epics in flight" (now empty)
+> to the completed-epics table, and the epic folder itself moved via
+> `git mv PRPs/epics/autonomy-family-mode PRPs/completed/epics/`. Every
+> remaining `PRPs/epics/autonomy-family-mode/...` path reference elsewhere
+> in the repo (`daemon/README.md`, `docs/CALENDAR-AND-CRONS.md`, and the
+> PRP 06 migration's own `COMMENT ON COLUMN` string — safe to touch, never
+> applied to any database in this environment) was updated to the new
+> `completed/` path; confirmed by re-grepping after the move rather than
+> assuming the first pass caught everything.
+>
+> **Verified**: `npm run typecheck`, `npm run build`, `npm run i18n:lint`,
+> and `npm run validate:autonomy` with `AUTONOMY_REQUIRE_FULL_COVERAGE=1`
+> all clean — the last of these is this PRP's explicit acceptance line, not
+> a re-run out of caution.
+>
+> **Out of scope, honored**: no behavior change beyond deleting the
+> already-dead `ReservedModeNotice` branch (a deletion, not new logic) — if
+> anything here looked wrong, it belonged to the PRP that owns that layer,
+> not this one.
 >
 > **Depends on:** all of 01–06.
 

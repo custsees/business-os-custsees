@@ -1,23 +1,37 @@
 # Epic: Autonomy Family Mode — the household half of the board
 
-> **Status: 📋 PLANNED (written 2026-08-04).** Written from the owner's ask:
-> make `installation_modules.autonomy.mode = 'family'` a real, complete mode —
+> **Status: ✅ COMPLETE (2026-08-04).** Written from the owner's ask: make
+> `installation_modules.autonomy.mode = 'family'` a real, complete mode —
 > board, radial map, coverage and skills — instead of the `ReservedModeNotice`
-> placeholder it renders today. Flipping the switch in **Settings → Módulos**
-> must reshape the surface *and* the fleet, front end and back end.
+> placeholder it rendered before this epic. Flipping the switch in
+> **Settings → Módulos** now reshapes the surface *and* the fleet, front end
+> and back end.
 >
-> Phase 0 discovery is complete (below), done by reading the shipped code
-> rather than the docs — which turned out to matter (see D3).
+> All 7 PRPs shipped, each with its own filled-in status block naming what
+> was verified and what wasn't (below and in each PRP file). Two real defects
+> were found and fixed beyond what any single PRP's original design called
+> for: a `useAutonomyState` staleness bug on an in-place mode change (PRP 05),
+> and a `POST /agents/reload` handler that refreshed the agent registry but
+> never resynced the cron scheduler against the new mode (PRP 06). `AGENTS.md`'s
+> stale fleet-source-of-truth claim, found during Phase 0 discovery (§0.5),
+> is corrected (PRP 07).
 >
-> **Progress: nothing implemented yet.** Each PRP carries its own status line.
+> **Honest gap list** (none of these were verifiable without the owner, in
+> this environment): the full browser click-through in either mode (both
+> themes, both locales, mobile width — no browser available here); a genuine
+> second `member`-role session against the family board; the Tauri desktop
+> build for these surfaces; a live Supabase round-trip of the new `catalog`
+> column and the fleet mode filter (no Supabase project connected in this
+> environment); and `docker compose up` on a clean VPS exercising PRP 06's
+> daemon boot changes (a pre-existing gap, unchanged by this epic).
 
-Today `/autonomia` in family mode renders a lock icon and the sentence "el modo
-Familia aún no está construido." Everything behind it — 7 departments, 165
-jobs, 78 skills, a polar wheel, a coverage view, a skills catalog — exists only
-for a business. This epic builds the household half: **7 family departments ×
-~84 jobs × ~40 skills**, on the same board, the same map, the same evidence
-rule, plus the fleet plumbing that makes a mode flip mean something on the
-daemon side too.
+Before this epic, `/autonomia` in family mode rendered a lock icon and the
+sentence "el modo Familia aún no está construido." Everything behind it —
+7 departments, 165 jobs, 78 skills, a polar wheel, a coverage view, a skills
+catalog — existed only for a business. This epic built the household half:
+**7 family departments × 84 jobs × 41 skills**, on the same board, the same
+map, the same evidence rule, plus the fleet plumbing that makes a mode flip
+mean something on the daemon side too.
 
 The reason this is worth building is not symmetry. It's that **family mode is
 the mode this installation can actually deliver.** The business catalog is
@@ -249,7 +263,7 @@ business's Strategy / Relationships / Quality / Judgment / Taste:
 | 04 | [Family content, es + en](04-family-content.md) ✅ | 84/84 jobs + 41/41 skills authored, both locales, 0 placeholders; coverage gate now wired into CI | 03 |
 | 05 | [Persistence + flip semantics](05-persistence-and-flip.md) ✅ | `catalog` column, scoped GET, `router.refresh()` on flip, one real useEffect staleness bug found + fixed | 01 |
 | 06 | [Fleet mode](06-fleet-mode.md) ✅ | `mode` column (nullable) on agents + crons, mode-scoped activation, **existing fleet carried into family**, found + fixed a scheduler resync gap the original design missed | 01, 05 |
-| 07 | [Docs + cleanup](07-docs-and-cleanup.md) | Delete `ReservedModeNotice`, update docs, **fix `AGENTS.md`'s stale fleet claim** | all |
+| 07 | [Docs + cleanup](07-docs-and-cleanup.md) ✅ | `ReservedModeNotice` deleted, `AUTONOMY-MAP.md` rewritten for both catalogs, **`AGENTS.md`'s stale fleet claim fixed**, epic moved to `completed/epics/` | all |
 
 Strict order for 01 → 02 → 03 → 04. PRPs 05 and 06 run in parallel after 01.
 
