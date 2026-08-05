@@ -300,10 +300,11 @@ closes the other.
   are becoming **Agent Blueprints** — design-time positions that a real fleet
   agent gets *built from* (a future `agent_fleet_config.blueprint_ids`,
   replacing today's fuzzy `match-skill-coverage.ts` guess). Decided
-  2026-08-05; the PRPs that actually rename the catalog/code/i18n have not
-  started. The "hire this blueprint" flow is deliberately split into a
-  follow-on epic, to ship once the renamed vocabulary has settled in real use
-  rather than launching both at once. A third "agent" collision —
-  `public.agents`, the Kanban board's AI-teammate roster — is deliberately
-  **not** touched by this rename; it's its own future cleanup, noted here so
-  it isn't forgotten.
+  2026-08-05; scaffolded as three epics under `PRPs/epics/`, none started:
+  `agent-blueprint-taxonomy/` (the rename + explicit link itself, 4 PRPs),
+  `agent-blueprint-hiring-flow/` (the "hire this blueprint" payoff, deliberately
+  split off to ship once the renamed vocabulary has settled in real use, 4
+  PRPs, depends on the first epic), and `board-teammates-rename/` (the third
+  "agent" collision — `public.agents`, the Kanban board's AI-teammate roster,
+  renamed to `board_teammates` — pure hygiene, no urgency, 2 PRPs). Noted here
+  so none of the three get forgotten.

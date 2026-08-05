@@ -62,6 +62,8 @@ every sub-PRP has shipped.
 | Epic | Goal |
 |---|---|
 | [epics/agent-blueprint-taxonomy/](epics/agent-blueprint-taxonomy/) | Ships the vocabulary decided in `docs/AGENT-TAXONOMY.md`: the autonomy catalog's `skills[]` (really job titles like "Billing Manager") become **Agent Blueprints**, with an explicit `agent_fleet_config.blueprint_ids` link replacing the fuzzy `match-skill-coverage.ts` guess. Naming + linkage only — the hiring flow and the separate `public.agents` rename are deliberately out of scope. 4 PRPs. |
+| [epics/agent-blueprint-hiring-flow/](epics/agent-blueprint-hiring-flow/) | The deferred payoff of the epic above: a "Hire" button on an open blueprint's drawer that scaffolds a draft `agent_fleet_config` row (owner/admin only, one blueprint per hire, always a new agent), a dedicated review-and-activate screen, and `CoverageView` reframed from deployed/planned/unfulfilled badges into a filled/in-progress/open hiring report. Depends on `agent-blueprint-taxonomy` shipping first. 4 PRPs. |
+| [epics/board-teammates-rename/](epics/board-teammates-rename/) | Renames `public.agents` (the Kanban AI-teammate roster — the third "agent" collision) to `public.board_teammates`: a real Postgres table rename plus the app-side references. Research for this epic found a wider blast radius than `docs/AGENT-TAXONOMY.md` §8 estimated — 7 tables carry a foreign key into this table, not just "5 files" — and deliberately scopes the rename to the table only, not its dependents' FK column names. Pure hygiene, no urgency. 2 PRPs. |
 
 ## Epics (post-v1, grouped under `completed/epics/`)
 
