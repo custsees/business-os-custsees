@@ -1,7 +1,42 @@
 # PRP 01 — Catalog seam
 
-> **Status: 📋 NOT STARTED.** First phase of the autonomy-family-mode epic
-> (see `README.md` §0.1). Everything else in this epic is blocked on it.
+> **Status: ✅ IMPLEMENTED (2026-08-04).** First phase of the
+> autonomy-family-mode epic (see `README.md` §0.1). 6 phases, 6 commits on
+> `epic/autonomy-family-mode-prp-01`.
+>
+> **Verified**: `npm run typecheck` / `build` / `i18n:lint` /
+> `validate:autonomy` all clean, plus the PRP's own acceptance test —
+> `scripts/verify-catalog-seam.mjs` deep-compares every accessor's output
+> between the pre-seam singleton and `buildCatalog('business')` across both
+> locales, every documented `getJobs()` filter, and all 165 job ids + 78
+> skill ids. **Byte-for-byte equivalent, zero differences.**
+>
+> Real accessor call sites turned out to be **19 across 16 files**, not 43 —
+> the original grep-based count (README §0.1, this file's own §"Call sites")
+> included files that only import `Job`/`Department`/`Autonomy` as *types*,
+> which need no migration. `job-brief.ts` and `suggest-links.ts` in
+> particular take a `Job`/`DeckInventory` object directly and call no
+> accessor at all — left untouched. Corrected here rather than in the
+> README so the epic's own ground-truth numbers stay honest.
+>
+> One process note, not a design deviation: the phase-1 commit was rebuilt
+> once after an internal review caught that its first version had already
+> deleted the deprecated top-level wrappers before committing — meaning
+> that commit alone wouldn't have compiled if checked out in isolation,
+> breaking the "every phase compiles standalone" discipline this repo's
+> PRPs hold to. Fixed via a local, unpushed `git reset --soft` + restage
+> before anything left this machine; verified in a `git worktree` (isolated
+> from the main working copy, sharing only the same node_modules) that the
+> corrected phase-1 commit typechecks clean on its own. That worktree check
+> is also the one thing **not** repeated for phases 2-6: its teardown
+> coincided with the `daemon/` directory briefly emptying on disk (all 113
+> files, fully tracked, recovered losslessly via `git restore daemon/` —
+> nothing was lost, nothing was ever unstaged there). Root cause not
+> isolated with confidence; rather than repeat an unexplained risky step 5
+> more times, phases 2-6 were verified by the safer combination of (a) the
+> file groups being self-contained by design — documented per-phase in
+> §"Call sites" — and (b) a full `npm run typecheck`/`build` pass against
+> the complete cumulative working tree after every phase.
 >
 > **Depends on:** nothing. **Blocks:** 02, 03, 04, 05, 06, 07.
 
