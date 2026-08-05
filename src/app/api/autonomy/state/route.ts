@@ -85,8 +85,15 @@ export async function GET(request: NextRequest) {
     if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
+  // Scoped to the active catalog (autonomy-family-mode PRP 05) — the
+  // inactive mode's rows stop shipping to the browser entirely, rather than
+  // relying on the client-side left-join-from-the-catalog to hide them.
+  const catalog = await getActiveCatalog()
   const service = createServiceClient()
-  const { data, error } = await service.from('autonomy_job_state').select('*')
+  const { data, error } = await service
+    .from('autonomy_job_state')
+    .select('*')
+    .eq('catalog', catalog.mode)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
   return NextResponse.json({ state: (data as AutonomyStateRow[] | null ?? []).map(rowToState) })
@@ -177,17 +184,22 @@ export async function PATCH(request: NextRequest) {
     )
   }
 
-  const events: { job_id: string; kind: string; from_value: string | null; to_value: string | null; actor_id: string | null }[] = []
+  // Stamped on both rows (autonomy-family-mode PRP 05) — this is what makes
+  // the `catalog` column trustworthy rather than merely present: paired
+  // with the getJob() guard above (rejects a family id while business is
+  // active, and vice versa), a row can never be written under the wrong
+  // catalog.
+  const events: { job_id: string; kind: string; from_value: string | null; to_value: string | null; actor_id: string | null; catalog: string }[] = []
   if (status !== undefined && status !== (existing?.status ?? 'not_started')) {
-    events.push({ job_id: jobId, kind: 'status', from_value: existing?.status ?? null, to_value: status, actor_id: actorId })
+    events.push({ job_id: jobId, kind: 'status', from_value: existing?.status ?? null, to_value: status, actor_id: actorId, catalog: catalog.mode })
   }
   if (notes !== undefined && notes !== (existing?.notes ?? null)) {
-    events.push({ job_id: jobId, kind: 'note', from_value: existing?.notes ?? null, to_value: notes, actor_id: actorId })
+    events.push({ job_id: jobId, kind: 'note', from_value: existing?.notes ?? null, to_value: notes, actor_id: actorId, catalog: catalog.mode })
   }
   if (unlink && existing?.linked_ref) {
-    events.push({ job_id: jobId, kind: 'unlink', from_value: existing.linked_ref, to_value: null, actor_id: actorId })
+    events.push({ job_id: jobId, kind: 'unlink', from_value: existing.linked_ref, to_value: null, actor_id: actorId, catalog: catalog.mode })
   } else if (link) {
-    events.push({ job_id: jobId, kind: 'link', from_value: existing?.linked_ref ?? null, to_value: link.ref, actor_id: actorId })
+    events.push({ job_id: jobId, kind: 'link', from_value: existing?.linked_ref ?? null, to_value: link.ref, actor_id: actorId, catalog: catalog.mode })
   }
 
   const row = {
@@ -200,6 +212,7 @@ export async function PATCH(request: NextRequest) {
     self_reported: nextSelfReported,
     project_id: nextProjectId,
     updated_by: actorId,
+    catalog: catalog.mode,
   }
 
   const { data: saved, error } = await service
