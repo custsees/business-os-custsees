@@ -157,9 +157,9 @@ export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatu
             <div className="flex items-center gap-2">
               <span
                 className="flex size-8 shrink-0 items-center justify-center rounded-[9px] border border-border-default"
-                style={{ background: 'color-mix(in srgb, ' + departmentColorVar(job.department) + ' 15%, transparent)' }}
+                style={{ background: 'color-mix(in srgb, ' + departmentColorVar(department) + ' 15%, transparent)' }}
               >
-                <Icon size={16} style={{ color: departmentColorVar(job.department) }} aria-hidden="true" />
+                <Icon size={16} style={{ color: departmentColorVar(department) }} aria-hidden="true" />
               </span>
               <div className="min-w-0">
                 <div className="text-[11px] uppercase tracking-wide text-muted/70 truncate">{department?.name}</div>
