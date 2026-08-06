@@ -52,8 +52,11 @@ the vocabulary has been used for real.
 
 ## Sub-PRP execution plan
 
-1. **[01-hire-api-and-scaffold.md](01-hire-api-and-scaffold.md)** — the
-   scaffold endpoint and its pre-fill logic.
+1. **[01-hire-api-and-scaffold.md](01-hire-api-and-scaffold.md)** ✅ — the
+   scaffold endpoint and its pre-fill logic. Shipped as a new dedicated route
+   (`POST /api/settings/agents/hire`), not a flag on the existing create
+   route — see the PRP's own status block for why. Also the occasion for this
+   repo's first automated tests (`vitest`, wired into CI).
 2. **[02-review-screen.md](02-review-screen.md)** — the new dedicated screen
    a freshly-scaffolded draft opens into.
 3. **[03-hire-entry-point.md](03-hire-entry-point.md)** — the drawer button

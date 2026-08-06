@@ -1,12 +1,53 @@
 # PRP 01: Hire API — Scaffold a Draft Agent from a Blueprint
 
 > **Epic:** Agent Blueprint Hiring Flow (`agent-blueprint-hiring-flow`)
-> **Status:** Proposed
+> **Status:** ✅ Implemented (2026-08-05)
 > **Dependencies:** `agent-blueprint-taxonomy` epic PRPs 02–03 (needs the
 > renamed `Blueprint` type/data and the `agent_fleet_config.blueprint_ids`
 > column)
 
 ---
+
+## ✅ Implementation status (2026-08-05)
+
+Shipped as a **new dedicated route**, `POST /api/settings/agents/hire`, not a
+flag on the existing `POST /api/settings/agents` — the fallback this PRP
+named as the option "if reusing the one route proves awkward." It did: that
+route's zod schema requires `id`/`model`/`effort` up front (all non-empty
+strings), and a hire call has none of those to give — `model`/`effort` are
+meant to land as genuinely `null` per this PRP's own §2 instruction, which
+the existing schema can't accept. Building the insert directly in the new
+route also means the existing route's validated create-path (used by
+`NewAgentForm.tsx`) stays completely untouched — zero risk of this PRP
+regressing it.
+
+Pre-fill, exactly as decided in this file: `persona` seeded from
+`blueprint.description` (resolved at `DEFAULT_LOCALE`, i.e. `es`),
+`tools: null`, `blueprint_ids: [blueprintId]`, `is_active: false`, `name`
+from the blueprint's display name. `model`/`effort` left `null` (DB columns
+are nullable by design — `20260721000000_agent_fleet_config.sql` — the
+daemon fills them from `AGENT_MODEL`/`AGENT_EFFORT` at read time).
+
+Id generation: `slugifyBlueprintId()` + `dedupeAgentId()`
+(`src/features/agents-admin/lib/hire.ts`), pure functions with their own
+vitest unit tests — the first tests this repo has had at all (see below).
+Blueprint ids already satisfy the fleet's id charset per this PRP's own
+finding, so slugify is a defensive no-op in the common case; dedupe walks
+`-2`, `-3`, … against the fleet's existing ids.
+
+**New: a test runner.** This repo had zero automated tests before this PRP —
+every previous epic verified with typecheck/build/i18n-lint/manual QA only.
+Added `vitest` (Node environment, no jsdom/React Testing Library — component
+rendering stays a manual-QA gap, deliberately, to keep this addition scoped
+to testing the new pure logic rather than standing up a full UI test
+harness), wired as its own `npm run test` CI step between Typecheck and i18n
+lint. `src/features/agents-admin/lib/hire.test.ts` covers `slugifyBlueprintId`
+and `dedupeAgentId` (7 cases: passthrough, defensive stripping, base-id-free,
+single collision, multiple collisions, and a case guarding against a
+substring false-match like `billing-manager-2-legacy`).
+
+Verified: `npm run typecheck`, `npm run test`, `npm run i18n:lint`,
+`npm run build` — all green.
 
 ## Goal
 
