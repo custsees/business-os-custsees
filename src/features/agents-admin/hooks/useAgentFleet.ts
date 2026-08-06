@@ -35,12 +35,24 @@ export interface AgentDetail {
    * `null` = every mode, which is what every pre-existing agent carries —
    * NOT "unset/unknown". See 20260804010000_agent_fleet_mode.sql. */
   mode: 'business' | 'family' | null
+  /** Catalog blueprint ids this agent is built from (agent-blueprint-
+   * taxonomy PRP 03). `null`/empty = not declared — coverage on /autonomia
+   * falls back to a fuzzy suggestion instead of derived fact. */
+  blueprintIds: string[] | null
+}
+
+export interface BlueprintOption {
+  id: string
+  name: string
 }
 
 export interface AgentCapabilities {
   tools: string[]
   skills: string[]
   agentIds: string[]
+  /** Both catalogs, always — a `mode`-less agent (the default) can be built
+   * from either. Absent entirely if the response predates PRP 03. */
+  blueprints?: { business: BlueprintOption[]; family: BlueprintOption[] }
 }
 
 /** Estado del descubrimiento en vivo del catálogo de modelos (PRP 26). */
@@ -69,6 +81,8 @@ export interface AgentPatch {
   /** `null` explicitly clears back to the derived fallback; omit to leave unchanged. */
   avatar?: string | null
   color?: string | null
+  /** `null` clears back to "not declared"; omit to leave unchanged. */
+  blueprintIds?: string[] | null
 }
 
 export interface AgentCreatePayload {
@@ -84,6 +98,19 @@ export interface AgentCreatePayload {
   visibleToRoles?: string[]
   avatar?: string
   color?: string
+  blueprintIds?: string[] | null
+}
+
+/** Which blueprints a picker should offer for a given agent mode — that
+ * catalog only if the agent is mode-scoped, both (deduped, since a business
+ * and a family id can never collide) if it runs in every mode. */
+export function blueprintOptionsForMode(
+  blueprints: AgentCapabilities['blueprints'],
+  mode: 'business' | 'family' | null,
+): BlueprintOption[] {
+  if (!blueprints) return []
+  if (mode) return blueprints[mode]
+  return [...blueprints.business, ...blueprints.family]
 }
 
 type MutationOutcome = { ok: true } | { ok: false; error: string }
@@ -105,7 +132,7 @@ async function authedFetch(path: string, init: RequestInit = {}) {
 export function useAgentFleet() {
   const [loading, setLoading] = useState(true)
   const [agents, setAgents] = useState<AgentDetail[]>([])
-  const [capabilities, setCapabilities] = useState<AgentCapabilities>({ tools: [], skills: [], agentIds: [] })
+  const [capabilities, setCapabilities] = useState<AgentCapabilities>({ tools: [], skills: [], agentIds: [], blueprints: { business: [], family: [] } })
   const [models, setModels] = useState<AgentOption[]>([])
   const [efforts, setEfforts] = useState<AgentOption[]>([])
   const [discovery, setDiscovery] = useState<ModelDiscoveryStatus>({ ran: false, error: null, fetchedAt: null, newCount: 0 })
@@ -118,7 +145,7 @@ export function useAgentFleet() {
       if (!res.ok) return
       const data = await res.json()
       setAgents(data.agents ?? [])
-      setCapabilities(data.capabilities ?? { tools: [], skills: [], agentIds: [] })
+      setCapabilities(data.capabilities ?? { tools: [], skills: [], agentIds: [], blueprints: { business: [], family: [] } })
       setModels(data.models ?? [])
       setEfforts(data.efforts ?? [])
       setDiscovery(data.discovery ?? { ran: false, error: null, fetchedAt: null, newCount: 0 })

@@ -37,22 +37,27 @@ function intersection(a: Set<string>, b: Set<string>): number {
 
 /**
  * agent-blueprint-taxonomy PRP 02: renamed from matchSkillCoverage. Also
- * narrows what counts as 'deployed' — until PRP 03's explicit
- * `agent_fleet_config.blueprint_ids` link exists, NOTHING in the fleet
- * inventory section below is a genuine declared "this agent is built from
- * this blueprint" statement, only a name/id coincidence. Keeping any of
- * those at 'deployed' would be the exact honesty problem
- * docs/AGENT-TAXONOMY.md §1 opens with: a guess presenting itself as fact.
- * The only surviving 'deployed' source is job-board evidence (an explicit
- * LinkPicker link reaching `status: 'live'`) — that's real, independently
- * vetted evidence, not a guess. PRP 03 will give this function's fleet
- * section a real 'deployed' path back.
+ * narrows what counts as 'deployed' — a fleet-inventory name/id coincidence
+ * is never enough on its own, only a genuine declared link. Two things earn
+ * 'deployed': job-board evidence (an explicit LinkPicker link reaching
+ * `status: 'live'`), and — as of PRP 03 — an agent that explicitly declares
+ * this blueprint in `agent_fleet_config.blueprint_ids`. Everything else in
+ * the fleet-inventory section (an exact name match, a fuzzy token overlap)
+ * is a suggestion, capped at 'planned': "something similar exists, not yet
+ * confirmed" — never presenting a guess as fact
+ * (docs/AGENT-TAXONOMY.md §1).
  */
 export function suggestBlueprintCoverage(
   catalog: Catalog,
   blueprint: Blueprint,
   inventory?: DeckInventory | null,
-  jobStateMap?: Map<string, { status: string; linkedRef?: string | null; linkedKind?: string | null }> | null
+  jobStateMap?: Map<string, { status: string; linkedRef?: string | null; linkedKind?: string | null }> | null,
+  /** agent id -> its declared blueprint_ids (agent-blueprint-taxonomy PRP 03).
+   * Sourced separately from `GET /api/settings/agents` — `DeckInventory`
+   * (the daemon's own view of the fleet) has no reason to carry this,
+   * it's a pure app-side coverage-matching concern. Absent/null = no
+   * agent has declared anything yet, same as before PRP 03 shipped. */
+  agentBlueprintIds?: Map<string, { name: string; blueprintIds: string[] }> | null,
 ): BlueprintCoverageResult {
   const links: FulfillmentLink[] = []
   let isDeployed = false
@@ -60,7 +65,8 @@ export function suggestBlueprintCoverage(
 
   // 1. Check Autonomy Jobs owned by this blueprint. This is real evidence —
   // a job only reaches 'live' via an explicit LinkPicker link (or a flagged
-  // selfReported: true) — so it's the one path allowed to set 'deployed'.
+  // selfReported: true) — so it's one of the two paths allowed to set
+  // 'deployed'.
   const relatedJobs = catalog.getJobsByBlueprint(blueprint.id)
   for (const job of relatedJobs) {
     const state = jobStateMap?.get(job.id)
@@ -84,10 +90,26 @@ export function suggestBlueprintCoverage(
     }
   }
 
-  // 2. Check Fleet Inventory (Local skills, agents, crons) — suggestions
-  // only, per the comment above. Every match here, even a name/id
-  // coincidence that used to read as "exact", caps at 'planned' until an
-  // owner explicitly declares blueprint_ids (PRP 03).
+  // 2. Check explicit fleet declarations (PRP 03) — the other path allowed
+  // to set 'deployed'. An owner declaring "this agent is built from this
+  // blueprint" from Settings is a real, human-authored link, not a guess.
+  if (agentBlueprintIds) {
+    for (const [agentId, agent] of agentBlueprintIds) {
+      if (agent.blueprintIds.includes(blueprint.id)) {
+        isDeployed = true
+        links.push({
+          kind: 'agent',
+          ref: agentId,
+          label: agent.name,
+        })
+      }
+    }
+  }
+
+  // 3. Check Fleet Inventory (Local skills, agents, crons) — suggestions
+  // only, per the module comment above. Every match here, even a name/id
+  // coincidence that used to read as "exact", caps at 'planned' — pass 2
+  // above is the real "deployed" signal from the fleet side now.
   if (inventory) {
     const blueprintTokens = tokenize(`${blueprint.name} ${blueprint.id}`)
 

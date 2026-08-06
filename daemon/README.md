@@ -190,10 +190,24 @@ row was backfilled to) means *every mode*. `GET /api/openclaw/agents-config`
 filters by the installation's current `autonomy.mode` after the query, with a
 guard that falls back to the unfiltered set if the filter would otherwise
 exclude every agent — a misconfigured `mode` should never take the fleet down.
-There is no UI to edit this yet, and `/api/settings/agents(/:id)`'s explicit
-column lists don't include `mode` either (checked, not just unmentioned) — set
-it in SQL for now; wiring both is a follow-up, not this PRP. See
+`/api/settings/agents(/:id)`'s explicit column lists include `mode` as of a
+follow-up fix (2026-08-05, found during `agent-blueprint-taxonomy` PRP 03's
+own audit — the same class of bug that PRP was about to reintroduce with
+`blueprint_ids`). There is still no dedicated UI control to set it from
+Settings — a picker belongs beside the `blueprint_ids` multi-select PRP 03
+added, not bolted on standalone — so it remains a `mode = '...'` SQL edit
+until that lands. See
 `PRPs/completed/epics/autonomy-family-mode/06-fleet-mode.md`.
+
+`blueprint_ids` (`text[]`, `agent-blueprint-taxonomy` PRP 03) is the explicit,
+owner-declared link from this agent to the catalog blueprints ("Billing
+Manager", "Carpool coordinator" — see `docs/AGENT-TAXONOMY.md`) it's built
+from. `NULL`/empty means "not declared" — `/autonomia`'s coverage view falls
+back to a fuzzy name/id suggestion instead of presenting it as fact. Editable
+from Settings → Agents (a checkbox grid sourced from both catalogs, filtered
+to this agent's `mode` if it has one). Not proxied through the daemon at all
+— `GET /api/settings/agents` reads and writes it straight against this app's
+own Supabase project, same as every other column here.
 
 ### How the daemon loads it (`registry.ts`, `agents-config.ts`)
 

@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { isOwnerOrAdmin } from '@/lib/role-auth'
 import { forwardToDaemon } from '@/lib/daemon-proxy'
 import { createServiceClient } from '@/lib/supabase/service'
-import { fetchToolAllowlist, invalidDelegateTargets, unknownTools } from '@/lib/agent-fleet-validation'
+import { fetchToolAllowlist, invalidDelegateTargets, unknownBlueprints, unknownTools } from '@/lib/agent-fleet-validation'
 
 const patchAgentSchema = z.object({
   name: z.string().min(1).optional(),
@@ -23,6 +23,10 @@ const patchAgentSchema = z.object({
   /** `null` explicitly means "runs in every mode" (the carry-over rule in
    * 20260804010000_agent_fleet_mode.sql); omit to leave unchanged. */
   mode: z.enum(['business', 'family']).nullable().optional(),
+  /** Catalog blueprint ids this agent is built from (agent-blueprint-
+   * taxonomy PRP 03). `null` clears back to "not declared"; omit to leave
+   * unchanged. */
+  blueprintIds: z.array(z.string()).nullable().optional(),
 })
 
 // PATCH /api/settings/agents/:id — partial patch, straight to Supabase
@@ -52,6 +56,20 @@ export async function PATCH(
     const badTools = unknownTools(parsed.data.tools, allowlist)
     if (badTools.length > 0) {
       return NextResponse.json({ error: `tools desconocidas: ${badTools.join(', ')}` }, { status: 400 })
+    }
+  }
+  if ('blueprintIds' in parsed.data) {
+    // Validate against the mode this row will have post-update: the mode
+    // in this same payload if it's being changed, otherwise the row's
+    // current, already-stored mode.
+    let effectiveMode = parsed.data.mode
+    if (effectiveMode === undefined) {
+      const { data: row } = await supabase.from('agent_fleet_config').select('mode').eq('id', id).maybeSingle()
+      effectiveMode = (row?.mode as 'business' | 'family' | null) ?? null
+    }
+    const badBlueprints = unknownBlueprints(parsed.data.blueprintIds, effectiveMode)
+    if (badBlueprints.length > 0) {
+      return NextResponse.json({ error: `blueprints desconocidos: ${badBlueprints.join(', ')}` }, { status: 400 })
     }
   }
   if ('canDelegateTo' in parsed.data) {
@@ -89,6 +107,7 @@ export async function PATCH(
   // `in` rather than `!== undefined`: an explicit null must reach the column
   // to clear a mode back to "every mode", same as avatar/color above.
   if ('mode' in parsed.data) updates.mode = parsed.data.mode
+  if ('blueprintIds' in parsed.data) updates.blueprint_ids = parsed.data.blueprintIds
 
   if (Object.keys(updates).length === 0) {
     return NextResponse.json({ error: 'No fields to update' }, { status: 400 })

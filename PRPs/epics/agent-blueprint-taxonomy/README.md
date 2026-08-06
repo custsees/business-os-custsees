@@ -1,7 +1,8 @@
 # EPIC: Agent Blueprint Taxonomy (`agent-blueprint-taxonomy`)
 
-> **Status:** In progress — PRPs 01–02 shipped 2026-08-05 (the user-visible
-> word collision is fixed), 03–04 pending
+> **Status:** In progress — PRPs 01–03 shipped 2026-08-05 (the user-visible
+> word collision is fixed, coverage is derived fact for any agent that
+> declares it), 04 pending
 > **Prerequisites:** `docs/AGENT-TAXONOMY.md` (decision record, resolved 2026-08-05)
 > **Out of scope:** the hiring flow (follow-on epic, not scoped here) and the `public.agents` rename (separate future epic, tracked in `AGENTS.md`)
 > **Must ship before:** `epics/software-dev-department/` — see below
@@ -80,9 +81,12 @@ alternatives (Role, Position, Job Title, Persona) are in
    (see 01's status block for why) — real scope ended up wider than the
    written plan (the MAP view, `Job.skill_names`, several more i18n keys);
    see 02's own status block for the full list.
-3. **[03-fleet-link-and-settings-ui.md](03-fleet-link-and-settings-ui.md)** —
+3. **[03-fleet-link-and-settings-ui.md](03-fleet-link-and-settings-ui.md)** ✅ —
    `blueprint_ids` migration + agents-admin UI, coverage switches to
-   explicit-link-first.
+   explicit-link-first. Computed server-side and threaded through the
+   existing `capabilities` payload rather than importing the catalog into a
+   client bundle; see 03's own status block for the rest of what the written
+   plan didn't resolve.
 4. **[04-linked-kind-and-daemon-tools.md](04-linked-kind-and-daemon-tools.md)**
    — Widen `linked_kind`, new daemon `query_blueprints` tool, `query_jobs`
    returns blueprint context.
@@ -115,14 +119,23 @@ stopping after 03 leaves the product coherent (per `docs/AGENT-TAXONOMY.md`
 - [ ] `/autonomia?view=blueprints` renders blueprint names correctly in `es`
       and `en` — code-verified (typecheck/build/data integrity), not a live
       browser render; see the standing gap noted below
-- [ ] An agent with `blueprint_ids` set shows explicit (not fuzzy-guessed)
-      coverage in `CoverageView` — PRP 03, not yet built
+- [x] An agent with `blueprint_ids` set shows explicit (not fuzzy-guessed)
+      coverage — in `BlueprintCoverageBadge`/`BlueprintDrawer`, not
+      `CoverageView` as originally written (that file has no blueprint-
+      coverage code at all; see PRP 03's status block). Code-verified via
+      `suggestBlueprintCoverage()`'s explicit-link pass; not a live click-
+      through
 - [x] Existing `autonomy_job_state` rows survive the `schema_version` bump
       untouched — job ids don't change (verified: every job's id is
       byte-identical before/after PRP 01's rename), so board state
       (status/notes/links) carries over
-- [ ] Existing `agent_fleet_config` rows behave identically with
-      `blueprint_ids` NULL (no forced backfill) — PRP 03, not yet built
+- [x] Existing `agent_fleet_config` rows behave identically with
+      `blueprint_ids` NULL (no forced backfill) — guaranteed by the
+      migration's structure (`add column` with no default, mirroring
+      `agent_fleet_config.mode`'s already-live precedent byte-for-byte);
+      not live-verified against a real Supabase project (none reachable
+      from this environment — the same standing gap every migration-bearing
+      PRP here has flagged)
 - [ ] Browser click-through (both themes, both locales, mobile width) —
       flagged as a standing gap across every autonomy epic to date; this
       environment has never been able to exercise it either

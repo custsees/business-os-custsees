@@ -1,7 +1,63 @@
 # PRP 03: Explicit Fleet Link — `blueprint_ids` + Settings UI
 
 > **Epic:** Agent Blueprint Taxonomy (`agent-blueprint-taxonomy`)
-> **Status:** Proposed
+> **Status: ✅ IMPLEMENTED (2026-08-05).** `npm run typecheck`, `npm run
+> i18n:lint`, `npm run build`, `npm test -w daemon` (165/165, unaffected) all
+> clean. The migration's own acceptance criterion — "apply against a scratch
+> Supabase project, confirm all 3 existing rows have `blueprint_ids IS NULL`
+> post-migration" — is **not live-verified**: no Supabase project is
+> reachable from this environment, the same standing gap every migration-
+> bearing PRP in this repo has flagged. The SQL itself mirrors
+> `20260804010000_agent_fleet_mode.sql` structurally byte-for-byte (`alter
+> table ... add column if not exists` + `comment on column`, no backfill
+> statement), which that PRP's own migration smoke test already exercised
+> for the identical pattern.
+>
+> **Real deviations from the written plan:**
+> - **Where the blueprint picker's data comes from was an open design
+>   question the PRP didn't resolve.** Importing `buildCatalog` directly
+>   into a `'use client'` component (`AgentDetailModal.tsx`/
+>   `NewAgentForm.tsx`) would pull ~600KB of catalog+copy JSON into the
+>   `/settings` route's client bundle — a route that has nothing to do with
+>   `/autonomia` today. Computed the blueprint list **server-side** instead,
+>   in `GET /api/settings/agents`'s existing handler, and threaded it
+>   through the same `capabilities` object `tools`/`skills` already ride —
+>   zero new prop-threading pattern, zero client bundle cost.
+> - **The explicit `blueprint_ids` link isn't visible to
+>   `suggest-blueprint-coverage.ts` through `DeckInventory`** (the fleet
+>   inventory `BlueprintsView.tsx` already fetches) — that type mirrors what
+>   the **daemon's own** view of the fleet carries, and the daemon has no
+>   reason to know about a pure app-side coverage-matching concern. Fetched
+>   `blueprint_ids` **separately**, straight from `GET /api/settings/agents`
+>   (same owner/admin gate, same local-fetch-behind-`canEdit` pattern the
+>   inventory fetch already uses), and added it as a new, explicit parameter
+>   to `suggestBlueprintCoverage()` rather than stretching `DeckInventory`'s
+>   shape to fit a concern that isn't the daemon's.
+> - **The PRP's §4 UI instruction ("`CoverageView.tsx`: distinguish an
+>   explicit-link 'deployed' badge from a suggested one") named the wrong
+>   file** — `CoverageView.tsx` is the job-status progress dashboard and has
+>   zero blueprint-coverage code (confirmed by reading it; no `Skill`/
+>   `Blueprint` import exists there). The actual consumer is
+>   `BlueprintCoverageBadge.tsx`/`BlueprintDrawer.tsx`. No new "confirmed vs
+>   suggested" UI chrome was added there either — judged unnecessary because
+>   PRP 02 + this PRP together already made "deployed" *synonymous* with
+>   confirmed (nothing fuzzy can produce it anymore), and the existing
+>   per-link icon (`Bot` for an agent, `Briefcase` for a job) in the
+>   drawer's fulfillment list already communicates which of the two
+>   evidence sources backs a given badge. Revisit if that reads as
+>   insufficient once someone actually looks at it in a browser.
+> - `AgentCard.tsx`'s "Built from N blueprints" count (explicitly optional
+>   in the PRP) was cheap enough to add — same chip pattern the skills count
+>   already uses.
+> - Found and fixed `daemon/README.md`'s stale claim that
+>   `/api/settings/agents(/:id)`'s explicit column lists don't include
+>   `mode` — true when written, fixed in a prior session's commit, the doc
+>   just never caught up. Caught because `blueprint_ids` was about to
+>   reintroduce the identical bug (a column absent from an explicit
+>   `.select()` list silently never reaching the UI) if not added in all
+>   three places per route; documented that checklist inline in the PRP's
+>   own ground truth so the next person doesn't rediscover it either.
+>
 > **Dependencies:** 02 (needs the renamed `Blueprint` type and
 > suggestion-engine coverage lib to build the explicit-link-first merge
 > against)
