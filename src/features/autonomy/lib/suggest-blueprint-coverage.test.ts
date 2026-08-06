@@ -1,6 +1,33 @@
 import { describe, it, expect } from 'vitest'
 import { buildCatalog } from '../data'
-import { shouldShowHireButton, computeHiringReport, type CoverageStatus } from './suggest-blueprint-coverage'
+import { shouldShowHireButton, computeHiringReport, suggestBlueprintCoverage, type CoverageStatus } from './suggest-blueprint-coverage'
+
+describe('suggestBlueprintCoverage', () => {
+  const catalog = buildCatalog('business')
+  const blueprint = catalog.getBlueprints('en')[0]
+
+  it('reaches deployed only via an ACTIVE agent\'s declared blueprint_ids', () => {
+    const agentBlueprintIds = new Map([
+      ['dev-lead', { name: 'Dev Lead', blueprintIds: [blueprint.id], isActive: true }],
+    ])
+    const result = suggestBlueprintCoverage(catalog, blueprint, null, null, agentBlueprintIds)
+    expect(result.status).toBe('deployed')
+    expect(result.links).toEqual([{ kind: 'agent', ref: 'dev-lead', label: 'Dev Lead' }])
+  })
+
+  it('a still-in-review draft (isActive: false) caps at planned, not deployed', () => {
+    const agentBlueprintIds = new Map([
+      ['draft-agent', { name: 'Draft Agent', blueprintIds: [blueprint.id], isActive: false }],
+    ])
+    const result = suggestBlueprintCoverage(catalog, blueprint, null, null, agentBlueprintIds)
+    expect(result.status).toBe('planned')
+  })
+
+  it('no declaration at all leaves the blueprint unfulfilled', () => {
+    const result = suggestBlueprintCoverage(catalog, blueprint, null, null, null)
+    expect(result.status).toBe('unfulfilled')
+  })
+})
 
 describe('shouldShowHireButton', () => {
   it('hides for a member session (canEdit: false) regardless of status', () => {
