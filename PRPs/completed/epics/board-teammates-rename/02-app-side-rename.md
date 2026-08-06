@@ -1,11 +1,101 @@
 # PRP 02: App-Side Rename — `agents` → `board_teammates`
 
 > **Epic:** Board Teammates Rename (`board-teammates-rename`)
-> **Status:** Proposed
+> **Status:** ✅ Implemented (2026-08-05)
 > **Dependencies:** 01 (the table must already be renamed before app code
 > can query the new name)
 
 ---
+
+## ✅ Implementation status (2026-08-05)
+
+Re-audited the 8-file list against the real files before editing, per this
+PRP's own warning about false positives — two turned out to need **no
+change**:
+
+- `src/lib/calendar/api-auth.ts` — its `agent_id` is `activities.agent_id`,
+  an FK **column** name, explicitly out of scope (decision 7: FK columns
+  stay `agent_id` etc.). Not a `public.agents`/`board_teammates` reference
+  at all in the sense this PRP cares about.
+- `src/app/api/deck/recall/route.ts` — its `agent_id`/`agentId` is
+  `conversations.agent_id`, passed straight through from
+  `search_conversations()` with no join/display — confirmed against
+  `20260719000000_agent_access.sql`'s own comment (`conversations.agent_id`
+  really is a FK into this table, predating the multi-agent epic, "untouched
+  ... serves that other concept"). Same FK-column exemption as above.
+
+The other 6 got real edits, plus **one file beyond the original list**:
+`src/features/search/components/SearchDialog.tsx`. Not optional — renaming
+`SearchResult['type']`'s `'agent'` member (`useSearch.ts`) to `'teammate'`
+required updating its one consumer, `RESULT_TYPE_META`, the same kind of
+necessary follow-through the taxonomy epic's `AutonomyLinkedKind` widening
+required for `LinkPicker.tsx`/`LinkedArtifact.tsx`. The dialog's global
+"Agents" result-group label is also now "Teammates" — a real, user-visible
+instance of the exact ambiguity this whole rename exists to resolve (global
+search showing "Agents" next to a totally different `agent_fleet_config`
+concept elsewhere in the app), caught and fixed rather than left as a
+literal reading of an 8-file list that undercounted its own blast radius by
+one file, the same class of gap prior epics in this family have repeatedly
+found in their own written scope.
+
+**`src/types/database.ts`**: both representations renamed per the ground
+truth (`Database['public']['Tables']['agents']` → `board_teammates`, with
+`role`→`title` in `Row`/`Insert`/`Update`, plus the descriptive
+`foreignKeyName: 'fk_agents_current_task'` → `'fk_board_teammates_current_task'`;
+`export interface Agent` → `BoardTeammate`, `role`→`title`). Also updated 3
+usages of the `Agent` type as an optional joined-relation field on
+`Message`/`Activity`/`Conversation` (`agent?: Agent` → `agent?:
+BoardTeammate`, etc.) — field *names* on these hand-maintained convenience
+interfaces are left as-is (`agent`/`agents`), matching decision 7's same
+"don't rename every incidental identifier" restraint applied to FK columns.
+
+**`TaskDetailPanel.tsx`**: `Agent` import → `BoardTeammate`; the
+`.select('*, agents(*)')` embed and its `MessageWithAgent.agents` field
+renamed to `board_teammates` (the embed key **must** match the real
+Supabase relation name post-rename — this one isn't optional the way the
+`database.ts` convenience-interface field names are); `.from('agents')` →
+`.from('board_teammates')`; `agent.role` (the `@mention` picker, line 772)
+→ `agent.title`. Left untouched, deliberately: `commentAgent`/
+`setCommentAgent`/`allAgents`/`fetchAgents`/local `.map((agent, i) =>` names
+— internal identifiers, not part of what this PRP scopes (the collision is
+the table/type/field, not every local variable that happens to say
+"agent").
+
+**`openclaw/action/route.ts`** (5 call sites) / **`openclaw/event/route.ts`**
+(7 call sites): straight `.from('agents')` → `.from('board_teammates')`,
+plus one `role`→`title` in `action/route.ts`'s `query_agents` action
+handler's select list. Checked `event/route.ts` against
+`PRPs/completed/11-brain-cron-ingestion-bug.md` per the ground-truth
+warning — that fix was about a hard-fail on an *empty* table, unrelated to
+what it's named; the rename doesn't touch that logic at all.
+
+**`local-first/pull/route.ts`**: `.from('agents')` → `.from('board_teammates')`,
+plus its own internal snapshot payload key (`agents:` →
+`teammates:`, in the `'activity:analytics'` cache entry) — confirmed via
+repo-wide grep to have **zero consumers** anywhere in `src/lib/local-first`
+or elsewhere (this snapshot is written to the local cache but never read
+back by that key), so renaming it for internal consistency carried no
+functional risk.
+
+**Not touched, out of scope, flagged rather than fixed:** `SearchDialog.tsx`
+also has a dead `router.push('/agents')` command-palette entry ("Go to
+Agents" / "View agent management") — `/agents` isn't a route anywhere in
+this app (agent fleet management lives at `/capabilities?tab=agents`). This
+predates this rename, isn't about `public.agents` at all (its own label
+suggests the daemon fleet, a different "agent" concept), and fixing a
+broken navigation shortcut is a different bug in a different subsystem —
+noted here so it isn't mistaken for something this PRP addressed.
+
+A repo-wide grep after all edits confirms: zero `.from('agents')` /
+`.from("agents")` call sites and zero bare `Agent` type references remain
+in `src/`.
+
+Verified: `npm run typecheck`, `npm run test`, `npm run i18n:lint`,
+`npm run build` — all green. Not verified: the `@mention` picker, task
+assignment, and global search actually working end-to-end against a live,
+renamed table — no Supabase project reachable from this environment, same
+standing gap PRP 01 (and every migration-bearing PRP in this repo) already
+flagged.
 
 ## Goal
 
