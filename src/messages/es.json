@@ -1893,7 +1893,20 @@
       "catalogSummary": "{count} modelos · {newCount, plural, =0 {sin novedades} one {# nuevo detectado} other {# nuevos detectados}}",
       "discoveryUnavailable": "No se pudo consultar el catálogo de Anthropic — mostrando la lista curada.",
       "discoveryFailed": "El último intento de consultar Anthropic falló — mostrando lo curado y lo antes descubierto.",
-      "refreshModels": "Buscar modelos nuevos"
+      "refreshModels": "Buscar modelos nuevos",
+      "review": {
+        "title": "Revisar nueva contratación",
+        "subtitle": "Define modelo, esfuerzo y herramientas antes de activar.",
+        "blueprintContext": "Construido a partir del blueprint",
+        "ownedJobsTitle": "{count, plural, one {Desbloquea # trabajo en el catálogo} other {Desbloquea # trabajos en el catálogo}}",
+        "activate": "Activar",
+        "discard": "Eliminar borrador",
+        "discardConfirm": "¿Eliminar este borrador permanentemente?",
+        "discardConfirmYes": "Sí, eliminar",
+        "toastActivated": "Agente activado",
+        "toastDiscarded": "Borrador eliminado",
+        "backToList": "Volver a agentes"
+      }
     },
     "canvasShortcuts": {
       "title": "Atajos del Canvas",

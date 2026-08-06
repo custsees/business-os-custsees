@@ -6,6 +6,7 @@ import { Plus, RefreshCw } from 'lucide-react'
 import { useAgentFleet } from '../hooks/useAgentFleet'
 import { AgentCard } from './AgentCard'
 import { AgentDetailModal } from './AgentDetailModal'
+import { AgentReviewScreen } from './AgentReviewScreen'
 import { NewAgentForm } from './NewAgentForm'
 import { CatalogToolbar } from '@/features/deck/components/library/CatalogToolbar'
 import { EmptyCatalog } from '@/features/deck/components/library/EmptyCatalog'
@@ -14,7 +15,7 @@ import { useCapabilitiesParams } from '@/features/capabilities/hooks/useCapabili
 export function AgentsTab() {
   const t = useTranslations('settings.agents')
   const tLib = useTranslations('deck.library')
-  const { loading, agents, capabilities, models, efforts, discovery, refreshingModels, refreshModels, updateAgent, createAgent, disableAgent } = useAgentFleet()
+  const { loading, agents, capabilities, models, efforts, discovery, refreshingModels, refreshModels, updateAgent, createAgent, disableAgent, activateAgent, discardDraft } = useAgentFleet()
   const { params, setParams } = useCapabilitiesParams('agents')
 
   const q = params.get('q') ?? ''
@@ -24,6 +25,11 @@ export function AgentsTab() {
   const sort = params.get('sort') ?? 'name'
   const item = params.get('item')
   const isCreating = params.get('action') === 'new'
+  // Set by the hire flow's navigation (PRP 03) after POST /api/settings/agents/hire.
+  // Only honored while the target agent is still a draft (isActive: false) —
+  // a stale/reused URL after activation just falls through to the normal
+  // detail modal instead of re-showing a review screen for a live agent.
+  const isReviewing = params.get('review') === '1'
 
   const modelOptions = useMemo(() => models.map((m) => ({ id: m.value, label: m.displayName })), [models])
   // Primer modelo NO-legacy del catálogo — el que se sugiere para agentes que
@@ -56,6 +62,21 @@ export function AgentsTab() {
           <div key={i} className="deck-card deck-skeleton h-[150px]" />
         ))}
       </div>
+    )
+  }
+
+  if (isReviewing && openAgent && !openAgent.isActive) {
+    return (
+      <AgentReviewScreen
+        agent={openAgent}
+        capabilities={capabilities}
+        models={models}
+        efforts={efforts}
+        onUpdate={updateAgent}
+        onActivate={activateAgent}
+        onDiscard={discardDraft}
+        onDone={() => setParams({ item: null, review: null })}
+      />
     )
   }
 

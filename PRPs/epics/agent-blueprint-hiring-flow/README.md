@@ -57,8 +57,9 @@ the vocabulary has been used for real.
    (`POST /api/settings/agents/hire`), not a flag on the existing create
    route — see the PRP's own status block for why. Also the occasion for this
    repo's first automated tests (`vitest`, wired into CI).
-2. **[02-review-screen.md](02-review-screen.md)** — the new dedicated screen
-   a freshly-scaffolded draft opens into.
+2. **[02-review-screen.md](02-review-screen.md)** ✅ — the new dedicated screen
+   a freshly-scaffolded draft opens into. Found and fixed a real gap along
+   the way: PATCH had no path to ever set `is_active: true` at all.
 3. **[03-hire-entry-point.md](03-hire-entry-point.md)** — the drawer button
    that calls 01 and opens 02.
 4. **[04-coverage-hiring-report.md](04-coverage-hiring-report.md)** —
