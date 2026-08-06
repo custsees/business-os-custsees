@@ -332,9 +332,8 @@ closes the other.
   themes, both locales, mobile width) every autonomy epic has flagged since
   the first one. Decided 2026-08-05, shipped the same day (PR #46, #47);
   scaffolded alongside two follow-on epics under `PRPs/epics/`:
-  `agent-blueprint-hiring-flow/` (the "hire this blueprint" payoff, deliberately
-  split off to ship once the renamed vocabulary has settled in real use, 4
-  PRPs, not started — its dependency has shipped) and `board-teammates-rename/`
+  `agent-blueprint-hiring-flow/` (the "hire this blueprint" payoff — shipped
+  the same week, see its own bullet below) and `board-teammates-rename/`
   (the third "agent" collision — `public.agents`, the Kanban board's
   AI-teammate roster, renamed to `board_teammates` — pure hygiene, no
   urgency, 2 PRPs, not started). A
@@ -352,3 +351,48 @@ closes the other.
   installation is unknown — that answer decides a bigger follow-up (finish
   the missing "create a teammate" UI, or reconsider the feature) that isn't
   scoped into any epic yet. Noted here so none of it gets forgotten.
+- **Agent Blueprint Hiring Flow epic
+  (`PRPs/completed/epics/agent-blueprint-hiring-flow/`) is done**: the
+  taxonomy epic's own deferred payoff, decision-log item 4 — clicking "Hire"
+  on an open Agent Blueprint's drawer now scaffolds a real, working draft
+  agent instead of requiring a manual Settings edit. `POST
+  /api/settings/agents/hire` (owner/admin only) generates an id from the
+  blueprint's own id, seeds persona from its description, declares
+  `blueprint_ids: [thatId]`, and leaves the row `is_active: false`; a new
+  `AgentReviewScreen` (full-page, not a modal — decision 3) shows blueprint
+  context (department, owned jobs) alongside the standard editable fields
+  and an Activate action; the "Hire" button itself lives on
+  `BlueprintDrawer.tsx`, hidden entirely for member sessions and once a
+  blueprint already reads `'deployed'`. Two real gaps found and fixed along
+  the way, neither anticipated by the epic's own written plan: `PATCH
+  /api/settings/agents/:id` had **no field that could ever set `is_active:
+  true`** (a hire could be created but never activated without this), and
+  the specified "safe to hard-delete a discarded draft" predicate
+  (`is_active=false && is_default=false && blueprint_ids non-empty`) turns
+  out **not** to be unique to a never-activated draft — a real agent
+  soft-deleted through the ordinary `DELETE` route while it still carried
+  `blueprint_ids` lands in the identical shape, so the hard-delete path adds
+  a `chat_sessions` emptiness check on top rather than trusting the
+  predicate alone. Also the **third** time this epic family has caught the
+  same doc/code mismatch first flagged by the taxonomy epic's PRP 03:
+  `CoverageView.tsx` (named by this epic's own goal statement, PRP 04's
+  title, and `docs/AGENT-TAXONOMY.md` itself) has zero blueprint-coverage
+  code — the real reframe target, confirmed by a repo-wide grep before
+  writing any code, is `BlueprintCoverageBadge.tsx`/`BlueprintsView.tsx`.
+  The coverage badges there now read filled/in-progress/open instead of
+  deployed/planned/unfulfilled (the internal `CoverageStatus` data values
+  are unchanged — only the displayed vocabulary was reframed), plus a new
+  per-department "hiring report" summary matching
+  `docs/AGENT-TAXONOMY.md` §4's own worked example. This epic is also this
+  repo's occasion for its **first automated test runner** (`vitest`, Node
+  environment, wired into CI right after Typecheck) — deliberately scoped to
+  pure-logic unit tests rather than a full component/browser harness, and
+  including one suite (`computeHiringReport`) exercised against the real
+  business catalog data rather than synthetic fixtures. Decided/shipped
+  2026-08-05, 4 PRPs across PRs #49-#52, each independently merged to `main`
+  (unlike the taxonomy epic's PRP 01+02, nothing here needed bundling to
+  keep the build green). What a live session could not verify: the same
+  standing gap every epic in this family has flagged — a live Supabase
+  round-trip (no project reachable from this environment) and the full
+  browser click-through (hire → review → activate/discard, both themes,
+  both locales, a genuine member session seeing no "Hire" button).
