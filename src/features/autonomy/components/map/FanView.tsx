@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
-import { getDepartments, getJobsByDepartment } from '../../data'
+import { useCatalog } from '../../data/CatalogProvider'
 import { useAutonomyParams } from '../../hooks/useAutonomyParams'
 import { polarToCartesian, FAN_SPAN_DEG, FAN_RINGS } from './useMapEngine'
 import { JobNodeMap } from './JobNodeMap'
@@ -29,11 +29,12 @@ export function FanView({ focusedIdx, scaleA, panX = 0, panY = 0, onRise }: FanV
   const tMap = useTranslations('autonomy.map')
   const rawLocale = useLocale()
   const locale = rawLocale === 'en' ? 'en' : 'es'
+  const catalog = useCatalog()
   const { job: selectedJobId, setParams } = useAutonomyParams()
   const [jobOffsets, setJobOffsets] = useState<Record<string, { x: number; y: number }>>({})
-  
+
   const data = useMemo(() => {
-    const depts = getDepartments(locale)
+    const depts = catalog.getDepartments(locale)
     const dept = depts[focusedIdx % depts.length]
     if (!dept) return null
 
@@ -42,7 +43,7 @@ export function FanView({ focusedIdx, scaleA, panX = 0, panY = 0, onRise }: FanV
     // for them to climb on a surface built around autonomy progression.
     // Diving into a department used to show more nodes than its
     // constellation had dots for; now the count matches both states.
-    const jobs = getJobsByDepartment(dept.id, locale, { presentation: 'staged' })
+    const jobs = catalog.getJobsByDepartment(dept.id, locale, { presentation: 'staged' })
     
     // Group jobs by their 'group' string (e.g. 'Targeting', 'Outreach', etc.)
     const groups: Record<string, typeof jobs> = {}
@@ -53,7 +54,7 @@ export function FanView({ focusedIdx, scaleA, panX = 0, panY = 0, onRise }: FanV
     })
 
     return { dept, jobs, groups }
-  }, [focusedIdx, locale])
+  }, [catalog, focusedIdx, locale])
 
   // Pre-calculate recursive 3-level fractal tree positions & connector lines
   const layout = useMemo(() => {
@@ -208,11 +209,11 @@ export function FanView({ focusedIdx, scaleA, panX = 0, panY = 0, onRise }: FanV
             scaleA={scaleA}
             dragOffset={jobOffsets[job.id]}
             onSelect={(id) => setParams({ job: id })}
-            // F11: this used to discard the skillId and land on an
+            // F11: this used to discard the blueprintId and land on an
             // unfiltered catalog. job cleared explicitly -- setParams
             // merges onto the existing query, and ?job= would otherwise
-            // linger into the skills view.
-            onSelectSkill={(skillId) => setParams({ view: 'skills', skill: skillId, job: null })}
+            // linger into the blueprints view.
+            onSelectBlueprint={(blueprintId) => setParams({ view: 'blueprints', blueprint: blueprintId, job: null })}
             onDragOffsetChange={(offset) => setJobOffsets((prev: Record<string, { x: number; y: number }>) => ({ ...prev, [job.id]: offset }))}
             departmentColor={dept.color}
           />

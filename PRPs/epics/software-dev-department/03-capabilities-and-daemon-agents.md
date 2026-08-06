@@ -9,7 +9,39 @@
 
 ## Goal
 
-Extend the `daemon/` backend server to support the Software Development department by registering specialized software engineering agents in `daemon/agents.json`, authoring daemon skill modules in `daemon/skills/software-dev/`, and binding GitHub/CloudRun MCP tools to software dev agent roles.
+Extend the `daemon/` backend server to support the Software Development
+department by registering specialized software engineering agents **in the
+`agent_fleet_config` Supabase table**, authoring daemon skill modules in
+`daemon/skills/software-dev/`, and binding GitHub/CloudRun MCP tools to
+software dev agent roles.
+
+> **⚠️ Corrected 2026-08-05 — `daemon/agents.json` is not the fleet.** This PRP
+> was written against an architecture superseded by the completed
+> `PRPs/completed/13-agent-fleet-supabase-config.md`. Since that PRP, the fleet's
+> source of truth is the **`agent_fleet_config` Supabase table**, edited from
+> Capabilities → Agents; `daemon/agents.json` is a **legacy fallback the daemon
+> reads only when the app is unreachable** (`daemon/README.md`, "Agent fleet").
+> `AGENTS.md` carried this same stale claim until the `autonomy-family-mode`
+> epic corrected it.
+>
+> The practical consequences for this PRP:
+> - **Agents are per-installation data, not repo content.** Committing three
+>   new agents to a JSON file in this repo would put them in the *fallback*,
+>   where a healthy installation never reads them. They must be created as
+>   `agent_fleet_config` rows — either through the Settings UI, or as a
+>   seed/migration if this epic wants them to exist out of the box.
+> - **`agent_fleet_config.mode` applies.** Per `autonomy-family-mode` PRP 06,
+>   a NULL `mode` means "every mode." Software-dev agents belong to the
+>   business catalog — decide deliberately whether they carry
+>   `mode: 'business'` (invisible in family mode) or NULL, and say why.
+> - **Tool binding is allowlist-gated.** `tools` entries are validated against
+>   the daemon's live allowlist (`unknownTools()`, `DAEMON_ALLOWLIST_IDS` in
+>   `daemon/src/agent/tools/index.ts`). Any new `github`/`cloudrun` MCP tool
+>   must be registered daemon-side **first**, or the agent write is rejected
+>   at the API with `tools desconocidas`.
+> - The skill modules under `daemon/skills/software-dev/` **are** real repo
+>   content and this section stands unchanged — that half of the PRP was
+>   always correct.
 
 ---
 

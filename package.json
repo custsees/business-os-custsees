@@ -10,8 +10,10 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "i18n:lint": "node scripts/i18n-lint.mjs",
     "validate:autonomy": "node scripts/validate-autonomy-catalog.mjs",
+    "verify:catalog-seam": "node --experimental-strip-types scripts/verify-catalog-seam.mjs",
     "desktop:dev": "BUSINESS_OS_DESKTOP_PORT=3000 tauri dev",
     "desktop:build": "tauri build --debug --no-bundle",
     "desktop:app": "tauri build --bundles app --no-sign",
@@ -84,6 +86,7 @@
     "@types/web-push": "^3.6.4",
     "postcss": "^8.4.0",
     "tailwindcss": "^4.1.18",
-    "typescript": "^5.7.0"
+    "typescript": "^5.7.0",
+    "vitest": "^4.1.10"
   }
 }

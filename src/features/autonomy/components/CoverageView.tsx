@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import type { DeckOverview } from '@/features/deck/types'
-import { getDepartments, getJobs } from '../data'
+import { useCatalog } from '../data/CatalogProvider'
 import { unevidencedLiveJobs } from '../lib/progress'
 import { useAutonomyState } from '../hooks/useAutonomyState'
 
@@ -19,6 +19,7 @@ function ProgressBar({ value, total, className = '' }: { value: number; total: n
 export function CoverageView() {
   const t = useTranslations('autonomy.coverage')
   const locale = useLocale() === 'en' ? 'en' : 'es'
+  const catalog = useCatalog()
   const { progress, stateByJobId, loading, error, canEdit } = useAutonomyState()
   const [overview, setOverview] = useState<DeckOverview | null>(null)
 
@@ -42,8 +43,8 @@ export function CoverageView() {
     return <div className="text-sm text-error p-4">{t('loadError', { error })}</div>
   }
 
-  const departments = getDepartments(locale)
-  const allJobs = getJobs(locale)
+  const departments = catalog.getDepartments(locale)
+  const allJobs = catalog.getJobs(locale)
   const unevidenced = unevidencedLiveJobs(allJobs, stateByJobId)
   const liveTotal = progress.live.evidenced + progress.live.selfReported
 

@@ -65,8 +65,8 @@ observatory: sessions/conversations/logs/timeline/map/recall/projects, see
 `docs/COMMAND-DECK.md`), `/capabilities` (Integrations/Skills/Agents/MCP/
 Automations/Credentials — where you configure the fleet, see
 `docs/CAPABILITIES.md`), `/board`, `/calendar`,
-`/autonomia` (board/map/coverage/skills — an org's workflow-automation
-progress board, see `docs/AUTONOMY-MAP.md`), `/draw3` (canvas),
+`/autonomia` (board/map/coverage/blueprints — a workflow-automation progress
+board, business or family mode, see `docs/AUTONOMY-MAP.md`), `/draw3` (canvas),
 `/segundo-cerebro` (Artificial Brain), `/finanzas`, `/settings`.
 `/command-center` redirects to `/chat?tab=live`; `/ops`, `/cron` and
 `/conversations` are legacy redirects into `/deck` or `/capabilities`
@@ -76,9 +76,14 @@ somewhere real.
 ## Reusing this repo across installations
 
 This repo is a **template/framework**, not a live installation — it should
-never carry a real client's secrets, Supabase project, or `agents.json`/
-`crons.json` (both git-ignored for exactly this reason). Every family/company
-gets its own fresh clone + own Supabase project; see
+never carry a real client's secrets or Supabase project. The agent fleet
+lives in that per-installation Supabase project's `agent_fleet_config` table
+(not in this repo at all, since PRP 13 — `daemon/agents.json` is a legacy
+fallback the daemon only reads when the app is unreachable, see
+`daemon/README.md`'s "Agent fleet" section), so it's isolated by installation
+the same way the rest of the database is. `crons.json` genuinely is
+per-installation disk state and stays git-ignored for that reason. Every
+family/company gets its own fresh clone + own Supabase project; see
 `docs/MULTI-DEPLOYMENT.md` for the full strategy (config-only vs. per-client
 repo, the per-installation checklist, and how to pull framework updates into
 an existing installation later) before standing up a new one.
@@ -112,7 +117,7 @@ an existing installation later) before standing up a new one.
    - Local events digest: `docs/LOCAL-EVENTS.md` — configure URLs/interests/location/
      kid ages in Capabilities → Integrations, a daily `events-scout` cron scrapes
      them (WebFetch) and pushes new nearby events to Telegram.
-   - Autonomy Map: `docs/AUTONOMY-MAP.md` — an organization's workflow automation progress board (requires enabling the `business` module in Settings).
+   - Autonomy Map: `docs/AUTONOMY-MAP.md` — a workflow automation progress board, business or family mode (requires enabling the `autonomy` module in Settings, mode picked there too).
 
 ## How YOU operate each module (API, not UI)
 
@@ -122,7 +127,7 @@ All server-to-server calls authenticate with `Authorization: Bearer $OPENCLAW_GA
 |---|---|
 | Create/update/query tasks | `POST /api/openclaw/action` with `{action: "create_task" \| "update_task" \| "query_tasks" \| "log_activity", ...}` (contract in `docs/AGENT-SERVER.md`). Task actions accept a `project` name to file the task under a board project — `docs/PROJECTS.md` |
 | Group tasks into a project | `POST /api/openclaw/action` with `{action: "create_project" \| "query_projects" \| "update_project", ...}` — projects are colored buckets on `/board` with an open/closed lifecycle; closing one unassigns its still-open tasks — `docs/PROJECTS.md` |
-| View/update autonomy progress | `POST /api/openclaw/action` with `{action: "query_jobs" \| "update_job_status" \| "link_job", ...}` — read from the catalog or mark a job live with an evidence link — `docs/AUTONOMY-MAP.md` |
+| View/update autonomy progress | `POST /api/openclaw/action` with `{action: "query_jobs" \| "update_job_status" \| "link_job" \| "query_blueprints", ...}` — read from the catalog, mark a job live with an evidence link (now including `tool`/`api` kinds), or list blueprints and which fleet agents declare them — `docs/AUTONOMY-MAP.md` |
 | Put something on the calendar | `python3 integrations/calendar/agent-event.py create --calendar primary --title ... --start ... --end ...` — NEVER write to Google directly; this pen updates Google + the local mirror in one move |
 | Record money in/out | `POST /api/finanzas` with `{action: "add_movement", movement: {...}}` (also `add_snapshot` for monthly closes, `add_recurring` for fixed charges) — `docs/FINANCES.md` |
 | Turn a statement PDF into ledger rows | Upload to `POST /api/finanzas/documents`, then work it with the `statement-ingestion` skill: claim + fetch, transcribe to markdown, `update_document`, `import_movements` (ALL of a document's rows in ONE call — the dedup ordinal is scoped to the call). Honest counts come back; report them verbatim — `docs/FINANCES.md` |
@@ -208,8 +213,11 @@ closes the other.
   token + Groq/ElevenLabs keys). Docker images build per `DEPLOY.md` but the full
   `docker compose up` has not been run on a clean VPS yet.
 - **Multi-agent epic** (`PRPs/completed/epics/multi-agent/`) is done: a declarative agent
-  fleet (`daemon/agents.json`, see `daemon/README.md`) with per-agent persona/
-  model/effort/tool-scoping/skills/delegation, and the app opens `/chat` to
+  fleet with per-agent persona/model/effort/tool-scoping/skills/delegation
+  (Supabase-backed `agent_fleet_config` since the completed `13-agent-fleet-
+  supabase-config` PRP — `daemon/agents.json` is a legacy fallback only, read
+  when the app is unreachable; see `daemon/README.md`'s "Agent fleet"
+  section), and the app opens `/chat` to
   `member`/`admin` with server-enforced per-role agent access
   (`src/lib/agent-access.ts`) and per-user conversation isolation. Verified via
   typecheck/build/tests and standalone scripts exercising the actual guard
@@ -241,7 +249,8 @@ closes the other.
 - **Autonomy MAP + Skills catalog** (`PRPs/completed/epics/autonomy-radial-map/`,
   `PRPs/completed/epics/autonomy-skills-catalog/`) are done — `/autonomia?view=map` (a
   two-state zoomable polar wheel over the same catalog, see `docs/AUTONOMY-MAP.md`) and
-  `/autonomia?view=skills` (the 78-skill catalog cross-referenced against fleet
+  `/autonomia?view=blueprints` (the 78-blueprint catalog — "skills" until
+  `agent-blueprint-taxonomy` PRP 02 renamed it — cross-referenced against fleet
   coverage). Both were implemented outside this repo's usual PRP loop; a follow-up
   `autonomy-map-hardening` epic (`PRPs/completed/epics/autonomy-map-hardening/`) found
   and fixed the resulting defects — a design-token family that resolved to nothing at
@@ -255,3 +264,91 @@ closes the other.
   having happened (wheel drag, dive/rise, both themes, both locales, mobile width, a
   genuine `member` session on either view) — everything here was verified by reading
   code, the compiled CSS/JS, and `git log`, not by opening a browser.
+- **Autonomy family mode epic** (`PRPs/completed/epics/autonomy-family-mode/`) is
+  done: `/autonomia` renders two fully independent, structurally complete catalogs
+  — business (7 departments, 165 jobs, 78 skills, unchanged) and family (7
+  departments, 84 jobs, 41 skills, ~1,500 bilingual prose fields, `npm run
+  validate:autonomy` reports 100% authored in both locales with the coverage gate
+  now wired into CI). The mode also reaches board state (`autonomy_job_state`/
+  `_events` gain a `catalog` column, each mode's progress independently scoped and
+  surviving a flip) and the daemon's fleet (`agent_fleet_config.mode` and each
+  cron's `mode` field, both nullable — the 3 agents and 5 crons running today are
+  carried into every mode via the "absent means every mode" rule, so flipping to
+  family does not deactivate a working installation). Found and fixed two real
+  defects along the way, beyond the epic's own scope: a `useAutonomyState` data-fetch
+  effect that would have gone stale on an in-place mode change (missing `catalog` in
+  its dependency array — the same class of bug the epic's own PRP flagged and asked
+  to be checked for), and a `POST /agents/reload` handler that refreshed the agent
+  registry but never told the cron scheduler to re-evaluate its already-loaded jobs
+  against the new mode. This AGENTS.md correction (the fleet has been Supabase-backed
+  since PRP 13, not `daemon/agents.json`) was itself a side finding from this epic's
+  discovery phase. What a live session could not verify: the full browser
+  click-through in either mode (both themes, both locales, mobile width — no browser
+  available in this environment, the same gap every prior autonomy-map epic hit); a
+  genuine second `member`-role session against the family board; the Tauri desktop
+  build for these surfaces; a live Supabase round-trip of the new `catalog` column and
+  the fleet mode filter (no Supabase project connected in this environment either);
+  and `docker compose up` on a clean VPS exercising PRP 06's daemon boot changes
+  (pre-existing gap, unchanged by this epic — if that verification happens, do it
+  after this epic lands). Family coverage today shows `local-events-finder` as
+  `planned` via the existing fuzzy-match mechanism with zero new fleet code, proving
+  the carry-over payoff is real; `statement-reader`/`budget-analyst` don't clear the
+  match-strength bar against their real counterparts and read `unfulfilled` — closing
+  that gap is a live-fleet edit (adding the id to an agent's `skills[]`), not a code
+  change, per the epic's own instruction not to weaken the matching rules.
+- **Agent taxonomy epic (`PRPs/completed/epics/agent-blueprint-taxonomy/`) is
+  done** (`docs/AGENT-TAXONOMY.md`): the autonomy catalog's `skills[]`
+  (really job titles like "Billing Manager") is now **`blueprints[]`**
+  everywhere — both catalogs, all four copy files, the app's types/
+  components/i18n, and the coverage library (renamed
+  `suggest-blueprint-coverage.ts`, and honesty-fixed: a fleet-inventory name
+  match used to count as "deployed" on its own; now every inventory match
+  caps at "planned", and the only two paths left to "deployed" are real
+  job-board evidence and an explicit `agent_fleet_config.blueprint_ids`
+  declaration). The 7 jobs that used to carry two skills each now have
+  exactly one owning blueprint, per `docs/AGENT-TAXONOMY.md` §10's decision
+  to reject an array fallback. PRP 03 shipped the explicit link itself:
+  `blueprint_ids text[]` (nullable, no backfill — same carry-over idiom as
+  `agent_fleet_config.mode`) plus a Settings → Agents checkbox picker
+  sourced from both catalogs (server-computed, not client-bundled — the
+  catalog JSON is ~600KB and has no reason to ship to `/settings`). Found and
+  fixed the identical `mode`-omitted-from-the-`.select()`-list bug
+  `blueprint_ids` was about to reintroduce (`daemon/README.md` now says so).
+  PRP 04 widened `autonomy_job_state.linked_kind` to `tool`/`api` and added a
+  daemon `query_blueprints` tool — the two new evidence kinds turned out to
+  need a genuinely new manual-entry section in `LinkPicker.tsx` rather than
+  two more enum values slotted into the existing picker, since neither an
+  MCP tool nor an API route has a fleet inventory to browse the way a
+  skill/agent/cron does. Also caught two smaller pre-existing issues while
+  widening the type: `AutonomyLinkedKind` is declared twice
+  (`types/index.ts` and `useAutonomyState.ts`, left as-is, not this epic's
+  scope to consolidate) and `BoardView.tsx` had its own hand-written,
+  narrower copy of the same type that `tsc` caught the moment the real one
+  widened. What a live session could not verify: the two migrations'
+  constraint/column changes against a real Supabase project (none reachable
+  from this environment — the standing gap every migration-bearing PRP here
+  has flagged), a live agent chat turn actually calling `query_blueprints`/
+  `link_job` with the new kinds, and the usual browser click-through (both
+  themes, both locales, mobile width) every autonomy epic has flagged since
+  the first one. Decided 2026-08-05, shipped the same day (PR #46, #47);
+  scaffolded alongside two follow-on epics under `PRPs/epics/`:
+  `agent-blueprint-hiring-flow/` (the "hire this blueprint" payoff, deliberately
+  split off to ship once the renamed vocabulary has settled in real use, 4
+  PRPs, not started — its dependency has shipped) and `board-teammates-rename/`
+  (the third "agent" collision — `public.agents`, the Kanban board's
+  AI-teammate roster, renamed to `board_teammates` — pure hygiene, no
+  urgency, 2 PRPs, not started). A
+  follow-up analysis pass on that third epic (2026-08-05, same day) found and
+  scoped in two more items: a fourth "agent" collision (a hand-maintained
+  `export interface Agent` in `src/types/database.ts`, renamed to
+  `BoardTeammate`) and the table's own `role text default 'agent'` column,
+  confirmed live in `TaskDetailPanel.tsx`'s `@mention` picker and renamed to
+  `title` rather than dropped. That same pass declined a full rename of the
+  7 dependent tables' FK columns (`agent_id` etc.) and adopting Supabase's
+  type codegen — both worth doing eventually, neither bundled in. It also
+  surfaced a genuinely open, unscoped question: no code path anywhere in the
+  app creates a `public.agents` row (only lookups by session_key/name/uuid),
+  and no seed data ships, so whether this table has real rows in any actual
+  installation is unknown — that answer decides a bigger follow-up (finish
+  the missing "create a teammate" UI, or reconsider the feature) that isn't
+  scoped into any epic yet. Noted here so none of it gets forgotten.

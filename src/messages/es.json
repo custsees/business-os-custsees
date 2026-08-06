@@ -1245,39 +1245,41 @@
     "nav": {
       "board": "Tablero",
       "coverage": "Cobertura",
-      "skills": "Skills",
+      "blueprints": "Blueprints",
       "map": "Mapa Radial"
     },
     "empty": {
       "board": "Aún no hay catálogo cargado. El tablero llega en una fase siguiente de este módulo.",
       "coverage": "Aún no hay datos de cobertura. El resumen de estado llega en una fase siguiente de este módulo.",
-      "skills": "Aún no hay skills del catálogo. Esta vista llega en una fase siguiente de este módulo.",
+      "blueprints": "Aún no hay blueprints del catálogo. Esta vista llega en una fase siguiente de este módulo.",
       "map": "Scroll o gesto de arrastre para hacer zoom y rotar el mapa."
     },
-    "skills": {
-      "title": "Catálogo de Skills",
-      "subtitle": "{count} skills canónicas que desbloquean capacidades de IA por departamento",
+    "blueprints": {
+      "title": "Catálogo de Blueprints",
+      "subtitle": "{count} blueprints canónicos que desbloquean capacidades de IA por departamento",
       "searchPlaceholder": "Buscar por nombre, descripción o prerrequisito…",
       "allDepartments": "Todos los departamentos",
       "requires": "Requiere",
-      "noResults": "No se encontraron skills con los filtros aplicados.",
+      "noResults": "No se encontraron blueprints con los filtros aplicados.",
       "generalCategory": "General / Cross-functional",
       "memberHint": "Como miembro ves el estado derivado de trabajos vinculados. Los detalles de la flota (qué agente, skill o cron implementa cada uno) requieren acceso de owner o admin.",
       "coverage": {
-        "statusDeployed": "En vivo",
-        "statusPlanned": "En desarrollo",
-        "statusUnfulfilled": "Sin implementar",
+        "statusFilled": "Cubierto",
+        "statusInProgress": "En progreso",
+        "statusOpen": "Abierto",
         "statusUnknown": "Sin datos de flota",
         "unknownHint": "No se pudo revisar la flota — puede estar implementado sin que esta vista lo sepa.",
-        "fulfilledBy": "Implementado por: {label}",
+        "filledBy": "Cubierto por: {label}",
         "allStatus": "Todos los estados",
-        "filterDeployed": "En vivo ({count})",
-        "filterPlanned": "En desarrollo ({count})",
-        "filterUnfulfilled": "Sin implementar ({count})"
+        "filterFilled": "Cubiertos ({count})",
+        "filterInProgress": "En progreso ({count})",
+        "filterOpen": "Abiertos ({count})",
+        "reportTitle": "Reporte de contratación",
+        "reportLine": "{total, plural, one {# posición} other {# posiciones}}: {filled} cubiertas, {inProgress} en progreso, {open} abiertas"
       },
       "drawer": {
         "unlocksJobs": "Desbloquea {count} trabajos en el catálogo",
-        "noJobsUnlocked": "Ningún trabajo del catálogo requiere directamente esta skill como dependencia.",
+        "noJobsUnlocked": "Ningún trabajo del catálogo requiere directamente este blueprint como dependencia.",
         "prerequisitesTitle": "Prerrequisitos y requisitos técnicos",
         "fulfillmentTitle": "Estado de implementación en la flota",
         "autonomyLevel": "Autonomía: {level}",
@@ -1285,12 +1287,9 @@
         "openInBoard": "Abrir y editar en el tablero",
         "editInCapabilities": "Gestionar en Capacidades",
         "viewOnMap": "Ver en el Mapa",
-        "closeLabel": "Cerrar panel de detalle"
+        "closeLabel": "Cerrar panel de detalle",
+        "hire": "Contratar este blueprint"
       }
-    },
-    "reservedMode": {
-      "title": "El modo Familia aún no está construido",
-      "body": "Este módulo corre hoy solo en modo Negocio. El modo Familia (departamentos del hogar sobre el mismo tablero) está reservado para una fase futura — cámbialo desde Settings → Módulos."
     },
     "coverage": {
       "title": "Progreso de automatización",
@@ -1326,13 +1325,21 @@
       "kind": {
         "skill": "Skills",
         "agent": "Agentes",
-        "cron": "Crons"
+        "cron": "Crons",
+        "tool": "Tool",
+        "api": "Ruta de API"
       },
       "stats": {
         "invocations": "{count, plural, one {# uso} other {# usos}}",
         "sessions": "{count, plural, one {# sesión} other {# sesiones}}",
         "lastRunStatus": "Última ejecución: {status}",
         "neverRun": "Nunca ejecutado"
+      },
+      "manual": {
+        "title": "Vincular otra cosa",
+        "refPlaceholder": "Nombre de la tool o ruta de API",
+        "labelPlaceholder": "Etiqueta amigable",
+        "submit": "Vincular"
       }
     },
     "board": {
@@ -1366,6 +1373,7 @@
         "live": "En vivo"
       },
       "searchPlaceholder": "Buscar trabajos…",
+      "noDepartments": "El catálogo activo no tiene departamentos configurados. Esto es un problema de datos, no un tablero vacío.",
       "alwaysOnBand": "Siempre activo · sin etapa",
       "ladderTitle": "De manual a autónomo",
       "now": "Ahora",
@@ -1377,14 +1385,14 @@
       "replaces": "Reemplaza a",
       "whatItDoes": "Qué hace",
       "whyStaysHuman": "Por qué sigue siendo humano",
-      "skillsOwnedByPerson": "Una persona es dueña de esto",
-      "skillsAssist": "Skills que asisten",
-      "skillsTitle": "Skills",
+      "blueprintOwnedByPerson": "Una persona es dueña de esto",
+      "blueprintAssist": "Blueprint que asiste",
+      "blueprintTitle": "Blueprint",
       "tools": "Herramientas",
       "howToRun": "Cómo ejecutarlo",
       "yourStatus": "Tu estado",
       "implementedBy": "Implementado por",
-      "notLinkedYet": "Aún no vinculado.",
+      "notLinkedYet": "Aún no vinculado a un skill, agente o cron.",
       "editLink": "Editar vínculo",
       "addLink": "Agregar vínculo",
       "viewInLibrary": "Ver en Librería",
@@ -1396,8 +1404,6 @@
       "yourNotes": "Tus notas",
       "notesPlaceholder": "Notas sobre el avance de este trabajo…",
       "noNotes": "Sin notas todavía.",
-      "implementedBy": "Implementado por",
-      "notLinkedYet": "Aún no vinculado a un skill, agente o cron.",
       "close": "Cerrar",
       "updateFailed": "No se pudo guardar el cambio",
       "projectStats": "Proyecto: {name} ({count} tareas abiertas)",
@@ -1409,19 +1415,27 @@
       "nextDepartment": "Departamento siguiente",
       "hintSky": "Haz clic en un departamento o arrastra para rotar la rueda",
       "hintFan": "Haz clic en un job para ver sus detalles, o en el centro para volver",
-      "noSkills": "Sin skills",
+      "noBlueprint": "Sin blueprint",
       "diveHint": "{name} — clic para desplegar",
       "dragHint": "{name} — clic para desplegar. Mantén presionado y arrastra para mover. Doble clic para restablecer.",
       "openJobHint": "{name} — clic para abrir. Mantén presionado y arrastra para mover. Doble clic para restablecer.",
-      "skillTooltip": "Skill: {name} ({id}) — clic para ver en el catálogo",
+      "blueprintTooltip": "Blueprint: {name} ({id}) — clic para ver en el catálogo",
       "backToSkyHint": "{name} — clic para volver a Vista General",
       "backLabel": "← Volver",
       "zoomIn": "Acercar / Desplegar",
       "zoomOut": "Alejar / Volver",
       "resetView": "Restablecer vista",
       "resetLabel": "Restablecer",
-      "knowledgeBaseLabel": "Base de Conocimiento",
-      "knowledgeBaseHint": "El punto de partida — cada departamento se apoya en esta base"
+      "knowledgeBase": {
+        "business": {
+          "label": "Base de Conocimiento",
+          "hint": "El punto de partida — cada departamento se apoya en esta base"
+        },
+        "family": {
+          "label": "Cerebro Artificial",
+          "hint": "El punto de partida — la memoria compartida en la que se apoya cada departamento del hogar"
+        }
+      }
     }
   },
   "cerebro": {
@@ -1857,6 +1871,7 @@
       "fieldEffort": "Esfuerzo",
       "fieldUnrestricted": "Sin restricción (todas las tools)",
       "fieldSkills": "Skills",
+      "fieldBlueprints": "Construido a partir de (blueprints)",
       "fieldDelegation": "Puede delegar a",
       "fieldVisibleToRoles": "Visible para",
       "roleOwner": "Dueño",
@@ -1872,14 +1887,29 @@
       "disabled": "Deshabilitado",
       "noToolsAllowed": "Ninguna",
       "noSkillsGranted": "Sin skills específicas",
+      "noBlueprintsGranted": "No declarado — la cobertura en /autonomia sigue siendo una sugerencia",
       "noDelegation": "No delega a otros agentes",
       "fieldModelNotInCatalog": "{id} (no está en el catálogo)",
       "modelCatalogUnavailable": "No se pudo cargar el catálogo de modelos — el daemon parece no estar disponible.",
       "newerModelAvailable": "{model} disponible",
+      "builtFromCount": "{count, plural, one {construido a partir de # blueprint} other {construido a partir de # blueprints}}",
       "catalogSummary": "{count} modelos · {newCount, plural, =0 {sin novedades} one {# nuevo detectado} other {# nuevos detectados}}",
       "discoveryUnavailable": "No se pudo consultar el catálogo de Anthropic — mostrando la lista curada.",
       "discoveryFailed": "El último intento de consultar Anthropic falló — mostrando lo curado y lo antes descubierto.",
-      "refreshModels": "Buscar modelos nuevos"
+      "refreshModels": "Buscar modelos nuevos",
+      "review": {
+        "title": "Revisar nueva contratación",
+        "subtitle": "Define modelo, esfuerzo y herramientas antes de activar.",
+        "blueprintContext": "Construido a partir del blueprint",
+        "ownedJobsTitle": "{count, plural, one {Desbloquea # trabajo en el catálogo} other {Desbloquea # trabajos en el catálogo}}",
+        "activate": "Activar",
+        "discard": "Eliminar borrador",
+        "discardConfirm": "¿Eliminar este borrador permanentemente?",
+        "discardConfirmYes": "Sí, eliminar",
+        "toastActivated": "Agente activado",
+        "toastDiscarded": "Borrador eliminado",
+        "backToList": "Volver a agentes"
+      }
     },
     "canvasShortcuts": {
       "title": "Atajos del Canvas",
@@ -1950,7 +1980,7 @@
       },
       "descriptions": {
         "finances": "Dinero del hogar: cuentas, movimientos, estados de cuenta y cierres mensuales.",
-        "autonomy": "El mapa de despliegue de IA por departamento — qué es manual, qué es asistido y qué corre solo. Pensado para negocios, no para el hogar."
+        "autonomy": "El mapa de despliegue de IA por departamento — qué es manual, qué es asistido y qué corre solo. Un tablero para el negocio, otro para el hogar."
       },
       "modes": {
         "family": "Familia",
@@ -1959,7 +1989,7 @@
       "fieldMode": "Modo",
       "fieldModeHint": {
         "finances": "Familia agrega estados de cuenta y balance. Negocio deja el registro simple.",
-        "autonomy": "Negocio muestra el tablero completo. Familia está reservado para una versión futura con departamentos del hogar."
+        "autonomy": "Negocio muestra el tablero de la empresa (7 departamentos, 165 procesos); Familia muestra el del hogar (7 departamentos, 84 procesos) — catálogos independientes, cada uno con su propio progreso. El cambio también activa/desactiva los agentes y automatizaciones que le corresponden a cada uno."
       },
       "fieldBaseCurrency": "Moneda base",
       "fieldBaseCurrencyHint": "La moneda en la que se calculan todos los totales, no solo cómo se muestran.",

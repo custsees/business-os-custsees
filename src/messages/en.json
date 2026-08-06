@@ -1245,39 +1245,41 @@
     "nav": {
       "board": "Board",
       "coverage": "Coverage",
-      "skills": "Skills",
+      "blueprints": "Blueprints",
       "map": "Radial Map"
     },
     "empty": {
       "board": "No catalog loaded yet. The board lands in a later phase of this module.",
       "coverage": "No coverage data yet. The status summary lands in a later phase of this module.",
-      "skills": "No catalog skills yet. This view lands in a later phase of this module.",
+      "blueprints": "No catalog blueprints yet. This view lands in a later phase of this module.",
       "map": "Scroll or drag to zoom and rotate the map."
     },
-    "skills": {
-      "title": "Skills Catalog",
-      "subtitle": "{count} canonical skills unlocking AI capabilities by department",
+    "blueprints": {
+      "title": "Blueprints Catalog",
+      "subtitle": "{count} canonical blueprints unlocking AI capabilities by department",
       "searchPlaceholder": "Search by name, description or prerequisite…",
       "allDepartments": "All departments",
       "requires": "Requires",
-      "noResults": "No skills matched your search criteria.",
+      "noResults": "No blueprints matched your search criteria.",
       "generalCategory": "General / Cross-functional",
       "memberHint": "As a member you see status derived from linked jobs. Fleet detail (which agent, skill, or cron implements each one) requires owner or admin access.",
       "coverage": {
-        "statusDeployed": "Deployed",
-        "statusPlanned": "Planned",
-        "statusUnfulfilled": "Unfulfilled",
+        "statusFilled": "Filled",
+        "statusInProgress": "In progress",
+        "statusOpen": "Open",
         "statusUnknown": "No fleet data",
         "unknownHint": "Fleet data unavailable — this may be implemented without this view seeing it.",
-        "fulfilledBy": "Implemented by: {label}",
+        "filledBy": "Filled by: {label}",
         "allStatus": "All status",
-        "filterDeployed": "Deployed ({count})",
-        "filterPlanned": "Planned ({count})",
-        "filterUnfulfilled": "Unfulfilled ({count})"
+        "filterFilled": "Filled ({count})",
+        "filterInProgress": "In progress ({count})",
+        "filterOpen": "Open ({count})",
+        "reportTitle": "Hiring report",
+        "reportLine": "{total, plural, one {# position} other {# positions}}: {filled} filled, {inProgress} in progress, {open} open"
       },
       "drawer": {
         "unlocksJobs": "Unlocks {count} jobs in catalog",
-        "noJobsUnlocked": "No catalog jobs currently require this skill as a direct dependency.",
+        "noJobsUnlocked": "No catalog jobs currently require this blueprint as a direct dependency.",
         "prerequisitesTitle": "Prerequisites & Technical Requirements",
         "fulfillmentTitle": "Fleet Implementation Status",
         "autonomyLevel": "Autonomy: {level}",
@@ -1285,12 +1287,9 @@
         "openInBoard": "Open & edit in board",
         "editInCapabilities": "Manage in Capabilities",
         "viewOnMap": "View on Map",
-        "closeLabel": "Close detail panel"
+        "closeLabel": "Close detail panel",
+        "hire": "Hire this blueprint"
       }
-    },
-    "reservedMode": {
-      "title": "Family mode isn't built yet",
-      "body": "This module runs in Business mode today. Family mode (household departments on the same board) is reserved for a future phase — switch it from Settings → Modules."
     },
     "coverage": {
       "title": "Automation progress",
@@ -1326,13 +1325,21 @@
       "kind": {
         "skill": "Skills",
         "agent": "Agents",
-        "cron": "Crons"
+        "cron": "Crons",
+        "tool": "Tool",
+        "api": "API route"
       },
       "stats": {
         "invocations": "{count, plural, one {# use} other {# uses}}",
         "sessions": "{count, plural, one {# session} other {# sessions}}",
         "lastRunStatus": "Last run: {status}",
         "neverRun": "Never run"
+      },
+      "manual": {
+        "title": "Link something else",
+        "refPlaceholder": "Tool name or API route",
+        "labelPlaceholder": "Friendly label",
+        "submit": "Link"
       }
     },
     "board": {
@@ -1366,6 +1373,7 @@
         "live": "Live"
       },
       "searchPlaceholder": "Search jobs…",
+      "noDepartments": "The active catalog has no departments configured. This is a data problem, not an empty board.",
       "alwaysOnBand": "Always on · no stage",
       "ladderTitle": "From manual to autonomous",
       "now": "Now",
@@ -1377,14 +1385,14 @@
       "replaces": "Replaces",
       "whatItDoes": "What it does",
       "whyStaysHuman": "Why it stays human",
-      "skillsOwnedByPerson": "A person owns this",
-      "skillsAssist": "Skills that assist",
-      "skillsTitle": "Skills",
+      "blueprintOwnedByPerson": "A person owns this",
+      "blueprintAssist": "Blueprint that assists",
+      "blueprintTitle": "Blueprint",
       "tools": "Tools",
       "howToRun": "How to run it",
       "yourStatus": "Your status",
       "implementedBy": "Implemented by",
-      "notLinkedYet": "Not linked yet.",
+      "notLinkedYet": "Not linked to a skill, agent, or cron yet.",
       "editLink": "Edit link",
       "addLink": "Add link",
       "viewInLibrary": "View in Library",
@@ -1396,8 +1404,6 @@
       "yourNotes": "Your notes",
       "notesPlaceholder": "Notes on this job's progress…",
       "noNotes": "No notes yet.",
-      "implementedBy": "Implemented by",
-      "notLinkedYet": "Not linked to a skill, agent, or cron yet.",
       "close": "Close",
       "updateFailed": "Could not save the change",
       "projectStats": "Project: {name} ({count} open tasks)",
@@ -1409,19 +1415,27 @@
       "nextDepartment": "Next department",
       "hintSky": "Click a department or drag to rotate the wheel",
       "hintFan": "Click a job to see its details, or the center to go back",
-      "noSkills": "No skills",
+      "noBlueprint": "No blueprint",
       "diveHint": "{name} — click to dive",
       "dragHint": "{name} — click to dive. Press and drag to move. Double-click to reset.",
       "openJobHint": "{name} — click to open. Press and drag to move. Double-click to reset.",
-      "skillTooltip": "Skill: {name} ({id}) — click to view in catalog",
+      "blueprintTooltip": "Blueprint: {name} ({id}) — click to view in catalog",
       "backToSkyHint": "{name} — click to return to Overview",
       "backLabel": "← Back",
       "zoomIn": "Zoom In / Dive",
       "zoomOut": "Zoom Out / Rise",
       "resetView": "Reset view",
       "resetLabel": "Reset",
-      "knowledgeBaseLabel": "Knowledge Base",
-      "knowledgeBaseHint": "The starting point — every department builds on this base"
+      "knowledgeBase": {
+        "business": {
+          "label": "Knowledge Base",
+          "hint": "The starting point — every department builds on this base"
+        },
+        "family": {
+          "label": "Artificial Brain",
+          "hint": "The starting point — the shared memory every household department builds on"
+        }
+      }
     }
   },
   "cerebro": {
@@ -1857,6 +1871,7 @@
       "fieldEffort": "Effort",
       "fieldUnrestricted": "Unrestricted (all tools)",
       "fieldSkills": "Skills",
+      "fieldBlueprints": "Built from (blueprints)",
       "fieldDelegation": "Can delegate to",
       "fieldVisibleToRoles": "Visible to",
       "roleOwner": "Owner",
@@ -1872,14 +1887,29 @@
       "disabled": "Disabled",
       "noToolsAllowed": "None",
       "noSkillsGranted": "No specific skills",
+      "noBlueprintsGranted": "Not declared — coverage on /autonomia stays a suggestion",
       "noDelegation": "Does not delegate to other agents",
       "fieldModelNotInCatalog": "{id} (not in the catalog)",
       "modelCatalogUnavailable": "Couldn't load the model catalog — the daemon appears to be unreachable.",
       "newerModelAvailable": "{model} available",
+      "builtFromCount": "{count, plural, one {built from # blueprint} other {built from # blueprints}}",
       "catalogSummary": "{count} models · {newCount, plural, =0 {nothing new} one {# new one detected} other {# new ones detected}}",
       "discoveryUnavailable": "Couldn't check Anthropic's catalog — showing the curated list.",
       "discoveryFailed": "The last check against Anthropic failed — showing curated + previously discovered.",
-      "refreshModels": "Check for new models"
+      "refreshModels": "Check for new models",
+      "review": {
+        "title": "Review new hire",
+        "subtitle": "Set model, effort, and tools before activating.",
+        "blueprintContext": "Built from blueprint",
+        "ownedJobsTitle": "{count, plural, one {Unlocks # job in the catalog} other {Unlocks # jobs in the catalog}}",
+        "activate": "Activate",
+        "discard": "Discard draft",
+        "discardConfirm": "Permanently delete this draft?",
+        "discardConfirmYes": "Yes, delete",
+        "toastActivated": "Agent activated",
+        "toastDiscarded": "Draft discarded",
+        "backToList": "Back to agents"
+      }
     },
     "canvasShortcuts": {
       "title": "Canvas Shortcuts",
@@ -1950,7 +1980,7 @@
       },
       "descriptions": {
         "finances": "Household money: accounts, movements, statements and monthly closes.",
-        "autonomy": "The AI rollout map by department — what's manual, what's assisted, what runs unattended. Built for businesses, not households."
+        "autonomy": "The AI rollout map by department — what's manual, what's assisted, what runs unattended. One board for the business, another for the household."
       },
       "modes": {
         "family": "Family",
@@ -1959,7 +1989,7 @@
       "fieldMode": "Mode",
       "fieldModeHint": {
         "finances": "Family adds statements and the balance sheet. Business keeps the plain ledger.",
-        "autonomy": "Business shows the full board. Family is reserved for a future household-departments version."
+        "autonomy": "Business shows the company board (7 departments, 165 processes); Family shows the household one (7 departments, 84 processes) — independent catalogs, each with its own progress. Flipping this also activates/deactivates the agents and automations that belong to each one."
       },
       "fieldBaseCurrency": "Base currency",
       "fieldBaseCurrencyHint": "The currency every total is calculated in — not just how amounts are displayed.",

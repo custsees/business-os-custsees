@@ -3,7 +3,8 @@ import { z } from 'zod'
 import { isOwnerOrAdmin } from '@/lib/role-auth'
 import { forwardToDaemon } from '@/lib/daemon-proxy'
 import { createServiceClient } from '@/lib/supabase/service'
-import { fetchToolAllowlist, invalidDelegateTargets, unknownTools } from '@/lib/agent-fleet-validation'
+import { fetchToolAllowlist, invalidDelegateTargets, unknownBlueprints, unknownTools } from '@/lib/agent-fleet-validation'
+import { buildCatalog } from '@/features/autonomy/data'
 
 // GET /api/settings/agents — rich agent-fleet detail (tools/skills/persona/
 // capabilities) for the Settings Agents tab. Owner/admin only — deliberately
@@ -23,7 +24,7 @@ export async function GET() {
   const supabase = createServiceClient()
   const { data: rows, error } = await supabase
     .from('agent_fleet_config')
-    .select('id, name, description, persona, model, effort, is_default, is_active, tools, skills, can_delegate_to, visible_to_roles, avatar, color')
+    .select('id, name, description, persona, model, effort, is_default, is_active, tools, skills, can_delegate_to, visible_to_roles, avatar, color, mode, blueprint_ids')
     .order('created_at', { ascending: true })
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 })
@@ -55,11 +56,28 @@ export async function GET() {
     effectiveAllowedTools: effectiveById.get(row.id as string) ?? [],
     avatar: (row.avatar as string | null) ?? undefined,
     color: (row.color as string | null) ?? undefined,
+    // null is meaningful here ("runs in every mode"), so it's preserved
+    // rather than coerced to undefined like avatar/color above.
+    mode: (row.mode as 'business' | 'family' | null) ?? null,
+    blueprintIds: (row.blueprint_ids as string[] | null) ?? null,
   }))
+
+  // Computed here, not asked of the daemon: the catalog is local JSON this
+  // app already owns (agent-blueprint-taxonomy PRP 03). Both modes are sent
+  // regardless of any single agent's own `mode` — the client picks which
+  // one(s) apply per agent being edited (null mode = union of both), same
+  // as unknownBlueprints() validates server-side above.
+  const blueprints = {
+    business: buildCatalog('business').getBlueprints().map((b) => ({ id: b.id, name: b.name })),
+    family: buildCatalog('family').getBlueprints().map((b) => ({ id: b.id, name: b.name })),
+  }
 
   return NextResponse.json({
     agents,
-    capabilities: configData?.capabilities ?? { tools: [], skills: [], agentIds: agents.map((a) => a.id) },
+    capabilities: {
+      ...(configData?.capabilities ?? { tools: [], skills: [], agentIds: agents.map((a) => a.id) }),
+      blueprints,
+    },
     models: configData?.models ?? [],
     efforts: configData?.efforts ?? [],
     discovery: configData?.discovery ?? { ran: false, error: null, fetchedAt: null, newCount: 0 },
@@ -79,6 +97,13 @@ const createAgentSchema = z.object({
   visibleToRoles: z.array(z.enum(['owner', 'admin', 'member'])).optional(),
   avatar: z.string().max(8).optional(),
   color: z.string().max(32).optional(),
+  /** Autonomy mode this agent belongs to. Omitted/null = every mode — see
+   * 20260804010000_agent_fleet_mode.sql's carry-over rule. */
+  mode: z.enum(['business', 'family']).nullable().optional(),
+  /** Catalog blueprint ids this agent is built from (agent-blueprint-
+   * taxonomy PRP 03). Omitted/null = not declared — coverage falls back to
+   * suggest-blueprint-coverage.ts's fuzzy match. */
+  blueprintIds: z.array(z.string()).nullable().optional(),
 })
 
 // POST /api/settings/agents — create a new agent. Never accepts `default` or
@@ -107,6 +132,10 @@ export async function POST(request: Request) {
   if (badTools.length > 0) {
     return NextResponse.json({ error: `tools desconocidas: ${badTools.join(', ')}` }, { status: 400 })
   }
+  const badBlueprints = unknownBlueprints(parsed.data.blueprintIds, parsed.data.mode)
+  if (badBlueprints.length > 0) {
+    return NextResponse.json({ error: `blueprints desconocidos: ${badBlueprints.join(', ')}` }, { status: 400 })
+  }
   const activeIds = new Set((activeRows.data ?? []).map((r) => r.id as string))
   const badDelegates = invalidDelegateTargets(parsed.data.id, parsed.data.canDelegateTo, activeIds)
   if (badDelegates.length > 0) {
@@ -126,6 +155,8 @@ export async function POST(request: Request) {
     visible_to_roles: parsed.data.visibleToRoles ?? ['owner', 'admin'],
     avatar: parsed.data.avatar,
     color: parsed.data.color,
+    mode: parsed.data.mode ?? null,
+    blueprint_ids: parsed.data.blueprintIds ?? null,
   })
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 400 })

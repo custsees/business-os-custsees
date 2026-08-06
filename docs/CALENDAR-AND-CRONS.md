@@ -129,10 +129,10 @@ read-only info — skills live on the agent, so change them there, not per-job.
 
 | Method | Purpose |
 |---|---|
-| `GET /schedule` | list jobs: `{ id, label?, prompt, schedule, next_run, last_run, last_result, status, telegram, agentId? }` + `tz` — `next_run`/`last_run` are **ISO 8601 strings**, not epoch-seconds; `telegram` is already normalized to a destination array (never the raw union) |
+| `GET /schedule` | list jobs: `{ id, label?, prompt, schedule, next_run, last_run, last_result, status, telegram, agentId?, mode? }` + `tz` — `next_run`/`last_run` are **ISO 8601 strings**, not epoch-seconds; `telegram` is already normalized to a destination array (never the raw union) |
 | `POST /schedule/:id/run` | run now |
 | `POST /schedule/:id/pause` / `.../resume` | pause / resume |
-| `POST /schedule` | create a job — body is the full job config (`id, schedule, prompt, label?, silent?, enabled?, model?, effort?, timeoutMs?, agentId?, telegram?`); `409` on a duplicate id, `400` on an invalid schedule/body (incl. a non-numeric Telegram `chatId` or non-positive `threadId`) |
+| `POST /schedule` | create a job — body is the full job config (`id, schedule, prompt, label?, silent?, enabled?, model?, effort?, timeoutMs?, agentId?, telegram?, mode?`); `409` on a duplicate id, `400` on an invalid schedule/body (incl. a non-numeric Telegram `chatId` or non-positive `threadId`) |
 | `PUT /schedule/:id` | edit a job — body is a partial patch; the id is immutable (a body with a different `id` is rejected with `400`) |
 | `DELETE /schedule/:id` | delete a job — stops it and removes it from `crons.json`; does **not** erase its run history (ids stay queryable even after deletion) |
 
@@ -143,6 +143,16 @@ dropped at the next boot.
 
 `tz` is the timezone the daemon interprets cron expressions in (`CRON_TZ` env on the daemon).
 The Cron Lens projects upcoming runs using that `tz`.
+
+`mode` (`'business' | 'family'`, optional — autonomy-family-mode PRP 06) scopes a job to one
+autonomy mode. Omitted ⇒ runs in every mode, which is why all 5 jobs shipped before this PRP
+carry no `mode` at all — the carry-over rule (`PRPs/completed/epics/autonomy-family-mode/README.md`
+§0.6). A mode-mismatched job is **skipped at schedule time**, never deleted or rewritten —
+its `crons.json` entry, pause state, and run history all survive a flip untouched. The
+scheduler re-syncs against the active mode right after `POST /agents/reload` (the same call
+the app already makes after any fleet mutation, now also made when Settings flips
+`autonomy.mode`), so a flip takes effect immediately instead of waiting for that one job's
+next edit.
 
 ### How cron runs show up in the app
 

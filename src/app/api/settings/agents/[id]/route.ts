@@ -3,7 +3,8 @@ import { z } from 'zod'
 import { isOwnerOrAdmin } from '@/lib/role-auth'
 import { forwardToDaemon } from '@/lib/daemon-proxy'
 import { createServiceClient } from '@/lib/supabase/service'
-import { fetchToolAllowlist, invalidDelegateTargets, unknownTools } from '@/lib/agent-fleet-validation'
+import { fetchToolAllowlist, invalidDelegateTargets, unknownBlueprints, unknownTools } from '@/lib/agent-fleet-validation'
+import { isDiscardableDraft } from '@/features/agents-admin/lib/hire'
 
 const patchAgentSchema = z.object({
   name: z.string().min(1).optional(),
@@ -13,6 +14,11 @@ const patchAgentSchema = z.object({
   effort: z.string().min(1).optional(),
   /** Solo `true` es aceptado — no hay forma directa de "quitar" el default, solo asignarlo a otro. */
   default: z.literal(true).optional(),
+  /** Solo `true` es aceptado — para desactivar existe DELETE (soft-disable).
+   * agent-blueprint-hiring-flow PRP 02: antes de esto, PATCH no tenía forma
+   * de volver a activar un agente — un borrador de contratación (is_active:
+   * false desde PRP 01) no tenía cómo salir de ese estado. */
+  isActive: z.literal(true).optional(),
   tools: z.array(z.string()).nullable().optional(),
   skills: z.array(z.string()).nullable().optional(),
   canDelegateTo: z.array(z.string()).nullable().optional(),
@@ -20,6 +26,13 @@ const patchAgentSchema = z.object({
   /** `null` explicitly clears back to the derived fallback; omit to leave unchanged. */
   avatar: z.string().max(8).nullable().optional(),
   color: z.string().max(32).nullable().optional(),
+  /** `null` explicitly means "runs in every mode" (the carry-over rule in
+   * 20260804010000_agent_fleet_mode.sql); omit to leave unchanged. */
+  mode: z.enum(['business', 'family']).nullable().optional(),
+  /** Catalog blueprint ids this agent is built from (agent-blueprint-
+   * taxonomy PRP 03). `null` clears back to "not declared"; omit to leave
+   * unchanged. */
+  blueprintIds: z.array(z.string()).nullable().optional(),
 })
 
 // PATCH /api/settings/agents/:id — partial patch, straight to Supabase
@@ -51,6 +64,20 @@ export async function PATCH(
       return NextResponse.json({ error: `tools desconocidas: ${badTools.join(', ')}` }, { status: 400 })
     }
   }
+  if ('blueprintIds' in parsed.data) {
+    // Validate against the mode this row will have post-update: the mode
+    // in this same payload if it's being changed, otherwise the row's
+    // current, already-stored mode.
+    let effectiveMode = parsed.data.mode
+    if (effectiveMode === undefined) {
+      const { data: row } = await supabase.from('agent_fleet_config').select('mode').eq('id', id).maybeSingle()
+      effectiveMode = (row?.mode as 'business' | 'family' | null) ?? null
+    }
+    const badBlueprints = unknownBlueprints(parsed.data.blueprintIds, effectiveMode)
+    if (badBlueprints.length > 0) {
+      return NextResponse.json({ error: `blueprints desconocidos: ${badBlueprints.join(', ')}` }, { status: 400 })
+    }
+  }
   if ('canDelegateTo' in parsed.data) {
     const { data: activeRows } = await supabase.from('agent_fleet_config').select('id').eq('is_active', true)
     const activeIds = new Set((activeRows ?? []).map((r) => r.id as string))
@@ -77,12 +104,17 @@ export async function PATCH(
   if (parsed.data.model !== undefined) updates.model = parsed.data.model
   if (parsed.data.effort !== undefined) updates.effort = parsed.data.effort
   if (parsed.data.default !== undefined) updates.is_default = parsed.data.default
+  if (parsed.data.isActive !== undefined) updates.is_active = parsed.data.isActive
   if ('tools' in parsed.data) updates.tools = parsed.data.tools
   if ('skills' in parsed.data) updates.skills = parsed.data.skills
   if ('canDelegateTo' in parsed.data) updates.can_delegate_to = parsed.data.canDelegateTo ?? []
   if (parsed.data.visibleToRoles !== undefined) updates.visible_to_roles = parsed.data.visibleToRoles
   if ('avatar' in parsed.data) updates.avatar = parsed.data.avatar
   if ('color' in parsed.data) updates.color = parsed.data.color
+  // `in` rather than `!== undefined`: an explicit null must reach the column
+  // to clear a mode back to "every mode", same as avatar/color above.
+  if ('mode' in parsed.data) updates.mode = parsed.data.mode
+  if ('blueprintIds' in parsed.data) updates.blueprint_ids = parsed.data.blueprintIds
 
   if (Object.keys(updates).length === 0) {
     return NextResponse.json({ error: 'No fields to update' }, { status: 400 })
@@ -100,8 +132,24 @@ export async function PATCH(
 // DELETE /api/settings/agents/:id — soft-disable (is_active = false), never
 // a hard delete (PRP 13): keeps run-bus/cron/canDelegateTo references intact.
 // Refuses to disable the current default — same guard as un-setting one.
+//
+// `?hard=true` (agent-blueprint-hiring-flow PRP 02) is the one exception:
+// discarding a hire that was never activated. Today's `DELETE` is a no-op
+// on a draft (it's already is_active: false) that looks like success while
+// leaving the row behind forever — a genuine hard-delete path is needed, but
+// only one that is structurally incapable of reaching a real, previously-
+// live agent. See isDiscardableDraft() for the predicate 02-review-screen.md
+// specifies; this route adds one more belt-and-braces check beyond it (zero
+// chat_sessions rows) because the specified predicate alone is not actually
+// airtight — a real agent manually soft-deleted via this same route while it
+// still carried blueprint_ids ends up in the identical
+// (is_active=false, is_default=false, blueprint_ids non-empty) shape as a
+// genuine draft, and the written predicate can't tell the two apart. That
+// gap is real but the reachable UI path to `hard=true` only exists on PRP
+// 02's own review screen, immediately after a hire — it is not exposed as a
+// general "discard any disabled agent" action anywhere else.
 export async function DELETE(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   if (!(await isOwnerOrAdmin())) {
@@ -109,6 +157,42 @@ export async function DELETE(
   }
   const { id } = await params
   const supabase = createServiceClient()
+  const hard = new URL(req.url).searchParams.get('hard') === 'true'
+
+  if (hard) {
+    const { data: row } = await supabase
+      .from('agent_fleet_config')
+      .select('is_default, is_active, blueprint_ids')
+      .eq('id', id)
+      .maybeSingle()
+    const discardable = isDiscardableDraft({
+      isActive: (row?.is_active as boolean | undefined) ?? false,
+      isDefault: (row?.is_default as boolean | undefined) ?? false,
+      blueprintIds: (row?.blueprint_ids as string[] | null | undefined) ?? null,
+    })
+    if (!discardable) {
+      return NextResponse.json(
+        { error: 'Solo se puede eliminar permanentemente un borrador de contratación nunca activado' },
+        { status: 400 },
+      )
+    }
+    const { count } = await supabase
+      .from('chat_sessions')
+      .select('id', { count: 'exact', head: true })
+      .eq('agent_id', id)
+    if ((count ?? 0) > 0) {
+      return NextResponse.json(
+        { error: 'Este agente ya tiene sesiones de chat — no se puede eliminar permanentemente' },
+        { status: 400 },
+      )
+    }
+    const { error } = await supabase.from('agent_fleet_config').delete().eq('id', id)
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 400 })
+    }
+    await forwardToDaemon('/agents/reload', { method: 'POST' }).catch(() => {})
+    return NextResponse.json({ ok: true })
+  }
 
   const { data: row } = await supabase.from('agent_fleet_config').select('is_default').eq('id', id).maybeSingle()
   if (row?.is_default) {

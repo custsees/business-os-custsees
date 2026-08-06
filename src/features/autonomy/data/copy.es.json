@@ -54,7 +54,7 @@
     "Judgment": "Una decisión reñida con un costo real en cualquier dirección — el tipo de llamada donde la respuesta correcta depende de contexto que un agente no tiene y no puede pedir.",
     "Taste": "Que algo se sienta bien es una lectura que hace una persona, no un puntaje que calcula un modelo. El patrón se puede generar; que aterrice o no sigue siendo una decisión humana."
   },
-  "skills": {
+  "blueprints": {
     "icp-strategist": {
       "name": "Estratega de ICP",
       "description": "Revisa el historial de ventas ganadas y perdidas y convierte el patrón en un perfil de cliente ideal por vertical, redactado con la estructura suficiente para que otros agentes lo usen directamente.",

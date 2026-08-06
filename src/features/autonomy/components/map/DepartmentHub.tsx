@@ -1,7 +1,6 @@
 import { useState, useRef } from 'react'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import type { Department, Job } from '../../data'
-import { getSkill } from '../../data'
 import { getMapNodeTheme } from './map-theme'
 import { polarToCartesian } from './useMapEngine'
 
@@ -9,20 +8,21 @@ interface DepartmentHubProps {
   department: Department
   jobs: Job[]
   index: number
+  /** Live department count (autonomy-family-mode PRP 02) — replaces the
+   * hardcoded 7 the hub's angular step used to assume. */
+  deptCount: number
   wheelA: number
   onDive: (index: number) => void
   onSelectJob?: (jobId: string) => void
 }
 
-const W_STEP = 360 / 7
 const R_ROOT = 310
 const D = 410
 const SPAN = 110 * (Math.PI / 180)
 
-export function DepartmentHub({ department, jobs, index, wheelA, onDive, onSelectJob }: DepartmentHubProps) {
-  const rawLocale = useLocale()
-  const locale = rawLocale === 'en' ? 'en' : 'es'
+export function DepartmentHub({ department, jobs, index, deptCount, wheelA, onDive, onSelectJob }: DepartmentHubProps) {
   const tMap = useTranslations('autonomy.map')
+  const W_STEP = 360 / deptCount
 
   const [labelOffset, setLabelOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 })
   const isDraggingRef = useRef(false)
@@ -150,7 +150,7 @@ export function DepartmentHub({ department, jobs, index, wheelA, onDive, onSelec
           const [jx, jy] = polarToCartesian(rJob, jobA)
           
           const theme = getMapNodeTheme(job.autonomy)
-          const skillNames = job.skills?.map(s => getSkill(s, locale)?.name || s).join(', ') || tMap('noSkills')
+          const blueprintName = job.blueprint_name ?? tMap('noBlueprint')
 
           return (
             <div 
@@ -173,7 +173,7 @@ export function DepartmentHub({ department, jobs, index, wheelA, onDive, onSelec
                 opacity: theme.opacity,
                 boxShadow: `0 0 8px ${department.color}`,
               }}
-              title={`${job.group} → ${job.name} (Skills: ${skillNames})`}
+              title={`${job.group} → ${job.name} (${blueprintName})`}
             />
           )
         })}

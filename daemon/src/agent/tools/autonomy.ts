@@ -46,16 +46,29 @@ export const updateJobStatusTool = tool(
 
 export const linkJobTool = tool(
   'link_job',
-  'Vincula o desvincula un job de un artefacto de la flota (agente, skill o cron) que lo implementa.',
+  'Vincula o desvincula un job de un artefacto de la flota (agente, skill, cron, tool o ruta de API) que lo implementa.',
   {
     jobId: z.string().describe('ID del job'),
     link: z.object({
-      kind: z.enum(['skill', 'agent', 'cron']),
-      ref: z.string().describe('Nombre del skill o ID del agente/cron'),
+      // 'tool'/'api' agregados en agent-blueprint-taxonomy PRP 04 -- sin
+      // inventario de flota que los respalde (a diferencia de skill/agent/
+      // cron), se aceptan tal cual se los pase el agente.
+      kind: z.enum(['skill', 'agent', 'cron', 'tool', 'api']),
+      ref: z.string().describe('Nombre del skill/tool, ID del agente/cron, o la ruta de API'),
       label: z.string().describe('Etiqueta amigable a mostrar (ej. "Agente HR" o "Skill Reclutamiento")'),
     }).optional(),
     unlink: z.boolean().optional().describe('Si true, elimina el vínculo actual'),
   },
   async (args) => action({ action: 'link_job', ...args }),
   { annotations: { title: 'Link job to artifact' } },
+)
+
+export const queryBlueprintsTool = tool(
+  'query_blueprints',
+  'Busca blueprints (posiciones/roles) en el catalogo de autonomia. Retorna que jobs posee cada uno y que agentes de la flota lo declaran (agent_fleet_config.blueprint_ids).',
+  {
+    department: z.string().optional().describe('Filtrar por departamento'),
+  },
+  async (args) => action({ action: 'query_blueprints', ...args }),
+  { annotations: { title: 'Query agent blueprints' } },
 )

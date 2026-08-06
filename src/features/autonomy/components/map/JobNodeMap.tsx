@@ -1,7 +1,7 @@
 import { useRef } from 'react'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { getJobIcon } from '../../lib/icon-registry'
-import { type Job, getSkill } from '../../data'
+import type { Job } from '../../data'
 import { getMapNodeTheme } from './map-theme'
 import { polarToCartesian } from './useMapEngine'
 
@@ -15,7 +15,7 @@ interface JobNodeMapProps {
   scaleA?: number
   dragOffset?: { x: number; y: number }
   onSelect: (jobId: string) => void
-  onSelectSkill?: (skillId: string) => void
+  onSelectBlueprint?: (blueprintId: string) => void
   onDragOffsetChange?: (offset: { x: number; y: number }) => void
   departmentColor: string
 }
@@ -30,12 +30,10 @@ export function JobNodeMap({
   scaleA = 1,
   dragOffset,
   onSelect,
-  onSelectSkill,
+  onSelectBlueprint,
   onDragOffsetChange,
   departmentColor,
 }: JobNodeMapProps) {
-  const rawLocale = useLocale()
-  const locale = rawLocale === 'en' ? 'en' : 'es'
   const tMap = useTranslations('autonomy.map')
   const Icon = getJobIcon(job.icon)
   const theme = getMapNodeTheme(job.autonomy)
@@ -144,43 +142,39 @@ export function JobNodeMap({
         {job.name}
       </div>
 
-      {/* Skill Branches */}
-      {isSelected && job.skills && job.skills.length > 0 && (
-        <div className="pointer-events-auto absolute left-1/2 top-1/2 h-0 w-0">
-          {job.skills.map((skillId, idx) => {
-            const skillObj = getSkill(skillId, locale)
-            const skillName = skillObj ? skillObj.name : skillId
-
-            // Sprout skills in an arc above the node
-            const total = job.skills.length
-            const sproutA = total > 1 ? (-90 + (idx / (total - 1)) * 180) * (Math.PI / 180) : -Math.PI / 2
-            const [sx, sy] = polarToCartesian(65, sproutA)
-            return (
-              <div key={skillId} className="absolute left-0 top-0">
-                {/* Branch line */}
-                <svg className="pointer-events-none absolute left-0 top-0 overflow-visible">
-                  <line x1={0} y1={0} x2={sx} y2={sy} stroke={departmentColor} strokeWidth={2} strokeOpacity={0.8} />
-                </svg>
-                {/* Skill dot */}
-                <div 
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    onSelectSkill?.(skillId)
-                  }}
-                  className="group/skill absolute flex items-center cursor-pointer rounded-full border border-background shadow-md transition-transform hover:scale-125 z-30"
-                  style={{
-                    width: 12,
-                    height: 12,
-                    backgroundColor: departmentColor,
-                    transform: `translate(calc(${sx}px - 6px), calc(${sy}px - 6px))`,
-                  }}
-                  title={tMap('skillTooltip', { name: skillName, id: skillId })}
-                />
-              </div>
-            )
-          })}
-        </div>
-      )}
+      {/* Blueprint Branch — at most one now that a job owns a single
+          blueprint (agent-blueprint-taxonomy PRP 01/02, was a 0/1/2-length
+          skills[] array sprouting an arc of dots). Sprouts straight up,
+          matching the single-item case the old arc math already collapsed
+          to (`total > 1 ? ... : -Math.PI / 2`). */}
+      {isSelected && job.blueprint && (() => {
+        const [sx, sy] = polarToCartesian(65, -Math.PI / 2)
+        return (
+          <div className="pointer-events-auto absolute left-1/2 top-1/2 h-0 w-0">
+            <div className="absolute left-0 top-0">
+              {/* Branch line */}
+              <svg className="pointer-events-none absolute left-0 top-0 overflow-visible">
+                <line x1={0} y1={0} x2={sx} y2={sy} stroke={departmentColor} strokeWidth={2} strokeOpacity={0.8} />
+              </svg>
+              {/* Blueprint dot */}
+              <div
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onSelectBlueprint?.(job.blueprint!)
+                }}
+                className="group/blueprint absolute flex items-center cursor-pointer rounded-full border border-background shadow-md transition-transform hover:scale-125 z-30"
+                style={{
+                  width: 12,
+                  height: 12,
+                  backgroundColor: departmentColor,
+                  transform: `translate(calc(${sx}px - 6px), calc(${sy}px - 6px))`,
+                }}
+                title={tMap('blueprintTooltip', { name: job.blueprint_name ?? job.blueprint, id: job.blueprint })}
+              />
+            </div>
+          </div>
+        )
+      })()}
     </div>
   )
 }

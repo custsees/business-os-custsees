@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { Star, Wrench, Zap, Bot, Sparkles } from 'lucide-react'
+import { Star, Wrench, Zap, Bot, Sparkles, Blocks } from 'lucide-react'
 import type { AgentDetail } from '../hooks/useAgentFleet'
 import { AgentAvatar } from '@/shared/components/AgentAvatar'
 
@@ -64,6 +64,12 @@ export function AgentCard({ agent, onOpen, delay, recommendedModelName }: AgentC
           <div className="flex items-center gap-1">
             <Zap className="size-3 text-primary" aria-hidden="true" />
             <span>{agent.skills.length} skills</span>
+          </div>
+        )}
+        {agent.blueprintIds && agent.blueprintIds.length > 0 && (
+          <div className="flex items-center gap-1">
+            <Blocks className="size-3 text-primary" aria-hidden="true" />
+            <span>{t('builtFromCount', { count: agent.blueprintIds.length })}</span>
           </div>
         )}
         {agent.canDelegateTo && agent.canDelegateTo.length > 0 && (

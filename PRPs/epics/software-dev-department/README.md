@@ -1,8 +1,41 @@
 # EPIC: Software Development Department (`software-dev`)
 
-> **Status:** Proposed Blueprint  
+> **Status:** Proposed Blueprint — ⚠️ **needs a revision pass before execution**  
 > **Target Release:** Business OS v2.4  
-> **Prerequisites:** Autonomy Map Epic (`PRPs/completed/epics/autonomy-map/`), Multi-Agent Epic (`PRPs/completed/epics/multi-agent/`), Capabilities Hub (`PRPs/25-capabilities-hub.md`)
+> **Prerequisites:** Autonomy Map Epic (`PRPs/completed/epics/autonomy-map/`), Multi-Agent Epic (`PRPs/completed/epics/multi-agent/`), Capabilities Hub (`PRPs/completed/25-capabilities-hub.md`), **`PRPs/completed/epics/agent-blueprint-taxonomy/` (shipped 2026-08-05 — PRPs 01–02 here still need rebasing onto its blueprint vocabulary, see below)**
+
+---
+
+## ⚠️ Pre-flight audit findings (2026-08-05)
+
+These PRPs were authored at `85c02bd`, **before** the `autonomy-family-mode`
+epic merged (`b6f0580`), and describe a codebase that has since moved. An
+audit against the real files found four issues. Each is annotated in place in
+the PRP it affects; summarized here so nobody starts without seeing them.
+
+| # | Issue | Where | Severity |
+|---|---|---|---|
+| 1 | **The dynamic N-department radial engine is already built** — `autonomy-family-mode` PRP 02 replaced the hardcoded 7. PRP 01 §3 proposes re-deriving it under different variable names; applying it would be a pure rename with regression risk. | PRP 01 §3 | Obsolete — do not implement |
+| 2 | **The 4 always-on jobs invert the meaning of `always_on`.** In this catalog it means "stays human forever," not "runs continuously" — all 28 always-on jobs in each existing catalog are `manual` with empty `skills[]`. Cron-driven sentinels violate 2 of the validator's 3 always-on rules. | PRP 02 | Redesign required |
+| 3 | **The validator is never mentioned in any of the 4 PRPs**, but `BUSINESS_EXPECTED` freezes `departments/jobs/skills/byDepartment/byAutonomy/byPresentation/deptAutonomy`, and CI runs it with `AUTONOMY_REQUIRE_FULL_COVERAGE=1`. Adding this department fails all of it. | PRPs 01, 02 | Blocker |
+| 4 | **`daemon/agents.json` is not the fleet** — it's a legacy fallback since the completed PRP 13; the source of truth is the `agent_fleet_config` Supabase table. Agents committed to the JSON file would live somewhere a healthy installation never reads. | PRP 03 | Wrong architecture |
+
+## Sequencing: `agent-blueprint-taxonomy` shipped first (2026-08-05)
+
+That epic renamed the catalog's `skills[]` → `blueprints[]` and
+`jobs[].skills[]` → a scalar `blueprint`, across the same `catalog.json`,
+`copy.es.json`, `copy.en.json` and validator this epic edits. Neither epic
+referenced the other when written — see
+`PRPs/completed/epics/agent-blueprint-taxonomy/README.md` for the full epic.
+
+Authoring this epic's content before that rename shipped would have meant
+migrating 90 skills instead of 78, and this epic's fresh content getting
+rewritten weeks after it landed. Now that the taxonomy has shipped, **PRPs
+01–02 below must be rebased onto blueprint vocabulary before they run** —
+`catalog.json`'s `jobs[].skills[]` is `jobs[].blueprint` (a single value, not
+an array) and the top-level array is `blueprints[]`, not `skills[]`. Neither
+PRP's own text has been rewritten for this yet; whoever picks this epic up
+needs to reconcile them against the real, current schema first.
 
 ---
 

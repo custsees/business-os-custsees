@@ -2,8 +2,11 @@
 /node_modules
 /.pnp
 .pnp.js
+# npm is the package manager in use (CI's setup-node cache: npm needs
+# package-lock.json committed to key its cache — see .github/workflows/ci.yml).
+# yarn.lock/pnpm-lock.yaml stay ignored so the wrong tool never sneaks a
+# second lockfile in.
 yarn.lock
-package-lock.json
 pnpm-lock.yaml
 
 # Testing

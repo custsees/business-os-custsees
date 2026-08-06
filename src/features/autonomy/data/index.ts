@@ -1,15 +1,21 @@
 import catalogJson from './catalog.json'
 import copyEs from './copy.es.json'
 import copyEn from './copy.en.json'
+import familyCatalogJson from './catalog.family.json'
+import familyCopyEs from './copy.family.es.json'
+import familyCopyEn from './copy.family.en.json'
+import type { AutonomyMode } from '@/lib/modules'
 
 /**
- * Canonical job data layer (autonomy-map epic, PRP 02). Everything downstream
- * reads through this module. No framework imports here on purpose — this is
- * pure data + accessors, safe to import from the app, the validator script,
- * or a future daemon tool alike.
+ * Canonical job data layer (autonomy-map epic, PRP 02; catalog-seam PRP 01 of
+ * the autonomy-family-mode epic). Everything downstream reads through
+ * `buildCatalog(mode)` (or `useCatalog()` client-side, `getActiveCatalog()`
+ * server-side — see CatalogProvider.tsx / server.ts). No framework imports
+ * here on purpose — this is pure data + accessors, safe to import from the
+ * app, the validator script, or a future daemon tool alike.
  *
- * Schema and invariants: PRPs/epics/autonomy-map/README.md §3 /
- * PRPs/epics/autonomy-map/02-canonical-data-layer.md.
+ * Schema and invariants: PRPs/completed/epics/autonomy-map/README.md §3 /
+ * PRPs/completed/epics/autonomy-map/02-canonical-data-layer.md.
  */
 
 export type Autonomy = 'manual' | 'assisted' | 'autonomous'
@@ -30,7 +36,7 @@ export interface Stage {
   sub: string
 }
 
-export interface Skill {
+export interface Blueprint {
   id: string
   name: string
   description: string
@@ -54,8 +60,9 @@ export interface Job {
   why_it_stays_human: string
   ladder: { manual: string; assisted: string; autonomous: string }
   current_rung: Autonomy
-  skills: string[]
-  skill_names: string[]
+  /** The single owning blueprint id, or null for always_on jobs (agent-blueprint-taxonomy PRP 01/02 — was a 0/1/2-length skills[] array). */
+  blueprint: string | null
+  blueprint_name: string | null
   tools: string[]
   how_to_run: string
 }
@@ -63,10 +70,18 @@ export interface Job {
 export interface CatalogCounts {
   departments: number
   jobs: number
-  skills: number
+  blueprints: number
   byAutonomy: Record<Autonomy, number>
   byPresentation: Record<Presentation, number>
   byDepartment: Record<string, number>
+}
+
+export interface JobFilter {
+  /** Omitted ⇒ BOTH staged and always_on. Never silently defaults to one. */
+  presentation?: Presentation
+  autonomy?: Autonomy
+  wave?: 1 | 2 | 3 | 4
+  department?: string
 }
 
 // ---- raw shapes (structure-only; prose lives in copy.*.json) ----
@@ -81,7 +96,7 @@ interface RawJob {
   stage: string | null
   presentation: Presentation
   archetype: string | null
-  skills: string[]
+  blueprint: string | null
   tools: string[]
 }
 
@@ -90,7 +105,7 @@ interface RawCatalog {
   stages: { wave: 1 | 2 | 3 | 4 }[]
   departments: { id: string; color: string }[]
   archetypes: string[]
-  skills: string[]
+  blueprints: string[]
   jobs: RawJob[]
 }
 
@@ -103,7 +118,7 @@ interface JobCopy {
   how_to_run: string
 }
 
-interface SkillCopy {
+interface BlueprintCopy {
   name: string
   description: string
   requires: string
@@ -113,14 +128,8 @@ interface LocaleCopy {
   departments: Record<string, { name: string; sub: string }>
   stages: Record<string, { name: string; sub: string }>
   archetypes: Record<string, string>
-  skills: Record<string, SkillCopy>
+  blueprints: Record<string, BlueprintCopy>
   jobs: Record<string, JobCopy>
-}
-
-const catalog = catalogJson as RawCatalog
-const COPY: Record<Locale, LocaleCopy> = {
-  es: copyEs as LocaleCopy,
-  en: copyEn as LocaleCopy,
 }
 
 const OTHER_LOCALE: Record<Locale, Locale> = { es: 'en', en: 'es' }
@@ -133,153 +142,221 @@ function resolveString(value: string | undefined, fallback: string | undefined, 
   return missingMarker
 }
 
-// ---- accessors ----
+/**
+ * One typed accessor surface over one loaded catalog+copy pair. Every
+ * accessor keeps the exact name and signature the pre-seam singleton had —
+ * call sites migrate from `getDepartments(locale)` to
+ * `catalog.getDepartments(locale)`, nothing more.
+ */
+export interface Catalog {
+  /** Which catalog this is — read by state-scoping (autonomy-family-mode PRP 05). */
+  readonly mode: AutonomyMode
+  getDepartments(locale?: Locale): Department[]
+  getStages(locale?: Locale): Stage[]
+  getBlueprint(id: string, locale?: Locale): Blueprint | undefined
+  getBlueprints(locale?: Locale): Blueprint[]
+  getJobsByBlueprint(blueprintId: string, locale?: Locale): Job[]
+  getBlueprintDepartment(blueprintId: string, locale?: Locale): Department | undefined
+  getJobs(locale?: Locale, filter?: JobFilter): Job[]
+  getJob(id: string, locale?: Locale): Job | undefined
+  getJobsByDepartment(departmentId: string, locale?: Locale, filter?: Omit<JobFilter, 'department'>): Job[]
+  getCounts(): CatalogCounts
+}
 
-export function getDepartments(locale: Locale = 'es'): Department[] {
-  const copy = COPY[locale]
-  const other = COPY[OTHER_LOCALE[locale]]
-  return catalog.departments.map((d) => {
-    const c = copy.departments[d.id]
-    const oc = other.departments[d.id]
+interface CatalogSource {
+  catalog: RawCatalog
+  copy: Record<Locale, LocaleCopy>
+}
+
+const businessSource = (): CatalogSource => ({
+  catalog: catalogJson as RawCatalog,
+  copy: { es: copyEs as LocaleCopy, en: copyEn as LocaleCopy },
+})
+
+/**
+ * Family mode's own catalog (autonomy-family-mode PRP 03): 7 departments,
+ * 84 jobs, ~40 skills — structurally complete, prose authored in PRP 04.
+ */
+const familySource = (): CatalogSource => ({
+  catalog: familyCatalogJson as RawCatalog,
+  copy: { es: familyCopyEs as LocaleCopy, en: familyCopyEn as LocaleCopy },
+})
+
+const SOURCES: Record<AutonomyMode, () => CatalogSource> = {
+  business: businessSource,
+  family: familySource,
+}
+
+function buildCatalogImpl(mode: AutonomyMode): Catalog {
+  const { catalog, copy: COPY } = SOURCES[mode]()
+
+  function buildBlueprint(id: string, locale: Locale): Blueprint {
+    const copy = COPY[locale]
+    const other = COPY[OTHER_LOCALE[locale]]
+    const c = copy.blueprints[id]
+    const oc = other.blueprints[id]
     return {
-      id: d.id,
-      color: d.color,
-      name: resolveString(c?.name, oc?.name, `[${d.id}]`),
-      sub: resolveString(c?.sub, oc?.sub, ''),
+      id,
+      name: resolveString(c?.name, oc?.name, `[${id}]`),
+      description: resolveString(c?.description, oc?.description, '[missing]'),
+      requires: resolveString(c?.requires, oc?.requires, ''),
     }
-  })
-}
+  }
 
-export function getStages(locale: Locale = 'es'): Stage[] {
-  const copy = COPY[locale]
-  const other = COPY[OTHER_LOCALE[locale]]
-  return catalog.stages.map((s) => {
-    const key = String(s.wave)
-    const c = copy.stages[key]
-    const oc = other.stages[key]
+  function buildJob(raw: RawJob, locale: Locale): Job {
+    const copy = COPY[locale]
+    const other = COPY[OTHER_LOCALE[locale]]
+    const c = copy.jobs[raw.id]
+    const oc = other.jobs[raw.id]
+    const emptyLadder = { manual: '', assisted: '', autonomous: '' }
     return {
-      wave: s.wave,
-      name: resolveString(c?.name, oc?.name, `[stage ${s.wave}]`),
-      sub: resolveString(c?.sub, oc?.sub, ''),
+      id: raw.id,
+      department: raw.department,
+      group: raw.group,
+      name: resolveString(c?.name, oc?.name, `[${raw.id}]`),
+      icon: raw.icon,
+      autonomy: raw.autonomy,
+      wave: raw.wave,
+      stage: raw.stage,
+      presentation: raw.presentation,
+      archetype: raw.archetype,
+      what_it_does: resolveString(c?.what_it_does, oc?.what_it_does, '[missing]'),
+      // always_on jobs carry empty replaces/ladder/how_to_run by invariant —
+      // never sourced from copy even if a translator accidentally fills them.
+      replaces: raw.presentation === 'always_on' ? '' : resolveString(c?.replaces, oc?.replaces, '[missing]'),
+      why_it_stays_human:
+        raw.presentation === 'always_on'
+          ? resolveString(
+              copy.archetypes[raw.archetype ?? ''],
+              other.archetypes[raw.archetype ?? ''],
+              '[missing]',
+            )
+          : raw.autonomy === 'manual'
+            ? resolveString(c?.why_it_stays_human, oc?.why_it_stays_human, '[missing]')
+            : '',
+      ladder: raw.presentation === 'always_on' ? emptyLadder : (c?.ladder ?? oc?.ladder ?? emptyLadder),
+      current_rung: raw.autonomy,
+      blueprint: raw.blueprint,
+      blueprint_name: raw.blueprint ? buildBlueprint(raw.blueprint, locale).name : null,
+      tools: raw.tools,
+      how_to_run: raw.presentation === 'always_on' ? '' : resolveString(c?.how_to_run, oc?.how_to_run, '[missing]'),
     }
-  })
-}
+  }
 
-function buildSkill(id: string, locale: Locale): Skill {
-  const copy = COPY[locale]
-  const other = COPY[OTHER_LOCALE[locale]]
-  const c = copy.skills[id]
-  const oc = other.skills[id]
+  function getDepartments(locale: Locale = 'es'): Department[] {
+    const copy = COPY[locale]
+    const other = COPY[OTHER_LOCALE[locale]]
+    return catalog.departments.map((d) => {
+      const c = copy.departments[d.id]
+      const oc = other.departments[d.id]
+      return {
+        id: d.id,
+        color: d.color,
+        name: resolveString(c?.name, oc?.name, `[${d.id}]`),
+        sub: resolveString(c?.sub, oc?.sub, ''),
+      }
+    })
+  }
+
+  function getStages(locale: Locale = 'es'): Stage[] {
+    const copy = COPY[locale]
+    const other = COPY[OTHER_LOCALE[locale]]
+    return catalog.stages.map((s) => {
+      const key = String(s.wave)
+      const c = copy.stages[key]
+      const oc = other.stages[key]
+      return {
+        wave: s.wave,
+        name: resolveString(c?.name, oc?.name, `[stage ${s.wave}]`),
+        sub: resolveString(c?.sub, oc?.sub, ''),
+      }
+    })
+  }
+
+  function getBlueprint(id: string, locale: Locale = 'es'): Blueprint | undefined {
+    if (!catalog.blueprints.includes(id)) return undefined
+    return buildBlueprint(id, locale)
+  }
+
+  function getBlueprints(locale: Locale = 'es'): Blueprint[] {
+    return catalog.blueprints.map((id) => buildBlueprint(id, locale))
+  }
+
+  function getJobsByBlueprint(blueprintId: string, locale: Locale = 'es'): Job[] {
+    return catalog.jobs
+      .filter((j) => j.blueprint === blueprintId)
+      .map((j) => buildJob(j, locale))
+  }
+
+  function getBlueprintDepartment(blueprintId: string, locale: Locale = 'es'): Department | undefined {
+    const job = catalog.jobs.find((j) => j.blueprint === blueprintId)
+    if (!job) return undefined
+    return getDepartments(locale).find((d) => d.id === job.department)
+  }
+
+  function getJobs(locale: Locale = 'es', filter: JobFilter = {}): Job[] {
+    return catalog.jobs
+      .filter((j) => filter.presentation === undefined || j.presentation === filter.presentation)
+      .filter((j) => filter.autonomy === undefined || j.autonomy === filter.autonomy)
+      .filter((j) => filter.wave === undefined || j.wave === filter.wave)
+      .filter((j) => filter.department === undefined || j.department === filter.department)
+      .map((j) => buildJob(j, locale))
+  }
+
+  function getJob(id: string, locale: Locale = 'es'): Job | undefined {
+    const raw = catalog.jobs.find((j) => j.id === id)
+    return raw ? buildJob(raw, locale) : undefined
+  }
+
+  function getJobsByDepartment(departmentId: string, locale: Locale = 'es', filter: Omit<JobFilter, 'department'> = {}): Job[] {
+    return getJobs(locale, { ...filter, department: departmentId })
+  }
+
+  function getCounts(): CatalogCounts {
+    const byAutonomy: Record<Autonomy, number> = { manual: 0, assisted: 0, autonomous: 0 }
+    const byPresentation: Record<Presentation, number> = { staged: 0, always_on: 0 }
+    const byDepartment: Record<string, number> = {}
+    for (const j of catalog.jobs) {
+      byAutonomy[j.autonomy]++
+      byPresentation[j.presentation]++
+      byDepartment[j.department] = (byDepartment[j.department] ?? 0) + 1
+    }
+    return {
+      departments: catalog.departments.length,
+      jobs: catalog.jobs.length,
+      blueprints: catalog.blueprints.length,
+      byAutonomy,
+      byPresentation,
+      byDepartment,
+    }
+  }
+
   return {
-    id,
-    name: resolveString(c?.name, oc?.name, `[${id}]`),
-    description: resolveString(c?.description, oc?.description, '[missing]'),
-    requires: resolveString(c?.requires, oc?.requires, ''),
+    mode,
+    getDepartments,
+    getStages,
+    getBlueprint,
+    getBlueprints,
+    getJobsByBlueprint,
+    getBlueprintDepartment,
+    getJobs,
+    getJob,
+    getJobsByDepartment,
+    getCounts,
   }
 }
 
-export function getSkill(id: string, locale: Locale = 'es'): Skill | undefined {
-  if (!catalog.skills.includes(id)) return undefined
-  return buildSkill(id, locale)
-}
+const catalogCache = new Map<AutonomyMode, Catalog>()
 
-export function getSkills(locale: Locale = 'es'): Skill[] {
-  return catalog.skills.map((id) => buildSkill(id, locale))
-}
-
-export function getJobsBySkill(skillId: string, locale: Locale = 'es'): Job[] {
-  return catalog.jobs
-    .filter((j) => j.skills.includes(skillId))
-    .map((j) => buildJob(j, locale))
-}
-
-export function getSkillDepartment(skillId: string, locale: Locale = 'es'): Department | undefined {
-  const job = catalog.jobs.find((j) => j.skills.includes(skillId))
-  if (!job) return undefined
-  return getDepartments(locale).find((d) => d.id === job.department)
-}
-
-function buildJob(raw: RawJob, locale: Locale): Job {
-  const copy = COPY[locale]
-  const other = COPY[OTHER_LOCALE[locale]]
-  const c = copy.jobs[raw.id]
-  const oc = other.jobs[raw.id]
-  const emptyLadder = { manual: '', assisted: '', autonomous: '' }
-  return {
-    id: raw.id,
-    department: raw.department,
-    group: raw.group,
-    name: resolveString(c?.name, oc?.name, `[${raw.id}]`),
-    icon: raw.icon,
-    autonomy: raw.autonomy,
-    wave: raw.wave,
-    stage: raw.stage,
-    presentation: raw.presentation,
-    archetype: raw.archetype,
-    what_it_does: resolveString(c?.what_it_does, oc?.what_it_does, '[missing]'),
-    // always_on jobs carry empty replaces/ladder/how_to_run by invariant —
-    // never sourced from copy even if a translator accidentally fills them.
-    replaces: raw.presentation === 'always_on' ? '' : resolveString(c?.replaces, oc?.replaces, '[missing]'),
-    why_it_stays_human:
-      raw.presentation === 'always_on'
-        ? resolveString(
-            copy.archetypes[raw.archetype ?? ''],
-            other.archetypes[raw.archetype ?? ''],
-            '[missing]',
-          )
-        : raw.autonomy === 'manual'
-          ? resolveString(c?.why_it_stays_human, oc?.why_it_stays_human, '[missing]')
-          : '',
-    ladder: raw.presentation === 'always_on' ? emptyLadder : (c?.ladder ?? oc?.ladder ?? emptyLadder),
-    current_rung: raw.autonomy,
-    skills: raw.skills,
-    skill_names: raw.skills.map((id) => buildSkill(id, locale).name),
-    tools: raw.tools,
-    how_to_run: raw.presentation === 'always_on' ? '' : resolveString(c?.how_to_run, oc?.how_to_run, '[missing]'),
+/** Both modes are static JSON with no I/O — memoized per mode so repeated
+ * calls (every render, every request) don't re-run the buildJob closures. */
+export function buildCatalog(mode: AutonomyMode): Catalog {
+  let built = catalogCache.get(mode)
+  if (!built) {
+    built = buildCatalogImpl(mode)
+    catalogCache.set(mode, built)
   }
+  return built
 }
 
-export interface JobFilter {
-  /** Omitted ⇒ BOTH staged and always_on. Never silently defaults to one. */
-  presentation?: Presentation
-  autonomy?: Autonomy
-  wave?: 1 | 2 | 3 | 4
-  department?: string
-}
 
-export function getJobs(locale: Locale = 'es', filter: JobFilter = {}): Job[] {
-  return catalog.jobs
-    .filter((j) => filter.presentation === undefined || j.presentation === filter.presentation)
-    .filter((j) => filter.autonomy === undefined || j.autonomy === filter.autonomy)
-    .filter((j) => filter.wave === undefined || j.wave === filter.wave)
-    .filter((j) => filter.department === undefined || j.department === filter.department)
-    .map((j) => buildJob(j, locale))
-}
-
-export function getJob(id: string, locale: Locale = 'es'): Job | undefined {
-  const raw = catalog.jobs.find((j) => j.id === id)
-  return raw ? buildJob(raw, locale) : undefined
-}
-
-export function getJobsByDepartment(departmentId: string, locale: Locale = 'es', filter: Omit<JobFilter, 'department'> = {}): Job[] {
-  return getJobs(locale, { ...filter, department: departmentId })
-}
-
-export function getCounts(): CatalogCounts {
-  const byAutonomy: Record<Autonomy, number> = { manual: 0, assisted: 0, autonomous: 0 }
-  const byPresentation: Record<Presentation, number> = { staged: 0, always_on: 0 }
-  const byDepartment: Record<string, number> = {}
-  for (const j of catalog.jobs) {
-    byAutonomy[j.autonomy]++
-    byPresentation[j.presentation]++
-    byDepartment[j.department] = (byDepartment[j.department] ?? 0) + 1
-  }
-  return {
-    departments: catalog.departments.length,
-    jobs: catalog.jobs.length,
-    skills: catalog.skills.length,
-    byAutonomy,
-    byPresentation,
-    byDepartment,
-  }
-}

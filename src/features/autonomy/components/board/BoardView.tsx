@@ -3,10 +3,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useToast } from '@/shared/components/toast'
-import { getDepartments, getJobsByDepartment, getJob } from '../../data'
+import { useCatalog } from '../../data/CatalogProvider'
 import { buildBoardModel } from '../../lib/board-model'
 import { useAutonomyParams } from '../../hooks/useAutonomyParams'
-import { useAutonomyState } from '../../hooks/useAutonomyState'
+import { useAutonomyState, type AutonomyLinkedKind } from '../../hooks/useAutonomyState'
 import { DepartmentTabs } from './DepartmentTabs'
 import { Headline } from './Headline'
 import { Legend } from './Legend'
@@ -21,10 +21,14 @@ import { JobDrawer } from './JobDrawer'
 export function BoardView() {
   const t = useTranslations('autonomy.board')
   const locale = useLocale() === 'en' ? 'en' : 'es'
+  const catalog = useCatalog()
   const toast = useToast()
   const { dept, job: jobParam, setParams } = useAutonomyParams()
-  const departments = useMemo(() => getDepartments(locale), [locale])
-  const activeDeptId = dept && departments.some((d) => d.id === dept) ? dept : (departments[0]?.id ?? 'sales')
+  const departments = useMemo(() => catalog.getDepartments(locale), [catalog, locale])
+  // No hardcoded department fallback (autonomy-family-mode PRP 02) — an
+  // empty `departments` is a catalog data bug, not a state a business id
+  // should paper over. Rendered as an explicit empty state below instead.
+  const activeDeptId = dept && departments.some((d) => d.id === dept) ? dept : (departments[0]?.id ?? '')
 
   const [query, setQuery] = useState('')
   const [openJobId, setOpenJobId] = useState<string | null>(null)
@@ -34,23 +38,23 @@ export function BoardView() {
   // different board makes no sense once the grid underneath it changes.
   useEffect(() => setOpenJobId(null), [activeDeptId])
 
-  const model = useMemo(() => buildBoardModel(activeDeptId, locale), [activeDeptId, locale])
+  const model = useMemo(() => buildBoardModel(catalog, activeDeptId, locale), [catalog, activeDeptId, locale])
 
   const dimmedIds = useMemo(() => {
     const q = query.trim().toLowerCase()
     if (!q) return null
-    const jobs = getJobsByDepartment(activeDeptId, locale)
+    const jobs = catalog.getJobsByDepartment(activeDeptId, locale)
     const matching = new Set(
       jobs
         .filter((j) => `${j.name} ${j.what_it_does} ${j.group}`.toLowerCase().includes(q))
         .map((j) => j.id),
     )
     return new Set(jobs.filter((j) => !matching.has(j.id)).map((j) => j.id))
-  }, [query, activeDeptId, locale])
+  }, [catalog, query, activeDeptId, locale])
 
   // Deep link: ?job= restores the drawer, degrading silently if the id is
   // stale (reference §5.3 — a bad bookmark should land on the board).
-  const drawerJob = jobParam ? getJob(jobParam, locale) : undefined
+  const drawerJob = jobParam ? catalog.getJob(jobParam, locale) : undefined
   const drawerDept = drawerJob ? departments.find((d) => d.id === drawerJob.department) : undefined
 
   function openDrawer(jobId: string) {
@@ -84,7 +88,7 @@ export function BoardView() {
     }
   }
 
-  async function handleSetLink(link: { kind: 'skill' | 'agent' | 'cron'; ref: string; label: string }) {
+  async function handleSetLink(link: { kind: AutonomyLinkedKind; ref: string; label: string }) {
     if (!drawerJob) return
     try {
       await setLink(drawerJob.id, link)
@@ -100,6 +104,14 @@ export function BoardView() {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('updateFailed'))
     }
+  }
+
+  if (departments.length === 0) {
+    return (
+      <div className="flex h-full min-h-[320px] items-center justify-center rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">
+        {t('noDepartments')}
+      </div>
+    )
   }
 
   return (

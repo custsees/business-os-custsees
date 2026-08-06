@@ -1,14 +1,16 @@
 #!/usr/bin/env node
-// Autonomy-map epic (PRP 02) — catalog validator. Runnable node script, not a
+// Autonomy-map epic (PRP 02) — catalog validator, parameterized per catalog
+// since autonomy-family-mode PRP 03. Runnable node script, not a
 // test-framework suite: the app half of this repo has no test runner (see
 // epic README "Testing gap"), so this gives the reference's §3 invariants and
 // verified totals real teeth without picking a framework this epic isn't
-// entitled to choose. Two passes:
-//   1. The real catalog (src/features/autonomy/data/*.json) against every
-//      invariant and every fixture count from PRPs/epics/autonomy-map/README.md §3.
+// entitled to choose. Three passes:
+//   1. Every catalog in CATALOGS (below) against every invariant and its own
+//      frozen EXPECTED counts.
 //   2. Six negative fixtures (scripts/fixtures/autonomy-invalid/) that must
-//      each fail with a message naming the specific job id and rule.
-// Exits non-zero on any failure, in either pass.
+//      each fail with a message naming the specific job id and rule — run
+//      once, not per catalog (they are catalog-agnostic).
+// Exits non-zero on any failure, in any pass, for any catalog.
 
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
@@ -20,15 +22,37 @@ const DATA_DIR = join(ROOT, 'src/features/autonomy/data')
 const FIXTURES_DIR = join(__dirname, 'fixtures/autonomy-invalid')
 const SOURCE_PATH = join(ROOT, 'docs/skilltree-reference/skilltree-reference/skilltree_jobs_canonical.json')
 
+// icon-registry.ts is TS; importing it from this .mjs script would need the
+// same --experimental-strip-types dance as verify-catalog-seam.mjs for one
+// array. Duplicated here instead, with icon-registry.ts named as the source
+// of truth — keep the two in sync when either changes (autonomy-family-mode
+// PRP 03).
+const ICON_REGISTRY_KEYS = new Set([
+  'AlertTriangle', 'ArrowRightCircle', 'BadgeCheck', 'BadgeDollarSign', 'BarChart3', 'BookUser',
+  'Building2', 'CalendarClock', 'Captions', 'CircleDollarSign', 'ClipboardList', 'Database',
+  'DollarSign', 'FileBarChart', 'FileEdit', 'FileScan', 'FileSearch', 'FileText', 'FlaskConical',
+  'Gauge', 'Globe', 'Globe2', 'Handshake', 'Heart', 'HelpCircle', 'Image', 'Inbox', 'LayoutDashboard',
+  'LayoutTemplate', 'ListChecks', 'Magnet', 'Mail', 'Megaphone', 'MessageCircle', 'MessageSquare',
+  'PenLine', 'Phone', 'Plug', 'Presentation', 'Radar', 'Receipt', 'RefreshCw', 'Repeat', 'Rocket',
+  'RotateCw', 'Scale', 'Search', 'Send', 'Settings2', 'Share2', 'ShieldCheck', 'ShieldQuestion',
+  'Sparkles', 'Target', 'TrendingDown', 'TrendingUp', 'UploadCloud', 'UserPlus', 'UserSearch',
+  'Users', 'Users2', 'Video', 'Wallet', 'Waypoints', 'Workflow', 'Zap',
+  'Home', 'Utensils', 'ShoppingCart', 'Baby', 'Dog', 'HeartPulse', 'Pill', 'Stethoscope',
+  'GraduationCap', 'Car', 'Plane', 'Luggage', 'Wrench', 'Trash2', 'Shirt', 'Bed', 'Lightbulb',
+  'Thermometer', 'PiggyBank', 'KeyRound',
+  'Apple', 'Backpack', 'BookOpen', 'CalendarDays', 'ClipboardCheck', 'Gift', 'HardDrive',
+  'Package', 'PawPrint', 'ScrollText', 'Smartphone', 'Snowflake', 'Syringe',
+])
+
 function loadJson(path) {
   return JSON.parse(readFileSync(path, 'utf8'))
 }
 
 // ---- reference §3 verified totals + chart-spec §8 per-department x autonomy ----
-const EXPECTED = {
+const BUSINESS_EXPECTED = {
   departments: 7,
   jobs: 165,
-  skills: 78,
+  blueprints: 78,
   byAutonomy: { autonomous: 94, assisted: 35, manual: 36 },
   byPresentation: { staged: 137, always_on: 28 },
   byDepartment: {
@@ -47,6 +71,49 @@ const EXPECTED = {
   },
 }
 
+// Frozen from the authored data (autonomy-family-mode PRP 03) — a regression
+// guard, not a target: catches an accidental job/skill deletion later, so it
+// was written down after catalog.family.json was final, not guessed before.
+const FAMILY_EXPECTED = {
+  departments: 7,
+  jobs: 84,
+  blueprints: 41,
+  byAutonomy: { autonomous: 30, assisted: 20, manual: 34 },
+  byPresentation: { staged: 56, always_on: 28 },
+  byDepartment: {
+    home: 12, money: 12, food: 12, health: 12, care: 12, time: 12, records: 12,
+  },
+  alwaysOnPerDepartment: 4,
+  deptAutonomy: {
+    home: { autonomous: 4, assisted: 3, manual: 5 },
+    money: { autonomous: 5, assisted: 2, manual: 5 },
+    food: { autonomous: 4, assisted: 3, manual: 5 },
+    health: { autonomous: 4, assisted: 3, manual: 5 },
+    care: { autonomous: 3, assisted: 4, manual: 5 },
+    time: { autonomous: 5, assisted: 3, manual: 4 },
+    records: { autonomous: 5, assisted: 2, manual: 5 },
+  },
+}
+
+const CATALOGS = [
+  {
+    id: 'business',
+    catalog: 'catalog.json',
+    copy: { es: 'copy.es.json', en: 'copy.en.json' },
+    expected: BUSINESS_EXPECTED,
+    provenanceSource: SOURCE_PATH,
+  },
+  {
+    id: 'family',
+    catalog: 'catalog.family.json',
+    copy: { es: 'copy.family.es.json', en: 'copy.family.en.json' },
+    expected: FAMILY_EXPECTED,
+    // D9 (autonomy-family-mode README §0.3) — no SkillTree source to have
+    // copied from; family content is original by construction.
+    provenanceSource: null,
+  },
+]
+
 /**
  * Structural + cross-locale invariant checks (reference §3, invariants 1-5).
  * Pure function: {catalog, copyByLocale} -> Issue[]. Used both against the
@@ -55,7 +122,7 @@ const EXPECTED = {
 export function validateCatalog(catalog, copyByLocale) {
   const issues = []
   const jobIds = new Set()
-  const skillSet = new Set(catalog.skills)
+  const blueprintSet = new Set(catalog.blueprints)
 
   for (const job of catalog.jobs) {
     if (jobIds.has(job.id)) {
@@ -80,15 +147,20 @@ export function validateCatalog(catalog, copyByLocale) {
       if (!job.archetype) {
         issues.push({ rule: 'always-on-archetype', message: `${job.id}: always_on job must have a non-null archetype` })
       }
-      if (job.skills && job.skills.length > 0) {
-        issues.push({ rule: 'always-on-nonempty-skills', message: `${job.id}: always_on job must have empty skills[], got [${job.skills.join(', ')}]` })
+      if (job.blueprint) {
+        issues.push({ rule: 'always-on-nonempty-blueprint', message: `${job.id}: always_on job must have a null blueprint, got '${job.blueprint}'` })
       }
     }
 
-    for (const skillId of job.skills ?? []) {
-      if (!skillSet.has(skillId)) {
-        issues.push({ rule: 'unresolved-skill-id', message: `${job.id}: references unknown skill id '${skillId}'` })
-      }
+    if (job.blueprint && !blueprintSet.has(job.blueprint)) {
+      issues.push({ rule: 'unresolved-blueprint-id', message: `${job.id}: references unknown blueprint id '${job.blueprint}'` })
+    }
+
+    // autonomy-family-mode PRP 02/03: a job icon not in the registry
+    // silently renders Circle — the same class of invisible bug as the
+    // grey-department one. Fixtures have no `icon` field, so skip there.
+    if (job.icon !== undefined && !ICON_REGISTRY_KEYS.has(job.icon)) {
+      issues.push({ rule: 'unresolved-icon', message: `${job.id}: icon '${job.icon}' is not in lib/icon-registry.ts` })
     }
   }
 
@@ -141,7 +213,7 @@ function computeCounts(catalog) {
   return { byAutonomy, byPresentation, byDepartment, alwaysOnByDepartment, deptAutonomy }
 }
 
-function checkCounts(catalog) {
+function checkCounts(catalog, EXPECTED) {
   const errs = []
   const c = computeCounts(catalog)
 
@@ -151,8 +223,8 @@ function checkCounts(catalog) {
   if (catalog.jobs.length !== EXPECTED.jobs) {
     errs.push(`jobs: expected ${EXPECTED.jobs}, got ${catalog.jobs.length}`)
   }
-  if (catalog.skills.length !== EXPECTED.skills) {
-    errs.push(`skills: expected ${EXPECTED.skills}, got ${catalog.skills.length}`)
+  if (catalog.blueprints.length !== EXPECTED.blueprints) {
+    errs.push(`blueprints: expected ${EXPECTED.blueprints}, got ${catalog.blueprints.length}`)
   }
   for (const key of ['autonomous', 'assisted', 'manual']) {
     if (c.byAutonomy[key] !== EXPECTED.byAutonomy[key]) {
@@ -182,11 +254,18 @@ function checkCounts(catalog) {
   return errs
 }
 
-const PLACEHOLDER_MARKERS = ['[content pending — PRP 03]', '[contenido pendiente — PRP 03]']
+// Business's placeholders are stamped "PRP 03" (the old autonomy-map epic's
+// content PRP); family's are stamped "PRP 04" (this epic's content PRP,
+// autonomy-family-mode README's PRP table). Both are recognised so either
+// catalog's coverage report is meaningful regardless of which one still has
+// pending prose.
+const PLACEHOLDER_MARKERS = [
+  '[content pending — PRP 03]', '[contenido pendiente — PRP 03]',
+  '[content pending — PRP 04]', '[contenido pendiente — PRP 04]',
+]
 
-/** A job/skill counts as "covered" once its content is real prose, not the
- * PRP 02 placeholder — existence alone is meaningless once every job has an
- * entry (PRP 02 seeded en with placeholders for all 165). */
+/** A job/skill counts as "covered" once its content is real prose, not a
+ * placeholder — existence alone is meaningless once every job has an entry. */
 function isPlaceholder(value) {
   return typeof value === 'string' && PLACEHOLDER_MARKERS.some((m) => value.includes(m))
 }
@@ -202,19 +281,19 @@ function jobIsAuthored(job, presentation) {
   return fields.some((f) => f) && !fields.some((f) => isPlaceholder(f))
 }
 
-function skillIsAuthored(skill) {
-  return !!skill && !isPlaceholder(skill.description)
+function blueprintIsAuthored(blueprint) {
+  return !!blueprint && !isPlaceholder(blueprint.description)
 }
 
 function coverageReport(catalog, copy, locale) {
   const jobIds = catalog.jobs.map((j) => j.id)
   const jobsCovered = catalog.jobs.filter((j) => jobIsAuthored(copy.jobs?.[j.id], j.presentation)).length
-  const skillsCovered = catalog.skills.filter((id) => skillIsAuthored(copy.skills?.[id])).length
+  const blueprintsCovered = catalog.blueprints.filter((id) => blueprintIsAuthored(copy.blueprints?.[id])).length
   console.log(
     `  ${locale}: jobs ${jobsCovered}/${jobIds.length} (${Math.round((100 * jobsCovered) / jobIds.length)}%), ` +
-    `skills ${skillsCovered}/${catalog.skills.length} (${Math.round((100 * skillsCovered) / catalog.skills.length)}%)`,
+    `blueprints ${blueprintsCovered}/${catalog.blueprints.length} (${Math.round((100 * blueprintsCovered) / catalog.blueprints.length)}%)`,
   )
-  return { jobsCovered, jobsTotal: jobIds.length, skillsCovered, skillsTotal: catalog.skills.length }
+  return { jobsCovered, jobsTotal: jobIds.length, blueprintsCovered, blueprintsTotal: catalog.blueprints.length }
 }
 
 /**
@@ -254,7 +333,7 @@ function longestSharedRun(a, b) {
 function checkProvenance(sourceJobs, sourceSkills, catalog, copyByLocale) {
   const issues = []
   const sourceById = new Map(sourceJobs.map((j) => [j.id, j]))
-  const sourceSkillById = new Map(sourceSkills.map((s) => [s.id, s]))
+  const sourceBlueprintById = new Map(sourceSkills.map((s) => [s.id, s]))
   const FIELDS = ['what_it_does', 'replaces', 'why_it_stays_human', 'how_to_run']
 
   for (const [locale, copy] of Object.entries(copyByLocale)) {
@@ -275,13 +354,13 @@ function checkProvenance(sourceJobs, sourceSkills, catalog, copyByLocale) {
         }
       }
     }
-    for (const skillId of catalog.skills) {
-      const authored = copy.skills?.[skillId]
-      const source = sourceSkillById.get(skillId)
+    for (const blueprintId of catalog.blueprints) {
+      const authored = copy.blueprints?.[blueprintId]
+      const source = sourceBlueprintById.get(blueprintId)
       if (!authored || !source) continue
       const run = longestSharedRun(authored.description, source.description)
       if (run >= SHARED_RUN_THRESHOLD) {
-        issues.push({ rule: 'provenance', message: `${skillId} (${locale}.description): shares a run of ${run} consecutive words with the source` })
+        issues.push({ rule: 'provenance', message: `${blueprintId} (${locale}.description): shares a run of ${run} consecutive words with the source` })
       }
     }
   }
@@ -289,50 +368,67 @@ function checkProvenance(sourceJobs, sourceSkills, catalog, copyByLocale) {
 }
 
 function runReal() {
-  const catalog = loadJson(join(DATA_DIR, 'catalog.json'))
-  const copyEs = loadJson(join(DATA_DIR, 'copy.es.json'))
-  const copyEn = loadJson(join(DATA_DIR, 'copy.en.json'))
+  let allOk = true
 
-  const issues = validateCatalog(catalog, { es: copyEs, en: copyEn })
-  const countErrs = checkCounts(catalog)
+  for (const entry of CATALOGS) {
+    const catalog = loadJson(join(DATA_DIR, entry.catalog))
+    const copyEs = loadJson(join(DATA_DIR, entry.copy.es))
+    const copyEn = loadJson(join(DATA_DIR, entry.copy.en))
 
-  console.log('=== autonomy catalog: real data ===')
-  if (issues.length === 0) {
-    console.log('invariants: OK (0 issues)')
-  } else {
-    console.error(`invariants: ${issues.length} issue(s):`)
-    for (const i of issues) console.error(`  [${i.rule}] ${i.message}`)
+    const issues = validateCatalog(catalog, { es: copyEs, en: copyEn })
+    const countErrs = checkCounts(catalog, entry.expected)
+
+    console.log(`=== autonomy catalog: ${entry.id} ===`)
+    if (issues.length === 0) {
+      console.log('invariants: OK (0 issues)')
+    } else {
+      console.error(`invariants: ${issues.length} issue(s):`)
+      for (const i of issues) console.error(`  [${i.rule}] ${i.message}`)
+    }
+    if (countErrs.length === 0) {
+      console.log('fixture counts: OK')
+    } else {
+      console.error(`fixture counts: ${countErrs.length} mismatch(es):`)
+      for (const e of countErrs) console.error(`  ${e}`)
+    }
+
+    console.log('coverage (informational unless AUTONOMY_REQUIRE_FULL_COVERAGE=1):')
+    const esCoverage = coverageReport(catalog, copyEs, 'es')
+    const enCoverage = coverageReport(catalog, copyEn, 'en')
+
+    let provenanceIssues = []
+    if (entry.provenanceSource) {
+      const source = loadJson(entry.provenanceSource)
+      provenanceIssues = checkProvenance(source.jobs, source.skills, catalog, { es: copyEs, en: copyEn })
+      if (provenanceIssues.length === 0) {
+        console.log('provenance (no borrowed source wording): OK')
+      } else {
+        console.error(`provenance: ${provenanceIssues.length} issue(s) — rewrite, don't lightly edit:`)
+        for (const i of provenanceIssues) console.error(`  [${i.rule}] ${i.message}`)
+      }
+    } else {
+      // D9 — explicitly logged, not silently skipped: a passing run must not
+      // imply this check ran when it didn't.
+      console.log('provenance: SKIPPED (no source to compare against — D9)')
+    }
+
+    // Full-completion gate: once every job/skill is authored in both
+    // locales, 100% coverage becomes mandatory, not informational.
+    const fullyAuthored = esCoverage.jobsCovered === esCoverage.jobsTotal && enCoverage.jobsCovered === enCoverage.jobsTotal
+      && esCoverage.blueprintsCovered === esCoverage.blueprintsTotal && enCoverage.blueprintsCovered === enCoverage.blueprintsTotal
+    const coverageErrs = []
+    if (process.env.AUTONOMY_REQUIRE_FULL_COVERAGE === '1' && !fullyAuthored) {
+      coverageErrs.push('AUTONOMY_REQUIRE_FULL_COVERAGE=1 but coverage is not 100% in both locales')
+      console.error(`coverage: ${coverageErrs[0]}`)
+    }
+
+    console.log('')
+    if (issues.length !== 0 || countErrs.length !== 0 || provenanceIssues.length !== 0 || coverageErrs.length !== 0) {
+      allOk = false
+    }
   }
-  if (countErrs.length === 0) {
-    console.log('fixture counts (reference §3 / chart-spec §8): OK')
-  } else {
-    console.error(`fixture counts: ${countErrs.length} mismatch(es):`)
-    for (const e of countErrs) console.error(`  ${e}`)
-  }
 
-  console.log('coverage (informational until PRP 03 finishes, then a hard gate):')
-  const esCoverage = coverageReport(catalog, copyEs, 'es')
-  const enCoverage = coverageReport(catalog, copyEn, 'en')
-
-  const source = loadJson(SOURCE_PATH)
-  const provenanceIssues = checkProvenance(source.jobs, source.skills, catalog, { es: copyEs, en: copyEn })
-  if (provenanceIssues.length === 0) {
-    console.log('provenance (no borrowed source wording): OK')
-  } else {
-    console.error(`provenance: ${provenanceIssues.length} issue(s) — rewrite, don't lightly edit:`)
-    for (const i of provenanceIssues) console.error(`  [${i.rule}] ${i.message}`)
-  }
-
-  // Full-completion gate: once every job/skill is authored in both locales,
-  // 100% coverage becomes mandatory, not informational (PRP 03 acceptance).
-  const fullyAuthored = esCoverage.jobsCovered === esCoverage.jobsTotal && enCoverage.jobsCovered === enCoverage.jobsTotal
-    && esCoverage.skillsCovered === esCoverage.skillsTotal && enCoverage.skillsCovered === enCoverage.skillsTotal
-  const coverageErrs = []
-  if (process.env.AUTONOMY_REQUIRE_FULL_COVERAGE === '1' && !fullyAuthored) {
-    coverageErrs.push('AUTONOMY_REQUIRE_FULL_COVERAGE=1 but coverage is not 100% in both locales')
-  }
-
-  return issues.length === 0 && countErrs.length === 0 && provenanceIssues.length === 0 && coverageErrs.length === 0
+  return allOk
 }
 
 function runFixtures() {

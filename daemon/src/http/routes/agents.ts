@@ -2,6 +2,7 @@ import type { IncomingMessage } from 'node:http'
 import path from 'node:path'
 import { route, json } from '../server.js'
 import { registry } from '../../agent/registry.js'
+import { scheduler } from '../../scheduler/scheduler.js'
 import { listSkillNames } from '../../agent/skills.js'
 import { EFFORTS, modelDescription, effortDescription } from '../../agent/commands.js'
 import { getModelCatalogFresh } from '../../agent/model-catalog.js'
@@ -65,8 +66,14 @@ export function registerAgentRoutes(): void {
   // POST /agents/reload — la app lo llama justo después de un create/update/
   // disable exitoso en agent_fleet_config, para que el registro recargue de
   // inmediato en vez de esperar al refresh periódico (AGENTS_CONFIG_REFRESH_MS).
+  // También es lo que la app llama tras un flip de autonomy.mode en Settings
+  // (autonomy-family-mode PRP 06) — registry.reload() trae el nuevo modo,
+  // y scheduler.resyncMode() arranca/para las instancias de croner de los
+  // jobs con `mode` fijo para que coincidan de inmediato, sin esperar a que
+  // alguno de ellos se edite individualmente.
   route('POST', '/agents/reload', async (_req, res) => {
     await registry.reload()
+    scheduler.resyncMode()
     json(res, 200, { ok: true })
   })
 }

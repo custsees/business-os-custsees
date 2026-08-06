@@ -3,29 +3,31 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { Search, X, Blocks, Filter, CheckCircle2, Clock, CircleDashed } from 'lucide-react'
-import { getSkills, getSkill, getDepartments, getSkillDepartment, type Skill, type Department } from '../../data'
+import type { Blueprint, Department } from '../../data'
+import { useCatalog } from '../../data/CatalogProvider'
 import type { DeckInventory } from '@/features/deck/types'
 import { useAutonomyState } from '../../hooks/useAutonomyState'
 import { useAutonomyParams } from '../../hooks/useAutonomyParams'
-import { matchSkillCoverage, type CoverageStatus, type SkillCoverageResult } from '../../lib/match-skill-coverage'
-import { SkillCard } from './SkillCard'
-import { SkillDrawer } from './SkillDrawer'
+import { suggestBlueprintCoverage, computeHiringReport, type CoverageStatus, type BlueprintCoverageResult } from '../../lib/suggest-blueprint-coverage'
+import { BlueprintCard } from './BlueprintCard'
+import { BlueprintDrawer } from './BlueprintDrawer'
 
-export function SkillsView() {
-  const t = useTranslations('autonomy.skills')
-  const tCoverage = useTranslations('autonomy.skills.coverage')
+export function BlueprintsView() {
+  const t = useTranslations('autonomy.blueprints')
+  const tCoverage = useTranslations('autonomy.blueprints.coverage')
   const rawLocale = useLocale()
   const locale = rawLocale === 'en' ? 'en' : 'es'
+  const catalog = useCatalog()
 
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedDeptId, setSelectedDeptId] = useState<string | null>(null)
   const [selectedStatus, setSelectedStatus] = useState<CoverageStatus | null>(null)
-  // Driven by ?skill= (F11) rather than local state, so a sprouted skill dot
-  // on the map (JobNodeMap -> FanView) has a URL to link to, and so the
-  // drawer survives a reload/back-navigation the way ?job= already does on
-  // the board.
-  const { skill: skillParam, setParams } = useAutonomyParams()
-  const selectedSkill = skillParam ? (getSkill(skillParam, locale) ?? null) : null
+  // Driven by ?blueprint= (F11) rather than local state, so a sprouted
+  // blueprint dot on the map (JobNodeMap -> FanView) has a URL to link to,
+  // and so the drawer survives a reload/back-navigation the way ?job=
+  // already does on the board.
+  const { blueprint: blueprintParam, setParams } = useAutonomyParams()
+  const selectedBlueprint = blueprintParam ? (catalog.getBlueprint(blueprintParam, locale) ?? null) : null
 
   const { stateByJobId, canEdit } = useAutonomyState()
 
@@ -55,22 +57,68 @@ export function SkillsView() {
     return () => { mounted = false }
   }, [canEdit])
   // Absent inventory (member session, or daemon offline for an owner/admin
-  // one) is not evidence a skill is unfulfilled — just that fleet coverage
-  // couldn't be checked. SkillCoverageBadge needs this distinction so it
-  // doesn't render a confident "Unfulfilled" for data it never saw.
+  // one) is not evidence a blueprint is unfulfilled — just that fleet
+  // coverage couldn't be checked. BlueprintCoverageBadge needs this
+  // distinction so it doesn't render a confident "Unfulfilled" for data it
+  // never saw.
   const hasInventory = inventory !== null
 
-  const allSkills = useMemo(() => getSkills(locale), [locale])
-  const departments = useMemo(() => getDepartments(locale), [locale])
+  // Explicit Blueprint->Agent declarations (agent-blueprint-taxonomy PRP 03)
+  // — a separate fetch from the fleet inventory above: DeckInventory (the
+  // daemon's own view) has no reason to carry blueprint_ids, it's a pure
+  // app-side coverage concern. Same owner/admin-only gate and local-fetch-
+  // behind-canEdit pattern as the inventory fetch above.
+  const [agentBlueprintIds, setAgentBlueprintIds] = useState<Map<string, { name: string; blueprintIds: string[] }> | null>(null)
+  useEffect(() => {
+    if (!canEdit) return
+    let mounted = true
+    async function load() {
+      try {
+        const res = await fetch('/api/settings/agents')
+        if (res.ok && mounted) {
+          const data = await res.json()
+          const map = new Map<string, { name: string; blueprintIds: string[] }>()
+          for (const agent of data.agents ?? []) {
+            if (agent.blueprintIds && agent.blueprintIds.length > 0) {
+              map.set(agent.id, { name: agent.name, blueprintIds: agent.blueprintIds })
+            }
+          }
+          setAgentBlueprintIds(map)
+        }
+      } catch {
+        // Coverage degrades to job-derived + fuzzy-suggested only; not fatal.
+      }
+    }
+    void load()
+    return () => { mounted = false }
+  }, [canEdit])
 
-  // Precompute coverage matching for all skills
+  const allBlueprints = useMemo(() => catalog.getBlueprints(locale), [catalog, locale])
+  const departments = useMemo(() => catalog.getDepartments(locale), [catalog, locale])
+
+  // Precompute coverage matching for all blueprints
   const coverageMap = useMemo(() => {
-    const map = new Map<string, SkillCoverageResult>()
-    for (const skill of allSkills) {
-      map.set(skill.id, matchSkillCoverage(skill, inventory, stateByJobId))
+    const map = new Map<string, BlueprintCoverageResult>()
+    for (const blueprint of allBlueprints) {
+      map.set(blueprint.id, suggestBlueprintCoverage(catalog, blueprint, inventory, stateByJobId, agentBlueprintIds))
     }
     return map
-  }, [allSkills, inventory, stateByJobId])
+  }, [catalog, allBlueprints, inventory, stateByJobId, agentBlueprintIds])
+
+  // agent-blueprint-hiring-flow PRP 04 — the per-department hiring report
+  // docs/AGENT-TAXONOMY.md §4 describes. Sorted by department name so it
+  // reads in the same order as the department filter pills below.
+  const hiringReport = useMemo(
+    () => computeHiringReport(catalog, locale, coverageMap).sort((a, b) => (a.departmentName ?? '').localeCompare(b.departmentName ?? '')),
+    [catalog, locale, coverageMap],
+  )
+  const hiringReportTotal = useMemo(
+    () => hiringReport.reduce(
+      (acc, d) => ({ total: acc.total + d.total, filled: acc.filled + d.filled, inProgress: acc.inProgress + d.inProgress, open: acc.open + d.open }),
+      { total: 0, filled: 0, inProgress: 0, open: 0 },
+    ),
+    [hiringReport],
+  )
 
   // Calculate status counts
   const statusCounts = useMemo(() => {
@@ -85,18 +133,18 @@ export function SkillsView() {
     return { deployed, planned, unfulfilled }
   }, [coverageMap])
 
-  // Filter skills based on search query, department, and coverage status
-  const filteredSkills = useMemo(() => {
-    return allSkills.filter((skill) => {
+  // Filter blueprints based on search query, department, and coverage status
+  const filteredBlueprints = useMemo(() => {
+    return allBlueprints.filter((blueprint) => {
       // Coverage status filter
       if (selectedStatus !== null) {
-        const cov = coverageMap.get(skill.id)
+        const cov = coverageMap.get(blueprint.id)
         if (cov?.status !== selectedStatus) return false
       }
 
       // Department filter
       if (selectedDeptId !== null) {
-        const dept = getSkillDepartment(skill.id, locale)
+        const dept = catalog.getBlueprintDepartment(blueprint.id, locale)
         if (selectedDeptId === 'general') {
           if (dept !== undefined) return false
         } else {
@@ -107,33 +155,33 @@ export function SkillsView() {
       // Search query filter
       if (searchQuery.trim() !== '') {
         const q = searchQuery.toLowerCase().trim()
-        const nameMatch = skill.name.toLowerCase().includes(q)
-        const descMatch = skill.description.toLowerCase().includes(q)
-        const reqMatch = skill.requires.toLowerCase().includes(q)
-        const idMatch = skill.id.toLowerCase().includes(q)
+        const nameMatch = blueprint.name.toLowerCase().includes(q)
+        const descMatch = blueprint.description.toLowerCase().includes(q)
+        const reqMatch = blueprint.requires.toLowerCase().includes(q)
+        const idMatch = blueprint.id.toLowerCase().includes(q)
         return nameMatch || descMatch || reqMatch || idMatch
       }
 
       return true
     })
-  }, [allSkills, coverageMap, selectedStatus, selectedDeptId, searchQuery, locale])
+  }, [catalog, allBlueprints, coverageMap, selectedStatus, selectedDeptId, searchQuery, locale])
 
-  // Group filtered skills by department
-  const groupedSkills = useMemo(() => {
-    const map = new Map<string | 'general', { dept?: Department; skills: Skill[] }>()
+  // Group filtered blueprints by department
+  const groupedBlueprints = useMemo(() => {
+    const map = new Map<string | 'general', { dept?: Department; blueprints: Blueprint[] }>()
 
-    for (const skill of filteredSkills) {
-      const dept = getSkillDepartment(skill.id, locale)
+    for (const blueprint of filteredBlueprints) {
+      const dept = catalog.getBlueprintDepartment(blueprint.id, locale)
       const key = dept ? dept.id : 'general'
 
       if (!map.has(key)) {
-        map.set(key, { dept, skills: [] })
+        map.set(key, { dept, blueprints: [] })
       }
-      map.get(key)!.skills.push(skill)
+      map.get(key)!.blueprints.push(blueprint)
     }
 
     return Array.from(map.entries())
-  }, [filteredSkills, locale])
+  }, [catalog, filteredBlueprints, locale])
 
   return (
     <div className="space-y-6">
@@ -144,11 +192,11 @@ export function SkillsView() {
             <Blocks className="size-5 text-gold" />
             <h2 className="text-lg font-bold font-serif text-foreground">{t('title')}</h2>
             <span className="rounded-full bg-gold/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-gold border border-gold/20">
-              {allSkills.length}
+              {allBlueprints.length}
             </span>
           </div>
           <p className="mt-1 text-xs text-muted">
-            {t('subtitle', { count: filteredSkills.length })}
+            {t('subtitle', { count: filteredBlueprints.length })}
           </p>
           {!canEdit && (
             <p className="mt-1 text-xs text-muted/70 italic">{t('memberHint')}</p>
@@ -177,6 +225,36 @@ export function SkillsView() {
         </div>
       </div>
 
+      {/* Hiring Report (agent-blueprint-hiring-flow PRP 04) — per-department
+          filled/in-progress/open, matching docs/AGENT-TAXONOMY.md §4's own
+          worked example ("Back office: 11 positions. 2 filled, 3 in
+          progress, 6 open."). */}
+      {hiringReport.length > 0 && (
+        <section className="solid-card p-4 space-y-2">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted/70">{tCoverage('reportTitle')}</h3>
+          <p className="text-xs text-foreground/85">
+            <span className="font-semibold">{t('allDepartments')}</span>
+            {': '}
+            {tCoverage('reportLine', {
+              total: hiringReportTotal.total,
+              filled: hiringReportTotal.filled,
+              inProgress: hiringReportTotal.inProgress,
+              open: hiringReportTotal.open,
+            })}
+          </p>
+          <ul className="space-y-1">
+            {hiringReport.map((dept) => (
+              <li key={dept.departmentId} className="flex items-center justify-between gap-2 text-[11px] text-muted/85">
+                <span className="truncate">{dept.departmentName ?? t('generalCategory')}</span>
+                <span className="shrink-0 font-mono">
+                  {tCoverage('reportLine', { total: dept.total, filled: dept.filled, inProgress: dept.inProgress, open: dept.open })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {/* Filter Rows: Coverage Status & Department Filter Pills */}
       <div className="space-y-2.5">
         {/* Coverage Status Filters */}
@@ -190,7 +268,7 @@ export function SkillsView() {
                 : 'border border-border-subtle bg-card/40 text-muted hover:border-border hover:text-foreground'
             }`}
           >
-            {tCoverage('allStatus')} ({allSkills.length})
+            {tCoverage('allStatus')} ({allBlueprints.length})
           </button>
 
           <button
@@ -203,7 +281,7 @@ export function SkillsView() {
             }`}
           >
             <CheckCircle2 className="size-3 text-emerald-500" />
-            {tCoverage('filterDeployed', { count: statusCounts.deployed })}
+            {tCoverage('filterFilled', { count: statusCounts.deployed })}
           </button>
 
           <button
@@ -216,7 +294,7 @@ export function SkillsView() {
             }`}
           >
             <Clock className="size-3 text-amber-500" />
-            {tCoverage('filterPlanned', { count: statusCounts.planned })}
+            {tCoverage('filterInProgress', { count: statusCounts.planned })}
           </button>
 
           <button
@@ -229,7 +307,7 @@ export function SkillsView() {
             }`}
           >
             <CircleDashed className="size-3 text-muted/60" />
-            {tCoverage('filterUnfulfilled', { count: statusCounts.unfulfilled })}
+            {tCoverage('filterOpen', { count: statusCounts.unfulfilled })}
           </button>
         </div>
 
@@ -276,8 +354,8 @@ export function SkillsView() {
         </div>
       </div>
 
-      {/* Skills Grid Grouped by Department */}
-      {filteredSkills.length === 0 ? (
+      {/* Blueprints Grid Grouped by Department */}
+      {filteredBlueprints.length === 0 ? (
         <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-border-subtle p-8 text-center">
           <Filter className="size-8 text-muted/50 mb-2" />
           <p className="text-sm font-medium text-foreground">{t('noResults')}</p>
@@ -297,7 +375,7 @@ export function SkillsView() {
         </div>
       ) : (
         <div className="space-y-8">
-          {groupedSkills.map(([key, group]) => (
+          {groupedBlueprints.map(([key, group]) => (
             <section key={key} className="space-y-3">
               {/* Group Header */}
               <div className="flex items-center gap-2 border-b border-border-subtle/60 pb-1.5">
@@ -309,19 +387,19 @@ export function SkillsView() {
                   {group.dept ? group.dept.name : t('generalCategory')}
                 </h3>
                 <span className="font-mono text-xs text-muted">
-                  ({group.skills.length})
+                  ({group.blueprints.length})
                 </span>
               </div>
 
-              {/* Grid of Skill Cards */}
+              {/* Grid of Blueprint Cards */}
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                {group.skills.map((skill) => (
-                  <SkillCard
-                    key={skill.id}
-                    skill={skill}
-                    coverage={coverageMap.get(skill.id)}
+                {group.blueprints.map((blueprint) => (
+                  <BlueprintCard
+                    key={blueprint.id}
+                    blueprint={blueprint}
+                    coverage={coverageMap.get(blueprint.id)}
                     hasInventory={hasInventory}
-                    onClick={() => setParams({ skill: skill.id })}
+                    onClick={() => setParams({ blueprint: blueprint.id })}
                   />
                 ))}
               </div>
@@ -330,13 +408,13 @@ export function SkillsView() {
         </div>
       )}
 
-      {/* Skill Detail Drawer */}
-      {selectedSkill && (
-        <SkillDrawer
-          skill={selectedSkill}
-          coverage={coverageMap.get(selectedSkill.id)}
+      {/* Blueprint Detail Drawer */}
+      {selectedBlueprint && (
+        <BlueprintDrawer
+          blueprint={selectedBlueprint}
+          coverage={coverageMap.get(selectedBlueprint.id)}
           hasInventory={hasInventory}
-          onClose={() => setParams({ skill: null })}
+          onClose={() => setParams({ blueprint: null })}
         />
       )}
     </div>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Blocks, Loader2 } from 'lucide-react'
 import { Modal } from '@/shared/components/Modal'
@@ -25,6 +26,7 @@ export function ModulesSection() {
   const t = useTranslations('settings.modules')
   const tCommon = useTranslations('common')
   const toast = useToast()
+  const router = useRouter()
   const { modules, loading, error, update } = useInstallationModules()
   const [busy, setBusy] = useState<ModuleId | null>(null)
   // Turning a module OFF removes a whole surface, and changing base currency
@@ -40,6 +42,14 @@ export function ModulesSection() {
     try {
       await update(moduleId, patch)
       toast.success(tCommon('toast.saved'))
+      // autonomy-family-mode PRP 05: `enabled`/`mode` gate what a server
+      // component renders (e.g. /autonomia's catalog). Without this, an
+      // already-open tab keeps showing the old module state until a manual
+      // reload — router.refresh() re-runs server components with the new
+      // installation_modules row, no client-side cache to bust.
+      if (patch.enabled !== undefined || patch.mode !== undefined) {
+        router.refresh()
+      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('saveError'))
     } finally {

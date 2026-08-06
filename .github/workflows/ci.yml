@@ -9,6 +9,14 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      # tsc --noEmit OOMs on the default ~2GB heap ceiling against this
+      # project's size (Next.js + Tauri + Tiptap/mermaid/recharts/googleapis
+      # type surface) — hit here for the first time once `npm ci` started
+      # succeeding (see the lockfile fix this env block landed alongside).
+      # Covers both the Typecheck step and `next build`'s own internal
+      # type-checking pass.
+      NODE_OPTIONS: --max-old-space-size=4096
     steps:
       - uses: actions/checkout@v4
 
@@ -22,8 +30,19 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Unit tests
+        run: npm run test
+
       - name: i18n lint (no hardcoded UI strings)
         run: npm run i18n:lint
+
+      - name: Validate autonomy catalogs (business + family)
+        run: npm run validate:autonomy
+        env:
+          # Family content finished authoring in autonomy-family-mode PRP 04
+          # — full coverage is now a regression gate, not just a metric, so a
+          # later PR can't silently reintroduce a placeholder marker.
+          AUTONOMY_REQUIRE_FULL_COVERAGE: '1'
 
       - name: Build
         run: npm run build

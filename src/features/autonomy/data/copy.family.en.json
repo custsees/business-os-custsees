@@ -1,0 +1,1274 @@
+{
+  "departments": {
+    "home": {
+      "name": "Home",
+      "sub": "Maintenance, repairs, supplies, and the seasonal work that keeps the house running."
+    },
+    "money": {
+      "name": "Money",
+      "sub": "Budget, bills, statements and taxes — always knowing where the household actually stands."
+    },
+    "food": {
+      "name": "Food",
+      "sub": "Meal planning, groceries and nutrition — what gets cooked, and why."
+    },
+    "health": {
+      "name": "Health",
+      "sub": "Appointments, medication, insurance and everyone's medical history."
+    },
+    "care": {
+      "name": "People & Care",
+      "sub": "School, activities, pets, and the elders this household looks after too."
+    },
+    "time": {
+      "name": "Time & Logistics",
+      "sub": "Calendar, travel, and the events worth catching before they pass."
+    },
+    "records": {
+      "name": "Records & Digital",
+      "sub": "Documents, subscriptions and devices — everything this household needs to find fast."
+    }
+  },
+  "stages": {
+    "1": {
+      "name": "Groundwork",
+      "sub": "What has to be written down before anything else works."
+    },
+    "2": {
+      "name": "Capture",
+      "sub": "Logging what comes in before it gets forgotten."
+    },
+    "3": {
+      "name": "Handling",
+      "sub": "Actually getting the task done."
+    },
+    "4": {
+      "name": "Running Itself",
+      "sub": "The loop that keeps going without being asked."
+    }
+  },
+  "archetypes": {
+    "Care": "Some attention can't be delegated — noticing someone isn't okay before they say so.",
+    "Judgment": "A call that depends on this family's own context — the kind an agent doesn't have.",
+    "Memory": "This family's own history and the reasons behind it — why things are done the way they are here.",
+    "Values": "What this household chooses to stand for, even when it costs more or takes longer.",
+    "Presence": "Actually being there — in person, at the moment it counts."
+  },
+  "blueprints": {
+    "activity-coordinator": {
+      "name": "Activity coordinator",
+      "description": "Flags already-logged activity signup dates with time to spare.",
+      "requires": "No API keys"
+    },
+    "appointment-scheduler": {
+      "name": "Appointment scheduler",
+      "description": "Coordinates available times and adds the confirmed appointment to the shared calendar.",
+      "requires": "No API keys"
+    },
+    "bill-pay-scheduler": {
+      "name": "Bill pay scheduler",
+      "description": "Spots recurring payments in the history and flags them ahead of each due date.",
+      "requires": "No API keys"
+    },
+    "budget-analyst": {
+      "name": "Budget analyst",
+      "description": "Categorizes spending, builds the monthly summary, and projects cashflow from the movements already imported.",
+      "requires": "No API keys"
+    },
+    "calendar-consolidator": {
+      "name": "Calendar consolidator",
+      "description": "Pulls every family member's calendar events into one place and flags scheduling conflicts.",
+      "requires": "Google Calendar connected"
+    },
+    "carpool-coordinator": {
+      "name": "Carpool coordinator",
+      "description": "Proposes the week's carpool rotation based on the pattern agreed with other families.",
+      "requires": "No API keys"
+    },
+    "cashflow-forecaster": {
+      "name": "Cashflow forecaster",
+      "description": "Estimates the balance for the next few weeks from recurring movements and flags when it's going to run tight.",
+      "requires": "No API keys"
+    },
+    "contractor-vetter": {
+      "name": "Contractor vetter",
+      "description": "Pulls together reviewed contractor options by job type and area.",
+      "requires": "No API keys"
+    },
+    "debt-payoff-planner": {
+      "name": "Debt payoff planner",
+      "description": "Pulls every debt's balance into one summary and suggests which one is worth paying down faster.",
+      "requires": "No API keys"
+    },
+    "device-inventory-tracker": {
+      "name": "Device inventory tracker",
+      "description": "Logs each device with serial number and purchase date from the receipt.",
+      "requires": "No API keys"
+    },
+    "digital-legacy-planner": {
+      "name": "Digital legacy planner",
+      "description": "Builds the list of digital accounts and access points that would need sorting out, for the family to decide who to trust with them.",
+      "requires": "No API keys"
+    },
+    "document-organizer": {
+      "name": "Document organizer",
+      "description": "Files important documents into the Artificial Brain and keeps them indexed for later search.",
+      "requires": "Artificial Brain configured (MEMORY_ROOT)"
+    },
+    "elder-care-coordinator": {
+      "name": "Elder care coordinator",
+      "description": "Tracks the date of the last contact with each older relative and flags when a new one's due.",
+      "requires": "No API keys"
+    },
+    "gift-planner": {
+      "name": "Gift planner",
+      "description": "Flags already-logged birthdays and important dates ahead of time.",
+      "requires": "No API keys"
+    },
+    "grocery-list-builder": {
+      "name": "Grocery list builder",
+      "description": "Turns the weekly menu into a shopping list, subtracting what's already in the pantry.",
+      "requires": "No API keys"
+    },
+    "home-maintenance-tracker": {
+      "name": "Home maintenance tracker",
+      "description": "Tracks the house's recurring maintenance calendar and flags when each task is due.",
+      "requires": "No API keys"
+    },
+    "home-project-planner": {
+      "name": "Home project planner",
+      "description": "Pulls together options and estimated costs for a big home project, for the family to decide on.",
+      "requires": "No API keys"
+    },
+    "insurance-claims-tracker": {
+      "name": "Insurance claims tracker",
+      "description": "Tracks each insurance claim's status and flags when something's stuck.",
+      "requires": "No API keys"
+    },
+    "itinerary-builder": {
+      "name": "Itinerary builder",
+      "description": "Turns flight and hotel confirmations into a day-by-day itinerary.",
+      "requires": "No API keys"
+    },
+    "local-events-finder": {
+      "name": "Local events finder",
+      "description": "Scans nearby events pages against the configured interests and kid ages, and flags what's new.",
+      "requires": "No API keys"
+    },
+    "meal-planner": {
+      "name": "Meal planner",
+      "description": "Proposes the weekly menu based on what's in the pantry and what the family likes.",
+      "requires": "No API keys"
+    },
+    "medication-tracker": {
+      "name": "Medication tracker",
+      "description": "Builds dose reminders and calculates when each medication needs a refill.",
+      "requires": "No API keys"
+    },
+    "nutrition-tracker": {
+      "name": "Nutrition tracker",
+      "description": "Reviews the weekly menu for missing variety or nutritional balance.",
+      "requires": "No API keys"
+    },
+    "packing-list-builder": {
+      "name": "Packing list builder",
+      "description": "Generates the packing list from destination, weather, and who's going, based on the trip's itinerary.",
+      "requires": "No API keys"
+    },
+    "pantry-inventory-tracker": {
+      "name": "Pantry inventory tracker",
+      "description": "Tracks the pantry inventory from purchases, without manual entry.",
+      "requires": "No API keys"
+    },
+    "password-vault-manager": {
+      "name": "Password vault manager",
+      "description": "Reviews the overall state of saved passwords and flags what urgently needs changing.",
+      "requires": "No API keys"
+    },
+    "pet-care-scheduler": {
+      "name": "Pet care scheduler",
+      "description": "Calculates and schedules the pet's next care dates based on its history.",
+      "requires": "No API keys"
+    },
+    "provider-directory-manager": {
+      "name": "Provider directory manager",
+      "description": "Saves each family doctor's contact info and keeps it on hand.",
+      "requires": "Artificial Brain configured (MEMORY_ROOT)"
+    },
+    "recipe-curator": {
+      "name": "Recipe curator",
+      "description": "Saves and tags the recipes the family actually cooks, ready for the next menu.",
+      "requires": "Artificial Brain configured (MEMORY_ROOT)"
+    },
+    "records-requester": {
+      "name": "Records requester",
+      "description": "Drafts the medical records request letter for a previous office.",
+      "requires": "No API keys"
+    },
+    "reminder-dispatcher": {
+      "name": "Reminder dispatcher",
+      "description": "Spots what's coming up on the shared calendar and sends the reminder to the right person.",
+      "requires": "No API keys"
+    },
+    "repair-scheduler": {
+      "name": "Repair scheduler",
+      "description": "Prioritizes pending repairs by urgency and coordinates a date with the chosen contractor.",
+      "requires": "No API keys"
+    },
+    "school-calendar-tracker": {
+      "name": "School calendar tracker",
+      "description": "Spots important dates in school communications and adds them to the family calendar.",
+      "requires": "No API keys"
+    },
+    "seasonal-checklist-manager": {
+      "name": "Seasonal checklist manager",
+      "description": "Generates each season's task checklist with enough lead time to work through it.",
+      "requires": "No API keys"
+    },
+    "statement-reader": {
+      "name": "Statement reader",
+      "description": "Transcribes bank and card statement PDFs into structured movements, catching duplicates across statements.",
+      "requires": "No API keys"
+    },
+    "subscription-tracker": {
+      "name": "Subscription tracker",
+      "description": "Spots active subscriptions in the imported movements and flags each one ahead of renewal.",
+      "requires": "No API keys"
+    },
+    "supply-inventory-tracker": {
+      "name": "Supply inventory tracker",
+      "description": "Tracks the house's basic supply inventory and flags when something's about to run out.",
+      "requires": "No API keys"
+    },
+    "symptom-logger": {
+      "name": "Symptom logger",
+      "description": "Builds a symptom's timeline as it's reported, ready for the next appointment.",
+      "requires": "No API keys"
+    },
+    "tax-document-organizer": {
+      "name": "Tax document organizer",
+      "description": "Tags deductible movements as they come in and builds the yearly summary for filing.",
+      "requires": "No API keys"
+    },
+    "travel-planner": {
+      "name": "Travel planner",
+      "description": "Drafts a trip's dates, to-dos, and budget from what the family decides.",
+      "requires": "No API keys"
+    },
+    "warranty-tracker": {
+      "name": "Warranty tracker",
+      "description": "Calculates when each device's warranty runs out from its purchase date and flags it in time.",
+      "requires": "No API keys"
+    }
+  },
+  "jobs": {
+    "home--repair-triage": {
+      "name": "Repair triage",
+      "what_it_does": "Logging what broke and deciding how urgent it is before it gets worse.",
+      "replaces": "Only remembering something's broken when someone trips over it again.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Keeping the list of pending repairs in memory, until it's forgotten.",
+        "assisted": "An agent builds the list of pending repairs with urgency; someone decides the order.",
+        "autonomous": "Urgency gets calculated on its own based on how long it's been pending and how often the broken thing gets used."
+      },
+      "how_to_run": "Log what broke on the task board under the maintenance label — priority gets sorted out from there."
+    },
+    "home--contractor-shortlisting": {
+      "name": "Contractor shortlisting",
+      "what_it_does": "Lining up two or three options for a plumber, electrician, or whoever's needed, before it's urgent.",
+      "replaces": "Starting the contractor search from scratch, in a rush, once there's already a leak.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Asking neighbors for recommendations or searching online every single time someone's needed.",
+        "assisted": "An agent pulls together reviewed options when asked for a type of contractor; someone picks and reaches out.",
+        "autonomous": "The trusted-contractor list is already ready before it's needed, updated with every job done."
+      },
+      "how_to_run": "Ask for a contractor search by job type and area — today it's a one-off lookup, not a list that maintains itself yet."
+    },
+    "home--repair-scheduling": {
+      "name": "Repair scheduling",
+      "what_it_does": "Coordinating date and time with the chosen contractor and putting it on the calendar.",
+      "replaces": "Going back and forth in messages with the contractor trying to nail down a time.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Calling or texting the contractor and jotting the appointment down on paper.",
+        "assisted": "An agent proposes available time slots and confirms with the contractor; someone approves before it's locked in.",
+        "autonomous": "The appointment schedules itself as soon as the contractor confirms availability, and lands straight on the calendar."
+      },
+      "how_to_run": "Once the contractor's picked, the appointment gets added to the shared calendar via the agent-event.py script."
+    },
+    "home--maintenance-calendar": {
+      "name": "Maintenance calendar",
+      "what_it_does": "Knowing when it's time to change the filter, check the boiler, or handle routine upkeep.",
+      "replaces": "Only remembering maintenance once something's already failed from skipping it.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Trying to remember every maintenance task with no calendar backing it up.",
+        "assisted": "An agent proposes maintenance dates based on the task type; someone confirms them on the calendar.",
+        "autonomous": "Every maintenance task shows up on its own on the calendar at the right time, with nobody having to reschedule it."
+      },
+      "how_to_run": "Recurring maintenance tasks get added to the shared calendar once and repeat on their own."
+    },
+    "home--seasonal-checklist-prep": {
+      "name": "Seasonal checklist prep",
+      "what_it_does": "Building the checklist for what needs checking before each season — heating before the cold, sprinklers before the heat.",
+      "replaces": "Finding out the heating's broken on the first cold day of the year.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Remembering at the last minute what needs checking before each season.",
+        "assisted": "An agent proposes the seasonal checklist ahead of time; someone reviews and works through it.",
+        "autonomous": "The checklist shows up on its own each season, with enough lead time to handle whatever it finds."
+      },
+      "how_to_run": "The seasonal checklist gets added as recurring tasks on the board, a few weeks ahead of each weather change."
+    },
+    "home--supply-reorder": {
+      "name": "Supply reorder",
+      "what_it_does": "Flagging when something the house always needs — filters, light bulbs, batteries — is about to run out.",
+      "replaces": "Realizing there are no filters left exactly when one's needed.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Checking the supply shelf every so often, if it happens at all.",
+        "assisted": "An agent tracks basic supplies and flags when something's running low; someone restocks it.",
+        "autonomous": "The restock alert fires on its own based on how fast each supply actually gets used."
+      },
+      "how_to_run": "Log the basic supplies inventory once and the restock alert gets calculated from there."
+    },
+    "home--warranty-log": {
+      "name": "Home warranty log",
+      "what_it_does": "Keeping appliance and home equipment warranties in one place.",
+      "replaces": "Digging through papers for the washer's receipt once it breaks.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Keeping each receipt wherever, with no central log.",
+        "assisted": "An agent logs the warranty when the appliance receipt is shared with it; someone confirms it.",
+        "autonomous": "The warranty logs itself as soon as the receipt is uploaded, alongside the rest of the home's documents."
+      },
+      "how_to_run": "Upload the appliance receipt to the Artificial Brain — it gets filed alongside the rest of the warranties."
+    },
+    "home--project-planning": {
+      "name": "Home project planning",
+      "what_it_does": "Deciding which big home project is worth doing this year, and with what budget.",
+      "replaces": "Starting a big project halfway, without ever really deciding if it was worth it.",
+      "why_it_stays_human": "Which project is worth it this year depends on what this family actually wants from its home, not just what it costs — and nobody else can decide that.",
+      "ladder": {
+        "manual": "Big projects get decided at the last minute, with no comparison of options or budget.",
+        "assisted": "An agent pulls together options and estimated costs for a project; the family decides whether to move forward.",
+        "autonomous": "Never fully — which project is worth it for this house always stays a decision the family makes."
+      },
+      "how_to_run": "Ask for options and estimated costs for the project under consideration — the final call stays a family conversation."
+    },
+    "home--repair-or-pro-call": {
+      "name": "Repair-or-pro judgment calls",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "home--house-history": {
+      "name": "Keeping the house's own history",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "home--home-standards": {
+      "name": "Setting the household's home standards",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "home--being-there-for-repairs": {
+      "name": "Being home for repairs and inspections",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "money--statement-transcription": {
+      "name": "Statement transcription",
+      "what_it_does": "Turn every bank or card statement PDF into real ledger movements inside Finances, with nothing typed by hand.",
+      "replaces": "Opening the PDF, copying every charge into a spreadsheet, and hoping none get missed.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Typing every movement in by hand from the PDF, one bank at a time.",
+        "assisted": "An agent transcribes the PDF into a draft and someone checks it before it's imported.",
+        "autonomous": "The PDF gets uploaded and the movements show up in Finances already categorized, no manual review."
+      },
+      "how_to_run": "Upload the statement at /finanzas and ask for it to be processed with the statement-ingestion skill — it transcribes and dedupes on its own."
+    },
+    "money--budget-tracking": {
+      "name": "Budget tracking",
+      "what_it_does": "Comparing what actually got spent against what was planned, category by category, every month.",
+      "replaces": "Guessing where the money went by scrolling back through the statement at month's end.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Going through the statement by hand and adding up categories in a notebook.",
+        "assisted": "An agent builds the monthly category summary; someone checks it before calling it final.",
+        "autonomous": "The summary updates itself as new movements come in, without anyone asking."
+      },
+      "how_to_run": "It's computed automatically from the movements already imported in Finances via the finance-analyst skill — nothing extra to enter."
+    },
+    "money--bill-reminders": {
+      "name": "Bill reminders",
+      "what_it_does": "Flagging every fixed bill before its due date, so none slip by accident.",
+      "replaces": "Relying on memory, or the bank's own late fee, to find out something was due.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Checking the calendar and the statement every week to not miss a date.",
+        "assisted": "An agent spots the fixed payments in the history and suggests reminders; someone confirms them.",
+        "autonomous": "The reminder shows up on its own a few days early, with nobody having to set it up each time."
+      },
+      "how_to_run": "Runs off the recurring movements already logged in Finances — every new fixed payment gets picked up from the history."
+    },
+    "money--cashflow-forecast": {
+      "name": "Cashflow forecast",
+      "what_it_does": "Estimating what the balance looks like over the next few weeks before a big expense lands.",
+      "replaces": "Checking the bank balance and hoping it's enough.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Adding up the month's expected income and expenses by hand in a separate sheet.",
+        "assisted": "An agent projects the balance from the recurring movements; someone decides whether anything needs adjusting before a big expense.",
+        "autonomous": "The projection updates itself and flags ahead of time if the balance is going to run tight."
+      },
+      "how_to_run": "Ask for the projection via the finance-analyst skill whenever a big expense is coming up — it works off the recurring movements already imported."
+    },
+    "money--debt-payoff-tracking": {
+      "name": "Debt payoff tracking",
+      "what_it_does": "Seeing how much has gone toward each debt and how much is left, without adding up card by card.",
+      "replaces": "Logging into each account separately to find out how much is left on each debt.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Writing down each card's balance by hand after checking every statement.",
+        "assisted": "An agent builds the all-debts summary from the imported statements; someone decides which one gets the extra payment.",
+        "autonomous": "The summary updates itself with every new statement and suggests which debt is worth paying down faster."
+      },
+      "how_to_run": "Builds itself from the card statements already processed in Finances — ask for the summary via finance-analyst."
+    },
+    "money--tax-doc-organizing": {
+      "name": "Tax document organizing",
+      "what_it_does": "Gathering the year's receipts, deductible expenses, and tax forms into one folder, ready for filing season.",
+      "replaces": "Digging up scattered receipts from email and drawers a month before the deadline.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Filing every deductible receipt by hand as it comes in, in a physical or digital folder.",
+        "assisted": "An agent separates the deductible movements from the rest in Finances; someone reviews the list before filing.",
+        "autonomous": "Deductible documents get tagged automatically all year, without waiting for tax season to sort them."
+      },
+      "how_to_run": "Deductible movements are already tagged in Finances as statements get imported — ask for the yearly summary before filing."
+    },
+    "money--tax-filing-prep": {
+      "name": "Tax filing prep",
+      "what_it_does": "Reviewing the year's summary and deciding how to file, with whom, and what gets deducted.",
+      "replaces": "Hitting the deadline without having decided anything and filing with whatever comes first.",
+      "why_it_stays_human": "How to file — alone, jointly, what to deduct, who to hire — comes down to decisions only this family can make, and a mistake here costs real money.",
+      "ladder": {
+        "manual": "Scrambling everything together at the last minute and deciding how to file in a rush.",
+        "assisted": "The yearly summary already comes assembled; the family just decides and signs.",
+        "autonomous": "Never fully — the decision of how to file always stays with the family, even once the summary builds itself."
+      },
+      "how_to_run": "Start from the yearly summary already built in Finances and decide from there — the rest stays a family conversation, not something an agent settles."
+    },
+    "money--spend-categorization": {
+      "name": "Spend categorization",
+      "what_it_does": "Sorting every movement into a category (food, home, health...) without anyone tagging it by hand.",
+      "replaces": "Going through the statement line by line deciding which bucket each charge belongs in.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Tagging every charge by hand in a separate spreadsheet.",
+        "assisted": "An agent proposes a category for each new movement; someone confirms or corrects it.",
+        "autonomous": "Every new movement gets categorized on its own as it comes in, learning from past corrections."
+      },
+      "how_to_run": "Already runs on the movements imported into Finances via the statement-reader and finance-analyst skills — no month-by-month review needed."
+    },
+    "money--financial-care-check-ins": {
+      "name": "Checking in when money stress shows",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "money--financial-history": {
+      "name": "Holding the family's financial history",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "money--spending-values": {
+      "name": "Deciding what money is for",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "money--big-decision-presence": {
+      "name": "Sitting through the big money conversations",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "food--weekly-meal-planning": {
+      "name": "Weekly meal planning",
+      "what_it_does": "Deciding what to eat this week before hitting 6pm with no idea what to cook.",
+      "replaces": "Deciding dinner from scratch every night, already hungry.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Thinking through the week's menu from memory, never writing it down.",
+        "assisted": "An agent proposes a weekly menu based on what's on hand and what the family likes; someone tweaks it.",
+        "autonomous": "The week's menu builds itself, varying enough to not repeat the same thing every time."
+      },
+      "how_to_run": "Ask for the week's menu — today it's a conversation that starts from what's in the pantry."
+    },
+    "food--grocery-list-building": {
+      "name": "Grocery list building",
+      "what_it_does": "Turning the week's menu into the exact list of what to buy.",
+      "replaces": "Wandering the store trying to remember what's missing at home.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Writing the grocery list from memory before heading out.",
+        "assisted": "An agent builds the list from the week's menu; someone checks it before going.",
+        "autonomous": "The list generates itself as soon as the menu's decided, subtracting what's already in the pantry."
+      },
+      "how_to_run": "Generated from the weekly menu and the pantry inventory already logged."
+    },
+    "food--pantry-inventory": {
+      "name": "Pantry inventory",
+      "what_it_does": "Knowing what's in the pantry without having to open the cabinet and check.",
+      "replaces": "Buying something already there, or missing something that was needed, from not knowing what's on hand.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Eyeballing the cabinet every time the grocery list gets made.",
+        "assisted": "An agent tracks the pantry inventory from what's purchased; someone adjusts it as things get used.",
+        "autonomous": "The inventory updates itself with every purchase, with nobody keeping it by hand."
+      },
+      "how_to_run": "Built from what's bought at the store — every purchase updates the pantry on its own."
+    },
+    "food--recipe-curation": {
+      "name": "Recipe curation",
+      "what_it_does": "Keeping the recipes the family actually cooks and likes, all in one place.",
+      "replaces": "Searching for the same recipe online every time because nobody saved it.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Saving stray recipes in browser bookmarks or screenshots.",
+        "assisted": "An agent saves the recipe when it's shared and tags it; someone decides if it stays in the rotation.",
+        "autonomous": "The recipes that keep getting repeated stay in the rotation on their own, with nobody having to curate them."
+      },
+      "how_to_run": "Share the recipe and ask for it to be saved in the Artificial Brain — it's there for the next weekly menu."
+    },
+    "food--nutrition-check-ins": {
+      "name": "Nutrition check-ins",
+      "what_it_does": "Checking whether the week's menu is actually balanced, not just quick to make.",
+      "replaces": "Only noticing the week's eating has been off once it's already Friday.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Nobody checks the menu's balance on purpose; whatever's easy gets cooked.",
+        "assisted": "An agent reviews the week's menu and flags if it's missing variety; someone decides whether to adjust it.",
+        "autonomous": "The menu adjusts itself once it's repeated the same kind of meal for several days running."
+      },
+      "how_to_run": "Ask for a review of the already-built weekly menu — it flags patterns, it doesn't replace the family's own judgment."
+    },
+    "food--grocery-budget-tracking": {
+      "name": "Grocery budget tracking",
+      "what_it_does": "Seeing how much is being spent on groceries this month against what was planned.",
+      "replaces": "Only finding out groceries cost more than expected once the statement shows up.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Keeping the grocery receipt and adding it up by hand at month's end.",
+        "assisted": "An agent tallies the month's grocery spend from the imported movements; someone checks it against the budget.",
+        "autonomous": "Grocery spend updates itself with every purchase and flags if it's running over budget."
+      },
+      "how_to_run": "Calculated from the grocery movements already categorized in Finances — ask for the summary via finance-analyst."
+    },
+    "food--meal-prep-scheduling": {
+      "name": "Meal prep scheduling",
+      "what_it_does": "Blocking calendar time for batch-cooking the rest of the week's meals.",
+      "replaces": "Deciding to batch-cook and never finding the time to actually do it.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Trying to remember to set aside batch-cooking time, without ever putting it on a calendar.",
+        "assisted": "An agent suggests a time block for meal prep based on the week's menu; someone confirms it.",
+        "autonomous": "The meal-prep block schedules itself as soon as the week's menu is decided."
+      },
+      "how_to_run": "As soon as the weekly menu is set, the meal-prep block gets added to the shared calendar."
+    },
+    "food--special-diet-tracking": {
+      "name": "Special diet tracking",
+      "what_it_does": "Making sure the menu respects an allergy, restriction, or medical diet for someone in the family.",
+      "replaces": "Finding out mid-dinner that a dish wasn't safe for someone.",
+      "why_it_stays_human": "What's safe to eat for someone with an allergy or a medical condition isn't a call that gets automated without a family member confirming it every time.",
+      "ladder": {
+        "manual": "The family checks every menu item by hand against the person's restriction.",
+        "assisted": "An agent flags on the menu which dishes might conflict with the known restriction; the family confirms each one.",
+        "autonomous": "Never fully — confirming something's safe to eat for someone always stays with the family."
+      },
+      "how_to_run": "Before locking in the weekly menu, check each dish against the person's logged restriction."
+    },
+    "food--noticing-whats-off": {
+      "name": "Noticing when someone's not eating well",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "food--cook-or-order-call": {
+      "name": "Cook-or-order judgment calls",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "food--food-values": {
+      "name": "Deciding what this family eats and why",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "food--being-at-the-table": {
+      "name": "Being at the table",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "health--appointment-scheduling": {
+      "name": "Appointment scheduling",
+      "what_it_does": "Coordinating and confirming everyone's medical appointments, and putting them on the calendar.",
+      "replaces": "Calling the office, waiting on hold, and then remembering to write the appointment down somewhere.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Calling each office and jotting the appointment into whoever called's personal calendar.",
+        "assisted": "An agent proposes available times and drafts the reminder; someone confirms the appointment with the office.",
+        "autonomous": "The appointment lands in the shared calendar as soon as it's confirmed, with nobody re-entering it."
+      },
+      "how_to_run": "Once the appointment's confirmed, it gets added to the shared calendar via the agent-event.py script."
+    },
+    "health--medication-reminders": {
+      "name": "Medication reminders",
+      "what_it_does": "Flagging when it's time to take each medication, without anyone having to keep track.",
+      "replaces": "Relying on memory to know whether today's dose already happened.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Remembering on their own, or setting an alarm that sometimes gets ignored.",
+        "assisted": "An agent builds the reminder from the prescription shared with it; someone confirms the schedule.",
+        "autonomous": "The reminder shows up on its own at the right time, every day, without anyone reconfiguring it."
+      },
+      "how_to_run": "Share the prescription and schedule — the reminder gets added to the shared calendar as a recurring event."
+    },
+    "health--symptom-logging": {
+      "name": "Symptom logging",
+      "what_it_does": "Logging when a symptom started and how it's changed, so the doctor's visit isn't missing that context.",
+      "replaces": "Trying to remember, already in the office, when the symptom actually started.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Nobody logs anything; it gets recalled from memory at the appointment.",
+        "assisted": "An agent builds a timeline of the symptom from what it's told; someone reviews it before the appointment.",
+        "autonomous": "The timeline builds itself as symptoms get reported, ready for any appointment."
+      },
+      "how_to_run": "Report the symptom as it happens and ask for the timeline to be kept — useful for the next appointment."
+    },
+    "health--insurance-claims-tracking": {
+      "name": "Insurance claims tracking",
+      "what_it_does": "Knowing where each insurance claim stands, without calling to ask.",
+      "replaces": "Losing track of a claim until the window to dispute it has already closed.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Tracking claims from memory or in a paper folder.",
+        "assisted": "An agent tracks each claim's status from what it's told; someone decides whether to push back.",
+        "autonomous": "The claim's status updates itself and flags when something's stuck longer than it should be."
+      },
+      "how_to_run": "Log each claim with its number and date, and ask for the status whenever a follow-up's needed."
+    },
+    "health--provider-directory": {
+      "name": "Provider directory",
+      "what_it_does": "Having each specialist's contact info and last visit date on hand for the whole family.",
+      "replaces": "Searching for the pediatrician's number every time it's needed, because nobody saved it.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Looking up the doctor's contact from scratch every time it's needed.",
+        "assisted": "An agent saves the doctor's contact when it's shared; someone checks it over afterward.",
+        "autonomous": "The directory updates itself with every new appointment, with nobody maintaining it by hand."
+      },
+      "how_to_run": "Share the doctor's contact once and ask for it to be saved in the Artificial Brain — it's on hand from then on."
+    },
+    "health--records-requests": {
+      "name": "Records requests",
+      "what_it_does": "Requesting medical records from a previous office when switching doctors.",
+      "replaces": "Starting the medical history from scratch with every new doctor.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Calling the old office and waiting for them to send the records on their own.",
+        "assisted": "An agent drafts the records request letter; someone signs and sends it.",
+        "autonomous": "The request drafts and sends itself as soon as a doctor change is logged."
+      },
+      "how_to_run": "Ask for the records request letter with the previous office's name — it gets signed and sent by hand."
+    },
+    "health--refill-tracking": {
+      "name": "Refill tracking",
+      "what_it_does": "Flagging before an ongoing medication runs out, so it gets refilled in time.",
+      "replaces": "Discovering there are no pills left right when the dose is due.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Eyeballing the pill count every so often.",
+        "assisted": "An agent calculates when it'll run out based on the dose and flags it early; someone requests the refill.",
+        "autonomous": "The refill alert fires on its own, with enough lead time before the medication runs out."
+      },
+      "how_to_run": "Calculated from the medication reminder already set up — flags a few days before it runs out."
+    },
+    "health--care-decision-prep": {
+      "name": "Care decision prep",
+      "what_it_does": "Pulling together all the information before a major medical decision — a second opinion, surgery, treatment.",
+      "replaces": "Deciding on a major treatment right there in the office, without having compared options beforehand.",
+      "why_it_stays_human": "A major medical decision depends on this family's own values and circumstances, which no summary can decide for it.",
+      "ladder": {
+        "manual": "The decision gets made on the spot, with whatever information happens to be at hand.",
+        "assisted": "An agent pulls together the relevant history and questions worth asking before the appointment; the family decides.",
+        "autonomous": "Never fully — a major medical decision always stays with the family, no matter how much information gets gathered."
+      },
+      "how_to_run": "Ask for the relevant medical history summary before the appointment — the decision itself stays with the family."
+    },
+    "health--sensing-somethings-wrong": {
+      "name": "Sensing when someone's not okay",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "health--doctor-or-wait-call": {
+      "name": "Doctor-or-wait judgment calls",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "health--medical-history": {
+      "name": "Holding the family's medical history",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "health--being-in-the-room": {
+      "name": "Being in the room when it matters",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "care--school-calendar-tracking": {
+      "name": "School calendar tracking",
+      "what_it_does": "Getting school holidays, meetings, and due dates onto the family calendar as soon as they're announced.",
+      "replaces": "Finding out about a no-school day the night before, buried in a school group chat.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Checking the school's email every so often and jotting down what matters by hand.",
+        "assisted": "An agent spots important dates in the school's communications; someone confirms them on the calendar.",
+        "autonomous": "Every school date lands on the shared calendar on its own as soon as it's announced."
+      },
+      "how_to_run": "Share the school's communication and ask for the dates to be added to the shared calendar."
+    },
+    "care--activity-signup-tracking": {
+      "name": "Activity signup tracking",
+      "what_it_does": "Knowing when signups open and close for classes and activities before they fill up.",
+      "replaces": "Losing a spot in an activity by finding out too late that signups had opened.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Remembering on their own to check every so often whether signups have opened.",
+        "assisted": "An agent flags when a known signup date is approaching; someone signs up.",
+        "autonomous": "The signup alert shows up on its own with time to spare, without anyone tracking dates."
+      },
+      "how_to_run": "Log the activity's signup date on the shared calendar — the alert fires from there."
+    },
+    "care--carpool-coordination": {
+      "name": "Carpool coordination",
+      "what_it_does": "Sorting out who's driving and who's picking up the kids from each activity this week.",
+      "replaces": "Renegotiating the carpool over text from scratch every single week.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Coordinating with other families over text every week, with no record of who agreed to what.",
+        "assisted": "An agent proposes the week's carpool rotation based on the usual pattern; someone confirms it with the other families.",
+        "autonomous": "The carpool rotation builds itself each week, following the pattern already agreed with the other families."
+      },
+      "how_to_run": "Runs off the carpool pattern already agreed with the other families — ask for the week's rotation."
+    },
+    "care--pet-care-scheduling": {
+      "name": "Pet care scheduling",
+      "what_it_does": "Putting the pet's vaccines, grooming, and vet visits on the calendar.",
+      "replaces": "Remembering the dog's vaccine several months late.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Trying to remember the pet's care dates with no calendar at all.",
+        "assisted": "An agent proposes care dates based on the pet's history; someone confirms them.",
+        "autonomous": "The pet's care dates show up on their own on the calendar, based on its history."
+      },
+      "how_to_run": "Log the last vaccine or vet visit and the next dates get calculated and added to the calendar on their own."
+    },
+    "care--elder-check-in-tracking": {
+      "name": "Elder check-in tracking",
+      "what_it_does": "Tracking when someone last called or visited each older family member.",
+      "replaces": "Realizing a month's gone by without calling grandma.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Remembering on their own, with no record, when the last check-in happened.",
+        "assisted": "An agent tracks the date of the last check-in with each older relative and flags when it's been a while; someone decides when to call.",
+        "autonomous": "The check-in reminder fires on its own based on how much time has passed, with nobody keeping count."
+      },
+      "how_to_run": "Log each call or visit to an older relative — the next reminder fires off that history."
+    },
+    "care--gift-occasion-tracking": {
+      "name": "Gift occasion tracking",
+      "what_it_does": "Flagging birthdays and important dates for the whole extended family, with time to spare.",
+      "replaces": "Remembering a cousin's birthday the same day, with no time to get anything.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Keeping important dates in memory or in a planner that rarely gets checked.",
+        "assisted": "An agent flags an already-logged important date ahead of time; someone decides on the gift.",
+        "autonomous": "The reminder shows up on its own, every year, with enough time to get something thoughtful."
+      },
+      "how_to_run": "Log the birthday or important date once — the reminder repeats itself every year from the calendar."
+    },
+    "care--school-comms-triage": {
+      "name": "School comms triage",
+      "what_it_does": "Sorting what's urgent from what's just informational across everything the school sends.",
+      "replaces": "Reading or ignoring every school communication with no way to tell which one actually mattered.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Reading every school email in full, or tuning them all out from the sheer volume.",
+        "assisted": "An agent separates what needs action from what's just informational; someone reviews the urgent items.",
+        "autonomous": "Urgent items flag themselves and the informational ones get filed, without anyone having to read everything."
+      },
+      "how_to_run": "Share the school's communication and ask whether it needs action or is just informational."
+    },
+    "care--elder-appointment-coordination": {
+      "name": "Elder appointment coordination",
+      "what_it_does": "Deciding who goes along to an older relative's important medical appointment.",
+      "replaces": "The older relative going alone to an important appointment because nobody organized it in time.",
+      "why_it_stays_human": "Who goes with an older relative to an important appointment comes down to who's available and trusted by that person — not something an agent can decide.",
+      "ladder": {
+        "manual": "Who can go gets decided at the last minute, if anyone can go at all.",
+        "assisted": "An agent flags the appointment ahead of time and asks who can go; the family decides.",
+        "autonomous": "Never fully — who goes with an older relative always stays a decision the family makes."
+      },
+      "how_to_run": "As soon as the older relative's appointment is logged, ask ahead of time who can go."
+    },
+    "care--who-needs-a-call": {
+      "name": "Knowing who needs a call",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "care--activity-tradeoffs": {
+      "name": "Activity trade-off calls",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "care--knowing-each-person": {
+      "name": "Really knowing each person",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "care--how-we-show-up": {
+      "name": "Deciding how this family shows up",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "time--calendar-consolidation": {
+      "name": "Calendar consolidation",
+      "what_it_does": "Pulling school, work, appointments, and everyone's activities into one shared calendar.",
+      "replaces": "Checking four different calendars to find out if anything's happening that day.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Everyone keeps their own calendar and texts each other when something overlaps.",
+        "assisted": "An agent pulls new events into a shared calendar; someone checks for conflicts.",
+        "autonomous": "Every new event lands in the shared calendar on its own, and a conflict gets flagged without anyone looking for it."
+      },
+      "how_to_run": "Runs on top of Google Calendar via the agent-event.py script — any new event gets added there and shows up consolidated."
+    },
+    "time--local-events-digest": {
+      "name": "Local events digest",
+      "what_it_does": "Finding nearby events the family would actually want to go to, before they pass.",
+      "replaces": "Finding out about it on social media, after the event already happened.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Checking a handful of events pages every weekend to see what's on.",
+        "assisted": "An agent searches nearby events based on the configured interests and sends them over Telegram; someone decides whether to go.",
+        "autonomous": "The digest shows up on its own, every day, without anyone having to ask for it."
+      },
+      "how_to_run": "Already runs as the daily events-scout cron — configure interests, location, and kid ages in Capabilities → Integrations."
+    },
+    "time--trip-planning": {
+      "name": "Trip planning",
+      "what_it_does": "Sketching out the skeleton of a trip: dates, destination, who's going, what's left to book.",
+      "replaces": "Starting trip planning from scratch every time, scattered across a group chat.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Jotting trip dates and to-dos down in scattered notes.",
+        "assisted": "An agent drafts the trip with dates and to-dos; the family decides destination and budget.",
+        "autonomous": "The draft builds itself as soon as dates are confirmed, ready for the family to decide on top of it."
+      },
+      "how_to_run": "Ask for the trip draft with tentative dates — it gets built into the shared calendar and filled in by hand from there."
+    },
+    "time--itinerary-building": {
+      "name": "Itinerary building",
+      "what_it_does": "Turning confirmed flights, hotels, and bookings into a day-by-day itinerary.",
+      "replaces": "Piecing together scattered email confirmations to build the itinerary by hand.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Copying every flight and hotel confirmation into a separate document.",
+        "assisted": "An agent builds the itinerary from confirmations shared with it; someone checks it over.",
+        "autonomous": "The itinerary assembles itself as confirmations come in, with nobody pulling them together by hand."
+      },
+      "how_to_run": "Share the flight and hotel confirmations and ask for the itinerary — it lands as the trip's calendar event."
+    },
+    "time--reminder-dispatch": {
+      "name": "Reminder dispatch",
+      "what_it_does": "Sending the right reminder to the right person before something happens.",
+      "replaces": "Everyone remembering on their own, or one person having to nag everyone else.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Setting an alarm or texting a heads-up every time something's coming up.",
+        "assisted": "An agent spots what's coming up on the calendar and suggests who to notify; someone sends it.",
+        "autonomous": "The reminder goes out on its own to the right person at the right time, without anyone setting it up."
+      },
+      "how_to_run": "Runs off the events already consolidated in the shared calendar — no per-event setup needed."
+    },
+    "time--packing-list-building": {
+      "name": "Packing list building",
+      "what_it_does": "Building the packing list based on destination, weather, and who's going on the trip.",
+      "replaces": "Starting the packing list the night before, trying not to forget anything.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Writing the list from memory right before packing.",
+        "assisted": "An agent proposes the list based on destination and weather; someone tweaks it before packing.",
+        "autonomous": "The list generates itself as soon as the trip has confirmed dates and a destination."
+      },
+      "how_to_run": "Generated from the trip's already-built itinerary — just ask for it."
+    },
+    "time--trip-budgeting": {
+      "name": "Trip budgeting",
+      "what_it_does": "Putting a number on what the trip is going to cost and flagging if it's running over.",
+      "replaces": "Finding out what the trip cost only once next month's statement shows up.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Adding up trip expenses by hand in a note as they happen.",
+        "assisted": "An agent tallies trip expenses as they're imported and checks them against the budget; someone decides whether to pull back.",
+        "autonomous": "The budget updates itself during the trip and flags the moment it's getting close to the limit."
+      },
+      "how_to_run": "Tag the trip's movements in Finances and ask for the summary via finance-analyst while the trip is still underway."
+    },
+    "time--event-rsvp-tracking": {
+      "name": "Event RSVP tracking",
+      "what_it_does": "Keeping track of which events have been confirmed and which still need a response.",
+      "replaces": "Forgetting to respond to an invite until it's too late.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Keeping track of pending invites from memory or in scattered notes.",
+        "assisted": "An agent spots which events from the local digest need a response and tracks which are still pending; someone decides and confirms.",
+        "autonomous": "The pending item clears itself the moment someone confirms, with nobody keeping the list by hand."
+      },
+      "how_to_run": "Runs off the local events digest already generated — mark there which ones are already confirmed."
+    },
+    "time--whats-worth-the-slot": {
+      "name": "Deciding what's worth a calendar slot",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "time--tradition-memory": {
+      "name": "Remembering why traditions started",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "time--time-values": {
+      "name": "Deciding what this family's time is for",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "time--being-at-the-recital": {
+      "name": "Being at the recital, not just scheduling it",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "records--document-filing": {
+      "name": "Document filing",
+      "what_it_does": "Storing key documents — IDs, policies, contracts — in one place where they can actually be found later.",
+      "replaces": "Digging for an important document across drawers, old emails, and scattered folders.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Filing each document wherever, with no clear system for where things go.",
+        "assisted": "An agent suggests where to file each new document; someone confirms it.",
+        "autonomous": "The document files itself in the right place as soon as it's uploaded, with nobody deciding where."
+      },
+      "how_to_run": "Upload the document to the Artificial Brain and ask for it to be filed — it gets indexed and stays searchable later."
+    },
+    "records--password-vault-audit": {
+      "name": "Password vault audit",
+      "what_it_does": "Checking which passwords are reused, old, or weak before it becomes a problem.",
+      "replaces": "Finding out about a weak password only after it's already caused a problem.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Checking each account by hand every so often, if it happens at all.",
+        "assisted": "An agent reviews the password manager's overall state and flags what's urgent; someone decides what to change.",
+        "autonomous": "The review runs on its own on a schedule and only flags what genuinely needs changing."
+      },
+      "how_to_run": "Ask for the password manager review every so often — today it's a conversation, not yet something automated."
+    },
+    "records--subscription-audit": {
+      "name": "Subscription audit",
+      "what_it_does": "Listing every active subscription and what each one costs per month.",
+      "replaces": "Discovering a forgotten subscription only when it shows up charged on the statement.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Combing through the statement looking for recurring charges nobody uses anymore.",
+        "assisted": "An agent spots the recurring charges from the statement and builds the list; someone decides which to cancel.",
+        "autonomous": "The subscriptions list updates itself with every new statement, with nobody building it by hand."
+      },
+      "how_to_run": "Built from the recurring movements already imported into Finances — ask for the list via finance-analyst."
+    },
+    "records--device-inventory": {
+      "name": "Device inventory",
+      "what_it_does": "Keeping track of who has which device, with serial number and purchase date.",
+      "replaces": "Not knowing which box the receipt is in when a device breaks.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Jotting devices down in a list that rarely gets updated.",
+        "assisted": "An agent proposes adding a new device to the inventory when it sees the receipt; someone confirms it.",
+        "autonomous": "The device adds itself to the inventory as soon as the purchase receipt is uploaded."
+      },
+      "how_to_run": "Upload the purchase receipt to the Artificial Brain — the device gets logged with serial number and date."
+    },
+    "records--warranty-doc-tracking": {
+      "name": "Warranty document tracking",
+      "what_it_does": "Knowing which devices are still under warranty and until when, without digging up the receipt each time.",
+      "replaces": "Paying for a repair that was actually still covered by warranty.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Keeping the receipt and calculating by hand when the warranty runs out.",
+        "assisted": "An agent calculates the expiration date from the receipt; someone confirms it.",
+        "autonomous": "The expiration date calculates itself as soon as the device is logged, and flags before it runs out."
+      },
+      "how_to_run": "Calculated from the purchase date already logged in the device inventory."
+    },
+    "records--subscription-renewal-reminders": {
+      "name": "Subscription renewal reminders",
+      "what_it_does": "Flagging before a subscription auto-renews, so there's time to decide if it's still worth paying for.",
+      "replaces": "Finding out about the renewal only after it's already been charged.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Remembering on their own, or not, when each subscription renews.",
+        "assisted": "An agent spots when a renewal is coming up and flags it; someone decides whether to cancel or let it ride.",
+        "autonomous": "The heads-up shows up on its own a few days before each renewal, with nobody keeping track."
+      },
+      "how_to_run": "Runs off the subscriptions list already detected — the heads-up goes out ahead of the charge date."
+    },
+    "records--digital-legacy-planning": {
+      "name": "Digital legacy planning",
+      "what_it_does": "Deciding what happens to the family's accounts, photos, and digital access if something happened.",
+      "replaces": "Having no plan at all and leaving someone else to figure it out later, with no access to anything.",
+      "why_it_stays_human": "Who gets trusted with access, what to keep, and what to delete is a decision about this family's own privacy that nobody else can make for it.",
+      "ladder": {
+        "manual": "There's no written plan; if something happened, nobody would know where to start.",
+        "assisted": "An agent builds the list of accounts and access points that would need sorting out; the family decides who gets trusted with what.",
+        "autonomous": "Never fully — who gets trusted with the family's digital legacy stays, always, a decision the family makes itself."
+      },
+      "how_to_run": "Start from the list of accounts already filed in the Artificial Brain and decide from there who gets access to what."
+    },
+    "records--device-retirement": {
+      "name": "Device retirement",
+      "what_it_does": "Deciding what to do with an old device — sell, donate, recycle — before it just sits gathering dust.",
+      "replaces": "Keeping old devices around indefinitely because nobody decides what to do with them.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "The old device sits in a drawer until someone remembers it exists.",
+        "assisted": "An agent flags a device as a retirement candidate once it sees a newer one has replaced it; someone decides what to do with it.",
+        "autonomous": "The device flags itself for retirement as soon as it stops being used, without anyone having to notice."
+      },
+      "how_to_run": "Check the device inventory every so often and flag the ones that aren't being used anymore."
+    },
+    "records--digital-overwhelm-check-ins": {
+      "name": "Checking in on digital overwhelm",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "records--knowing-where-things-are": {
+      "name": "Knowing where everything actually is",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "records--privacy-values": {
+      "name": "Deciding what stays private",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "records--walking-through-first-times": {
+      "name": "Walking someone through a first time",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    }
+  }
+}

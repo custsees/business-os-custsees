@@ -157,9 +157,9 @@ export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatu
             <div className="flex items-center gap-2">
               <span
                 className="flex size-8 shrink-0 items-center justify-center rounded-[9px] border border-border-default"
-                style={{ background: 'color-mix(in srgb, ' + departmentColorVar(job.department) + ' 15%, transparent)' }}
+                style={{ background: 'color-mix(in srgb, ' + departmentColorVar(department) + ' 15%, transparent)' }}
               >
-                <Icon size={16} style={{ color: departmentColorVar(job.department) }} aria-hidden="true" />
+                <Icon size={16} style={{ color: departmentColorVar(department) }} aria-hidden="true" />
               </span>
               <div className="min-w-0">
                 <div className="text-[11px] uppercase tracking-wide text-muted/70 truncate">{department?.name}</div>
@@ -211,15 +211,13 @@ export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatu
 
           <section>
             <DrawerLabel>
-              {isAlwaysOn ? t('skillsOwnedByPerson') : job.autonomy === 'assisted' ? t('skillsAssist') : t('skillsTitle')}
+              {isAlwaysOn ? t('blueprintOwnedByPerson') : job.autonomy === 'assisted' ? t('blueprintAssist') : t('blueprintTitle')}
             </DrawerLabel>
-            {job.skill_names.length > 0 ? (
+            {job.blueprint_name ? (
               <div className="flex flex-wrap gap-1.5">
-                {job.skill_names.map((name) => (
-                  <span key={name} className="chip text-[11px] font-medium px-2 py-1 rounded-md bg-card-hover text-muted">
-                    {name}
-                  </span>
-                ))}
+                <span className="chip text-[11px] font-medium px-2 py-1 rounded-md bg-card-hover text-muted">
+                  {job.blueprint_name}
+                </span>
               </div>
             ) : (
               <p className="text-xs text-muted/70">{t('personOwnsThis')}</p>

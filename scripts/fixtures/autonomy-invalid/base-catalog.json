@@ -1,12 +1,12 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "stages": [{ "wave": 1 }, { "wave": 2 }, { "wave": 3 }, { "wave": 4 }],
   "departments": [
     { "id": "d1", "color": "#FF0000" },
     { "id": "d2", "color": "#00FF00" }
   ],
   "archetypes": ["Strategy"],
-  "skills": ["skill-x"],
+  "blueprints": ["skill-x"],
   "jobs": [
     {
       "id": "job-a",
@@ -17,7 +17,7 @@
       "stage": "Foundation",
       "presentation": "staged",
       "archetype": null,
-      "skills": ["skill-x"],
+      "blueprint": "skill-x",
       "tools": []
     },
     {
@@ -29,7 +29,7 @@
       "stage": "Capture",
       "presentation": "staged",
       "archetype": null,
-      "skills": [],
+      "blueprint": null,
       "tools": []
     },
     {
@@ -41,7 +41,7 @@
       "stage": null,
       "presentation": "always_on",
       "archetype": "Strategy",
-      "skills": [],
+      "blueprint": null,
       "tools": []
     }
   ]

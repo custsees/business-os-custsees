@@ -29,7 +29,7 @@ export function suggestLinks(job: Job, inventory: DeckInventory): LinkSuggestion
 
   const jobNameTokens = tokenize(`${job.name} ${job.group}`)
   const jobDescTokens = tokenize(job.what_it_does)
-  const jobSkillsTokens = tokenize(job.skill_names.join(' '))
+  const jobBlueprintTokens = tokenize(job.blueprint_name ?? '')
   const jobDeptToken = job.department.toLowerCase()
 
   const evaluate = (
@@ -56,10 +56,10 @@ export function suggestLinks(job: Job, inventory: DeckInventory): LinkSuggestion
       reasons.push('Description overlap')
     }
 
-    const skillsOverlap = intersection(jobSkillsTokens, nameTokens)
-    if (skillsOverlap > 0) {
-      score += skillsOverlap * 3
-      reasons.push('Skill name match')
+    const blueprintOverlap = intersection(jobBlueprintTokens, nameTokens)
+    if (blueprintOverlap > 0) {
+      score += blueprintOverlap * 3
+      reasons.push('Blueprint name match')
     }
 
     if (category && category.toLowerCase() === jobDeptToken) {

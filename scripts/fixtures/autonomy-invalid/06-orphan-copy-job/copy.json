@@ -12,7 +12,7 @@
   "archetypes": {
     "Strategy": "why strategy stays human"
   },
-  "skills": {
+  "blueprints": {
     "skill-x": { "name": "Skill X", "description": "does x", "requires": "none" }
   },
   "jobs": {

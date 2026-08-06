@@ -3,7 +3,8 @@
 import { useTranslations } from 'next-intl'
 import { ChevronDown } from 'lucide-react'
 import { getJobIcon } from '../../lib/icon-registry'
-import { getStages, type Job } from '../../data'
+import type { Job } from '../../data'
+import { useCatalog } from '../../data/CatalogProvider'
 import { Pips } from './Pips'
 import type { AutonomyJobState, AutonomyStatus } from '../../types'
 import { LinkedArtifact } from './LinkedArtifact'
@@ -26,9 +27,10 @@ interface JobCardProps {
 
 export function JobCard({ job, status, state, isOpen, onToggle, onOpenDrawer, locale }: JobCardProps) {
   const t = useTranslations('autonomy.board')
+  const catalog = useCatalog()
   const Icon = getJobIcon(job.icon)
   const isAlwaysOn = job.presentation === 'always_on'
-  const stageName = job.wave ? getStages(locale).find((s) => s.wave === job.wave)?.name : null
+  const stageName = job.wave ? catalog.getStages(locale).find((s) => s.wave === job.wave)?.name : null
 
   return (
     <div className="card rounded-[10px] border border-border-subtle bg-card overflow-hidden">
@@ -76,13 +78,11 @@ export function JobCard({ job, status, state, isOpen, onToggle, onOpenDrawer, lo
 
           {isAlwaysOn ? (
             <p className="mt-2.5 text-[11px] font-medium text-muted/70">{t('personOwnsThis')}</p>
-          ) : job.skill_names.length > 0 ? (
+          ) : job.blueprint_name ? (
             <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {job.skill_names.map((name) => (
-                <span key={name} className="chip text-[11px] font-medium px-2 py-1 rounded-md bg-card-hover text-muted">
-                  {name}
-                </span>
-              ))}
+              <span className="chip text-[11px] font-medium px-2 py-1 rounded-md bg-card-hover text-muted">
+                {job.blueprint_name}
+              </span>
             </div>
           ) : null}
 

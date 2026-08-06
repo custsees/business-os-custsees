@@ -16,8 +16,10 @@ export function readLegacyAgentsConfig(): { agents: AgentConfigEntry[] } | null 
   return JSON.parse(fs.readFileSync(config.AGENTS_CONFIG, 'utf8'))
 }
 
+export type AutonomyMode = 'business' | 'family'
+
 export type RemoteFleetResult =
-  | { status: 'ok'; agents: unknown[] }
+  | { status: 'ok'; agents: unknown[]; autonomyMode: AutonomyMode }
   | { status: 'unreachable' }
 
 /**
@@ -27,11 +29,17 @@ export type RemoteFleetResult =
  * legacy → agente único por defecto) en registry.ts. Una respuesta 2xx con
  * `agents: []` es un "vacío autoritativo" (la app respondió: no hay flota
  * configurada todavía) — eso NO es un fallo, así que NO cae al fallback.
+ *
+ * `autonomyMode` viaja en la misma respuesta (autonomy-family-mode PRP 06)
+ * — el scheduler de crons lo necesita para decidir si un job con `mode`
+ * fijo debe correr ahora mismo. Default a 'business' si el campo no viene
+ * (una app más vieja sin este PRP desplegada) — el mismo default que usa
+ * installation_modules en todo el resto del sistema.
  */
 export async function fetchRemoteFleet(): Promise<RemoteFleetResult> {
-  const res = await mcFetch<{ agents?: unknown[] }>('/api/openclaw/agents-config', { method: 'GET' })
+  const res = await mcFetch<{ agents?: unknown[]; autonomyMode?: AutonomyMode }>('/api/openclaw/agents-config', { method: 'GET' })
   if (!res.ok) return { status: 'unreachable' }
-  return { status: 'ok', agents: res.body.agents ?? [] }
+  return { status: 'ok', agents: res.body.agents ?? [], autonomyMode: res.body.autonomyMode ?? 'business' }
 }
 
 function cachePath(): string {

@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useLocale } from 'next-intl'
-import { getDepartments, getJobsByDepartment } from '../../data'
+import { useCatalog } from '../../data/CatalogProvider'
 import { Spokes } from './Spokes'
 import { DepartmentHub } from './DepartmentHub'
 import { useAutonomyParams } from '../../hooks/useAutonomyParams'
@@ -15,15 +15,16 @@ export function SkyView({ wheelA, scaleA, onDive }: SkyViewProps) {
   const { setParams } = useAutonomyParams()
   const rawLocale = useLocale()
   const locale = rawLocale === 'en' ? 'en' : 'es'
+  const catalog = useCatalog()
 
   // Fetch departments and their jobs.
   const data = useMemo(() => {
-    const depts = getDepartments(locale)
+    const depts = catalog.getDepartments(locale)
     return depts.map(dept => {
-      const jobs = getJobsByDepartment(dept.id, locale, { presentation: 'staged' })
+      const jobs = catalog.getJobsByDepartment(dept.id, locale, { presentation: 'staged' })
       return { dept, jobs }
     })
-  }, [locale])
+  }, [catalog, locale])
 
   // The centre (0,0) is fixed — the wheel spins the hubs around it via
   // wheelA (F4). No camera pan: `stepWheel` already sets wheelT so the
@@ -36,7 +37,7 @@ export function SkyView({ wheelA, scaleA, onDive }: SkyViewProps) {
       className="absolute inset-0 origin-center"
       style={{ transform: `scale(${scaleA})` }}
     >
-      <Spokes wheelA={wheelA} />
+      <Spokes wheelA={wheelA} deptCount={data.length} />
 
       {data.map(({ dept, jobs }, index) => (
         <DepartmentHub
@@ -44,6 +45,7 @@ export function SkyView({ wheelA, scaleA, onDive }: SkyViewProps) {
           department={dept}
           jobs={jobs}
           index={index}
+          deptCount={data.length}
           wheelA={wheelA}
           onDive={onDive}
           onSelectJob={(jobId) => setParams({ job: jobId })}

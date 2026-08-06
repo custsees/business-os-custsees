@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Loader2 } from 'lucide-react'
 import type { AgentCapabilities, AgentOption, AgentCreatePayload } from '../hooks/useAgentFleet'
+import { blueprintOptionsForMode } from '../hooks/useAgentFleet'
 import { Modal } from '@/shared/components/Modal'
 import { useToast } from '@/shared/components/toast'
 import { AgentAvatar } from '@/shared/components/AgentAvatar'
@@ -32,6 +33,7 @@ const emptyForm = (defaultModel: string, defaultEffort: string) => ({
   unrestricted: true,
   tools: [] as string[],
   skills: [] as string[],
+  blueprintIds: [] as string[],
   canDelegateTo: [] as string[],
   visibleToRoles: ['owner', 'admin'] as Role[],
   avatar: '',
@@ -63,6 +65,7 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
       effort: form.effort,
       tools: form.unrestricted ? null : form.tools,
       skills: form.skills.length > 0 ? form.skills : null,
+      blueprintIds: form.blueprintIds.length > 0 ? form.blueprintIds : null,
       canDelegateTo: form.canDelegateTo,
       visibleToRoles: form.visibleToRoles,
       avatar: form.avatar.trim() || undefined,
@@ -249,6 +252,24 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
                   onChange={() => setForm((f) => ({ ...f, skills: toggleInArray(f.skills, skill) }))}
                 />
                 {skill}
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {blueprintOptionsForMode(capabilities.blueprints, null).length > 0 && (
+        <div>
+          <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldBlueprints')}</label>
+          <div className="mt-1.5 grid grid-cols-2 gap-1 max-h-28 overflow-y-auto">
+            {blueprintOptionsForMode(capabilities.blueprints, null).map((blueprint) => (
+              <label key={blueprint.id} className="flex items-center gap-1.5 text-[11px] text-foreground/75">
+                <input
+                  type="checkbox"
+                  checked={form.blueprintIds.includes(blueprint.id)}
+                  onChange={() => setForm((f) => ({ ...f, blueprintIds: toggleInArray(f.blueprintIds, blueprint.id) }))}
+                />
+                <span className="truncate">{blueprint.name}</span>
               </label>
             ))}
           </div>

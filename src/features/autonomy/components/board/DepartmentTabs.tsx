@@ -1,6 +1,6 @@
 'use client'
 
-import { getDepartments } from '../../data'
+import { useCatalog } from '../../data/CatalogProvider'
 import { departmentColorVar } from '../../lib/department-color'
 
 interface DepartmentTabsProps {
@@ -10,7 +10,8 @@ interface DepartmentTabsProps {
 }
 
 export function DepartmentTabs({ activeId, onSelect, locale }: DepartmentTabsProps) {
-  const departments = getDepartments(locale)
+  const catalog = useCatalog()
+  const departments = catalog.getDepartments(locale)
 
   return (
     <div role="tablist" className="flex items-center gap-4 overflow-x-auto border-b border-border-subtle px-1 mb-4">
@@ -25,7 +26,7 @@ export function DepartmentTabs({ activeId, onSelect, locale }: DepartmentTabsPro
             className={`shrink-0 whitespace-nowrap pb-2.5 pt-1 text-sm font-medium border-b-2 transition-colors ${
               isActive ? 'text-foreground' : 'text-muted hover:text-foreground/80 border-transparent'
             }`}
-            style={isActive ? { borderColor: departmentColorVar(dept.id) } : undefined}
+            style={isActive ? { borderColor: departmentColorVar(dept) } : undefined}
           >
             {dept.name}
           </button>

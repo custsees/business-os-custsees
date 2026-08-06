@@ -43,6 +43,17 @@ export const cronJobSchema = z.object({
   agentId: z.string().optional(),
   /** Entrega del resultado (o error) por Telegram — ver telegramConfigSchema y run-job.ts. */
   telegram: telegramConfigSchema.optional().default(false),
+  /**
+   * Modo de autonomía al que pertenece este job (autonomy-family-mode
+   * PRP 06). Ausente ⇒ corre en todos los modos — la misma regla de
+   * carry-over que agent_fleet_config.mode, y por lo que ningún job
+   * existente necesita este campo: los 5 crons de hoy no lo traen y por lo
+   * tanto siguen corriendo en ambos modos sin cambio alguno. El scheduler
+   * lo revisa contra registry.getActiveAutonomyMode() antes de programar
+   * la instancia de croner — nunca borra ni reescribe el job, solo se
+   * salta el schedule() cuando no coincide.
+   */
+  mode: z.enum(['business', 'family']).optional(),
 })
 
 export type CronJobConfig = z.infer<typeof cronJobSchema>
@@ -58,6 +69,16 @@ export function telegramDestinations(job: Pick<CronJobConfig, 'telegram'>): Tele
   if (t === true) return ['allowlist']
   if (Array.isArray(t)) return t
   return [t]
+}
+
+/**
+ * Predicado puro de scheduler.ts's shouldSchedule() (autonomy-family-mode
+ * PRP 06), extraído para poder probarlo sin instanciar Scheduler (que trae
+ * fs/croner/registry consigo). `jobMode` ausente ⇒ siempre true — la regla
+ * de carry-over.
+ */
+export function matchesAutonomyMode(jobMode: 'business' | 'family' | undefined, activeMode: 'business' | 'family'): boolean {
+  return jobMode === undefined || jobMode === activeMode
 }
 
 export interface CronJobState {
@@ -80,4 +101,6 @@ export interface ScheduleTask {
   telegram: TelegramDestination[]
   /** Agente del registro que corre este job (ver ../agent/registry.ts). Ausente ⇒ el agente por defecto. */
   agentId?: string
+  /** Modo de autonomía al que pertenece este job — ver cronJobSchema.mode arriba. Ausente ⇒ todos los modos. */
+  mode?: 'business' | 'family'
 }

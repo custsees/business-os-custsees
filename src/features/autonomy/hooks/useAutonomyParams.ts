@@ -6,11 +6,12 @@ import { type AutonomyViewId, isAutonomyViewId } from '../types'
 
 /**
  * URL state for /autonomia (mirrors src/features/deck/hooks/useDeckParams.ts):
- * ?view= + ?dept= + ?job= + ?skill=, so the board and the skills catalog are
- * both deep-linkable (epic README, D0 / reference §5.3). ?skill= drives
- * SkillsView's drawer the same way ?job= drives the board's — added so the
- * map's sprouted skill dots (JobNodeMap -> FanView) have something to link
- * to (autonomy-map-hardening PRP 03, F11).
+ * ?view= + ?dept= + ?job= + ?blueprint=, so the board and the blueprints
+ * catalog are both deep-linkable (epic README, D0 / reference §5.3).
+ * ?blueprint= drives BlueprintsView's drawer the same way ?job= drives the
+ * board's — added so the map's sprouted blueprint dots (JobNodeMap ->
+ * FanView) have something to link to (autonomy-map-hardening PRP 03, F11).
+ * Renamed from ?skill= by agent-blueprint-taxonomy PRP 02.
  */
 export function useAutonomyParams() {
   const router = useRouter()
@@ -20,7 +21,7 @@ export function useAutonomyParams() {
   const view: AutonomyViewId = isAutonomyViewId(rawView) ? rawView : 'board'
   const dept = params.get('dept')
   const job = params.get('job')
-  const skill = params.get('skill')
+  const blueprint = params.get('blueprint')
 
   const setParams = useCallback(
     (patch: Record<string, string | null>) => {
@@ -40,5 +41,5 @@ export function useAutonomyParams() {
     [setParams],
   )
 
-  return { view, dept, job, skill, params, setParams, navigate }
+  return { view, dept, job, blueprint, params, setParams, navigate }
 }

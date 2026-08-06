@@ -54,7 +54,7 @@
     "Judgment": "A close call with a real cost either way — the kind of decision where the right answer depends on context an agent wasn’t given and can’t ask for.",
     "Taste": "Whether something feels right is a read a person makes, not a score a model outputs. The pattern can be generated; whether it lands stays a human call."
   },
-  "skills": {
+  "blueprints": {
     "billing-manager": {
       "name": "Billing Manager",
       "description": "Owns everything between a closed deal and money actually landing in the bank, generating branded invoices from deal records with the right entity, currency, and tax treatment every time.",

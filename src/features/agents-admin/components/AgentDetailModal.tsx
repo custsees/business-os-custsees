@@ -2,8 +2,9 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Pencil, Loader2, Star, Ban, Bot, Wrench, Zap, Eye, Code } from 'lucide-react'
+import { Pencil, Loader2, Star, Ban, Bot, Wrench, Zap, Eye, Code, Blocks } from 'lucide-react'
 import type { AgentDetail, AgentCapabilities, AgentOption, AgentPatch } from '../hooks/useAgentFleet'
+import { blueprintOptionsForMode } from '../hooks/useAgentFleet'
 import { Modal } from '@/shared/components/Modal'
 import { useToast } from '@/shared/components/toast'
 import { AgentAvatar } from '@/shared/components/AgentAvatar'
@@ -52,6 +53,7 @@ export function AgentDetailModal({
     unrestricted: agent.tools === null,
     tools: agent.tools ?? [],
     skills: agent.skills ?? [],
+    blueprintIds: agent.blueprintIds ?? [],
     canDelegateTo: agent.canDelegateTo,
     visibleToRoles: agent.visibleToRoles as Role[],
     avatar: agent.avatar ?? '',
@@ -69,6 +71,7 @@ export function AgentDetailModal({
       effort: form.effort,
       tools: form.unrestricted ? null : form.tools,
       skills: form.skills.length > 0 ? form.skills : null,
+      blueprintIds: form.blueprintIds.length > 0 ? form.blueprintIds : null,
       canDelegateTo: form.canDelegateTo.length > 0 ? form.canDelegateTo : null,
       visibleToRoles: form.visibleToRoles,
       avatar: form.avatar.trim() || null,
@@ -107,6 +110,8 @@ export function AgentDetailModal({
   }
 
   const otherAgentIds = capabilities.agentIds.filter((id) => id !== agent.id)
+  const blueprintOptions = blueprintOptionsForMode(capabilities.blueprints, agent.mode)
+  const blueprintNameById = new Map(blueprintOptions.map((b) => [b.id, b.name]))
   const roleOptions: { value: Role; label: string }[] = [
     { value: 'owner', label: t('roleOwner') },
     { value: 'admin', label: t('roleAdmin') },
@@ -247,6 +252,23 @@ export function AgentDetailModal({
                     ))
                   )}
                 </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="deck-card-title mb-1.5 flex items-center gap-1.5">
+                <Blocks className="size-3.5 text-primary" /> {t('fieldBlueprints')}
+              </h3>
+              <div className="flex flex-wrap gap-1">
+                {!agent.blueprintIds || agent.blueprintIds.length === 0 ? (
+                  <span className="text-muted">{t('noBlueprintsGranted')}</span>
+                ) : (
+                  agent.blueprintIds.map((id) => (
+                    <span key={id} className="deck-chip">
+                      {blueprintNameById.get(id) ?? id}
+                    </span>
+                  ))
+                )}
               </div>
             </div>
 
@@ -412,6 +434,24 @@ export function AgentDetailModal({
                         onChange={() => setForm((f) => ({ ...f, skills: toggleInArray(f.skills, skill) }))}
                       />
                       <span className="truncate">{skill}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {blueprintOptions.length > 0 && (
+              <div>
+                <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldBlueprints')}</label>
+                <div className="mt-1.5 grid grid-cols-2 gap-1 max-h-28 overflow-y-auto p-1.5 border border-border-subtle rounded-lg">
+                  {blueprintOptions.map((blueprint) => (
+                    <label key={blueprint.id} className="flex items-center gap-1.5 text-[11px] text-foreground/80 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={form.blueprintIds.includes(blueprint.id)}
+                        onChange={() => setForm((f) => ({ ...f, blueprintIds: toggleInArray(f.blueprintIds, blueprint.id) }))}
+                      />
+                      <span className="truncate">{blueprint.name}</span>
                     </label>
                   ))}
                 </div>

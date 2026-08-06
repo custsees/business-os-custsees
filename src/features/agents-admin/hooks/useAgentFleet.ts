@@ -31,12 +31,28 @@ export interface AgentDetail {
   /** Visual identity in the /chat agent panel (PRP 22) — undefined ⇒ client derives a fallback. */
   avatar?: string
   color?: string
+  /** Autonomy mode this agent runs in (autonomy-family-mode PRP 06).
+   * `null` = every mode, which is what every pre-existing agent carries —
+   * NOT "unset/unknown". See 20260804010000_agent_fleet_mode.sql. */
+  mode: 'business' | 'family' | null
+  /** Catalog blueprint ids this agent is built from (agent-blueprint-
+   * taxonomy PRP 03). `null`/empty = not declared — coverage on /autonomia
+   * falls back to a fuzzy suggestion instead of derived fact. */
+  blueprintIds: string[] | null
+}
+
+export interface BlueprintOption {
+  id: string
+  name: string
 }
 
 export interface AgentCapabilities {
   tools: string[]
   skills: string[]
   agentIds: string[]
+  /** Both catalogs, always — a `mode`-less agent (the default) can be built
+   * from either. Absent entirely if the response predates PRP 03. */
+  blueprints?: { business: BlueprintOption[]; family: BlueprintOption[] }
 }
 
 /** Estado del descubrimiento en vivo del catálogo de modelos (PRP 26). */
@@ -57,6 +73,12 @@ export interface AgentPatch {
   effort?: string
   /** Only `true` is accepted — there is no direct way to unset a default, only to assign it elsewhere. */
   default?: true
+  /** Only `true` is accepted — the only way to un-set is DELETE (soft-disable).
+   * Added by agent-blueprint-hiring-flow PRP 02: before this, PATCH had no
+   * path back to active at all, and DELETE is the only thing that flips it
+   * false — a hire draft (is_active: false from PRP 01) had no way to ever
+   * become active. */
+  isActive?: true
   /** `null` explicitly clears the field (back to unrestricted/no-skills/no-delegation); omit to leave unchanged. */
   tools?: string[] | null
   skills?: string[] | null
@@ -65,6 +87,8 @@ export interface AgentPatch {
   /** `null` explicitly clears back to the derived fallback; omit to leave unchanged. */
   avatar?: string | null
   color?: string | null
+  /** `null` clears back to "not declared"; omit to leave unchanged. */
+  blueprintIds?: string[] | null
 }
 
 export interface AgentCreatePayload {
@@ -80,6 +104,19 @@ export interface AgentCreatePayload {
   visibleToRoles?: string[]
   avatar?: string
   color?: string
+  blueprintIds?: string[] | null
+}
+
+/** Which blueprints a picker should offer for a given agent mode — that
+ * catalog only if the agent is mode-scoped, both (deduped, since a business
+ * and a family id can never collide) if it runs in every mode. */
+export function blueprintOptionsForMode(
+  blueprints: AgentCapabilities['blueprints'],
+  mode: 'business' | 'family' | null,
+): BlueprintOption[] {
+  if (!blueprints) return []
+  if (mode) return blueprints[mode]
+  return [...blueprints.business, ...blueprints.family]
 }
 
 type MutationOutcome = { ok: true } | { ok: false; error: string }
@@ -101,7 +138,7 @@ async function authedFetch(path: string, init: RequestInit = {}) {
 export function useAgentFleet() {
   const [loading, setLoading] = useState(true)
   const [agents, setAgents] = useState<AgentDetail[]>([])
-  const [capabilities, setCapabilities] = useState<AgentCapabilities>({ tools: [], skills: [], agentIds: [] })
+  const [capabilities, setCapabilities] = useState<AgentCapabilities>({ tools: [], skills: [], agentIds: [], blueprints: { business: [], family: [] } })
   const [models, setModels] = useState<AgentOption[]>([])
   const [efforts, setEfforts] = useState<AgentOption[]>([])
   const [discovery, setDiscovery] = useState<ModelDiscoveryStatus>({ ran: false, error: null, fetchedAt: null, newCount: 0 })
@@ -114,7 +151,7 @@ export function useAgentFleet() {
       if (!res.ok) return
       const data = await res.json()
       setAgents(data.agents ?? [])
-      setCapabilities(data.capabilities ?? { tools: [], skills: [], agentIds: [] })
+      setCapabilities(data.capabilities ?? { tools: [], skills: [], agentIds: [], blueprints: { business: [], family: [] } })
       setModels(data.models ?? [])
       setEfforts(data.efforts ?? [])
       setDiscovery(data.discovery ?? { ran: false, error: null, fetchedAt: null, newCount: 0 })
@@ -189,5 +226,26 @@ export function useAgentFleet() {
     }
   }, [refresh])
 
-  return { loading, agents, capabilities, models, efforts, discovery, refreshingModels, refresh, refreshModels, updateAgent, createAgent, disableAgent }
+  // agent-blueprint-hiring-flow PRP 02 — the review screen's Activate action.
+  const activateAgent = useCallback((id: string) => updateAgent(id, { isActive: true }), [updateAgent])
+
+  // agent-blueprint-hiring-flow PRP 02 — "Discard" on a never-activated hire
+  // draft. Hard-deletes (see [id]/route.ts's `?hard=true` branch and its own
+  // safety predicate) rather than disableAgent's soft-delete, which would be
+  // a no-op that looks like success on a row that's already is_active: false.
+  const discardDraft = useCallback(async (id: string): Promise<MutationOutcome> => {
+    try {
+      const res = await authedFetch(`/api/settings/agents/${id}?hard=true`, { method: 'DELETE' })
+      if (!res.ok) {
+        const body = await res.json().catch(() => null)
+        return { ok: false, error: body?.error ?? 'No se pudo eliminar el borrador' }
+      }
+      await refresh()
+      return { ok: true }
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err) }
+    }
+  }, [refresh])
+
+  return { loading, agents, capabilities, models, efforts, discovery, refreshingModels, refresh, refreshModels, updateAgent, createAgent, disableAgent, activateAgent, discardDraft }
 }

@@ -3,10 +3,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocale } from 'next-intl'
 import { useAuth } from '@/hooks/useAuth'
+import { useCatalog } from '../data/CatalogProvider'
 import { computeProgress } from '../lib/progress'
 import type { AutonomyJobState, AutonomyStatus } from '../types'
 
-export type AutonomyLinkedKind = 'skill' | 'agent' | 'cron'
+/** 'tool'/'api' added by agent-blueprint-taxonomy PRP 04 — see the same type
+ * in ../types/index.ts for the full rationale (this is a pre-existing
+ * duplicate declaration, not consolidated here — out of this PRP's scope). */
+export type AutonomyLinkedKind = 'skill' | 'agent' | 'cron' | 'tool' | 'api'
 
 interface UseAutonomyStateResult {
   stateByJobId: Map<string, AutonomyJobState>
@@ -26,6 +30,7 @@ interface UseAutonomyStateResult {
  * not per-browser localStorage like the reference implementation. */
 export function useAutonomyState(): UseAutonomyStateResult {
   const locale = useLocale() === 'en' ? 'en' : 'es'
+  const catalog = useCatalog()
   const { role } = useAuth()
   const [stateByJobId, setStateByJobId] = useState<Map<string, AutonomyJobState>>(new Map())
   const [loading, setLoading] = useState(true)
@@ -48,9 +53,15 @@ export function useAutonomyState(): UseAutonomyStateResult {
     }
   }, [])
 
+  // `refresh` itself never references `catalog` (the fetch is scoped
+  // server-side, PRP 05) so its own identity is stable — but the EFFECT
+  // still needs `catalog` in its deps: without it, a mode flip that
+  // re-renders this component in place (rather than remounting it) would
+  // leave `stateByJobId` holding the previous catalog's rows. Exactly the
+  // "useMemo missing catalog" trap PRP 05 flagged, just on a useEffect.
   useEffect(() => {
     void refresh()
-  }, [refresh])
+  }, [refresh, catalog])
 
   const patch = useCallback(async (jobId: string, body: Record<string, unknown>): Promise<AutonomyJobState> => {
     const res = await fetch('/api/autonomy/state', {
@@ -86,8 +97,8 @@ export function useAutonomyState(): UseAutonomyStateResult {
   const clearLink = useCallback((jobId: string) => patch(jobId, { unlink: true }), [patch])
 
   const progress = useMemo(
-    () => (loading ? null : computeProgress(locale, stateByJobId)),
-    [loading, locale, stateByJobId],
+    () => (loading ? null : computeProgress(catalog, locale, stateByJobId)),
+    [loading, catalog, locale, stateByJobId],
   )
 
   return { stateByJobId, progress, loading, error, canEdit, setStatus, setNotes, setLink, clearLink, refresh }

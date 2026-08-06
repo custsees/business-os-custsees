@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { getDepartments, getJobsByDepartment } from '../../data'
+import { useCatalog } from '../../data/CatalogProvider'
 import { departmentColorVar } from '../../lib/department-color'
 
 /**
@@ -12,15 +12,16 @@ import { departmentColorVar } from '../../lib/department-color'
  */
 export function Headline({ departmentId, locale }: { departmentId: string; locale: 'es' | 'en' }) {
   const t = useTranslations('autonomy.board')
-  const dept = getDepartments(locale).find((d) => d.id === departmentId)
-  const jobs = getJobsByDepartment(departmentId, locale)
+  const catalog = useCatalog()
+  const dept = catalog.getDepartments(locale).find((d) => d.id === departmentId)
+  const jobs = catalog.getJobsByDepartment(departmentId, locale)
   const autonomous = jobs.filter((j) => j.autonomy === 'autonomous').length
   const assisted = jobs.filter((j) => j.autonomy === 'assisted').length
 
   return (
     <div className="mb-4">
       <h1 className="text-lg font-bold text-foreground">
-        <span style={{ color: departmentColorVar(departmentId) }}>{dept?.name}</span>
+        <span style={{ color: departmentColorVar(dept) }}>{dept?.name}</span>
         {' · '}
         <span className="text-muted font-medium">{t('rolloutSuffix')}</span>
       </h1>
