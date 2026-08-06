@@ -356,7 +356,16 @@ export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatu
               />
             ) : state?.linkedRef && state.linkedKind && state.linkedLabel ? (
               <div className="flex flex-col gap-2">
-                <Link href="/deck?view=library" className="group flex items-center justify-between p-2 rounded-md border border-border-subtle bg-card-hover/40 hover:bg-card-hover/80 transition-colors">
+                <Link
+                  href={
+                    state.linkedKind === 'agent'
+                      ? '/capabilities?tab=agents'
+                      : state.linkedKind === 'cron'
+                        ? '/capabilities?tab=automations'
+                        : '/capabilities?tab=skills'
+                  }
+                  className="group flex items-center justify-between p-2 rounded-md border border-border-subtle bg-card-hover/40 hover:bg-card-hover/80 transition-colors"
+                >
                   <div className="flex items-center gap-2">
                     <LinkedArtifact kind={state.linkedKind} label={state.linkedLabel} />
                   </div>

@@ -1398,7 +1398,7 @@
       "notLinkedYet": "Not linked to a skill, agent, or cron yet.",
       "editLink": "Edit link",
       "addLink": "Add link",
-      "viewInLibrary": "View in Library",
+      "viewInLibrary": "View in Capabilities",
       "linkNow": "Link now",
       "selfReportedHint": "Marked live with no evidence — a self-report.",
       "confirmLiveNoLink": "Nothing in this installation is linked to this job yet.",
