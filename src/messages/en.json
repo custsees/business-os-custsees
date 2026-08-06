@@ -1275,7 +1275,8 @@
         "filterInProgress": "In progress ({count})",
         "filterOpen": "Open ({count})",
         "reportTitle": "Hiring report",
-        "reportLine": "{total, plural, one {# position} other {# positions}}: {filled} filled, {inProgress} in progress, {open} open"
+        "reportLine": "{total, plural, one {# position} other {# positions}}: {filled} filled, {inProgress} in progress, {open} open",
+        "jobsLiveRollup": "{live}/{total} jobs live"
       },
       "drawer": {
         "unlocksJobs": "Unlocks {count} jobs in catalog",
@@ -1297,7 +1298,6 @@
       "loading": "Loading coverage…",
       "loadError": "Could not load state: {error}",
       "liveCount": "{live} of {total} live",
-      "jobsLiveRollup": "{live}/{total} jobs live",
       "evidenceSplit": "{evidenced} evidenced · {selfReported} self-reported",
       "statusNotStarted": "Not started",
       "statusInDevelopment": "In development",
