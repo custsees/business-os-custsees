@@ -230,8 +230,11 @@ export function useAgentFleet() {
   const activateAgent = useCallback((id: string) => updateAgent(id, { isActive: true }), [updateAgent])
 
   // agent-blueprint-hiring-flow PRP 02 — "Discard" on a never-activated hire
-  // draft. Hard-deletes (see [id]/route.ts's `?hard=true` branch and its own
-  // safety predicate) rather than disableAgent's soft-delete, which would be
+  // draft; also reused by AgentDetailModal's "Delete permanently" for any
+  // disabled, non-default agent. Hard-deletes (see [id]/route.ts's
+  // `?hard=true` branch and its own safety predicate — isDiscardableDraft()
+  // + a zero-chat_sessions check — enforced server-side regardless of which
+  // caller hits this) rather than disableAgent's soft-delete, which would be
   // a no-op that looks like success on a row that's already is_active: false.
   const discardDraft = useCallback(async (id: string): Promise<MutationOutcome> => {
     try {
