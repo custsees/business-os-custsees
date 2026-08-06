@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Search, Loader2, Bot, Wrench, Clock, X } from 'lucide-react'
+import { Search, Loader2, Bot, Wrench, Clock, X, Wand2, Link2 } from 'lucide-react'
 import type { DeckOverview, DeckInventory } from '@/features/deck/types'
 import type { Job } from '../../data'
 import { suggestLinks } from '../../lib/suggest-links'
@@ -21,6 +21,13 @@ interface LinkPickerProps {
 export function LinkPicker({ job, currentRef, onSelect, onUnlink, onCancel, overview, loading }: LinkPickerProps) {
   const t = useTranslations('autonomy.link')
   const [filter, setFilter] = useState('')
+  // 'tool' (an MCP tool) / 'api' (an API route) have no fleet inventory to
+  // browse — DeckInventory only enumerates skills/agents/crons — so unlike
+  // those three, this is manual entry, not a picked-from-a-list match
+  // (agent-blueprint-taxonomy PRP 04).
+  const [manualKind, setManualKind] = useState<'tool' | 'api'>('tool')
+  const [manualRef, setManualRef] = useState('')
+  const [manualLabel, setManualLabel] = useState('')
 
   if (loading) {
     return (
@@ -142,6 +149,44 @@ export function LinkPicker({ job, currentRef, onSelect, onUnlink, onCancel, over
         ) : filter && (
           <p className="text-[11px] text-muted px-2 py-1">{t('noResults')}</p>
         )}
+
+        <div className="space-y-1.5 pt-2 border-t border-border-subtle/60">
+          <h4 className="text-[10px] font-bold text-muted uppercase tracking-wider px-2 py-1 flex items-center gap-1.5">
+            <Wand2 size={11} /> {t('manual.title')}
+          </h4>
+          <div className="px-2 flex flex-col gap-1.5">
+            <select
+              value={manualKind}
+              onChange={(e) => setManualKind(e.target.value as 'tool' | 'api')}
+              className="bg-card border border-border-subtle rounded-md px-2 py-1.5 text-xs text-foreground focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
+            >
+              <option value="tool">{t('kind.tool')}</option>
+              <option value="api">{t('kind.api')}</option>
+            </select>
+            <input
+              type="text"
+              placeholder={t('manual.refPlaceholder')}
+              value={manualRef}
+              onChange={(e) => setManualRef(e.target.value)}
+              className="bg-card border border-border-subtle rounded-md px-2 py-1.5 text-xs text-foreground focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
+            />
+            <input
+              type="text"
+              placeholder={t('manual.labelPlaceholder')}
+              value={manualLabel}
+              onChange={(e) => setManualLabel(e.target.value)}
+              className="bg-card border border-border-subtle rounded-md px-2 py-1.5 text-xs text-foreground focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50"
+            />
+            <button
+              type="button"
+              disabled={!manualRef.trim() || !manualLabel.trim()}
+              onClick={() => onSelect(manualKind, manualRef.trim(), manualLabel.trim())}
+              className="flex items-center justify-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-md bg-primary/15 text-primary transition-colors hover:bg-primary/25 disabled:opacity-40 disabled:pointer-events-none"
+            >
+              <Link2 size={12} /> {t('manual.submit')}
+            </button>
+          </div>
+        </div>
       </div>
       {currentRef && (
         <div className="p-3 border-t border-border-subtle bg-card-hover/30">

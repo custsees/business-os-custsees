@@ -17,7 +17,7 @@ import { delegateToAgentTool } from './delegate.js'
 import { queryLocalEventSourcesTool, storeLocalEventsTool } from './local-events.js'
 import { searchHistoryTool } from './recall.js'
 import { storeMemoryTool } from './memory.js'
-import { queryJobsTool, updateJobStatusTool, linkJobTool } from './autonomy.js'
+import { queryJobsTool, updateJobStatusTool, linkJobTool, queryBlueprintsTool } from './autonomy.js'
 
 /**
  * Servidor MCP in-process 'business-os'. Cada herramienta business-os es una
@@ -59,6 +59,7 @@ export const businessOsServer = createSdkMcpServer({
     queryJobsTool,
     updateJobStatusTool,
     linkJobTool,
+    queryBlueprintsTool,
   ],
 })
 
@@ -75,7 +76,7 @@ export const BUSINESS_OS_TOOL_IDS = [
   'query_local_event_sources', 'store_local_events',
   'search_history',
   'store_memory',
-  'query_jobs', 'update_job_status', 'link_job',
+  'query_jobs', 'update_job_status', 'link_job', 'query_blueprints',
 ]
 
 // Nombres MCP totalmente cualificados para la allowlist (mcp__<server>__<tool>).

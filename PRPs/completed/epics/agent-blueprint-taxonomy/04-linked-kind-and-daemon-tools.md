@@ -1,7 +1,50 @@
 # PRP 04: Widen `linked_kind`, Daemon `query_blueprints` Tool
 
 > **Epic:** Agent Blueprint Taxonomy (`agent-blueprint-taxonomy`)
-> **Status:** Proposed
+> **Status: ✅ IMPLEMENTED (2026-08-05) — epic complete, all 4 PRPs shipped.**
+> `npm run typecheck` (both the app and the `daemon` workspace), `npm run
+> i18n:lint`, `npm run build`, `npm test -w daemon` (165/165, unaffected)
+> all clean.
+>
+> **Real deviations from the written plan:**
+> - **`tool`/`api` have no fleet inventory to pick from — LinkPicker's
+>   design had to change more than "add two enum values."** `DeckInventory`
+>   only enumerates skills/agents/crons; there's no daemon-provided list of
+>   "every MCP tool" or "every API route" to browse. Added a manual-entry
+>   section to `LinkPicker.tsx` instead (a kind selector + ref/label text
+>   inputs) rather than inventing a fake catalog to make the two new kinds
+>   fit the existing pick-from-a-list UI. `handleLinkJob`'s fleet-inventory
+>   validation (in `src/app/api/openclaw/action/route.ts`) now only runs for
+>   `skill`/`agent`/`cron`; `tool`/`api` are accepted as entered, same as a
+>   human typing them into that new section.
+> - **`LinkedArtifact.tsx`'s icon fallback would have silently mapped both
+>   new kinds to the same `Wrench` icon `'skill'` already uses.** Gave
+>   `tool`/`api` their own icons (`Terminal`, `Globe`) instead of letting a
+>   ternary fallthrough blur three different evidence kinds into one glyph.
+> - **`AutonomyLinkedKind` is declared twice** (`types/index.ts` and
+>   `useAutonomyState.ts`, a pre-existing duplication, not something this
+>   PRP set out to fix) — both had to be widened, since `LinkPicker.tsx`
+>   imports the one in `useAutonomyState.ts`. Left the duplication itself
+>   alone; consolidating it is out of this PRP's scope.
+> - **`BoardView.tsx` had its own hand-written, narrower copy of the type**
+>   (`{ kind: 'skill' \| 'agent' \| 'cron'; ... }` inline on `handleSetLink`,
+>   not imported from anywhere) that `tsc` caught immediately once
+>   `link_job`'s schema widened — replaced with the real `AutonomyLinkedKind`
+>   import.
+> - `query_blueprints`' response includes `builtByAgents: { id, name }[]`
+>   per blueprint (which `agent_fleet_config` rows declare it via
+>   `blueprint_ids`) — the ground truth's "once PRP 03 has shipped" caveat
+>   is resolved now that it has (PR #47).
+>
+> **Not verified:** the migration's constraint-swap smoke test (existing
+> rows keep their `linked_kind`, a `'tool'` insert succeeds where it
+> previously wouldn't) requires a live Supabase project, unavailable in this
+> environment — same standing gap as every migration in this epic. A live
+> agent chat turn actually calling `query_blueprints`/`link_job` with
+> `kind: 'tool'` is likewise unverified; confirmed by reading the code path
+> end to end instead. Browser click-through of the new `LinkPicker` manual-
+> entry section — the standing gap across every autonomy epic to date.
+>
 > **Dependencies:** 03 (blueprint context in daemon tools is most useful once
 > `blueprint_ids` actually exists to report on)
 

@@ -6,7 +6,7 @@ import { useToast } from '@/shared/components/toast'
 import { useCatalog } from '../../data/CatalogProvider'
 import { buildBoardModel } from '../../lib/board-model'
 import { useAutonomyParams } from '../../hooks/useAutonomyParams'
-import { useAutonomyState } from '../../hooks/useAutonomyState'
+import { useAutonomyState, type AutonomyLinkedKind } from '../../hooks/useAutonomyState'
 import { DepartmentTabs } from './DepartmentTabs'
 import { Headline } from './Headline'
 import { Legend } from './Legend'
@@ -88,7 +88,7 @@ export function BoardView() {
     }
   }
 
-  async function handleSetLink(link: { kind: 'skill' | 'agent' | 'cron'; ref: string; label: string }) {
+  async function handleSetLink(link: { kind: AutonomyLinkedKind; ref: string; label: string }) {
     if (!drawerJob) return
     try {
       await setLink(drawerJob.id, link)

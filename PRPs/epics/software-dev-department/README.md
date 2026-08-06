@@ -2,7 +2,7 @@
 
 > **Status:** Proposed Blueprint — ⚠️ **needs a revision pass before execution**  
 > **Target Release:** Business OS v2.4  
-> **Prerequisites:** Autonomy Map Epic (`PRPs/completed/epics/autonomy-map/`), Multi-Agent Epic (`PRPs/completed/epics/multi-agent/`), Capabilities Hub (`PRPs/completed/25-capabilities-hub.md`), **`PRPs/epics/agent-blueprint-taxonomy/` (must ship first — see below)**
+> **Prerequisites:** Autonomy Map Epic (`PRPs/completed/epics/autonomy-map/`), Multi-Agent Epic (`PRPs/completed/epics/multi-agent/`), Capabilities Hub (`PRPs/completed/25-capabilities-hub.md`), **`PRPs/completed/epics/agent-blueprint-taxonomy/` (shipped 2026-08-05 — PRPs 01–02 here still need rebasing onto its blueprint vocabulary, see below)**
 
 ---
 
@@ -20,18 +20,22 @@ the PRP it affects; summarized here so nobody starts without seeing them.
 | 3 | **The validator is never mentioned in any of the 4 PRPs**, but `BUSINESS_EXPECTED` freezes `departments/jobs/skills/byDepartment/byAutonomy/byPresentation/deptAutonomy`, and CI runs it with `AUTONOMY_REQUIRE_FULL_COVERAGE=1`. Adding this department fails all of it. | PRPs 01, 02 | Blocker |
 | 4 | **`daemon/agents.json` is not the fleet** — it's a legacy fallback since the completed PRP 13; the source of truth is the `agent_fleet_config` Supabase table. Agents committed to the JSON file would live somewhere a healthy installation never reads. | PRP 03 | Wrong architecture |
 
-## Sequencing: `agent-blueprint-taxonomy` must ship first
+## Sequencing: `agent-blueprint-taxonomy` shipped first (2026-08-05)
 
-That epic renames the catalog's `skills[]` → `blueprints[]` and
+That epic renamed the catalog's `skills[]` → `blueprints[]` and
 `jobs[].skills[]` → a scalar `blueprint`, across the same `catalog.json`,
 `copy.es.json`, `copy.en.json` and validator this epic edits. Neither epic
-referenced the other when written.
+referenced the other when written — see
+`PRPs/completed/epics/agent-blueprint-taxonomy/README.md` for the full epic.
 
-Running this one first means authoring 12 skills and 24 jobs into a schema
-that is about to be renamed — the taxonomy epic would then migrate 90 skills
-instead of 78, and this epic's fresh content gets rewritten weeks after it
-lands. **PRPs 01–02 must be rebased onto blueprint vocabulary** once that epic
-ships.
+Authoring this epic's content before that rename shipped would have meant
+migrating 90 skills instead of 78, and this epic's fresh content getting
+rewritten weeks after it landed. Now that the taxonomy has shipped, **PRPs
+01–02 below must be rebased onto blueprint vocabulary before they run** —
+`catalog.json`'s `jobs[].skills[]` is `jobs[].blueprint` (a single value, not
+an array) and the top-level array is `blueprints[]`, not `skills[]`. Neither
+PRP's own text has been rewritten for this yet; whoever picks this epic up
+needs to reconcile them against the real, current schema first.
 
 ---
 

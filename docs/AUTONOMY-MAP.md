@@ -55,7 +55,7 @@ Both catalogs share the same taxonomy — 4 waves, 3 autonomy levels, 5 archetyp
 Jobs go through a lifecycle from `not_started` → `in_development` → `live`.
 
 The system strictly enforces an **evidence rule** when marking a job as `live`:
-- A job marked `live` **must** be linked to a concrete artifact (an agent, skill, or cron) using the `LinkPicker`.
+- A job marked `live` **must** be linked to a concrete artifact (an agent, skill, cron, MCP tool, or API route — the last two added by agent-blueprint-taxonomy PRP 04) using the `LinkPicker`.
 - If an agent or human attempts to push a job to `live` without a link, they will receive a `422 Unprocessable Entity` error from the API (`PATCH /api/autonomy/state`), *unless* they explicitly supply the `selfReported: true` flag. 
 - A `selfReported` live job indicates that the process is running autonomously outside of the platform, and will display a warning hint in the UI. 
 
@@ -63,10 +63,9 @@ This ensures that the progress counters reflect genuine, provable automation.
 
 ## Linkage
 
-A job connects to a real skill, agent, or cron via the `LinkPicker` component on the job's drawer. 
-- Suggestions are never auto-applied; they are explicit bindings.
+A job connects to a real skill, agent, or cron via the `LinkPicker` component on the job's drawer — matched against the live `/deck` fleet inventory, never auto-applied, always an explicit binding. `LinkPicker` also has a manual-entry section for `tool` (an MCP tool) and `api` (an API route): neither has a fleet inventory to browse (PRP 04), so a human types the ref/label directly instead of picking from a list.
 - Once linked, the `linkedLabel` is denormalized and saved on the state row so that members (who cannot load the full Deck inventory due to RLS) can still see what artifact is powering the job. 
-- Note that if an artifact is renamed in `agent_fleet_config` or `skills/`, the `linkedLabel` can go stale. The `CoverageView` includes a drift signal to detect missing references.
+- Note that if an artifact is renamed in `agent_fleet_config` or `skills/`, the `linkedLabel` can go stale. The `CoverageView` includes a drift signal to detect missing references. A manually-entered `tool`/`api` link has no live source to drift-check against at all — its label is just whatever was typed.
 
 ### The fleet's mode (autonomy-family-mode PRP 06)
 
@@ -188,13 +187,14 @@ drift from each other over time.
 
 ## Operating it as an agent
 
-The daemon exposes three powerful MCP tools via `/api/openclaw/action` to interact with the catalog:
+The daemon exposes four MCP tools via `/api/openclaw/action` to interact with the catalog:
 
 | You want to | Do this |
 |---|---|
-| Query the catalog | Use the `query_jobs` tool with `{ department?, autonomy?, status?, presentation? }`. If the user wants to see what to migrate, filter by `presentation: "staged"`. For background tasks, use `presentation: "always_on"`. |
+| Query the catalog | Use the `query_jobs` tool with `{ department?, autonomy?, status?, presentation? }`. If the user wants to see what to migrate, filter by `presentation: "staged"`. For background tasks, use `presentation: "always_on"`. Each job in the response now carries its owning `blueprint: { id, name } \| null` (agent-blueprint-taxonomy PRP 04). |
 | Update a job's progress | Use the `update_job_status` tool with `{ jobId, status, notes, selfReported }`. To push a job to `live` without a linked artifact, you **must** pass `selfReported: true`. |
-| Link a job | Use the `link_job` tool with `{ jobId, link: { kind: "agent"\|"skill"\|"cron", ref, label } }`. The server validates that the artifact exists in the `/deck` inventory before persisting the link. |
+| Link a job | Use the `link_job` tool with `{ jobId, link: { kind: "agent"\|"skill"\|"cron"\|"tool"\|"api", ref, label } }`. `kind: "agent"\|"skill"\|"cron"` are validated against the live `/deck` fleet inventory before persisting; `"tool"`/`"api"` (PRP 04) have no fleet inventory to check against, so they're accepted as given — the same manual-entry path a human uses from the job drawer's `LinkPicker`. |
+| Query blueprints (agent-blueprint-taxonomy PRP 04) | Use the `query_blueprints` tool with `{ department? }`. Returns each blueprint's id/name/department, the job ids it owns, and which `agent_fleet_config` rows declare it via `blueprint_ids` (`builtByAgents: { id, name }[]`) — real fleet data, not the fuzzy suggestion `/autonomia?view=blueprints` falls back to when nothing's declared. |
 
 *If the module is turned off in Settings, all tools correctly return a soft "Module disabled" response (`404`) instead of a `403 Forbidden` error, so the agent can report its absence naturally.*
 
