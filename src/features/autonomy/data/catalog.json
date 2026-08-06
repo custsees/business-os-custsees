@@ -42,6 +42,10 @@
     {
       "id": "back-office",
       "color": "#FACC15"
+    },
+    {
+      "id": "software-dev",
+      "color": "#6366F1"
     }
   ],
   "archetypes": [
@@ -129,7 +133,19 @@
     "tiktok-content-analyst",
     "trend-analyst",
     "vertical-analyst",
-    "video-editor"
+    "video-editor",
+    "repo-scaffolder",
+    "schema-architect",
+    "feature-builder",
+    "ui-component-engineer",
+    "db-migrator",
+    "api-contract-builder",
+    "test-automator",
+    "code-reviewer",
+    "ci-cd-architect",
+    "deployment-manager",
+    "vulnerability-scanner",
+    "runtime-sentinel"
   ],
   "jobs": [
     {
@@ -2381,6 +2397,380 @@
       "blueprint": null,
       "tools": [],
       "icon": "Building2"
+    },
+    {
+      "id": "software-dev--architecture-spec",
+      "department": "software-dev",
+      "group": "Architecture",
+      "autonomy": "assisted",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "schema-architect",
+      "tools": [],
+      "icon": "Waypoints"
+    },
+    {
+      "id": "software-dev--repo-scaffolding",
+      "department": "software-dev",
+      "group": "Foundations",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "repo-scaffolder",
+      "tools": [
+        "GitHub"
+      ],
+      "icon": "GitBranch"
+    },
+    {
+      "id": "software-dev--schema-api-design",
+      "department": "software-dev",
+      "group": "Architecture",
+      "autonomy": "assisted",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "api-contract-builder",
+      "tools": [],
+      "icon": "Database"
+    },
+    {
+      "id": "software-dev--dependency-policy",
+      "department": "software-dev",
+      "group": "Foundations",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "vulnerability-scanner",
+      "tools": [],
+      "icon": "Boxes"
+    },
+    {
+      "id": "software-dev--technical-documentation",
+      "department": "software-dev",
+      "group": "Architecture",
+      "autonomy": "autonomous",
+      "wave": 1,
+      "stage": "Foundation",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "schema-architect",
+      "tools": [],
+      "icon": "FileText"
+    },
+    {
+      "id": "software-dev--feature-scaffolding",
+      "department": "software-dev",
+      "group": "Build",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "feature-builder",
+      "tools": [],
+      "icon": "Code2"
+    },
+    {
+      "id": "software-dev--ui-design-system",
+      "department": "software-dev",
+      "group": "Build",
+      "autonomy": "assisted",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "ui-component-engineer",
+      "tools": [],
+      "icon": "LayoutTemplate"
+    },
+    {
+      "id": "software-dev--db-migrations",
+      "department": "software-dev",
+      "group": "Build",
+      "autonomy": "assisted",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "db-migrator",
+      "tools": [
+        "Supabase"
+      ],
+      "icon": "Database"
+    },
+    {
+      "id": "software-dev--api-route-authoring",
+      "department": "software-dev",
+      "group": "Build",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "api-contract-builder",
+      "tools": [],
+      "icon": "Plug"
+    },
+    {
+      "id": "software-dev--mcp-tool-integration",
+      "department": "software-dev",
+      "group": "Build",
+      "autonomy": "assisted",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "feature-builder",
+      "tools": [],
+      "icon": "Zap"
+    },
+    {
+      "id": "software-dev--unit-integration-tests",
+      "department": "software-dev",
+      "group": "Quality",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "test-automator",
+      "tools": [],
+      "icon": "TestTube2"
+    },
+    {
+      "id": "software-dev--code-review-gate",
+      "department": "software-dev",
+      "group": "Quality",
+      "autonomy": "assisted",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "code-reviewer",
+      "tools": [
+        "GitHub"
+      ],
+      "icon": "GitPullRequest"
+    },
+    {
+      "id": "software-dev--performance-optimization",
+      "department": "software-dev",
+      "group": "Quality",
+      "autonomy": "assisted",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "code-reviewer",
+      "tools": [],
+      "icon": "Gauge"
+    },
+    {
+      "id": "software-dev--e2e-user-flow-testing",
+      "department": "software-dev",
+      "group": "Quality",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "test-automator",
+      "tools": [],
+      "icon": "FlaskConical"
+    },
+    {
+      "id": "software-dev--refactoring-engine",
+      "department": "software-dev",
+      "group": "Quality",
+      "autonomy": "assisted",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "code-reviewer",
+      "tools": [],
+      "icon": "RefreshCw"
+    },
+    {
+      "id": "software-dev--vulnerability-sentinel",
+      "department": "software-dev",
+      "group": "Quality",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "vulnerability-scanner",
+      "tools": [],
+      "icon": "ShieldCheck"
+    },
+    {
+      "id": "software-dev--dependency-updater",
+      "department": "software-dev",
+      "group": "Quality",
+      "autonomy": "autonomous",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "vulnerability-scanner",
+      "tools": [],
+      "icon": "Boxes"
+    },
+    {
+      "id": "software-dev--cicd-pipeline-automation",
+      "department": "software-dev",
+      "group": "Deploy",
+      "autonomy": "autonomous",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "ci-cd-architect",
+      "tools": [
+        "GitHub"
+      ],
+      "icon": "Workflow"
+    },
+    {
+      "id": "software-dev--multi-env-deployment",
+      "department": "software-dev",
+      "group": "Deploy",
+      "autonomy": "autonomous",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "deployment-manager",
+      "tools": [
+        "Vercel"
+      ],
+      "icon": "Cloud"
+    },
+    {
+      "id": "software-dev--zero-downtime-migrations",
+      "department": "software-dev",
+      "group": "Deploy",
+      "autonomy": "assisted",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "db-migrator",
+      "tools": [],
+      "icon": "RotateCw"
+    },
+    {
+      "id": "software-dev--rollback-disaster-recovery",
+      "department": "software-dev",
+      "group": "Deploy",
+      "autonomy": "assisted",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "deployment-manager",
+      "tools": [],
+      "icon": "AlertTriangle"
+    },
+    {
+      "id": "software-dev--agent-capability-publishing",
+      "department": "software-dev",
+      "group": "Deploy",
+      "autonomy": "manual",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "feature-builder",
+      "tools": [],
+      "icon": "Rocket"
+    },
+    {
+      "id": "software-dev--runtime-error-sentinel",
+      "department": "software-dev",
+      "group": "Deploy",
+      "autonomy": "autonomous",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "runtime-sentinel",
+      "tools": [],
+      "icon": "Bug"
+    },
+    {
+      "id": "software-dev--codebase-health-digest",
+      "department": "software-dev",
+      "group": "Deploy",
+      "autonomy": "autonomous",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "schema-architect",
+      "tools": [],
+      "icon": "BarChart3"
+    },
+    {
+      "id": "software-dev--product-roadmap-bets",
+      "department": "software-dev",
+      "group": "Strategy",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Strategy",
+      "blueprint": null,
+      "tools": [],
+      "icon": "Target"
+    },
+    {
+      "id": "software-dev--architecture-tradeoff-calls",
+      "department": "software-dev",
+      "group": "Judgment",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Judgment",
+      "blueprint": null,
+      "tools": [],
+      "icon": "Scale"
+    },
+    {
+      "id": "software-dev--code-quality-bar",
+      "department": "software-dev",
+      "group": "Quality",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Quality",
+      "blueprint": null,
+      "tools": [],
+      "icon": "BadgeCheck"
+    },
+    {
+      "id": "software-dev--product-feel-review",
+      "department": "software-dev",
+      "group": "Taste",
+      "autonomy": "manual",
+      "wave": null,
+      "stage": null,
+      "presentation": "always_on",
+      "archetype": "Taste",
+      "blueprint": null,
+      "tools": [],
+      "icon": "Sparkles"
     }
   ]
 }

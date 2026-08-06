@@ -71,8 +71,13 @@ export function AgentReviewScreen({
   const [form, setForm] = useState(() => ({
     name: agent.name,
     persona: agent.persona,
-    model: agent.model,
-    effort: agent.effort,
+    // A freshly-hired draft has model/effort left null (falls back to the
+    // daemon's env defaults) — GET coerces that to '', which doesn't match
+    // any <option> and, if never touched, would submit an empty string
+    // straight into a schema requiring min(1). Same first-option fallback
+    // NewAgentForm.tsx already uses for the same reason.
+    model: agent.model || models[0]?.value || '',
+    effort: agent.effort || efforts[0]?.value || '',
     unrestricted: agent.tools === null,
     tools: agent.tools ?? [],
     skills: agent.skills ?? [],

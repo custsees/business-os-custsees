@@ -10,6 +10,15 @@ interface BlueprintCoverageBadgeProps {
    * daemon offline) — an 'unfulfilled' status is then unconfirmed, not
    * evidence the blueprint isn't implemented, and reads as such. */
   hasInventory?: boolean
+  /** Count of this blueprint's owned catalog jobs currently `status: 'live'`
+   * on the Autonomy Board, out of the jobs it owns total. Staffing (this
+   * badge's status pill) and job-level automation proof are tracked
+   * independently — an agent can be declared/active ('filled') while none
+   * of its jobs have been linked as live yet. Rendered only when
+   * `jobsTotal` is provided and > 0, so a blueprint with no owned jobs
+   * doesn't show a confusing "0/0". */
+  jobsLive?: number
+  jobsTotal?: number
 }
 
 function getLinkIcon(kind: FulfillmentLink['kind']) {
@@ -25,7 +34,7 @@ function getLinkIcon(kind: FulfillmentLink['kind']) {
   }
 }
 
-export function BlueprintCoverageBadge({ coverage, hasInventory = true }: BlueprintCoverageBadgeProps) {
+export function BlueprintCoverageBadge({ coverage, hasInventory = true, jobsLive, jobsTotal }: BlueprintCoverageBadgeProps) {
   const t = useTranslations('autonomy.blueprints.coverage')
 
   if (!coverage) return null
@@ -75,6 +84,15 @@ export function BlueprintCoverageBadge({ coverage, hasInventory = true }: Bluepr
           })()}
           <span className="truncate">{firstLink.label}</span>
         </div>
+      )}
+
+      {/* Jobs-live rollup — kept visually separate from the status pill
+          above so "filled" (staffed) never reads as "done" (proven live);
+          see the drawer's jobsLiveHint caption for the fuller explanation. */}
+      {jobsTotal !== undefined && jobsTotal > 0 && (
+        <span className="font-mono text-[9px] text-muted/80">
+          {t('jobsLiveRollup', { live: jobsLive ?? 0, total: jobsTotal })}
+        </span>
       )}
     </div>
   )

@@ -45,6 +45,7 @@ export function BlueprintDrawer({ blueprint, coverage, hasInventory = true, onCl
   const toast = useToast()
   const dept = catalog.getBlueprintDepartment(blueprint.id, locale)
   const unlockedJobs = catalog.getJobsByBlueprint(blueprint.id, locale)
+  const liveJobsCount = unlockedJobs.filter((job) => stateByJobId?.get(job.id)?.status === 'live').length
 
   const [hiring, setHiring] = useState(false)
   const showHireButton = shouldShowHireButton(canEdit, coverage?.status)
@@ -156,7 +157,12 @@ export function BlueprintDrawer({ blueprint, coverage, hasInventory = true, onCl
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <BlueprintCoverageBadge coverage={coverage} hasInventory={hasInventory} />
+            <BlueprintCoverageBadge
+              coverage={coverage}
+              hasInventory={hasInventory}
+              jobsLive={liveJobsCount}
+              jobsTotal={unlockedJobs.length}
+            />
             <button
               type="button"
               onClick={onClose}
@@ -264,6 +270,10 @@ export function BlueprintDrawer({ blueprint, coverage, hasInventory = true, onCl
                 {unlockedJobs.length}
               </span>
             </div>
+
+            {unlockedJobs.length > 0 && (
+              <p className="text-[11px] text-muted/80 italic leading-relaxed">{tDrawer('jobsLiveHint')}</p>
+            )}
 
             {unlockedJobs.length === 0 ? (
               <p className="text-xs text-muted italic bg-card/30 p-3 rounded-lg border border-border-subtle">

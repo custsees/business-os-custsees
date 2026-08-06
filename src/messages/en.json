@@ -1275,7 +1275,8 @@
         "filterInProgress": "In progress ({count})",
         "filterOpen": "Open ({count})",
         "reportTitle": "Hiring report",
-        "reportLine": "{total, plural, one {# position} other {# positions}}: {filled} filled, {inProgress} in progress, {open} open"
+        "reportLine": "{total, plural, one {# position} other {# positions}}: {filled} filled, {inProgress} in progress, {open} open",
+        "jobsLiveRollup": "{live}/{total} jobs live"
       },
       "drawer": {
         "unlocksJobs": "Unlocks {count} jobs in catalog",
@@ -1288,7 +1289,8 @@
         "editInCapabilities": "Manage in Capabilities",
         "viewOnMap": "View on Map",
         "closeLabel": "Close detail panel",
-        "hire": "Hire this blueprint"
+        "hire": "Hire this blueprint",
+        "jobsLiveHint": "Staffing this position doesn't mark its jobs live automatically — link evidence per job as it's proven to run without a human."
       }
     },
     "coverage": {
@@ -1297,6 +1299,7 @@
       "loadError": "Could not load state: {error}",
       "liveCount": "{live} of {total} live",
       "evidenceSplit": "{evidenced} evidenced · {selfReported} self-reported",
+      "jobLiveVsStaffingHint": "Tracks jobs explicitly linked as live on this Board — a blueprint can already have a staffed agent (see the Blueprints tab) before any of its jobs are linked here.",
       "statusNotStarted": "Not started",
       "statusInDevelopment": "In development",
       "statusLive": "Live",
@@ -1395,7 +1398,7 @@
       "notLinkedYet": "Not linked to a skill, agent, or cron yet.",
       "editLink": "Edit link",
       "addLink": "Add link",
-      "viewInLibrary": "View in Library",
+      "viewInLibrary": "View in Capabilities",
       "linkNow": "Link now",
       "selfReportedHint": "Marked live with no evidence — a self-report.",
       "confirmLiveNoLink": "Nothing in this installation is linked to this job yet.",
@@ -1885,6 +1888,10 @@
       "create": "Create agent",
       "disable": "Disable",
       "disabled": "Disabled",
+      "deletePermanently": "Delete permanently",
+      "deleteConfirm": "Permanently delete this agent? This can't be undone.",
+      "deleteConfirmYes": "Yes, delete",
+      "toastDeleted": "Agent deleted",
       "noToolsAllowed": "None",
       "noSkillsGranted": "No specific skills",
       "noBlueprintsGranted": "Not declared — coverage on /autonomia stays a suggestion",

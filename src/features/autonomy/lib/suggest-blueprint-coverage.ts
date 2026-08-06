@@ -57,7 +57,7 @@ export function suggestBlueprintCoverage(
    * (the daemon's own view of the fleet) has no reason to carry this,
    * it's a pure app-side coverage-matching concern. Absent/null = no
    * agent has declared anything yet, same as before PRP 03 shipped. */
-  agentBlueprintIds?: Map<string, { name: string; blueprintIds: string[] }> | null,
+  agentBlueprintIds?: Map<string, { name: string; blueprintIds: string[]; isActive: boolean }> | null,
 ): BlueprintCoverageResult {
   const links: FulfillmentLink[] = []
   let isDeployed = false
@@ -92,11 +92,22 @@ export function suggestBlueprintCoverage(
 
   // 2. Check explicit fleet declarations (PRP 03) — the other path allowed
   // to set 'deployed'. An owner declaring "this agent is built from this
-  // blueprint" from Settings is a real, human-authored link, not a guess.
+  // blueprint" from Settings is a real, human-authored link, not a guess —
+  // but only once the agent is actually live (`isActive`). A freshly-hired
+  // draft (agent-blueprint-hiring-flow PRP 01, `is_active: false` until the
+  // review screen's Activate) has declared the link but isn't running yet;
+  // counting it as 'deployed' would hide the Hire button and mark the
+  // blueprint "filled" before anyone reviewed the draft. It still caps at
+  // 'planned' — real signal that hiring is under way, same bucket a job in
+  // `in_development` lands in above.
   if (agentBlueprintIds) {
     for (const [agentId, agent] of agentBlueprintIds) {
       if (agent.blueprintIds.includes(blueprint.id)) {
-        isDeployed = true
+        if (agent.isActive) {
+          isDeployed = true
+        } else {
+          isPlanned = true
+        }
         links.push({
           kind: 'agent',
           ref: agentId,

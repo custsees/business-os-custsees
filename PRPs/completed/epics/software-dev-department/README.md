@@ -1,10 +1,53 @@
 # EPIC: Software Development Department (`software-dev`)
 
-> **Status:** Proposed Blueprint — ⚠️ **needs a revision pass before execution**  
-> **Target Release:** Business OS v2.4  
-> **Prerequisites:** Autonomy Map Epic (`PRPs/completed/epics/autonomy-map/`), Multi-Agent Epic (`PRPs/completed/epics/multi-agent/`), Capabilities Hub (`PRPs/completed/25-capabilities-hub.md`), **`PRPs/completed/epics/agent-blueprint-taxonomy/` (shipped 2026-08-05 — PRPs 01–02 here still need rebasing onto its blueprint vocabulary, see below)**
+> **Status:** ✅ Done (2026-08-06) — all 3 PRPs shipped, PRs #56-#57
+> **Target Release:** Business OS v2.4
+> **Prerequisites:** Autonomy Map Epic (`PRPs/completed/epics/autonomy-map/`), Multi-Agent Epic (`PRPs/completed/epics/multi-agent/`), Capabilities Hub (`PRPs/completed/25-capabilities-hub.md`), `PRPs/completed/epics/agent-blueprint-taxonomy/` (shipped 2026-08-05, rebase now done)
 
 ---
+
+## ⚠️ Second revision pass (2026-08-06) — MCP tooling doesn't exist, scope cut to match
+
+Beyond the pre-flight audit below (which was already done when this pass
+started), a second ground-truth check found the epic's core premise for
+PRP 03/04 doesn't hold: **this daemon registers exactly one MCP server**
+(`mcpServers: { 'business-os': businessOsServer }`, `daemon/src/agent/
+engine.ts`). There is no GitHub, Cloud Run, or Firebase MCP integration
+anywhere in this codebase — not a missing config value, a whole unbuilt
+subsystem (credentials, per-installation wiring, the server registration
+itself). PRP 03's "MCP Tool Binding" section and PRP 04's finance/brain/
+slash-command integrations were written against tools and API fields
+(`create_task`'s nonexistent `department` param, arbitrary brain
+`MEMORY_TYPES`, a `/dev` slash-command router) that don't exist either.
+
+Put to the owner directly: **catalog-only department**, matching how every
+other department in this product already works — three
+`agent_fleet_config` personas scoped to the real, existing tool allowlist
+(`DAEMON_ALLOWLIST_IDS` — task/project management, calendar, finance,
+notify, delegate, `search_history`/`store_memory`, the autonomy actions,
+plus the SDK builtins `WebSearch`/`WebFetch`/`Read`/`TodoWrite`) and real
+`daemon/skills/` prompt packs, not literal code-writing/PR/deploy tools.
+Confirmed and chosen over "build the MCP infra first" (a separate,
+much larger, unplanned epic) and "skip agents for now" (ship the catalog
+only). This is why the catalog's own always-on jobs and staged-job ladders
+never claim an agent runs tests or opens a PR — every "autonomous" rung
+here means the *business process* graduated to no manual step, achieved
+through the same tools every other department already has (log a task,
+store a memory, search history), not through a code-execution tool that
+doesn't exist.
+
+**Consequence for PRP 04**: its entire scope collapses to *verification*,
+not new code. `BuildJobButton.tsx` already files "build this job" work
+under a real board project generically, for any department, with zero
+per-department wiring — confirmed by reading the component, not assumed.
+Command Deck's fleet view and `/chat`'s agent picker both list whatever
+`agent_fleet_config` rows exist, also generically. Adding 3 new agent rows
+in PRP 03 is sufficient for all of "Board & Projects" and "Command Deck"
+integration from the original PRP 04 — no separate PRP needed. The
+Brain/Finance/slash-command sections are declined outright as unplanned,
+unrelated feature work (see PRP 04's own status block for the full
+per-claim audit) — PRP 04 as a file is being retired into a verification
+note inside PRP 03 rather than shipping as its own PR.
 
 ## ⚠️ Pre-flight audit findings (2026-08-05)
 
@@ -94,32 +137,59 @@ Adding an 8th department touches virtually every surface and subsystem in `busin
 
 ## Sub-PRP Execution Plan
 
-This Epic is split into **4 sequential, testable PRPs**:
+Revised to **3 PRPs** (2026-08-06) — see the second revision pass above for
+why 04 was retired rather than shipped:
 
-1. **[01-catalog-and-types.md](file:///c:/repos/business-os-pedrod2g/PRPs/epics/software-dev-department/01-catalog-and-types.md)**  
-   *Catalog Schema, Dynamic Radial Engine Math, CSS Accent Tokens & i18n*  
-   Refactors hardcoded 7-department math in `SkyView.tsx`, `useMapEngine.ts`, and `Spokes.tsx` to dynamic $N$-department math. Adds `software-dev` entry to `catalog.json` and CSS tokens.
-
-2. **[02-software-dev-jobs-and-skills.md](file:///c:/repos/business-os-pedrod2g/PRPs/epics/software-dev-department/02-software-dev-jobs-and-skills.md)**  
-   *Software Dev Jobs & Skills Catalog Content (Waves 1-4 & Always-On)*  
-   Defines the complete catalog of 20 staged jobs, 4 always-on background jobs, 12 skills, and 5 archetypes in Spanish and English.
-
-3. **[03-capabilities-and-daemon-agents.md](file:///c:/repos/business-os-pedrod2g/PRPs/epics/software-dev-department/03-capabilities-and-daemon-agents.md)**  
-   *Daemon Agent Fleet, Skill Modules, & MCP Tool Bindings*  
-   Adds `dev-lead`, `code-agent`, and `qa-agent` to `daemon/agents.json`. Creates daemon skill files for `code-reviewer`, `feature-builder`, and `ci-cd-architect`. Integrates GitHub and Cloud Run MCP tools.
-
-4. **[04-cross-app-integration.md](file:///c:/repos/business-os-pedrod2g/PRPs/epics/software-dev-department/04-cross-app-integration.md)**  
-   *Cross-App Integration (Board/Projects, Deck, Brain, Finances, & Chat Routing)*  
-   Connects software dev jobs to task creation APIs, Command Deck fleet views, Artificial Brain ADR nodes, and financial software expense tracking.
+1. **[01-catalog-and-types.md](01-catalog-and-types.md)** ✅ — department +
+   CSS token + i18n. The radial engine math section was already obsolete
+   per the pre-flight audit (nothing to implement, just the department
+   entry). Shipped bundled with 02 in one PR — adding a department alone
+   trips the validator's frozen counts, same red-build risk the taxonomy
+   epic's PRP 01+02 hit.
+2. **[02-software-dev-jobs-and-skills.md](02-software-dev-jobs-and-skills.md)** ✅
+   — 24 staged jobs (the original 20 + the 4 reclassified always-on ones,
+   now genuinely automatable Wave 3-4 work) + 4 new always-on jobs (Strategy/
+   Judgment/Quality/Taste, the human-edge work a nightly cron isn't) + 12
+   blueprints, full bilingual prose, 100% coverage both locales. Rebased
+   onto `blueprints[]` from the start (`agent-blueprint-taxonomy` had
+   already shipped when this pass began).
+3. **[03-capabilities-and-daemon-agents.md](03-capabilities-and-daemon-agents.md)** ✅
+   — 3 `agent_fleet_config` personas scoped to the real tool allowlist (see
+   the revision pass above), `blueprint_ids` linking each to the blueprints
+   it's built from (all 12 partitioned with no overlap — every one reads
+   "filled" the moment the seed migration lands), plus the PRP 04
+   verification note (Board/Deck/Chat integration is generic, already
+   works, nothing to build). [04-cross-app-integration.md](04-cross-app-integration.md)
+   ⛔ retired rather than shipped — see its own retirement note for the
+   full per-section audit of what turned out fictional vs. already-generic.
 
 ---
 
 ## Verification & Acceptance Criteria
 
-- [ ] `npm run typecheck` passes cleanly with 8 departments defined in types.
-- [ ] `npm run build` succeeds without warnings or missing i18n translation keys.
-- [ ] `/autonomia` SkyView renders an 8-spoke radial constellation ($45^\circ$ angles) with smooth snap rotation.
-- [ ] DepartmentTabs renders 8 tabs; selecting "Desarrollo de Software" displays the software dev stage lanes and always-on band.
-- [ ] Daemon `get_jobs` tool filters cleanly by `department: "software-dev"`.
-- [ ] Capabilities view displays software dev skills and agent cards.
-- [ ] Command Deck displays active coding sessions and software dev agent logs.
+- [x] `npm run typecheck` / `npm run test` / `npm run i18n:lint` /
+      `npm run build` all pass with 8 departments defined
+- [x] `npm run validate:autonomy` (with `AUTONOMY_REQUIRE_FULL_COVERAGE=1`,
+      matching CI) passes — 100% bilingual coverage, all invariants, all 6
+      negative fixtures
+- [x] New data-layer test (`src/features/autonomy/data/index.test.ts`,
+      first test for this module) confirms every staged job's blueprint
+      resolves and every department has jobs in both locales — caught a
+      real false assumption of its own before landing (blueprints can be
+      legitimately shared across departments)
+- [ ] `/autonomia` SkyView renders an 8-spoke radial constellation with
+      smooth snap rotation — no browser in this environment, same standing
+      gap every autonomy epic has flagged
+- [ ] DepartmentTabs renders "Desarrollo de Software" with the indigo
+      indicator and its stage lanes / always-on band — same gap
+- [x] `query_jobs`/`query_blueprints` filter cleanly by
+      `department: "software-dev"` — code-verified (both actions already
+      accept a generic `department` param, confirmed against
+      `openclaw/action/route.ts`), not exercised against a live agent turn
+- [x] Capabilities → Agents shows the 3 new personas with real "filled"
+      blueprint coverage — code-verified (`blueprint_ids` partitions all 12
+      blueprints, checked against the real catalog by
+      `software-dev-agent-seed.test.ts`); not exercised in a live browser
+      session or against a real Supabase project (no project reachable from
+      this environment — the standing gap every migration-bearing PRP here
+      has flagged)

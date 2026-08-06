@@ -42,6 +42,7 @@ const ICON_REGISTRY_KEYS = new Set([
   'Thermometer', 'PiggyBank', 'KeyRound',
   'Apple', 'Backpack', 'BookOpen', 'CalendarDays', 'ClipboardCheck', 'Gift', 'HardDrive',
   'Package', 'PawPrint', 'ScrollText', 'Smartphone', 'Snowflake', 'Syringe',
+  'Code2', 'GitBranch', 'GitPullRequest', 'Bug', 'TestTube2', 'Boxes', 'Cloud',
 ])
 
 function loadJson(path) {
@@ -49,15 +50,21 @@ function loadJson(path) {
 }
 
 // ---- reference §3 verified totals + chart-spec §8 per-department x autonomy ----
+// software-dev-department epic (2026-08-06) added the 8th department: 24
+// staged jobs + 4 always-on jobs, 12 new blueprints. Its own deptAutonomy
+// split (13 autonomous / 10 assisted / 5 manual, the 5 manual being the 4
+// always-on jobs plus 1 staged job — "agent-capability-publishing", kept
+// manual per that job's own why_it_stays_human) was authored fresh, not
+// copied from a reference — there is no chart-spec entry for this department.
 const BUSINESS_EXPECTED = {
-  departments: 7,
-  jobs: 165,
-  blueprints: 78,
-  byAutonomy: { autonomous: 94, assisted: 35, manual: 36 },
-  byPresentation: { staged: 137, always_on: 28 },
+  departments: 8,
+  jobs: 193,
+  blueprints: 90,
+  byAutonomy: { autonomous: 107, assisted: 45, manual: 41 },
+  byPresentation: { staged: 161, always_on: 32 },
   byDepartment: {
     sales: 26, deals: 28, marketing: 27, operations: 23,
-    intelligence: 21, customer: 18, 'back-office': 22,
+    intelligence: 21, customer: 18, 'back-office': 22, 'software-dev': 28,
   },
   alwaysOnPerDepartment: 4,
   deptAutonomy: {
@@ -68,6 +75,7 @@ const BUSINESS_EXPECTED = {
     intelligence: { autonomous: 12, assisted: 4, manual: 5 },
     customer: { autonomous: 5, assisted: 6, manual: 7 },
     'back-office': { autonomous: 10, assisted: 6, manual: 6 },
+    'software-dev': { autonomous: 13, assisted: 10, manual: 5 },
   },
 }
 

@@ -154,7 +154,7 @@ export async function PATCH(request: NextRequest) {
     .maybeSingle()
   const existing = existingRow as AutonomyStateRow | null
 
-  const nextStatus = status ?? existing?.status ?? 'not_started'
+  let nextStatus = status ?? existing?.status ?? 'not_started'
   const nextNotes = notes !== undefined ? notes : (existing?.notes ?? null)
   let nextSelfReported = selfReported !== undefined ? selfReported : (existing?.self_reported ?? false)
   const nextProjectId = projectId !== undefined ? projectId : (existing?.project_id ?? null)
@@ -174,9 +174,21 @@ export async function PATCH(request: NextRequest) {
     nextSelfReported = false
   }
 
+  // Unlinking a job's only evidence can't leave it dishonestly "live" — but
+  // rejecting the unlink outright (the old behavior) meant removing a
+  // stale/wrong link from a live job was simply impossible via this route.
+  // Downgrade instead: the job demonstrably had real work behind it to get
+  // to 'live', so 'in_development' rather than resetting all the way to
+  // 'not_started'.
+  if (unlink && nextStatus === 'live' && !nextSelfReported) {
+    nextStatus = 'in_development'
+  }
+
   // Evidence rule (PRP 04 §"the live confirmation"): marking a job live with
   // no linked artifact requires an explicit self-report, server-side, so the
-  // agent (PRP 07) cannot route around it either.
+  // agent (PRP 07) cannot route around it either. The unlink case above
+  // already resolves itself before reaching here; this still guards a
+  // direct `status: 'live'` request with no link/self-report.
   if (nextStatus === 'live' && !nextLinkedRef && !nextSelfReported) {
     return NextResponse.json(
       { error: 'Marking a job live with no linked artifact requires selfReported: true' },
@@ -192,6 +204,11 @@ export async function PATCH(request: NextRequest) {
   const events: { job_id: string; kind: string; from_value: string | null; to_value: string | null; actor_id: string | null; catalog: string }[] = []
   if (status !== undefined && status !== (existing?.status ?? 'not_started')) {
     events.push({ job_id: jobId, kind: 'status', from_value: existing?.status ?? null, to_value: status, actor_id: actorId, catalog: catalog.mode })
+  } else if (unlink && nextStatus !== (existing?.status ?? 'not_started')) {
+    // The auto-downgrade above, not a status the caller asked for directly —
+    // still worth an audit trail entry so "why did this drop out of live"
+    // has an answer.
+    events.push({ job_id: jobId, kind: 'status', from_value: existing?.status ?? null, to_value: nextStatus, actor_id: actorId, catalog: catalog.mode })
   }
   if (notes !== undefined && notes !== (existing?.notes ?? null)) {
     events.push({ job_id: jobId, kind: 'note', from_value: existing?.notes ?? null, to_value: notes, actor_id: actorId, catalog: catalog.mode })

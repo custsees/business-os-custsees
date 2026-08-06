@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import { searchLocal } from '@/lib/local-first'
 
 export interface SearchResult {
-  type: 'task' | 'document' | 'activity' | 'agent' | 'message' | 'calendar' | 'canvas'
+  type: 'task' | 'document' | 'activity' | 'teammate' | 'message' | 'calendar' | 'canvas'
   id: string
   title: string
   subtitle: string
@@ -44,17 +44,17 @@ export function useSearch() {
           .limit(5),
         supabase
           .from('activities')
-          .select('id, message, type, created_at, agents(name)')
+          .select('id, message, type, created_at, board_teammates(name)')
           .ilike('message', pattern)
           .limit(5),
         supabase
-          .from('agents')
-          .select('id, name, role, avatar')
-          .or(`name.ilike.${pattern},role.ilike.${pattern}`)
+          .from('board_teammates')
+          .select('id, name, title, avatar')
+          .or(`name.ilike.${pattern},title.ilike.${pattern}`)
           .limit(5),
         supabase
           .from('messages')
-          .select('id, content, task_id, created_at, agents(name)')
+          .select('id, content, task_id, created_at, board_teammates(name)')
           .ilike('content', pattern)
           .order('created_at', { ascending: false })
           .limit(5),
@@ -77,17 +77,17 @@ export function useSearch() {
           timestamp: t.created_at,
         })),
         ...(agentsRes.data || []).map((a) => ({
-          type: 'agent' as const,
+          type: 'teammate' as const,
           id: a.id,
           title: `${a.avatar} ${a.name}`,
-          subtitle: a.role,
+          subtitle: a.title,
           timestamp: null,
         })),
         ...(messagesRes.data || []).map((m) => ({
           type: 'message' as const,
           id: m.id,
           title: m.content.length > 80 ? m.content.slice(0, 80) + '...' : m.content,
-          subtitle: `by ${(m.agents as unknown as { name: string })?.name || 'Unknown'}`,
+          subtitle: `by ${(m.board_teammates as unknown as { name: string })?.name || 'Unknown'}`,
           timestamp: m.created_at,
           taskId: m.task_id,
         })),
@@ -102,7 +102,7 @@ export function useSearch() {
           type: 'activity' as const,
           id: a.id,
           title: a.message,
-          subtitle: `by ${(a.agents as unknown as { name: string })?.name || 'Unknown'}`,
+          subtitle: `by ${(a.board_teammates as unknown as { name: string })?.name || 'Unknown'}`,
           timestamp: a.created_at,
         })),
       ]

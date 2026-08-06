@@ -8,7 +8,7 @@ import type { DeckSkillInfo } from '../../types'
 
 const TOP_N = 5
 
-// Skills más usados — cada fila deep-linkea a su card en la Library (PRP-03).
+// Skills más usados — cada fila deep-linkea a su card en Capabilities → Skills.
 export function TopSkills({ skills }: { skills: DeckSkillInfo[] }) {
   const t = useTranslations('deck.home')
   const locale = useLocale()
@@ -26,7 +26,7 @@ export function TopSkills({ skills }: { skills: DeckSkillInfo[] }) {
             const ago = relativeTime(skill.lastInvokedAt, locale)
             return (
               <li key={skill.name} className="min-w-0">
-                <Link href={`/deck?view=skills&item=${encodeURIComponent(skill.name)}`} className="block rounded-md transition-colors hover:bg-card-hover">
+                <Link href={`/capabilities?tab=skills&item=${encodeURIComponent(skill.name)}`} className="block rounded-md transition-colors hover:bg-card-hover">
                 <div className="flex items-baseline gap-2 text-xs">
                   <Zap className="size-3 shrink-0 self-center text-primary" aria-hidden="true" />
                   <span className="truncate font-medium">{skill.name}</span>

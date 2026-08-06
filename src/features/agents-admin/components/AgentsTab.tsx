@@ -192,6 +192,7 @@ export function AgentsTab() {
           onClose={() => setParams({ item: null })}
           onUpdate={updateAgent}
           onDisable={disableAgent}
+          onDelete={discardDraft}
         />
       )}
 

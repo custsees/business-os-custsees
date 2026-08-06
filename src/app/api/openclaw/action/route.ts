@@ -170,7 +170,7 @@ async function resolveAgentId(
 ): Promise<string | null> {
   // Try session_key first
   const { data: byKey } = await supabase
-    .from('agents')
+    .from('board_teammates')
     .select('id')
     .eq('session_key', agentKey)
     .limit(1)
@@ -179,7 +179,7 @@ async function resolveAgentId(
 
   // Try name (case-insensitive)
   const { data: byName } = await supabase
-    .from('agents')
+    .from('board_teammates')
     .select('id')
     .ilike('name', agentKey)
     .limit(1)
@@ -261,7 +261,7 @@ async function handleCreateTask(
       // Send push notification to the assigned agent's linked user
       try {
         const { data: agent } = await supabase
-          .from('agents')
+          .from('board_teammates')
           .select('user_id')
           .eq('id', assigneeId)
           .single()
@@ -537,7 +537,7 @@ async function handleUpdateAgent(
   }
 
   const { data: agent, error } = await supabase
-    .from('agents')
+    .from('board_teammates')
     .update(updates)
     .eq('id', targetId)
     .select('id, name, status, updated_at')
@@ -554,8 +554,8 @@ async function handleQueryAgents(
   supabase: ReturnType<typeof createServiceClient>,
 ) {
   const { data: agents, error } = await supabase
-    .from('agents')
-    .select('id, name, role, status, session_key, current_task_id, updated_at')
+    .from('board_teammates')
+    .select('id, name, title, status, session_key, current_task_id, updated_at')
     .order('name')
 
   if (error) {

@@ -148,6 +148,13 @@
   --dept-intelligence: #7DD3FC;
   --dept-customer: #FB7185;
   --dept-back-office: #FACC15;
+  /* software-dev-department epic — the 8th department. Not required for
+     correctness (departmentColorVar()'s var(--dept-<id>, catalog.color)
+     fallback already resolves any department with no token here — see that
+     helper's own comment for why, and the autonomy-map-hardening epic for
+     the bug this fallback exists to prevent), added for consistency with
+     every other business department having an explicit static token. */
+  --dept-software-dev: #6366F1;
 }
 
 /* =============================================================================

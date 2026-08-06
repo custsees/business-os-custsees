@@ -48,11 +48,11 @@ export type Database = {
         }
         Relationships: []
       }
-      agents: {
+      board_teammates: {
         Row: {
           id: string
           name: string
-          role: string
+          title: string
           status: string
           level: string
           avatar: string
@@ -69,7 +69,7 @@ export type Database = {
         Insert: {
           id?: string
           name: string
-          role?: string
+          title?: string
           status?: string
           level?: string
           avatar?: string
@@ -86,7 +86,7 @@ export type Database = {
         Update: {
           id?: string
           name?: string
-          role?: string
+          title?: string
           status?: string
           level?: string
           avatar?: string
@@ -102,7 +102,7 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'fk_agents_current_task'
+            foreignKeyName: 'fk_board_teammates_current_task'
             columns: ['current_task_id']
             isOneToOne: false
             referencedRelation: 'tasks'
@@ -499,10 +499,10 @@ export type ActivityType = 'status_update' | 'assignees_update' | 'task_update' 
 export type DocumentType = 'markdown' | 'code' | 'image' | 'note' | 'link' | 'spec'
 export type TaskRelationType = 'blocks' | 'blocked_by' | 'related' | 'duplicate'
 
-export interface Agent {
+export interface BoardTeammate {
   id: string
   name: string
-  role: string
+  title: string
   status: AgentStatus
   level: AgentLevel
   avatar: string
@@ -610,7 +610,7 @@ export interface Message {
   content: string
   tenant_id: string | null
   created_at: string | null
-  agent?: Agent
+  agent?: BoardTeammate
 }
 
 export interface Activity {
@@ -621,7 +621,7 @@ export interface Activity {
   target_id: string | null
   tenant_id: string | null
   created_at: string | null
-  agent?: Agent
+  agent?: BoardTeammate
   task?: Task | null
 }
 
@@ -665,7 +665,7 @@ export interface Conversation {
   started_at: string
   ended_at: string | null
   created_at: string
-  agents?: Agent
+  agents?: BoardTeammate
 }
 
 // Supabase helper types
