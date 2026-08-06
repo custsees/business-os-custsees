@@ -1,6 +1,6 @@
 # EPIC: Board Teammates Rename (`board-teammates-rename`)
 
-> **Status:** In progress — PRP 01 shipped 2026-08-05, PRP 02 next
+> **Status:** ✅ Done (2026-08-05) — both PRPs shipped, PRs #54-#55
 > **Prerequisites:** None (independent of the `agent-blueprint-taxonomy` and
 > `agent-blueprint-hiring-flow` epics — different table entirely)
 > **Priority:** Low — pure hygiene, no known urgency (decision 4 below)
@@ -136,9 +136,11 @@ more confusing than the original collision.
    plus a verification pass over RLS/index names. Confirmed by grep: exactly
    one RLS policy exists on this table (the base schema's generic
    `<table>_authenticated_all`), no later migration added a second one.
-2. **[02-app-side-rename.md](02-app-side-rename.md)** — every
+2. **[02-app-side-rename.md](02-app-side-rename.md)** ✅ — every
    `.from('agents')` / hand-maintained type reference updated to
-   `board_teammates`.
+   `board_teammates`. Touched one file beyond the original 8: `SearchDialog.tsx`,
+   necessary follow-through for the `SearchResult['type']` rename — see its
+   own status block.
 
 ## Deliberately out of scope
 
@@ -157,21 +159,26 @@ more confusing than the original collision.
 
 ## Verification & acceptance criteria
 
-- [ ] `npm run typecheck` / `npm run build` pass
+- [x] `npm run typecheck` / `npm run build` pass — plus `npm run test` /
+      `npm run i18n:lint`, both introduced since this epic's decisions were
+      first recorded
 - [ ] All 7 dependent tables' foreign keys still resolve post-migration (a
       fresh `\d board_teammates` and a spot-check `select` through each FK)
+      — no live Supabase project reachable from this environment, the same
+      standing gap every migration-bearing PRP in this repo has flagged
 - [ ] Existing Kanban board data (any populated `agents`/`board_teammates`
-      rows) is untouched — row count and content identical before/after
-- [ ] No remaining reference to `.from('agents')` or `public.agents`
-      anywhere in `src/` or `supabase/migrations/` (new migrations
-      referencing the old name for historical `alter`/`comment on`
-      statements are expected and fine)
-- [ ] The `@mention` picker in `TaskDetailPanel.tsx` still renders each
-      teammate's title tag correctly post-rename (`agent.role` →
-      `teammate.title`)
-- [ ] No remaining reference to the bare `Agent` TS interface in
-      `src/types/database.ts` where `BoardTeammate` (or whatever it's
-      renamed to) is meant
-- [ ] `AGENTS.md` gets its "Known alpha gaps" note updated to reflect this
-      shipped, replacing the still-open flag — including a pointer to the
-      still-unresolved "is this table actually used anywhere" question
+      rows) is untouched — same live-project gap as above
+- [x] No remaining reference to `.from('agents')` or bare `Agent` TS type
+      anywhere in `src/` — confirmed by repo-wide grep after every edit
+      (migrations referencing the old name in historical `alter`/`comment
+      on` statements, expected and fine, are unaffected)
+- [x] The `@mention` picker in `TaskDetailPanel.tsx` renders `agent.title`
+      (was `agent.role`) — code-verified; live rendering not exercised (no
+      browser in this environment)
+- [x] No remaining reference to the bare `Agent` TS interface — renamed to
+      `BoardTeammate` everywhere, including its 3 uses as an optional
+      joined-relation field type on `Message`/`Activity`/`Conversation`
+- [x] `AGENTS.md`'s "Known alpha gaps" note updated to reflect this shipped
+      — including a pointer to the still-unresolved "is this table actually
+      used anywhere" question, which this epic did not answer (see "Still
+      open" above)

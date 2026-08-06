@@ -71,7 +71,7 @@ const RESULT_TYPE_META: Record<
   { icon: typeof Search; label: string }
 > = {
   task: { icon: CheckSquare, label: 'Tasks' },
-  agent: { icon: Bot, label: 'Agents' },
+  teammate: { icon: Bot, label: 'Teammates' },
   message: { icon: MessageSquare, label: 'Messages' },
   document: { icon: FileText, label: 'Documents' },
   activity: { icon: Activity, label: 'Activities' },

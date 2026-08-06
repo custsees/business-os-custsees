@@ -138,7 +138,7 @@ export async function GET(request: NextRequest) {
 
     safe('activity analytics', errors, async () => {
       const [agentsRes, tasksRes, activitiesRes] = await Promise.all([
-        service.from('agents').select('*'),
+        service.from('board_teammates').select('*'),
         service.from('tasks').select('*, task_assignees(agent_id)').limit(1000),
         service.from('activities').select('*').order('created_at', { ascending: false }).limit(500),
       ])
@@ -146,11 +146,11 @@ export async function GET(request: NextRequest) {
       if (tasksRes.error) throw tasksRes.error
       if (activitiesRes.error) throw activitiesRes.error
       return {
-        agents: agentsRes.data ?? [],
+        teammates: agentsRes.data ?? [],
         tasks: tasksRes.data ?? [],
         activities: activitiesRes.data ?? [],
       }
-    }, { agents: [], tasks: [], activities: [] }),
+    }, { teammates: [], tasks: [], activities: [] }),
   ])
 
   const payload: PullPayload = {
