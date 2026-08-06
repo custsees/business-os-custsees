@@ -63,6 +63,36 @@ export function BlueprintsView() {
   // never saw.
   const hasInventory = inventory !== null
 
+  // Explicit Blueprint->Agent declarations (agent-blueprint-taxonomy PRP 03)
+  // — a separate fetch from the fleet inventory above: DeckInventory (the
+  // daemon's own view) has no reason to carry blueprint_ids, it's a pure
+  // app-side coverage concern. Same owner/admin-only gate and local-fetch-
+  // behind-canEdit pattern as the inventory fetch above.
+  const [agentBlueprintIds, setAgentBlueprintIds] = useState<Map<string, { name: string; blueprintIds: string[] }> | null>(null)
+  useEffect(() => {
+    if (!canEdit) return
+    let mounted = true
+    async function load() {
+      try {
+        const res = await fetch('/api/settings/agents')
+        if (res.ok && mounted) {
+          const data = await res.json()
+          const map = new Map<string, { name: string; blueprintIds: string[] }>()
+          for (const agent of data.agents ?? []) {
+            if (agent.blueprintIds && agent.blueprintIds.length > 0) {
+              map.set(agent.id, { name: agent.name, blueprintIds: agent.blueprintIds })
+            }
+          }
+          setAgentBlueprintIds(map)
+        }
+      } catch {
+        // Coverage degrades to job-derived + fuzzy-suggested only; not fatal.
+      }
+    }
+    void load()
+    return () => { mounted = false }
+  }, [canEdit])
+
   const allBlueprints = useMemo(() => catalog.getBlueprints(locale), [catalog, locale])
   const departments = useMemo(() => catalog.getDepartments(locale), [catalog, locale])
 
@@ -70,10 +100,10 @@ export function BlueprintsView() {
   const coverageMap = useMemo(() => {
     const map = new Map<string, BlueprintCoverageResult>()
     for (const blueprint of allBlueprints) {
-      map.set(blueprint.id, suggestBlueprintCoverage(catalog, blueprint, inventory, stateByJobId))
+      map.set(blueprint.id, suggestBlueprintCoverage(catalog, blueprint, inventory, stateByJobId, agentBlueprintIds))
     }
     return map
-  }, [catalog, allBlueprints, inventory, stateByJobId])
+  }, [catalog, allBlueprints, inventory, stateByJobId, agentBlueprintIds])
 
   // Calculate status counts
   const statusCounts = useMemo(() => {

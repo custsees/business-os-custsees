@@ -1,4 +1,6 @@
 import { forwardToDaemon } from '@/lib/daemon-proxy'
+import { buildCatalog } from '@/features/autonomy/data'
+import type { AutonomyMode } from '@/lib/modules'
 
 // PRP 13 write-path validation — restores checks that daemon/src/agent/registry.ts's
 // old update() used to do before the fleet's mutation path moved from a file
@@ -38,4 +40,30 @@ export function invalidDelegateTargets(
 ): string[] {
   if (!canDelegateTo) return []
   return canDelegateTo.filter((t) => t === selfId || !activeIds.has(t))
+}
+
+/**
+ * blueprint_ids not present in the relevant catalog(s) (agent-blueprint-
+ * taxonomy PRP 03). Unlike unknownTools, this check is always strict — the
+ * catalog is local JSON with no daemon dependency, so there's no
+ * "unreachable, skip the check" case to degrade into.
+ *
+ * `mode` decides which catalog(s) the ids must resolve against: a
+ * mode-scoped agent (business or family) is checked against that one
+ * catalog only; an agent with mode NULL ("runs in every mode" — see
+ * 20260804010000_agent_fleet_mode.sql) is checked against the UNION of
+ * both, since it could be evaluated in either.
+ */
+export function unknownBlueprints(
+  blueprintIds: string[] | null | undefined,
+  mode: AutonomyMode | null | undefined,
+): string[] {
+  if (!blueprintIds || blueprintIds.length === 0) return []
+  const validIds = mode
+    ? new Set(buildCatalog(mode).getBlueprints().map((b) => b.id))
+    : new Set([
+        ...buildCatalog('business').getBlueprints().map((b) => b.id),
+        ...buildCatalog('family').getBlueprints().map((b) => b.id),
+      ])
+  return blueprintIds.filter((id) => !validIds.has(id))
 }

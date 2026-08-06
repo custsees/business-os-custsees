@@ -296,20 +296,26 @@ closes the other.
   match-strength bar against their real counterparts and read `unfulfilled` — closing
   that gap is a live-fleet edit (adding the id to an agent's `skills[]`), not a code
   change, per the epic's own instruction not to weaken the matching rules.
-- **Agent taxonomy: `agent-blueprint-taxonomy` PRPs 01-02 landed, 03-04
+- **Agent taxonomy: `agent-blueprint-taxonomy` PRPs 01-03 landed, 04
   pending** (`docs/AGENT-TAXONOMY.md`): the autonomy catalog's `skills[]`
   (really job titles like "Billing Manager") is now **`blueprints[]`**
   everywhere — both catalogs, all four copy files, the app's types/
   components/i18n, and the coverage library (renamed
   `suggest-blueprint-coverage.ts`, and honesty-fixed: a fleet-inventory name
   match used to count as "deployed" on its own; now every inventory match
-  caps at "planned" until PRP 03's explicit link exists — the only path left
-  to "deployed" is real job-board evidence). The 7 jobs that used to carry
-  two skills each now have exactly one owning blueprint, per
-  `docs/AGENT-TAXONOMY.md` §10's decision to reject an array fallback. Still
-  pending: PRP 03 (`agent_fleet_config.blueprint_ids`, the explicit
-  Blueprint→Agent link + Settings UI) and PRP 04 (widen `linked_kind` to
-  `tool`/`api`, a daemon `query_blueprints` tool). Decided 2026-08-05;
+  caps at "planned", and the only two paths left to "deployed" are real
+  job-board evidence and an explicit `agent_fleet_config.blueprint_ids`
+  declaration). The 7 jobs that used to carry two skills each now have
+  exactly one owning blueprint, per `docs/AGENT-TAXONOMY.md` §10's decision
+  to reject an array fallback. PRP 03 shipped the explicit link itself:
+  `blueprint_ids text[]` (nullable, no backfill — same carry-over idiom as
+  `agent_fleet_config.mode`) plus a Settings → Agents checkbox picker
+  sourced from both catalogs (server-computed, not client-bundled — the
+  catalog JSON is ~600KB and has no reason to ship to `/settings`). Found and
+  fixed the identical `mode`-omitted-from-the-`.select()`-list bug
+  `blueprint_ids` was about to reintroduce (`daemon/README.md` now says so).
+  Still pending: PRP 04 (widen `linked_kind` to `tool`/`api`, a daemon
+  `query_blueprints` tool). Decided 2026-08-05;
   scaffolded as three epics under `PRPs/epics/`:
   `agent-blueprint-taxonomy/` (the rename + explicit link itself, 4 PRPs),
   `agent-blueprint-hiring-flow/` (the "hire this blueprint" payoff, deliberately

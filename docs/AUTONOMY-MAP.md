@@ -5,13 +5,13 @@ The Autonomy Map tracks and manages the migration from manual processes to AI-as
 This module provides a bird's-eye view of an organization's (or a family's) workflow automation progress, acting as a live status board for AI adoption rather than just a list of technical agents.
 
 *Naming note: the catalog's former `skills[]` field and the UI's "Skill"
-label are now **Agent Blueprint** (`agent-blueprint-taxonomy` PRPs 01-02,
+label are now **Agent Blueprint** (`agent-blueprint-taxonomy` PRPs 01-03,
 landed) — see `docs/AGENT-TAXONOMY.md` for the full model and decision log.
 "Skill" elsewhere in this doc (the `LinkPicker`'s evidence-link kind,
 `daemon/skills/` capability packs) is a different, correctly-scoped concept
 that epic deliberately did not touch — see AGENT-TAXONOMY.md §3 for why the
-two words used to collide. PRPs 03-04 (an explicit `blueprint_ids` fleet
-link, and widening `linked_kind` to `tool`/`api`) are still pending.*
+two words used to collide. PRP 04 (widening `linked_kind` to `tool`/`api`,
+a daemon `query_blueprints` tool) is still pending.*
 
 ## Turning it on
 
@@ -143,20 +143,28 @@ cross-referenced against two independent sources:
   way the board is. This is the one path that can reach "deployed" today —
   it's real evidence, since a job only reaches `live` via an explicit
   `LinkPicker` link (or a flagged `selfReported: true`).
-- **Fleet inventory** — the live Deck inventory (`GET /api/deck/overview`,
-  owner/admin only — a `member` session never calls it, since the endpoint
-  would 403 anyway), matched against each blueprint's name/id. As of PRP 02,
-  **nothing from this source reaches "deployed"** — an exact name match
-  against a Deck skill, or an id listed in an agent's own configured
-  `skills` array (`agent_fleet_config`), used to count as strong evidence,
-  but neither is a human declaring "this agent is built from this
-  blueprint," only a name/id coincidence. Every inventory match — exact or
-  fuzzy — now caps at "planned": "something similar exists, not yet
-  confirmed." PRP 03 (`agent_fleet_config.blueprint_ids`, pending) will give
-  this source a real "deployed" path back, sourced from an explicit,
-  owner-declared link instead of a guess. Crons have no configured-skills
-  field to check at all, so a cron match landed on "planned" even before
-  this change.
+- **Explicit fleet declaration** (PRP 03) — the other path to "deployed".
+  An owner can declare, from Settings → Agents, which catalog blueprints an
+  agent is built from (`agent_fleet_config.blueprint_ids text[]`, a
+  checkbox grid sourced from the active catalog's blueprint list, filtered
+  to the agent's own `mode` if it has one). A hit here is real evidence — a
+  human said so — full stop, no token-overlap involved. Fetched separately
+  from the fleet inventory below (`GET /api/settings/agents`, not the
+  daemon's own inventory view, since `blueprint_ids` is a pure app-side
+  coverage concern the daemon has no reason to know about).
+- **Fleet inventory (suggestions only)** — the live Deck inventory
+  (`GET /api/deck/overview`, owner/admin only — a `member` session never
+  calls it, since the endpoint would 403 anyway), matched against each
+  blueprint's name/id. **Nothing from this source reaches "deployed"** —
+  an exact name match against a Deck skill, or an id listed in an agent's
+  own configured `skills` array (`agent_fleet_config`), used to count as
+  strong evidence pre-PRP-02, but neither is a human declaring "this agent
+  is built from this blueprint," only a name/id coincidence; that
+  declaration is exactly what the explicit path above now captures
+  properly. Every inventory match — exact or fuzzy — caps at "planned":
+  "something similar exists, not yet confirmed." Crons have no
+  configured-skills field to check at all, so a cron match can only ever
+  land on "planned".
 - A blueprint with **no fleet inventory to check at all** — a `member`
   session, or the daemon offline for an owner/admin one — does not silently
   read as "unfulfilled". The UI shows "No fleet data" instead, since an
