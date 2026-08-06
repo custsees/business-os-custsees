@@ -205,11 +205,22 @@ async function runTurnForAgent(p: TurnParams, agent: AgentProfile): Promise<Turn
       p.onEvent({ type: 'interrupt' })
       p.onEvent({ type: 'error', message: messages(locale).interrupted })
       translator.errored = true
+      translator.finalText = messages(locale).interrupted
     } else {
       const message = err instanceof Error ? err.message : String(err)
       log.error({ err, chatKey: p.chatKey }, 'turn failed')
       p.onEvent({ type: 'error', message })
       translator.errored = true
+      // A turn that throws before the SDK ever emits its first 'result'
+      // message (connection failure, auth error, etc.) leaves finalText at
+      // its '' initial value — handleResult() is the only other place that
+      // sets it. Callers that pass a no-op onEvent (every cron run, see
+      // scheduler/run-job.ts) then have no way to see the real message at
+      // all: result.text ends up '', and `result.text || 'error'` silently
+      // replaces it with the literal string 'error'. Setting it here means
+      // the caller gets the real message through the return value too, not
+      // only through onEvent.
+      translator.finalText = message
     }
   } finally {
     clearTimeout(timeout)
