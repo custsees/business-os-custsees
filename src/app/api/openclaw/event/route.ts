@@ -62,7 +62,7 @@ async function resolveAgent(
   // 1. Try matching agentId against session_key column
   if (agentId) {
     const { data: bySessionKey } = await supabase
-      .from('agents')
+      .from('board_teammates')
       .select('id, name, session_key')
       .eq('session_key', agentId)
       .limit(1)
@@ -74,7 +74,7 @@ async function resolveAgent(
   // 2. Try matching agentId against name (case-insensitive)
   if (agentId) {
     const { data: byName } = await supabase
-      .from('agents')
+      .from('board_teammates')
       .select('id, name, session_key')
       .ilike('name', agentId)
       .limit(1)
@@ -86,7 +86,7 @@ async function resolveAgent(
   // 3. Try matching sessionKey against session_key column
   if (sessionKey) {
     const { data: byKey } = await supabase
-      .from('agents')
+      .from('board_teammates')
       .select('id, name, session_key')
       .eq('session_key', sessionKey)
       .limit(1)
@@ -97,7 +97,7 @@ async function resolveAgent(
 
   // 4. Fallback: use the first agent in the table
   const { data: fallback } = await supabase
-    .from('agents')
+    .from('board_teammates')
     .select('id, name, session_key')
     .order('created_at', { ascending: true })
     .limit(1)
@@ -209,7 +209,7 @@ async function handleStart(
 
   // Update agent status
   await supabase
-    .from('agents')
+    .from('board_teammates')
     .update({ status: 'active', current_task_id: task.id })
     .eq('id', agent.id)
 
@@ -306,7 +306,7 @@ async function handleEnd(
 
   // Update agent: idle, clear current task
   await supabase
-    .from('agents')
+    .from('board_teammates')
     .update({ status: 'idle', current_task_id: null })
     .eq('id', agent.id)
 
@@ -356,7 +356,7 @@ async function handleError(
 
   // Update agent to blocked
   await supabase
-    .from('agents')
+    .from('board_teammates')
     .update({ status: 'blocked' })
     .eq('id', agent.id)
 

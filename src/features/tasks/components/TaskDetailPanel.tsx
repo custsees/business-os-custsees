@@ -38,7 +38,7 @@ const ReactMarkdown = dynamic(() => import('react-markdown'), { ssr: false })
 import type {
   TaskStatus,
   Message,
-  Agent,
+  BoardTeammate,
   Document as DocType,
   Task,
   TaskRelation,
@@ -61,7 +61,7 @@ const STATUS_OPTIONS: { value: TaskStatus; label: string; color: string }[] = [
 ]
 
 interface MessageWithAgent extends Omit<Message, 'agent'> {
-  agents: Agent | null
+  board_teammates: BoardTeammate | null
 }
 
 export function TaskDetailPanel() {
@@ -84,7 +84,7 @@ export function TaskDetailPanel() {
   const [copiedId, setCopiedId] = useState(false)
   const [commentText, setCommentText] = useState('')
   const [commentAgent, setCommentAgent] = useState('')
-  const [allAgents, setAllAgents] = useState<Agent[]>([])
+  const [allAgents, setAllAgents] = useState<BoardTeammate[]>([])
   const [sendingComment, setSendingComment] = useState(false)
   const [mentionQuery, setMentionQuery] = useState<string | null>(null)
   const [mentionIndex, setMentionIndex] = useState(0)
@@ -98,7 +98,7 @@ export function TaskDetailPanel() {
     const supabase = createClient()
     const { data } = await supabase
       .from('messages')
-      .select('*, agents(*)')
+      .select('*, board_teammates(*)')
       .eq('task_id', taskId)
       .order('created_at', { ascending: true })
 
@@ -122,9 +122,9 @@ export function TaskDetailPanel() {
 
   const fetchAgents = useCallback(async () => {
     const supabase = createClient()
-    const { data } = await supabase.from('agents').select('*').order('name')
+    const { data } = await supabase.from('board_teammates').select('*').order('name')
     if (data) {
-      setAllAgents(data as Agent[])
+      setAllAgents(data as BoardTeammate[])
       if (!commentAgent && data.length > 0) setCommentAgent(data[0].id)
     }
   }, [commentAgent])
@@ -640,10 +640,10 @@ export function TaskDetailPanel() {
                       className="bg-card rounded-lg p-2.5 border border-border-subtle"
                     >
                       <div className="flex items-center gap-1.5 mb-1">
-                        {msg.agents && (
+                        {msg.board_teammates && (
                           <>
-                            <span className="text-sm">{msg.agents.avatar}</span>
-                            <span className="text-[11px] font-medium text-foreground/75">{msg.agents.name}</span>
+                            <span className="text-sm">{msg.board_teammates.avatar}</span>
+                            <span className="text-[11px] font-medium text-foreground/75">{msg.board_teammates.name}</span>
                           </>
                         )}
                         {msg.created_at && (
@@ -769,7 +769,7 @@ export function TaskDetailPanel() {
                             >
                               <span className="text-sm">{agent.avatar}</span>
                               <span>{agent.name}</span>
-                              <span className="text-[10px] text-muted/80 ml-auto">{agent.role}</span>
+                              <span className="text-[10px] text-muted/80 ml-auto">{agent.title}</span>
                             </button>
                           ))}
                         </div>

@@ -336,7 +336,7 @@ closes the other.
   the same week, see its own bullet below) and `board-teammates-rename/`
   (the third "agent" collision — `public.agents`, the Kanban board's
   AI-teammate roster, renamed to `board_teammates` — pure hygiene, no
-  urgency, 2 PRPs, not started). A
+  urgency, 2 PRPs — also shipped the same week, see its own bullet below). A
   follow-up analysis pass on that third epic (2026-08-05, same day) found and
   scoped in two more items: a fourth "agent" collision (a hand-maintained
   `export interface Agent` in `src/types/database.ts`, renamed to
@@ -396,3 +396,44 @@ closes the other.
   round-trip (no project reachable from this environment) and the full
   browser click-through (hire → review → activate/discard, both themes,
   both locales, a genuine member session seeing no "Hire" button).
+- **Board Teammates Rename epic
+  (`PRPs/completed/epics/board-teammates-rename/`) is done**: resolves the
+  third "agent" collision `docs/AGENT-TAXONOMY.md` §8 flagged and
+  deliberately deferred — `public.agents` (the Kanban board's AI-teammate
+  roster, assignable to tasks, unrelated to both `agent_fleet_config` and
+  the autonomy catalog's Agent Blueprints) is now `public.board_teammates`,
+  metadata-only (`alter table ... rename`), so every one of the 7 tables
+  with a foreign key into it (`task_assignees`, `saved_views`, `documents`,
+  `messages`, `activities`, `notifications`, `conversations`) kept resolving
+  with zero changes on their side — Postgres tracks FKs by OID, not name.
+  Those FK columns (`agent_id` etc.) are deliberately left unrenamed, a
+  scope call this epic's own research made explicit rather than leaving
+  implicit: renaming them would have multiplied a "pure hygiene, no rush"
+  item's size for no functional gain. Also renamed the table's own `role`
+  column to `title` (confirmed live in `TaskDetailPanel.tsx`'s `@mention`
+  picker, kept rather than dropped) and the fourth "agent" collision — a
+  hand-maintained `export interface Agent` in `src/types/database.ts` — to
+  `BoardTeammate`. The app-side PRP's own written 8-file list undercounted
+  its blast radius by one, the same class of gap every epic in this family
+  has hit: `SearchDialog.tsx` needed updating too, both as necessary
+  follow-through for a `useSearch.ts` type rename and because it was a
+  real, user-visible instance of the exact ambiguity this epic exists to
+  resolve — global search's result-group label read "Agents" for Kanban
+  teammates, one click away from `agent_fleet_config`'s entirely different
+  agents elsewhere in the same app. Also confirmed, not just assumed: the
+  base schema's one generic RLS policy on this table (`<table>_
+  authenticated_all`) is the only policy that ever existed on it (grepped
+  every migration), so its rename was safe to write unconditionally.
+  Pure hygiene, no urgency — picked up immediately after
+  `agent-blueprint-hiring-flow` shipped, matching this file's own updated
+  note above. Decided/shipped 2026-08-05, 2 PRPs, PRs #54-#55. Still
+  genuinely unresolved, exactly as before this epic started: **whether
+  `public.agents`/`board_teammates` is populated in any real installation**
+  — no code path anywhere creates a row (only lookups by
+  session_key/name/uuid) and no seed data ships. That answer decides a
+  bigger follow-up (finish the missing "create a teammate" UI, or
+  reconsider the feature) not scoped into any epic yet. What a live session
+  could not verify: the migration against a real Supabase project (the same
+  standing gap every migration-bearing PRP here has flagged) and the usual
+  browser click-through (`@mention` picker, task assignment, global
+  search).
