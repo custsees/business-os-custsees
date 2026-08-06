@@ -1893,7 +1893,20 @@
       "catalogSummary": "{count} models · {newCount, plural, =0 {nothing new} one {# new one detected} other {# new ones detected}}",
       "discoveryUnavailable": "Couldn't check Anthropic's catalog — showing the curated list.",
       "discoveryFailed": "The last check against Anthropic failed — showing curated + previously discovered.",
-      "refreshModels": "Check for new models"
+      "refreshModels": "Check for new models",
+      "review": {
+        "title": "Review new hire",
+        "subtitle": "Set model, effort, and tools before activating.",
+        "blueprintContext": "Built from blueprint",
+        "ownedJobsTitle": "{count, plural, one {Unlocks # job in the catalog} other {Unlocks # jobs in the catalog}}",
+        "activate": "Activate",
+        "discard": "Discard draft",
+        "discardConfirm": "Permanently delete this draft?",
+        "discardConfirmYes": "Yes, delete",
+        "toastActivated": "Agent activated",
+        "toastDiscarded": "Draft discarded",
+        "backToList": "Back to agents"
+      }
     },
     "canvasShortcuts": {
       "title": "Canvas Shortcuts",

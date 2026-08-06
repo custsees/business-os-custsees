@@ -73,6 +73,12 @@ export interface AgentPatch {
   effort?: string
   /** Only `true` is accepted — there is no direct way to unset a default, only to assign it elsewhere. */
   default?: true
+  /** Only `true` is accepted — the only way to un-set is DELETE (soft-disable).
+   * Added by agent-blueprint-hiring-flow PRP 02: before this, PATCH had no
+   * path back to active at all, and DELETE is the only thing that flips it
+   * false — a hire draft (is_active: false from PRP 01) had no way to ever
+   * become active. */
+  isActive?: true
   /** `null` explicitly clears the field (back to unrestricted/no-skills/no-delegation); omit to leave unchanged. */
   tools?: string[] | null
   skills?: string[] | null
@@ -220,5 +226,26 @@ export function useAgentFleet() {
     }
   }, [refresh])
 
-  return { loading, agents, capabilities, models, efforts, discovery, refreshingModels, refresh, refreshModels, updateAgent, createAgent, disableAgent }
+  // agent-blueprint-hiring-flow PRP 02 — the review screen's Activate action.
+  const activateAgent = useCallback((id: string) => updateAgent(id, { isActive: true }), [updateAgent])
+
+  // agent-blueprint-hiring-flow PRP 02 — "Discard" on a never-activated hire
+  // draft. Hard-deletes (see [id]/route.ts's `?hard=true` branch and its own
+  // safety predicate) rather than disableAgent's soft-delete, which would be
+  // a no-op that looks like success on a row that's already is_active: false.
+  const discardDraft = useCallback(async (id: string): Promise<MutationOutcome> => {
+    try {
+      const res = await authedFetch(`/api/settings/agents/${id}?hard=true`, { method: 'DELETE' })
+      if (!res.ok) {
+        const body = await res.json().catch(() => null)
+        return { ok: false, error: body?.error ?? 'No se pudo eliminar el borrador' }
+      }
+      await refresh()
+      return { ok: true }
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err) }
+    }
+  }, [refresh])
+
+  return { loading, agents, capabilities, models, efforts, discovery, refreshingModels, refresh, refreshModels, updateAgent, createAgent, disableAgent, activateAgent, discardDraft }
 }
