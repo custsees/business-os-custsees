@@ -1288,7 +1288,8 @@
         "editInCapabilities": "Manage in Capabilities",
         "viewOnMap": "View on Map",
         "closeLabel": "Close detail panel",
-        "hire": "Hire this blueprint"
+        "hire": "Hire this blueprint",
+        "jobsLiveHint": "Staffing this position doesn't mark its jobs live automatically — link evidence per job as it's proven to run without a human."
       }
     },
     "coverage": {
@@ -1296,6 +1297,7 @@
       "loading": "Loading coverage…",
       "loadError": "Could not load state: {error}",
       "liveCount": "{live} of {total} live",
+      "jobsLiveRollup": "{live}/{total} jobs live",
       "evidenceSplit": "{evidenced} evidenced · {selfReported} self-reported",
       "statusNotStarted": "Not started",
       "statusInDevelopment": "In development",

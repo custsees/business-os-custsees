@@ -1288,7 +1288,8 @@
         "editInCapabilities": "Gestionar en Capacidades",
         "viewOnMap": "Ver en el Mapa",
         "closeLabel": "Cerrar panel de detalle",
-        "hire": "Contratar este blueprint"
+        "hire": "Contratar este blueprint",
+        "jobsLiveHint": "Contratar esta posición no marca sus trabajos como en vivo automáticamente — vincula evidencia por trabajo conforme se compruebe que funciona sin intervención humana."
       }
     },
     "coverage": {
@@ -1296,6 +1297,7 @@
       "loading": "Cargando cobertura…",
       "loadError": "No se pudo cargar el estado: {error}",
       "liveCount": "{live} de {total} en vivo",
+      "jobsLiveRollup": "{live}/{total} trabajos en vivo",
       "evidenceSplit": "{evidenced} con evidencia · {selfReported} autorreportados",
       "statusNotStarted": "Sin empezar",
       "statusInDevelopment": "En desarrollo",
