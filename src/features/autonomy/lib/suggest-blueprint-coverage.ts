@@ -189,3 +189,17 @@ export function suggestBlueprintCoverage(
     links: uniqueLinks,
   }
 }
+
+/**
+ * agent-blueprint-hiring-flow PRP 03 — Hire button visibility on the
+ * blueprint drawer. Hidden (not disabled) once `canEdit` is false, per this
+ * repo's "absent, not forbidden" convention for member sessions. `status ===
+ * 'deployed'` alone is enough to also hide it: since taxonomy epic PRP 02/03,
+ * nothing reaches 'deployed' except real job-board evidence or an explicit
+ * `agent_fleet_config.blueprint_ids` declaration — a fuzzy fleet-inventory
+ * coincidence caps at 'planned' — so there's no separate "via an explicit
+ * link" check to make on top of the status itself.
+ */
+export function shouldShowHireButton(canEdit: boolean, status: CoverageStatus | undefined): boolean {
+  return canEdit && status !== 'deployed'
+}

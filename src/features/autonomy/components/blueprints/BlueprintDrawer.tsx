@@ -1,16 +1,19 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useTranslations, useLocale } from 'next-intl'
-import { X, Sparkles, Layers, Briefcase, Bot, Wrench, Calendar, CheckCircle2, Clock, CircleDashed, ExternalLink, ArrowRight, Radar } from 'lucide-react'
+import { X, Sparkles, Layers, Briefcase, Bot, Wrench, Calendar, CheckCircle2, Clock, CircleDashed, ExternalLink, ArrowRight, Radar, UserPlus, Loader2 } from 'lucide-react'
 import type { Blueprint } from '../../data'
 import { useCatalog } from '../../data/CatalogProvider'
 import { useAutonomyState } from '../../hooks/useAutonomyState'
 import { useAutonomyParams } from '../../hooks/useAutonomyParams'
-import type { BlueprintCoverageResult } from '../../lib/suggest-blueprint-coverage'
+import { shouldShowHireButton, type BlueprintCoverageResult } from '../../lib/suggest-blueprint-coverage'
 import { BlueprintCoverageBadge } from './BlueprintCoverageBadge'
+import { hireBlueprint } from '@/features/agents-admin/lib/hire-client'
+import { useToast } from '@/shared/components/toast'
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -36,10 +39,27 @@ export function BlueprintDrawer({ blueprint, coverage, hasInventory = true, onCl
   const previouslyFocused = useRef<HTMLElement | null>(null)
 
   const catalog = useCatalog()
-  const { stateByJobId } = useAutonomyState()
+  const { stateByJobId, canEdit } = useAutonomyState()
   const { setParams } = useAutonomyParams()
+  const router = useRouter()
+  const toast = useToast()
   const dept = catalog.getBlueprintDepartment(blueprint.id, locale)
   const unlockedJobs = catalog.getJobsByBlueprint(blueprint.id, locale)
+
+  const [hiring, setHiring] = useState(false)
+  const showHireButton = shouldShowHireButton(canEdit, coverage?.status)
+
+  const handleHire = async () => {
+    setHiring(true)
+    const result = await hireBlueprint(blueprint.id, catalog.mode)
+    setHiring(false)
+    if (!result.ok) {
+      toast.error(result.error)
+      return
+    }
+    onClose()
+    router.push(`/capabilities?tab=agents&item=${result.id}&review=1`)
+  }
 
   useEffect(() => {
     previouslyFocused.current = document.activeElement as HTMLElement
@@ -154,6 +174,19 @@ export function BlueprintDrawer({ blueprint, coverage, hasInventory = true, onCl
           <section className="space-y-1.5">
             <p className="text-sm text-foreground/90 leading-relaxed font-sans">{blueprint.description}</p>
           </section>
+
+          {/* Hire (agent-blueprint-hiring-flow PRP 03) */}
+          {showHireButton && (
+            <button
+              type="button"
+              onClick={handleHire}
+              disabled={hiring}
+              className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-gold/10 border border-gold/30 px-3 py-2 font-mono text-xs font-semibold text-gold hover:bg-gold/20 transition-colors disabled:opacity-50"
+            >
+              {hiring ? <Loader2 className="size-3.5 animate-spin" /> : <UserPlus className="size-3.5" />}
+              {tDrawer('hire')}
+            </button>
+          )}
 
           {/* Prerequisites & Requirements (requires) */}
           {blueprint.requires && (

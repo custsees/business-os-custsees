@@ -1285,7 +1285,8 @@
         "openInBoard": "Abrir y editar en el tablero",
         "editInCapabilities": "Gestionar en Capacidades",
         "viewOnMap": "Ver en el Mapa",
-        "closeLabel": "Cerrar panel de detalle"
+        "closeLabel": "Cerrar panel de detalle",
+        "hire": "Contratar este blueprint"
       }
     },
     "coverage": {
