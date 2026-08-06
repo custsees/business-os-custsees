@@ -1264,16 +1264,18 @@
       "generalCategory": "General / Cross-functional",
       "memberHint": "Como miembro ves el estado derivado de trabajos vinculados. Los detalles de la flota (qué agente, skill o cron implementa cada uno) requieren acceso de owner o admin.",
       "coverage": {
-        "statusDeployed": "En vivo",
-        "statusPlanned": "En desarrollo",
-        "statusUnfulfilled": "Sin implementar",
+        "statusFilled": "Cubierto",
+        "statusInProgress": "En progreso",
+        "statusOpen": "Abierto",
         "statusUnknown": "Sin datos de flota",
         "unknownHint": "No se pudo revisar la flota — puede estar implementado sin que esta vista lo sepa.",
-        "fulfilledBy": "Implementado por: {label}",
+        "filledBy": "Cubierto por: {label}",
         "allStatus": "Todos los estados",
-        "filterDeployed": "En vivo ({count})",
-        "filterPlanned": "En desarrollo ({count})",
-        "filterUnfulfilled": "Sin implementar ({count})"
+        "filterFilled": "Cubiertos ({count})",
+        "filterInProgress": "En progreso ({count})",
+        "filterOpen": "Abiertos ({count})",
+        "reportTitle": "Reporte de contratación",
+        "reportLine": "{total, plural, one {# posición} other {# posiciones}}: {filled} cubiertas, {inProgress} en progreso, {open} abiertas"
       },
       "drawer": {
         "unlocksJobs": "Desbloquea {count} trabajos en el catálogo",

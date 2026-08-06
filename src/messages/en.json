@@ -1264,16 +1264,18 @@
       "generalCategory": "General / Cross-functional",
       "memberHint": "As a member you see status derived from linked jobs. Fleet detail (which agent, skill, or cron implements each one) requires owner or admin access.",
       "coverage": {
-        "statusDeployed": "Deployed",
-        "statusPlanned": "Planned",
-        "statusUnfulfilled": "Unfulfilled",
+        "statusFilled": "Filled",
+        "statusInProgress": "In progress",
+        "statusOpen": "Open",
         "statusUnknown": "No fleet data",
         "unknownHint": "Fleet data unavailable — this may be implemented without this view seeing it.",
-        "fulfilledBy": "Implemented by: {label}",
+        "filledBy": "Filled by: {label}",
         "allStatus": "All status",
-        "filterDeployed": "Deployed ({count})",
-        "filterPlanned": "Planned ({count})",
-        "filterUnfulfilled": "Unfulfilled ({count})"
+        "filterFilled": "Filled ({count})",
+        "filterInProgress": "In progress ({count})",
+        "filterOpen": "Open ({count})",
+        "reportTitle": "Hiring report",
+        "reportLine": "{total, plural, one {# position} other {# positions}}: {filled} filled, {inProgress} in progress, {open} open"
       },
       "drawer": {
         "unlocksJobs": "Unlocks {count} jobs in catalog",

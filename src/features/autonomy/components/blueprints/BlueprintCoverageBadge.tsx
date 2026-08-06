@@ -36,18 +36,23 @@ export function BlueprintCoverageBadge({ coverage, hasInventory = true }: Bluepr
 
   return (
     <div className="flex flex-col items-end gap-1">
-      {/* Status Pill */}
+      {/* Status Pill — decision 6 (epic README): filled/in progress/open,
+          the hiring-report vocabulary docs/AGENT-TAXONOMY.md §4 describes,
+          replacing deployed/planned/unfulfilled. The underlying
+          CoverageStatus values ('deployed'/'planned'/'unfulfilled') are
+          unchanged data-layer vocabulary — only the displayed text/i18n
+          keys are reframed here. */}
       {status === 'deployed' && (
         <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 shadow-2xs">
           <CheckCircle2 className="size-3 text-emerald-500 shrink-0" />
-          {t('statusDeployed')}
+          {t('statusFilled')}
         </span>
       )}
 
       {status === 'planned' && (
         <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-600 dark:text-amber-400 shadow-2xs">
           <Clock className="size-3 text-amber-500 shrink-0" />
-          {t('statusPlanned')}
+          {t('statusInProgress')}
         </span>
       )}
 
@@ -57,13 +62,13 @@ export function BlueprintCoverageBadge({ coverage, hasInventory = true }: Bluepr
           title={isUnknown ? t('unknownHint') : undefined}
         >
           <CircleDashed className="size-3 text-muted/60 shrink-0" />
-          {isUnknown ? t('statusUnknown') : t('statusUnfulfilled')}
+          {isUnknown ? t('statusUnknown') : t('statusOpen')}
         </span>
       )}
 
-      {/* Linked Fleet Detail Pill (if deployed/planned) */}
+      {/* Linked Fleet Detail Pill (if filled/in progress) */}
       {firstLink && (
-        <div className="flex items-center gap-1 font-mono text-[9px] text-muted max-w-[130px] truncate" title={t('fulfilledBy', { label: firstLink.label })}>
+        <div className="flex items-center gap-1 font-mono text-[9px] text-muted max-w-[130px] truncate" title={t('filledBy', { label: firstLink.label })}>
           {(() => {
             const Icon = getLinkIcon(firstLink.kind)
             return <Icon className="size-2.5 shrink-0 opacity-70" />

@@ -1,4 +1,4 @@
-import type { Catalog, Blueprint } from '../data'
+import type { Catalog, Blueprint, Locale } from '../data'
 import type { DeckInventory } from '@/features/deck/types'
 
 export type CoverageStatus = 'deployed' | 'planned' | 'unfulfilled'
@@ -202,4 +202,51 @@ export function suggestBlueprintCoverage(
  */
 export function shouldShowHireButton(canEdit: boolean, status: CoverageStatus | undefined): boolean {
   return canEdit && status !== 'deployed'
+}
+
+export interface DepartmentHiringReport {
+  departmentId: string
+  /** null for the catalog's "General / Cross-functional" bucket — the UI
+   * supplies its own translated label for that case (BlueprintsView.tsx
+   * already has one, `generalCategory`), same as elsewhere in this file. */
+  departmentName: string | null
+  total: number
+  filled: number
+  inProgress: number
+  open: number
+}
+
+/**
+ * agent-blueprint-hiring-flow PRP 04 — the per-department hiring-report
+ * rollup docs/AGENT-TAXONOMY.md §4 describes: "Back office: 11 positions.
+ * 2 filled, 3 in progress, 6 open." Pure status-mapping only — 'deployed' /
+ * 'planned' / 'unfulfilled' stay the internal CoverageStatus vocabulary
+ * (suggestBlueprintCoverage's own data model, unchanged); this maps that
+ * data to the display vocabulary decision 6 in the epic README fixed:
+ * deployed -> filled, planned -> in progress, unfulfilled -> open.
+ */
+export function computeHiringReport(
+  catalog: Catalog,
+  locale: Locale,
+  // Structural match to Map<string, BlueprintCoverageResult> (only `.status`
+  // is read) so BlueprintsView.tsx's existing coverageMap can be passed
+  // straight through with no transformation.
+  coverageByBlueprintId: ReadonlyMap<string, { status: CoverageStatus }>,
+): DepartmentHiringReport[] {
+  const byDept = new Map<string, DepartmentHiringReport>()
+  for (const blueprint of catalog.getBlueprints(locale)) {
+    const dept = catalog.getBlueprintDepartment(blueprint.id, locale)
+    const key = dept?.id ?? 'general'
+    let entry = byDept.get(key)
+    if (!entry) {
+      entry = { departmentId: key, departmentName: dept?.name ?? null, total: 0, filled: 0, inProgress: 0, open: 0 }
+      byDept.set(key, entry)
+    }
+    entry.total++
+    const status = coverageByBlueprintId.get(blueprint.id)?.status ?? 'unfulfilled'
+    if (status === 'deployed') entry.filled++
+    else if (status === 'planned') entry.inProgress++
+    else entry.open++
+  }
+  return Array.from(byDept.values())
 }

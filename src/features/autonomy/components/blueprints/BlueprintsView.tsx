@@ -8,7 +8,7 @@ import { useCatalog } from '../../data/CatalogProvider'
 import type { DeckInventory } from '@/features/deck/types'
 import { useAutonomyState } from '../../hooks/useAutonomyState'
 import { useAutonomyParams } from '../../hooks/useAutonomyParams'
-import { suggestBlueprintCoverage, type CoverageStatus, type BlueprintCoverageResult } from '../../lib/suggest-blueprint-coverage'
+import { suggestBlueprintCoverage, computeHiringReport, type CoverageStatus, type BlueprintCoverageResult } from '../../lib/suggest-blueprint-coverage'
 import { BlueprintCard } from './BlueprintCard'
 import { BlueprintDrawer } from './BlueprintDrawer'
 
@@ -104,6 +104,21 @@ export function BlueprintsView() {
     }
     return map
   }, [catalog, allBlueprints, inventory, stateByJobId, agentBlueprintIds])
+
+  // agent-blueprint-hiring-flow PRP 04 — the per-department hiring report
+  // docs/AGENT-TAXONOMY.md §4 describes. Sorted by department name so it
+  // reads in the same order as the department filter pills below.
+  const hiringReport = useMemo(
+    () => computeHiringReport(catalog, locale, coverageMap).sort((a, b) => (a.departmentName ?? '').localeCompare(b.departmentName ?? '')),
+    [catalog, locale, coverageMap],
+  )
+  const hiringReportTotal = useMemo(
+    () => hiringReport.reduce(
+      (acc, d) => ({ total: acc.total + d.total, filled: acc.filled + d.filled, inProgress: acc.inProgress + d.inProgress, open: acc.open + d.open }),
+      { total: 0, filled: 0, inProgress: 0, open: 0 },
+    ),
+    [hiringReport],
+  )
 
   // Calculate status counts
   const statusCounts = useMemo(() => {
@@ -210,6 +225,36 @@ export function BlueprintsView() {
         </div>
       </div>
 
+      {/* Hiring Report (agent-blueprint-hiring-flow PRP 04) — per-department
+          filled/in-progress/open, matching docs/AGENT-TAXONOMY.md §4's own
+          worked example ("Back office: 11 positions. 2 filled, 3 in
+          progress, 6 open."). */}
+      {hiringReport.length > 0 && (
+        <section className="solid-card p-4 space-y-2">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted/70">{tCoverage('reportTitle')}</h3>
+          <p className="text-xs text-foreground/85">
+            <span className="font-semibold">{t('allDepartments')}</span>
+            {': '}
+            {tCoverage('reportLine', {
+              total: hiringReportTotal.total,
+              filled: hiringReportTotal.filled,
+              inProgress: hiringReportTotal.inProgress,
+              open: hiringReportTotal.open,
+            })}
+          </p>
+          <ul className="space-y-1">
+            {hiringReport.map((dept) => (
+              <li key={dept.departmentId} className="flex items-center justify-between gap-2 text-[11px] text-muted/85">
+                <span className="truncate">{dept.departmentName ?? t('generalCategory')}</span>
+                <span className="shrink-0 font-mono">
+                  {tCoverage('reportLine', { total: dept.total, filled: dept.filled, inProgress: dept.inProgress, open: dept.open })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {/* Filter Rows: Coverage Status & Department Filter Pills */}
       <div className="space-y-2.5">
         {/* Coverage Status Filters */}
@@ -236,7 +281,7 @@ export function BlueprintsView() {
             }`}
           >
             <CheckCircle2 className="size-3 text-emerald-500" />
-            {tCoverage('filterDeployed', { count: statusCounts.deployed })}
+            {tCoverage('filterFilled', { count: statusCounts.deployed })}
           </button>
 
           <button
@@ -249,7 +294,7 @@ export function BlueprintsView() {
             }`}
           >
             <Clock className="size-3 text-amber-500" />
-            {tCoverage('filterPlanned', { count: statusCounts.planned })}
+            {tCoverage('filterInProgress', { count: statusCounts.planned })}
           </button>
 
           <button
@@ -262,7 +307,7 @@ export function BlueprintsView() {
             }`}
           >
             <CircleDashed className="size-3 text-muted/60" />
-            {tCoverage('filterUnfulfilled', { count: statusCounts.unfulfilled })}
+            {tCoverage('filterOpen', { count: statusCounts.unfulfilled })}
           </button>
         </div>
 
