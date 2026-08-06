@@ -27,6 +27,10 @@
     "back-office": {
       "name": "Administración",
       "sub": "Dinero que entra, contabilidad, oficina y personas — los sistemas que mantienen andando al negocio mismo."
+    },
+    "software-dev": {
+      "name": "Desarrollo de Software",
+      "sub": "Arquitectura, código, pruebas y despliegues que construyen el software del negocio."
     }
   },
   "stages": {
@@ -444,6 +448,66 @@
       "name": "Especialista en Prospección Social",
       "description": "Extrae a quienes interactuaron con una publicación viral en una red profesional, arma sus perfiles, los revisa contra el ICP, y redacta un mensaje de apertura personalizado para los mejores encajes — todo en un solo paso.",
       "requires": "Apify, Heyreach (opcional — degrada con elegancia)"
+    },
+    "repo-scaffolder": {
+      "name": "Estructurador de Repositorios",
+      "description": "Genera la estructura inicial de un repositorio nuevo — carpetas por feature, configuración de linting, CI base y el README que explica cómo correrlo.",
+      "requires": "Sin llaves de API"
+    },
+    "schema-architect": {
+      "name": "Arquitecto de Esquemas",
+      "description": "Traduce requisitos de negocio en modelos de datos y decisiones de arquitectura documentadas — ADRs, diagramas de esquema y contratos que otros agentes pueden seguir sin preguntar.",
+      "requires": "Acceso de lectura al repositorio"
+    },
+    "feature-builder": {
+      "name": "Constructor de Funcionalidades",
+      "description": "Escribe el código de una nueva funcionalidad de punta a punta — desde el andamiaje hasta la integración con las rutas API existentes — siguiendo las convenciones ya establecidas en el repositorio.",
+      "requires": "Acceso de escritura al repositorio"
+    },
+    "ui-component-engineer": {
+      "name": "Ingeniero de Componentes de Interfaz",
+      "description": "Construye componentes de interfaz reutilizables que respetan el sistema de diseño existente, en vez de reinventar un patrón nuevo por cada pantalla.",
+      "requires": "Acceso de escritura al repositorio"
+    },
+    "db-migrator": {
+      "name": "Migrador de Base de Datos",
+      "description": "Escribe y aplica migraciones de base de datos de forma reversible — incluyendo las políticas de seguridad a nivel de fila que las acompañan — sin tocar producción a mano.",
+      "requires": "Acceso de escritura a la base de datos"
+    },
+    "api-contract-builder": {
+      "name": "Constructor de Contratos de API",
+      "description": "Define y documenta los contratos de las rutas API — qué entra, qué sale, qué códigos de error existen — antes de que cualquiera empiece a implementarlas.",
+      "requires": "Sin llaves de API"
+    },
+    "test-automator": {
+      "name": "Automatizador de Pruebas",
+      "description": "Escribe pruebas unitarias y de integración para el código nuevo, y las mantiene corriendo en cada cambio en vez de dejarlas pudrirse.",
+      "requires": "Acceso de escritura al repositorio"
+    },
+    "code-reviewer": {
+      "name": "Revisor de Código",
+      "description": "Lee cada pull request buscando errores reales, no solo estilo — lógica rota, casos borde sin cubrir, deuda técnica que se está acumulando en silencio.",
+      "requires": "Acceso de lectura al repositorio"
+    },
+    "ci-cd-architect": {
+      "name": "Arquitecto de CI/CD",
+      "description": "Diseña y mantiene el pipeline que corre pruebas, compila y prepara cada cambio para salir a producción sin intervención manual en el camino feliz.",
+      "requires": "Acceso a la configuración de CI"
+    },
+    "deployment-manager": {
+      "name": "Gestor de Despliegues",
+      "description": "Ejecuta despliegues a distintos entornos y decide cuándo hacer rollback, siguiendo un runbook en vez de improvisar bajo presión.",
+      "requires": "Acceso de despliegue"
+    },
+    "vulnerability-scanner": {
+      "name": "Escáner de Vulnerabilidades",
+      "description": "Revisa dependencias y código en busca de vulnerabilidades conocidas y licencias problemáticas, antes de que lleguen a producción.",
+      "requires": "Acceso de lectura al repositorio"
+    },
+    "runtime-sentinel": {
+      "name": "Centinela de Errores en Producción",
+      "description": "Vigila logs y excepciones en producción, agrupa lo que es ruido de lo que es una regresión real, y avisa antes de que un cliente lo reporte.",
+      "requires": "Acceso a logs de producción"
     }
   },
   "jobs": {
@@ -2417,6 +2481,342 @@
     },
     "back-office--spend-authority": {
       "name": "Autoridad de Gasto",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "software-dev--architecture-spec": {
+      "name": "Especificación de Arquitectura y ADRs",
+      "what_it_does": "Documentar por escrito cada decisión de arquitectura con peso real — qué se eligió, qué alternativas se descartaron y por qué — antes de que el código empiece a depender de esa decisión.",
+      "replaces": "Una decisión que solo vive en la memoria de quien la tomó, y que el resto del equipo redescubre por accidente meses después.",
+      "why_it_stays_human": "Una apuesta de arquitectura con consecuencias de varios años no se delega sin supervisión — el agente redacta el ADR, una persona lo firma.",
+      "ladder": {
+        "manual": "Decisiones de arquitectura discutidas en una llamada y nunca escritas en ningún lado.",
+        "assisted": "Un agente redacta el ADR a partir de la conversación y las alternativas evaluadas; una persona lo revisa y lo aprueba.",
+        "autonomous": ""
+      },
+      "how_to_run": "Antes de escribir la primera línea de una funcionalidad grande, pide el ADR. El documento debe explicar el problema, las alternativas y por qué se eligió esta — no solo la conclusión."
+    },
+    "software-dev--repo-scaffolding": {
+      "name": "Estructuración y Configuración de Repositorio",
+      "what_it_does": "Crear un repositorio nuevo con la estructura de carpetas, el linting, el CI base y el README ya listos, siguiendo las mismas convenciones que el resto de los repos del negocio.",
+      "replaces": "Copiar y pegar la configuración de otro proyecto y limpiar a mano lo que no aplica.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "Un agente genera el repositorio completo — carpetas, linting, CI y README — a partir de una sola descripción del proyecto."
+      },
+      "how_to_run": "Pide un repositorio nuevo describiendo el proyecto en una frase. El agente entrega la estructura lista para el primer commit real."
+    },
+    "software-dev--schema-api-design": {
+      "name": "Diseño de Esquemas de BD y Contratos API",
+      "what_it_does": "Definir las tablas, relaciones y los contratos de las rutas API que una funcionalidad va a necesitar, antes de que el código empiece a improvisar sobre la marcha.",
+      "replaces": "El esquema que se va inventando campo por campo conforme el código lo va necesitando.",
+      "why_it_stays_human": "Un esquema mal diseñado es carísimo de corregir después — vale la pena que una persona lo revise antes de que el código dependa de él.",
+      "ladder": {
+        "manual": "Cada desarrollador diseña su propio esquema para su propia funcionalidad, sin coordinación.",
+        "assisted": "Un agente propone el esquema y el contrato de la API a partir de los requisitos; una persona lo ajusta y lo aprueba.",
+        "autonomous": ""
+      },
+      "how_to_run": "Dale al agente los requisitos de negocio de la funcionalidad. Revisa el esquema propuesto antes de aprobar — este es el momento más barato para corregirlo."
+    },
+    "software-dev--dependency-policy": {
+      "name": "Política de Dependencias y Licencias",
+      "what_it_does": "Revisar cada dependencia nueva contra vulnerabilidades conocidas y licencias problemáticas antes de que entre al repositorio.",
+      "replaces": "Instalar el paquete y enterarse del problema de licencia meses después, en una auditoría.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "Cada dependencia nueva se revisa automáticamente al agregarse; el agente bloquea las que traen vulnerabilidades conocidas o licencias incompatibles."
+      },
+      "how_to_run": "No requiere invocación manual — corre sobre cada cambio de dependencias. Revisa el reporte cuando bloquee algo."
+    },
+    "software-dev--technical-documentation": {
+      "name": "Documentación Técnica e Ingestión al Cerebro",
+      "what_it_does": "Escribir y mantener la documentación técnica del sistema — arquitectura, convenciones, decisiones — y guardarla en el Cerebro Artificial para que cualquier agente futuro la encuentre.",
+      "replaces": "Un README desactualizado que nadie se atreve a borrar ni a confiar.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "La documentación se actualiza sola cada vez que cambia la arquitectura o se toma una decisión nueva, y queda indexada en el Cerebro."
+      },
+      "how_to_run": "No requiere invocación manual — se dispara cuando se cierra un ADR o cambia una convención del repositorio."
+    },
+    "software-dev--feature-scaffolding": {
+      "name": "Andamiaje de Nuevas Funcionalidades",
+      "what_it_does": "Generar el andamiaje de una funcionalidad nueva — componentes, hooks, tipos y rutas — siguiendo la arquitectura de features ya establecida en el repositorio.",
+      "replaces": "Copiar una feature parecida y borrar a mano lo que no aplica.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "A partir del ADR y el contrato de API ya aprobados, el agente genera el andamiaje completo de la funcionalidad."
+      },
+      "how_to_run": "Dale al agente el ADR y el contrato de API de la funcionalidad ya aprobados en Wave 1. Genera el andamiaje listo para que el código real empiece."
+    },
+    "software-dev--ui-design-system": {
+      "name": "Componentes de Interfaz y Sistema de Diseño",
+      "what_it_does": "Construir componentes de interfaz nuevos que respeten el sistema de diseño existente en vez de inventar un patrón visual nuevo por pantalla.",
+      "replaces": "Cada pantalla con su propio botón, su propio espaciado y su propia paleta de grises.",
+      "why_it_stays_human": "Que un componente se sienta bien es una lectura que hace una persona — el agente construye, alguien revisa antes de que salga a producción.",
+      "ladder": {
+        "manual": "Cada desarrollador diseña sus propios componentes desde cero.",
+        "assisted": "Un agente construye el componente siguiendo el sistema de diseño existente; una persona revisa el resultado visual antes de aprobarlo.",
+        "autonomous": ""
+      },
+      "how_to_run": "Describe la pantalla o el componente que hace falta. Revisa el resultado en el navegador antes de mergear — esto es Taste, no solo lógica."
+    },
+    "software-dev--db-migrations": {
+      "name": "Migraciones de Base de Datos y Políticas RLS",
+      "what_it_does": "Escribir migraciones de base de datos reversibles, incluyendo las políticas de seguridad a nivel de fila que las acompañan.",
+      "replaces": "Un cambio de esquema aplicado a mano directo en producción, sin registro de qué se cambió ni cómo revertirlo.",
+      "why_it_stays_human": "Una migración mal escrita puede perder datos en producción de forma irreversible — alguien la revisa antes de que corra.",
+      "ladder": {
+        "manual": "Cambios de esquema aplicados a mano, uno por uno, sin versionar.",
+        "assisted": "Un agente escribe la migración y sus políticas RLS; una persona la revisa antes de que se aplique.",
+        "autonomous": ""
+      },
+      "how_to_run": "Dale al agente el esquema aprobado en Wave 1. Revisa la migración generada — especialmente cualquier `drop` o `alter` — antes de aplicarla."
+    },
+    "software-dev--api-route-authoring": {
+      "name": "Implementación de Rutas API y Middleware",
+      "what_it_does": "Implementar las rutas API a partir del contrato ya definido — validación, manejo de errores y el middleware de autenticación incluidos.",
+      "replaces": "Cada ruta implementada con su propia forma de validar y de manejar errores.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "A partir del contrato aprobado en Wave 1, el agente implementa la ruta completa siguiendo las convenciones del repositorio."
+      },
+      "how_to_run": "Dale al agente el contrato de la ruta ya aprobado. Genera la implementación completa, lista para pruebas."
+    },
+    "software-dev--mcp-tool-integration": {
+      "name": "Desarrollo e Integración de Herramientas Agénticas",
+      "what_it_does": "Construir una herramienta nueva que un agente pueda invocar — validada, documentada y agregada a la lista de herramientas permitidas.",
+      "replaces": "Pedirle a un agente algo que no puede hacer porque la herramienta simplemente no existe todavía.",
+      "why_it_stays_human": "Qué herramientas puede invocar un agente es una decisión de seguridad — alguien aprueba antes de que se registre.",
+      "ladder": {
+        "manual": "Cada herramienta nueva se escribe y se prueba manualmente de principio a fin.",
+        "assisted": "Un agente construye la herramienta siguiendo el patrón existente; una persona revisa el alcance y la aprueba antes de registrarla.",
+        "autonomous": ""
+      },
+      "how_to_run": "Describe qué necesita poder hacer un agente que hoy no puede. Revisa el alcance de la herramienta propuesta antes de aprobar el registro."
+    },
+    "software-dev--unit-integration-tests": {
+      "name": "Automatización de Pruebas Unitarias e Integración",
+      "what_it_does": "Escribir pruebas unitarias y de integración para el código nuevo, y mantenerlas corriendo en cada cambio.",
+      "replaces": "Código sin pruebas que solo se valida a ojo antes de mergear.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "Cada pull request genera sus propias pruebas de la lógica nueva, y el pipeline las corre automáticamente."
+      },
+      "how_to_run": "No requiere invocación manual — corre sobre cada pull request que toca lógica nueva."
+    },
+    "software-dev--code-review-gate": {
+      "name": "Auditoría de Código y Pull Request Reviews",
+      "what_it_does": "Leer cada pull request buscando errores reales — lógica rota, casos borde sin cubrir, deuda técnica — antes de que llegue a revisión humana.",
+      "replaces": "Un pull request aprobado con un vistazo rápido porque nadie tuvo tiempo de leerlo completo.",
+      "why_it_stays_human": "Aprobar un cambio es firmar por él — el agente encuentra los problemas, una persona decide si el cambio se merge.",
+      "ladder": {
+        "manual": "Cada pull request se revisa a mano, línea por línea, sin ayuda.",
+        "assisted": "Un agente revisa el diff completo y deja comentarios sobre lo que encuentra; una persona decide si aprobar el merge.",
+        "autonomous": ""
+      },
+      "how_to_run": "El agente revisa automáticamente cada pull request abierto. Lee sus comentarios antes de aprobar el merge tú mismo."
+    },
+    "software-dev--performance-optimization": {
+      "name": "Optimización de Rendimiento y Memoria",
+      "what_it_does": "Encontrar cuellos de botella de rendimiento reales — consultas lentas, renders innecesarios, fugas de memoria — y proponer la corrección.",
+      "replaces": "Optimizar a ciegas lo que \"se siente lento\", sin datos de qué realmente lo está causando.",
+      "why_it_stays_human": "Una optimización mal aplicada puede introducir un bug sutil — alguien revisa el cambio antes de que salga.",
+      "ladder": {
+        "manual": "Optimizar solo cuando alguien se queja, adivinando la causa.",
+        "assisted": "Un agente perfila el sistema, identifica el cuello de botella real y propone la corrección; una persona la revisa y la aplica.",
+        "autonomous": ""
+      },
+      "how_to_run": "Pide un perfilado cuando algo se sienta lento. El agente entrega dónde está el cuello de botella real, no una suposición."
+    },
+    "software-dev--e2e-user-flow-testing": {
+      "name": "Pruebas E2E de Flujos Críticos de Usuario",
+      "what_it_does": "Mantener pruebas de extremo a extremo de los flujos críticos del producto — login, checkout, la acción principal de cada módulo — corriendo en cada cambio.",
+      "replaces": "Probar el flujo crítico a mano cada vez que se toca algo cerca de él.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "Las pruebas E2E de cada flujo crítico corren automáticamente en cada cambio, y bloquean el despliegue si alguna falla."
+      },
+      "how_to_run": "No requiere invocación manual — corre en el pipeline antes de cada despliegue."
+    },
+    "software-dev--refactoring-engine": {
+      "name": "Refactorización Continua y Limpieza de Deuda",
+      "what_it_does": "Identificar deuda técnica acumulada — código duplicado, patrones abandonados, abstracciones a medias — y proponer la refactorización.",
+      "replaces": "Dejar la deuda técnica acumularse hasta que un cambio simple toma tres veces más de lo que debería.",
+      "why_it_stays_human": "Una refactorización grande toca mucho código a la vez — alguien revisa el alcance antes de que se aplique.",
+      "ladder": {
+        "manual": "La deuda técnica se ignora hasta que bloquea algo importante.",
+        "assisted": "Un agente identifica la deuda y propone la refactorización; una persona aprueba el alcance antes de aplicarla.",
+        "autonomous": ""
+      },
+      "how_to_run": "Pide un barrido de deuda técnica sobre un módulo específico. Revisa el alcance propuesto antes de aprobar — una refactorización grande merece una segunda mirada."
+    },
+    "software-dev--vulnerability-sentinel": {
+      "name": "Monitoreo Continuo de Vulnerabilidades",
+      "what_it_does": "Escanear el código y sus dependencias en busca de vulnerabilidades nuevas, de forma continua, no solo cuando algo se instala.",
+      "replaces": "Enterarse de una vulnerabilidad crítica por una alerta externa, semanas después de que existiera.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "El escaneo corre de forma continua contra el CVE feed y abre un issue automáticamente cuando encuentra algo explotable."
+      },
+      "how_to_run": "No requiere invocación manual — corre de forma continua en segundo plano."
+    },
+    "software-dev--dependency-updater": {
+      "name": "Actualización Automatizada de Dependencias",
+      "what_it_does": "Mantener las dependencias del repositorio al día, abriendo un pull request por cada actualización con las pruebas corridas.",
+      "replaces": "Un `package.json` con versiones ancladas hace dos años por miedo a romper algo.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "Cada dependencia desactualizada genera su propio pull request con las pruebas ya corridas, listo para mergear si todo pasa."
+      },
+      "how_to_run": "No requiere invocación manual — corre semanalmente y abre los pull requests correspondientes."
+    },
+    "software-dev--cicd-pipeline-automation": {
+      "name": "Pipeline de Integración y Despliegue Continuo",
+      "what_it_does": "Correr pruebas, compilar y preparar cada cambio para producción sin intervención manual en el camino feliz.",
+      "replaces": "Compilar y correr pruebas a mano antes de cada despliegue.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "Cada push dispara el pipeline completo — pruebas, build y preparación para despliegue — sin que nadie lo active a mano."
+      },
+      "how_to_run": "No requiere invocación manual — corre en cada push a la rama principal."
+    },
+    "software-dev--multi-env-deployment": {
+      "name": "Despliegue Multi-Entorno (Staging / Producción)",
+      "what_it_does": "Desplegar cada cambio aprobado al entorno correcto — staging primero, producción después de que pasen las pruebas — sin pasos manuales.",
+      "replaces": "Un despliegue a producción hecho a mano desde la laptop de alguien.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "Cada cambio que pasa el pipeline se despliega automáticamente a staging, y a producción tras la aprobación del gate correspondiente."
+      },
+      "how_to_run": "No requiere invocación manual — corre después de que el pipeline de CI pasa."
+    },
+    "software-dev--zero-downtime-migrations": {
+      "name": "Ejecución de Migraciones de Cero Inactividad",
+      "what_it_does": "Aplicar migraciones de base de datos en producción sin tiempo de caída — expand/contract, backfills en lotes, verificación antes de cada paso.",
+      "replaces": "Una ventana de mantenimiento anunciada porque la migración va a tumbar el sitio un rato.",
+      "why_it_stays_human": "Una migración en producción que sale mal puede ser difícil de revertir — alguien confirma cada paso antes de que corra.",
+      "ladder": {
+        "manual": "Ventanas de mantenimiento programadas para cada migración de esquema.",
+        "assisted": "Un agente ejecuta la migración paso a paso con verificación entre cada uno; una persona confirma antes de cada paso irreversible.",
+        "autonomous": ""
+      },
+      "how_to_run": "Dale al agente la migración ya aprobada. Confirma cada paso irreversible cuando el agente lo señale."
+    },
+    "software-dev--rollback-disaster-recovery": {
+      "name": "Automatización de Rollbacks y Recuperación",
+      "what_it_does": "Detectar un despliegue que salió mal y ejecutar el rollback siguiendo un runbook, en vez de improvisar bajo presión.",
+      "replaces": "Un rollback improvisado a las 2am mientras el sitio sigue caído.",
+      "why_it_stays_human": "Autorizar un rollback en producción bajo presión es exactamente el tipo de llamada que se queda con una persona — ver el trabajo always-on de Desarrollo de Software.",
+      "ladder": {
+        "manual": "Rollback ejecutado a mano, reconstruyendo los pasos sobre la marcha.",
+        "assisted": "Un agente detecta la degradación y prepara el rollback siguiendo el runbook; una persona lo autoriza.",
+        "autonomous": ""
+      },
+      "how_to_run": "Cuando el agente detecte una degradación, revisa el rollback propuesto y autorízalo — no se ejecuta solo."
+    },
+    "software-dev--agent-capability-publishing": {
+      "name": "Publicación de Herramientas y Capacidades Agénticas",
+      "what_it_does": "Decidir qué herramienta o capacidad nueva se publica para que el resto de la flota de agentes pueda usarla, y con qué alcance de permisos.",
+      "replaces": "Una herramienta poderosa habilitada por defecto para todos los agentes porque nadie decidió activamente lo contrario.",
+      "why_it_stays_human": "Ampliar lo que un agente puede hacer es una decisión de seguridad y de producto — no se automatiza.",
+      "ladder": {
+        "manual": "Cada herramienta nueva se evalúa y se aprueba a mano, agente por agente, antes de publicarse.",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": "Revisa cada herramienta nueva antes de publicarla — a qué agentes se les da acceso y con qué alcance."
+    },
+    "software-dev--runtime-error-sentinel": {
+      "name": "Monitoreo Activo de Errores y Excepciones",
+      "what_it_does": "Vigilar logs y excepciones de producción de forma continua, agrupar lo que es ruido de lo que es una regresión real, y avisar antes de que un cliente lo reporte.",
+      "replaces": "Enterarse de un bug en producción por un mensaje de un cliente.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "Los logs de producción se vigilan de forma continua; el agente agrupa ruido y abre un issue automáticamente ante una regresión real."
+      },
+      "how_to_run": "No requiere invocación manual — corre de forma continua en segundo plano."
+    },
+    "software-dev--codebase-health-digest": {
+      "name": "Ingesta Nocturna de Salud de Código al Cerebro",
+      "what_it_does": "Resumir cada noche el estado del código — cobertura de pruebas, deuda técnica pendiente, dependencias desactualizadas — y guardarlo en el Cerebro Artificial.",
+      "replaces": "Descubrir el estado real del código solo cuando alguien audita a mano.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "Cada noche se genera un resumen de la salud del repositorio y se guarda en el Cerebro, visible para cualquier agente futuro."
+      },
+      "how_to_run": "No requiere invocación manual — corre cada noche."
+    },
+    "software-dev--product-roadmap-bets": {
+      "name": "Apuestas de Producto y Roadmap",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "software-dev--architecture-tradeoff-calls": {
+      "name": "Decisiones de Arquitectura bajo Presión",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "software-dev--code-quality-bar": {
+      "name": "El Estándar de Calidad del Código",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "software-dev--product-feel-review": {
+      "name": "Que el Producto se Sienta Bien",
       "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",
