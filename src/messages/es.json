@@ -1275,7 +1275,8 @@
         "filterInProgress": "En progreso ({count})",
         "filterOpen": "Abiertos ({count})",
         "reportTitle": "Reporte de contratación",
-        "reportLine": "{total, plural, one {# posición} other {# posiciones}}: {filled} cubiertas, {inProgress} en progreso, {open} abiertas"
+        "reportLine": "{total, plural, one {# posición} other {# posiciones}}: {filled} cubiertas, {inProgress} en progreso, {open} abiertas",
+        "jobsLiveRollup": "{live}/{total} trabajos en vivo"
       },
       "drawer": {
         "unlocksJobs": "Desbloquea {count} trabajos en el catálogo",
@@ -1288,7 +1289,8 @@
         "editInCapabilities": "Gestionar en Capacidades",
         "viewOnMap": "Ver en el Mapa",
         "closeLabel": "Cerrar panel de detalle",
-        "hire": "Contratar este blueprint"
+        "hire": "Contratar este blueprint",
+        "jobsLiveHint": "Contratar esta posición no marca sus trabajos como en vivo automáticamente — vincula evidencia por trabajo conforme se compruebe que funciona sin intervención humana."
       }
     },
     "coverage": {
@@ -1297,6 +1299,7 @@
       "loadError": "No se pudo cargar el estado: {error}",
       "liveCount": "{live} de {total} en vivo",
       "evidenceSplit": "{evidenced} con evidencia · {selfReported} autorreportados",
+      "jobLiveVsStaffingHint": "Rastrea trabajos vinculados explícitamente como en vivo en este tablero — un blueprint puede tener ya un agente contratado (ver la pestaña Blueprints) antes de que se vincule aquí ninguno de sus trabajos.",
       "statusNotStarted": "Sin empezar",
       "statusInDevelopment": "En desarrollo",
       "statusLive": "En vivo",
