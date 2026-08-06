@@ -1,11 +1,49 @@
 # PRP 01: Catalog Schema, Dynamic Radial Math Engine, Color Tokens & i18n
 
 > **Epic:** Software Development Department (`software-dev`)  
-> **Status:** Proposed Blueprint  
+> **Status:** ✅ Implemented (2026-08-06)  
 > **Target Release:** Business OS v2.4  
 > **Dependencies:** None
 
 ---
+
+## ✅ Implementation status (2026-08-06)
+
+Shipped bundled with PRP 02 in one PR — this file's own §4 already explains
+why: adding a department to `catalog.json` alone trips `departments: 7` in
+the validator's frozen `BUSINESS_EXPECTED` immediately, and CI runs that
+validator with `AUTONOMY_REQUIRE_FULL_COVERAGE=1`. Splitting them would
+leave `main` red between merges, the same reasoning the taxonomy epic's PRP
+01+02 already established as precedent in this repo.
+
+§3 (the radial engine math) was already correctly marked obsolete in this
+file before this pass started — confirmed unchanged, nothing implemented
+there. `data.length` (now 8) is the only input the map needed.
+
+Department added with `blueprint: null`-appropriate structure (jobs, not
+this file); CSS token `--dept-software-dev: #6366F1` added, though
+confirmed **not functionally required** — `departmentColorVar()`'s own
+`var(--dept-<id>, catalog.color)` fallback (the exact fix
+`autonomy-map-hardening` shipped for this same class of bug) already
+resolves any department with no token, from the catalog's own color. Added
+anyway for consistency with every other department having an explicit one.
+
+i18n: department name/sub added to both `copy.es.json`/`copy.en.json`.
+
+One addition beyond this PRP's own text: `icon-registry.ts` needed 7 new
+lucide icons (`Code2`, `GitBranch`, `GitPullRequest`, `Bug`, `TestTube2`,
+`Boxes`, `Cloud`) — the existing registry has nothing that reads as
+"repository," "pull request," "test," or "bug," and the validator rejects
+any `job.icon` not in its own duplicate `ICON_REGISTRY_KEYS` list (kept in
+sync, per that list's own comment). Not mentioned in this PRP's original
+text at all — found while authoring PRP 02's job list.
+
+Verified: `npm run typecheck`, `npm run test`, `npm run i18n:lint`,
+`npm run validate:autonomy` (both with and without
+`AUTONOMY_REQUIRE_FULL_COVERAGE=1`), `npm run build` — all green. Manual
+verification (browser render of the 8-spoke wheel) not performed — no
+browser in this environment, the standing gap every autonomy epic before
+this one has flagged.
 
 ## Goal
 

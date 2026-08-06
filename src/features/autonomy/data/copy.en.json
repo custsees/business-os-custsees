@@ -27,6 +27,10 @@
     "back-office": {
       "name": "Back Office",
       "sub": "Money in, the books, the office, and the people — the systems that keep the business itself running."
+    },
+    "software-dev": {
+      "name": "Software Development",
+      "sub": "Architecture, code, testing, and deployments that build the business’s own software."
     }
   },
   "stages": {
@@ -444,6 +448,66 @@
       "name": "Video Editor",
       "description": "Turns raw footage into something publishable without anyone sitting in an editing timeline for hours — covers both full edits and pulling short clips from longer recordings.",
       "requires": "Deepgram (optional — degrades gracefully)"
+    },
+    "repo-scaffolder": {
+      "name": "Repo Scaffolder",
+      "description": "Generates a new repository’s starting structure — feature folders, lint config, base CI, and the README that explains how to run it.",
+      "requires": "No API keys"
+    },
+    "schema-architect": {
+      "name": "Schema Architect",
+      "description": "Turns business requirements into documented data models and architecture decisions — ADRs, schema diagrams, and contracts other agents can follow without asking.",
+      "requires": "Read access to the repository"
+    },
+    "feature-builder": {
+      "name": "Feature Builder",
+      "description": "Writes a new feature’s code end to end — from scaffolding to wiring it into existing API routes — following the repository’s already-established conventions.",
+      "requires": "Write access to the repository"
+    },
+    "ui-component-engineer": {
+      "name": "UI Component Engineer",
+      "description": "Builds reusable interface components that respect the existing design system, instead of reinventing a new pattern for every screen.",
+      "requires": "Write access to the repository"
+    },
+    "db-migrator": {
+      "name": "DB Migrator",
+      "description": "Writes and applies database migrations reversibly — including the row-level security policies that ride along with them — without touching production by hand.",
+      "requires": "Write access to the database"
+    },
+    "api-contract-builder": {
+      "name": "API Contract Builder",
+      "description": "Defines and documents API route contracts — what goes in, what comes out, which error codes exist — before anyone starts implementing them.",
+      "requires": "No API keys"
+    },
+    "test-automator": {
+      "name": "Test Automator",
+      "description": "Writes unit and integration tests for new code, and keeps them running on every change instead of letting them rot.",
+      "requires": "Write access to the repository"
+    },
+    "code-reviewer": {
+      "name": "Code Reviewer",
+      "description": "Reads every pull request looking for real defects, not just style — broken logic, uncovered edge cases, technical debt piling up quietly.",
+      "requires": "Read access to the repository"
+    },
+    "ci-cd-architect": {
+      "name": "CI/CD Architect",
+      "description": "Designs and maintains the pipeline that tests, builds, and stages every change for production with no manual intervention on the happy path.",
+      "requires": "Access to CI configuration"
+    },
+    "deployment-manager": {
+      "name": "Deployment Manager",
+      "description": "Runs deployments across environments and decides when to roll back, following a runbook instead of improvising under pressure.",
+      "requires": "Deploy access"
+    },
+    "vulnerability-scanner": {
+      "name": "Vulnerability Scanner",
+      "description": "Checks dependencies and code for known vulnerabilities and problematic licenses before they reach production.",
+      "requires": "Read access to the repository"
+    },
+    "runtime-sentinel": {
+      "name": "Runtime Sentinel",
+      "description": "Watches production logs and exceptions, separates noise from real regressions, and flags issues before a customer reports them.",
+      "requires": "Access to production logs"
     }
   },
   "jobs": {
@@ -2417,6 +2481,342 @@
     },
     "back-office--spend-authority": {
       "name": "Spend Authority",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "software-dev--architecture-spec": {
+      "name": "Architecture Specs & ADRs",
+      "what_it_does": "Write down every architecture decision with real weight — what was chosen, what alternatives were ruled out, and why — before code starts depending on it.",
+      "replaces": "A decision that only lives in the memory of whoever made it, rediscovered by accident months later by the rest of the team.",
+      "why_it_stays_human": "A multi-year architecture bet doesn’t get delegated without oversight — the agent drafts the ADR, a person signs it.",
+      "ladder": {
+        "manual": "Architecture decisions discussed on a call and never written down anywhere.",
+        "assisted": "An agent drafts the ADR from the conversation and the alternatives considered; a person reviews and approves it.",
+        "autonomous": ""
+      },
+      "how_to_run": "Before writing the first line of a big feature, ask for the ADR. The document should explain the problem, the alternatives, and why this one won — not just the conclusion."
+    },
+    "software-dev--repo-scaffolding": {
+      "name": "Repository Structuring & Setup",
+      "what_it_does": "Create a new repository with folder structure, linting, base CI, and the README already in place, following the same conventions as the rest of the business’s repos.",
+      "replaces": "Copy-pasting another project’s config and cleaning up by hand whatever doesn’t apply.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "An agent generates the whole repository — folders, linting, CI, and README — from a single description of the project."
+      },
+      "how_to_run": "Ask for a new repository by describing the project in one sentence. The agent hands back a structure ready for the first real commit."
+    },
+    "software-dev--schema-api-design": {
+      "name": "DB Schema & API Contract Design",
+      "what_it_does": "Define the tables, relationships, and API route contracts a feature is going to need, before the code starts improvising as it goes.",
+      "replaces": "A schema invented field by field as the code happens to need it.",
+      "why_it_stays_human": "A badly designed schema is expensive to fix later — worth a person’s review before code starts depending on it.",
+      "ladder": {
+        "manual": "Every developer designs their own schema for their own feature, with no coordination.",
+        "assisted": "An agent proposes the schema and API contract from the requirements; a person adjusts and approves it.",
+        "autonomous": ""
+      },
+      "how_to_run": "Give the agent the feature’s business requirements. Review the proposed schema before approving — this is the cheapest moment to fix it."
+    },
+    "software-dev--dependency-policy": {
+      "name": "Dependency & License Policy",
+      "what_it_does": "Check every new dependency against known vulnerabilities and problematic licenses before it enters the repository.",
+      "replaces": "Installing the package and finding out about the license problem months later, in an audit.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "Every new dependency is checked automatically as it’s added; the agent blocks ones carrying known vulnerabilities or incompatible licenses."
+      },
+      "how_to_run": "No manual invocation needed — runs on every dependency change. Review the report when it blocks something."
+    },
+    "software-dev--technical-documentation": {
+      "name": "Technical Documentation & Brain Ingestion",
+      "what_it_does": "Write and maintain the system’s technical documentation — architecture, conventions, decisions — and store it in the Artificial Brain so any future agent can find it.",
+      "replaces": "A stale README nobody dares to delete or trust.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "Documentation updates itself every time the architecture changes or a new decision is made, and stays indexed in the Brain."
+      },
+      "how_to_run": "No manual invocation needed — triggers when an ADR closes or a repository convention changes."
+    },
+    "software-dev--feature-scaffolding": {
+      "name": "New Feature Scaffolding",
+      "what_it_does": "Generate a new feature’s scaffolding — components, hooks, types, and routes — following the repository’s already-established feature architecture.",
+      "replaces": "Copying a similar feature and deleting what doesn’t apply by hand.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "From the already-approved ADR and API contract, the agent generates the feature’s full scaffolding."
+      },
+      "how_to_run": "Give the agent the feature’s ADR and API contract already approved in Wave 1. It generates scaffolding ready for the real code to start."
+    },
+    "software-dev--ui-design-system": {
+      "name": "UI Components & Design System",
+      "what_it_does": "Build new interface components that respect the existing design system instead of inventing a new visual pattern per screen.",
+      "replaces": "Every screen with its own button, its own spacing, and its own shade of grey.",
+      "why_it_stays_human": "Whether a component feels right is a read a person makes — the agent builds, someone reviews before it ships.",
+      "ladder": {
+        "manual": "Every developer designs their own components from scratch.",
+        "assisted": "An agent builds the component following the existing design system; a person reviews the visual result before approving.",
+        "autonomous": ""
+      },
+      "how_to_run": "Describe the screen or component needed. Review the result in the browser before merging — this is Taste, not just logic."
+    },
+    "software-dev--db-migrations": {
+      "name": "Database Migrations & RLS Policies",
+      "what_it_does": "Write reversible database migrations, including the row-level security policies that ride along with them.",
+      "replaces": "A schema change applied by hand directly in production, with no record of what changed or how to revert it.",
+      "why_it_stays_human": "A badly written migration can lose production data irreversibly — someone reviews it before it runs.",
+      "ladder": {
+        "manual": "Schema changes applied by hand, one at a time, unversioned.",
+        "assisted": "An agent writes the migration and its RLS policies; a person reviews it before it’s applied.",
+        "autonomous": ""
+      },
+      "how_to_run": "Give the agent the schema approved in Wave 1. Review the generated migration — especially any `drop` or `alter` — before applying it."
+    },
+    "software-dev--api-route-authoring": {
+      "name": "API Route & Middleware Implementation",
+      "what_it_does": "Implement API routes from the already-defined contract — validation, error handling, and auth middleware included.",
+      "replaces": "Every route implementing its own way of validating input and handling errors.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "From the contract approved in Wave 1, the agent implements the full route following the repository’s conventions."
+      },
+      "how_to_run": "Give the agent the already-approved route contract. It generates the full implementation, ready for testing."
+    },
+    "software-dev--mcp-tool-integration": {
+      "name": "Agentic Tool Development & Integration",
+      "what_it_does": "Build a new tool an agent can call — validated, documented, and added to the allowed tool list.",
+      "replaces": "Asking an agent for something it can’t do because the tool simply doesn’t exist yet.",
+      "why_it_stays_human": "What tools an agent can call is a security decision — someone approves before it’s registered.",
+      "ladder": {
+        "manual": "Every new tool is written and tested manually end to end.",
+        "assisted": "An agent builds the tool following the existing pattern; a person reviews the scope and approves it before registering.",
+        "autonomous": ""
+      },
+      "how_to_run": "Describe what an agent needs to be able to do that it can’t today. Review the proposed tool’s scope before approving the registration."
+    },
+    "software-dev--unit-integration-tests": {
+      "name": "Unit & Integration Test Automation",
+      "what_it_does": "Write unit and integration tests for new code, and keep them running on every change.",
+      "replaces": "Untested code validated only by eye before merging.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "Every pull request generates its own tests for the new logic, and the pipeline runs them automatically."
+      },
+      "how_to_run": "No manual invocation needed — runs on every pull request touching new logic."
+    },
+    "software-dev--code-review-gate": {
+      "name": "Code Audit & Pull Request Reviews",
+      "what_it_does": "Read every pull request looking for real defects — broken logic, uncovered edge cases, technical debt — before it reaches human review.",
+      "replaces": "A pull request approved with a quick glance because nobody had time to read it fully.",
+      "why_it_stays_human": "Approving a change is signing your name to it — the agent finds the problems, a person decides whether the change merges.",
+      "ladder": {
+        "manual": "Every pull request reviewed by hand, line by line, with no help.",
+        "assisted": "An agent reviews the full diff and leaves comments on what it finds; a person decides whether to approve the merge.",
+        "autonomous": ""
+      },
+      "how_to_run": "The agent automatically reviews every open pull request. Read its comments before approving the merge yourself."
+    },
+    "software-dev--performance-optimization": {
+      "name": "Performance & Memory Optimization",
+      "what_it_does": "Find real performance bottlenecks — slow queries, unnecessary re-renders, memory leaks — and propose the fix.",
+      "replaces": "Optimizing blindly whatever \"feels slow,\" with no data on what’s actually causing it.",
+      "why_it_stays_human": "A badly applied optimization can introduce a subtle bug — someone reviews the change before it ships.",
+      "ladder": {
+        "manual": "Optimizing only when someone complains, guessing at the cause.",
+        "assisted": "An agent profiles the system, identifies the real bottleneck, and proposes the fix; a person reviews and applies it.",
+        "autonomous": ""
+      },
+      "how_to_run": "Ask for a profile when something feels slow. The agent hands back where the real bottleneck is, not a guess."
+    },
+    "software-dev--e2e-user-flow-testing": {
+      "name": "Critical User Flow E2E Testing",
+      "what_it_does": "Keep end-to-end tests of the product’s critical flows — login, checkout, each module’s main action — running on every change.",
+      "replaces": "Testing the critical flow by hand every time something near it gets touched.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "Each critical flow’s E2E tests run automatically on every change, and block deployment if any fail."
+      },
+      "how_to_run": "No manual invocation needed — runs in the pipeline before every deployment."
+    },
+    "software-dev--refactoring-engine": {
+      "name": "Continuous Refactoring & Debt Cleanup",
+      "what_it_does": "Identify accumulated technical debt — duplicated code, abandoned patterns, half-finished abstractions — and propose the refactor.",
+      "replaces": "Letting technical debt pile up until a simple change takes three times longer than it should.",
+      "why_it_stays_human": "A large refactor touches a lot of code at once — someone reviews the scope before it’s applied.",
+      "ladder": {
+        "manual": "Technical debt gets ignored until it blocks something important.",
+        "assisted": "An agent identifies the debt and proposes the refactor; a person approves the scope before applying it.",
+        "autonomous": ""
+      },
+      "how_to_run": "Ask for a technical debt sweep over a specific module. Review the proposed scope before approving — a large refactor deserves a second look."
+    },
+    "software-dev--vulnerability-sentinel": {
+      "name": "Continuous Vulnerability Monitoring",
+      "what_it_does": "Scan code and its dependencies for new vulnerabilities continuously, not just when something gets installed.",
+      "replaces": "Finding out about a critical vulnerability from an external alert, weeks after it existed.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "The scan runs continuously against the CVE feed and opens an issue automatically when it finds something exploitable."
+      },
+      "how_to_run": "No manual invocation needed — runs continuously in the background."
+    },
+    "software-dev--dependency-updater": {
+      "name": "Automated Dependency Updates",
+      "what_it_does": "Keep the repository’s dependencies current, opening one pull request per update with tests already run.",
+      "replaces": "A `package.json` with versions pinned two years ago out of fear of breaking something.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "Every outdated dependency generates its own pull request with tests already run, ready to merge if everything passes."
+      },
+      "how_to_run": "No manual invocation needed — runs weekly and opens the corresponding pull requests."
+    },
+    "software-dev--cicd-pipeline-automation": {
+      "name": "CI/CD Pipeline Automation",
+      "what_it_does": "Test, build, and stage every change for production with no manual intervention on the happy path.",
+      "replaces": "Building and running tests by hand before every deployment.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "Every push triggers the full pipeline — tests, build, and deploy staging — with nobody triggering it by hand."
+      },
+      "how_to_run": "No manual invocation needed — runs on every push to the main branch."
+    },
+    "software-dev--multi-env-deployment": {
+      "name": "Multi-Environment Deployment (Staging / Production)",
+      "what_it_does": "Deploy every approved change to the right environment — staging first, production after tests pass — with no manual steps.",
+      "replaces": "A production deployment done by hand from someone’s laptop.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "Every change that passes the pipeline deploys automatically to staging, and to production after the corresponding gate is approved."
+      },
+      "how_to_run": "No manual invocation needed — runs after the CI pipeline passes."
+    },
+    "software-dev--zero-downtime-migrations": {
+      "name": "Zero-Downtime Migration Execution",
+      "what_it_does": "Apply production database migrations with no downtime — expand/contract, batched backfills, verification before every step.",
+      "replaces": "An announced maintenance window because the migration is going to take the site down for a while.",
+      "why_it_stays_human": "A production migration that goes wrong can be hard to revert — someone confirms every step before it runs.",
+      "ladder": {
+        "manual": "Scheduled maintenance windows for every schema migration.",
+        "assisted": "An agent runs the migration step by step with verification between each; a person confirms before every irreversible step.",
+        "autonomous": ""
+      },
+      "how_to_run": "Give the agent the already-approved migration. Confirm each irreversible step when the agent flags it."
+    },
+    "software-dev--rollback-disaster-recovery": {
+      "name": "Rollback & Disaster Recovery Automation",
+      "what_it_does": "Detect a deployment that went wrong and run the rollback following a runbook, instead of improvising under pressure.",
+      "replaces": "An improvised rollback at 2am while the site is still down.",
+      "why_it_stays_human": "Authorizing a production rollback under pressure is exactly the kind of call that stays with a person — see Software Development’s always-on work.",
+      "ladder": {
+        "manual": "Rollback run by hand, reconstructing the steps on the fly.",
+        "assisted": "An agent detects the degradation and prepares the rollback following the runbook; a person authorizes it.",
+        "autonomous": ""
+      },
+      "how_to_run": "When the agent detects degradation, review the proposed rollback and authorize it — it doesn’t run on its own."
+    },
+    "software-dev--agent-capability-publishing": {
+      "name": "Agentic Tool & Capability Publishing",
+      "what_it_does": "Decide which new tool or capability gets published for the rest of the fleet to use, and with what permission scope.",
+      "replaces": "A powerful tool enabled by default for every agent because nobody actively decided otherwise.",
+      "why_it_stays_human": "Expanding what an agent can do is a security and product decision — it doesn’t get automated.",
+      "ladder": {
+        "manual": "Every new tool is evaluated and approved by hand, agent by agent, before publishing.",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": "Review every new tool before publishing it — which agents get access, and with what scope."
+    },
+    "software-dev--runtime-error-sentinel": {
+      "name": "Active Error & Exception Monitoring",
+      "what_it_does": "Watch production logs and exceptions continuously, separate noise from real regressions, and flag issues before a customer reports them.",
+      "replaces": "Finding out about a production bug from a customer’s message.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "Production logs are watched continuously; the agent groups noise and opens an issue automatically on a real regression."
+      },
+      "how_to_run": "No manual invocation needed — runs continuously in the background."
+    },
+    "software-dev--codebase-health-digest": {
+      "name": "Nightly Codebase Health Digest to the Brain",
+      "what_it_does": "Summarize the codebase’s state every night — test coverage, pending technical debt, outdated dependencies — and store it in the Artificial Brain.",
+      "replaces": "Only discovering the codebase’s real state when someone audits it by hand.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": "A repository health summary is generated every night and stored in the Brain, visible to any future agent."
+      },
+      "how_to_run": "No manual invocation needed — runs every night."
+    },
+    "software-dev--product-roadmap-bets": {
+      "name": "Product Roadmap Bets",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "software-dev--architecture-tradeoff-calls": {
+      "name": "Architecture Tradeoff Calls",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "software-dev--code-quality-bar": {
+      "name": "The Code Quality Bar",
+      "what_it_does": "",
+      "replaces": "",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "",
+        "assisted": "",
+        "autonomous": ""
+      },
+      "how_to_run": ""
+    },
+    "software-dev--product-feel-review": {
+      "name": "Whether the Product Feels Right",
       "what_it_does": "",
       "replaces": "",
       "why_it_stays_human": "",

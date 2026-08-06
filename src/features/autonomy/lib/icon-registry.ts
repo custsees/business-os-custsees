@@ -15,6 +15,8 @@ import {
   Thermometer, PiggyBank, KeyRound,
   Apple, Backpack, BookOpen, CalendarDays, ClipboardCheck, Gift, HardDrive,
   Package, PawPrint, ScrollText, Smartphone, Snowflake, Syringe,
+  // Software Development department set (software-dev-department epic).
+  Code2, GitBranch, GitPullRequest, Bug, TestTube2, Boxes, Cloud,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -39,6 +41,7 @@ const REGISTRY: Record<string, LucideIcon> = {
   Thermometer, PiggyBank, KeyRound,
   Apple, Backpack, BookOpen, CalendarDays, ClipboardCheck, Gift, HardDrive,
   Package, PawPrint, ScrollText, Smartphone, Snowflake, Syringe,
+  Code2, GitBranch, GitPullRequest, Bug, TestTube2, Boxes, Cloud,
 }
 
 export function getJobIcon(name: string): LucideIcon {
