@@ -1,6 +1,6 @@
 # EPIC: Board Teammates Rename (`board-teammates-rename`)
 
-> **Status:** Proposed — decisions recorded, implementation not started
+> **Status:** In progress — PRP 01 shipped 2026-08-05, PRP 02 next
 > **Prerequisites:** None (independent of the `agent-blueprint-taxonomy` and
 > `agent-blueprint-hiring-flow` epics — different table entirely)
 > **Priority:** Low — pure hygiene, no known urgency (decision 4 below)
@@ -132,8 +132,10 @@ more confusing than the original collision.
 
 ## Sub-PRP execution plan
 
-1. **[01-database-rename.md](01-database-rename.md)** — the migration, plus
-   a verification pass over RLS/index names.
+1. **[01-database-rename.md](01-database-rename.md)** ✅ — the migration,
+   plus a verification pass over RLS/index names. Confirmed by grep: exactly
+   one RLS policy exists on this table (the base schema's generic
+   `<table>_authenticated_all`), no later migration added a second one.
 2. **[02-app-side-rename.md](02-app-side-rename.md)** — every
    `.from('agents')` / hand-maintained type reference updated to
    `board_teammates`.

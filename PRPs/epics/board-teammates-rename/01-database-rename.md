@@ -1,10 +1,32 @@
 # PRP 01: Rename `public.agents` → `public.board_teammates`
 
 > **Epic:** Board Teammates Rename (`board-teammates-rename`)
-> **Status:** Proposed
+> **Status:** ✅ Implemented (2026-08-05)
 > **Dependencies:** None
 
 ---
+
+## ✅ Implementation status (2026-08-05)
+
+Shipped exactly as this PRP's own §1 sketches: `alter table ... rename`,
+`alter table ... rename column role to title`, `alter index ... rename`, one
+additional `alter policy ... rename` for the base schema's generic
+`agents_authenticated_all` policy (confirmed as the only policy on this
+table — the base schema's `op_tables` loop creates exactly one per
+operational table, and no later migration touched this one, verified by
+grepping every migration file for a second policy name on `agents`).
+
+`ALTER POLICY` has no `IF EXISTS` form in Postgres (unlike `ALTER TABLE`/
+`ALTER INDEX`) — this is written as an unconditional statement, trusted to
+succeed because this table and its one policy are foundational, both present
+since the base schema migration.
+
+Not run against a live Supabase project — none reachable from this
+environment, the same standing gap every migration-bearing PRP in this repo
+has flagged. Verification is: `npm run typecheck` passes (a migration file
+has no TS surface to break), and the SQL was checked by hand against every
+real object it touches (confirmed via the ground-truth section's own grep
+before writing this file).
 
 ## Goal
 
