@@ -1,6 +1,6 @@
 # EPIC: Software Development Department (`software-dev`)
 
-> **Status:** In progress — PRPs 01+02 shipped 2026-08-06 (the catalog: department, 24 staged + 4 always-on jobs, 12 blueprints), PRP 03 next
+> **Status:** ✅ Done (2026-08-06) — all 3 PRPs shipped, PRs #56-#57
 > **Target Release:** Business OS v2.4
 > **Prerequisites:** Autonomy Map Epic (`PRPs/completed/epics/autonomy-map/`), Multi-Agent Epic (`PRPs/completed/epics/multi-agent/`), Capabilities Hub (`PRPs/completed/25-capabilities-hub.md`), `PRPs/completed/epics/agent-blueprint-taxonomy/` (shipped 2026-08-05, rebase now done)
 
@@ -153,11 +153,15 @@ why 04 was retired rather than shipped:
    blueprints, full bilingual prose, 100% coverage both locales. Rebased
    onto `blueprints[]` from the start (`agent-blueprint-taxonomy` had
    already shipped when this pass began).
-3. **[03-capabilities-and-daemon-agents.md](03-capabilities-and-daemon-agents.md)**
+3. **[03-capabilities-and-daemon-agents.md](03-capabilities-and-daemon-agents.md)** ✅
    — 3 `agent_fleet_config` personas scoped to the real tool allowlist (see
    the revision pass above), `blueprint_ids` linking each to the blueprints
-   it's built from, plus the PRP 04 verification note (Board/Deck/Chat
-   integration is generic, already works, nothing to build).
+   it's built from (all 12 partitioned with no overlap — every one reads
+   "filled" the moment the seed migration lands), plus the PRP 04
+   verification note (Board/Deck/Chat integration is generic, already
+   works, nothing to build). [04-cross-app-integration.md](04-cross-app-integration.md)
+   ⛔ retired rather than shipped — see its own retirement note for the
+   full per-section audit of what turned out fictional vs. already-generic.
 
 ---
 
@@ -178,9 +182,14 @@ why 04 was retired rather than shipped:
       gap every autonomy epic has flagged
 - [ ] DepartmentTabs renders "Desarrollo de Software" with the indigo
       indicator and its stage lanes / always-on band — same gap
-- [ ] `query_jobs`/`query_blueprints` filter cleanly by
+- [x] `query_jobs`/`query_blueprints` filter cleanly by
       `department: "software-dev"` — code-verified (both actions already
       accept a generic `department` param, confirmed against
       `openclaw/action/route.ts`), not exercised against a live agent turn
-- [ ] Capabilities → Agents shows the 3 new personas with real "filled"
-      blueprint coverage — depends on PRP 03
+- [x] Capabilities → Agents shows the 3 new personas with real "filled"
+      blueprint coverage — code-verified (`blueprint_ids` partitions all 12
+      blueprints, checked against the real catalog by
+      `software-dev-agent-seed.test.ts`); not exercised in a live browser
+      session or against a real Supabase project (no project reachable from
+      this environment — the standing gap every migration-bearing PRP here
+      has flagged)

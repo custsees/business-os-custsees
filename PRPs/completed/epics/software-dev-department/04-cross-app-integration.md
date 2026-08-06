@@ -1,11 +1,51 @@
 # PRP 04: Cross-App Integration (Board, Deck, Brain, Finances & Chat)
 
 > **Epic:** Software Development Department (`software-dev`)  
-> **Status:** Proposed Blueprint  
+> **Status:** ⛔ Retired (2026-08-06) — folded into PRP 03 as a verification note, not shipped as its own PR
 > **Target Release:** Business OS v2.4  
 > **Dependencies:** PRP 01, PRP 02, PRP 03
 
 ---
+
+## ⛔ Retirement note (2026-08-06)
+
+Kept in this repo for the historical record — none of the sections below
+shipped as written, and none needed to. See the epic README's "second
+revision pass" for the full finding; summarized per-section here:
+
+- **§1 Board & Projects.** `create_task` has no `department` field — this
+  section invented an API parameter that doesn't exist. It also didn't need
+  to: `BuildJobButton.tsx` already files "build this job" work under a real
+  board project **generically**, for any department in either catalog, with
+  zero per-department code. Confirmed by reading the component, not
+  assumed. Nothing to build.
+- **§2 Command Deck.** Same story — the Fleet Map and `/chat`'s agent picker
+  both list whatever `agent_fleet_config` rows exist, generically. PRP 03
+  seeding 3 real rows is the entire "integration" this section asked for.
+  "ADRs and commit messages in Recall search" was never connected to
+  anything real — no commit-message ingestion pipeline exists anywhere in
+  this repo.
+- **§3 Artificial Brain.** `MEMORY_TYPES` is a fixed, code-defined enum
+  (`src/features/cerebro/server/memory-write.ts`) — adding
+  `architecture_adr`/`codebase_topology`/`api_contract`/`tech_debt_node`
+  would be real, separate feature work with its own design questions (how
+  do these render in the graph view? does synthesis treat them specially?),
+  not a natural consequence of adding a department. Declined as unplanned
+  scope.
+- **§4 Finances.** `EXPENSE_CATEGORIES` is a real, editable fixed list — a
+  "Software & Cloud Infrastructure" category is a genuine, easy addition,
+  but "auto-tag by merchant name" is a categorization-rules feature this
+  repo doesn't have for any category yet (see `docs/FINANCES.md` — category
+  assignment happens at ingestion/entry, not by matching a payee against a
+  department). Declined as unplanned scope, not a small addition.
+- **§5 Chat.** No slash-command router exists in `CommandPalette.tsx` or
+  anywhere else in `src/features/chat` — agent selection is the agent panel
+  (completed PRP 22), pick from a list, not a typed `/command`. `/dev`
+  would be a new chat feature, not an integration point. Declined.
+
+Nothing here blocks the department from being real and usable — every
+department in this catalog already reaches Board/Deck/Chat the same way,
+and Brain/Finance/slash-commands were never load-bearing for that.
 
 ## Goal
 

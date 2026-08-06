@@ -437,3 +437,70 @@ closes the other.
   standing gap every migration-bearing PRP here has flagged) and the usual
   browser click-through (`@mention` picker, task assignment, global
   search).
+- **Software Development department epic
+  (`PRPs/completed/epics/software-dev-department/`) is done**: adds
+  **Software Development** as the business autonomy catalog's 8th
+  department (`software-dev`, indigo `#6366F1`) — 24 staged jobs across all
+  4 waves, 4 always-on human-edge jobs, 12 blueprints, 100% bilingual
+  coverage. Needed two revision passes before any of its 4 written PRPs
+  could run as-is, both fully documented in the epic's own README. The
+  first (pre-flight audit, before implementation started): the dynamic
+  N-department radial engine PRP 01 proposed rebuilding had already shipped
+  in `autonomy-family-mode` (nothing to implement there — adding the
+  department to `catalog.json` was the entire remaining work); PRP 02's 4
+  "always-on" jobs (vulnerability scanning, dependency updates, error
+  monitoring, health digests) inverted what `always_on` actually means in
+  this catalog — "stays human forever," not "runs continuously" — and would
+  have failed 2 of the validator's 3 always-on rules; the CI-enforced
+  validator (`AUTONOMY_REQUIRE_FULL_COVERAGE=1`) was never mentioned in any
+  of the 4 PRPs despite freezing every count they'd need to raise; and PRP
+  03 targeted `daemon/agents.json`, the legacy fallback, instead of
+  `agent_fleet_config`. The second, deeper pass (once implementation
+  started): this daemon registers **exactly one MCP server**
+  (`business-os`, its own app tools — `daemon/src/agent/engine.ts`) and has
+  no GitHub/Cloud Run/Firebase integration to bind coding-capable agents
+  to — not a missing config value, a whole unbuilt subsystem. Put to the
+  owner directly rather than assumed: **catalog-only department**, chosen
+  over building that MCP infrastructure first (a separate, much larger,
+  unplanned epic) or shipping the catalog with no agents at all. The 3
+  seeded personas (`dev-lead`, `code-agent`, `qa-agent`) run on the real
+  existing tool allowlist — task/project tracking, the autonomy actions,
+  memory, search, delegation, plus `Read`/`WebSearch`/`WebFetch` where the
+  persona genuinely benefits — the same way every other agent in this fleet
+  already operates, not through a code-execution tool that doesn't exist.
+  `blueprint_ids` partitions all 12 of the department's blueprints across
+  the 3 agents with zero overlap, so every one reads **filled** in the
+  hiring report (`agent-blueprint-hiring-flow` epic's payoff) from the
+  moment the seed migration lands, not a fuzzy fleet-inventory guess. The
+  would-be PRP 04 ("cross-app integration") retired into a verification
+  note inside PRP 03 rather than shipping as its own PR: `BuildJobButton.
+  tsx` already files "build this job" work under a real board project
+  generically for any department with zero per-department code, and Command
+  Deck's fleet view / `/chat`'s agent picker both list whatever
+  `agent_fleet_config` rows exist the same generic way — PRP 03 seeding 3
+  rows was the entire "integration" PRP 04 asked for. Its Brain/Finance/
+  slash-command sections were declined outright as unplanned, unrelated
+  feature work naming APIs and fields that don't exist (`create_task` has
+  no `department` param, brain `MEMORY_TYPES` is a fixed code enum, no
+  slash-command router exists in `CommandPalette.tsx`). Also this repo's
+  **second data-layer test suite**
+  (`src/features/autonomy/data/index.test.ts`, generic across both
+  catalogs rather than hardcoded to one department's counts — it caught a
+  false assumption in its own first draft, that a staged job's blueprint
+  must belong to the job's own department, which turned out to be
+  legitimately false for a pre-existing cross-department blueprint) and a
+  fleet-seed validation test
+  (`software-dev-agent-seed.test.ts`) that exists specifically because a
+  migration's `blueprint_ids` bypass the app's own `unknownBlueprints()` API
+  validation entirely — nothing else would have caught a typo'd id there.
+  Content for 24 jobs × 2 locales was authored via a throwaway generation
+  script rather than ~300 individual edits, verified against
+  `validate-autonomy-catalog.mjs` and discarded, not committed. Decided/
+  shipped 2026-08-06, 3 PRPs (revised from 4) across PRs #56-#57, each
+  independently merged to `main` (PRP 01+02 bundled — same red-build
+  reasoning the taxonomy epic's PRP 01+02 established as precedent — PRP 03
+  separate). What a live session could not verify: the migration against a
+  real Supabase project (the standing gap every migration-bearing PRP here
+  has flagged) and the usual browser click-through (the 8-spoke radial map,
+  DepartmentTabs, a live agent chat turn actually exercising one of the 3
+  new personas).
