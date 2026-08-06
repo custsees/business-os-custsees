@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Pencil, Loader2, Star, Ban, Bot, Wrench, Zap, Eye, Code, Blocks } from 'lucide-react'
+import { Pencil, Loader2, Star, Ban, Bot, Wrench, Zap, Eye, Code, Blocks, Trash2 } from 'lucide-react'
 import type { AgentDetail, AgentCapabilities, AgentOption, AgentPatch } from '../hooks/useAgentFleet'
 import { blueprintOptionsForMode } from '../hooks/useAgentFleet'
 import { Modal } from '@/shared/components/Modal'
@@ -20,6 +20,14 @@ interface AgentDetailModalProps {
   onClose: () => void
   onUpdate: (id: string, patch: AgentPatch) => Promise<MutationOutcome>
   onDisable: (id: string) => Promise<MutationOutcome>
+  /** Hard-delete — reuses the same `?hard=true` route/safety checks as the
+   * hire-review screen's Discard (agent-blueprint-hiring-flow PRP 02): only
+   * succeeds for a disabled, non-default agent with zero chat_sessions.
+   * Shown here for any agent meeting the UI-visible half of that gate
+   * (disabled + non-default); the server has the final word via its own
+   * isDiscardableDraft() + chat_sessions check, surfaced as an error if it
+   * disagrees. */
+  onDelete: (id: string) => Promise<MutationOutcome>
 }
 
 function toggleInArray(arr: string[], value: string): string[] {
@@ -34,6 +42,7 @@ export function AgentDetailModal({
   onClose,
   onUpdate,
   onDisable,
+  onDelete,
 }: AgentDetailModalProps) {
   const t = useTranslations('settings.agents')
   const toast = useToast()
@@ -43,6 +52,8 @@ export function AgentDetailModal({
   const [saveError, setSaveError] = useState<string | null>(null)
   const [makingDefault, setMakingDefault] = useState(false)
   const [disabling, setDisabling] = useState(false)
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   const [form, setForm] = useState(() => ({
     name: agent.name,
@@ -109,6 +120,19 @@ export function AgentDetailModal({
     onClose()
   }
 
+  const handleDelete = async () => {
+    setDeleting(true)
+    const result = await onDelete(agent.id)
+    setDeleting(false)
+    if (!result.ok) {
+      setSaveError(result.error)
+      setConfirmingDelete(false)
+      return
+    }
+    toast.success(t('toastDeleted'))
+    onClose()
+  }
+
   const otherAgentIds = capabilities.agentIds.filter((id) => id !== agent.id)
   const blueprintOptions = blueprintOptionsForMode(capabilities.blueprints, agent.mode)
   const blueprintNameById = new Map(blueprintOptions.map((b) => [b.id, b.name]))
@@ -144,25 +168,56 @@ export function AgentDetailModal({
         ) : (
           <div className="flex items-center justify-between w-full gap-2">
             <div className="flex items-center gap-1.5">
-              {!agent.default && (
-                <button
-                  onClick={handleMakeDefault}
-                  disabled={makingDefault}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-card-hover hover:bg-card-active text-foreground/80 transition-colors disabled:opacity-50"
-                >
-                  {makingDefault ? <Loader2 size={12} className="animate-spin" /> : <Star size={12} className="text-amber-400" />}
-                  {t('makeDefault')}
-                </button>
-              )}
-              {!agent.default && agent.isActive && (
-                <button
-                  onClick={handleDisable}
-                  disabled={disabling}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-red-400/80 hover:bg-red-500/10 transition-colors disabled:opacity-50"
-                >
-                  {disabling ? <Loader2 size={12} className="animate-spin" /> : <Ban size={12} />}
-                  {t('disable')}
-                </button>
+              {confirmingDelete ? (
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="text-muted">{t('deleteConfirm')}</span>
+                  <button
+                    onClick={handleDelete}
+                    disabled={deleting}
+                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-medium text-red-400 hover:bg-red-500/10 transition-colors disabled:opacity-50"
+                  >
+                    {deleting && <Loader2 size={12} className="animate-spin" />}
+                    {t('deleteConfirmYes')}
+                  </button>
+                  <button
+                    onClick={() => setConfirmingDelete(false)}
+                    className="px-2.5 py-1 rounded-lg font-medium text-muted hover:text-foreground transition-colors"
+                  >
+                    {t('cancel')}
+                  </button>
+                </div>
+              ) : (
+                <>
+                  {!agent.default && (
+                    <button
+                      onClick={handleMakeDefault}
+                      disabled={makingDefault}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-card-hover hover:bg-card-active text-foreground/80 transition-colors disabled:opacity-50"
+                    >
+                      {makingDefault ? <Loader2 size={12} className="animate-spin" /> : <Star size={12} className="text-amber-400" />}
+                      {t('makeDefault')}
+                    </button>
+                  )}
+                  {!agent.default && agent.isActive && (
+                    <button
+                      onClick={handleDisable}
+                      disabled={disabling}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-red-400/80 hover:bg-red-500/10 transition-colors disabled:opacity-50"
+                    >
+                      {disabling ? <Loader2 size={12} className="animate-spin" /> : <Ban size={12} />}
+                      {t('disable')}
+                    </button>
+                  )}
+                  {!agent.default && !agent.isActive && (
+                    <button
+                      onClick={() => setConfirmingDelete(true)}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-red-400/80 hover:bg-red-500/10 transition-colors"
+                    >
+                      <Trash2 size={12} />
+                      {t('deletePermanently')}
+                    </button>
+                  )}
+                </>
               )}
             </div>
             <button
