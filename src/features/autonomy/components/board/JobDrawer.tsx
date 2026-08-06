@@ -37,6 +37,7 @@ interface JobDrawerProps {
 
 export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatus, onSetNotes, onSetLink, onClearLink }: JobDrawerProps) {
   const t = useTranslations('autonomy.board')
+  const tLinkStats = useTranslations('autonomy.link.stats')
   const panelRef = useRef<HTMLDivElement>(null)
   const previouslyFocused = useRef<HTMLElement | null>(null)
   const [notesDraft, setNotesDraft] = useState(state?.notes ?? '')
@@ -369,13 +370,13 @@ export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatu
                   let stats = null
                   if (state.linkedKind === 'skill') {
                     const s = inventory.skills.find(x => x.name === state.linkedRef)
-                    if (s) stats = t('stats.invocations', { count: s.invocations })
+                    if (s) stats = tLinkStats('invocations', { count: s.invocations })
                   } else if (state.linkedKind === 'agent') {
                     const a = inventory.agents.find(x => x.id === state.linkedRef)
-                    if (a) stats = t('stats.sessions', { count: a.sessions })
+                    if (a) stats = tLinkStats('sessions', { count: a.sessions })
                   } else if (state.linkedKind === 'cron') {
                     const c = inventory.crons.find(x => x.id === state.linkedRef)
-                    if (c) stats = c.lastStatus ? t('stats.lastRunStatus', { status: c.lastStatus }) : t('stats.neverRun')
+                    if (c) stats = c.lastStatus ? tLinkStats('lastRunStatus', { status: c.lastStatus }) : tLinkStats('neverRun')
                   }
                   return stats ? <div className="text-[10px] text-muted">{stats}</div> : null
                 })()}
