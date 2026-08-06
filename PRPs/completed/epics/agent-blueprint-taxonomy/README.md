@@ -1,11 +1,14 @@
 # EPIC: Agent Blueprint Taxonomy (`agent-blueprint-taxonomy`)
 
-> **Status:** In progress — PRPs 01–03 shipped 2026-08-05 (the user-visible
+> **Status: ✅ COMPLETE (2026-08-05).** All 4 PRPs shipped: the user-visible
 > word collision is fixed, coverage is derived fact for any agent that
-> declares it), 04 pending
+> declares it, and the evidence-link schema now covers every Action kind the
+> catalog's own model recognizes.
 > **Prerequisites:** `docs/AGENT-TAXONOMY.md` (decision record, resolved 2026-08-05)
 > **Out of scope:** the hiring flow (follow-on epic, not scoped here) and the `public.agents` rename (separate future epic, tracked in `AGENTS.md`)
-> **Must ship before:** `epics/software-dev-department/` — see below
+> **Shipped before:** `epics/software-dev-department/` — see below (that
+> epic's PRPs 01–02 still need rebasing onto blueprint vocabulary before they
+> can run)
 
 ---
 
@@ -87,14 +90,16 @@ alternatives (Role, Position, Job Title, Persona) are in
    existing `capabilities` payload rather than importing the catalog into a
    client bundle; see 03's own status block for the rest of what the written
    plan didn't resolve.
-4. **[04-linked-kind-and-daemon-tools.md](04-linked-kind-and-daemon-tools.md)**
-   — Widen `linked_kind`, new daemon `query_blueprints` tool, `query_jobs`
-   returns blueprint context.
+4. **[04-linked-kind-and-daemon-tools.md](04-linked-kind-and-daemon-tools.md)** ✅
+   — Widened `linked_kind` to `tool`/`api`; a new daemon `query_blueprints`
+   tool; `query_jobs` now returns each job's owning blueprint. `tool`/`api`
+   turned out to need a manual-entry UI, not two more enum values slotted
+   into the existing picker — neither has a fleet inventory to browse; see
+   04's own status block.
 
-01–02 fix the user-visible word collision and are shippable alone. 03–04
-build the foundation a future hiring flow needs. If the epic is cut short,
-stopping after 03 leaves the product coherent (per `docs/AGENT-TAXONOMY.md`
-§9).
+01–02 fixed the user-visible word collision and were shippable alone. 03–04
+built the foundation the future hiring flow needs (per
+`docs/AGENT-TAXONOMY.md` §9) — all four are now live on `main`.
 
 ## Deliberately out of scope
 
@@ -136,6 +141,15 @@ stopping after 03 leaves the product coherent (per `docs/AGENT-TAXONOMY.md`
       not live-verified against a real Supabase project (none reachable
       from this environment — the same standing gap every migration-bearing
       PRP here has flagged)
+- [x] `autonomy_job_state.linked_kind` accepts `tool`/`api` (PRP 04) —
+      code-verified (constraint SQL, zod schemas on both the app route and
+      the daemon tool, `LinkPicker`'s new manual-entry section); the
+      migration's own live-apply smoke test needs a real Supabase project,
+      unavailable here
+- [x] `query_blueprints` returns real catalog + `blueprint_ids` data, not
+      fabricated coverage — code-verified end to end (daemon tool → action
+      route handler → `agent_fleet_config` join); not exercised from a live
+      agent chat turn
 - [ ] Browser click-through (both themes, both locales, mobile width) —
       flagged as a standing gap across every autonomy epic to date; this
       environment has never been able to exercise it either

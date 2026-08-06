@@ -26,7 +26,12 @@ export type AutonomyStatus = 'not_started' | 'in_development' | 'live'
 
 export const AUTONOMY_STATUSES: readonly AutonomyStatus[] = ['not_started', 'in_development', 'live']
 
-export type AutonomyLinkedKind = 'skill' | 'agent' | 'cron'
+/** 'tool'/'api' added by agent-blueprint-taxonomy PRP 04 — the catalog's
+ * Action layer (docs/AGENT-TAXONOMY.md §4) covers more than skill/agent/cron;
+ * this widens the evidence-link kind to match. Unlike the other three,
+ * neither has a fleet inventory to browse — LinkPicker's manual-entry
+ * section is the only way to attach one, not a picked match. */
+export type AutonomyLinkedKind = 'skill' | 'agent' | 'cron' | 'tool' | 'api'
 
 /** One row per job this installation has touched. A job with no row is
  * 'not_started' with no notes/link — same "absent means default" posture

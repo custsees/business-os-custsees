@@ -127,7 +127,7 @@ All server-to-server calls authenticate with `Authorization: Bearer $OPENCLAW_GA
 |---|---|
 | Create/update/query tasks | `POST /api/openclaw/action` with `{action: "create_task" \| "update_task" \| "query_tasks" \| "log_activity", ...}` (contract in `docs/AGENT-SERVER.md`). Task actions accept a `project` name to file the task under a board project — `docs/PROJECTS.md` |
 | Group tasks into a project | `POST /api/openclaw/action` with `{action: "create_project" \| "query_projects" \| "update_project", ...}` — projects are colored buckets on `/board` with an open/closed lifecycle; closing one unassigns its still-open tasks — `docs/PROJECTS.md` |
-| View/update autonomy progress | `POST /api/openclaw/action` with `{action: "query_jobs" \| "update_job_status" \| "link_job", ...}` — read from the catalog or mark a job live with an evidence link — `docs/AUTONOMY-MAP.md` |
+| View/update autonomy progress | `POST /api/openclaw/action` with `{action: "query_jobs" \| "update_job_status" \| "link_job" \| "query_blueprints", ...}` — read from the catalog, mark a job live with an evidence link (now including `tool`/`api` kinds), or list blueprints and which fleet agents declare them — `docs/AUTONOMY-MAP.md` |
 | Put something on the calendar | `python3 integrations/calendar/agent-event.py create --calendar primary --title ... --start ... --end ...` — NEVER write to Google directly; this pen updates Google + the local mirror in one move |
 | Record money in/out | `POST /api/finanzas` with `{action: "add_movement", movement: {...}}` (also `add_snapshot` for monthly closes, `add_recurring` for fixed charges) — `docs/FINANCES.md` |
 | Turn a statement PDF into ledger rows | Upload to `POST /api/finanzas/documents`, then work it with the `statement-ingestion` skill: claim + fetch, transcribe to markdown, `update_document`, `import_movements` (ALL of a document's rows in ONE call — the dedup ordinal is scoped to the call). Honest counts come back; report them verbatim — `docs/FINANCES.md` |
@@ -296,8 +296,8 @@ closes the other.
   match-strength bar against their real counterparts and read `unfulfilled` — closing
   that gap is a live-fleet edit (adding the id to an agent's `skills[]`), not a code
   change, per the epic's own instruction not to weaken the matching rules.
-- **Agent taxonomy: `agent-blueprint-taxonomy` PRPs 01-03 landed, 04
-  pending** (`docs/AGENT-TAXONOMY.md`): the autonomy catalog's `skills[]`
+- **Agent taxonomy epic (`PRPs/completed/epics/agent-blueprint-taxonomy/`) is
+  done** (`docs/AGENT-TAXONOMY.md`): the autonomy catalog's `skills[]`
   (really job titles like "Billing Manager") is now **`blueprints[]`**
   everywhere — both catalogs, all four copy files, the app's types/
   components/i18n, and the coverage library (renamed
@@ -314,15 +314,30 @@ closes the other.
   catalog JSON is ~600KB and has no reason to ship to `/settings`). Found and
   fixed the identical `mode`-omitted-from-the-`.select()`-list bug
   `blueprint_ids` was about to reintroduce (`daemon/README.md` now says so).
-  Still pending: PRP 04 (widen `linked_kind` to `tool`/`api`, a daemon
-  `query_blueprints` tool). Decided 2026-08-05;
-  scaffolded as three epics under `PRPs/epics/`:
-  `agent-blueprint-taxonomy/` (the rename + explicit link itself, 4 PRPs),
+  PRP 04 widened `autonomy_job_state.linked_kind` to `tool`/`api` and added a
+  daemon `query_blueprints` tool — the two new evidence kinds turned out to
+  need a genuinely new manual-entry section in `LinkPicker.tsx` rather than
+  two more enum values slotted into the existing picker, since neither an
+  MCP tool nor an API route has a fleet inventory to browse the way a
+  skill/agent/cron does. Also caught two smaller pre-existing issues while
+  widening the type: `AutonomyLinkedKind` is declared twice
+  (`types/index.ts` and `useAutonomyState.ts`, left as-is, not this epic's
+  scope to consolidate) and `BoardView.tsx` had its own hand-written,
+  narrower copy of the same type that `tsc` caught the moment the real one
+  widened. What a live session could not verify: the two migrations'
+  constraint/column changes against a real Supabase project (none reachable
+  from this environment — the standing gap every migration-bearing PRP here
+  has flagged), a live agent chat turn actually calling `query_blueprints`/
+  `link_job` with the new kinds, and the usual browser click-through (both
+  themes, both locales, mobile width) every autonomy epic has flagged since
+  the first one. Decided 2026-08-05, shipped the same day (PR #46, #47);
+  scaffolded alongside two follow-on epics under `PRPs/epics/`:
   `agent-blueprint-hiring-flow/` (the "hire this blueprint" payoff, deliberately
   split off to ship once the renamed vocabulary has settled in real use, 4
-  PRPs, depends on the first epic), and `board-teammates-rename/` (the third
-  "agent" collision — `public.agents`, the Kanban board's AI-teammate roster,
-  renamed to `board_teammates` — pure hygiene, no urgency, 2 PRPs). A
+  PRPs, not started — its dependency has shipped) and `board-teammates-rename/`
+  (the third "agent" collision — `public.agents`, the Kanban board's
+  AI-teammate roster, renamed to `board_teammates` — pure hygiene, no
+  urgency, 2 PRPs, not started). A
   follow-up analysis pass on that third epic (2026-08-05, same day) found and
   scoped in two more items: a fourth "agent" collision (a hand-maintained
   `export interface Agent` in `src/types/database.ts`, renamed to

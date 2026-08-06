@@ -127,11 +127,18 @@ const linkJobSchema = baseSchema.extend({
   action: z.literal('link_job'),
   jobId: z.string().min(1),
   link: z.object({
-    kind: z.enum(['skill', 'agent', 'cron']),
+    // 'tool'/'api' added by agent-blueprint-taxonomy PRP 04 — no fleet
+    // inventory backs either, see handleLinkJob's validation branch below.
+    kind: z.enum(['skill', 'agent', 'cron', 'tool', 'api']),
     ref: z.string().min(1),
     label: z.string().min(1),
   }).optional(),
   unlink: z.boolean().optional(),
+})
+
+const queryBlueprintsSchema = baseSchema.extend({
+  action: z.literal('query_blueprints'),
+  department: z.string().optional(),
 })
 
 const actionSchema = z.discriminatedUnion('action', [
@@ -148,6 +155,7 @@ const actionSchema = z.discriminatedUnion('action', [
   queryJobsSchema,
   updateJobStatusSchema,
   linkJobSchema,
+  queryBlueprintsSchema,
 ])
 
 type ActionPayload = z.infer<typeof actionSchema>
@@ -623,6 +631,10 @@ async function handleQueryJobs(
       department: j.department,
       autonomy: j.autonomy,
       presentation: j.presentation,
+      // agent-blueprint-taxonomy PRP 04: the owning blueprint's id + name,
+      // not just the raw catalog fields this already returned. null for
+      // always_on jobs (they own no blueprint by catalog invariant).
+      blueprint: j.blueprint ? { id: j.blueprint, name: j.blueprint_name } : null,
       status: s?.status ?? 'not_started',
       notes: s?.notes ?? null,
       linkedRef: s?.linked_ref ?? null,
@@ -638,6 +650,50 @@ async function handleQueryJobs(
     jobs: finalJobs,
     counts: { staged: countStaged, always_on: countAlwaysOn },
   }
+}
+
+// agent-blueprint-taxonomy PRP 04. Mirrors handleQueryJobs's shape: reads
+// through the active catalog (business/family per installation mode, same
+// locale caveat — no per-request locale to thread through a bearer-token
+// call with no user session), joins in which agent_fleet_config rows
+// declare each blueprint via blueprint_ids now that PRP 03 shipped it.
+async function handleQueryBlueprints(
+  supabase: ReturnType<typeof createServiceClient>,
+  payload: z.infer<typeof queryBlueprintsSchema>,
+) {
+  const catalog = await getActiveCatalog()
+  const allBlueprints = catalog.getBlueprints('es')
+
+  const { data: agentRows, error } = await supabase
+    .from('agent_fleet_config')
+    .select('id, name, blueprint_ids')
+    .eq('is_active', true)
+  if (error) return { error: error.message }
+
+  const agentsByBlueprint = new Map<string, { id: string; name: string }[]>()
+  for (const row of agentRows ?? []) {
+    for (const blueprintId of (row.blueprint_ids as string[] | null) ?? []) {
+      const list = agentsByBlueprint.get(blueprintId) ?? []
+      list.push({ id: row.id as string, name: row.name as string })
+      agentsByBlueprint.set(blueprintId, list)
+    }
+  }
+
+  const resultBlueprints = allBlueprints
+    .map((b) => {
+      const dept = catalog.getBlueprintDepartment(b.id, 'es')
+      const jobs = catalog.getJobsByBlueprint(b.id, 'es')
+      return {
+        id: b.id,
+        name: b.name,
+        department: dept?.id ?? null,
+        jobIds: jobs.map((j) => j.id),
+        builtByAgents: agentsByBlueprint.get(b.id) ?? [],
+      }
+    })
+    .filter((b) => !payload.department || b.department === payload.department)
+
+  return { blueprints: resultBlueprints }
 }
 
 async function handleUpdateJobStatus(
@@ -666,7 +722,12 @@ async function handleLinkJob(
   supabase: ReturnType<typeof createServiceClient>,
   payload: z.infer<typeof linkJobSchema>,
 ) {
-  if (payload.link) {
+  // 'tool'/'api' (agent-blueprint-taxonomy PRP 04) have no fleet inventory
+  // to check against — DeckInventory only enumerates skills/agents/crons —
+  // so unlike those three, they're accepted as given, same as a human
+  // typing them into LinkPicker's manual-entry section. zod's .min(1)
+  // above is the only validation they get.
+  if (payload.link && (payload.link.kind === 'skill' || payload.link.kind === 'agent' || payload.link.kind === 'cron')) {
     const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'}/api/deck/overview`, {
       headers: { Authorization: `Bearer ${process.env.OPENCLAW_GATEWAY_TOKEN}` },
     })
@@ -776,6 +837,9 @@ export async function POST(request: Request) {
         break
       case 'link_job':
         result = await handleLinkJob(supabase, payload)
+        break
+      case 'query_blueprints':
+        result = await handleQueryBlueprints(supabase, payload)
         break
     }
 

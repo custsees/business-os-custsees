@@ -7,7 +7,10 @@ import { useCatalog } from '../data/CatalogProvider'
 import { computeProgress } from '../lib/progress'
 import type { AutonomyJobState, AutonomyStatus } from '../types'
 
-export type AutonomyLinkedKind = 'skill' | 'agent' | 'cron'
+/** 'tool'/'api' added by agent-blueprint-taxonomy PRP 04 — see the same type
+ * in ../types/index.ts for the full rationale (this is a pre-existing
+ * duplicate declaration, not consolidated here — out of this PRP's scope). */
+export type AutonomyLinkedKind = 'skill' | 'agent' | 'cron' | 'tool' | 'api'
 
 interface UseAutonomyStateResult {
   stateByJobId: Map<string, AutonomyJobState>

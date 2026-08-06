@@ -1322,13 +1322,21 @@
       "kind": {
         "skill": "Skills",
         "agent": "Agents",
-        "cron": "Crons"
+        "cron": "Crons",
+        "tool": "Tool",
+        "api": "API route"
       },
       "stats": {
         "invocations": "{count, plural, one {# use} other {# uses}}",
         "sessions": "{count, plural, one {# session} other {# sessions}}",
         "lastRunStatus": "Last run: {status}",
         "neverRun": "Never run"
+      },
+      "manual": {
+        "title": "Link something else",
+        "refPlaceholder": "Tool name or API route",
+        "labelPlaceholder": "Friendly label",
+        "submit": "Link"
       }
     },
     "board": {

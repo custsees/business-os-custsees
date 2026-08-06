@@ -17,4 +17,4 @@ alter table public.agent_fleet_config
   add column if not exists blueprint_ids text[];
 
 comment on column public.agent_fleet_config.blueprint_ids is
-  'Catalog blueprint ids (autonomy catalog blueprints[], business or family per this agent''s mode) this agent is built from. NULL/empty = not declared yet — falls back to suggest-blueprint-coverage.ts''s fuzzy match. See PRPs/epics/agent-blueprint-taxonomy/03-fleet-link-and-settings-ui.md.';
+  'Catalog blueprint ids (autonomy catalog blueprints[], business or family per this agent''s mode) this agent is built from. NULL/empty = not declared yet — falls back to suggest-blueprint-coverage.ts''s fuzzy match. See PRPs/completed/epics/agent-blueprint-taxonomy/03-fleet-link-and-settings-ui.md.';
