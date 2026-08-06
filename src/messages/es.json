@@ -1299,6 +1299,7 @@
       "loadError": "No se pudo cargar el estado: {error}",
       "liveCount": "{live} de {total} en vivo",
       "evidenceSplit": "{evidenced} con evidencia · {selfReported} autorreportados",
+      "jobLiveVsStaffingHint": "Rastrea trabajos vinculados explícitamente como en vivo en este tablero — un blueprint puede tener ya un agente contratado (ver la pestaña Blueprints) antes de que se vincule aquí ninguno de sus trabajos.",
       "statusNotStarted": "Sin empezar",
       "statusInDevelopment": "En desarrollo",
       "statusLive": "En vivo",

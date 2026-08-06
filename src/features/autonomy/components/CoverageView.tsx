@@ -74,6 +74,7 @@ export function CoverageView() {
         <p className="text-xs text-muted/80 mt-1">
           {t('evidenceSplit', { evidenced: progress.live.evidenced, selfReported: progress.live.selfReported })}
         </p>
+        <p className="text-[11px] text-muted/70 italic leading-relaxed mt-2">{t('jobLiveVsStaffingHint')}</p>
         <ProgressBar value={liveTotal} total={progress.total} className="mt-3" />
         <div className="mt-4 grid grid-cols-3 gap-3 text-center">
           <div>
