@@ -508,6 +508,11 @@
       "name": "Centinela de Errores en Producción",
       "description": "Vigila logs y excepciones en producción, agrupa lo que es ruido de lo que es una regresión real, y avisa antes de que un cliente lo reporte.",
       "requires": "Acceso a logs de producción"
+    },
+    "program-manager": {
+      "name": "Gestor de Programa",
+      "description": "Mantiene fechas, dependencias, riesgos y capacidad visibles entre varios frentes de trabajo, para que nada se descubra tarde.",
+      "requires": "Sin integraciones nuevas — construido sobre las mismas herramientas de tareas y proyectos que ya usa cualquier agente."
     }
   },
   "jobs": {
@@ -2826,6 +2831,66 @@
         "autonomous": ""
       },
       "how_to_run": ""
+    },
+    "operations--milestone-tracking": {
+      "name": "Seguimiento de Hitos",
+      "what_it_does": "Mantener una vista compartida de qué vence cuándo en todos los frentes de trabajo, y detectar el desfase antes de que el cliente tenga que preguntar.",
+      "replaces": "La hoja de cálculo que alguien mantiene exactamente hasta que se le olvida actualizarla — que rara vez pasa de la segunda semana en un proyecto con varios frentes.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Alguien reconstruye qué vence y qué se está atrasando a partir de memoria, mensajes viejos y el tracker menos desactualizado que encuentra.",
+        "assisted": "Una vista de hitos se arma sola a partir de la actividad real de tareas y proyectos — qué va bien, qué se atrasa, qué depende de qué — y quien lidera la entrega la revisa antes de compartirla.",
+        "autonomous": "Las fechas se mantienen al día solas conforme avanza el trabajo real, con una persona interviniendo solo para suavizar cómo se comunica un atraso."
+      },
+      "how_to_run": "Saca las fechas de lo que realmente se entregó, no del plan original — una vista de hitos armada sobre la propuesta inicial solo repite el mismo optimismo que metió al equipo en problemas."
+    },
+    "operations--dependency-mapping": {
+      "name": "Mapeo de Dependencias",
+      "what_it_does": "Mostrar qué tareas y frentes de trabajo están bloqueados por cuáles otros, antes de que sea una sorpresa en el standup.",
+      "replaces": "El standup donde alguien dice «ah, no sabía que eso te estaba bloqueando» sobre una dependencia que llevaba una semana siendo cierta.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Las relaciones de bloqueo salen a la luz solo si alguien las menciona en voz alta.",
+        "assisted": "Un mapa de dependencias se arma solo a partir de datos de tareas y proyectos — qué referencia a qué, qué está esperando a qué — y una persona confirma cuáles son bloqueos reales antes de que alguien actúe sobre ellos.",
+        "autonomous": "Las dependencias simples dentro de un mismo equipo se resuelven y se limpian solas del mapa; cualquier cosa ambigua o que cruce equipos sigue yendo a una persona para confirmar que es real antes de tratarla como bloqueo."
+      },
+      "how_to_run": "Arma el mapa a partir de lo que las tareas realmente referencian, no de una lista de dependencias hecha en el kickoff que se desactualiza en cuanto cambia el alcance — y mantén a una persona en el loop en todo lo que cruce equipos, que es justo donde una dependencia falsa hace más daño."
+    },
+    "operations--risk-register": {
+      "name": "Registro de Riesgos",
+      "what_it_does": "Mantener un registro vivo de qué podría salir mal en un proyecto y en qué estado está cada riesgo.",
+      "replaces": "El riesgo que todos sabían en silencio y nadie escribió, así que nunca tuvo un plan de mitigación hasta que ya había pasado.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Un riesgo se menciona una vez, quizá en una junta, y después no vive en ningún lado hasta que se vuelve un problema.",
+        "assisted": "Los riesgos existentes se mantienen actualizados con señales reales — una fecha que se atrasa, un cliente que deja de responder, una dependencia estancada — y una persona revisa el registro y decide qué es genuinamente nuevo.",
+        "autonomous": "El registro se mantiene al día solo y marca candidatos a riesgo que valen la pena revisar, pero una persona sigue decidiendo qué cuenta como un riesgo real y nuevo — detectarlo es un criterio que este trabajo nunca delega del todo."
+      },
+      "how_to_run": "Trátalo como mantenimiento, no como descubrimiento — el trabajo del agente es mantener actualizados los riesgos conocidos con señales reales, y el de una persona sigue siendo notar el riesgo que nadie ha escrito todavía."
+    },
+    "operations--sprint-planning": {
+      "name": "Planeación de Sprint",
+      "what_it_does": "Convertir el backlog y la capacidad real del equipo en un plan concreto para el siguiente ciclo.",
+      "replaces": "La junta de planeación que se alarga porque la mitad se va en reconstruir quién tiene espacio para qué.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Alguien arma el plan del siguiente ciclo a partir de una sensación de quién está libre, normalmente la noche antes de la planeación.",
+        "assisted": "Un borrador de plan junta el backlog con la carga real actual de cada persona, y el equipo lo confirma — ajustando donde el borrador se equivocó con la capacidad de alguien.",
+        "autonomous": "Un borrador de plan está listo antes de que empiece la junta de planeación, armado con la prioridad real del backlog y la capacidad real, y solo necesita confirmarse en vez de construirse desde cero."
+      },
+      "how_to_run": "Basa el borrador en la carga real actual, no en un número de capacidad que dejó de ser cierto desde que empezó el ciclo anterior — y deja que el equipo edite el borrador en vez de aceptarlo tal cual, porque un plan que nadie ajustó normalmente es un plan que nadie realmente asumió."
+    },
+    "operations--capacity-allocation": {
+      "name": "Asignación de Capacidad",
+      "what_it_does": "Rastrear cuánta capacidad le queda realmente a cada iniciativa y a cada persona, de forma continua, en vez de descubrir que alguien está sobrecomprometido cuando ya causó daño.",
+      "replaces": "Descubrir que alguien quedó comprometido en dos proyectos de cliente a la vez, justo la semana en que ambos lo necesitan más.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "El sobrecompromiso sale a la luz cuando alguien por fin dice en voz alta que no puede con todo — normalmente ya es tarde para reacomodar con limpieza.",
+        "assisted": "La utilización y los compromisos actuales se mantienen armados con datos reales de tareas y proyectos, así que una persona siempre tiene una foto precisa — pero decidir a quién se le recorta el tiempo cuando no alcanza sigue siendo un trade-off que solo hace una persona.",
+        "autonomous": "Los datos de capacidad se mantienen al día en tiempo real en todas las iniciativas, mostrando exactamente quién está sobrecomprometido y por cuánto — la lectura es instantánea, pero la decisión de qué prioridad cede es el mismo criterio humano que las decisiones de trade-off de alcance, y este trabajo nunca se la queda."
+      },
+      "how_to_run": "Limita este trabajo a armar la foto, no a tomar la decisión — la utilización y los compromisos son hechos que un agente puede rastrear con limpieza, pero qué iniciativa pierde el tiempo de alguien es el mismo tipo de trade-off que protegen las decisiones de trade-off de alcance, y aquí necesita la misma lectura humana."
     }
   }
 }

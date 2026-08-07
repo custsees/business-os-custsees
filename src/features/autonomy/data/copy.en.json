@@ -508,6 +508,11 @@
       "name": "Runtime Sentinel",
       "description": "Watches production logs and exceptions, separates noise from real regressions, and flags issues before a customer reports them.",
       "requires": "Access to production logs"
+    },
+    "program-manager": {
+      "name": "Program Manager",
+      "description": "Keeps dates, dependencies, risks, and capacity visible across multiple workstreams, so nothing surfaces late.",
+      "requires": "No new integrations — built on the same task/project tools every agent already has."
     }
   },
   "jobs": {
@@ -2826,6 +2831,66 @@
         "autonomous": ""
       },
       "how_to_run": ""
+    },
+    "operations--milestone-tracking": {
+      "name": "Milestone Tracking",
+      "what_it_does": "Keep a shared view of what's due when across every workstream, and catch drift before a client has to ask.",
+      "replaces": "The spreadsheet someone owns for exactly as long as they remember to update it — which is rarely past the second week of a multi-workstream engagement.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Someone reconstructs what's due and what's slipping from memory, old messages, and whichever tracker is least out of date.",
+        "assisted": "A milestone view assembles itself from real task and project activity — what's on track, what's slipping, what depends on what — and the person running delivery checks it before sharing it.",
+        "autonomous": "Dates stay current on their own as work actually moves, with a person stepping in only to soften how a slip gets communicated."
+      },
+      "how_to_run": "Pull dates from what actually shipped, not from the original plan — a milestone view built off the pitch deck just repeats the same optimism that got the team into trouble in the first place."
+    },
+    "operations--dependency-mapping": {
+      "name": "Dependency Mapping",
+      "what_it_does": "Surface which tasks and workstreams are blocked on which others, before it comes up as a surprise in standup.",
+      "replaces": "The standup where someone says \"oh, I didn't realize that was blocking you\" about a dependency that's been true for a week.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Blocking relationships surface only when someone happens to mention them out loud.",
+        "assisted": "A dependency map drafts itself from task and project data — what references what, what's waiting on what — and a person confirms the ones that are genuinely blocking before anyone acts on them.",
+        "autonomous": "Straightforward, same-team dependencies resolve and clear themselves from the map automatically; anything ambiguous or crossing team lines still goes to a person to confirm it's real before it's treated as blocking."
+      },
+      "how_to_run": "Draft the map from what tasks actually reference, not from a kickoff-time dependency list that goes stale the moment scope shifts — and keep a human in the loop on anything that crosses a team boundary, since that's exactly where a false dependency does the most damage."
+    },
+    "operations--risk-register": {
+      "name": "Risk Register",
+      "what_it_does": "Keep a running log of what could go wrong on an engagement and where each risk currently stands.",
+      "replaces": "The risk that everyone quietly knew about and nobody wrote down, so it never got a mitigation plan until it actually happened.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "A risk gets discussed once, maybe in a meeting, and then lives nowhere until it becomes a problem.",
+        "assisted": "Existing risks stay updated against real signals — a slipping date, a client going quiet, a dependency stalling — and a person reviews the log and decides what's genuinely new.",
+        "autonomous": "The log stays current on its own and flags candidate risks worth a look, but a person still makes the call on what counts as a real, new risk — spotting one is a judgment call this job never hands off."
+      },
+      "how_to_run": "Treat this as upkeep, not discovery — the agent's job is keeping known risks current against real signals, and a person's job is still noticing the risk nobody's written down yet."
+    },
+    "operations--sprint-planning": {
+      "name": "Sprint Planning",
+      "what_it_does": "Turn a backlog and the team's real capacity into an actual plan for the next cycle.",
+      "replaces": "The planning meeting that runs long because half of it is spent reconstructing who has room for what.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Someone builds the next cycle's plan from a gut sense of who's free, usually the night before planning.",
+        "assisted": "A draft plan pulls together the backlog and each person's actual current load, and the team commits to it — adjusting where the draft got someone's bandwidth wrong.",
+        "autonomous": "A draft plan is ready before the planning meeting even starts, built from real backlog priority and real capacity, needing only a commit rather than a build from scratch."
+      },
+      "how_to_run": "Base the draft on actual current load, not on a capacity number that hasn't been true since the last cycle started — and let the team edit the draft rather than accept it as-is, since a plan nobody adjusted is usually a plan nobody really committed to."
+    },
+    "operations--capacity-allocation": {
+      "name": "Capacity Allocation",
+      "what_it_does": "Track how much bandwidth each initiative and person actually has left, continuously, instead of finding out someone's overcommitted after the damage is done.",
+      "replaces": "Discovering someone's been double-booked across two client engagements the week both of them need them most.",
+      "why_it_stays_human": "",
+      "ladder": {
+        "manual": "Overcommitment surfaces when someone finally says out loud that they can't do it all — usually too late to reshuffle cleanly.",
+        "assisted": "Utilization and current commitments stay assembled from real task and project data, so a person always has an accurate picture — but deciding whose time actually gets cut when everything can't fit stays a trade-off only a person makes.",
+        "autonomous": "Capacity data stays current in real time across every initiative, surfacing exactly who's overcommitted and by how much — the read is instant, but the call on whose priority yields is the same human judgment as scope trade-off calls, and this job never takes it over."
+      },
+      "how_to_run": "Keep this job to assembling the picture, not making the call — utilization and commitments are facts an agent can track cleanly, but which initiative loses someone's time is the same kind of trade-off scope-trade-off-calls protects, and it needs the same human read here."
     }
   }
 }
