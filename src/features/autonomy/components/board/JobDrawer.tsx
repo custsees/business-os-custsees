@@ -407,7 +407,7 @@ export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatu
                   {/* The button already offers "View N tasks" whenever work is
                       open — only surface the link in the case it doesn't. */}
                   {(linkedProject.open_task_count ?? 0) === 0 && (
-                    <Link href="/board" className="text-primary hover:underline">
+                    <Link href={`/board?project=${linkedProject.id}`} className="text-primary hover:underline">
                       {t('viewProject')}
                     </Link>
                   )}
