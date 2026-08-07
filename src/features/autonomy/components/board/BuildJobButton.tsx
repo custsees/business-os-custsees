@@ -1,62 +1,86 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { useLocale } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { PlayIcon, Loader2Icon } from 'lucide-react'
-import { useAutonomyState } from '../../hooks/useAutonomyState'
-import { useProjects } from '@/features/projects/hooks/useProjects'
+import { useAskAgent } from '@/shared/hooks/useAskAgent'
 import { buildJobBrief } from '../../lib/job-brief'
+import { nextStatusForBuild } from '../../lib/build-status'
 import type { Job } from '../../data'
+import type { AutonomyJobState } from '../../types'
 
-export function BuildJobButton({ job }: { job: Job }) {
-  const [loading, setLoading] = useState(false)
-  const router = useRouter()
+interface BuildJobButtonProps {
+  job: Job
+  state: AutonomyJobState | undefined
+  /** Runs the PATCH. MUST reject on failure — this component relies on that to
+   * stay on the page instead of navigating into an empty chat (F4). */
+  onBuild: (opts: { status?: 'in_development' }) => Promise<void>
+}
+
+export function BuildJobButton({ job, state, onBuild }: BuildJobButtonProps) {
+  const t = useTranslations('autonomy.build')
   const locale = useLocale() as 'es' | 'en'
-  const { refresh: refreshAutonomyState } = useAutonomyState()
-  const { create, projects } = useProjects()
+  const askAgent = useAskAgent()
+  const [loading, setLoading] = useState(false)
+  const [confirming, setConfirming] = useState(false)
 
-  const handleBuild = async () => {
+  const decision = nextStatusForBuild(state?.status ?? 'not_started')
+
+  async function run() {
     setLoading(true)
     try {
-      let projectId = projects.find((p) => p.name === job.name)?.id
-
-      if (!projectId) {
-        const out = await create({ name: job.name })
-        if (out.ok && out.project) {
-          projectId = out.project.id
-        }
-      }
-
-      await fetch('/api/autonomy/state', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          jobId: job.id,
-          status: 'in_development',
-          projectId: projectId ?? null,
-        }),
-      })
-
-      await refreshAutonomyState()
-
-      const brief = buildJobBrief(job, locale)
-      const encoded = encodeURIComponent(brief)
-      router.push(`/chat?prefill=${encoded}`)
+      await onBuild({ status: decision.status })
+      // Only navigate once the write actually succeeded.
+      askAgent(buildJobBrief(job, locale))
+    } catch {
+      // BoardView already surfaced the toast; stay put.
     } finally {
       setLoading(false)
+      setConfirming(false)
     }
   }
 
+  function handleClick() {
+    if (decision.needsConfirm) {
+      setConfirming(true)
+      return
+    }
+    void run()
+  }
+
   return (
-    <button
-      type="button"
-      onClick={() => void handleBuild()}
-      disabled={loading}
-      className="w-full flex items-center justify-center text-[13px] font-medium px-4 py-2 rounded-md bg-primary text-white hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-    >
-      {loading ? <Loader2Icon className="w-4 h-4 mr-2 animate-spin" /> : <PlayIcon className="w-4 h-4 mr-2" />}
-      {locale === 'es' ? 'Construir este job' : 'Build this job'}
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={handleClick}
+        disabled={loading}
+        className="w-full flex items-center justify-center text-[13px] font-medium px-4 py-2 rounded-md bg-primary text-white hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+      >
+        {loading ? <Loader2Icon className="w-4 h-4 mr-2 animate-spin" /> : <PlayIcon className="w-4 h-4 mr-2" />}
+        {loading ? t('building') : t('cta')}
+      </button>
+
+      {confirming && (
+        <div className="mt-2.5 rounded-md border border-warning/30 bg-warning/5 p-2.5">
+          <p className="text-[11px] text-foreground/85">{t('confirmLiveRebuild')}</p>
+          <div className="mt-2 flex gap-2">
+            <button
+              type="button"
+              onClick={() => void run()}
+              className="text-[11px] font-medium px-2 py-1 rounded-md bg-primary text-white"
+            >
+              {t('rebuild')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirming(false)}
+              className="text-[11px] font-medium px-2 py-1 rounded-md text-muted hover:text-foreground/85"
+            >
+              {t('cancel')}
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   )
 }

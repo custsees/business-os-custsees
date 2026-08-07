@@ -33,9 +33,10 @@ interface JobDrawerProps {
   onSetNotes: (notes: string) => Promise<void> | void
   onSetLink: (link: { kind: AutonomyLinkedKind; ref: string; label: string }) => Promise<void> | void
   onClearLink: () => Promise<void> | void
+  onBuild: (opts: { status?: 'in_development' }) => Promise<void>
 }
 
-export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatus, onSetNotes, onSetLink, onClearLink }: JobDrawerProps) {
+export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatus, onSetNotes, onSetLink, onClearLink, onBuild }: JobDrawerProps) {
   const t = useTranslations('autonomy.board')
   const tLinkStats = useTranslations('autonomy.link.stats')
   const panelRef = useRef<HTMLDivElement>(null)
@@ -395,9 +396,9 @@ export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatu
             )}
           </section>
 
-          {canEdit && (
+          {canEdit && !isAlwaysOn && (
             <section className="pt-4 border-t border-border-subtle">
-              <BuildJobButton job={job} />
+              <BuildJobButton job={job} state={state} onBuild={onBuild} />
               {linkedProject && (
                 <div className="mt-3 text-center text-[11px] text-muted">
                   <p>

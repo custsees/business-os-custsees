@@ -1412,6 +1412,13 @@
       "projectStats": "Proyecto: {name} ({count} tareas abiertas)",
       "viewProject": "Ver proyecto"
     },
+    "build": {
+      "cta": "Construir este job",
+      "building": "Preparando…",
+      "confirmLiveRebuild": "Este job ya está activo. Reconstruirlo lo regresa a «en desarrollo».",
+      "rebuild": "Reconstruir",
+      "cancel": "Cancelar"
+    },
     "map": {
       "backToOverview": "Volver a Vista General",
       "prevDepartment": "Departamento anterior",
