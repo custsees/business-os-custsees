@@ -1,17 +1,12 @@
 'use client'
 
 import type { BoardLane } from '../../lib/board-model'
+import { LANE_TIER_VAR } from '../../lib/board-model'
 import type { AutonomyJobState } from '../../types'
 import { LaneRail } from './LaneRail'
 import { AlwaysOnBand } from './AlwaysOnBand'
 import { JobCard } from './JobCard'
 import { EmptyCell } from './EmptyCell'
-
-const LANE_VAR: Record<BoardLane['autonomy'], string> = {
-  manual: 'var(--autonomy-lane-1)',
-  assisted: 'var(--autonomy-lane-2)',
-  autonomous: 'var(--autonomy-lane-3)',
-}
 
 interface LaneRowProps {
   lane: BoardLane
@@ -26,21 +21,25 @@ interface LaneRowProps {
 export function LaneRow({ lane, stateByJobId, openJobId, onToggle, onOpenDrawer, locale, dimmedIds }: LaneRowProps) {
   const hasBand = lane.autonomy === 'manual' && lane.alwaysOnJobs.length > 0
   const totalCount = lane.alwaysOnJobs.length + lane.cells.reduce((n, c) => n + c.jobs.length, 0)
-  const ink = lane.autonomy === 'autonomous' ? 'inverted' : 'default'
-  // The autonomous lane is deliberately dark in both themes (PRP 05,
-  // "darkness = machine ownership"), but overriding just --card left every
-  // descendant that reads --foreground/--muted/--border-subtle/--card-hover
-  // (JobCard, LinkedArtifact, EmptyCell) resolving those against the ACTIVE
-  // theme's defaults instead of "readable on a dark card" — in light theme
-  // that's near-black text on a near-black card (PRP 28). Scoping the full
-  // set here fixes every consumer at once with no changes to their JSX,
-  // the same way LaneRail's own `ink` prop already handles the rail column.
-  const laneOverride = lane.autonomy === 'autonomous'
+  // Human-led (not Fully autonomous) carries the dark tier — PRP 28 Part 2
+  // inverted the ramp's meaning from "darkness = machine ownership" to
+  // "darkness = where a human's attention is needed."
+  const ink = lane.autonomy === 'manual' ? 'inverted' : 'default'
+  // Overriding just --card left every descendant that reads
+  // --foreground/--muted/--border-subtle/--card-hover (JobCard,
+  // LinkedArtifact, EmptyCell, the always-on band) resolving those against
+  // the ACTIVE theme's defaults instead of "readable on a dark card" — in
+  // light theme that's near-black text on a near-black card (PRP 28 Part 1).
+  // Scoping the full set here fixes every consumer at once with no changes
+  // to their JSX, the same way LaneRail's own `ink` prop already handles the
+  // rail column. Card/hover/active are lighter mixes of the same department
+  // hue as the row itself, for a coherent depth stack (PRP 28 Part 2).
+  const laneOverride = lane.autonomy === 'manual'
     ? {
-        '--card': '#232329',
-        '--card-hover': '#2a2a32',
-        '--card-active': '#303038',
-        '--foreground': 'var(--autonomy-lane-3-ink)',
+        '--card': 'color-mix(in srgb, var(--active-dept-color, var(--dept-operations)) 32%, black)',
+        '--card-hover': 'color-mix(in srgb, var(--active-dept-color, var(--dept-operations)) 26%, black)',
+        '--card-active': 'color-mix(in srgb, var(--active-dept-color, var(--dept-operations)) 36%, black)',
+        '--foreground': 'var(--autonomy-tier-dark-ink)',
         '--muted': '#a1a1aa',
         '--border-subtle': 'rgba(255, 255, 255, 0.08)',
       } as React.CSSProperties
@@ -52,7 +51,7 @@ export function LaneRow({ lane, stateByJobId, openJobId, onToggle, onOpenDrawer,
       style={{
         display: 'grid',
         gridTemplateColumns: '11.75rem repeat(4, minmax(0, 1fr))',
-        background: LANE_VAR[lane.autonomy],
+        background: LANE_TIER_VAR[lane.autonomy],
         ...laneOverride,
       }}
       aria-label={lane.autonomy}
