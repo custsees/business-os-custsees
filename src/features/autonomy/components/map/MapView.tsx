@@ -21,7 +21,7 @@ export function MapView() {
   const containerRef = useRef<HTMLDivElement>(null)
   const engine = useMapEngine(departments.length, containerRef)
   const { job: selectedJobId, setParams } = useAutonomyParams()
-  const { stateByJobId, canEdit, setStatus, setNotes, setLink, clearLink } = useAutonomyState()
+  const { stateByJobId, canEdit, setStatus, setNotes, setLink, clearLink, build } = useAutonomyState()
 
   const drawerJob = selectedJobId ? catalog.getJob(selectedJobId, locale) : null
   const drawerDept = drawerJob ? departments.find(d => d.id === drawerJob.department) : null
@@ -177,6 +177,9 @@ export function MapView() {
             onClearLink={async () => {
               await clearLink(drawerJob.id)
               toast.success(t('common.toast.deleted'))
+            }}
+            onBuild={async (opts) => {
+              await build(drawerJob.id, opts)
             }}
           />
         </div>

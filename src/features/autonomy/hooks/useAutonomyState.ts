@@ -23,6 +23,9 @@ interface UseAutonomyStateResult {
   setNotes: (jobId: string, notes: string | null) => Promise<AutonomyJobState>
   setLink: (jobId: string, link: { kind: AutonomyLinkedKind; ref: string; label: string }) => Promise<AutonomyJobState>
   clearLink: (jobId: string) => Promise<AutonomyJobState>
+  /** autonomy-build-job-handoff PRP 02 — one PATCH that raises status (or
+   * leaves it alone) and find-or-creates the job's project server-side. */
+  build: (jobId: string, opts: { status?: AutonomyStatus }) => Promise<AutonomyJobState>
   refresh: () => Promise<void>
 }
 
@@ -96,10 +99,20 @@ export function useAutonomyState(): UseAutonomyStateResult {
   )
   const clearLink = useCallback((jobId: string) => patch(jobId, { unlink: true }), [patch])
 
+  const build = useCallback(
+    (jobId: string, opts: { status?: AutonomyStatus }) =>
+      patch(jobId, {
+        ...(opts.status ? { status: opts.status } : {}),
+        ensureProject: true,
+        locale,
+      }),
+    [patch, locale],
+  )
+
   const progress = useMemo(
     () => (loading ? null : computeProgress(catalog, locale, stateByJobId)),
     [loading, catalog, locale, stateByJobId],
   )
 
-  return { stateByJobId, progress, loading, error, canEdit, setStatus, setNotes, setLink, clearLink, refresh }
+  return { stateByJobId, progress, loading, error, canEdit, setStatus, setNotes, setLink, clearLink, build, refresh }
 }
