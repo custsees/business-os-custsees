@@ -1,11 +1,23 @@
 # PRP 02: The tour engine — spotlight, coach marks, store, anchor integrity
 
 > **Epic:** Guided Tour (`guided-tour`)
-> **Status:** 📝 Not started
+> **Status:** ✅ Implemented (2026-08-07, PR TBD) — typecheck/test/i18n:lint/
+> build all green; the anchor-integrity test was verified to actually fail
+> (temporarily renamed a `data-tour` attribute, confirmed both assertions
+> broke, reverted). The manual browser pass in the Verification Plan is
+> still open, per the epic's standing verification-gap note.
 > **Dependencies:** 01 (the `guide` module gates the engine too; journey cards
 > are where tours launch from)
 > **Ships:** the machinery, plus one throwaway smoke journey so this PRP is
 > verifiable standalone
+
+**Implementation note:** the store's `TourState` interface grew one member
+beyond the PRP's own sketch — `resume(id, stepIndex, steps)`, distinct from
+`start`. Reading `sessionStorage` at module scope (as the original sketch
+implied) would make the store's initial state differ between SSR (always
+null) and the client's first render (possibly restored), a hydration
+mismatch. `resume` is called from a post-mount effect in `TourHost`
+instead, so the first client render always matches the server.
 
 ---
 

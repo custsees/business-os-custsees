@@ -2031,6 +2031,9 @@
       "subtitle": "From a department to a live process, step by step.",
       "hint": "Select any step to learn what it means"
     },
+    "debug": {
+      "startSmokeTour": "Debug: start smoke tour"
+    },
     "concepts": {
       "viewSurface": "See it in the app",
       "notThisLabel": "Not to be confused with",
@@ -2116,6 +2119,34 @@
         "name": "Read the map",
         "summary": "Explore the business's automation status, department by department.",
         "duration": "About 2 minutes"
+      }
+    },
+    "tour": {
+      "next": "Next",
+      "back": "Back",
+      "finish": "Finish",
+      "skip": "Skip",
+      "progress": "{current} of {total}",
+      "closeAria": "Close tour",
+      "handoffCta": "Or just ask the agent"
+    },
+    "tours": {
+      "__smoke": {
+        "name": "Smoke test tour",
+        "steps": {
+          "sidebar-chat": {
+            "title": "This is Chat",
+            "body": "This is where you talk to your agent. This step proves the tour can spotlight a real sidebar element."
+          },
+          "intro": {
+            "title": "An unanchored card",
+            "body": "This step points at nothing — it proves the centered card used when there's no specific element to highlight."
+          },
+          "sidebar-guide": {
+            "title": "And this is Guide",
+            "body": "Click here to continue — this step proves the route change and click-to-advance together."
+          }
+        }
       }
     }
   },

@@ -2031,6 +2031,9 @@
       "subtitle": "De un departamento a un proceso en vivo, paso por paso.",
       "hint": "Selecciona cualquier paso para conocer su significado"
     },
+    "debug": {
+      "startSmokeTour": "Debug: iniciar recorrido de prueba"
+    },
     "concepts": {
       "viewSurface": "Verlo en la app",
       "notThisLabel": "No confundir con",
@@ -2116,6 +2119,34 @@
         "name": "Lee el mapa",
         "summary": "Explora el estado de automatización del negocio, departamento por departamento.",
         "duration": "Unos 2 minutos"
+      }
+    },
+    "tour": {
+      "next": "Siguiente",
+      "back": "Atrás",
+      "finish": "Terminar",
+      "skip": "Saltar",
+      "progress": "{current} de {total}",
+      "closeAria": "Cerrar recorrido",
+      "handoffCta": "O simplemente pídeselo al agente"
+    },
+    "tours": {
+      "__smoke": {
+        "name": "Recorrido de prueba",
+        "steps": {
+          "sidebar-chat": {
+            "title": "Este es el Chat",
+            "body": "Aquí hablas con tu agente. Este paso prueba que el recorrido puede señalar un elemento real de la barra lateral."
+          },
+          "intro": {
+            "title": "Una tarjeta sin anclar",
+            "body": "Este paso no señala nada — prueba la tarjeta centrada que se usa cuando no hay un elemento específico que destacar."
+          },
+          "sidebar-guide": {
+            "title": "Y esta es la Guía",
+            "body": "Haz clic aquí para continuar — este paso prueba el cambio de página y el avance al hacer clic en el elemento real."
+          }
+        }
       }
     }
   },
