@@ -251,10 +251,15 @@
      (--card-hover is even slightly LIGHTER, a hover-affordance choice that
      breaks a "progressively darker" reading). These three are chosen to be
      monotonically darker so the encoding relationship (§4/§6) survives in
-     both themes, not just light. */
+     both themes, not just light.
+     --autonomy-lane-3 must also stay perceptibly lighter than --background
+     (#09090b) — PRP 28: at the original #0a0a0c it was one hex step from
+     the page background, so the "Fully autonomous" lane's own section had
+     no visible boundary and read as an empty black void instead of a
+     distinct row. */
   --autonomy-lane-1: #232329;
   --autonomy-lane-2: #18181c;
-  --autonomy-lane-3: #0a0a0c;
+  --autonomy-lane-3: #121216;
   --autonomy-lane-3-ink: #fafafa;
 }
 

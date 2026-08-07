@@ -27,8 +27,23 @@ export function LaneRow({ lane, stateByJobId, openJobId, onToggle, onOpenDrawer,
   const hasBand = lane.autonomy === 'manual' && lane.alwaysOnJobs.length > 0
   const totalCount = lane.alwaysOnJobs.length + lane.cells.reduce((n, c) => n + c.jobs.length, 0)
   const ink = lane.autonomy === 'autonomous' ? 'inverted' : 'default'
-  const cardOverride = lane.autonomy === 'autonomous'
-    ? { '--card': '#232329' } as React.CSSProperties
+  // The autonomous lane is deliberately dark in both themes (PRP 05,
+  // "darkness = machine ownership"), but overriding just --card left every
+  // descendant that reads --foreground/--muted/--border-subtle/--card-hover
+  // (JobCard, LinkedArtifact, EmptyCell) resolving those against the ACTIVE
+  // theme's defaults instead of "readable on a dark card" — in light theme
+  // that's near-black text on a near-black card (PRP 28). Scoping the full
+  // set here fixes every consumer at once with no changes to their JSX,
+  // the same way LaneRail's own `ink` prop already handles the rail column.
+  const laneOverride = lane.autonomy === 'autonomous'
+    ? {
+        '--card': '#232329',
+        '--card-hover': '#2a2a32',
+        '--card-active': '#303038',
+        '--foreground': 'var(--autonomy-lane-3-ink)',
+        '--muted': '#a1a1aa',
+        '--border-subtle': 'rgba(255, 255, 255, 0.08)',
+      } as React.CSSProperties
     : undefined
 
   return (
@@ -38,7 +53,7 @@ export function LaneRow({ lane, stateByJobId, openJobId, onToggle, onOpenDrawer,
         display: 'grid',
         gridTemplateColumns: '11.75rem repeat(4, minmax(0, 1fr))',
         background: LANE_VAR[lane.autonomy],
-        ...cardOverride,
+        ...laneOverride,
       }}
       aria-label={lane.autonomy}
     >
