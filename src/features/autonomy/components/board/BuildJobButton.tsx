@@ -1,17 +1,17 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { useLocale } from 'next-intl'
 import { PlayIcon, Loader2Icon } from 'lucide-react'
 import { useAutonomyState } from '../../hooks/useAutonomyState'
 import { useProjects } from '@/features/projects/hooks/useProjects'
+import { useAskAgent } from '@/shared/hooks/useAskAgent'
 import { buildJobBrief } from '../../lib/job-brief'
 import type { Job } from '../../data'
 
 export function BuildJobButton({ job }: { job: Job }) {
   const [loading, setLoading] = useState(false)
-  const router = useRouter()
+  const askAgent = useAskAgent()
   const locale = useLocale() as 'es' | 'en'
   const { refresh: refreshAutonomyState } = useAutonomyState()
   const { create, projects } = useProjects()
@@ -40,9 +40,7 @@ export function BuildJobButton({ job }: { job: Job }) {
 
       await refreshAutonomyState()
 
-      const brief = buildJobBrief(job, locale)
-      const encoded = encodeURIComponent(brief)
-      router.push(`/chat?prefill=${encoded}`)
+      askAgent(buildJobBrief(job, locale))
     } finally {
       setLoading(false)
     }
