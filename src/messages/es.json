@@ -648,7 +648,6 @@
       "newTaskPrompt": "Crea una tarea: ",
       "title": "Abre el chat con el draft listo; tú lo completas y lo mandas.",
       "label": "Pedir al agente",
-      "aboutTaskPrompt": "Sobre la tarea #{taskId} \"{title}\": ",
       "editTitle": "Editar esta tarea = pedírselo al agente (abre el chat con el contexto listo)"
     },
     "hideBacklog": "Hide Backlog",
@@ -1410,7 +1409,12 @@
       "close": "Cerrar",
       "updateFailed": "No se pudo guardar el cambio",
       "projectStats": "Proyecto: {name} ({count} tareas abiertas)",
-      "viewProject": "Ver proyecto"
+      "viewProject": "Ver proyecto",
+      "readyBadge": "Todas las tareas listas — puede pasar a activo",
+      "readyTitle": "{count, plural, one {# tarea está lista} other {Las # tareas están listas}}",
+      "readyPrompt": "¿Marcar este job como activo?",
+      "linkEvidence": "Vincular evidencia",
+      "notYet": "Todavía no"
     },
     "build": {
       "cta": "Construir este job",

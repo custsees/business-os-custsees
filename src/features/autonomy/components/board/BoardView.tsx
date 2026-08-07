@@ -8,6 +8,8 @@ import { buildBoardModel } from '../../lib/board-model'
 import { departmentColorVar } from '../../lib/department-color'
 import { useAutonomyParams } from '../../hooks/useAutonomyParams'
 import { useAutonomyState, type AutonomyLinkedKind } from '../../hooks/useAutonomyState'
+import { useProjects } from '@/features/projects/hooks/useProjects'
+import { isReadyToGoLive } from '../../lib/job-readiness'
 import { DepartmentTabs } from './DepartmentTabs'
 import { Headline } from './Headline'
 import { Legend } from './Legend'
@@ -35,6 +37,11 @@ export function BoardView() {
   const [query, setQuery] = useState('')
   const [openJobId, setOpenJobId] = useState<string | null>(null)
   const { stateByJobId, canEdit, setStatus, setNotes, setLink, clearLink, build } = useAutonomyState()
+  // Mounted ONCE here and passed down to JobDrawer as a prop rather than each
+  // consumer calling the hook: useProjects opens its own Supabase realtime
+  // channel per call, so a second instance in the drawer would mean two live
+  // channels whenever it's open (autonomy-task-loop-closure Decision 5).
+  const { projects } = useProjects()
 
   // Reset the accordion when switching departments — an open card from a
   // different board makes no sense once the grid underneath it changes.
@@ -53,6 +60,23 @@ export function BoardView() {
     )
     return new Set(jobs.filter((j) => !matching.has(j.id)).map((j) => j.id))
   }, [catalog, query, activeDeptId, locale])
+
+  // Jobs whose project has delivered work with nothing left open — surfaced
+  // as a card badge so "which jobs are ready?" is answerable by scanning the
+  // board instead of opening every drawer. Threaded down the same way
+  // `dimmedIds` already is.
+  const readyJobIds = useMemo(() => {
+    const ready = new Set<string>()
+    for (const [jobId, s] of stateByJobId) {
+      if (!s.projectId) continue
+      const p = projects.find((x) => x.id === s.projectId)
+      if (!p) continue
+      if (isReadyToGoLive({ open: p.open_task_count, total: p.total_task_count }, s.status)) {
+        ready.add(jobId)
+      }
+    }
+    return ready
+  }, [stateByJobId, projects])
 
   // Deep link: ?job= restores the drawer, degrading silently if the id is
   // stale (reference §5.3 — a bad bookmark should land on the board).
@@ -152,6 +176,7 @@ export function BoardView() {
           onOpenDrawer={openDrawer}
           locale={locale}
           dimmedIds={dimmedIds}
+          readyJobIds={readyJobIds}
         />
       ))}
 
@@ -167,6 +192,7 @@ export function BoardView() {
           onSetLink={handleSetLink}
           onClearLink={handleClearLink}
           onBuild={handleBuild}
+          projects={projects}
         />
       )}
     </div>

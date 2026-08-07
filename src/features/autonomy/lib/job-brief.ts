@@ -22,9 +22,13 @@ export function buildJobBrief(job: Job, locale: 'es' | 'en', existing?: Existing
   const blueprintLabel = isEs ? 'Blueprint:' : 'Blueprint:'
   const projectLabel = isEs ? 'Proyecto donde archivar las tareas:' : 'Project to file tasks under:'
   const askLabel = isEs ? 'Qué necesito de ti' : 'What I need from you'
+  // The `Autonomy job:` marker stays ENGLISH in both locales on purpose: it's
+  // a machine-readable stamp that makes a filed task self-describing wherever
+  // it's later read, not display copy. Anything keying on it must not have to
+  // match two spellings (autonomy-task-loop-closure PRP 01).
   const askBody = isEs
-    ? `Divide este job en tareas concretas y accionables, y archívalas bajo el proyecto «${job.name}» usando la herramienta \`create_task\` con \`project: "${job.name}"\`. Si alguna parte del alcance no está clara, pregúntame antes de crearlas.`
-    : `Break this job into concrete, actionable tasks and file them under the project "${job.name}" using the \`create_task\` tool with \`project: "${job.name}"\`. If any part of the scope is unclear, ask me before creating them.`
+    ? `Divide este job en tareas concretas y accionables, y archívalas bajo el proyecto «${job.name}» usando la herramienta \`create_task\` con \`project: "${job.name}"\`. Empieza la descripción de cada tarea con la línea \`Autonomy job: ${job.name}\` para que la tarea se explique sola después. Si alguna parte del alcance no está clara, pregúntame antes de crearlas.`
+    : `Break this job into concrete, actionable tasks and file them under the project "${job.name}" using the \`create_task\` tool with \`project: "${job.name}"\`. Start each task's description with the line \`Autonomy job: ${job.name}\` so the task is self-describing later. If any part of the scope is unclear, ask me before creating them.`
 
   let brief = `# ${title}
 

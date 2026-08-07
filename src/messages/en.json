@@ -648,7 +648,6 @@
       "newTaskPrompt": "Create a task: ",
       "title": "Opens the chat with the draft ready; you complete it and send it.",
       "label": "Ask the agent",
-      "aboutTaskPrompt": "About task #{taskId} \"{title}\": ",
       "editTitle": "Editing this task = asking the agent (opens the chat with the context ready)"
     },
     "hideBacklog": "Hide Backlog",
@@ -1410,7 +1409,12 @@
       "close": "Close",
       "updateFailed": "Could not save the change",
       "projectStats": "Project: {name} ({count} open tasks)",
-      "viewProject": "View project"
+      "viewProject": "View project",
+      "readyBadge": "All tasks done — ready to go live",
+      "readyTitle": "{count, plural, one {# task is done} other {All # tasks are done}}",
+      "readyPrompt": "Ready to mark this job live?",
+      "linkEvidence": "Link evidence",
+      "notYet": "Not yet"
     },
     "build": {
       "cta": "Build this job",
