@@ -648,7 +648,6 @@
       "newTaskPrompt": "Create a task: ",
       "title": "Opens the chat with the draft ready; you complete it and send it.",
       "label": "Ask the agent",
-      "aboutTaskPrompt": "About task #{taskId} \"{title}\": ",
       "editTitle": "Editing this task = asking the agent (opens the chat with the context ready)"
     },
     "hideBacklog": "Hide Backlog",

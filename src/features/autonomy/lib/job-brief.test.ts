@@ -44,6 +44,16 @@ describe('buildJobBrief', () => {
     const en = catalog.getJob(es.id, 'en')!
     expect(buildJobBrief(es, 'es')).not.toEqual(buildJobBrief(en, 'en'))
   })
+
+  it('instructs the agent to stamp each task, with the SAME marker in both locales', () => {
+    // The marker is machine-readable, not display copy — a future feature
+    // keying on it must not have to match two spellings
+    // (autonomy-task-loop-closure PRP 01).
+    const job = catalog.getJobs('en', { presentation: 'staged' })[0]
+    const jobEs = catalog.getJob(job.id, 'es')!
+    expect(buildJobBrief(job, 'en')).toContain(`Autonomy job: ${job.name}`)
+    expect(buildJobBrief(jobEs, 'es')).toContain(`Autonomy job: ${jobEs.name}`)
+  })
 })
 
 describe('buildJobBrief — re-brief guard', () => {
