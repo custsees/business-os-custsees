@@ -64,8 +64,10 @@ const DEFAULTS: Record<ModuleId, Omit<ModuleState, 'moduleId'>> = {
   // and the installation that most needs it is precisely the one nobody has
   // configured yet. A client who doesn't want tours turns it off; the
   // opposite default would mean the feature never appears for its own
-  // audience.
-  guide: { enabled: true, mode: null, settings: {} },
+  // audience. `autoStart` (PRP 04) is separate from `enabled`: an
+  // installation can keep /guide available as a reference while never
+  // proactively offering it to a new user.
+  guide: { enabled: true, mode: null, settings: { autoStart: true } },
 }
 
 export const MODULE_IDS = Object.keys(DEFAULTS) as ModuleId[]
@@ -178,4 +180,16 @@ export function isFinanceMode(value: unknown): value is FinanceMode {
 
 export function isAutonomyMode(value: unknown): value is AutonomyMode {
   return typeof value === 'string' && (AUTONOMY_MODES as readonly string[]).includes(value)
+}
+
+/**
+ * Whether a brand-new user is offered the intro tour unprompted (guided-tour
+ * epic, PRP 04). Separate from the module's `enabled`: an installation can
+ * keep /guide available as a reference while never interrupting anyone.
+ * `!== false` rather than `=== true`: an installation whose row predates
+ * this field must not silently lose the behavior.
+ */
+export async function getGuideAutoStart(): Promise<boolean> {
+  const { settings } = await getModuleState('guide')
+  return settings.autoStart !== false
 }

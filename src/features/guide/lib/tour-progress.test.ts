@@ -83,4 +83,37 @@ describe('createTourProgressStore', () => {
     await expect(store.markComplete('__smoke' as TourId)).resolves.toBeUndefined()
     await expect(store.reset()).resolves.toBeUndefined()
   })
+
+  it('enabled() defaults to true when nothing is stored — opt-out, not opt-in', async () => {
+    const { store } = makeStore()
+    expect(await store.enabled()).toBe(true)
+  })
+
+  it('setEnabled persists across reads', async () => {
+    const { store } = makeStore()
+    await store.setEnabled(false)
+    expect(await store.enabled()).toBe(false)
+    await store.setEnabled(true)
+    expect(await store.enabled()).toBe(true)
+  })
+
+  it('reset() does not touch the enabled preference', async () => {
+    const { store } = makeStore()
+    await store.setEnabled(false)
+    await store.markComplete('__smoke')
+    await store.reset()
+    expect(await store.completed()).toEqual([])
+    expect(await store.enabled()).toBe(false)
+  })
+
+  it('setEnabled survives a storage that throws', async () => {
+    const throwing = {
+      getItem(): string | null { throw new Error('private mode') },
+      setItem(): void { throw new Error('private mode') },
+      removeItem(): void { throw new Error('private mode') },
+    }
+    const store = createTourProgressStore(() => throwing)
+    await expect(store.setEnabled(false)).resolves.toBeUndefined()
+    await expect(store.enabled()).resolves.toBe(true)
+  })
 })

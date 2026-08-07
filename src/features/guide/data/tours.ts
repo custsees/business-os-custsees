@@ -115,6 +115,13 @@ export function getTour(id: TourId): TourDef | undefined {
   return TOURS.find((tour) => tour.id === id)
 }
 
+/** Type guard for untrusted input — the `?tour=` deep link (PRP 04) reads a
+ * plain string off the URL, which needs narrowing before it can be passed
+ * anywhere that expects a real TourId. */
+export function isTourId(id: string): id is TourId {
+  return TOURS.some((tour) => tour.id === id)
+}
+
 /** Which i18n keys under `guide.tours.<tourId>.handoff.*` back the
  * prefilled-draft CTAs a `handoff: true` tour's last step renders
  * (decision 10) — see HandoffChips.tsx. Static, short, zero-interpolation

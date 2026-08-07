@@ -1,11 +1,19 @@
 import type { TourId } from '../types/tour'
 
 const STORAGE_KEY = 'mc_tourProgress'
+// Separate key (PRP 04): completion history and the per-user on/off switch
+// are different concerns with different lifetimes — Reset progress must not
+// silently flip this back on, and turning tours off must not erase what was
+// already completed.
+const PREFS_KEY = 'mc_tourPrefs'
 
 export interface TourProgressStore {
   completed(): Promise<TourId[]>
   markComplete(id: TourId): Promise<void>
   reset(): Promise<void>
+  /** Per-user "show guided tours" toggle. Absent ⇒ true (opt-out, not opt-in). */
+  enabled(): Promise<boolean>
+  setEnabled(value: boolean): Promise<void>
 }
 
 type MinimalStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
@@ -47,6 +55,21 @@ export function createTourProgressStore(getStorage: () => MinimalStorage): TourP
     reset: async () => {
       try {
         getStorage().removeItem(STORAGE_KEY)
+      } catch {
+        /* Safari private mode */
+      }
+    },
+    enabled: async () => {
+      try {
+        const raw = getStorage().getItem(PREFS_KEY)
+        return raw !== '0'
+      } catch {
+        return true
+      }
+    },
+    setEnabled: async (value) => {
+      try {
+        getStorage().setItem(PREFS_KEY, value ? '1' : '0')
       } catch {
         /* Safari private mode */
       }

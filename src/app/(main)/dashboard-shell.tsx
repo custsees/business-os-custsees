@@ -15,6 +15,7 @@ import { KeepAliveRouter } from '@/shared/components/KeepAliveRouter'
 import { RuntimeStatusPill } from '@/shared/components/RuntimeStatusPill'
 import { ZoomController } from '@/shared/components/ZoomController'
 import { TourHost } from '@/features/guide/components/tour/TourHost'
+import { TourAutoOffer } from '@/features/guide/components/tour/TourAutoOffer'
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const { leftSidebarOpen, closeLeftSidebar, toggleLeftSidebar, drawFullscreen } = useLayoutStore()
@@ -287,6 +288,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <SearchDialog />
           <KeyboardShortcutsHelp isOpen={helpOpen} onClose={() => setHelpOpen(false)} />
           <TourHost />
+          <TourAutoOffer />
         </>
       )}
     </div>

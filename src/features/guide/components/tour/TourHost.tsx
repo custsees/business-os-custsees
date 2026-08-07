@@ -10,6 +10,7 @@ import { getTour } from '../../data/tours'
 import { visibleSteps, type TourContext } from '../../lib/step-gating'
 import { localTourProgress } from '../../lib/tour-progress'
 import { useAnchorRect } from '../../hooks/useAnchorRect'
+import { useTourParam } from '../../hooks/useTourParam'
 import { Spotlight } from './Spotlight'
 import { CoachMark } from './CoachMark'
 import { TourCardStack } from './TourCardStack'
@@ -57,6 +58,12 @@ export function TourHost() {
     // would fight a tour already in progress.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // Declared AFTER the resume effect above: React runs effects in
+  // declaration order, so an explicit `?tour=` link always wins over
+  // whatever a paused sessionStorage tour would have restored — the
+  // explicit request is the one that should survive.
+  useTourParam()
 
   const shown = useMemo(() => visibleSteps(rawSteps, ctx), [rawSteps, ctx])
   const step = rawSteps[stepIndex] ?? null

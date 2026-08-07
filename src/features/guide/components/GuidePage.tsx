@@ -6,7 +6,6 @@ import type { ConceptId } from '../data/concepts'
 import { ConceptMap } from './ConceptMap'
 import { DefinitionPanel } from './DefinitionPanel'
 import { JourneyGrid } from './JourneyGrid'
-import { useStartTour } from '../hooks/useStartTour'
 
 /** /guide's landing page (guided-tour epic, PRP 01). Standalone-valuable on
  * its own — zero tour machinery lives here, that's PRP 02 onward. Two
@@ -15,27 +14,12 @@ import { useStartTour } from '../hooks/useStartTour'
 export function GuidePage() {
   const t = useTranslations('guide')
   const [selected, setSelected] = useState<ConceptId | null>(null)
-  const startTour = useStartTour()
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 md:px-6 md:py-8">
-      <header className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-semibold tracking-[-0.01em] text-foreground">{t('title')}</h1>
-          <p className="mt-1 text-sm text-muted">{t('subtitle')}</p>
-        </div>
-        {/* Dev-only scaffolding (guided-tour epic, PRP 02) so the tour
-            engine is reachable before PRP 04 builds ?tour=__smoke — delete
-            this button (and __smoke itself) once PRP 04/05 land. */}
-        {process.env.NODE_ENV !== 'production' && (
-          <button
-            type="button"
-            onClick={() => startTour('__smoke')}
-            className="btn-ghost shrink-0 text-[11px]"
-          >
-            {t('debug.startSmokeTour')}
-          </button>
-        )}
+      <header>
+        <h1 className="text-lg font-semibold tracking-[-0.01em] text-foreground">{t('title')}</h1>
+        <p className="mt-1 text-sm text-muted">{t('subtitle')}</p>
       </header>
 
       <section className="mt-6">

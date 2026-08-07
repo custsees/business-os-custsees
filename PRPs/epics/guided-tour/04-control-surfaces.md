@@ -1,10 +1,43 @@
 # PRP 04: Control surfaces — Settings, sidebar, auto-start, `?tour=`
 
 > **Epic:** Guided Tour (`guided-tour`)
-> **Status:** 📝 Not started
+> **Status:** ✅ Implemented (2026-08-07, PR TBD) — typecheck/test/i18n:lint/
+> build all green. The manual browser pass in the Verification Plan is
+> still open, per the epic's standing verification-gap note.
 > **Dependencies:** 01 (module), 02 (engine + progress store), 03 (real
 > journeys — auto-start is pointless before there is content worth starting)
 > **Ships:** every way a human or an agent turns this on, off, or replays it
+
+**Implementation notes:**
+
+1. **RuntimeStatusPill is fixed top-right, not bottom** (`top-[calc(env(
+   safe-area-inset-top,0px)+0.375rem)]`, verified directly) — this PRP's
+   own text assumed bottom ("anchored bottom-right above
+   RuntimeStatusPill"). `TourAutoOffer` sits at plain `fixed bottom-4
+   right-4`; there is no actual collision to design around.
+2. **The auto-offer's "Start" button launches `talk-to-your-agent`, not
+   the flagship `automate-a-job`.** The latter requires the `autonomy`
+   module, which is off by default on every fresh install
+   (`src/lib/modules.ts`) — offering it here would immediately refuse to
+   start (zero visible steps, `useStartTour`'s own toast) on exactly the
+   unconfigured install this first-run offer targets. `talk-to-your-agent`
+   has no module prerequisite.
+3. **The per-user "Show guided tours" toggle gates only the unprompted
+   offer** (`TourAutoOffer`), not `useStartTour`/journey cards/Settings
+   Replay/the keyboard-shortcuts panel. The PRP's own text was ambiguous
+   ("no coach marks" could be read either way); gating manual launches too
+   would make `/guide`'s own journey cards visible-but-non-functional
+   whenever the toggle is off, which reads as broken rather than "off."
+   Decision: "off" means "stop interrupting me," consistent with the same
+   framing already used for `?tour=` in §4.
+4. **`mc_tourPrefs` is a separate localStorage key from `mc_tourProgress`**
+   (both inside `tour-progress.ts`) — Reset progress must not silently
+   flip the per-user toggle back on, and turning tours off must not erase
+   completion history.
+5. Two i18n keys beyond the PRP's own ~30-key estimate: `guide.settings.
+   resetHint` (a one-line explainer next to the Reset button) and `guide.
+   settings.resetDone` (the success toast) — both natural companions to
+   `resetProgress`/`resetConfirm*` that the original list didn't itemize.
 
 ---
 

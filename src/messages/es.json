@@ -2017,6 +2017,8 @@
       },
       "fieldBaseCurrency": "Moneda base",
       "fieldBaseCurrencyHint": "La moneda en la que se calculan todos los totales, no solo cómo se muestran.",
+      "fieldAutoStart": "Ofrecer recorrido al primer ingreso",
+      "fieldAutoStartHint": "Muestra una invitación descartable la primera vez que alguien nuevo usa la app — nunca se abre sin avisar.",
       "confirmDisableTitle": "¿Apagar este módulo?",
       "confirmDisableBody": "{module} desaparecerá del menú, su página redirigirá y su API dejará de responder. No se borra nada: al volver a encenderlo todo regresa.",
       "confirmCurrencyTitle": "¿Cambiar la moneda base?",
@@ -2030,9 +2032,6 @@
       "title": "El mapa de conceptos",
       "subtitle": "De un departamento a un proceso en vivo, paso por paso.",
       "hint": "Selecciona cualquier paso para conocer su significado"
-    },
-    "debug": {
-      "startSmokeTour": "Debug: iniciar recorrido de prueba"
     },
     "concepts": {
       "viewSurface": "Verlo en la app",
@@ -2130,6 +2129,30 @@
       "closeAria": "Cerrar recorrido",
       "handoffCta": "O simplemente pídeselo al agente",
       "unavailable": "Este recorrido no está disponible ahora mismo — revisa que el módulo correspondiente esté activo en Configuración → Módulos."
+    },
+    "shortcuts": {
+      "toursGroup": "Recorridos guiados"
+    },
+    "autoStart": {
+      "title": "¿Nuevo por aquí?",
+      "body": "Un recorrido de unos 3 minutos te muestra cómo hablar con tu agente.",
+      "start": "Empezar",
+      "dismiss": "Ahora no"
+    },
+    "settings": {
+      "title": "Recorridos guiados",
+      "subtitle": "Actívalos o desactívalos para ti, repite uno o reinicia tu progreso.",
+      "showTours": "Mostrar recorridos guiados",
+      "showToursHint": "Apagarlo solo detiene la oferta automática al inicio — sigues pudiendo iniciar cualquier recorrido desde una tarjeta aquí o en Configuración.",
+      "replay": "Repetir un recorrido",
+      "replayPlaceholder": "Elige un recorrido…",
+      "replayCta": "Iniciar",
+      "noneAvailable": "Ningún recorrido está disponible ahora mismo.",
+      "resetHint": "Borra el registro de recorridos completados — no borra ningún dato del negocio.",
+      "resetProgress": "Reiniciar progreso",
+      "resetConfirmTitle": "¿Reiniciar el progreso de los recorridos?",
+      "resetConfirmBody": "Se olvida qué recorridos ya completaste. La próxima vez que abras la app, podrías volver a ver la oferta de bienvenida.",
+      "resetDone": "Progreso de recorridos reiniciado"
     },
     "tours": {
       "__smoke": {

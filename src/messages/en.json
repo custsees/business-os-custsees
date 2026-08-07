@@ -2017,6 +2017,8 @@
       },
       "fieldBaseCurrency": "Base currency",
       "fieldBaseCurrencyHint": "The currency every total is calculated in — not just how amounts are displayed.",
+      "fieldAutoStart": "Offer a tour on first visit",
+      "fieldAutoStartHint": "Shows a dismissible prompt the first time someone new uses the app — it never opens without asking.",
       "confirmDisableTitle": "Turn off this module?",
       "confirmDisableBody": "{module} will disappear from the sidebar, its page will redirect and its API will stop responding. Nothing is deleted — turning it back on restores everything.",
       "confirmCurrencyTitle": "Change the base currency?",
@@ -2030,9 +2032,6 @@
       "title": "The concept map",
       "subtitle": "From a department to a live process, step by step.",
       "hint": "Select any step to learn what it means"
-    },
-    "debug": {
-      "startSmokeTour": "Debug: start smoke tour"
     },
     "concepts": {
       "viewSurface": "See it in the app",
@@ -2130,6 +2129,30 @@
       "closeAria": "Close tour",
       "handoffCta": "Or just ask the agent",
       "unavailable": "This tour isn't available right now — check that its module is on in Settings → Modules."
+    },
+    "shortcuts": {
+      "toursGroup": "Guided tours"
+    },
+    "autoStart": {
+      "title": "New here?",
+      "body": "A roughly 3-minute tour shows you how to talk to your agent.",
+      "start": "Start",
+      "dismiss": "Not now"
+    },
+    "settings": {
+      "title": "Guided tours",
+      "subtitle": "Turn them on or off for yourself, replay one, or reset your progress.",
+      "showTours": "Show guided tours",
+      "showToursHint": "Turning this off only stops the unprompted first-run offer — you can still start any tour from a card here or from Settings.",
+      "replay": "Replay a tour",
+      "replayPlaceholder": "Choose a tour…",
+      "replayCta": "Start",
+      "noneAvailable": "No tour is available right now.",
+      "resetHint": "Clears the record of completed tours — no business data is touched.",
+      "resetProgress": "Reset progress",
+      "resetConfirmTitle": "Reset tour progress?",
+      "resetConfirmBody": "This forgets which tours you've already completed. The next time you open the app, you may see the welcome offer again.",
+      "resetDone": "Tour progress reset"
     },
     "tours": {
       "__smoke": {

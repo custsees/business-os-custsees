@@ -66,7 +66,9 @@ observatory: sessions/conversations/logs/timeline/map/recall/projects, see
 Automations/Credentials — where you configure the fleet, see
 `docs/CAPABILITIES.md`), `/board`, `/calendar`,
 `/autonomia` (board/map/coverage/blueprints — a workflow-automation progress
-board, business or family mode, see `docs/AUTONOMY-MAP.md`), `/draw3` (canvas),
+board, business or family mode, see `docs/AUTONOMY-MAP.md`), `/guide` (the
+concept hub + guided tours that teach how the whole system connects, see
+`docs/GUIDE.md`), `/draw3` (canvas),
 `/segundo-cerebro` (Artificial Brain), `/finanzas`, `/settings`.
 `/command-center` redirects to `/chat?tab=live`; `/ops`, `/cron` and
 `/conversations` are legacy redirects into `/deck` or `/capabilities`
@@ -133,6 +135,7 @@ All server-to-server calls authenticate with `Authorization: Bearer $OPENCLAW_GA
 | Turn a statement PDF into ledger rows | Upload to `POST /api/finanzas/documents`, then work it with the `statement-ingestion` skill: claim + fetch, transcribe to markdown, `update_document`, `import_movements` (ALL of a document's rows in ONE call — the dedup ordinal is scoped to the call). Honest counts come back; report them verbatim — `docs/FINANCES.md` |
 | Remember something past this conversation | `POST /api/cerebro/memory` with `{name, description, type, content, links?}`. Same `name` overwrites, so re-processing refreshes a node instead of duplicating it. `MEMORY_ROOT` unset → 503: say memory was skipped and carry on — `docs/ARTIFICIAL-BRAIN.md` |
 | Check whether a module is even part of this installation | `GET /api/modules`. A disabled module answers **404, not 403**, everywhere — it should look absent, not forbidden |
+| Point someone at a guided tour | Link `/guide?tour=<id>` — works from any route. Ids in `docs/GUIDE.md`. Gating (module/role) is enforced client-side and live; an ineligible or unknown link degrades to the plain page, never a broken overlay — `docs/GUIDE.md` |
 | Draw/edit on the canvas | `POST /api/draw3/<pageId>/ops` with an ops batch (create/update/delete shapes, connectors) using optimistic concurrency via `agent_version` — `docs/CANVAS.md` |
 | Read/store local family events | `POST /api/local-events/agent` with `{action: "query_config" \| "store_events", ...}` — the daily `events-scout` cron/agent uses this; config (URLs, interests, location, kid ages) is set from Capabilities → Integrations — `docs/LOCAL-EVENTS.md` |
 | Push a notification to the human's devices | `POST /api/notifications/send` |
