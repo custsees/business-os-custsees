@@ -34,6 +34,7 @@ export function SkyView({ wheelA, scaleA, onDive }: SkyViewProps) {
   // already-animating value fights it rather than smoothing it.
   return (
     <div
+      data-tour="map.sky"
       className="absolute inset-0 origin-center"
       style={{ transform: `scale(${scaleA})` }}
     >
@@ -49,6 +50,7 @@ export function SkyView({ wheelA, scaleA, onDive }: SkyViewProps) {
           wheelA={wheelA}
           onDive={onDive}
           onSelectJob={(jobId) => setParams({ job: jobId })}
+          isTourAnchor={index === 0}
         />
       ))}
     </div>

@@ -5,7 +5,8 @@ import { createServiceClient } from '@/lib/supabase/service'
 import { getUserRole } from '@/lib/auth-utils'
 import { getModuleState } from '@/lib/modules'
 import { getActiveCatalog } from '@/features/autonomy/data/server'
-import type { AutonomyJobState } from '@/features/autonomy/types'
+import { ensureProjectForName } from '@/features/projects/lib/ensure-project'
+import type { AutonomyJobState, AutonomyLinkedKind } from '@/features/autonomy/types'
 
 /**
  * /api/autonomy/state — per-installation overlay state for the autonomy-map
@@ -51,7 +52,7 @@ interface AutonomyStateRow {
   job_id: string
   status: 'not_started' | 'in_development' | 'live'
   notes: string | null
-  linked_kind: 'skill' | 'agent' | 'cron' | null
+  linked_kind: AutonomyLinkedKind | null
   linked_ref: string | null
   linked_label: string | null
   self_reported: boolean
@@ -105,8 +106,19 @@ const patchSchema = z.object({
   notes: z.string().nullable().optional(),
   selfReported: z.boolean().optional(),
   projectId: z.string().nullable().optional(),
+  /** autonomy-build-job-handoff PRP 02 — server-side find-or-create, keyed on
+   * the row's own project_id. The client never supplies a project NAME: that
+   * is what makes this immune to renames and to the cold-load race. */
+  ensureProject: z.boolean().optional(),
+  /** Locale for the derived project name when ensureProject creates one.
+   * Only affects the FIRST creation — after that project_id makes it
+   * idempotent regardless of who clicks. */
+  locale: z.enum(['es', 'en']).optional(),
   link: z.object({
-    kind: z.enum(['skill', 'agent', 'cron']),
+    // 'tool'/'api' added by agent-blueprint-taxonomy PRP 04, which updated the
+    // migration, the daemon tool and /api/openclaw/action but missed this
+    // route — the browser's own path (autonomy-build-job-handoff F8).
+    kind: z.enum(['skill', 'agent', 'cron', 'tool', 'api']),
     ref: z.string().min(1),
     label: z.string().min(1),
   }).optional(),
@@ -134,7 +146,7 @@ export async function PATCH(request: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ error: 'Invalid body', details: parsed.error.issues }, { status: 400 })
   }
-  const { jobId, status, notes, selfReported, link, unlink, projectId } = parsed.data
+  const { jobId, status, notes, selfReported, link, unlink, projectId, ensureProject, locale } = parsed.data
 
   // Catalog-id validation: the guard that keeps the events table meaningful
   // (PRP 04) — an unknown id is rejected, never silently upserted. Resolved
@@ -142,8 +154,20 @@ export async function PATCH(request: NextRequest) {
   // id is accepted only while family mode is active, and vice versa — this
   // is what makes PRP 05's per-catalog state scoping trustworthy.
   const catalog = await getActiveCatalog()
-  if (!catalog.getJob(jobId)) {
+  const job = catalog.getJob(jobId, locale ?? 'es')
+  if (!job) {
     return NextResponse.json({ error: `Unknown job id: ${jobId}` }, { status: 400 })
+  }
+
+  // F6, server-side: always_on jobs stay human by design (the catalog
+  // validator enforces autonomy:'manual' + blueprint:null on every one of
+  // them). The UI hides the button; this makes it a real rule, not a
+  // cosmetic one.
+  if (ensureProject && job.presentation === 'always_on') {
+    return NextResponse.json(
+      { error: 'Always-on jobs cannot be built — they stay human by design' },
+      { status: 422 },
+    )
   }
 
   const service = createServiceClient()
@@ -157,7 +181,15 @@ export async function PATCH(request: NextRequest) {
   let nextStatus = status ?? existing?.status ?? 'not_started'
   const nextNotes = notes !== undefined ? notes : (existing?.notes ?? null)
   let nextSelfReported = selfReported !== undefined ? selfReported : (existing?.self_reported ?? false)
-  const nextProjectId = projectId !== undefined ? projectId : (existing?.project_id ?? null)
+  let nextProjectId = projectId !== undefined ? projectId : (existing?.project_id ?? null)
+
+  if (ensureProject) {
+    const outcome = await ensureProjectForName(service, job.name, nextProjectId)
+    if (outcome.error) {
+      return NextResponse.json({ error: outcome.error }, { status: 500 })
+    }
+    nextProjectId = outcome.projectId
+  }
 
   let nextLinkedKind = existing?.linked_kind ?? null
   let nextLinkedRef = existing?.linked_ref ?? null

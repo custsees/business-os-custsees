@@ -8,6 +8,7 @@ import { Ambience } from './Ambience'
 import { useAutonomyParams } from '../../hooks/useAutonomyParams'
 import { useAutonomyState } from '../../hooks/useAutonomyState'
 import { JobDrawer } from '../board/JobDrawer'
+import { useProjects } from '@/features/projects/hooks/useProjects'
 import { useToast } from '@/shared/components/toast'
 
 export function MapView() {
@@ -21,7 +22,10 @@ export function MapView() {
   const containerRef = useRef<HTMLDivElement>(null)
   const engine = useMapEngine(departments.length, containerRef)
   const { job: selectedJobId, setParams } = useAutonomyParams()
-  const { stateByJobId, canEdit, setStatus, setNotes, setLink, clearLink } = useAutonomyState()
+  const { stateByJobId, canEdit, setStatus, setNotes, setLink, clearLink, build } = useAutonomyState()
+  // One instance per view — JobDrawer takes it as a prop rather than opening a
+  // second realtime channel of its own (autonomy-task-loop-closure Decision 5).
+  const { projects } = useProjects()
 
   const drawerJob = selectedJobId ? catalog.getJob(selectedJobId, locale) : null
   const drawerDept = drawerJob ? departments.find(d => d.id === drawerJob.department) : null
@@ -61,6 +65,7 @@ export function MapView() {
         {engine.mapState === 'fan' && (
           <button
             type="button"
+            data-tour="map.rise"
             onClick={(e) => {
               e.stopPropagation()
               engine.rise()
@@ -178,6 +183,10 @@ export function MapView() {
               await clearLink(drawerJob.id)
               toast.success(t('common.toast.deleted'))
             }}
+            onBuild={async (opts) => {
+              await build(drawerJob.id, opts)
+            }}
+            projects={projects}
           />
         </div>
       )}

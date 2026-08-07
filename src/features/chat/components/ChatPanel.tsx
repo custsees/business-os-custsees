@@ -1843,6 +1843,7 @@ ${t('composer.statementsAttached', { files: uploaded.join(', ') })}`
           {/* Left zone: toggle */}
           <button
             onClick={toggleChatSessionsPanel}
+            data-tour="chat.sessions-toggle"
             className="icon-btn size-8"
             title={tHeader('conversations')}
           >
@@ -2113,7 +2114,9 @@ ${t('composer.statementsAttached', { files: uploaded.join(', ') })}`
                 </div>
               )}
 
-              <div className="msg-composer flex items-end gap-2.5 px-4 py-2
+              <div
+                data-tour="chat.composer"
+                className="msg-composer flex items-end gap-2.5 px-4 py-2
                 focus-within:border-primary/30
                 transition-all duration-300">
                 {/* Image upload button */}

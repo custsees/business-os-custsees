@@ -1,6 +1,11 @@
 'use client'
 import { useEffect } from 'react'
-import { X } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import { X, Play } from 'lucide-react'
+import { useAuth } from '@/hooks/useAuth'
+import { useModules } from '@/shared/hooks/useModules'
+import { JOURNEYS } from '@/features/guide/data/journeys'
+import { useStartTour } from '@/features/guide/hooks/useStartTour'
 
 interface ShortcutGroup {
   title: string
@@ -45,6 +50,21 @@ interface KeyboardShortcutsHelpProps {
 }
 
 export function KeyboardShortcutsHelp({ isOpen, onClose }: KeyboardShortcutsHelpProps) {
+  // Guided-tour epic PRP 04 — the "manual door" to launching a tour (no
+  // second sidebar icon; this panel is already the house's "how do I use
+  // this thing" surface, already bound to `?`/Cmd+Opt+S). New content only,
+  // through useTranslations — SHORTCUT_GROUPS above stays hardcoded
+  // (allowlisted, pre-existing legacy), but that allowlist entry is not
+  // cover to add MORE hardcoded strings here.
+  const t = useTranslations('guide.shortcuts')
+  const tJourneys = useTranslations('guide.journeys')
+  const { role } = useAuth()
+  const { isEnabled } = useModules()
+  const startTour = useStartTour()
+  const launchableJourneys = JOURNEYS.filter(
+    (j) => j.available && (j.requiresModule === null || isEnabled(j.requiresModule)) && (!j.requiresRole || j.requiresRole.includes(role)),
+  )
+
   useEffect(() => {
     if (!isOpen) return
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -111,6 +131,30 @@ export function KeyboardShortcutsHelp({ isOpen, onClose }: KeyboardShortcutsHelp
                 </div>
               </div>
             ))}
+
+            {launchableJourneys.length > 0 && (
+              <div>
+                <h3 className="text-[10px] uppercase tracking-widest text-muted/80 font-semibold mb-2">
+                  {t('toursGroup')}
+                </h3>
+                <div className="space-y-1.5">
+                  {launchableJourneys.map((journey) => (
+                    <button
+                      key={journey.id}
+                      type="button"
+                      onClick={() => {
+                        onClose()
+                        startTour(journey.id)
+                      }}
+                      className="flex w-full items-center justify-between gap-2 rounded-lg py-1 text-left transition-colors hover:bg-card-hover"
+                    >
+                      <span className="text-xs text-foreground/70">{tJourneys(`${journey.id}.name`)}</span>
+                      <Play size={12} className="shrink-0 text-primary" aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, CheckCircle2 } from 'lucide-react'
 import { getJobIcon } from '../../lib/icon-registry'
 import type { Job } from '../../data'
 import { useCatalog } from '../../data/CatalogProvider'
@@ -23,17 +23,28 @@ interface JobCardProps {
   onToggle: () => void
   onOpenDrawer: () => void
   locale: 'es' | 'en'
+  /** Every task filed under this job's project is closed — it's waiting on an
+   * evidence link to go live (autonomy-task-loop-closure PRP 02). */
+  isReady?: boolean
+  /** True for exactly one card on the whole board — the "automate your
+   * first job" tour's anchor (guided-tour epic, PRP 03). A duplicate
+   * `data-tour` id on every one of 165 job cards would make querySelector
+   * grab an arbitrary one; the caller (BoardView, via LaneRow/AlwaysOnBand)
+   * computes which single job qualifies. */
+  isTourAnchor?: boolean
 }
 
-export function JobCard({ job, status, state, isOpen, onToggle, onOpenDrawer, locale }: JobCardProps) {
+export function JobCard({ job, status, state, isOpen, onToggle, onOpenDrawer, locale, isReady, isTourAnchor }: JobCardProps) {
   const t = useTranslations('autonomy.board')
   const catalog = useCatalog()
   const Icon = getJobIcon(job.icon)
   const isAlwaysOn = job.presentation === 'always_on'
   const stageName = job.wave ? catalog.getStages(locale).find((s) => s.wave === job.wave)?.name : null
 
-  return (
-    <div className="card rounded-[10px] border border-border-subtle bg-card overflow-hidden">
+  const cardClassName = 'card rounded-[10px] border border-border-subtle bg-card overflow-hidden'
+
+  const body = (
+    <>
       <button
         type="button"
         onClick={onToggle}
@@ -58,6 +69,16 @@ export function JobCard({ job, status, state, isOpen, onToggle, onOpenDrawer, lo
           <div className="shrink-0 flex items-center pr-1">
             <LinkedArtifact kind={state.linkedKind} label={state.linkedLabel} />
           </div>
+        )}
+        {isReady && (
+          <span
+            className="shrink-0 text-success flex items-center"
+            role="img"
+            aria-label={t('readyBadge')}
+            title={t('readyBadge')}
+          >
+            <CheckCircle2 size={13} aria-hidden="true" />
+          </span>
         )}
         <span
           className={`size-2 rounded-full shrink-0 ${STATUS_DOT_CLASS[status]}`}
@@ -95,6 +116,20 @@ export function JobCard({ job, status, state, isOpen, onToggle, onOpenDrawer, lo
           </button>
         </div>
       )}
-    </div>
+    </>
   )
+
+  // Literal data-tour anchor (guided-tour epic PRP 03) — anchors.test.ts
+  // scans src/ for the plain string `data-tour="autonomy.job-card"`; a
+  // spread/computed attribute would silently stop being verified, so this
+  // stays its own branch rather than a dynamic prop on a single shared <div>.
+  if (isTourAnchor) {
+    return (
+      <div data-tour="autonomy.job-card" className={cardClassName}>
+        {body}
+      </div>
+    )
+  }
+
+  return <div className={cardClassName}>{body}</div>
 }

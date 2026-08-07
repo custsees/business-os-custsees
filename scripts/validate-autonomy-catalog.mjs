@@ -58,12 +58,12 @@ function loadJson(path) {
 // copied from a reference — there is no chart-spec entry for this department.
 const BUSINESS_EXPECTED = {
   departments: 8,
-  jobs: 193,
-  blueprints: 90,
-  byAutonomy: { autonomous: 107, assisted: 45, manual: 41 },
-  byPresentation: { staged: 161, always_on: 32 },
+  jobs: 198,
+  blueprints: 91,
+  byAutonomy: { autonomous: 108, assisted: 49, manual: 41 },
+  byPresentation: { staged: 166, always_on: 32 },
   byDepartment: {
-    sales: 26, deals: 28, marketing: 27, operations: 23,
+    sales: 26, deals: 28, marketing: 27, operations: 28,
     intelligence: 21, customer: 18, 'back-office': 22, 'software-dev': 28,
   },
   alwaysOnPerDepartment: 4,
@@ -71,7 +71,7 @@ const BUSINESS_EXPECTED = {
     sales: { autonomous: 19, assisted: 3, manual: 4 },
     deals: { autonomous: 19, assisted: 4, manual: 5 },
     marketing: { autonomous: 18, assisted: 5, manual: 4 },
-    operations: { autonomous: 11, assisted: 7, manual: 5 },
+    operations: { autonomous: 12, assisted: 11, manual: 5 },
     intelligence: { autonomous: 12, assisted: 4, manual: 5 },
     customer: { autonomous: 5, assisted: 6, manual: 7 },
     'back-office': { autonomous: 10, assisted: 6, manual: 6 },

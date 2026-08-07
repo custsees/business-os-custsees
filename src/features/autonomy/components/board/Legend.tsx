@@ -1,15 +1,17 @@
 import { useTranslations } from 'next-intl'
+import { LANE_TIER_VAR } from '../../lib/board-model'
+import type { Autonomy } from '../../data'
 
-/** Three swatches using the exact lane fills — self-documenting (chart-spec
- * §9). Never a department colour: this legend explains autonomy, not
- * department identity. */
+/** Three swatches using the exact lane fills (LANE_TIER_VAR, shared with
+ * LaneRow so these can't silently drift apart — PRP 28 Part 2). The swatches
+ * are department-colored (they mix in --active-dept-color), same as the
+ * lanes themselves — this legend explains the autonomy ramp, not a separate
+ * fixed palette. */
 export function Legend() {
   const t = useTranslations('autonomy.board.lane')
-  const items: { autonomy: 'manual' | 'assisted' | 'autonomous'; bg: string }[] = [
-    { autonomy: 'manual', bg: 'var(--autonomy-lane-1)' },
-    { autonomy: 'assisted', bg: 'var(--autonomy-lane-2)' },
-    { autonomy: 'autonomous', bg: 'var(--autonomy-lane-3)' },
-  ]
+  const items: { autonomy: Autonomy; bg: string }[] = (['manual', 'assisted', 'autonomous'] as const).map(
+    (autonomy) => ({ autonomy, bg: LANE_TIER_VAR[autonomy] }),
+  )
   return (
     <div className="flex items-center gap-3 text-[11px] text-muted">
       {items.map(({ autonomy, bg }) => (

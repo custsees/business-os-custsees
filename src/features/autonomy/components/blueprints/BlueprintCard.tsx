@@ -13,9 +13,15 @@ interface BlueprintCardProps {
    * not evidence of absence. See BlueprintCoverageBadge. */
   hasInventory?: boolean
   onClick?: () => void
+  /** True for exactly one card across the whole catalog — the "hire a
+   * blueprint" tour's anchor (guided-tour epic, PRP 05). Same
+   * duplicate-id hazard JobCard's isTourAnchor (PRP 03) exists to avoid.
+   * Also threaded into BlueprintCoverageBadge, which carries its own,
+   * nested anchor on the same card. */
+  isTourAnchor?: boolean
 }
 
-export function BlueprintCard({ blueprint, coverage, hasInventory = true, onClick }: BlueprintCardProps) {
+export function BlueprintCard({ blueprint, coverage, hasInventory = true, onClick, isTourAnchor }: BlueprintCardProps) {
   const t = useTranslations('autonomy.blueprints')
   const rawLocale = useLocale()
   const locale = rawLocale === 'en' ? 'en' : 'es'
@@ -30,16 +36,12 @@ export function BlueprintCard({ blueprint, coverage, hasInventory = true, onClic
     }
   }
 
-  return (
-    <div
-      role={onClick ? 'button' : undefined}
-      tabIndex={onClick ? 0 : undefined}
-      onClick={onClick}
-      onKeyDown={handleKeyDown}
-      className={`group relative flex flex-col justify-between rounded-xl border border-border-subtle bg-card/70 p-4 backdrop-blur-md shadow-sm transition-all duration-200 hover:border-gold/40 hover:shadow-md ${
-        onClick ? 'cursor-pointer focus:outline-none focus:ring-2 focus:ring-gold/40' : ''
-      }`}
-    >
+  const cardClassName = `group relative flex flex-col justify-between rounded-xl border border-border-subtle bg-card/70 p-4 backdrop-blur-md shadow-sm transition-all duration-200 hover:border-gold/40 hover:shadow-md ${
+    onClick ? 'cursor-pointer focus:outline-none focus:ring-2 focus:ring-gold/40' : ''
+  }`
+
+  const body = (
+    <>
       <div>
         {/* Header: Department Badge, ID & Coverage Status */}
         <div className="flex items-start justify-between gap-2 mb-2">
@@ -67,7 +69,7 @@ export function BlueprintCard({ blueprint, coverage, hasInventory = true, onClic
             </span>
           </div>
 
-          <BlueprintCoverageBadge coverage={coverage} hasInventory={hasInventory} />
+          <BlueprintCoverageBadge coverage={coverage} hasInventory={hasInventory} isTourAnchor={isTourAnchor} />
         </div>
 
         {/* Blueprint Title */}
@@ -89,6 +91,37 @@ export function BlueprintCard({ blueprint, coverage, hasInventory = true, onClic
           <span className="truncate text-foreground/80">{blueprint.requires}</span>
         </div>
       )}
+    </>
+  )
+
+  // Literal data-tour anchor (guided-tour epic PRP 05) — anchors.test.ts
+  // scans src/ for the plain string `data-tour="blueprints.card"`; a
+  // computed/spread attribute would silently stop being verified, so this
+  // stays its own branch rather than a dynamic prop on a single shared div.
+  if (isTourAnchor) {
+    return (
+      <div
+        data-tour="blueprints.card"
+        role={onClick ? 'button' : undefined}
+        tabIndex={onClick ? 0 : undefined}
+        onClick={onClick}
+        onKeyDown={handleKeyDown}
+        className={cardClassName}
+      >
+        {body}
+      </div>
+    )
+  }
+
+  return (
+    <div
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onClick={onClick}
+      onKeyDown={handleKeyDown}
+      className={cardClassName}
+    >
+      {body}
     </div>
   )
 }

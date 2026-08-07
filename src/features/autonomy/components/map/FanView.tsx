@@ -122,7 +122,8 @@ export function FanView({ focusedIdx, scaleA, panX = 0, panY = 0, onRise }: FanV
   const { dept } = data
 
   return (
-    <div 
+    <div
+      data-tour="map.fan"
       className="absolute inset-0 origin-center"
       style={{ transform: `translate(${panX}px, ${panY}px) scale(${scaleA})` }}
     >
@@ -193,7 +194,7 @@ export function FanView({ focusedIdx, scaleA, panX = 0, panY = 0, onRise }: FanV
       </div>
 
       {/* Job Nodes */}
-      {layout.jobItems.map(({ job, r, a, delay }) => {
+      {layout.jobItems.map(({ job, r, a, delay }, index) => {
         const isSelected = selectedJobId === job.id
         const isFaded = selectedJobId !== null && selectedJobId !== job.id
 
@@ -216,6 +217,7 @@ export function FanView({ focusedIdx, scaleA, panX = 0, panY = 0, onRise }: FanV
             onSelectBlueprint={(blueprintId) => setParams({ view: 'blueprints', blueprint: blueprintId, job: null })}
             onDragOffsetChange={(offset) => setJobOffsets((prev: Record<string, { x: number; y: number }>) => ({ ...prev, [job.id]: offset }))}
             departmentColor={dept.color}
+            isTourAnchor={index === 0}
           />
         )
       })}

@@ -19,6 +19,7 @@
     "brain": "Brain",
     "finances": "Finanzas",
     "autonomy": "Autonomía",
+    "guide": "Guía",
     "ops": "Ops",
     "capabilities": "Capabilities",
     "search": "Buscar",
@@ -648,7 +649,6 @@
       "newTaskPrompt": "Crea una tarea: ",
       "title": "Abre el chat con el draft listo; tú lo completas y lo mandas.",
       "label": "Pedir al agente",
-      "aboutTaskPrompt": "Sobre la tarea #{taskId} \"{title}\": ",
       "editTitle": "Editar esta tarea = pedírselo al agente (abre el chat con el contexto listo)"
     },
     "hideBacklog": "Hide Backlog",
@@ -1410,7 +1410,22 @@
       "close": "Cerrar",
       "updateFailed": "No se pudo guardar el cambio",
       "projectStats": "Proyecto: {name} ({count} tareas abiertas)",
-      "viewProject": "Ver proyecto"
+      "viewProject": "Ver proyecto",
+      "readyBadge": "Todas las tareas listas — puede pasar a activo",
+      "readyTitle": "{count, plural, one {# tarea está lista} other {Las # tareas están listas}}",
+      "readyPrompt": "¿Marcar este job como activo?",
+      "linkEvidence": "Vincular evidencia",
+      "notYet": "Todavía no"
+    },
+    "build": {
+      "cta": "Construir este job",
+      "building": "Preparando…",
+      "confirmLiveRebuild": "Este job ya está activo. Reconstruirlo lo regresa a «en desarrollo».",
+      "rebuild": "Reconstruir",
+      "cancel": "Cancelar",
+      "viewTasks": "{count, plural, one {Ver # tarea} other {Ver # tareas}}",
+      "rebrief": "Volver a informar al agente",
+      "tasksDone": "{count, plural, one {# tarea completada} other {# tareas completadas}}"
     },
     "map": {
       "backToOverview": "Volver a Vista General",
@@ -1983,11 +1998,13 @@
       "toggleAria": "Activar o desactivar {module}",
       "names": {
         "finances": "Finanzas",
-        "autonomy": "Autonomía"
+        "autonomy": "Autonomía",
+        "guide": "Guía"
       },
       "descriptions": {
         "finances": "Dinero del hogar: cuentas, movimientos, estados de cuenta y cierres mensuales.",
-        "autonomy": "El mapa de despliegue de IA por departamento — qué es manual, qué es asistido y qué corre solo. Un tablero para el negocio, otro para el hogar."
+        "autonomy": "El mapa de despliegue de IA por departamento — qué es manual, qué es asistido y qué corre solo. Un tablero para el negocio, otro para el hogar.",
+        "guide": "El mapa de conceptos y los recorridos guiados que enseñan cómo se conecta todo el sistema."
       },
       "modes": {
         "family": "Familia",
@@ -2000,10 +2017,326 @@
       },
       "fieldBaseCurrency": "Moneda base",
       "fieldBaseCurrencyHint": "La moneda en la que se calculan todos los totales, no solo cómo se muestran.",
+      "fieldAutoStart": "Ofrecer recorrido al primer ingreso",
+      "fieldAutoStartHint": "Muestra una invitación descartable la primera vez que alguien nuevo usa la app — nunca se abre sin avisar.",
       "confirmDisableTitle": "¿Apagar este módulo?",
       "confirmDisableBody": "{module} desaparecerá del menú, su página redirigirá y su API dejará de responder. No se borra nada: al volver a encenderlo todo regresa.",
       "confirmCurrencyTitle": "¿Cambiar la moneda base?",
       "confirmCurrencyBody": "Todos los totales se recalcularán en {currency}. Esto cambia los números mismos, no solo el símbolo que se muestra."
+    }
+  },
+  "guide": {
+    "title": "Guía",
+    "subtitle": "Qué significan las piezas del sistema y cómo se conectan entre sí.",
+    "conceptMap": {
+      "title": "El mapa de conceptos",
+      "subtitle": "De un departamento a un proceso en vivo, paso por paso.",
+      "hint": "Selecciona cualquier paso para conocer su significado"
+    },
+    "concepts": {
+      "viewSurface": "Verlo en la app",
+      "notThisLabel": "No confundir con",
+      "department": {
+        "name": "Departamento",
+        "summary": "Un área del negocio (o del hogar) dentro del catálogo de autonomía.",
+        "body": "Agrupa los procesos (Jobs) de una misma área — Operaciones, Finanzas, Desarrollo de software, etc. Cada catálogo (negocio o familia) tiene sus propios departamentos, cada uno con su propio progreso de automatización.",
+        "example": "Ej.: el departamento «Operaciones» agrupa procesos como gestión de proveedores o soporte al cliente."
+      },
+      "job": {
+        "name": "Proceso (Job)",
+        "summary": "Una tarea recurrente del negocio que puede automatizarse, parcial o totalmente.",
+        "body": "Vive dentro de un departamento y avanza por niveles de autonomía: manual, asistido, autónomo. Puede ser «staged» (sube de nivel con el tiempo) o «always-on» (se queda humano para siempre, por diseño — no porque falte automatizar).",
+        "example": "Ej.: «Conciliación de facturas» es un proceso staged; «Revisión legal final» es always-on."
+      },
+      "blueprint": {
+        "name": "Agent Blueprint",
+        "summary": "El único rol de IA que puede asumir un proceso — la plantilla de un puesto, no todavía un agente real.",
+        "body": "Cada proceso staged tiene como máximo un Blueprint que lo posee (los always-on no tienen ninguno, por diseño). Un Blueprint describe QUÉ rol se necesita — «Billing Manager», «QA Engineer» — no un agente ya corriendo en la flota.",
+        "example": "Ej.: el Blueprint «Program Manager» pertenece a Operaciones y puede cubrir varios procesos relacionados.",
+        "notThis": "No confundir con las Skills de Capabilities (paquetes de prompt + herramientas que equipa un agente) ni con los Board Teammates del tablero (el roster de compañeros de IA asignables a tareas)."
+      },
+      "agent": {
+        "name": "Agente",
+        "summary": "Un miembro real de la flota con quien conversas, que puede declarar qué Blueprints cubre.",
+        "body": "Vive en agent_fleet_config — persona, modelo, herramientas y, opcionalmente, los blueprint_ids que reclama del catálogo. Reclamar un Blueprint es lo que hace que un proceso se lea como «cubierto» en el reporte de contratación.",
+        "example": "Ej.: el agente «operator» puede declarar el Blueprint «Program Manager» y así cubrirlo.",
+        "notThis": "No confundir con los Agent Blueprints del catálogo de autonomía (roles todavía sin cubrir) ni con los Board Teammates del tablero (compañeros de IA asignables a tareas, sin relación con la flota de chat)."
+      },
+      "build": {
+        "name": "Construir (Build)",
+        "summary": "El botón que convierte un proceso listo para automatizar en trabajo real en el tablero.",
+        "body": "Al presionar «Construir este proceso» se crea (o reutiliza) un proyecto en el Board con tareas iniciales — el momento en que el catálogo deja de ser un plan y empieza a ser trabajo.",
+        "example": "Ej.: construir «Automatizar recordatorios de pago» crea el proyecto y sus primeras tareas."
+      },
+      "project": {
+        "name": "Proyecto",
+        "summary": "El contenedor de tareas en el Board donde se construye la automatización de un proceso.",
+        "body": "Cada proceso enlazado tiene, como máximo, un proyecto activo. El proyecto agrupa las tareas necesarias para llevar ese proceso a producción.",
+        "example": "Ej.: el proyecto «Automatizar recordatorios de pago» agrupa las tareas de ese trabajo."
+      },
+      "task": {
+        "name": "Tarea",
+        "summary": "Un paso concreto dentro de un proyecto, asignable a una persona o a un Board Teammate.",
+        "body": "Las tareas se completan una por una; cuando todas están hechas, el proceso queda listo para enlazar evidencia y marcarse en vivo.",
+        "example": "Ej.: «Configurar la plantilla de recordatorio» es una tarea dentro del proyecto."
+      },
+      "evidence": {
+        "name": "Evidencia",
+        "summary": "El enlace que demuestra que un proceso automatizado realmente corre en algún lugar.",
+        "body": "Puede apuntar a una Skill, un Agente, un Cron, una herramienta o una API. Sin evidencia enlazada, marcar un proceso como «en vivo» es una declaración sin respaldo — la app la distingue como «self-reported».",
+        "example": "Ej.: enlazar el cron «invoice-reminders» como evidencia del proceso."
+      },
+      "live": {
+        "name": "En vivo",
+        "summary": "El estado final: el proceso corre sin intervención manual regular.",
+        "body": "Es el último nivel de autonomía, y solo es plenamente confiable cuando tiene evidencia real enlazada.",
+        "example": "Ej.: un proceso «en vivo» con su cron enlazado aparece cubierto en el reporte de contratación."
+      }
+    },
+    "journeys": {
+      "title": "Recorridos guiados",
+      "subtitle": "Aprende haciendo, con el agente como copiloto.",
+      "soon": "Próximamente",
+      "lockedHint": "Actívalo en Configuración → Módulos.",
+      "lockedCta": "Ir a Configuración",
+      "automate-a-job": {
+        "name": "Automatiza tu primer proceso",
+        "summary": "Recorre el camino completo: de un proceso del catálogo a trabajo real en el tablero.",
+        "duration": "Unos 3 minutos"
+      },
+      "talk-to-your-agent": {
+        "name": "Habla con tu agente",
+        "summary": "Aprende a pedirle a un agente que haga algo, en vez de buscar el botón tú mismo.",
+        "duration": "Unos 2 minutos"
+      },
+      "hire-a-blueprint": {
+        "name": "Contrata un Blueprint",
+        "summary": "Convierte un Agent Blueprint abierto en un agente real de la flota, listo para revisar.",
+        "duration": "Unos 3 minutos"
+      },
+      "read-the-map": {
+        "name": "Lee el mapa",
+        "summary": "Explora el estado de automatización del negocio, departamento por departamento.",
+        "duration": "Unos 2 minutos"
+      }
+    },
+    "tour": {
+      "next": "Siguiente",
+      "back": "Atrás",
+      "finish": "Terminar",
+      "skip": "Saltar",
+      "progress": "{current} de {total}",
+      "closeAria": "Cerrar recorrido",
+      "handoffCta": "O simplemente pídeselo al agente",
+      "unavailable": "Este recorrido no está disponible ahora mismo — revisa que el módulo correspondiente esté activo en Configuración → Módulos."
+    },
+    "shortcuts": {
+      "toursGroup": "Recorridos guiados"
+    },
+    "autoStart": {
+      "title": "¿Nuevo por aquí?",
+      "body": "Un recorrido de unos 3 minutos te muestra cómo hablar con tu agente.",
+      "start": "Empezar",
+      "dismiss": "Ahora no"
+    },
+    "settings": {
+      "title": "Recorridos guiados",
+      "subtitle": "Actívalos o desactívalos para ti, repite uno o reinicia tu progreso.",
+      "showTours": "Mostrar recorridos guiados",
+      "showToursHint": "Apagarlo solo detiene la oferta automática al inicio — sigues pudiendo iniciar cualquier recorrido desde una tarjeta aquí o en Configuración.",
+      "replay": "Repetir un recorrido",
+      "replayPlaceholder": "Elige un recorrido…",
+      "replayCta": "Iniciar",
+      "noneAvailable": "Ningún recorrido está disponible ahora mismo.",
+      "resetHint": "Borra el registro de recorridos completados — no borra ningún dato del negocio.",
+      "resetProgress": "Reiniciar progreso",
+      "resetConfirmTitle": "¿Reiniciar el progreso de los recorridos?",
+      "resetConfirmBody": "Se olvida qué recorridos ya completaste. La próxima vez que abras la app, podrías volver a ver la oferta de bienvenida.",
+      "resetDone": "Progreso de recorridos reiniciado"
+    },
+    "tours": {
+      "automate-a-job": {
+        "name": "Automatiza tu primer proceso",
+        "summary": "Recorre el camino completo: de un proceso del catálogo a trabajo real en el tablero.",
+        "duration": "Unos 3 minutos",
+        "steps": {
+          "intro": {
+            "title": "El tablero de autonomía",
+            "body": "Esto no es una lista de tareas — es el mapa de qué tan automatizado está cada proceso del negocio, de manual a autónomo. Vamos a recorrer el camino completo con un proceso real."
+          },
+          "departments": {
+            "title": "Agrupado por departamento",
+            "body": "Cada pestaña es un área del negocio. Los procesos de un departamento no se mezclan con los de otro — cada uno tiene su propio progreso."
+          },
+          "ladder": {
+            "title": "Las 4 olas",
+            "body": "Un proceso avanza hacia la derecha conforme gana autonomía: manual, asistido, autónomo. La ola actual queda marcada como AHORA."
+          },
+          "always-on": {
+            "title": "Estos se quedan humanos — a propósito",
+            "body": "Los procesos «always-on» no suben de nivel ni tienen un Agent Blueprint que los posea. No es que falte automatizarlos: por diseño, ese trabajo se queda en manos de una persona para siempre."
+          },
+          "open-job": {
+            "title": "Abre un proceso",
+            "body": "Haz clic en cualquier tarjeta para ver su detalle completo."
+          },
+          "blueprint": {
+            "title": "El rol que lo posee",
+            "body": "Cada proceso staged tiene, como máximo, un Agent Blueprint — el único rol de IA que puede asumirlo. Ningún proceso always-on tiene uno."
+          },
+          "evidence": {
+            "title": "Marcarlo «en vivo» necesita un enlace real",
+            "body": "Un proceso solo llega a «en vivo» con evidencia enlazada — una Skill, un Agente, un Cron, una herramienta o una API. Sin eso, queda marcado como self-reported: una declaración sin respaldo."
+          },
+          "build-fresh": {
+            "title": "Construir este proceso",
+            "body": "Este botón entrega el proceso a tu agente como un brief completo. El agente archiva tareas reales bajo un proyecto — nada se simula."
+          },
+          "build-existing": {
+            "title": "Ya hay trabajo en curso",
+            "body": "Como este proceso ya tiene tareas abiertas, el botón ahora dice «Ver N tareas». «Re-brief» agrega trabajo nuevo sin duplicar lo que ya está archivado."
+          },
+          "brief": {
+            "title": "El brief está prellenado, no enviado",
+            "body": "Tu agente recibió el contexto completo del proceso. Léelo, edítalo si quieres, y solo entonces envíalo — nada se manda solo."
+          },
+          "tasks": {
+            "title": "Las tareas reales",
+            "body": "El agente archiva el trabajo bajo un proyecto aquí, en el tablero — el mismo Board donde vive el resto de tu trabajo diario."
+          },
+          "handoff": {
+            "title": "O simplemente pregúntale",
+            "body": "No necesitas recorrer el catálogo tú mismo. Pídele al agente que decida por dónde empezar."
+          }
+        },
+        "handoff": {
+          "draft": "¿Cuál de mis procesos debería automatizar primero?"
+        }
+      },
+      "talk-to-your-agent": {
+        "name": "Habla con tu agente",
+        "summary": "Aprende a pedirle a un agente que haga algo, en vez de buscar el botón tú mismo.",
+        "duration": "Unos 2 minutos",
+        "steps": {
+          "intro": {
+            "title": "La interfaz es un espejo",
+            "body": "En este producto, el agente es quien opera — la pantalla solo refleja lo que existe. Si te preguntas «¿qué hace este botón?», la respuesta casi siempre es: dile al agente qué quieres."
+          },
+          "composer": {
+            "title": "Lenguaje simple, sin comandos",
+            "body": "Escribe como le hablarías a una persona. No hay sintaxis especial que aprender."
+          },
+          "sessions-toggle": {
+            "title": "Tus conversaciones y agentes",
+            "body": "Este botón abre el panel de conversaciones — ahí también viven los agentes disponibles para ti."
+          },
+          "agent-picker": {
+            "title": "Distintos agentes, distintos alcances",
+            "body": "Cada agente puede tener un propósito, un modelo y herramientas distintas. Elegir uno empieza una conversación nueva con él."
+          },
+          "sessions": {
+            "title": "Tus conversaciones persisten",
+            "body": "Cada conversación se guarda y es buscable después — nada se pierde al cambiar de pantalla."
+          },
+          "drafts": {
+            "title": "Otros botones prellenan esta caja",
+            "body": "Verás botones en otras partes de la app que preparan un mensaje aquí por ti — pero ninguno lo envía. Siempre revisas antes de mandar."
+          },
+          "handoff": {
+            "title": "Tres cosas para probar",
+            "body": "Un clic prellena el mensaje — tú decides si lo envías."
+          }
+        },
+        "handoff": {
+          "capabilities": "¿Qué puedes hacer por mí?",
+          "createTask": "Crea una tarea: ",
+          "calendar": "¿Qué tengo en el calendario esta semana?"
+        }
+      },
+      "hire-a-blueprint": {
+        "name": "Contrata un Blueprint",
+        "summary": "Convierte un Agent Blueprint abierto en un agente real de la flota, listo para revisar.",
+        "duration": "Unos 3 minutos",
+        "steps": {
+          "intro": {
+            "title": "El catálogo de Blueprints",
+            "body": "Un Agent Blueprint es un rol que puedes contratar — no una capacidad que un agente ya tiene. Vamos a convertir uno abierto en un agente real."
+          },
+          "catalog": {
+            "title": "Cada rol que existe, por departamento",
+            "body": "Este catálogo agrupa todos los Agent Blueprints del negocio — cada uno es un puesto que un agente podría cubrir."
+          },
+          "coverage": {
+            "title": "Cubierto / en progreso / abierto",
+            "body": "«Cubierto» solo se gana con evidencia real de trabajo o con una declaración explícita del agente. Una coincidencia de nombre en la flota, por sí sola, nunca pasa de «en progreso» — es una corazonada, no una prueba."
+          },
+          "open": {
+            "title": "Abre un Blueprint",
+            "body": "Haz clic en cualquier tarjeta para ver su detalle completo."
+          },
+          "jobs": {
+            "title": "Lo que este rol llegaría a poseer",
+            "body": "Estos son los procesos que este Blueprint puede asumir. Esto es lo que realmente compras al contratarlo."
+          },
+          "hire": {
+            "title": "Contratar crea un borrador — no lo activa",
+            "body": "Al hacer clic aquí se crea un agente real, pero queda inactivo hasta que lo revises y lo actives tú mismo. Nada queda en producción por este clic."
+          },
+          "review": {
+            "title": "Revisa antes de activar",
+            "body": "Persona, modelo, herramientas y los Blueprints que declara. Actívalo o descártalo desde aquí."
+          },
+          "handoff": {
+            "title": "O simplemente pregúntale",
+            "body": "Pídele al agente que te diga qué roles conviene cubrir primero."
+          }
+        },
+        "handoff": {
+          "draft": "¿Qué roles debería contratar primero para mi back office?"
+        }
+      },
+      "read-the-map": {
+        "name": "Lee el mapa",
+        "summary": "Explora el estado de automatización del negocio, departamento por departamento.",
+        "duration": "Unos 2 minutos",
+        "steps": {
+          "intro": {
+            "title": "El mismo catálogo, otra forma de verlo",
+            "body": "El mapa muestra el mismo catálogo que el tablero, pero por proporción en vez de por secuencia — qué tan grande es cada departamento, no en qué paso va cada proceso."
+          },
+          "spokes": {
+            "title": "Un radio por departamento",
+            "body": "El largo y la densidad de cada radio reflejan cuánto vive en ese departamento."
+          },
+          "rings": {
+            "title": "Los anillos son las 4 olas",
+            "body": "Del centro hacia afuera: manual, asistido, autónomo — la misma progresión que el tablero, leída como distancia en vez de como columna."
+          },
+          "dive": {
+            "title": "Entra a un departamento",
+            "body": "Hacer clic en un centro abre el departamento en abanico."
+          },
+          "fan": {
+            "title": "Cada proceso de este departamento",
+            "body": "Un arco por ola, agrupado por función."
+          },
+          "job": {
+            "title": "El mismo panel que el tablero",
+            "body": "Este es el mismo estado, la misma información — el mapa y el tablero son una sola fuente de verdad, no dos funciones distintas."
+          },
+          "rise": {
+            "title": "Así regresas",
+            "body": "Este botón te devuelve a la vista general."
+          },
+          "handoff": {
+            "title": "O simplemente pregúntale",
+            "body": "Pídele al agente que te diga qué departamento tiene más trabajo manual pendiente."
+          }
+        },
+        "handoff": {
+          "draft": "¿Qué departamento tiene más trabajo manual pendiente?"
+        }
+      }
     }
   },
   "shared": {

@@ -7,6 +7,7 @@ import { useProjectsStore } from '@/shared/stores/projects-store'
 import { useToast } from '@/shared/components/toast'
 import { useAuth } from '@/hooks/useAuth'
 import { useAskAgent } from '@/shared/hooks/useAskAgent'
+import { buildTaskPrompt } from '../lib/task-prompt'
 import { PRIORITY_CONFIG, STATUS_CONFIG, formatDueDate, getDueDateColor } from '../utils/priority'
 import { formatRelativeTime } from '@/lib/format/date'
 import type { Locale } from '@/i18n/config'
@@ -305,7 +306,19 @@ export function TaskDetailPanel() {
           <div className="flex items-center gap-1.5">
             {isOwner && (
               <button
-                onClick={() => askAgent(t('askAgent.aboutTaskPrompt', { taskId, title: task.title }))}
+                onClick={() =>
+                  askAgent(
+                    buildTaskPrompt(
+                      {
+                        taskId,
+                        title: task.title,
+                        description: task.description,
+                        projectName: task.project_id ? (projectsById[task.project_id]?.name ?? null) : null,
+                      },
+                      locale,
+                    ),
+                  )
+                }
                 className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-primary/10 text-primary border border-primary/25 hover:bg-primary/15 transition-colors"
                 title={t('askAgent.editTitle')}
               >

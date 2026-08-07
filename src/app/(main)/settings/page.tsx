@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import type { Label } from '@/types/database'
 import { ModulesSection } from '@/features/modules-admin/components/ModulesSection'
+import { GuideSettingsSection } from '@/features/guide/components/GuideSettingsSection'
 import { useToast } from '@/shared/components/toast'
 import { ThemeToggle } from '@/shared/components/ThemeToggle'
 import { LanguageSwitcher } from '@/shared/components/LanguageSwitcher'
@@ -259,6 +260,8 @@ function SettingsContent() {
           <LanguageSwitcher />
         </div>
       </section>
+
+      <GuideSettingsSection />
 
       {/* Profile */}
       <section className="solid-card overflow-hidden">

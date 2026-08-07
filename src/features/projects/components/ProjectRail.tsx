@@ -35,7 +35,7 @@ export function ProjectRail() {
   const hasAny = active.length > 0 || closed.length > 0
 
   return (
-    <div className="flex items-center flex-wrap gap-1.5 mb-3">
+    <div data-tour="board.project-rail" className="flex items-center flex-wrap gap-1.5 mb-3">
       {/* "Todas" — clears the project filter */}
       {hasAny && (
         <button

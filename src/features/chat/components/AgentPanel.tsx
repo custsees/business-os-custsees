@@ -29,7 +29,7 @@ export function AgentPanel({ currentAgentId, onSelect }: AgentPanelProps) {
   if (agents.length === 1) {
     const agent = agents[0]
     return (
-      <div className="shrink-0 flex items-center gap-2.5 px-3 py-2.5 border-b border-border-subtle">
+      <div data-tour="chat.agent-picker" className="shrink-0 flex items-center gap-2.5 px-3 py-2.5 border-b border-border-subtle">
         <AgentAvatar agent={agent} size={28} />
         <div className="min-w-0">
           <p className="text-[9.5px] uppercase tracking-widest text-muted/70 font-semibold">{t('talkingTo')}</p>
@@ -40,7 +40,7 @@ export function AgentPanel({ currentAgentId, onSelect }: AgentPanelProps) {
   }
 
   return (
-    <div className="shrink-0 border-b border-border-subtle">
+    <div data-tour="chat.agent-picker" className="shrink-0 border-b border-border-subtle">
       <div className="px-3 pt-2.5 pb-1">
         <span className="text-[10px] uppercase tracking-widest text-muted/80 font-semibold">{t('title')}</span>
       </div>

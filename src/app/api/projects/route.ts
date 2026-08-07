@@ -12,8 +12,15 @@ const createSchema = z.object({
   color: z.enum(PROJECT_COLOR_HEXES as [string, ...string[]]).optional(),
 })
 
-// GET /api/projects — all projects (active + closed) plus an open-task count per
-// project (status not in done/archived). One extra query, joined in memory.
+// GET /api/projects — all projects (active + closed) plus per-project task
+// counts: `open_task_count` (status not in done/archived) and
+// `total_task_count` (every task, whatever its status). One extra query, both
+// counts accumulated in the same pass.
+//
+// The totals exist because the open count alone can't tell "never had any
+// tasks" apart from "had tasks and finished them" — both read 0. The autonomy
+// board's Build-this-job button needs that distinction to decide whether it's
+// offering a first build or a re-brief.
 export async function GET() {
   const auth = await requireProjectUser()
   if (auth.error) return auth.error
@@ -30,13 +37,19 @@ export async function GET() {
   }
 
   const openByProject = new Map<string, number>()
+  const totalByProject = new Map<string, number>()
   for (const row of taskRows ?? []) {
     if (!row.project_id) continue
+    totalByProject.set(row.project_id, (totalByProject.get(row.project_id) ?? 0) + 1)
     if (row.status === 'done' || row.status === 'archived') continue
     openByProject.set(row.project_id, (openByProject.get(row.project_id) ?? 0) + 1)
   }
 
-  const withCounts = (projects ?? []).map((p) => ({ ...p, open_task_count: openByProject.get(p.id) ?? 0 }))
+  const withCounts = (projects ?? []).map((p) => ({
+    ...p,
+    open_task_count: openByProject.get(p.id) ?? 0,
+    total_task_count: totalByProject.get(p.id) ?? 0,
+  }))
   return NextResponse.json({ projects: withCounts })
 }
 

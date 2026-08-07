@@ -16,7 +16,8 @@ import { Pips } from './Pips'
 import { LinkPicker } from './LinkPicker'
 import { LinkedArtifact } from './LinkedArtifact'
 import { BuildJobButton } from './BuildJobButton'
-import { useProjects } from '@/features/projects/hooks/useProjects'
+import { isReadyToGoLive } from '../../lib/job-readiness'
+import type { ProjectWithCount } from '@/features/projects/hooks/useProjects'
 import type { DeckOverview } from '@/features/deck/types'
 import type { AutonomyLinkedKind } from '../../hooks/useAutonomyState'
 
@@ -33,9 +34,14 @@ interface JobDrawerProps {
   onSetNotes: (notes: string) => Promise<void> | void
   onSetLink: (link: { kind: AutonomyLinkedKind; ref: string; label: string }) => Promise<void> | void
   onClearLink: () => Promise<void> | void
+  onBuild: (opts: { status?: 'in_development' }) => Promise<void>
+  /** Passed in rather than fetched here: useProjects opens its own realtime
+   * channel per call, and the host view already mounts one
+   * (autonomy-task-loop-closure Decision 5). */
+  projects: ProjectWithCount[]
 }
 
-export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatus, onSetNotes, onSetLink, onClearLink }: JobDrawerProps) {
+export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatus, onSetNotes, onSetLink, onClearLink, onBuild, projects }: JobDrawerProps) {
   const t = useTranslations('autonomy.board')
   const tLinkStats = useTranslations('autonomy.link.stats')
   const panelRef = useRef<HTMLDivElement>(null)
@@ -46,9 +52,16 @@ export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatu
   const [isLinking, setIsLinking] = useState(false)
   const [overview, setOverview] = useState<DeckOverview | null>(null)
   const [overviewLoading, setOverviewLoading] = useState(false)
-  const { projects } = useProjects()
+  // Session-scoped only: a dismissal that outlived the drawer would need a
+  // schema field to persist, which this epic deliberately does not add.
+  const [nudgeDismissed, setNudgeDismissed] = useState(false)
 
   const linkedProject = state?.projectId ? projects.find(p => p.id === state.projectId) : null
+
+  const isReady = isReadyToGoLive(
+    linkedProject ? { open: linkedProject.open_task_count, total: linkedProject.total_task_count } : null,
+    state?.status ?? 'not_started',
+  )
 
   useEffect(() => setNotesDraft(state?.notes ?? ''), [state?.notes, job.id])
 
@@ -210,7 +223,7 @@ export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatu
             </section>
           )}
 
-          <section>
+          <section data-tour="autonomy.drawer-blueprint">
             <DrawerLabel>
               {isAlwaysOn ? t('blueprintOwnedByPerson') : job.autonomy === 'assisted' ? t('blueprintAssist') : t('blueprintTitle')}
             </DrawerLabel>
@@ -324,7 +337,7 @@ export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatu
             )}
           </section>
 
-          <section>
+          <section data-tour="autonomy.drawer-link">
             <div className="flex items-center justify-between mb-2">
               <DrawerLabel>{t('implementedBy')}</DrawerLabel>
               {canEdit && !isLinking && (
@@ -395,17 +408,46 @@ export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatu
             )}
           </section>
 
-          {canEdit && (
-            <section className="pt-4 border-t border-border-subtle">
-              <BuildJobButton job={job} />
+          {canEdit && !isAlwaysOn && isReady && !nudgeDismissed && !isLinking && (
+            <section className="rounded-lg border border-success/30 bg-success/5 p-3">
+              <p className="text-xs font-medium text-foreground/90">
+                {t('readyTitle', { count: linkedProject?.total_task_count ?? 0 })}
+              </p>
+              <p className="mt-0.5 text-[11px] text-muted">{t('readyPrompt')}</p>
+              <div className="mt-2.5 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsLinking(true)}
+                  className="text-[11px] font-medium px-2.5 py-1.5 rounded-md bg-primary text-white hover:bg-primary-hover transition-colors"
+                >
+                  {t('linkEvidence')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setNudgeDismissed(true)}
+                  className="text-[11px] font-medium px-2.5 py-1.5 rounded-md text-muted hover:text-foreground/85 transition-colors"
+                >
+                  {t('notYet')}
+                </button>
+              </div>
+            </section>
+          )}
+
+          {canEdit && !isAlwaysOn && (
+            <section data-tour="autonomy.build-action" className="pt-4 border-t border-border-subtle">
+              <BuildJobButton job={job} state={state} project={linkedProject ?? null} onBuild={onBuild} />
               {linkedProject && (
                 <div className="mt-3 text-center text-[11px] text-muted">
                   <p>
                     {t('projectStats', { name: linkedProject.name, count: linkedProject.open_task_count ?? 0 })}
                   </p>
-                  <Link href={`/board`} className="text-primary hover:underline ml-1">
-                    {t('viewProject')}
-                  </Link>
+                  {/* The button already offers "View N tasks" whenever work is
+                      open — only surface the link in the case it doesn't. */}
+                  {(linkedProject.open_task_count ?? 0) === 0 && (
+                    <Link href={`/board?project=${linkedProject.id}`} className="text-primary hover:underline">
+                      {t('viewProject')}
+                    </Link>
+                  )}
                 </div>
               )}
             </section>

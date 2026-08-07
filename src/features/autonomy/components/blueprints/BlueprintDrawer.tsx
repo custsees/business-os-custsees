@@ -181,17 +181,24 @@ export function BlueprintDrawer({ blueprint, coverage, hasInventory = true, onCl
             <p className="text-sm text-foreground/90 leading-relaxed font-sans">{blueprint.description}</p>
           </section>
 
-          {/* Hire (agent-blueprint-hiring-flow PRP 03) */}
+          {/* Hire (agent-blueprint-hiring-flow PRP 03). The data-tour anchor
+              wraps the button rather than sitting on it directly (guided-
+              tour epic PRP 05) but stays INSIDE showHireButton — a blueprint
+              that's already deployed must leave NO anchor in the DOM, so
+              the tour's step correctly falls back to its unanchored card
+              instead of spotlighting a zero-size wrapper. */}
           {showHireButton && (
-            <button
-              type="button"
-              onClick={handleHire}
-              disabled={hiring}
-              className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-gold/10 border border-gold/30 px-3 py-2 font-mono text-xs font-semibold text-gold hover:bg-gold/20 transition-colors disabled:opacity-50"
-            >
-              {hiring ? <Loader2 className="size-3.5 animate-spin" /> : <UserPlus className="size-3.5" />}
-              {tDrawer('hire')}
-            </button>
+            <div data-tour="blueprints.hire">
+              <button
+                type="button"
+                onClick={handleHire}
+                disabled={hiring}
+                className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-gold/10 border border-gold/30 px-3 py-2 font-mono text-xs font-semibold text-gold hover:bg-gold/20 transition-colors disabled:opacity-50"
+              >
+                {hiring ? <Loader2 className="size-3.5 animate-spin" /> : <UserPlus className="size-3.5" />}
+                {tDrawer('hire')}
+              </button>
+            </div>
           )}
 
           {/* Prerequisites & Requirements (requires) */}
@@ -261,7 +268,7 @@ export function BlueprintDrawer({ blueprint, coverage, hasInventory = true, onCl
           )}
 
           {/* Reverse Job Lookup: Unlocks Jobs */}
-          <section className="space-y-3 border-t border-border-subtle pt-4">
+          <section data-tour="blueprints.drawer-jobs" className="space-y-3 border-t border-border-subtle pt-4">
             <div className="flex items-center justify-between">
               <h3 className="font-serif text-sm font-semibold text-foreground">
                 {tDrawer('unlocksJobs', { count: unlockedJobs.length })}

@@ -145,7 +145,8 @@
     "ci-cd-architect",
     "deployment-manager",
     "vulnerability-scanner",
-    "runtime-sentinel"
+    "runtime-sentinel",
+    "program-manager"
   ],
   "jobs": [
     {
@@ -2771,6 +2772,71 @@
       "blueprint": null,
       "tools": [],
       "icon": "Sparkles"
+    },
+    {
+      "id": "operations--milestone-tracking",
+      "department": "operations",
+      "group": "Steering",
+      "autonomy": "autonomous",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "program-manager",
+      "tools": [],
+      "icon": "CalendarClock"
+    },
+    {
+      "id": "operations--dependency-mapping",
+      "department": "operations",
+      "group": "Steering",
+      "autonomy": "assisted",
+      "wave": 2,
+      "stage": "Capture",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "program-manager",
+      "tools": [],
+      "icon": "Waypoints"
+    },
+    {
+      "id": "operations--risk-register",
+      "department": "operations",
+      "group": "Steering",
+      "autonomy": "assisted",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "program-manager",
+      "tools": [],
+      "icon": "AlertTriangle"
+    },
+    {
+      "id": "operations--sprint-planning",
+      "department": "operations",
+      "group": "Steering",
+      "autonomy": "assisted",
+      "wave": 3,
+      "stage": "Generate",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "program-manager",
+      "tools": [],
+      "icon": "ListChecks"
+    },
+    {
+      "id": "operations--capacity-allocation",
+      "department": "operations",
+      "group": "Steering",
+      "autonomy": "assisted",
+      "wave": 4,
+      "stage": "Orchestrate",
+      "presentation": "staged",
+      "archetype": null,
+      "blueprint": "program-manager",
+      "tools": [],
+      "icon": "Gauge"
     }
   ]
 }

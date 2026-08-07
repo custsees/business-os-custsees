@@ -128,15 +128,18 @@
   --error: #ef4444;
   --warning: #f59e0b;
 
-  /* ===== AUTONOMY MAP (epic autonomy-map, PRP 05) =====
-     Lane ramp: darkness = machine ownership (reference §4/§6). Preserve the
-     RELATIONSHIP (progressively darker as autonomy rises), not the literal
-     hexes — --autonomy-lane-1 already equals --card, kept explicit so the
-     ramp reads as one deliberate system rather than three unrelated tokens. */
-  --autonomy-lane-1: var(--card);        /* manual/human-led */
-  --autonomy-lane-2: var(--card-hover);  /* assisted */
-  --autonomy-lane-3: #18181b;            /* autonomous — darkest, both themes */
-  --autonomy-lane-3-ink: #fafafa;
+  /* ===== AUTONOMY MAP (epic autonomy-map, PRP 05; ramp reworked PRP 28 Part 2) =====
+     Tier ramp: a 3-tier tint-to-shade ramp of the ACTIVE DEPARTMENT's color,
+     not a department-agnostic neutral gray. `--active-dept-color` is set once
+     per department by BoardView (departmentColorVar()). The color-mix()
+     formulas themselves live in board-model.ts's LANE_TIER_VAR, NOT as
+     :root tokens here — a real bug found live: a :root-declared custom
+     property computes its value ONCE there (using :root's own, unset
+     --active-dept-color) and that stale value is what inherits down; it
+     doesn't re-run per descendant even after a descendant sets
+     --active-dept-color locally. Only the theme-independent ink token
+     stays here, since it doesn't depend on --active-dept-color at all. */
+  --autonomy-tier-dark-ink: #fafafa;
 
   /* Department accents — the ONLY new hues (§6.2), never reused to encode
      status. Same 7 hex values as skilltree_jobs_canonical.json departments[].
@@ -246,16 +249,10 @@
   /* Texto de marca legible sobre fondo oscuro (#8C27F1 puro queda en ~3.4:1) */
   --brand-ink: #A968F7;
 
-  /* Autonomy map lane ramp — explicit overrides, NOT aliased to --card/
-     --card-hover: those two are nearly equal luminance in dark mode
-     (--card-hover is even slightly LIGHTER, a hover-affordance choice that
-     breaks a "progressively darker" reading). These three are chosen to be
-     monotonically darker so the encoding relationship (§4/§6) survives in
-     both themes, not just light. */
-  --autonomy-lane-1: #232329;
-  --autonomy-lane-2: #18181c;
-  --autonomy-lane-3: #0a0a0c;
-  --autonomy-lane-3-ink: #fafafa;
+  /* No --autonomy-tier-* overrides here on purpose (PRP 28 Part 2) — the
+     ramp formulas live in board-model.ts's LANE_TIER_VAR, not as tokens on
+     :root/.dark. They reference var(--card), which IS redefined above for
+     dark mode, so the ramp still tracks the active theme automatically. */
 }
 
 /* =============================================================================

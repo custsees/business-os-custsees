@@ -40,6 +40,21 @@ export default function BoardPage() {
     }
   }, [searchParams, tasks, selectTask])
 
+  // Filter to a project from ?project=ID (the autonomy board's "View N tasks"
+  // links here). Sets the same filter the ProjectRail chips drive, so the rail
+  // renders that project as the active chip and clearing it works normally.
+  // Consumed once — a later manual rail change must not be undone by the stale
+  // param — and the param is stripped so a refresh doesn't re-apply it.
+  const didApplyProjectParam = useRef(false)
+  useEffect(() => {
+    if (didApplyProjectParam.current) return
+    const projectId = searchParams.get('project')
+    if (!projectId) return
+    didApplyProjectParam.current = true
+    setFilter('projectId', projectId)
+    window.history.replaceState({}, '', '/board')
+  }, [searchParams, setFilter])
+
   // Auto-filter members to their own tasks on first load
   useEffect(() => {
     if (loading || didAutoFilter.current) return

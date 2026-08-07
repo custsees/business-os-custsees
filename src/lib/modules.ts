@@ -16,7 +16,7 @@
 import { createServiceClient } from '@/lib/supabase/service'
 
 /** Modules that have opted into gating. Extend as others adopt it. */
-export type ModuleId = 'finances' | 'autonomy'
+export type ModuleId = 'finances' | 'autonomy' | 'guide'
 
 /** Currencies aggregates can be computed in (matches the finance schema's CHECK). */
 export const BASE_CURRENCIES = ['MXN', 'USD', 'EUR'] as const
@@ -59,6 +59,15 @@ const DEFAULTS: Record<ModuleId, Omit<ModuleState, 'moduleId'>> = {
   // until an owner opts in from Settings. Contrast with finances above,
   // whose absent-row default is enabled because it's a household surface.
   autonomy: { enabled: false, mode: 'business', settings: {} },
+  // Guided tour + concept hub (guided-tour epic, PRP 01). ON by default,
+  // unlike `autonomy`: this is a newcomer aid for white-label installations,
+  // and the installation that most needs it is precisely the one nobody has
+  // configured yet. A client who doesn't want tours turns it off; the
+  // opposite default would mean the feature never appears for its own
+  // audience. `autoStart` (PRP 04) is separate from `enabled`: an
+  // installation can keep /guide available as a reference while never
+  // proactively offering it to a new user.
+  guide: { enabled: true, mode: null, settings: { autoStart: true } },
 }
 
 export const MODULE_IDS = Object.keys(DEFAULTS) as ModuleId[]
@@ -171,4 +180,16 @@ export function isFinanceMode(value: unknown): value is FinanceMode {
 
 export function isAutonomyMode(value: unknown): value is AutonomyMode {
   return typeof value === 'string' && (AUTONOMY_MODES as readonly string[]).includes(value)
+}
+
+/**
+ * Whether a brand-new user is offered the intro tour unprompted (guided-tour
+ * epic, PRP 04). Separate from the module's `enabled`: an installation can
+ * keep /guide available as a reference while never interrupting anyone.
+ * `!== false` rather than `=== true`: an installation whose row predates
+ * this field must not silently lose the behavior.
+ */
+export async function getGuideAutoStart(): Promise<boolean> {
+  const { settings } = await getModuleState('guide')
+  return settings.autoStart !== false
 }

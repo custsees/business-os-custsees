@@ -52,7 +52,7 @@ export function ChatSessions({
       </div>
 
       {/* List */}
-      <div className="flex-1 min-h-0 overflow-y-auto py-1.5">
+      <div data-tour="chat.sessions" className="flex-1 min-h-0 overflow-y-auto py-1.5">
         {loading ? (
           <div className="space-y-1.5 px-2 py-1">
             {[1, 2, 3].map((i) => (

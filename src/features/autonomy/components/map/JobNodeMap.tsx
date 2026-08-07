@@ -18,6 +18,10 @@ interface JobNodeMapProps {
   onSelectBlueprint?: (blueprintId: string) => void
   onDragOffsetChange?: (offset: { x: number; y: number }) => void
   departmentColor: string
+  /** True for exactly one node — the "read the map" tour's job anchor
+   * (guided-tour epic, PRP 05). Same duplicate-id hazard JobCard's
+   * isTourAnchor (PRP 03) exists to avoid. */
+  isTourAnchor?: boolean
 }
 
 export function JobNodeMap({
@@ -33,6 +37,7 @@ export function JobNodeMap({
   onSelectBlueprint,
   onDragOffsetChange,
   departmentColor,
+  isTourAnchor,
 }: JobNodeMapProps) {
   const tMap = useTranslations('autonomy.map')
   const Icon = getJobIcon(job.icon)
@@ -94,31 +99,25 @@ export function JobNodeMap({
     onDragOffsetChange?.({ x: 0, y: 0 })
   }
 
-  return (
-    <div
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerUp}
-      onDoubleClick={handleDoubleClick}
-      className={`group autonomy-map-nodepop absolute left-1/2 top-1/2 -ml-[37px] -mt-[37px] grid h-[74px] w-[74px] cursor-grab active:cursor-grabbing place-items-center rounded-full bg-background transition-all duration-300 ${
-        isFaded ? 'opacity-30 grayscale saturate-0' : ''
-      }`}
-      style={{
-        transform: `translate(${posX}px, ${posY}px) ${isSelected ? 'scale(1.1)' : 'scale(1)'}`,
-        backgroundColor: theme.fill,
-        boxShadow: isSelected
-          ? `0 0 0 4px var(--background), 0 0 0 6px ${departmentColor}, 0 10px 40px rgba(0,0,0,0.5)`
-          : theme.shadow,
-        border: `${theme.strokeWidth} solid ${theme.stroke}`,
-        opacity: theme.opacity,
-        animationDelay: `${delay}s`,
-        zIndex: isSelected ? 50 : 10,
-      }}
-      title={tMap('openJobHint', { name: job.name })}
-    >
-      <Icon 
-        className="size-6 transition-colors" 
+  const rootClassName = `group autonomy-map-nodepop absolute left-1/2 top-1/2 -ml-[37px] -mt-[37px] grid h-[74px] w-[74px] cursor-grab active:cursor-grabbing place-items-center rounded-full bg-background transition-all duration-300 ${
+    isFaded ? 'opacity-30 grayscale saturate-0' : ''
+  }`
+  const rootStyle: React.CSSProperties = {
+    transform: `translate(${posX}px, ${posY}px) ${isSelected ? 'scale(1.1)' : 'scale(1)'}`,
+    backgroundColor: theme.fill,
+    boxShadow: isSelected
+      ? `0 0 0 4px var(--background), 0 0 0 6px ${departmentColor}, 0 10px 40px rgba(0,0,0,0.5)`
+      : theme.shadow,
+    border: `${theme.strokeWidth} solid ${theme.stroke}`,
+    opacity: theme.opacity,
+    animationDelay: `${delay}s`,
+    zIndex: isSelected ? 50 : 10,
+  }
+
+  const body = (
+    <>
+      <Icon
+        className="size-6 transition-colors"
         style={{ color: theme.iconColor }}
         strokeWidth={1.5}
       />
@@ -175,6 +174,43 @@ export function JobNodeMap({
           </div>
         )
       })()}
+    </>
+  )
+
+  // Literal data-tour anchor (guided-tour epic PRP 05) — anchors.test.ts
+  // scans src/ for the plain string `data-tour="map.job-node"`; a
+  // computed/spread attribute would silently stop being verified, so this
+  // stays its own branch rather than a dynamic prop on a single shared div.
+  if (isTourAnchor) {
+    return (
+      <div
+        data-tour="map.job-node"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        onDoubleClick={handleDoubleClick}
+        className={rootClassName}
+        style={rootStyle}
+        title={tMap('openJobHint', { name: job.name })}
+      >
+        {body}
+      </div>
+    )
+  }
+
+  return (
+    <div
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+      onDoubleClick={handleDoubleClick}
+      className={rootClassName}
+      style={rootStyle}
+      title={tMap('openJobHint', { name: job.name })}
+    >
+      {body}
     </div>
   )
 }

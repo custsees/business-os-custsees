@@ -152,6 +152,30 @@ export function ModulesSection() {
                 )}
               </div>
             )}
+
+            {/* autoStart is a guide-only knob (guided-tour epic PRP 04) — a
+                separate block, not folded into the mode-select grid above,
+                because `guide` has no entry in MODULE_MODES (it has no
+                "mode" concept) so that block never renders for it. The
+                first boolean-in-settings control this component renders;
+                deliberately hardcoded to one moduleId rather than a
+                settings-schema system for one checkbox — generalize this
+                if a second module needs one. */}
+            {mod.enabled && mod.moduleId === 'guide' && (
+              <label className="flex items-start gap-2 pl-1">
+                <input
+                  type="checkbox"
+                  checked={mod.settings.autoStart !== false}
+                  disabled={busy === mod.moduleId}
+                  onChange={(e) => void apply(mod.moduleId, { settings: { autoStart: e.target.checked } })}
+                  className="mt-0.5 size-3.5 shrink-0 rounded border-border-default disabled:opacity-50"
+                />
+                <span className="min-w-0">
+                  <span className="block text-xs text-muted/80">{t('fieldAutoStart')}</span>
+                  <span className="block text-[11px] text-muted/60">{t('fieldAutoStartHint')}</span>
+                </span>
+              </label>
+            )}
           </div>
         ))}
       </div>

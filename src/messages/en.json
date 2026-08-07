@@ -19,6 +19,7 @@
     "brain": "Brain",
     "finances": "Finances",
     "autonomy": "Autonomy",
+    "guide": "Guide",
     "ops": "Ops",
     "capabilities": "Capabilities",
     "search": "Search",
@@ -648,7 +649,6 @@
       "newTaskPrompt": "Create a task: ",
       "title": "Opens the chat with the draft ready; you complete it and send it.",
       "label": "Ask the agent",
-      "aboutTaskPrompt": "About task #{taskId} \"{title}\": ",
       "editTitle": "Editing this task = asking the agent (opens the chat with the context ready)"
     },
     "hideBacklog": "Hide Backlog",
@@ -1410,7 +1410,22 @@
       "close": "Close",
       "updateFailed": "Could not save the change",
       "projectStats": "Project: {name} ({count} open tasks)",
-      "viewProject": "View project"
+      "viewProject": "View project",
+      "readyBadge": "All tasks done — ready to go live",
+      "readyTitle": "{count, plural, one {# task is done} other {All # tasks are done}}",
+      "readyPrompt": "Ready to mark this job live?",
+      "linkEvidence": "Link evidence",
+      "notYet": "Not yet"
+    },
+    "build": {
+      "cta": "Build this job",
+      "building": "Preparing…",
+      "confirmLiveRebuild": "This job is already live. Rebuilding moves it back to “in development”.",
+      "rebuild": "Rebuild",
+      "cancel": "Cancel",
+      "viewTasks": "{count, plural, one {View # task} other {View # tasks}}",
+      "rebrief": "Re-brief the agent",
+      "tasksDone": "{count, plural, one {# task completed} other {# tasks completed}}"
     },
     "map": {
       "backToOverview": "Back to Overview",
@@ -1983,11 +1998,13 @@
       "toggleAria": "Enable or disable {module}",
       "names": {
         "finances": "Finances",
-        "autonomy": "Autonomy"
+        "autonomy": "Autonomy",
+        "guide": "Guide"
       },
       "descriptions": {
         "finances": "Household money: accounts, movements, statements and monthly closes.",
-        "autonomy": "The AI rollout map by department — what's manual, what's assisted, what runs unattended. One board for the business, another for the household."
+        "autonomy": "The AI rollout map by department — what's manual, what's assisted, what runs unattended. One board for the business, another for the household.",
+        "guide": "The concept map and guided tours that teach how the whole system connects."
       },
       "modes": {
         "family": "Family",
@@ -2000,10 +2017,326 @@
       },
       "fieldBaseCurrency": "Base currency",
       "fieldBaseCurrencyHint": "The currency every total is calculated in — not just how amounts are displayed.",
+      "fieldAutoStart": "Offer a tour on first visit",
+      "fieldAutoStartHint": "Shows a dismissible prompt the first time someone new uses the app — it never opens without asking.",
       "confirmDisableTitle": "Turn off this module?",
       "confirmDisableBody": "{module} will disappear from the sidebar, its page will redirect and its API will stop responding. Nothing is deleted — turning it back on restores everything.",
       "confirmCurrencyTitle": "Change the base currency?",
       "confirmCurrencyBody": "Every total will be recalculated in {currency}. This changes the numbers themselves, not only the symbol shown."
+    }
+  },
+  "guide": {
+    "title": "Guide",
+    "subtitle": "What the system's pieces mean and how they connect.",
+    "conceptMap": {
+      "title": "The concept map",
+      "subtitle": "From a department to a live process, step by step.",
+      "hint": "Select any step to learn what it means"
+    },
+    "concepts": {
+      "viewSurface": "See it in the app",
+      "notThisLabel": "Not to be confused with",
+      "department": {
+        "name": "Department",
+        "summary": "A business (or household) area inside the autonomy catalog.",
+        "body": "Groups the processes (Jobs) that belong to one area — Operations, Finance, Software Development, and so on. Each catalog (business or family) has its own departments, each with its own automation progress.",
+        "example": "E.g., the \"Operations\" department groups processes like vendor management or customer support."
+      },
+      "job": {
+        "name": "Job",
+        "summary": "A recurring piece of work that can be automated, partially or fully.",
+        "body": "Lives inside a department and climbs autonomy levels: manual, assisted, autonomous. A job is either staged (climbs over time) or always-on (stays human forever, by design — not because it's unfinished).",
+        "example": "E.g., \"Invoice reconciliation\" is a staged job; \"Final legal review\" is always-on."
+      },
+      "blueprint": {
+        "name": "Agent Blueprint",
+        "summary": "The one AI role a job can be owned by — a job-title template, not yet a running agent.",
+        "body": "Every staged job has at most one Blueprint that owns it (always-on jobs have none, by design). A Blueprint describes WHAT role is needed — \"Billing Manager,\" \"QA Engineer\" — not an agent already running in the fleet.",
+        "example": "E.g., the \"Program Manager\" Blueprint belongs to Operations and can cover several related jobs.",
+        "notThis": "Not the Skills under Capabilities (prompt packs + tool allowlists an agent equips), and not the Board Teammates on the Kanban board (the AI-teammate roster you assign to tasks)."
+      },
+      "agent": {
+        "name": "Agent",
+        "summary": "A real member of the fleet you chat with, who can declare which Blueprints it covers.",
+        "body": "Lives in agent_fleet_config — persona, model, tools, and optionally the blueprint_ids it claims from the catalog. Claiming a Blueprint is what makes a job read as \"covered\" in the hiring report.",
+        "example": "E.g., the \"operator\" agent can declare the \"Program Manager\" Blueprint and cover it.",
+        "notThis": "Not the Agent Blueprints in the autonomy catalog (roles still waiting to be filled), and not the Board Teammates on the Kanban board (task-assignable AI teammates, unrelated to the chat fleet)."
+      },
+      "build": {
+        "name": "Build",
+        "summary": "The button that turns a ready-to-automate job into real work on the board.",
+        "body": "Clicking \"Build this job\" creates (or reuses) a board project with starter tasks — the moment the catalog stops being a plan and starts being work.",
+        "example": "E.g., building \"Automate payment reminders\" creates the project and its first tasks."
+      },
+      "project": {
+        "name": "Project",
+        "summary": "The task container on the board where a job's automation gets built.",
+        "body": "Each linked job has at most one active project. The project groups the tasks needed to take that job to production.",
+        "example": "E.g., the \"Automate payment reminders\" project groups that work's tasks."
+      },
+      "task": {
+        "name": "Task",
+        "summary": "A concrete step inside a project, assignable to a person or a Board Teammate.",
+        "body": "Tasks get completed one at a time; once all of them are done, the job is ready to link evidence and go live.",
+        "example": "E.g., \"Set up the reminder template\" is a task inside the project."
+      },
+      "evidence": {
+        "name": "Evidence",
+        "summary": "The link that proves an automated job actually runs somewhere.",
+        "body": "It can point to a Skill, an Agent, a Cron, a tool, or an API. Without linked evidence, marking a job \"live\" is an unbacked claim — the app flags it as self-reported.",
+        "example": "E.g., linking the \"invoice-reminders\" cron as evidence for the job."
+      },
+      "live": {
+        "name": "Live",
+        "summary": "The final state: the job runs with no regular manual intervention.",
+        "body": "It's the last autonomy level, and it's only fully trustworthy once real evidence is linked.",
+        "example": "E.g., a \"live\" job with its cron linked shows up as covered in the hiring report."
+      }
+    },
+    "journeys": {
+      "title": "Guided tours",
+      "subtitle": "Learn by doing, with the agent as your co-pilot.",
+      "soon": "Coming soon",
+      "lockedHint": "Turn this on in Settings → Modules.",
+      "lockedCta": "Go to Settings",
+      "automate-a-job": {
+        "name": "Automate your first job",
+        "summary": "Walk the full loop: from a catalog job to real work on the board.",
+        "duration": "About 3 minutes"
+      },
+      "talk-to-your-agent": {
+        "name": "Talk to your agent",
+        "summary": "Learn to ask an agent to do something, instead of hunting for the button yourself.",
+        "duration": "About 2 minutes"
+      },
+      "hire-a-blueprint": {
+        "name": "Hire a blueprint",
+        "summary": "Turn an open Agent Blueprint into a real fleet agent, ready to review.",
+        "duration": "About 3 minutes"
+      },
+      "read-the-map": {
+        "name": "Read the map",
+        "summary": "Explore the business's automation status, department by department.",
+        "duration": "About 2 minutes"
+      }
+    },
+    "tour": {
+      "next": "Next",
+      "back": "Back",
+      "finish": "Finish",
+      "skip": "Skip",
+      "progress": "{current} of {total}",
+      "closeAria": "Close tour",
+      "handoffCta": "Or just ask the agent",
+      "unavailable": "This tour isn't available right now — check that its module is on in Settings → Modules."
+    },
+    "shortcuts": {
+      "toursGroup": "Guided tours"
+    },
+    "autoStart": {
+      "title": "New here?",
+      "body": "A roughly 3-minute tour shows you how to talk to your agent.",
+      "start": "Start",
+      "dismiss": "Not now"
+    },
+    "settings": {
+      "title": "Guided tours",
+      "subtitle": "Turn them on or off for yourself, replay one, or reset your progress.",
+      "showTours": "Show guided tours",
+      "showToursHint": "Turning this off only stops the unprompted first-run offer — you can still start any tour from a card here or from Settings.",
+      "replay": "Replay a tour",
+      "replayPlaceholder": "Choose a tour…",
+      "replayCta": "Start",
+      "noneAvailable": "No tour is available right now.",
+      "resetHint": "Clears the record of completed tours — no business data is touched.",
+      "resetProgress": "Reset progress",
+      "resetConfirmTitle": "Reset tour progress?",
+      "resetConfirmBody": "This forgets which tours you've already completed. The next time you open the app, you may see the welcome offer again.",
+      "resetDone": "Tour progress reset"
+    },
+    "tours": {
+      "automate-a-job": {
+        "name": "Automate your first job",
+        "summary": "Walk the full loop: from a catalog job to real work on the board.",
+        "duration": "About 3 minutes",
+        "steps": {
+          "intro": {
+            "title": "The autonomy board",
+            "body": "This isn't a task list — it's a map of how automated each business process is, from manual to unattended. Let's walk the full loop with a real job."
+          },
+          "departments": {
+            "title": "Grouped by department",
+            "body": "Each tab is a business area. Jobs from one department never mix with another's — each has its own progress."
+          },
+          "ladder": {
+            "title": "The 4 waves",
+            "body": "A job moves rightward as it gains autonomy: manual, assisted, autonomous. The current wave is marked NOW."
+          },
+          "always-on": {
+            "title": "These stay human — on purpose",
+            "body": "\"Always-on\" jobs never climb a wave and own no Agent Blueprint. It's not that they're unfinished — by design, that work stays in a person's hands forever."
+          },
+          "open-job": {
+            "title": "Open a job",
+            "body": "Click any card to see its full detail."
+          },
+          "blueprint": {
+            "title": "The role that owns it",
+            "body": "Every staged job has at most one Agent Blueprint — the single AI role that can own it. No always-on job has one."
+          },
+          "evidence": {
+            "title": "Going \"live\" needs a real link",
+            "body": "A job only reaches \"live\" with linked evidence — a Skill, an Agent, a Cron, a tool, or an API. Without one, it's flagged self-reported: a claim with nothing backing it."
+          },
+          "build-fresh": {
+            "title": "Build this job",
+            "body": "This button hands the job to your agent as a full brief. The agent files real tasks under a project — nothing here is simulated."
+          },
+          "build-existing": {
+            "title": "There's already work in flight",
+            "body": "Since this job already has open tasks, the button now reads \"View N tasks.\" \"Re-brief\" adds new work without duplicating what's already filed."
+          },
+          "brief": {
+            "title": "The brief is prefilled, not sent",
+            "body": "Your agent got the job's full context. Read it, edit it if you want, and only then send it — nothing sends itself."
+          },
+          "tasks": {
+            "title": "The real tasks",
+            "body": "The agent files the work under a project right here, on the board — the same Board where the rest of your daily work lives."
+          },
+          "handoff": {
+            "title": "Or just ask",
+            "body": "You don't have to browse the catalog yourself. Ask the agent to decide where to start."
+          }
+        },
+        "handoff": {
+          "draft": "Which of my processes should I automate first?"
+        }
+      },
+      "talk-to-your-agent": {
+        "name": "Talk to your agent",
+        "summary": "Learn to ask an agent to do something, instead of hunting for the button yourself.",
+        "duration": "About 2 minutes",
+        "steps": {
+          "intro": {
+            "title": "The UI is a mirror",
+            "body": "In this product, the agent is the operator — the screen just reflects what exists. If you're wondering \"what does this button do?\", the answer is almost always: tell the agent what you want."
+          },
+          "composer": {
+            "title": "Plain language, no commands",
+            "body": "Write like you'd talk to a person. There's no special syntax to learn."
+          },
+          "sessions-toggle": {
+            "title": "Your conversations and agents",
+            "body": "This button opens the conversations panel — your available agents live there too."
+          },
+          "agent-picker": {
+            "title": "Different agents, different scopes",
+            "body": "Each agent can have its own purpose, model, and tools. Picking one starts a new conversation with it."
+          },
+          "sessions": {
+            "title": "Your conversations persist",
+            "body": "Every conversation is saved and searchable later — nothing is lost when you switch screens."
+          },
+          "drafts": {
+            "title": "Buttons elsewhere prefill this box",
+            "body": "You'll see buttons across the app that prepare a message here for you — none of them send it. You always review before sending."
+          },
+          "handoff": {
+            "title": "Three things to try",
+            "body": "One click prefills the message — you decide whether to send it."
+          }
+        },
+        "handoff": {
+          "capabilities": "What can you do for me?",
+          "createTask": "Create a task: ",
+          "calendar": "What's on my calendar this week?"
+        }
+      },
+      "hire-a-blueprint": {
+        "name": "Hire a blueprint",
+        "summary": "Turn an open Agent Blueprint into a real fleet agent, ready to review.",
+        "duration": "About 3 minutes",
+        "steps": {
+          "intro": {
+            "title": "The Blueprints catalog",
+            "body": "An Agent Blueprint is a role you can hire — not a capability an agent already has. Let's turn an open one into a real agent."
+          },
+          "catalog": {
+            "title": "Every role that exists, by department",
+            "body": "This catalog groups every Agent Blueprint in the business — each one is a position an agent could fill."
+          },
+          "coverage": {
+            "title": "Filled / in progress / open",
+            "body": "\"Filled\" only comes from real job evidence or an explicit declaration from the agent. A fleet name match alone never reaches past \"in progress\" — it's a guess, not proof."
+          },
+          "open": {
+            "title": "Open a Blueprint",
+            "body": "Click any card to see its full detail."
+          },
+          "jobs": {
+            "title": "What this role would actually own",
+            "body": "These are the processes this Blueprint can take on. This is what hiring it actually buys you."
+          },
+          "hire": {
+            "title": "Hiring creates a draft — it doesn't activate it",
+            "body": "Clicking here creates a real agent, but it stays inactive until you review and activate it yourself. Nothing goes live from this click."
+          },
+          "review": {
+            "title": "Review before you activate",
+            "body": "Persona, model, tools, and the Blueprints it declares. Activate or discard it from here."
+          },
+          "handoff": {
+            "title": "Or just ask",
+            "body": "Ask the agent which roles are worth filling first."
+          }
+        },
+        "handoff": {
+          "draft": "Which roles should I hire first for my back office?"
+        }
+      },
+      "read-the-map": {
+        "name": "Read the map",
+        "summary": "Explore the business's automation status, department by department.",
+        "duration": "About 2 minutes",
+        "steps": {
+          "intro": {
+            "title": "The same catalog, a different lens",
+            "body": "The map shows the same catalog as the board, shaped by proportion instead of sequence — how much lives in each department, not which step each job is on."
+          },
+          "spokes": {
+            "title": "One spoke per department",
+            "body": "Each spoke's length and density reflect how much lives in that department."
+          },
+          "rings": {
+            "title": "The rings are the 4 waves",
+            "body": "Centre outward: manual, assisted, autonomous — the same progression as the board, read as distance instead of column."
+          },
+          "dive": {
+            "title": "Dive into a department",
+            "body": "Clicking a hub opens that department as a fan."
+          },
+          "fan": {
+            "title": "Every job in this department",
+            "body": "One arc per wave, grouped by function."
+          },
+          "job": {
+            "title": "The same panel as the board",
+            "body": "This is the same state, the same information — the map and the board are one source of truth, not two separate features."
+          },
+          "rise": {
+            "title": "How to get back out",
+            "body": "This button takes you back to the overview."
+          },
+          "handoff": {
+            "title": "Or just ask",
+            "body": "Ask the agent which department has the most manual work left."
+          }
+        },
+        "handoff": {
+          "draft": "Which department has the most manual work left?"
+        }
+      }
     }
   },
   "shared": {
