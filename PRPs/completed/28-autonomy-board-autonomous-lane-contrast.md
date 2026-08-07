@@ -14,20 +14,37 @@
 > owner feedback — the final design puts the **dark tier on Human-led, not
 > Fully autonomous** ("darkness = where a human needs to look," not
 > "darkness = machine ownership"), with row order unchanged from today.
-> Implemented on `fix/autonomy-board-department-color-ramp`: `globals.css`'s
-> `--autonomy-lane-1/2/3` became `--autonomy-tier-light/mid/dark`
-> (`color-mix()` formulas, no more per-theme hand-tuned hexes — the `.dark`
-> override block was deleted entirely, not just kept in sync, since the
-> formulas now derive from `var(--card)`/`black` and CSS resolves `var()`
-> against each element's own cascaded value); `LaneRow.tsx` and `Legend.tsx`
-> now share one `LANE_TIER_VAR` constant from `board-model.ts`; `BoardView.tsx`
-> scopes `--active-dept-color` around the whole board so both the lanes and
-> the legend swatches pick it up. A new
+> Implemented on `fix/autonomy-board-department-color-ramp`. `LaneRow.tsx`
+> and `Legend.tsx` share one `LANE_TIER_VAR` constant from `board-model.ts`;
+> `BoardView.tsx` scopes `--active-dept-color` around the whole board so both
+> the lanes and the legend swatches pick it up. A new
 > `src/features/autonomy/lib/department-color.test.ts` computes the dark
 > tier's contrast against every department in both catalogs and asserts
 > WCAG AA — `npm run typecheck`/`test`/`i18n:lint`/`build` all green (91
-> tests passing). See "Known gaps (Part 2)" below for what a live browser
-> session still needs to confirm.
+> tests passing).
+>
+> **A real bug was caught live, via the owner's own screenshot of the running
+> app, after the first push of this PR** (see "Known gaps (Part 2)" for the
+> full writeup): the first version defined the `color-mix()` ramp formulas
+> as `--autonomy-tier-light/mid/dark` tokens on `globals.css`'s `:root`
+> (mirroring how the old flat-hex `--autonomy-lane-1/2/3` tokens worked).
+> That's wrong for a formula that reads a per-instance variable —
+> `--active-dept-color` is set locally on `BoardView`'s wrapper div, but a
+> `:root`-declared custom property computes its value once, there, using
+> `:root`'s own (unset) `--active-dept-color`; that stale computed value
+> (silently falling back to the hardcoded `--dept-operations` default) is
+> what inherits down, not a live re-run of the formula per descendant. The
+> owner's screenshot showed it exactly: the Human-led row background stuck
+> on operations' teal-black regardless of the active department, while the
+> job cards inside it (whose `color-mix()` was already embedded directly
+> inline on the section, the same pattern `laneOverride` used) correctly
+> showed the department's own color. Fixed by moving the formulas into
+> `LANE_TIER_VAR` itself as literal `color-mix()` strings (removed from
+> `globals.css` entirely, past the theme-independent ink token) — the same
+> "declare the formula directly on the consuming element" fix Part 1's own
+> `laneOverride` mechanism already modeled, now applied consistently. See
+> "Known gaps (Part 2)" below for what a live browser session still needs to
+> confirm.
 
 ---
 
@@ -265,18 +282,21 @@ rather than pre-baked numbers) — not just the offline script above.
 
 ## Known gaps (Part 2)
 
-- **No live browser verification** — same standing environment limitation
-  as Part 1 (`/autonomia` is session-gated; cookie import from an installed
-  browser fails with `DPAPI decryption failed` in this environment). Every
-  acceptance criterion above involving actual rendering (department
-  switching re-coloring all 3 lanes, the Legend swatches matching, the
-  ramp "reading" as intentional rather than as a black block) is confirmed
-  by code inspection and computed contrast, and separately by the
-  interactive HTML mockup built for the design review — not by opening
-  the real app in a browser. A human with a logged-in session should
-  confirm this renders correctly (both themes, at least 2 departments with
-  very different hues, plus the unfiltered board) before treating this as
-  fully closed.
+- **No live browser verification from within this environment** — same
+  standing limitation as Part 1 (`/autonomia` is session-gated; cookie
+  import from an installed browser fails with `DPAPI decryption failed`
+  here). The owner DID verify live, from their own machine, and it's what
+  caught the real bug documented in the status block above: a screenshot
+  of `/autonomia?dept=sales` showed the Human-led row rendering operations'
+  teal-black instead of Sales' orange-black, while the cards inside it
+  correctly showed orange — a `:root`-token inheritance bug in the first
+  push, fixed by moving the ramp formulas into `LANE_TIER_VAR` as literal
+  `color-mix()` strings declared directly on the consuming elements. That
+  fix has typecheck/test/i18n:lint/build passing again but **has not yet
+  been re-confirmed live** — the owner's screenshot was of the pre-fix
+  code. Re-verify department switching across at least 2 departments with
+  very different hues, both themes, and the unfiltered board before
+  treating this as fully closed.
 - **Contrast is verified computationally, not measured with a live
   contrast-checker tool** — `department-color.test.ts` re-implements the
   same sRGB-interpolation + WCAG relative-luminance math used to design the

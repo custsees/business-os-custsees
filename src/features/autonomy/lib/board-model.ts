@@ -33,11 +33,22 @@ const WAVES = [1, 2, 3, 4] as const
  * way `AutonomyLinkedKind` did when it was declared twice
  * (agent-blueprint-taxonomy epic's finding). "manual" gets the dark tier —
  * "darkness = where a human's attention is needed," not "darkness = machine
- * ownership" — see PRP 28 Part 2 for the reasoning. */
+ * ownership" — see PRP 28 Part 2 for the reasoning.
+ *
+ * Literal `color-mix()` expressions, NOT `var(--autonomy-tier-*)` tokens —
+ * a real bug found live after first shipping this as a globals.css :root
+ * token: --active-dept-color is set locally on BoardView's wrapper div, but
+ * a custom property declared at :root computes its value ONCE there (using
+ * :root's own, unset --active-dept-color, which fell back to a hardcoded
+ * default) and that stale computed value is what inherits down — CSS
+ * doesn't re-run the formula per descendant. Embedding the formula directly
+ * in the element's own inline style (as LaneRow's card/hover/active
+ * overrides already correctly did) makes var(--active-dept-color) resolve
+ * against THAT element's own inherited value instead. */
 export const LANE_TIER_VAR: Record<Autonomy, string> = {
-  manual: 'var(--autonomy-tier-dark)',
-  assisted: 'var(--autonomy-tier-mid)',
-  autonomous: 'var(--autonomy-tier-light)',
+  manual: 'color-mix(in srgb, var(--active-dept-color, var(--dept-operations)) 45%, black)',
+  assisted: 'color-mix(in srgb, var(--active-dept-color, var(--dept-operations)) 14%, var(--card))',
+  autonomous: 'color-mix(in srgb, var(--active-dept-color, var(--dept-operations)) 5%, var(--card))',
 }
 
 export function buildBoardModel(catalog: Catalog, departmentId: string, locale: 'es' | 'en'): BoardModel {
