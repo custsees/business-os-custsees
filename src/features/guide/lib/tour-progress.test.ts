@@ -28,36 +28,36 @@ describe('createTourProgressStore', () => {
 
   it('marks a tour complete', async () => {
     const { store } = makeStore()
-    await store.markComplete('__smoke')
-    expect(await store.completed()).toEqual(['__smoke'])
+    await store.markComplete('automate-a-job')
+    expect(await store.completed()).toEqual(['automate-a-job'])
   })
 
   it('does not accumulate duplicates', async () => {
     const { store } = makeStore()
-    await store.markComplete('__smoke')
-    await store.markComplete('__smoke')
-    await store.markComplete('__smoke')
-    expect(await store.completed()).toEqual(['__smoke'])
+    await store.markComplete('automate-a-job')
+    await store.markComplete('automate-a-job')
+    await store.markComplete('automate-a-job')
+    expect(await store.completed()).toEqual(['automate-a-job'])
   })
 
   it('tracks multiple distinct tours', async () => {
     const { store } = makeStore()
-    await store.markComplete('__smoke')
+    await store.markComplete('automate-a-job')
     await store.markComplete('talk-to-your-agent')
-    expect(await store.completed()).toEqual(['__smoke', 'talk-to-your-agent'])
+    expect(await store.completed()).toEqual(['automate-a-job', 'talk-to-your-agent'])
   })
 
   it('reset clears everything', async () => {
     const { store } = makeStore()
-    await store.markComplete('__smoke')
+    await store.markComplete('automate-a-job')
     await store.reset()
     expect(await store.completed()).toEqual([])
   })
 
   it('ignores non-string entries mixed into the stored array', async () => {
     const { store, storage } = makeStore()
-    storage.setItem('mc_tourProgress', JSON.stringify(['__smoke', 123, null, 'talk-to-your-agent']))
-    expect(await store.completed()).toEqual(['__smoke', 'talk-to-your-agent'])
+    storage.setItem('mc_tourProgress', JSON.stringify(['automate-a-job', 123, null, 'talk-to-your-agent']))
+    expect(await store.completed()).toEqual(['automate-a-job', 'talk-to-your-agent'])
   })
 
   it('degrades malformed JSON to an empty list instead of throwing', async () => {
@@ -80,7 +80,7 @@ describe('createTourProgressStore', () => {
     }
     const store = createTourProgressStore(() => throwing)
     await expect(store.completed()).resolves.toEqual([])
-    await expect(store.markComplete('__smoke' as TourId)).resolves.toBeUndefined()
+    await expect(store.markComplete('automate-a-job' as TourId)).resolves.toBeUndefined()
     await expect(store.reset()).resolves.toBeUndefined()
   })
 
@@ -100,7 +100,7 @@ describe('createTourProgressStore', () => {
   it('reset() does not touch the enabled preference', async () => {
     const { store } = makeStore()
     await store.setEnabled(false)
-    await store.markComplete('__smoke')
+    await store.markComplete('automate-a-job')
     await store.reset()
     expect(await store.completed()).toEqual([])
     expect(await store.enabled()).toBe(false)

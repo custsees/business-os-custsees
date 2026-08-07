@@ -40,7 +40,7 @@ param.
 
 | You want to | Do this |
 |---|---|
-| Point someone at a guided tour | Link `/guide?tour=<id>` — works from **any** route, not just `/guide`, since the tour engine is mounted app-wide. Valid ids today: `automate-a-job`, `talk-to-your-agent` (`hire-a-blueprint` and `read-the-map` ship in a later PRP). |
+| Point someone at a guided tour | Link `/guide?tour=<id>` — works from **any** route, not just `/guide`, since the tour engine is mounted app-wide. Valid ids: `automate-a-job`, `talk-to-your-agent`, `hire-a-blueprint` (owner/admin only, needs the `autonomy` module), `read-the-map` (needs the `autonomy` module). |
 | Know if a link will actually do anything | Gating is enforced **client-side**, live, at the moment the param is read — an unknown id is ignored silently, and an id whose journey needs a module that's off or a role the signed-in user doesn't have degrades to the plain page underneath. Neither case throws or shows a broken overlay. |
 | Send someone a tour who already turned tours off | Send it anyway — an explicit `?tour=` link is honored even when the per-user "show guided tours" toggle (above) is off. Off means "stop interrupting me," not "never again." |
 
@@ -55,8 +55,8 @@ id just opens the page it points to.
 - PRP 02: the tour engine (spotlight, coach mark, store, the
   anchor-integrity CI test).
 - PRP 03: the first two real journeys.
-- PRP 04 (this doc): every control surface — Settings, the shortcuts panel,
-  the first-run offer, `?tour=`.
-- PRP 05: the remaining two journeys, and retiring the `__smoke` throwaway
-  tour PRP 02 shipped to prove the engine worked before any real content
-  existed.
+- PRP 04: every control surface — Settings, the shortcuts panel, the
+  first-run offer, `?tour=`.
+- PRP 05 (this doc): the remaining two journeys — all four now live — and
+  retiring the `__smoke` throwaway tour PRP 02 shipped to prove the engine
+  worked before any real content existed.

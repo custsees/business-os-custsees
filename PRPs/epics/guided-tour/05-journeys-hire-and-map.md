@@ -1,10 +1,60 @@
 # PRP 05: Journeys 3 & 4 — *Hire a blueprint* and *Read the map*
 
 > **Epic:** Guided Tour (`guided-tour`)
-> **Status:** 📝 Not started
+> **Status:** ✅ Implemented (2026-08-07, PR TBD) — typecheck/test/i18n:lint/
+> validate:autonomy/build all green. All four journeys the epic promised now
+> exist. The epic-level acceptance criterion (a genuine browser click-
+> through, all four journeys, both themes, both locales, desktop and
+> mobile, once as a member) is still open — no browser has been reachable
+> from any session in this epic's history, and this PRP is not an
+> exception. Everything below was verified by reading code, running the
+> automated gates, and reasoning through the actual click/route/DOM
+> sequence by hand — not by watching it render.
 > **Dependencies:** 01, 02, 03 (engine, gating, anchors, handoff pattern), 04
 > (`?tour=` is how these get linked)
 > **Ships:** the two remaining journeys, plus the epic's cleanup
+
+**Implementation notes — real findings, not just plan execution:**
+
+1. **The SVG anchor caveat this PRP's own §3 warned about does not apply.**
+   Read `SkyView.tsx`/`FanView.tsx`/`DepartmentHub.tsx`/`JobNodeMap.tsx`
+   before authoring, as instructed — every clickable node (hub circles, job
+   nodes) is a plain HTML `<div>` positioned via CSS `transform`, not a real
+   SVG shape. The `<svg>` elements present are decorative-only connector
+   lines (`pointer-events-none`, no anchors on them). No `scrollIntoView`
+   guard was needed; `useAnchorRect` (PRP 02) works unmodified.
+2. **Found and fixed a real bug in TourHost's route-matching, not
+   hypothetical.** `pathname === step.route` can never be true for any
+   route carrying a query string (`usePathname()` never includes one), so
+   a step like `/autonomia?view=board` re-pushed on every render where the
+   effect's deps changed. Harmless for PRP 03's journeys (nothing else
+   depended on the extra params), but this PRP's own step 7
+   (`/capabilities?tab=agents`, landing after the real Hire click already
+   navigated to `...&item=<id>&review=1`) would have had the redundant push
+   strip those params and never open the review screen at all. Fixed by
+   comparing pathname plus only the query params the step actually
+   declares — see the effect's own comment in `TourHost.tsx`.
+3. **Added whole-tour gating (`TourDef.requiresModule`/`requiresRole`),
+   the one engine generalization this PRP pre-authorized.** Confirmed it's
+   not just convenience: `hire-a-blueprint` has no journey card to hide
+   behind on the `?tour=` path (unlike the `/guide` hub, where JourneyDef's
+   own `requiresRole` already hides the card for a member) — without
+   tour-level gating, a member could start it directly via URL if even one
+   step happened to lack its own `requiresRole`.
+4. **`blueprints.hire`'s wrapper stays INSIDE the `showHireButton`
+   conditional**, not always-rendered. The PRP text read either way
+   ("anchoring the wrapper keeps the anchor present when the button is
+   not"); manual test #3 resolved it unambiguously — it expects a
+   `deployed` blueprint to leave the anchor genuinely *missing* so the
+   runtime fallback (PRP 02 §4) engages, not present-but-empty (which
+   `useAnchorRect` would happily measure as a real zero-size rect and
+   spotlight nothing).
+5. **`__smoke` deletion confirmed safe before deleting**, per this PRP's own
+   instruction: its three engine paths (anchored+flip, unanchored/centered,
+   cross-route+click-to-advance) are now each exercised for real —
+   anchored+flip by nearly every step in all four journeys, unanchored by
+   every `intro`/`handoff` step, cross-route+click-to-advance by
+   `automate-a-job`'s `open-job` and `read-the-map`'s `dive`/`job`.
 
 ---
 

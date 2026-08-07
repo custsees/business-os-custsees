@@ -14,13 +14,17 @@ interface DepartmentHubProps {
   wheelA: number
   onDive: (index: number) => void
   onSelectJob?: (jobId: string) => void
+  /** True for exactly one hub — the "read the map" tour's dive anchor
+   * (guided-tour epic, PRP 05). Same duplicate-id hazard JobCard's
+   * isTourAnchor (PRP 03) exists to avoid. */
+  isTourAnchor?: boolean
 }
 
 const R_ROOT = 310
 const D = 410
 const SPAN = 110 * (Math.PI / 180)
 
-export function DepartmentHub({ department, jobs, index, deptCount, wheelA, onDive, onSelectJob }: DepartmentHubProps) {
+export function DepartmentHub({ department, jobs, index, deptCount, wheelA, onDive, onSelectJob, isTourAnchor }: DepartmentHubProps) {
   const tMap = useTranslations('autonomy.map')
   const W_STEP = 360 / deptCount
 
@@ -130,18 +134,37 @@ export function DepartmentHub({ department, jobs, index, deptCount, wheelA, onDi
           })}
         </svg>
 
-        {/* Hub Node (Clickable to dive) */}
-        <div 
-          onClick={handleSelect}
-          className="pointer-events-auto absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border-2 border-background transition-transform duration-200 hover:scale-150 group"
-          style={{
-            width: 26,
-            height: 26,
-            backgroundColor: department.color,
-            boxShadow: `0 0 16px ${department.color}`,
-          }}
-          title={tMap('diveHint', { name: department.name })}
-        />
+        {/* Hub Node (Clickable to dive). Literal data-tour anchor (guided-
+            tour epic PRP 05) — anchors.test.ts scans src/ for the plain
+            string `data-tour="map.department-hub"`; a computed/spread
+            attribute would silently stop being verified, so this branches
+            rather than taking a dynamic prop on one shared div. */}
+        {isTourAnchor ? (
+          <div
+            data-tour="map.department-hub"
+            onClick={handleSelect}
+            className="pointer-events-auto absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border-2 border-background transition-transform duration-200 hover:scale-150 group"
+            style={{
+              width: 26,
+              height: 26,
+              backgroundColor: department.color,
+              boxShadow: `0 0 16px ${department.color}`,
+            }}
+            title={tMap('diveHint', { name: department.name })}
+          />
+        ) : (
+          <div
+            onClick={handleSelect}
+            className="pointer-events-auto absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border-2 border-background transition-transform duration-200 hover:scale-150 group"
+            style={{
+              width: 26,
+              height: 26,
+              backgroundColor: department.color,
+              boxShadow: `0 0 16px ${department.color}`,
+            }}
+            title={tMap('diveHint', { name: department.name })}
+          />
+        )}
 
         {/* Miniature jobs (branches pointing inward in Zone 2) */}
         {jobs.map((job, i) => {

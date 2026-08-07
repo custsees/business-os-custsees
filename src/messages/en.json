@@ -2155,23 +2155,6 @@
       "resetDone": "Tour progress reset"
     },
     "tours": {
-      "__smoke": {
-        "name": "Smoke test tour",
-        "steps": {
-          "sidebar-chat": {
-            "title": "This is Chat",
-            "body": "This is where you talk to your agent. This step proves the tour can spotlight a real sidebar element."
-          },
-          "intro": {
-            "title": "An unanchored card",
-            "body": "This step points at nothing — it proves the centered card used when there's no specific element to highlight."
-          },
-          "sidebar-guide": {
-            "title": "And this is Guide",
-            "body": "Click here to continue — this step proves the route change and click-to-advance together."
-          }
-        }
-      },
       "automate-a-job": {
         "name": "Automate your first job",
         "summary": "Walk the full loop: from a catalog job to real work on the board.",
@@ -2268,6 +2251,90 @@
           "capabilities": "What can you do for me?",
           "createTask": "Create a task: ",
           "calendar": "What's on my calendar this week?"
+        }
+      },
+      "hire-a-blueprint": {
+        "name": "Hire a blueprint",
+        "summary": "Turn an open Agent Blueprint into a real fleet agent, ready to review.",
+        "duration": "About 3 minutes",
+        "steps": {
+          "intro": {
+            "title": "The Blueprints catalog",
+            "body": "An Agent Blueprint is a role you can hire — not a capability an agent already has. Let's turn an open one into a real agent."
+          },
+          "catalog": {
+            "title": "Every role that exists, by department",
+            "body": "This catalog groups every Agent Blueprint in the business — each one is a position an agent could fill."
+          },
+          "coverage": {
+            "title": "Filled / in progress / open",
+            "body": "\"Filled\" only comes from real job evidence or an explicit declaration from the agent. A fleet name match alone never reaches past \"in progress\" — it's a guess, not proof."
+          },
+          "open": {
+            "title": "Open a Blueprint",
+            "body": "Click any card to see its full detail."
+          },
+          "jobs": {
+            "title": "What this role would actually own",
+            "body": "These are the processes this Blueprint can take on. This is what hiring it actually buys you."
+          },
+          "hire": {
+            "title": "Hiring creates a draft — it doesn't activate it",
+            "body": "Clicking here creates a real agent, but it stays inactive until you review and activate it yourself. Nothing goes live from this click."
+          },
+          "review": {
+            "title": "Review before you activate",
+            "body": "Persona, model, tools, and the Blueprints it declares. Activate or discard it from here."
+          },
+          "handoff": {
+            "title": "Or just ask",
+            "body": "Ask the agent which roles are worth filling first."
+          }
+        },
+        "handoff": {
+          "draft": "Which roles should I hire first for my back office?"
+        }
+      },
+      "read-the-map": {
+        "name": "Read the map",
+        "summary": "Explore the business's automation status, department by department.",
+        "duration": "About 2 minutes",
+        "steps": {
+          "intro": {
+            "title": "The same catalog, a different lens",
+            "body": "The map shows the same catalog as the board, shaped by proportion instead of sequence — how much lives in each department, not which step each job is on."
+          },
+          "spokes": {
+            "title": "One spoke per department",
+            "body": "Each spoke's length and density reflect how much lives in that department."
+          },
+          "rings": {
+            "title": "The rings are the 4 waves",
+            "body": "Centre outward: manual, assisted, autonomous — the same progression as the board, read as distance instead of column."
+          },
+          "dive": {
+            "title": "Dive into a department",
+            "body": "Clicking a hub opens that department as a fan."
+          },
+          "fan": {
+            "title": "Every job in this department",
+            "body": "One arc per wave, grouped by function."
+          },
+          "job": {
+            "title": "The same panel as the board",
+            "body": "This is the same state, the same information — the map and the board are one source of truth, not two separate features."
+          },
+          "rise": {
+            "title": "How to get back out",
+            "body": "This button takes you back to the overview."
+          },
+          "handoff": {
+            "title": "Or just ask",
+            "body": "Ask the agent which department has the most manual work left."
+          }
+        },
+        "handoff": {
+          "draft": "Which department has the most manual work left?"
         }
       }
     }

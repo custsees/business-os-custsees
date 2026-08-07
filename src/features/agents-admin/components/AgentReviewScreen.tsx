@@ -129,7 +129,7 @@ export function AgentReviewScreen({
   }
 
   return (
-    <div className="space-y-5">
+    <div data-tour="agents.review-screen" className="space-y-5">
       <button
         type="button"
         onClick={onDone}

@@ -1,6 +1,6 @@
 import type { ModuleId } from '@/lib/modules'
 import type { UserRole } from '@/types/database'
-import type { TourStep } from '../types/tour'
+import type { TourDef, TourStep } from '../types/tour'
 
 export interface TourContext {
   moduleEnabled: (moduleId: ModuleId) => boolean
@@ -40,4 +40,17 @@ export function stepPasses(step: TourStep, ctx: TourContext): boolean {
  * tour) and by the host to render an honest "N of total" progress rail. */
 export function visibleSteps(steps: readonly TourStep[], ctx: TourContext): TourStep[] {
   return steps.filter((step) => stepPasses(step, ctx))
+}
+
+/** Whole-tour gating (PRP 05, TourDef.requiresModule/requiresRole) —
+ * checked BEFORE looking at individual steps, at every entry point that can
+ * start or resume a tour (useStartTour, useTourParam, TourHost's
+ * sessionStorage-resume effect). A tour with no tour-level requirement
+ * always passes here; per-step gating (stepPasses) still applies on top. */
+export function tourPasses(def: TourDef, ctx: TourContext): boolean {
+  if (def.requiresModule && !ctx.moduleEnabled(def.requiresModule)) return false
+  if (def.requiresRole) {
+    if (ctx.role === null || !def.requiresRole.includes(ctx.role)) return false
+  }
+  return true
 }

@@ -136,28 +136,6 @@ export function SidebarNav({ collapsed = false }: SidebarNavProps) {
           const label = t(labelKey)
           const className = `${collapsed ? 'nav-item h-10 w-10 justify-center p-0' : 'nav-item text-sm md:text-xs'} ${isActive ? 'nav-item-active' : ''}`
 
-          // Literal data-tour anchor for the __smoke tour (guided-tour epic
-          // PRP 02) — anchors.test.ts scans src/ for the plain string
-          // `data-tour="sidebar.chat"`; a composed/interpolated value would
-          // silently stop being verified, so this stays its own branch
-          // rather than a dynamic attribute on the shared <Link> below.
-          if (rawHref === '/chat') {
-            return (
-              <Link
-                key={rawHref}
-                href={href}
-                onClick={handleNavigate}
-                data-tour="sidebar.chat"
-                className={className}
-                title={label}
-                aria-label={label}
-              >
-                <Icon className="size-6 md:size-[15px]" />
-                {!collapsed && label}
-              </Link>
-            )
-          }
-
           return (
             <Link
               key={rawHref}
@@ -193,24 +171,6 @@ export function SidebarNav({ collapsed = false }: SidebarNavProps) {
               const isActive = pathname === href || pathname.startsWith(`${href}/`)
               const label = t(labelKey)
               const className = `${collapsed ? 'nav-item h-10 w-10 justify-center p-0' : 'nav-item text-sm md:text-xs'} ${isActive ? 'nav-item-active' : ''}`
-
-              // Same literal-anchor reasoning as the /chat branch above.
-              if (href === '/guide') {
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    onClick={handleNavigate}
-                    data-tour="sidebar.guide"
-                    className={className}
-                    title={label}
-                    aria-label={label}
-                  >
-                    <Icon className="size-6 md:size-[15px]" />
-                    {!collapsed && label}
-                  </Link>
-                )
-              }
 
               return (
                 <Link

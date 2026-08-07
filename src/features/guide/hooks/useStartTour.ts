@@ -7,7 +7,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/shared/components/toast'
 import { getTour } from '../data/tours'
 import { useTourStore } from '../stores/tour-store'
-import { visibleSteps } from '../lib/step-gating'
+import { tourPasses, visibleSteps } from '../lib/step-gating'
 import type { TourId } from '../types/tour'
 
 /** The one way to launch a tour by id — resolves the registry def and
@@ -29,7 +29,7 @@ export function useStartTour() {
       const def = getTour(id)
       if (!def) return
       const ctx = { moduleEnabled: isEnabled, role, jobHasOpenWork }
-      if (visibleSteps(def.steps, ctx).length === 0) {
+      if (!tourPasses(def, ctx) || visibleSteps(def.steps, ctx).length === 0) {
         toast.error(t('tour.unavailable'))
         return
       }

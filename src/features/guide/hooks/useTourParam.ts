@@ -6,7 +6,7 @@ import { useModules } from '@/shared/hooks/useModules'
 import { useAuth } from '@/hooks/useAuth'
 import { getTour, isTourId } from '../data/tours'
 import { useTourStore } from '../stores/tour-store'
-import { visibleSteps, type TourContext } from '../lib/step-gating'
+import { tourPasses, visibleSteps, type TourContext } from '../lib/step-gating'
 
 /** `?tour=<id>` deep link (PRP 04) — agent-launchable and shareable.
  * Mounted once in TourHost, same ref-guard + `window.history.replaceState`
@@ -43,9 +43,13 @@ export function useTourParam(): void {
     if (!def) return
 
     const ctx: TourContext = { moduleEnabled: isEnabled, role, jobHasOpenWork }
-    // Ineligible (module off / wrong role): the link degrades to the plain
-    // page, never a broken overlay.
-    if (visibleSteps(def.steps, ctx).length === 0) return
+    // Ineligible (module off / wrong role, whole-tour or per-step): the
+    // link degrades to the plain page, never a broken overlay. Checking
+    // tourPasses here matters beyond consistency — a tour like
+    // hire-a-blueprint has no journey card to hide behind on this path, so
+    // whole-tour gating is the only thing stopping a member from starting
+    // it via a bare `?tour=` link.
+    if (!tourPasses(def, ctx) || visibleSteps(def.steps, ctx).length === 0) return
 
     start(raw, def.steps, ctx)
   }, [searchParams, isEnabled, role, jobHasOpenWork, start])

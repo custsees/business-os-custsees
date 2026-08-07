@@ -65,6 +65,7 @@ export function MapView() {
         {engine.mapState === 'fan' && (
           <button
             type="button"
+            data-tour="map.rise"
             onClick={(e) => {
               e.stopPropagation()
               engine.rise()

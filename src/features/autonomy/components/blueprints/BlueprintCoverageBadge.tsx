@@ -19,6 +19,11 @@ interface BlueprintCoverageBadgeProps {
    * doesn't show a confusing "0/0". */
   jobsLive?: number
   jobsTotal?: number
+  /** True for the same single blueprint BlueprintCard/BlueprintsView marks
+   * as their tour anchor (guided-tour epic, PRP 05) — see JobCard's
+   * isTourAnchor doc (PRP 03) for why this can't just be stamped on every
+   * badge. */
+  isTourAnchor?: boolean
 }
 
 function getLinkIcon(kind: FulfillmentLink['kind']) {
@@ -34,7 +39,7 @@ function getLinkIcon(kind: FulfillmentLink['kind']) {
   }
 }
 
-export function BlueprintCoverageBadge({ coverage, hasInventory = true, jobsLive, jobsTotal }: BlueprintCoverageBadgeProps) {
+export function BlueprintCoverageBadge({ coverage, hasInventory = true, jobsLive, jobsTotal, isTourAnchor }: BlueprintCoverageBadgeProps) {
   const t = useTranslations('autonomy.blueprints.coverage')
 
   if (!coverage) return null
@@ -43,8 +48,8 @@ export function BlueprintCoverageBadge({ coverage, hasInventory = true, jobsLive
   const firstLink = links[0]
   const isUnknown = status === 'unfulfilled' && !hasInventory
 
-  return (
-    <div className="flex flex-col items-end gap-1">
+  const body = (
+    <>
       {/* Status Pill — decision 6 (epic README): filled/in progress/open,
           the hiring-report vocabulary docs/AGENT-TAXONOMY.md §4 describes,
           replacing deployed/planned/unfulfilled. The underlying
@@ -94,6 +99,16 @@ export function BlueprintCoverageBadge({ coverage, hasInventory = true, jobsLive
           {t('jobsLiveRollup', { live: jobsLive ?? 0, total: jobsTotal })}
         </span>
       )}
-    </div>
+    </>
   )
+
+  // Literal data-tour anchor (guided-tour epic PRP 05) — anchors.test.ts
+  // scans src/ for the plain string `data-tour="blueprints.coverage-badge"`;
+  // a computed/spread attribute would silently stop being verified, so
+  // this stays its own branch rather than a dynamic prop on a single shared div.
+  if (isTourAnchor) {
+    return <div data-tour="blueprints.coverage-badge" className="flex flex-col items-end gap-1">{body}</div>
+  }
+
+  return <div className="flex flex-col items-end gap-1">{body}</div>
 }

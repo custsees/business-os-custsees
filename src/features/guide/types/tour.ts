@@ -6,10 +6,6 @@ export type TourId =
   | 'talk-to-your-agent'
   | 'hire-a-blueprint'
   | 'read-the-map'
-  // Throwaway scaffolding (guided-tour epic, PRP 02) so the engine is
-  // verifiable standalone before any real journey exists. PRP 05 deletes
-  // this id, its registry entry, and its i18n keys.
-  | '__smoke'
 
 export interface TourStep {
   /** Stable id; also the i18n key suffix (`guide.tours.<tourId>.steps.<id>.*`). Unique within a tour. */
@@ -43,4 +39,15 @@ export interface TourDef {
   steps: TourStep[]
   /** Final-step agent handoff (decision 10). The draft copy is i18n'd, not here. */
   handoff: boolean
+  /**
+   * Whole-tour gating (PRP 05) — for a tour where EVERY step needs the same
+   * module/role, this is simpler and safer than repeating it on each step,
+   * and it is the only thing standing between a member and starting
+   * hire-a-blueprint via a bare `?tour=` link: that path has no journey
+   * card to hide behind (JourneyDef's own requiresRole only gates the
+   * /guide hub card), so per-step gating that happened to leave one step
+   * ungated would have been a real bypass, not just an inconsistency.
+   */
+  requiresModule?: ModuleId
+  requiresRole?: UserRole[]
 }

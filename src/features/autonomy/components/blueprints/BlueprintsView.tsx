@@ -96,6 +96,13 @@ export function BlueprintsView() {
   const allBlueprints = useMemo(() => catalog.getBlueprints(locale), [catalog, locale])
   const departments = useMemo(() => catalog.getDepartments(locale), [catalog, locale])
 
+  // guided-tour epic PRP 05: the "hire a blueprint" tour needs ONE real,
+  // stable card to spotlight — same anchorJobId pattern BoardView (PRP 03)
+  // established. The first blueprint the catalog returns, unfiltered, so
+  // it's still the anchor regardless of whatever search/department/status
+  // filter the user later touches.
+  const anchorBlueprintId = allBlueprints[0]?.id ?? null
+
   // Precompute coverage matching for all blueprints
   const coverageMap = useMemo(() => {
     const map = new Map<string, BlueprintCoverageResult>()
@@ -374,7 +381,7 @@ export function BlueprintsView() {
           )}
         </div>
       ) : (
-        <div className="space-y-8">
+        <div data-tour="blueprints.grid" className="space-y-8">
           {groupedBlueprints.map(([key, group]) => (
             <section key={key} className="space-y-3">
               {/* Group Header */}
@@ -400,6 +407,7 @@ export function BlueprintsView() {
                     coverage={coverageMap.get(blueprint.id)}
                     hasInventory={hasInventory}
                     onClick={() => setParams({ blueprint: blueprint.id })}
+                    isTourAnchor={blueprint.id === anchorBlueprintId}
                   />
                 ))}
               </div>

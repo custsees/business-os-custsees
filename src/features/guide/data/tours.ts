@@ -1,7 +1,7 @@
 import type { TourDef, TourId } from '../types/tour'
 
 /**
- * The tour registry (guided-tour epic, PRP 02, content added PRP 03).
+ * The tour registry (guided-tour epic, PRP 02, content added PRPs 03/05).
  *
  * Anchors MUST be written as plain string literals (`anchor: 'sidebar.guide'`),
  * never composed (`` anchor: `sidebar-${x}` ``) — `anchors.test.ts` scans
@@ -10,27 +10,17 @@ import type { TourDef, TourId } from '../types/tour'
  * unverified instead of failing loudly.
  *
  * Naming convention: `<surface>.<element>`, lowercase, dot-separated — e.g.
- * `autonomy.build-action`, `chat.composer`. The test enforces existence and
- * (PRP 03) that no anchor id appears in more than one file — not naming;
- * keep the convention by review.
+ * `autonomy.build-action`, `blueprints.hire`, `map.job-node`. The test
+ * enforces existence and that no anchor id appears in more than one file —
+ * not naming; keep the convention by review.
  *
- * `__smoke` is throwaway scaffolding so PRP 02 was verifiable standalone.
- * PRP 05 deletes it, along with its i18n keys, once four real journeys make
- * it redundant — do not let it become permanent furniture.
+ * All four journeys the epic promised are here as of PRP 05. The `__smoke`
+ * throwaway tour PRP 02 shipped to prove the engine worked before any real
+ * content existed is gone — confirmed redundant first: every engine path it
+ * covered (anchored, unanchored, cross-route, click-to-advance) is now
+ * exercised by these four for real.
  */
 export const TOURS: readonly TourDef[] = [
-  {
-    id: '__smoke',
-    handoff: false,
-    steps: [
-      // Proves anchoring + flip math against a real, always-present element.
-      { id: 'sidebar-chat', anchor: 'sidebar.chat', placement: 'right' },
-      // Proves the unanchored/centered path.
-      { id: 'intro', anchor: null, placement: 'center' },
-      // Proves cross-route navigation + click-to-advance in one step.
-      { id: 'sidebar-guide', anchor: 'sidebar.guide', placement: 'right', route: '/guide', advanceOn: 'click' },
-    ],
-  },
   {
     // Journey 1 (PRP 03): Job → Build → Project → Tasks → done → Evidence →
     // Live, the loop autonomy-build-job-handoff and autonomy-task-loop-closure
@@ -46,14 +36,15 @@ export const TOURS: readonly TourDef[] = [
     // before), moving it earlier costs nothing and avoids the dead end.
     id: 'automate-a-job',
     handoff: true,
+    requiresModule: 'autonomy',
     steps: [
       { id: 'intro', anchor: null, placement: 'center', route: '/autonomia?view=board' },
-      { id: 'departments', anchor: 'autonomy.department-tabs', placement: 'bottom', advanceOn: 'click', requiresModule: 'autonomy' },
-      { id: 'ladder', anchor: 'autonomy.ladder', placement: 'right', requiresModule: 'autonomy' },
-      { id: 'always-on', anchor: 'autonomy.always-on-band', placement: 'top', requiresModule: 'autonomy' },
-      { id: 'open-job', anchor: 'autonomy.job-card', placement: 'right', advanceOn: 'click', requiresModule: 'autonomy' },
-      { id: 'blueprint', anchor: 'autonomy.drawer-blueprint', placement: 'left', requiresModule: 'autonomy' },
-      { id: 'evidence', anchor: 'autonomy.drawer-link', placement: 'left', requiresModule: 'autonomy' },
+      { id: 'departments', anchor: 'autonomy.department-tabs', placement: 'bottom', advanceOn: 'click' },
+      { id: 'ladder', anchor: 'autonomy.ladder', placement: 'right' },
+      { id: 'always-on', anchor: 'autonomy.always-on-band', placement: 'top' },
+      { id: 'open-job', anchor: 'autonomy.job-card', placement: 'right', advanceOn: 'click' },
+      { id: 'blueprint', anchor: 'autonomy.drawer-blueprint', placement: 'left' },
+      { id: 'evidence', anchor: 'autonomy.drawer-link', placement: 'left' },
       // The fork (PRP 03 §2): BuildJobButton.tsx renders one of two shapes
       // depending on whether the spotlit job already has open tasks.
       // Exactly one of these survives step-gating.ts's live filtering.
@@ -62,7 +53,6 @@ export const TOURS: readonly TourDef[] = [
         anchor: 'autonomy.build-action',
         placement: 'left',
         advanceOn: 'click',
-        requiresModule: 'autonomy',
         requiresRole: ['owner', 'admin'],
         precondition: 'job-has-no-open-work',
       },
@@ -71,7 +61,6 @@ export const TOURS: readonly TourDef[] = [
         anchor: 'autonomy.build-action',
         placement: 'left',
         advanceOn: 'click',
-        requiresModule: 'autonomy',
         requiresRole: ['owner', 'admin'],
         precondition: 'job-has-open-work',
       },
@@ -109,6 +98,57 @@ export const TOURS: readonly TourDef[] = [
       { id: 'handoff', anchor: null, placement: 'center' },
     ],
   },
+  {
+    // Journey 3 (PRP 05): the agent-blueprint-hiring-flow payoff — an open
+    // Agent Blueprint becomes a real draft agent in one click.
+    //
+    // Gated at the TOUR level (requiresModule/requiresRole below), not
+    // per-step: every step needs the same module+role, and — unlike the
+    // journey card on /guide, which JourneyDef.requiresRole already hides
+    // for a member — a bare `?tour=hire-a-blueprint` link has no card to
+    // hide behind. Whole-tour gating is what actually stops that bypass.
+    id: 'hire-a-blueprint',
+    handoff: true,
+    requiresModule: 'autonomy',
+    requiresRole: ['owner', 'admin'],
+    steps: [
+      { id: 'intro', anchor: null, placement: 'center', route: '/autonomia?view=blueprints' },
+      { id: 'catalog', anchor: 'blueprints.grid', placement: 'top' },
+      { id: 'coverage', anchor: 'blueprints.coverage-badge', placement: 'bottom' },
+      { id: 'open', anchor: 'blueprints.card', placement: 'right', advanceOn: 'click' },
+      { id: 'jobs', anchor: 'blueprints.drawer-jobs', placement: 'left' },
+      // Real write, performed by the USER's click, not the tour (decision
+      // 5 draws that line: the tour may spotlight a button the human
+      // chooses to press, it may never cause the write itself — same as
+      // BuildJobButton in journey 1). The step body must say plainly that
+      // a draft agent will be created and stays inactive; advancing
+      // silently past a real mutation is how a tour tricks someone.
+      { id: 'hire', anchor: 'blueprints.hire', placement: 'left', advanceOn: 'click' },
+      { id: 'review', anchor: 'agents.review-screen', placement: 'center', route: '/capabilities?tab=agents' },
+      { id: 'handoff', anchor: null, placement: 'center' },
+    ],
+  },
+  {
+    // Journey 4 (PRP 05): the radial wheel — how to read it, and what its
+    // two states (sky/fan) mean. Every role — the map is read-only.
+    id: 'read-the-map',
+    handoff: true,
+    requiresModule: 'autonomy',
+    steps: [
+      { id: 'intro', anchor: null, placement: 'center', route: '/autonomia?view=map' },
+      { id: 'spokes', anchor: 'map.sky', placement: 'right' },
+      // Steps 2 and 3 legitimately share one anchor with different
+      // placements — different regions of the SAME sky canvas, not two
+      // things needing separate sub-anchors.
+      { id: 'rings', anchor: 'map.sky', placement: 'left' },
+      { id: 'dive', anchor: 'map.department-hub', placement: 'bottom', advanceOn: 'click' },
+      { id: 'fan', anchor: 'map.fan', placement: 'top' },
+      // The load-bearing step: the map and the board are not two features.
+      { id: 'job', anchor: 'map.job-node', placement: 'right', advanceOn: 'click' },
+      { id: 'rise', anchor: 'map.rise', placement: 'bottom' },
+      { id: 'handoff', anchor: null, placement: 'center' },
+    ],
+  },
 ]
 
 export function getTour(id: TourId): TourDef | undefined {
@@ -131,4 +171,6 @@ export function isTourId(id: string): id is TourId {
 export const HANDOFF_DRAFT_KEYS: Partial<Record<TourId, readonly string[]>> = {
   'automate-a-job': ['draft'],
   'talk-to-your-agent': ['capabilities', 'createTask', 'calendar'],
+  'hire-a-blueprint': ['draft'],
+  'read-the-map': ['draft'],
 }

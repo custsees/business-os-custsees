@@ -1,13 +1,13 @@
 'use client'
 
 import { useEffect, useMemo } from 'react'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useModules } from '@/shared/hooks/useModules'
 import { useAuth } from '@/hooks/useAuth'
 import { useIsMobile, useMediaQuery } from '@/shared/hooks/useMediaQuery'
 import { useTourStore, readPersistedTour } from '../../stores/tour-store'
 import { getTour } from '../../data/tours'
-import { visibleSteps, type TourContext } from '../../lib/step-gating'
+import { tourPasses, visibleSteps, type TourContext } from '../../lib/step-gating'
 import { localTourProgress } from '../../lib/tour-progress'
 import { useAnchorRect } from '../../hooks/useAnchorRect'
 import { useTourParam } from '../../hooks/useTourParam'
@@ -21,6 +21,7 @@ import { TourCardStack } from './TourCardStack'
  * the tree on every route. */
 export function TourHost() {
   const pathname = usePathname()
+  const searchParams = useSearchParams()
   const router = useRouter()
   const isMobile = useIsMobile()
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
@@ -53,6 +54,7 @@ export function TourHost() {
     if (!persisted) return
     const def = getTour(persisted.activeTour)
     if (!def) return
+    if (!tourPasses(def, { moduleEnabled: isEnabled, role, jobHasOpenWork: null })) return
     resume(persisted.activeTour, persisted.stepIndex, def.steps)
     // Runs once on mount only — re-filtering on every isEnabled/role change
     // would fight a tour already in progress.
@@ -83,10 +85,32 @@ export function TourHost() {
   }, [activeTour, step, shownIndex])
 
   // Navigate to the step's own route before measuring its anchor.
+  //
+  // Bug found authoring PRP 05: `pathname === step.route` can never be true
+  // for any route carrying a query string (usePathname() never includes
+  // one), so a step like `/autonomia?view=board` pushed on EVERY render
+  // where this effect's deps changed, not just once. Harmless when the
+  // extra params were irrelevant (PRP 03's journeys), but actively
+  // destructive for PRP 05's hire-a-blueprint step 7: the real Hire click
+  // navigates to `/capabilities?tab=agents&item=<id>&review=1`, and a
+  // redundant push to the step's own bare `/capabilities?tab=agents` would
+  // strip the `item`/`review` params that open the review screen at all.
+  // Fixed by comparing pathname + only the query params the step actually
+  // declares — extra live params (like `item`/`review`) are left alone,
+  // but a step whose declared params genuinely differ (e.g. `view=board` vs
+  // `view=blueprints` on the same /autonomia pathname) still navigates.
   useEffect(() => {
-    if (!step?.route || pathname === step.route) return
-    router.push(step.route)
-  }, [step, pathname, router])
+    if (!step?.route) return
+    const [targetPath, targetQuery] = step.route.split('?')
+    if (pathname !== targetPath) {
+      router.push(step.route)
+      return
+    }
+    if (!targetQuery) return
+    const targetParams = new URLSearchParams(targetQuery)
+    const satisfied = [...targetParams.entries()].every(([key, value]) => searchParams.get(key) === value)
+    if (!satisfied) router.push(step.route)
+  }, [step, pathname, searchParams, router])
 
   const anchorRect = useAnchorRect(step?.anchor ?? null, reducedMotion)
 

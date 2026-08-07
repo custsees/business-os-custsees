@@ -1,6 +1,11 @@
 # EPIC: Guided Tour (`guided-tour`)
 
-> **Status:** 📝 Written, not started (2026-08-07)
+> **Status:** ✅ Implemented (2026-08-07) — all 5 PRPs shipped and merged to
+> `main` the same day they were written, each its own PR starting at #75.
+> All four journeys live, every control surface wired, `__smoke` retired.
+> What no session in this repo has been able to do for ANY epic still
+> applies here: a genuine browser click-through. See PRP 05's status block
+> for the honest, itemized account of what was and was not actually looked at.
 > **Prerequisites:** none — every surface this epic teaches already ships.
 > **Out of scope:** anything not explicitly decided below — see "Deliberately
 > out of scope"
