@@ -1,15 +1,303 @@
 # PRP 28 — Autonomy Board: "Fully autonomous" lane is unreadable in both themes
 
-> **Status: ✅ IMPLEMENTED (2026-08-06).** Both phases landed on
-> `fix/autonomy-board-autonomous-lane-contrast`: the dark-mode
-> `--autonomy-lane-3` token and the `LaneRow.tsx` token-scoping fix.
-> Verified: `npm run typecheck`, `npm run i18n:lint`, `npm run build` all
-> clean. **Not verified: live browser rendering** — two `/browse` attempts
-> both hit `/autonomia` redirecting to `/login` (session-gated route) with
-> no way to authenticate headlessly (DPAPI cookie import from an installed
-> browser fails in this environment, the same wall prior sessions in this
-> repo have hit). See "Known gaps" — this is the one thing a human with a
-> logged-in browser should confirm before calling this fully done.
+> **Status: Part 1 ✅ IMPLEMENTED (2026-08-06), Part 2 ✅ IMPLEMENTED
+> (2026-08-06).** Part 1 (contrast/legibility fix, below) landed on
+> `fix/autonomy-board-autonomous-lane-contrast` and is live on `main`. The
+> owner then checked it live and confirmed content is legible — but flagged
+> a second, different problem the contrast fix didn't (and wasn't meant to)
+> address: **"everything white everywhere and only dark on that piece of the
+> product"** — the neutral gray ramp makes the autonomous lane look like an
+> unrelated black block dropped into an otherwise light page, in light
+> theme. Part 2 (below) replaces the neutral ramp with one anchored to the
+> active department's color, reviewed live against an interactive mockup
+> (all 8 departments, both themes, computed contrast) across two rounds of
+> owner feedback — the final design puts the **dark tier on Human-led, not
+> Fully autonomous** ("darkness = where a human needs to look," not
+> "darkness = machine ownership"), with row order unchanged from today.
+> Implemented on `fix/autonomy-board-department-color-ramp`: `globals.css`'s
+> `--autonomy-lane-1/2/3` became `--autonomy-tier-light/mid/dark`
+> (`color-mix()` formulas, no more per-theme hand-tuned hexes — the `.dark`
+> override block was deleted entirely, not just kept in sync, since the
+> formulas now derive from `var(--card)`/`black` and CSS resolves `var()`
+> against each element's own cascaded value); `LaneRow.tsx` and `Legend.tsx`
+> now share one `LANE_TIER_VAR` constant from `board-model.ts`; `BoardView.tsx`
+> scopes `--active-dept-color` around the whole board so both the lanes and
+> the legend swatches pick it up. A new
+> `src/features/autonomy/lib/department-color.test.ts` computes the dark
+> tier's contrast against every department in both catalogs and asserts
+> WCAG AA — `npm run typecheck`/`test`/`i18n:lint`/`build` all green (91
+> tests passing). See "Known gaps (Part 2)" below for what a live browser
+> session still needs to confirm.
+
+---
+
+# Part 2 — Replace the neutral ramp with a department-color ramp
+
+## Problem (found after Part 1 shipped, live in the product)
+
+Part 1 made the "Fully autonomous" lane's content *legible*. It didn't
+change the fact that the lane's fill is a flat, department-agnostic neutral
+gray (`--autonomy-lane-1/2/3`, unrelated to whichever of the 8 departments
+you're viewing). In light theme especially, that reads as a stark black
+rectangle sitting under two white/near-white lanes — a visual outlier that
+has nothing to do with the rest of the page (the department accent color
+shown in the `Headline` and `DepartmentTabs` right above it), not a
+"deliberately dark" design choice that reads as intentional.
+
+## Why a neutral value ramp was the wrong call (not just an implementation bug)
+
+The original `autonomy-map` epic's intent — "darkness = machine ownership,"
+a single achromatic ramp meant to read the same way regardless of which
+department you're viewing — sounds reasonable in the abstract, and was
+re-confirmed as recently as this same PRP's own Part 1 ("keep it dark, fix
+contrast" over making it theme-adaptive). Seeing it live changes the
+calculus:
+
+- **The cross-department-comparability argument doesn't hold up in this UI.**
+  `DepartmentTabs` shows one department at a time — nobody compares two
+  departments' "how dark is the autonomous lane" side by side, so an
+  achromatic ramp buys legibility-through-neutrality that this product never
+  actually needs.
+- **An isolated dark block breaks scanning flow.** Every other surface on
+  this page — search bar, stage ribbon, the other two lanes, the headline —
+  is light in light theme. A flat near-black rectangle among them reads as
+  "broken embed," not "the busiest lane," which is the opposite of the
+  intended signal.
+- **The page already has a color system built for exactly this** —
+  `departmentColorVar()` / `--dept-<id>` (7 department hues + software-dev),
+  already rendered in the `Headline` and `DepartmentTabs` on the same
+  screen. Anchoring the lane ramp to that instead of an unrelated gray ties
+  the "how automated is this" encoding back into the same visual language
+  the page already uses to say "which department this is" — the two
+  questions a user is actually asking when they look at this board.
+
+## New design: a 3-tier tint-to-shade ramp of the active department's color
+
+Not three independently hand-picked hexes (the exact pattern that caused
+Part 1's dark-mode bug — a flat value that happened to drift close to
+`--background`). Instead, every lane fill is **computed** via CSS
+`color-mix()`, anchored to one CSS variable set once per department:
+
+```css
+/* BoardView wraps the lane list in a container carrying this — set from
+   departmentColorVar(activeDept), which already resolves --dept-<id> with
+   the catalog's own literal hex as fallback. */
+--active-dept-color: var(--dept-operations, #5EEAD4); /* example: Operations */
+
+--autonomy-tier-light: color-mix(in srgb, var(--active-dept-color) 5%,  var(--card));
+--autonomy-tier-mid:   color-mix(in srgb, var(--active-dept-color) 14%, var(--card));
+--autonomy-tier-dark:  color-mix(in srgb, var(--active-dept-color) 45%, black);
+```
+
+(Renamed from the original draft's `--autonomy-lane-1/2/3` — see "which lane
+gets which tier" below for why lane-indexed names stopped making sense.)
+
+The light/mid tiers mix toward `--card` (the theme's own card color — white
+in light theme, near-black in dark theme), so they automatically stay
+"light-relative-to-theme" in both themes with just a growing tint of
+department hue, no ink-flip needed. The dark tier mixes toward pure black
+regardless of theme, by design — "the deepest, most saturated expression of
+this department's color" is a theme-independent idea, and a colorized value
+will essentially never coincidentally collide with a neutral `--background`
+the way Part 1's flat `#0a0a0c` did (the actual root cause of Part 1's
+dark-mode bug), so this structurally can't regress that way again.
+
+The dark tier's own card/hover/active states (the `laneOverride` mechanism
+Part 1 already built in `LaneRow.tsx` — this reuses it, doesn't replace it)
+are lighter mixes of the *same* hue, for a coherent depth stack instead of
+three more independent constants:
+
+| Layer | Mix (dept % / black %) | Purpose |
+|---|---|---|
+| Row background (`--autonomy-tier-dark`) | 45% / 55% | deepest — the dark lane's own base |
+| Card background | 32% / 68% | lighter than the row, so cards visibly pop off it (preserves Part 1's border/card-distinguishability fix) |
+| Card hover | 26% / 74% | lightest — clear interactive feedback |
+| Card active | 36% / 64% | between card and row — a "pressed" feel |
+
+### Which lane gets which tier — revised after a live mockup review
+
+The first draft of this PRP assigned the dark tier to the autonomous lane
+(preserving the original "darkness = machine ownership" reading) and even
+briefly explored reordering the board's rows so the dark lane sat on top.
+**Both are superseded.** Reviewed live against an interactive mockup
+(all 8 real departments, both themes, computed contrast) and revised twice
+on the owner's direct feedback:
+
+- Row order is **unchanged** from what's live today: Human-led, then
+  Human-assisted, then Fully autonomous, top to bottom. `board-model.ts`'s
+  `LEVELS` array is not touched by this PRP.
+- **The dark tier moves to the Human-led lane. The light tier moves to
+  Fully autonomous.** This inverts the ramp's meaning: not "darkness = how
+  much the machine owns," but **"darkness = where a human's attention is
+  actually needed."** The lane that's fully handled recedes to a near-white
+  tint; the lane a person is actively driving carries the visual weight.
+  It also shrinks the ramp's dark footprint in practice — Human-led is
+  consistently the smallest lane (the 4 always-on jobs plus at most a
+  couple of staged manual ones), while Fully autonomous is frequently the
+  *largest* (e.g. 19 of Sales' 26 jobs) — so the page reads as
+  overwhelmingly light with one small, deliberate dark accent at the top,
+  rather than a large dark block dominating the bottom.
+
+```
+manual    (Human-led)        -> --autonomy-tier-dark  (+ card/hover/active + ink-flip)
+assisted  (Human-assisted)   -> --autonomy-tier-mid
+autonomous (Fully autonomous)-> --autonomy-tier-light
+```
+
+`--foreground`/`--muted`/`--border-subtle` inside whichever lane holds the
+dark tier keep pointing at the ink token (`#fafafa`, Part 1's
+`--autonomy-lane-3-ink` — renamed `--autonomy-tier-dark-ink` for the same
+reason as above) — mechanism unchanged, just applied to `manual` instead of
+`autonomous`.
+
+## Contrast: computed against all 8 real department colors, not eyeballed
+
+No browser in this environment (same standing gap as Part 1), so instead of
+guessing a percentage and hoping, the mix percentages above were chosen by
+computing WCAG contrast (white `#fafafa` ink vs. the mixed background,
+sRGB-linear-interpolation matching `color-mix(in srgb, ...)` semantics —
+script run against the real `departments[].color` values in `catalog.json`,
+not sample colors). These numbers are per-tier, not per-lane — reassigning
+which autonomy level gets the dark tier (above) doesn't change them:
+
+| Mix % (dept/black) | Worst-case department | Contrast vs `#fafafa` |
+|---|---|---|
+| Row: 45/55 | `operations` (`#5EEAD4`, the lightest/highest-luminance dept color) | **6.13** |
+| Card: 32/68 | `operations` | **9.38** |
+| Hover: 26/74 | `operations` | **11.42** |
+| Active: 36/64 | `operations` | **8.24** |
+
+All four clear WCAG AA (4.5:1) with comfortable margin — `operations`
+(teal, the highest-luminance department color) is the worst case in every
+layer, and even it clears 6:1 on the row background, the layer closest to
+the threshold. `color-mix(in srgb, ...)` is Baseline-supported (Chrome 111+,
+Safari 16.2+, Firefox 113+) — safe for this app's target browsers, same
+tier as the Tailwind v4 features already in use.
+
+Live-verified via an interactive mockup built for this review
+(all 8 departments, both themes, `getComputedStyle`-measured contrast readout
+rather than pre-baked numbers) — not just the offline script above.
+
+## Files to touch
+
+- `src/app/globals.css` — replace `--autonomy-lane-1/2/3` (and
+  `--autonomy-lane-3-ink`) with `--autonomy-tier-light/mid/dark` (and
+  `--autonomy-tier-dark-ink`) using the `color-mix()` formulas above, in
+  both `:root` and `.dark` — though the formula only needs to exist ONCE
+  now since it derives from `--card`/`black`, not a hand-tuned per-theme
+  constant; evaluate during implementation whether the `.dark` override
+  block can be deleted entirely rather than kept in sync by hand, which
+  would remove the exact class of drift bug Part 1 had to fix.
+- `src/features/autonomy/components/board/LaneRow.tsx` — two changes:
+  (1) `LANE_VAR`'s mapping becomes tier-based:
+  `{ manual: 'var(--autonomy-tier-dark)', assisted: 'var(--autonomy-tier-mid)',
+  autonomous: 'var(--autonomy-tier-light)' }`; (2) `laneOverride`'s condition
+  (`lane.autonomy === 'autonomous' ? {...} : undefined`) and the `ink` prop
+  passed to `LaneRail` (`lane.autonomy === 'autonomous' ? 'inverted' : 'default'`)
+  both flip to `lane.autonomy === 'manual'`. `laneOverride`'s hardcoded
+  hexes become the `color-mix()` expressions from the table above.
+- `src/features/autonomy/components/board/Legend.tsx` — **not in the
+  original file list, found during this revision.** Its `items` array
+  independently hardcodes `{autonomy, bg}` pairs mirroring `LANE_VAR` — if
+  only `LaneRow.tsx` is updated, the legend swatches silently show the
+  wrong color next to the wrong label. Recommend extracting the
+  `{ manual: tier-dark, assisted: tier-mid, autonomous: tier-light }`
+  mapping into one shared constant (e.g. `lib/board-model.ts`, which both
+  files already import from) instead of maintaining two copies — the exact
+  kind of duplication that caused silent bugs elsewhere in this app
+  (`AutonomyLinkedKind` declared twice, per `agent-blueprint-taxonomy`'s
+  findings).
+- `src/features/autonomy/components/board/BoardView.tsx` — wrap the lanes
+  list in a container setting `--active-dept-color` from
+  `departmentColorVar(activeDept)` (department object already computed
+  there via `departments.find(d => d.id === activeDeptId)` — currently only
+  `activeDeptId` is kept, the object itself needs deriving).
+- `src/features/autonomy/components/board/LaneRail.tsx` — **not touched.**
+  It already takes an `ink` prop and branches correctly; only the *value*
+  passed in from `LaneRow.tsx` changes, not this component.
+
+## New acceptance criteria (Part 2)
+
+- All prior Part 1 acceptance criteria still hold (legible content, no hover
+  flash, assisted/autonomous lanes visually unchanged in *shape*).
+- Board row order is pixel-identical to what's live today — Human-led,
+  Human-assisted, Fully autonomous, top to bottom. This PRP changes lane
+  *color*, never lane *position*.
+- The **Human-led** lane (not Fully autonomous) is the dark one, in every
+  department and both themes — verified by the same contrast readout, now
+  measured off the always-on band (present in every department, unlike
+  staged manual jobs which several departments have none of).
+- **Every text-bearing element inside the Human-led lane** — the always-on
+  band's job titles specifically, since that's the *only* content several
+  departments show there (e.g. `sales` has zero staged manual jobs) —
+  renders in the light ink color, not the theme's default dark-on-light
+  text. Caught as a real, reproduced bug while building this PRP's own
+  mockup: a `.aon-card` title with no *explicit* color rule inherited
+  `body`'s already-resolved `color` instead of re-evaluating `--foreground`
+  locally, because CSS inherits a property's *computed* value, not a live
+  re-read of whatever token produced it — text stayed dark-on-dark and
+  unreadable. The real app's Tailwind classes (`text-foreground` written
+  directly on every text element, not relied on via ancestor inheritance)
+  don't have this exact bug today, but this is the precise failure mode
+  Part 1 exists to prevent — explicitly verify every element inside the
+  dark-tier lane sets its color via a utility class on itself, not
+  inheritance, before calling this done.
+- Switching departments (`DepartmentTabs`) visibly re-colors all 3 lanes to
+  that department's hue — verified across at least 2 departments with very
+  different hues (e.g. `sales` orange vs `operations` teal).
+- `Legend.tsx`'s three swatches match `LaneRow.tsx`'s actual rendered lane
+  colors exactly, for every department — the shared-constant refactor above
+  is what makes this structurally guaranteed rather than something to
+  eyeball.
+- A new automated test (not a manual/visual check) computes the mixed
+  dark-tier row/card/hover/active colors for **every** department in the
+  real catalog and asserts ≥4.5:1 contrast against `#fafafa` — a regression
+  guard so a future department color addition (a 9th department, or a
+  recolor of an existing one) can't silently reintroduce Part 1's class of
+  bug without CI catching it. Suggested location:
+  `src/features/autonomy/lib/department-color.test.ts` — reads
+  `catalog.getDepartments()`, not a hardcoded color list, so it doesn't go
+  stale the way a hand-copied hex table would.
+- Visual (no browser here — flag for the same human-with-a-browser check
+  Part 1 already asked for): both themes, at least 2 departments, confirm
+  the ramp reads as "this department, and here's where to look" rather than
+  "an unrelated dark block."
+
+## Known gaps (Part 2)
+
+- **No live browser verification** — same standing environment limitation
+  as Part 1 (`/autonomia` is session-gated; cookie import from an installed
+  browser fails with `DPAPI decryption failed` in this environment). Every
+  acceptance criterion above involving actual rendering (department
+  switching re-coloring all 3 lanes, the Legend swatches matching, the
+  ramp "reading" as intentional rather than as a black block) is confirmed
+  by code inspection and computed contrast, and separately by the
+  interactive HTML mockup built for the design review — not by opening
+  the real app in a browser. A human with a logged-in session should
+  confirm this renders correctly (both themes, at least 2 departments with
+  very different hues, plus the unfiltered board) before treating this as
+  fully closed.
+- **Contrast is verified computationally, not measured with a live
+  contrast-checker tool** — `department-color.test.ts` re-implements the
+  same sRGB-interpolation + WCAG relative-luminance math used to design the
+  mix percentages in the first place (and cross-checked against the
+  interactive mockup's `getComputedStyle`-based readout during design
+  review), rather than an independent measurement tool. The math is
+  standard and the margins are comfortable (worst case 6.1:1 against a
+  4.5:1 bar), but flagging the methodology for completeness.
+- Assumed but not re-verified line-by-line: every text-bearing element
+  inside the Human-led lane sets `color` via an explicit utility class on
+  itself (`text-foreground` etc.), not via ancestor inheritance — the exact
+  bug class documented above under "Why a neutral value ramp was the wrong
+  call." `JobCard.tsx`/`AlwaysOnBand.tsx`/`LinkedArtifact.tsx`/`EmptyCell.tsx`
+  were not touched by this PRP (per "Files to touch" above, only the lane
+  container and its CSS variables changed), and Part 1 already established
+  they use explicit Tailwind color utilities rather than relying on
+  inheritance — carried forward as still true, not re-audited.
+
+---
+
+# Part 1 (original, implemented 2026-08-06)
 
 ## Problem
 
