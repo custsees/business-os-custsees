@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useToast } from '@/shared/components/toast'
 import { useCatalog } from '../../data/CatalogProvider'
 import { buildBoardModel } from '../../lib/board-model'
+import { departmentColorVar } from '../../lib/department-color'
 import { useAutonomyParams } from '../../hooks/useAutonomyParams'
 import { useAutonomyState, type AutonomyLinkedKind } from '../../hooks/useAutonomyState'
 import { DepartmentTabs } from './DepartmentTabs'
@@ -29,6 +30,7 @@ export function BoardView() {
   // empty `departments` is a catalog data bug, not a state a business id
   // should paper over. Rendered as an explicit empty state below instead.
   const activeDeptId = dept && departments.some((d) => d.id === dept) ? dept : (departments[0]?.id ?? '')
+  const activeDept = departments.find((d) => d.id === activeDeptId)
 
   const [query, setQuery] = useState('')
   const [openJobId, setOpenJobId] = useState<string | null>(null)
@@ -115,7 +117,7 @@ export function BoardView() {
   }
 
   return (
-    <div>
+    <div style={{ '--active-dept-color': departmentColorVar(activeDept) } as React.CSSProperties}>
       <div className="flex items-center justify-between gap-3 mb-3">
         <DepartmentTabs activeId={activeDeptId} onSelect={selectDepartment} locale={locale} />
       </div>

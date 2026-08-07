@@ -28,6 +28,18 @@ export interface BoardModel {
 const LEVELS: readonly Autonomy[] = ['manual', 'assisted', 'autonomous']
 const WAVES = [1, 2, 3, 4] as const
 
+/** Autonomy → lane fill tier (PRP 28 Part 2). Shared by LaneRow (renders the
+ * lanes) and Legend (renders matching swatches) so the two can't drift the
+ * way `AutonomyLinkedKind` did when it was declared twice
+ * (agent-blueprint-taxonomy epic's finding). "manual" gets the dark tier —
+ * "darkness = where a human's attention is needed," not "darkness = machine
+ * ownership" — see PRP 28 Part 2 for the reasoning. */
+export const LANE_TIER_VAR: Record<Autonomy, string> = {
+  manual: 'var(--autonomy-tier-dark)',
+  assisted: 'var(--autonomy-tier-mid)',
+  autonomous: 'var(--autonomy-tier-light)',
+}
+
 export function buildBoardModel(catalog: Catalog, departmentId: string, locale: 'es' | 'en'): BoardModel {
   const jobs = catalog.getJobsByDepartment(departmentId, locale)
 

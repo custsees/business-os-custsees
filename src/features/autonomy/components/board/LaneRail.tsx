@@ -3,8 +3,9 @@ import { useTranslations } from 'next-intl'
 import type { Autonomy } from '../../data'
 
 /** Lane rail — icon, name, description, job-count pill. Fill ramp
- * (chart-spec §4, "darkness = machine ownership") comes from
- * --autonomy-lane-{1,2,3} applied by the parent LaneRow, not here. */
+ * (PRP 28 Part 2, "darkness = where a human's attention is needed") comes
+ * from --autonomy-tier-{light,mid,dark} applied by the parent LaneRow, not
+ * here. */
 
 const LANE_ICON: Record<Autonomy, typeof UserRound> = {
   manual: UserRound,

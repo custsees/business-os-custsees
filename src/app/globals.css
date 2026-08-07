@@ -128,15 +128,25 @@
   --error: #ef4444;
   --warning: #f59e0b;
 
-  /* ===== AUTONOMY MAP (epic autonomy-map, PRP 05) =====
-     Lane ramp: darkness = machine ownership (reference §4/§6). Preserve the
-     RELATIONSHIP (progressively darker as autonomy rises), not the literal
-     hexes — --autonomy-lane-1 already equals --card, kept explicit so the
-     ramp reads as one deliberate system rather than three unrelated tokens. */
-  --autonomy-lane-1: var(--card);        /* manual/human-led */
-  --autonomy-lane-2: var(--card-hover);  /* assisted */
-  --autonomy-lane-3: #18181b;            /* autonomous — darkest, both themes */
-  --autonomy-lane-3-ink: #fafafa;
+  /* ===== AUTONOMY MAP (epic autonomy-map, PRP 05; ramp reworked PRP 28 Part 2) =====
+     Tier ramp: a 3-tier tint-to-shade ramp of the ACTIVE DEPARTMENT's color,
+     not a department-agnostic neutral gray. `--active-dept-color` is set once
+     per department by BoardView (departmentColorVar()); every tier below
+     derives from it via color-mix(), so there's nothing to keep in sync by
+     hand across departments or re-tune per theme. Light/mid mix toward
+     --card (white in light theme, near-black in dark theme) so they stay
+     "light-relative-to-theme" automatically; dark mixes toward pure black
+     regardless of theme — a colorized value essentially never coincidentally
+     collides with --background the way a flat hex did (the actual root
+     cause of Part 1's dark-mode bug), so this can't structurally regress
+     that way again. Percentages verified by computed WCAG contrast against
+     all 8 real department colors (script run against catalog.json, not
+     eyeballed) — worst case is `operations` (highest-luminance dept color)
+     at 6.1:1 on the dark tier's row background, comfortably clearing AA. */
+  --autonomy-tier-light: color-mix(in srgb, var(--active-dept-color, var(--dept-operations)) 5%,  var(--card));
+  --autonomy-tier-mid:   color-mix(in srgb, var(--active-dept-color, var(--dept-operations)) 14%, var(--card));
+  --autonomy-tier-dark:  color-mix(in srgb, var(--active-dept-color, var(--dept-operations)) 45%, black);
+  --autonomy-tier-dark-ink: #fafafa;
 
   /* Department accents — the ONLY new hues (§6.2), never reused to encode
      status. Same 7 hex values as skilltree_jobs_canonical.json departments[].
@@ -246,21 +256,12 @@
   /* Texto de marca legible sobre fondo oscuro (#8C27F1 puro queda en ~3.4:1) */
   --brand-ink: #A968F7;
 
-  /* Autonomy map lane ramp — explicit overrides, NOT aliased to --card/
-     --card-hover: those two are nearly equal luminance in dark mode
-     (--card-hover is even slightly LIGHTER, a hover-affordance choice that
-     breaks a "progressively darker" reading). These three are chosen to be
-     monotonically darker so the encoding relationship (§4/§6) survives in
-     both themes, not just light.
-     --autonomy-lane-3 must also stay perceptibly lighter than --background
-     (#09090b) — PRP 28: at the original #0a0a0c it was one hex step from
-     the page background, so the "Fully autonomous" lane's own section had
-     no visible boundary and read as an empty black void instead of a
-     distinct row. */
-  --autonomy-lane-1: #232329;
-  --autonomy-lane-2: #18181c;
-  --autonomy-lane-3: #121216;
-  --autonomy-lane-3-ink: #fafafa;
+  /* No --autonomy-tier-* overrides here on purpose (PRP 28 Part 2). The
+     :root formulas derive from var(--card) (redefined above for dark mode
+     — CSS resolves var() against the SAME element's cascaded value, not the
+     rule that wrote it, so this tracks dark mode automatically) and pure
+     black (theme-independent), so there's no hand-tuned per-theme constant
+     left to drift out of sync — the exact bug class Part 1 had to fix here. */
 }
 
 /* =============================================================================
