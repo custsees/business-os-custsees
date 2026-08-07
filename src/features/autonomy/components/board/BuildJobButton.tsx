@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { useLocale } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { PlayIcon, Loader2Icon } from 'lucide-react'
 import { useAutonomyState } from '../../hooks/useAutonomyState'
 import { useProjects } from '@/features/projects/hooks/useProjects'
@@ -10,6 +10,7 @@ import { buildJobBrief } from '../../lib/job-brief'
 import type { Job } from '../../data'
 
 export function BuildJobButton({ job }: { job: Job }) {
+  const t = useTranslations('autonomy.build')
   const [loading, setLoading] = useState(false)
   const askAgent = useAskAgent()
   const locale = useLocale() as 'es' | 'en'
@@ -54,7 +55,7 @@ export function BuildJobButton({ job }: { job: Job }) {
       className="w-full flex items-center justify-center text-[13px] font-medium px-4 py-2 rounded-md bg-primary text-white hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
     >
       {loading ? <Loader2Icon className="w-4 h-4 mr-2 animate-spin" /> : <PlayIcon className="w-4 h-4 mr-2" />}
-      {locale === 'es' ? 'Construir este job' : 'Build this job'}
+      {t('cta')}
     </button>
   )
 }

@@ -86,6 +86,17 @@ const JSX_TEXT_RE = /(?<!=)>([^<>{}\n]+)</g
 // id, data-*, style, etc.
 const ATTR_RE = /\b(?:placeholder|title|aria-label|alt)=["']([^"'{}\n]+)["']/g
 
+// Locale-branched string literals: `locale === 'es' ? 'Foo' : 'Bar'`. None of
+// the passes above can see these — they live inside a JSX *expression*, not a
+// text node — which is exactly how BuildJobButton's label evaded this lint
+// for a whole epic (autonomy-build-job-handoff F7). Deliberately strict: the
+// condition must be a direct comparison OF `locale` against a locale literal,
+// so `const locale = useLocale() === 'en' ? 'en' : 'es'` and
+// `value === locale ? 'bg-primary…' : '…'` (LanguageSwitcher's className
+// ternary) are both correctly ignored — dry-run against the whole tree: 2
+// hits, both the real bug, zero false positives.
+const LOCALE_TERNARY_RE = /\blocale\s*===?\s*['"](?:es|en)['"]\s*\?\s*['"]([^'"\n]+)['"]\s*:\s*['"]([^'"\n]+)['"]/g
+
 const HAS_LETTERS_RE = /[a-zA-Z]{2,}/
 
 /** @param {string} value */
@@ -146,6 +157,16 @@ for (const file of walk(SRC)) {
       let m
       while ((m = re.exec(line))) {
         const value = m[1]
+        if (isFlaggable(value)) {
+          violations.push({ file: rel, line: i + 1, value: value.trim() })
+        }
+      }
+    }
+
+    LOCALE_TERNARY_RE.lastIndex = 0
+    let lt
+    while ((lt = LOCALE_TERNARY_RE.exec(line))) {
+      for (const value of [lt[1], lt[2]]) {
         if (isFlaggable(value)) {
           violations.push({ file: rel, line: i + 1, value: value.trim() })
         }

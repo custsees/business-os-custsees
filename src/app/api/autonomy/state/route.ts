@@ -5,7 +5,7 @@ import { createServiceClient } from '@/lib/supabase/service'
 import { getUserRole } from '@/lib/auth-utils'
 import { getModuleState } from '@/lib/modules'
 import { getActiveCatalog } from '@/features/autonomy/data/server'
-import type { AutonomyJobState } from '@/features/autonomy/types'
+import type { AutonomyJobState, AutonomyLinkedKind } from '@/features/autonomy/types'
 
 /**
  * /api/autonomy/state — per-installation overlay state for the autonomy-map
@@ -51,7 +51,7 @@ interface AutonomyStateRow {
   job_id: string
   status: 'not_started' | 'in_development' | 'live'
   notes: string | null
-  linked_kind: 'skill' | 'agent' | 'cron' | null
+  linked_kind: AutonomyLinkedKind | null
   linked_ref: string | null
   linked_label: string | null
   self_reported: boolean
@@ -106,7 +106,10 @@ const patchSchema = z.object({
   selfReported: z.boolean().optional(),
   projectId: z.string().nullable().optional(),
   link: z.object({
-    kind: z.enum(['skill', 'agent', 'cron']),
+    // 'tool'/'api' added by agent-blueprint-taxonomy PRP 04, which updated the
+    // migration, the daemon tool and /api/openclaw/action but missed this
+    // route — the browser's own path (autonomy-build-job-handoff F8).
+    kind: z.enum(['skill', 'agent', 'cron', 'tool', 'api']),
     ref: z.string().min(1),
     label: z.string().min(1),
   }).optional(),
