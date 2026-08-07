@@ -1417,7 +1417,10 @@
       "building": "Preparing…",
       "confirmLiveRebuild": "This job is already live. Rebuilding moves it back to “in development”.",
       "rebuild": "Rebuild",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "viewTasks": "{count, plural, one {View # task} other {View # tasks}}",
+      "rebrief": "Re-brief the agent",
+      "tasksDone": "{count, plural, one {# task completed} other {# tasks completed}}"
     },
     "map": {
       "backToOverview": "Back to Overview",

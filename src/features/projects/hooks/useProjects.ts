@@ -4,10 +4,13 @@ import { createClient } from '@/lib/supabase/client'
 import { useProjectsStore } from '@/shared/stores/projects-store'
 import type { Project } from '@/types/database'
 
-// Project + its live open-task count (tasks not done/archived). The count comes
-// from GET /api/projects so it stays consistent with the server's rule.
+// Project + its live task counts. Both come from GET /api/projects so they stay
+// consistent with the server's rule: `open_task_count` excludes done/archived,
+// `total_task_count` counts every task regardless of status. The pair is what
+// distinguishes "never had tasks" (0/0) from "finished them all" (0/N).
 export interface ProjectWithCount extends Project {
   open_task_count: number
+  total_task_count: number
 }
 
 export interface ProjectReassignment {

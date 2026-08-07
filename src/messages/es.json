@@ -1417,7 +1417,10 @@
       "building": "Preparando…",
       "confirmLiveRebuild": "Este job ya está activo. Reconstruirlo lo regresa a «en desarrollo».",
       "rebuild": "Reconstruir",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "viewTasks": "{count, plural, one {Ver # tarea} other {Ver # tareas}}",
+      "rebrief": "Volver a informar al agente",
+      "tasksDone": "{count, plural, one {# tarea completada} other {# tareas completadas}}"
     },
     "map": {
       "backToOverview": "Volver a Vista General",

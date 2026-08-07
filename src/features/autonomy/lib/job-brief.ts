@@ -1,8 +1,17 @@
 import type { Job } from '../data'
 
-export function buildJobBrief(job: Job, locale: 'es' | 'en'): string {
+/** Task counts already filed under this job's project, when it has one.
+ * `total` counts every task whatever its status; `open` excludes
+ * done/archived. Both are needed: 0 open with a non-zero total means the
+ * previous batch was finished, not that nothing was ever built. */
+export interface ExistingWork {
+  open: number
+  total: number
+}
+
+export function buildJobBrief(job: Job, locale: 'es' | 'en', existing?: ExistingWork): string {
   const isEs = locale === 'es'
-  
+
   const title = isEs ? `Requerimientos para automatizar: ${job.name}` : `Requirements to automate: ${job.name}`
   const deptLabel = isEs ? 'Departamento:' : 'Department:'
   const whatItDoesLabel = isEs ? 'Qué hace:' : 'What it does:'
@@ -47,6 +56,22 @@ ${job.what_it_does}
 
   brief += `\n**${projectLabel}** ${job.name}\n`
   brief += `\n## ${askLabel}\n${askBody}\n`
+
+  // Re-brief guard: the project already holds work from an earlier build, so
+  // the default instruction above ("break this job into tasks and file them")
+  // would file a second full set. Say so explicitly and point at the tool that
+  // lets the agent check for itself, rather than trusting it to infer.
+  if (existing && existing.total > 0) {
+    const warnLabel = isEs ? 'IMPORTANTE — este job ya se construyó antes' : 'IMPORTANT — this job was built before'
+    const warnBody = isEs
+      ? existing.open > 0
+        ? `El proyecto «${job.name}» ya tiene ${existing.open} ${existing.open === 1 ? 'tarea abierta' : 'tareas abiertas'} (${existing.total} en total). Revísalas primero con \`query_tasks\` y agrega SOLO lo que genuinamente falte — no vuelvas a crear trabajo que ya está archivado ahí.`
+        : `El proyecto «${job.name}» ya tiene ${existing.total} ${existing.total === 1 ? 'tarea' : 'tareas'}, todas completadas. Revísalas primero con \`query_tasks\` y agrega SOLO el trabajo de la siguiente fase — no vuelvas a crear lo que ya se terminó.`
+      : existing.open > 0
+        ? `The project "${job.name}" already has ${existing.open} open ${existing.open === 1 ? 'task' : 'tasks'} (${existing.total} total). Review them with \`query_tasks\` first and add ONLY what is genuinely missing — do not re-create work that is already filed there.`
+        : `The project "${job.name}" already has ${existing.total} ${existing.total === 1 ? 'task' : 'tasks'}, all completed. Review them with \`query_tasks\` first and add ONLY the next phase of work — do not re-create what is already finished.`
+    brief += `\n## ${warnLabel}\n${warnBody}\n`
+  }
 
   return brief
 }
