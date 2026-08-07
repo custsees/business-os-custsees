@@ -36,6 +36,11 @@ const ROUTE_PERMISSIONS: Record<string, UserRole[]> = {
   // like /deck or /capabilities. Write access (status/notes/linking) is
   // enforced server-side in /api/autonomy/* via isOwnerOrAdmin(), not here.
   '/autonomia': ['owner', 'admin', 'member'],
+  // Guided tour + concept hub (guided-tour epic). Every role reads: a
+  // member is exactly the person most likely to need it, and the page
+  // contains no installation data — only authored explanation. Individual
+  // tour STEPS are role-gated separately (PRP 03's `requiresRole`).
+  '/guide': ['owner', 'admin', 'member'],
 }
 
 export function canAccessRoute(pathname: string, role: UserRole): boolean {

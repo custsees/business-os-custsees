@@ -19,6 +19,7 @@
     "brain": "Brain",
     "finances": "Finances",
     "autonomy": "Autonomy",
+    "guide": "Guide",
     "ops": "Ops",
     "capabilities": "Capabilities",
     "search": "Search",
@@ -1997,11 +1998,13 @@
       "toggleAria": "Enable or disable {module}",
       "names": {
         "finances": "Finances",
-        "autonomy": "Autonomy"
+        "autonomy": "Autonomy",
+        "guide": "Guide"
       },
       "descriptions": {
         "finances": "Household money: accounts, movements, statements and monthly closes.",
-        "autonomy": "The AI rollout map by department — what's manual, what's assisted, what runs unattended. One board for the business, another for the household."
+        "autonomy": "The AI rollout map by department — what's manual, what's assisted, what runs unattended. One board for the business, another for the household.",
+        "guide": "The concept map and guided tours that teach how the whole system connects."
       },
       "modes": {
         "family": "Family",
@@ -2018,6 +2021,102 @@
       "confirmDisableBody": "{module} will disappear from the sidebar, its page will redirect and its API will stop responding. Nothing is deleted — turning it back on restores everything.",
       "confirmCurrencyTitle": "Change the base currency?",
       "confirmCurrencyBody": "Every total will be recalculated in {currency}. This changes the numbers themselves, not only the symbol shown."
+    }
+  },
+  "guide": {
+    "title": "Guide",
+    "subtitle": "What the system's pieces mean and how they connect.",
+    "conceptMap": {
+      "title": "The concept map",
+      "subtitle": "From a department to a live process, step by step.",
+      "hint": "Select any step to learn what it means"
+    },
+    "concepts": {
+      "viewSurface": "See it in the app",
+      "notThisLabel": "Not to be confused with",
+      "department": {
+        "name": "Department",
+        "summary": "A business (or household) area inside the autonomy catalog.",
+        "body": "Groups the processes (Jobs) that belong to one area — Operations, Finance, Software Development, and so on. Each catalog (business or family) has its own departments, each with its own automation progress.",
+        "example": "E.g., the \"Operations\" department groups processes like vendor management or customer support."
+      },
+      "job": {
+        "name": "Job",
+        "summary": "A recurring piece of work that can be automated, partially or fully.",
+        "body": "Lives inside a department and climbs autonomy levels: manual, assisted, autonomous. A job is either staged (climbs over time) or always-on (stays human forever, by design — not because it's unfinished).",
+        "example": "E.g., \"Invoice reconciliation\" is a staged job; \"Final legal review\" is always-on."
+      },
+      "blueprint": {
+        "name": "Agent Blueprint",
+        "summary": "The one AI role a job can be owned by — a job-title template, not yet a running agent.",
+        "body": "Every staged job has at most one Blueprint that owns it (always-on jobs have none, by design). A Blueprint describes WHAT role is needed — \"Billing Manager,\" \"QA Engineer\" — not an agent already running in the fleet.",
+        "example": "E.g., the \"Program Manager\" Blueprint belongs to Operations and can cover several related jobs.",
+        "notThis": "Not the Skills under Capabilities (prompt packs + tool allowlists an agent equips), and not the Board Teammates on the Kanban board (the AI-teammate roster you assign to tasks)."
+      },
+      "agent": {
+        "name": "Agent",
+        "summary": "A real member of the fleet you chat with, who can declare which Blueprints it covers.",
+        "body": "Lives in agent_fleet_config — persona, model, tools, and optionally the blueprint_ids it claims from the catalog. Claiming a Blueprint is what makes a job read as \"covered\" in the hiring report.",
+        "example": "E.g., the \"operator\" agent can declare the \"Program Manager\" Blueprint and cover it.",
+        "notThis": "Not the Agent Blueprints in the autonomy catalog (roles still waiting to be filled), and not the Board Teammates on the Kanban board (task-assignable AI teammates, unrelated to the chat fleet)."
+      },
+      "build": {
+        "name": "Build",
+        "summary": "The button that turns a ready-to-automate job into real work on the board.",
+        "body": "Clicking \"Build this job\" creates (or reuses) a board project with starter tasks — the moment the catalog stops being a plan and starts being work.",
+        "example": "E.g., building \"Automate payment reminders\" creates the project and its first tasks."
+      },
+      "project": {
+        "name": "Project",
+        "summary": "The task container on the board where a job's automation gets built.",
+        "body": "Each linked job has at most one active project. The project groups the tasks needed to take that job to production.",
+        "example": "E.g., the \"Automate payment reminders\" project groups that work's tasks."
+      },
+      "task": {
+        "name": "Task",
+        "summary": "A concrete step inside a project, assignable to a person or a Board Teammate.",
+        "body": "Tasks get completed one at a time; once all of them are done, the job is ready to link evidence and go live.",
+        "example": "E.g., \"Set up the reminder template\" is a task inside the project."
+      },
+      "evidence": {
+        "name": "Evidence",
+        "summary": "The link that proves an automated job actually runs somewhere.",
+        "body": "It can point to a Skill, an Agent, a Cron, a tool, or an API. Without linked evidence, marking a job \"live\" is an unbacked claim — the app flags it as self-reported.",
+        "example": "E.g., linking the \"invoice-reminders\" cron as evidence for the job."
+      },
+      "live": {
+        "name": "Live",
+        "summary": "The final state: the job runs with no regular manual intervention.",
+        "body": "It's the last autonomy level, and it's only fully trustworthy once real evidence is linked.",
+        "example": "E.g., a \"live\" job with its cron linked shows up as covered in the hiring report."
+      }
+    },
+    "journeys": {
+      "title": "Guided tours",
+      "subtitle": "Learn by doing, with the agent as your co-pilot.",
+      "soon": "Coming soon",
+      "lockedHint": "Turn this on in Settings → Modules.",
+      "lockedCta": "Go to Settings",
+      "automate-a-job": {
+        "name": "Automate your first job",
+        "summary": "Walk the full loop: from a catalog job to real work on the board.",
+        "duration": "About 3 minutes"
+      },
+      "talk-to-your-agent": {
+        "name": "Talk to your agent",
+        "summary": "Learn to ask an agent to do something, instead of hunting for the button yourself.",
+        "duration": "About 2 minutes"
+      },
+      "hire-a-blueprint": {
+        "name": "Hire a blueprint",
+        "summary": "Turn an open Agent Blueprint into a real fleet agent, ready to review.",
+        "duration": "About 3 minutes"
+      },
+      "read-the-map": {
+        "name": "Read the map",
+        "summary": "Explore the business's automation status, department by department.",
+        "duration": "About 2 minutes"
+      }
     }
   },
   "shared": {

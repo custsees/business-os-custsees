@@ -18,6 +18,7 @@ import {
   Radar,
   Settings2,
   Workflow,
+  LifeBuoy,
 } from 'lucide-react'
 import { canAccessRoute } from '@/lib/permissions'
 import { useModules } from '@/shared/hooks/useModules'
@@ -53,13 +54,16 @@ const NAV_LINKS = [
 /**
  * Bloque inferior fijo (PRP 25): configuración/consulta puntual, no trabajo
  * diario. `canAccessRoute` sigue aplicando por fila — un `member` ve solo
- * Calendario y Ajustes, sin un hueco donde iría Capabilities.
+ * Calendario y Ajustes, sin un hueco donde iría Capabilities. `module`
+ * (guided-tour epic PRP 01) hides an entry when its module is off, same
+ * filter NAV_LINKS already applies — this block had no such key before.
  */
 const BOTTOM_LINKS = [
+  { href: '/guide', labelKey: 'guide', icon: LifeBuoy, module: 'guide' },
   { href: '/capabilities', labelKey: 'capabilities', icon: Settings2 },
   { href: '/calendar', labelKey: 'calendar', icon: CalendarDays },
   { href: '/settings', labelKey: 'settings', icon: Settings },
-] as const satisfies readonly { href: string; labelKey: string; icon: unknown }[]
+] as const satisfies readonly { href: string; labelKey: string; icon: unknown; module?: ModuleId }[]
 
 interface SidebarNavProps {
   members?: Profile[]
@@ -160,6 +164,7 @@ export function SidebarNav({ collapsed = false }: SidebarNavProps) {
         <div className={collapsed ? 'flex w-full flex-col items-center gap-1 py-1' : 'py-1.5 space-y-1'}>
           {BOTTOM_LINKS
             .filter(({ href }) => canAccessRoute(href, role))
+            .filter((link) => !('module' in link) || isModuleEnabled(link.module))
             .map(({ href, labelKey, icon: Icon }) => {
               const isActive = pathname === href || pathname.startsWith(`${href}/`)
               const label = t(labelKey)

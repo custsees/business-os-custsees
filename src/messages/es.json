@@ -19,6 +19,7 @@
     "brain": "Brain",
     "finances": "Finanzas",
     "autonomy": "Autonomía",
+    "guide": "Guía",
     "ops": "Ops",
     "capabilities": "Capabilities",
     "search": "Buscar",
@@ -1997,11 +1998,13 @@
       "toggleAria": "Activar o desactivar {module}",
       "names": {
         "finances": "Finanzas",
-        "autonomy": "Autonomía"
+        "autonomy": "Autonomía",
+        "guide": "Guía"
       },
       "descriptions": {
         "finances": "Dinero del hogar: cuentas, movimientos, estados de cuenta y cierres mensuales.",
-        "autonomy": "El mapa de despliegue de IA por departamento — qué es manual, qué es asistido y qué corre solo. Un tablero para el negocio, otro para el hogar."
+        "autonomy": "El mapa de despliegue de IA por departamento — qué es manual, qué es asistido y qué corre solo. Un tablero para el negocio, otro para el hogar.",
+        "guide": "El mapa de conceptos y los recorridos guiados que enseñan cómo se conecta todo el sistema."
       },
       "modes": {
         "family": "Familia",
@@ -2018,6 +2021,102 @@
       "confirmDisableBody": "{module} desaparecerá del menú, su página redirigirá y su API dejará de responder. No se borra nada: al volver a encenderlo todo regresa.",
       "confirmCurrencyTitle": "¿Cambiar la moneda base?",
       "confirmCurrencyBody": "Todos los totales se recalcularán en {currency}. Esto cambia los números mismos, no solo el símbolo que se muestra."
+    }
+  },
+  "guide": {
+    "title": "Guía",
+    "subtitle": "Qué significan las piezas del sistema y cómo se conectan entre sí.",
+    "conceptMap": {
+      "title": "El mapa de conceptos",
+      "subtitle": "De un departamento a un proceso en vivo, paso por paso.",
+      "hint": "Selecciona cualquier paso para conocer su significado"
+    },
+    "concepts": {
+      "viewSurface": "Verlo en la app",
+      "notThisLabel": "No confundir con",
+      "department": {
+        "name": "Departamento",
+        "summary": "Un área del negocio (o del hogar) dentro del catálogo de autonomía.",
+        "body": "Agrupa los procesos (Jobs) de una misma área — Operaciones, Finanzas, Desarrollo de software, etc. Cada catálogo (negocio o familia) tiene sus propios departamentos, cada uno con su propio progreso de automatización.",
+        "example": "Ej.: el departamento «Operaciones» agrupa procesos como gestión de proveedores o soporte al cliente."
+      },
+      "job": {
+        "name": "Proceso (Job)",
+        "summary": "Una tarea recurrente del negocio que puede automatizarse, parcial o totalmente.",
+        "body": "Vive dentro de un departamento y avanza por niveles de autonomía: manual, asistido, autónomo. Puede ser «staged» (sube de nivel con el tiempo) o «always-on» (se queda humano para siempre, por diseño — no porque falte automatizar).",
+        "example": "Ej.: «Conciliación de facturas» es un proceso staged; «Revisión legal final» es always-on."
+      },
+      "blueprint": {
+        "name": "Agent Blueprint",
+        "summary": "El único rol de IA que puede asumir un proceso — la plantilla de un puesto, no todavía un agente real.",
+        "body": "Cada proceso staged tiene como máximo un Blueprint que lo posee (los always-on no tienen ninguno, por diseño). Un Blueprint describe QUÉ rol se necesita — «Billing Manager», «QA Engineer» — no un agente ya corriendo en la flota.",
+        "example": "Ej.: el Blueprint «Program Manager» pertenece a Operaciones y puede cubrir varios procesos relacionados.",
+        "notThis": "No confundir con las Skills de Capabilities (paquetes de prompt + herramientas que equipa un agente) ni con los Board Teammates del tablero (el roster de compañeros de IA asignables a tareas)."
+      },
+      "agent": {
+        "name": "Agente",
+        "summary": "Un miembro real de la flota con quien conversas, que puede declarar qué Blueprints cubre.",
+        "body": "Vive en agent_fleet_config — persona, modelo, herramientas y, opcionalmente, los blueprint_ids que reclama del catálogo. Reclamar un Blueprint es lo que hace que un proceso se lea como «cubierto» en el reporte de contratación.",
+        "example": "Ej.: el agente «operator» puede declarar el Blueprint «Program Manager» y así cubrirlo.",
+        "notThis": "No confundir con los Agent Blueprints del catálogo de autonomía (roles todavía sin cubrir) ni con los Board Teammates del tablero (compañeros de IA asignables a tareas, sin relación con la flota de chat)."
+      },
+      "build": {
+        "name": "Construir (Build)",
+        "summary": "El botón que convierte un proceso listo para automatizar en trabajo real en el tablero.",
+        "body": "Al presionar «Construir este proceso» se crea (o reutiliza) un proyecto en el Board con tareas iniciales — el momento en que el catálogo deja de ser un plan y empieza a ser trabajo.",
+        "example": "Ej.: construir «Automatizar recordatorios de pago» crea el proyecto y sus primeras tareas."
+      },
+      "project": {
+        "name": "Proyecto",
+        "summary": "El contenedor de tareas en el Board donde se construye la automatización de un proceso.",
+        "body": "Cada proceso enlazado tiene, como máximo, un proyecto activo. El proyecto agrupa las tareas necesarias para llevar ese proceso a producción.",
+        "example": "Ej.: el proyecto «Automatizar recordatorios de pago» agrupa las tareas de ese trabajo."
+      },
+      "task": {
+        "name": "Tarea",
+        "summary": "Un paso concreto dentro de un proyecto, asignable a una persona o a un Board Teammate.",
+        "body": "Las tareas se completan una por una; cuando todas están hechas, el proceso queda listo para enlazar evidencia y marcarse en vivo.",
+        "example": "Ej.: «Configurar la plantilla de recordatorio» es una tarea dentro del proyecto."
+      },
+      "evidence": {
+        "name": "Evidencia",
+        "summary": "El enlace que demuestra que un proceso automatizado realmente corre en algún lugar.",
+        "body": "Puede apuntar a una Skill, un Agente, un Cron, una herramienta o una API. Sin evidencia enlazada, marcar un proceso como «en vivo» es una declaración sin respaldo — la app la distingue como «self-reported».",
+        "example": "Ej.: enlazar el cron «invoice-reminders» como evidencia del proceso."
+      },
+      "live": {
+        "name": "En vivo",
+        "summary": "El estado final: el proceso corre sin intervención manual regular.",
+        "body": "Es el último nivel de autonomía, y solo es plenamente confiable cuando tiene evidencia real enlazada.",
+        "example": "Ej.: un proceso «en vivo» con su cron enlazado aparece cubierto en el reporte de contratación."
+      }
+    },
+    "journeys": {
+      "title": "Recorridos guiados",
+      "subtitle": "Aprende haciendo, con el agente como copiloto.",
+      "soon": "Próximamente",
+      "lockedHint": "Actívalo en Configuración → Módulos.",
+      "lockedCta": "Ir a Configuración",
+      "automate-a-job": {
+        "name": "Automatiza tu primer proceso",
+        "summary": "Recorre el camino completo: de un proceso del catálogo a trabajo real en el tablero.",
+        "duration": "Unos 3 minutos"
+      },
+      "talk-to-your-agent": {
+        "name": "Habla con tu agente",
+        "summary": "Aprende a pedirle a un agente que haga algo, en vez de buscar el botón tú mismo.",
+        "duration": "Unos 2 minutos"
+      },
+      "hire-a-blueprint": {
+        "name": "Contrata un Blueprint",
+        "summary": "Convierte un Agent Blueprint abierto en un agente real de la flota, listo para revisar.",
+        "duration": "Unos 3 minutos"
+      },
+      "read-the-map": {
+        "name": "Lee el mapa",
+        "summary": "Explora el estado de automatización del negocio, departamento por departamento.",
+        "duration": "Unos 2 minutos"
+      }
     }
   },
   "shared": {

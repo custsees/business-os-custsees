@@ -16,7 +16,7 @@
 import { createServiceClient } from '@/lib/supabase/service'
 
 /** Modules that have opted into gating. Extend as others adopt it. */
-export type ModuleId = 'finances' | 'autonomy'
+export type ModuleId = 'finances' | 'autonomy' | 'guide'
 
 /** Currencies aggregates can be computed in (matches the finance schema's CHECK). */
 export const BASE_CURRENCIES = ['MXN', 'USD', 'EUR'] as const
@@ -59,6 +59,13 @@ const DEFAULTS: Record<ModuleId, Omit<ModuleState, 'moduleId'>> = {
   // until an owner opts in from Settings. Contrast with finances above,
   // whose absent-row default is enabled because it's a household surface.
   autonomy: { enabled: false, mode: 'business', settings: {} },
+  // Guided tour + concept hub (guided-tour epic, PRP 01). ON by default,
+  // unlike `autonomy`: this is a newcomer aid for white-label installations,
+  // and the installation that most needs it is precisely the one nobody has
+  // configured yet. A client who doesn't want tours turns it off; the
+  // opposite default would mean the feature never appears for its own
+  // audience.
+  guide: { enabled: true, mode: null, settings: {} },
 }
 
 export const MODULE_IDS = Object.keys(DEFAULTS) as ModuleId[]
