@@ -45,3 +45,50 @@ describe('buildJobBrief', () => {
     expect(buildJobBrief(es, 'es')).not.toEqual(buildJobBrief(en, 'en'))
   })
 })
+
+describe('buildJobBrief — re-brief guard', () => {
+  const job = catalog.getJobs('en', { presentation: 'staged' })[0]
+  const jobEs = catalog.getJob(job.id, 'es')!
+
+  it('omits the warning entirely on a first build (no existing work)', () => {
+    expect(buildJobBrief(job, 'en')).not.toMatch(/IMPORTANT/)
+    expect(buildJobBrief(job, 'en', { open: 0, total: 0 })).not.toMatch(/IMPORTANT/)
+    expect(buildJobBrief(jobEs, 'es', { open: 0, total: 0 })).not.toMatch(/IMPORTANTE/)
+  })
+
+  it('warns about open tasks and names both counts', () => {
+    const brief = buildJobBrief(job, 'en', { open: 6, total: 8 })
+    expect(brief).toMatch(/IMPORTANT/)
+    expect(brief).toContain('6 open tasks')
+    expect(brief).toContain('8 total')
+    expect(brief).toContain('query_tasks')
+    expect(brief).toMatch(/do not re-create/i)
+  })
+
+  it('distinguishes an all-finished project from a never-built one', () => {
+    const finished = buildJobBrief(job, 'en', { open: 0, total: 5 })
+    expect(finished).toMatch(/IMPORTANT/)
+    expect(finished).toContain('all completed')
+    expect(finished).toMatch(/next phase/i)
+    // and it must NOT read like there is still open work
+    expect(finished).not.toContain('open task')
+  })
+
+  it('uses singular wording for a single task, in both locales', () => {
+    expect(buildJobBrief(job, 'en', { open: 1, total: 1 })).toContain('1 open task (1 total)')
+    expect(buildJobBrief(jobEs, 'es', { open: 1, total: 1 })).toContain('1 tarea abierta')
+    expect(buildJobBrief(job, 'en', { open: 0, total: 1 })).toContain('1 task, all completed')
+  })
+
+  it('localizes the warning rather than leaking English into the Spanish brief', () => {
+    const brief = buildJobBrief(jobEs, 'es', { open: 3, total: 3 })
+    expect(brief).toMatch(/IMPORTANTE/)
+    expect(brief).toContain('3 tareas abiertas')
+    expect(brief).not.toMatch(/Review them with/)
+  })
+
+  it('still closes with the original filing instruction before the warning', () => {
+    const brief = buildJobBrief(job, 'en', { open: 2, total: 2 })
+    expect(brief.indexOf('create_task')).toBeLessThan(brief.indexOf('IMPORTANT'))
+  })
+})

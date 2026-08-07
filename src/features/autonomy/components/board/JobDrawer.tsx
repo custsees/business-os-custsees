@@ -398,15 +398,19 @@ export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatu
 
           {canEdit && !isAlwaysOn && (
             <section className="pt-4 border-t border-border-subtle">
-              <BuildJobButton job={job} state={state} onBuild={onBuild} />
+              <BuildJobButton job={job} state={state} project={linkedProject ?? null} onBuild={onBuild} />
               {linkedProject && (
                 <div className="mt-3 text-center text-[11px] text-muted">
                   <p>
                     {t('projectStats', { name: linkedProject.name, count: linkedProject.open_task_count ?? 0 })}
                   </p>
-                  <Link href={`/board`} className="text-primary hover:underline ml-1">
-                    {t('viewProject')}
-                  </Link>
+                  {/* The button already offers "View N tasks" whenever work is
+                      open — only surface the link in the case it doesn't. */}
+                  {(linkedProject.open_task_count ?? 0) === 0 && (
+                    <Link href="/board" className="text-primary hover:underline">
+                      {t('viewProject')}
+                    </Link>
+                  )}
                 </div>
               )}
             </section>
