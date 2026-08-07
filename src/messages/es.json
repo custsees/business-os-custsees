@@ -1409,7 +1409,12 @@
       "close": "Cerrar",
       "updateFailed": "No se pudo guardar el cambio",
       "projectStats": "Proyecto: {name} ({count} tareas abiertas)",
-      "viewProject": "Ver proyecto"
+      "viewProject": "Ver proyecto",
+      "readyBadge": "Todas las tareas listas — puede pasar a activo",
+      "readyTitle": "{count, plural, one {# tarea está lista} other {Las # tareas están listas}}",
+      "readyPrompt": "¿Marcar este job como activo?",
+      "linkEvidence": "Vincular evidencia",
+      "notYet": "Todavía no"
     },
     "build": {
       "cta": "Construir este job",

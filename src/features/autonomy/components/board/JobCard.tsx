@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, CheckCircle2 } from 'lucide-react'
 import { getJobIcon } from '../../lib/icon-registry'
 import type { Job } from '../../data'
 import { useCatalog } from '../../data/CatalogProvider'
@@ -23,9 +23,12 @@ interface JobCardProps {
   onToggle: () => void
   onOpenDrawer: () => void
   locale: 'es' | 'en'
+  /** Every task filed under this job's project is closed — it's waiting on an
+   * evidence link to go live (autonomy-task-loop-closure PRP 02). */
+  isReady?: boolean
 }
 
-export function JobCard({ job, status, state, isOpen, onToggle, onOpenDrawer, locale }: JobCardProps) {
+export function JobCard({ job, status, state, isOpen, onToggle, onOpenDrawer, locale, isReady }: JobCardProps) {
   const t = useTranslations('autonomy.board')
   const catalog = useCatalog()
   const Icon = getJobIcon(job.icon)
@@ -58,6 +61,16 @@ export function JobCard({ job, status, state, isOpen, onToggle, onOpenDrawer, lo
           <div className="shrink-0 flex items-center pr-1">
             <LinkedArtifact kind={state.linkedKind} label={state.linkedLabel} />
           </div>
+        )}
+        {isReady && (
+          <span
+            className="shrink-0 text-success flex items-center"
+            role="img"
+            aria-label={t('readyBadge')}
+            title={t('readyBadge')}
+          >
+            <CheckCircle2 size={13} aria-hidden="true" />
+          </span>
         )}
         <span
           className={`size-2 rounded-full shrink-0 ${STATUS_DOT_CLASS[status]}`}

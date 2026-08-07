@@ -16,9 +16,13 @@ interface LaneRowProps {
   onOpenDrawer: (jobId: string) => void
   locale: 'es' | 'en'
   dimmedIds: Set<string> | null
+  /** Jobs whose project has delivered work with nothing left open. Not
+   * forwarded to AlwaysOnBand: always_on jobs never get a Build button and
+   * so never carry a project, making them unable to qualify. */
+  readyJobIds: Set<string>
 }
 
-export function LaneRow({ lane, stateByJobId, openJobId, onToggle, onOpenDrawer, locale, dimmedIds }: LaneRowProps) {
+export function LaneRow({ lane, stateByJobId, openJobId, onToggle, onOpenDrawer, locale, dimmedIds, readyJobIds }: LaneRowProps) {
   const hasBand = lane.autonomy === 'manual' && lane.alwaysOnJobs.length > 0
   const totalCount = lane.alwaysOnJobs.length + lane.cells.reduce((n, c) => n + c.jobs.length, 0)
   // Human-led (not Fully autonomous) carries the dark tier — PRP 28 Part 2
@@ -89,6 +93,7 @@ export function LaneRow({ lane, stateByJobId, openJobId, onToggle, onOpenDrawer,
                     onToggle={() => onToggle(job.id)}
                     onOpenDrawer={() => onOpenDrawer(job.id)}
                     locale={locale}
+                    isReady={readyJobIds.has(job.id)}
                   />
                 </div>
               )
