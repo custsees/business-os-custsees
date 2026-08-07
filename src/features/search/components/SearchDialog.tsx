@@ -24,6 +24,7 @@ import { useSearch } from '@/features/search/hooks/useSearch'
 import type { SearchResult } from '@/features/search/hooks/useSearch'
 import { useLayoutStore } from '@/shared/stores/layout-store'
 import { useTasksStore } from '@/shared/stores/tasks-store'
+import { useAskAgent } from '@/shared/hooks/useAskAgent'
 import { formatDistanceToNow } from 'date-fns'
 
 // ---------------------------------------------------------------------------
@@ -103,6 +104,7 @@ export function SearchDialog() {
   const { isOpen, mode, close, setMode } = useSearchStore()
   const { query, setQuery, results, loading, search } = useSearch()
   const router = useRouter()
+  const askAgent = useAskAgent()
   const selectTask = useTasksStore((s) => s.selectTask)
   const toggleArchived = useTasksStore((s) => s.toggleArchived)
   const setSelectedView = useLayoutStore((s) => s.setSelectedView)
@@ -127,7 +129,7 @@ export function SearchDialog() {
       action: () => {
         close()
         // AI-first: crear = conversación con el agente (nunca formulario)
-        router.push(`/chat?draft=${encodeURIComponent('Crea una tarea: ')}`)
+        askAgent('Crea una tarea: ')
       },
       category: 'actions',
     },
