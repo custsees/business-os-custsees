@@ -1,11 +1,15 @@
 # PRP 28 — Autonomy Board: "Fully autonomous" lane is unreadable in both themes
 
-> **Status: PROPOSED — not started.** Written 2026-08-06 from the owner's report:
-> at `/autonomia?dept=operations` the "Fully autonomous" lane renders as a black
-> area, and switching to light theme doesn't fix it either. Root-caused by
-> reading code and CSS custom-property resolution (both `:root` and `.dark`
-> blocks in `globals.css`) — live browser verification did not run (see
-> "Known gaps").
+> **Status: ✅ IMPLEMENTED (2026-08-06).** Both phases landed on
+> `fix/autonomy-board-autonomous-lane-contrast`: the dark-mode
+> `--autonomy-lane-3` token and the `LaneRow.tsx` token-scoping fix.
+> Verified: `npm run typecheck`, `npm run i18n:lint`, `npm run build` all
+> clean. **Not verified: live browser rendering** — two `/browse` attempts
+> both hit `/autonomia` redirecting to `/login` (session-gated route) with
+> no way to authenticate headlessly (DPAPI cookie import from an installed
+> browser fails in this environment, the same wall prior sessions in this
+> repo have hit). See "Known gaps" — this is the one thing a human with a
+> logged-in browser should confirm before calling this fully done.
 
 ## Problem
 
@@ -198,24 +202,30 @@ token-propagation problem above.
 
 ## Verification
 
-- `npm run typecheck`, `npm run i18n:lint`, `npm run build` — no logic or
-  string changes, run for house-rule compliance (same as PRP 18, the closest
-  precedent — a pure CSS/token fix).
+- `npm run typecheck`, `npm run i18n:lint`, `npm run build` — ran clean on
+  `fix/autonomy-board-autonomous-lane-contrast`. No logic or string changes;
+  run for house-rule compliance (same as PRP 18, the closest precedent — a
+  pure CSS/token fix).
 - Visual: both themes, at least two departments plus the unfiltered board,
-  confirming the acceptance criteria above.
+  confirming the acceptance criteria above. **Not run** — see Known gaps.
 
 ## Known gaps
 
-- **No live browser verification happened for this PRP itself.** A `/browse`
-  attempt was made before writing it (`goto` succeeded, but `/autonomia`
-  redirected to `/login` — session-gated route) and cookie import from an
-  installed browser failed with `DPAPI decryption failed`, the same
-  environment limitation prior sessions in this repo hit. This PRP's root
-  cause and fix are derived entirely from reading `globals.css` and the
-  component source, not from a rendered screenshot. Implementation should
-  verify visually (a human with a browser, or a session where `/browse` can
-  authenticate) before considering this done — the exact replacement hex for
-  `--autonomy-lane-3` (dark mode) and the ink/chip colors in `laneOverride`
-  are marked "tune visually" above for exactly this reason.
-- Exact contrast-ratio math (WCAG AA check against final chosen hexes) isn't
-  computed here — do it once real values are picked during implementation.
+- **No live browser verification happened, before or after implementation.**
+  Three separate `/browse` attempts across this PRP's lifecycle all hit the
+  same wall: `/autonomia` redirects to `/login` (session-gated route), and
+  cookie import from an installed browser fails with
+  `DPAPI decryption failed` — the same environment limitation prior sessions
+  in this repo have hit. The root cause, the fix, and the specific hex
+  values shipped (`--autonomy-lane-3: #121216` in dark mode;
+  `laneOverride`'s `--card`/`--card-hover`/`--card-active`/`--muted`/
+  `--border-subtle` in `LaneRow.tsx`) are all derived from reading
+  `globals.css`'s existing token values and Tailwind's `@theme inline`
+  mapping, not from a rendered screenshot. **A human with a logged-in
+  browser session should confirm this renders correctly** (both themes, at
+  least Operations plus one other department, and the unfiltered board)
+  before treating the acceptance criteria above as met.
+- Exact contrast-ratio math (WCAG AA check against the shipped hexes) was
+  not computed — reasoned qualitatively from the theme's own existing
+  dark-mode `--foreground`/`--muted` values (which the fix reuses) against
+  the new `#232329` card fill, not measured.
