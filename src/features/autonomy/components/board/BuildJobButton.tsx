@@ -68,7 +68,7 @@ export function BuildJobButton({ job, state, project, onBuild }: BuildJobButtonP
     <>
       {hasOpenWork ? (
         <>
-          <Link href="/board" className={primaryClass}>
+          <Link href={project ? `/board?project=${project.id}` : '/board'} className={primaryClass}>
             <ArrowRightIcon className="w-4 h-4 mr-2" />
             {t('viewTasks', { count: openCount })}
           </Link>
