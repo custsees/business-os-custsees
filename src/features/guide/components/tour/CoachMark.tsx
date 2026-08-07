@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import { X, ChevronLeft, ChevronRight } from 'lucide-react'
 import { placeCoachMark, type Rect } from '../../lib/placement'
 import type { TourId, TourStep } from '../../types/tour'
+import { HandoffChips } from './HandoffChips'
 
 interface CoachMarkProps {
   tourId: TourId
@@ -126,6 +127,8 @@ export function CoachMark({
         {t(titleKey)}
       </h3>
       <p className="mt-1 text-xs leading-relaxed text-muted">{t(bodyKey)}</p>
+
+      {isLast && <HandoffChips tourId={tourId} onHandoff={onNext} />}
 
       <div className="mt-3 flex items-center justify-between gap-2">
         <button type="button" onClick={onSkip} className="text-[11px] font-medium text-muted hover:text-foreground/85">

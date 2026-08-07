@@ -24,7 +24,19 @@ export interface TourStep {
   advanceOn?: 'click' | 'none'
   requiresModule?: ModuleId
   requiresRole?: UserRole[]
+  /**
+   * Runtime condition beyond module/role, evaluated live (not just once at
+   * launch) against TourContext — see step-gating.ts. A step whose
+   * precondition is false is skipped while navigating, not shown broken.
+   */
+  precondition?: PreconditionId
 }
+
+/** `job-has-open-work` / `job-has-no-open-work`: whether the tour's spotlit
+ * job already has a project with open tasks — the fork PRP 03 introduces so
+ * "Build this job" (BuildJobButton.tsx) never lies about which shape the
+ * button currently renders. */
+export type PreconditionId = 'job-has-no-open-work' | 'job-has-open-work'
 
 export interface TourDef {
   id: TourId

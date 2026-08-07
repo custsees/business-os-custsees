@@ -26,17 +26,21 @@ function* walkTsx(dir: string): Generator<string> {
   }
 }
 
-function collectRenderedAnchors(): Set<string> {
-  const found = new Set<string>()
+function collectRenderedAnchors(): { anchors: Set<string>; filesByAnchor: Map<string, Set<string>> } {
+  const anchors = new Set<string>()
+  const filesByAnchor = new Map<string, Set<string>>()
   for (const file of walkTsx(SRC)) {
     const content = readFileSync(file, 'utf8')
     DATA_TOUR_RE.lastIndex = 0
     let m: RegExpExecArray | null
     while ((m = DATA_TOUR_RE.exec(content))) {
-      found.add(m[1])
+      anchors.add(m[1])
+      const files = filesByAnchor.get(m[1]) ?? new Set<string>()
+      files.add(file)
+      filesByAnchor.set(m[1], files)
     }
   }
-  return found
+  return { anchors, filesByAnchor }
 }
 
 function getPath(obj: unknown, path: string): unknown {
@@ -51,7 +55,7 @@ function getPath(obj: unknown, path: string): unknown {
 const esMessages: unknown = JSON.parse(readFileSync(join(SRC, 'messages', 'es.json'), 'utf8'))
 const enMessages: unknown = JSON.parse(readFileSync(join(SRC, 'messages', 'en.json'), 'utf8'))
 
-const renderedAnchors = collectRenderedAnchors()
+const { anchors: renderedAnchors, filesByAnchor } = collectRenderedAnchors()
 const registeredAnchors = new Set(
   TOURS.flatMap((tour) => tour.steps.map((step) => step.anchor).filter((a): a is string => a !== null)),
 )
@@ -65,6 +69,13 @@ describe('tour anchor integrity', () => {
   it('every rendered data-tour attribute is referenced by at least one step', () => {
     const orphans = [...renderedAnchors].filter((a) => !registeredAnchors.has(a))
     expect(orphans).toEqual([])
+  })
+
+  it('no anchor id is rendered in more than one file (the duplicate-id hazard, PRP 03 §5)', () => {
+    const duplicated = [...filesByAnchor.entries()]
+      .filter(([, files]) => files.size > 1)
+      .map(([anchor, files]) => `${anchor}: ${[...files].join(', ')}`)
+    expect(duplicated).toEqual([])
   })
 
   it('step ids are unique within a tour, with title/body i18n keys in both locales', () => {

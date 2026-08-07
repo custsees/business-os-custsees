@@ -20,9 +20,11 @@ interface LaneRowProps {
    * forwarded to AlwaysOnBand: always_on jobs never get a Build button and
    * so never carry a project, making them unable to qualify. */
   readyJobIds: Set<string>
+  /** guided-tour epic PRP 03 — see JobCard's isTourAnchor doc. */
+  anchorJobId: string | null
 }
 
-export function LaneRow({ lane, stateByJobId, openJobId, onToggle, onOpenDrawer, locale, dimmedIds, readyJobIds }: LaneRowProps) {
+export function LaneRow({ lane, stateByJobId, openJobId, onToggle, onOpenDrawer, locale, dimmedIds, readyJobIds, anchorJobId }: LaneRowProps) {
   const hasBand = lane.autonomy === 'manual' && lane.alwaysOnJobs.length > 0
   const totalCount = lane.alwaysOnJobs.length + lane.cells.reduce((n, c) => n + c.jobs.length, 0)
   // Human-led (not Fully autonomous) carries the dark tier — PRP 28 Part 2
@@ -73,6 +75,7 @@ export function LaneRow({ lane, stateByJobId, openJobId, onToggle, onOpenDrawer,
           onOpenDrawer={onOpenDrawer}
           locale={locale}
           dimmedIds={dimmedIds}
+          anchorJobId={anchorJobId}
         />
       )}
 
@@ -94,6 +97,7 @@ export function LaneRow({ lane, stateByJobId, openJobId, onToggle, onOpenDrawer,
                     onOpenDrawer={() => onOpenDrawer(job.id)}
                     locale={locale}
                     isReady={readyJobIds.has(job.id)}
+                    isTourAnchor={job.id === anchorJobId}
                   />
                 </div>
               )

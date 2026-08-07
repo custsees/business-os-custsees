@@ -20,7 +20,7 @@ interface LadderProps {
 export function Ladder({ ladder, currentRung }: LadderProps) {
   const t = useTranslations('autonomy.board')
   return (
-    <div>
+    <div data-tour="autonomy.ladder">
       <DrawerLabel>{t('ladderTitle')}</DrawerLabel>
       <ol className="space-y-0">
         {RUNGS.map((rung, i) => {

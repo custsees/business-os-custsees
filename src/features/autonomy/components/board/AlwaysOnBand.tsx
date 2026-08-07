@@ -26,14 +26,16 @@ interface AlwaysOnBandProps {
   onOpenDrawer: (jobId: string) => void
   locale: 'es' | 'en'
   dimmedIds: Set<string> | null
+  /** guided-tour epic PRP 03 — see JobCard's isTourAnchor doc. */
+  anchorJobId: string | null
 }
 
-export function AlwaysOnBand({ jobs, stateByJobId, openJobId, onToggle, onOpenDrawer, locale, dimmedIds }: AlwaysOnBandProps) {
+export function AlwaysOnBand({ jobs, stateByJobId, openJobId, onToggle, onOpenDrawer, locale, dimmedIds, anchorJobId }: AlwaysOnBandProps) {
   const t = useTranslations('autonomy.board')
   if (jobs.length === 0) return null
 
   return (
-    <div className="col-span-4 border-b border-border-subtle/60 bg-background/40 p-3">
+    <div data-tour="autonomy.always-on-band" className="col-span-4 border-b border-border-subtle/60 bg-background/40 p-3">
       <div className="text-[10px] font-extrabold uppercase tracking-[0.11em] text-white/70 mb-2">
         {t('alwaysOnBand')}
       </div>
@@ -54,6 +56,7 @@ export function AlwaysOnBand({ jobs, stateByJobId, openJobId, onToggle, onOpenDr
                 onToggle={() => onToggle(job.id)}
                 onOpenDrawer={() => onOpenDrawer(job.id)}
                 locale={locale}
+                isTourAnchor={job.id === anchorJobId}
               />
             </div>
           )

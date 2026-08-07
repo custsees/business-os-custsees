@@ -2128,7 +2128,8 @@
       "skip": "Skip",
       "progress": "{current} of {total}",
       "closeAria": "Close tour",
-      "handoffCta": "Or just ask the agent"
+      "handoffCta": "Or just ask the agent",
+      "unavailable": "This tour isn't available right now — check that its module is on in Settings → Modules."
     },
     "tours": {
       "__smoke": {
@@ -2146,6 +2147,104 @@
             "title": "And this is Guide",
             "body": "Click here to continue — this step proves the route change and click-to-advance together."
           }
+        }
+      },
+      "automate-a-job": {
+        "name": "Automate your first job",
+        "summary": "Walk the full loop: from a catalog job to real work on the board.",
+        "duration": "About 3 minutes",
+        "steps": {
+          "intro": {
+            "title": "The autonomy board",
+            "body": "This isn't a task list — it's a map of how automated each business process is, from manual to unattended. Let's walk the full loop with a real job."
+          },
+          "departments": {
+            "title": "Grouped by department",
+            "body": "Each tab is a business area. Jobs from one department never mix with another's — each has its own progress."
+          },
+          "ladder": {
+            "title": "The 4 waves",
+            "body": "A job moves rightward as it gains autonomy: manual, assisted, autonomous. The current wave is marked NOW."
+          },
+          "always-on": {
+            "title": "These stay human — on purpose",
+            "body": "\"Always-on\" jobs never climb a wave and own no Agent Blueprint. It's not that they're unfinished — by design, that work stays in a person's hands forever."
+          },
+          "open-job": {
+            "title": "Open a job",
+            "body": "Click any card to see its full detail."
+          },
+          "blueprint": {
+            "title": "The role that owns it",
+            "body": "Every staged job has at most one Agent Blueprint — the single AI role that can own it. No always-on job has one."
+          },
+          "evidence": {
+            "title": "Going \"live\" needs a real link",
+            "body": "A job only reaches \"live\" with linked evidence — a Skill, an Agent, a Cron, a tool, or an API. Without one, it's flagged self-reported: a claim with nothing backing it."
+          },
+          "build-fresh": {
+            "title": "Build this job",
+            "body": "This button hands the job to your agent as a full brief. The agent files real tasks under a project — nothing here is simulated."
+          },
+          "build-existing": {
+            "title": "There's already work in flight",
+            "body": "Since this job already has open tasks, the button now reads \"View N tasks.\" \"Re-brief\" adds new work without duplicating what's already filed."
+          },
+          "brief": {
+            "title": "The brief is prefilled, not sent",
+            "body": "Your agent got the job's full context. Read it, edit it if you want, and only then send it — nothing sends itself."
+          },
+          "tasks": {
+            "title": "The real tasks",
+            "body": "The agent files the work under a project right here, on the board — the same Board where the rest of your daily work lives."
+          },
+          "handoff": {
+            "title": "Or just ask",
+            "body": "You don't have to browse the catalog yourself. Ask the agent to decide where to start."
+          }
+        },
+        "handoff": {
+          "draft": "Which of my processes should I automate first?"
+        }
+      },
+      "talk-to-your-agent": {
+        "name": "Talk to your agent",
+        "summary": "Learn to ask an agent to do something, instead of hunting for the button yourself.",
+        "duration": "About 2 minutes",
+        "steps": {
+          "intro": {
+            "title": "The UI is a mirror",
+            "body": "In this product, the agent is the operator — the screen just reflects what exists. If you're wondering \"what does this button do?\", the answer is almost always: tell the agent what you want."
+          },
+          "composer": {
+            "title": "Plain language, no commands",
+            "body": "Write like you'd talk to a person. There's no special syntax to learn."
+          },
+          "sessions-toggle": {
+            "title": "Your conversations and agents",
+            "body": "This button opens the conversations panel — your available agents live there too."
+          },
+          "agent-picker": {
+            "title": "Different agents, different scopes",
+            "body": "Each agent can have its own purpose, model, and tools. Picking one starts a new conversation with it."
+          },
+          "sessions": {
+            "title": "Your conversations persist",
+            "body": "Every conversation is saved and searchable later — nothing is lost when you switch screens."
+          },
+          "drafts": {
+            "title": "Buttons elsewhere prefill this box",
+            "body": "You'll see buttons across the app that prepare a message here for you — none of them send it. You always review before sending."
+          },
+          "handoff": {
+            "title": "Three things to try",
+            "body": "One click prefills the message — you decide whether to send it."
+          }
+        },
+        "handoff": {
+          "capabilities": "What can you do for me?",
+          "createTask": "Create a task: ",
+          "calendar": "What's on my calendar this week?"
         }
       }
     }

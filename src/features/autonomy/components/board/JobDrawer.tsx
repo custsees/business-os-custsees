@@ -223,7 +223,7 @@ export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatu
             </section>
           )}
 
-          <section>
+          <section data-tour="autonomy.drawer-blueprint">
             <DrawerLabel>
               {isAlwaysOn ? t('blueprintOwnedByPerson') : job.autonomy === 'assisted' ? t('blueprintAssist') : t('blueprintTitle')}
             </DrawerLabel>
@@ -337,7 +337,7 @@ export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatu
             )}
           </section>
 
-          <section>
+          <section data-tour="autonomy.drawer-link">
             <div className="flex items-center justify-between mb-2">
               <DrawerLabel>{t('implementedBy')}</DrawerLabel>
               {canEdit && !isLinking && (
@@ -434,7 +434,7 @@ export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatu
           )}
 
           {canEdit && !isAlwaysOn && (
-            <section className="pt-4 border-t border-border-subtle">
+            <section data-tour="autonomy.build-action" className="pt-4 border-t border-border-subtle">
               <BuildJobButton job={job} state={state} project={linkedProject ?? null} onBuild={onBuild} />
               {linkedProject && (
                 <div className="mt-3 text-center text-[11px] text-muted">

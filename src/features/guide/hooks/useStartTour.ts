@@ -1,31 +1,40 @@
 'use client'
 
 import { useCallback } from 'react'
+import { useTranslations } from 'next-intl'
 import { useModules } from '@/shared/hooks/useModules'
 import { useAuth } from '@/hooks/useAuth'
+import { useToast } from '@/shared/components/toast'
 import { getTour } from '../data/tours'
 import { useTourStore } from '../stores/tour-store'
-import { isStepVisible } from '../lib/step-visibility'
+import { visibleSteps } from '../lib/step-gating'
 import type { TourId } from '../types/tour'
 
-/** The one way to launch a tour by id — resolves the registry def, filters
- * steps by requiresModule/requiresRole, and hands the already-visible set
- * to the store (its `start` deliberately takes pre-filtered steps so the
- * progress rail never counts a step nobody will see). A tour with zero
- * visible steps after gating does not start at all. */
+/** The one way to launch a tour by id — resolves the registry def and
+ * checks whether ANY of its steps survive live gating before starting.
+ * Zero visible steps is surfaced with a toast (PRP 03 — "let the caller
+ * refuse to start, with a toast, rather than opening a zero-step tour"),
+ * not a silent no-op: a user who explicitly clicked "start this tour"
+ * deserves to know why nothing happened. */
 export function useStartTour() {
+  const t = useTranslations('guide')
+  const toast = useToast()
   const { isEnabled } = useModules()
   const { role } = useAuth()
+  const jobHasOpenWork = useTourStore((s) => s.jobHasOpenWork)
   const start = useTourStore((s) => s.start)
 
   return useCallback(
     (id: TourId) => {
       const def = getTour(id)
       if (!def) return
-      const visible = def.steps.filter((step) => isStepVisible(step, isEnabled, role))
-      if (visible.length === 0) return
-      start(id, visible)
+      const ctx = { moduleEnabled: isEnabled, role, jobHasOpenWork }
+      if (visibleSteps(def.steps, ctx).length === 0) {
+        toast.error(t('tour.unavailable'))
+        return
+      }
+      start(id, def.steps, ctx)
     },
-    [isEnabled, role, start],
+    [isEnabled, role, jobHasOpenWork, start, toast, t],
   )
 }

@@ -10,6 +10,7 @@ import { useAutonomyParams } from '../../hooks/useAutonomyParams'
 import { useAutonomyState, type AutonomyLinkedKind } from '../../hooks/useAutonomyState'
 import { useProjects } from '@/features/projects/hooks/useProjects'
 import { isReadyToGoLive } from '../../lib/job-readiness'
+import { useTourStore } from '@/features/guide/stores/tour-store'
 import { DepartmentTabs } from './DepartmentTabs'
 import { Headline } from './Headline'
 import { Legend } from './Legend'
@@ -77,6 +78,27 @@ export function BoardView() {
     }
     return ready
   }, [stateByJobId, projects])
+
+  // guided-tour epic PRP 03: the "automate your first job" tour needs ONE
+  // real, always-present card to spotlight and to know whether IT already
+  // has open work (BuildJobButton renders two different shapes depending on
+  // that). The first job the catalog returns for the active department is
+  // as good a candidate as any — deterministic, and never empty for a
+  // department that has jobs at all. Reuses stateByJobId/projects (already
+  // held here for readyJobIds) rather than a second useProjects() call,
+  // which autonomy-task-loop-closure deliberately reduced to one realtime
+  // channel per view.
+  const anchorJobId = catalog.getJobsByDepartment(activeDeptId, locale)[0]?.id ?? null
+  const setJobHasOpenWork = useTourStore((s) => s.setJobHasOpenWork)
+  useEffect(() => {
+    if (!anchorJobId) {
+      setJobHasOpenWork(null)
+      return
+    }
+    const anchorState = stateByJobId.get(anchorJobId)
+    const anchorProject = anchorState?.projectId ? projects.find((p) => p.id === anchorState.projectId) : null
+    setJobHasOpenWork((anchorProject?.open_task_count ?? 0) > 0)
+  }, [anchorJobId, stateByJobId, projects, setJobHasOpenWork])
 
   // Deep link: ?job= restores the drawer, degrading silently if the id is
   // stale (reference §5.3 — a bad bookmark should land on the board).
@@ -177,6 +199,7 @@ export function BoardView() {
           locale={locale}
           dimmedIds={dimmedIds}
           readyJobIds={readyJobIds}
+          anchorJobId={anchorJobId}
         />
       ))}
 

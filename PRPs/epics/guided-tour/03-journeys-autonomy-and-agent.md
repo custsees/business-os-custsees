@@ -1,11 +1,65 @@
 # PRP 03: Journeys 1 & 2 — *Automate your first job* and *Talk to your agent*
 
 > **Epic:** Guided Tour (`guided-tour`)
-> **Status:** 📝 Not started
+> **Status:** ✅ Implemented (2026-08-07, PR TBD) — typecheck/test/i18n:lint/
+> build all green; both the anchor-existence assertion and the new
+> duplicate-anchor assertion were verified to actually fail (temporarily
+> renamed/duplicated a `data-tour` attribute, confirmed each broke,
+> reverted). The manual browser pass in the Verification Plan is still
+> open, per the epic's standing verification-gap note.
 > **Dependencies:** 01 (journey cards, `guide` module), 02 (engine, registry,
 > anchor test)
 > **Ships:** the two journeys that matter most, the `data-tour` anchors they
 > need, and the step-gating the engine declared but nothing had exercised yet
+
+**Implementation notes — real findings, not just plan execution:**
+
+1. **`evidence` moved earlier in Journey 1's order.** The PRP's own table put
+   it after brief/tasks (step 10). The drawer only opens via `?job=<id>` —
+   a real, per-installation id the static tour registry cannot express — so
+   once the tour leaves `/autonomia` for `/chat` and `/board` it can never
+   legitimately reopen the SAME job's drawer to show the section again.
+   Moved `evidence` to right after `blueprint` (before the build fork),
+   while the drawer opened by the `open-job` step is still open. Same total
+   step count (11 shown), same content, no writes either way.
+2. **Journey 2 grew a step, `sessions-toggle`.** `ChatSessions.tsx`
+   (nesting `AgentPanel.tsx`) is CLOSED by default
+   (`useLayoutStore.chatSessionsPanelOpen`) and only CSS-hidden/`inert`,
+   not unmounted — its content exists in the DOM but can't be meaningfully
+   spotlit or clicked while closed. Added a step anchored on the real
+   toggle button (`chat.sessions-toggle`, new anchor) before the
+   agent-picker/sessions steps, the same "click the real element" pattern
+   every other `advanceOn:'click'` step in this epic already uses, rather
+   than having the engine silently force the drawer open.
+3. **`brief` and `tasks` gained `requiresRole: ['owner','admin']`,**
+   matching the build fork above them. Both depend causally on that build
+   click (`JobDrawer.tsx` wraps `BuildJobButton` in `canEdit &&`) — without
+   the gate, a member would land on an empty composer while the step's own
+   copy claims it's prefilled.
+4. **The tour store's shape changed from PRP 02's sketch.** `visibleSteps`
+   is no longer a fixed array frozen at `start()`/`resume()`; the store now
+   holds `rawSteps` (full author order) and `next()`/`back()` take a live
+   `TourContext` and walk to the next/previous step that actually passes
+   it. Reason: `jobHasOpenWork` (the build fork's input) is only knowable
+   once `BoardView` mounts and reports it — mid-tour, after the step it
+   gates was already authored. A one-time filter at launch would have kept
+   BOTH fork steps in a stale snapshot, never just the one that's true.
+   `BoardView.tsx` reports it via a new `setJobHasOpenWork` action, reusing
+   the same `stateByJobId`/`projects` it already holds (no second
+   `useProjects()` call, per this PRP's own instruction).
+5. **Handoff drafts are next-intl catalog entries
+   (`guide.tours.<id>.handoff.<n>`), not hand-rolled locale-branched TS
+   functions like `job-brief.ts`/`task-prompt.ts`.** The PRP's own text
+   pointed at both conventions without reconciling them. Those two files
+   branch inline specifically because they interpolate per-job data into
+   long documents; these drafts are short, static, zero-interpolation
+   strings — a plain message is the natural fit, and it's what every other
+   `guide.tours.*` string in this epic already is.
+6. **`step-visibility.ts` (PRP 02) is deleted**, superseded by
+   `step-gating.ts`'s `stepPasses`/`visibleSteps`, which is a strict
+   superset (module + role + the new precondition). Keeping both would
+   have meant two slightly different gating implementations to keep in
+   sync.
 
 ---
 

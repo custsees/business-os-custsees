@@ -2128,7 +2128,8 @@
       "skip": "Saltar",
       "progress": "{current} de {total}",
       "closeAria": "Cerrar recorrido",
-      "handoffCta": "O simplemente pídeselo al agente"
+      "handoffCta": "O simplemente pídeselo al agente",
+      "unavailable": "Este recorrido no está disponible ahora mismo — revisa que el módulo correspondiente esté activo en Configuración → Módulos."
     },
     "tours": {
       "__smoke": {
@@ -2146,6 +2147,104 @@
             "title": "Y esta es la Guía",
             "body": "Haz clic aquí para continuar — este paso prueba el cambio de página y el avance al hacer clic en el elemento real."
           }
+        }
+      },
+      "automate-a-job": {
+        "name": "Automatiza tu primer proceso",
+        "summary": "Recorre el camino completo: de un proceso del catálogo a trabajo real en el tablero.",
+        "duration": "Unos 3 minutos",
+        "steps": {
+          "intro": {
+            "title": "El tablero de autonomía",
+            "body": "Esto no es una lista de tareas — es el mapa de qué tan automatizado está cada proceso del negocio, de manual a autónomo. Vamos a recorrer el camino completo con un proceso real."
+          },
+          "departments": {
+            "title": "Agrupado por departamento",
+            "body": "Cada pestaña es un área del negocio. Los procesos de un departamento no se mezclan con los de otro — cada uno tiene su propio progreso."
+          },
+          "ladder": {
+            "title": "Las 4 olas",
+            "body": "Un proceso avanza hacia la derecha conforme gana autonomía: manual, asistido, autónomo. La ola actual queda marcada como AHORA."
+          },
+          "always-on": {
+            "title": "Estos se quedan humanos — a propósito",
+            "body": "Los procesos «always-on» no suben de nivel ni tienen un Agent Blueprint que los posea. No es que falte automatizarlos: por diseño, ese trabajo se queda en manos de una persona para siempre."
+          },
+          "open-job": {
+            "title": "Abre un proceso",
+            "body": "Haz clic en cualquier tarjeta para ver su detalle completo."
+          },
+          "blueprint": {
+            "title": "El rol que lo posee",
+            "body": "Cada proceso staged tiene, como máximo, un Agent Blueprint — el único rol de IA que puede asumirlo. Ningún proceso always-on tiene uno."
+          },
+          "evidence": {
+            "title": "Marcarlo «en vivo» necesita un enlace real",
+            "body": "Un proceso solo llega a «en vivo» con evidencia enlazada — una Skill, un Agente, un Cron, una herramienta o una API. Sin eso, queda marcado como self-reported: una declaración sin respaldo."
+          },
+          "build-fresh": {
+            "title": "Construir este proceso",
+            "body": "Este botón entrega el proceso a tu agente como un brief completo. El agente archiva tareas reales bajo un proyecto — nada se simula."
+          },
+          "build-existing": {
+            "title": "Ya hay trabajo en curso",
+            "body": "Como este proceso ya tiene tareas abiertas, el botón ahora dice «Ver N tareas». «Re-brief» agrega trabajo nuevo sin duplicar lo que ya está archivado."
+          },
+          "brief": {
+            "title": "El brief está prellenado, no enviado",
+            "body": "Tu agente recibió el contexto completo del proceso. Léelo, edítalo si quieres, y solo entonces envíalo — nada se manda solo."
+          },
+          "tasks": {
+            "title": "Las tareas reales",
+            "body": "El agente archiva el trabajo bajo un proyecto aquí, en el tablero — el mismo Board donde vive el resto de tu trabajo diario."
+          },
+          "handoff": {
+            "title": "O simplemente pregúntale",
+            "body": "No necesitas recorrer el catálogo tú mismo. Pídele al agente que decida por dónde empezar."
+          }
+        },
+        "handoff": {
+          "draft": "¿Cuál de mis procesos debería automatizar primero?"
+        }
+      },
+      "talk-to-your-agent": {
+        "name": "Habla con tu agente",
+        "summary": "Aprende a pedirle a un agente que haga algo, en vez de buscar el botón tú mismo.",
+        "duration": "Unos 2 minutos",
+        "steps": {
+          "intro": {
+            "title": "La interfaz es un espejo",
+            "body": "En este producto, el agente es quien opera — la pantalla solo refleja lo que existe. Si te preguntas «¿qué hace este botón?», la respuesta casi siempre es: dile al agente qué quieres."
+          },
+          "composer": {
+            "title": "Lenguaje simple, sin comandos",
+            "body": "Escribe como le hablarías a una persona. No hay sintaxis especial que aprender."
+          },
+          "sessions-toggle": {
+            "title": "Tus conversaciones y agentes",
+            "body": "Este botón abre el panel de conversaciones — ahí también viven los agentes disponibles para ti."
+          },
+          "agent-picker": {
+            "title": "Distintos agentes, distintos alcances",
+            "body": "Cada agente puede tener un propósito, un modelo y herramientas distintas. Elegir uno empieza una conversación nueva con él."
+          },
+          "sessions": {
+            "title": "Tus conversaciones persisten",
+            "body": "Cada conversación se guarda y es buscable después — nada se pierde al cambiar de pantalla."
+          },
+          "drafts": {
+            "title": "Otros botones prellenan esta caja",
+            "body": "Verás botones en otras partes de la app que preparan un mensaje aquí por ti — pero ninguno lo envía. Siempre revisas antes de mandar."
+          },
+          "handoff": {
+            "title": "Tres cosas para probar",
+            "body": "Un clic prellena el mensaje — tú decides si lo envías."
+          }
+        },
+        "handoff": {
+          "capabilities": "¿Qué puedes hacer por mí?",
+          "createTask": "Crea una tarea: ",
+          "calendar": "¿Qué tengo en el calendario esta semana?"
         }
       }
     }

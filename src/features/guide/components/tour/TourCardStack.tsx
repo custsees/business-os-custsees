@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { useTranslations } from 'next-intl'
 import { X, ChevronRight } from 'lucide-react'
 import type { TourId, TourStep } from '../../types/tour'
+import { HandoffChips } from './HandoffChips'
 
 interface TourCardStackProps {
   tourId: TourId
@@ -53,6 +54,8 @@ export function TourCardStack({ tourId, step, stepIndex, totalSteps, isLast, onN
 
       <h3 className="mt-1.5 text-sm font-semibold text-foreground">{t(titleKey)}</h3>
       <p className="mt-1 text-xs leading-relaxed text-muted">{t(bodyKey)}</p>
+
+      {isLast && <HandoffChips tourId={tourId} onHandoff={onNext} />}
 
       <div className="mt-3 flex items-center justify-between gap-2">
         <button type="button" onClick={onSkip} className="text-[11px] font-medium text-muted hover:text-foreground/85">

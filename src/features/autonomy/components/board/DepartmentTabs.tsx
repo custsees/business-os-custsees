@@ -14,7 +14,7 @@ export function DepartmentTabs({ activeId, onSelect, locale }: DepartmentTabsPro
   const departments = catalog.getDepartments(locale)
 
   return (
-    <div role="tablist" className="flex items-center gap-4 overflow-x-auto border-b border-border-subtle px-1 mb-4">
+    <div data-tour="autonomy.department-tabs" role="tablist" className="flex items-center gap-4 overflow-x-auto border-b border-border-subtle px-1 mb-4">
       {departments.map((dept) => {
         const isActive = dept.id === activeId
         return (

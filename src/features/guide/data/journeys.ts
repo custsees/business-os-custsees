@@ -16,11 +16,11 @@ export interface JourneyDef {
   available: boolean
 }
 
-// All four `available: false` in this PRP — PRP 03 flips automate-a-job and
-// talk-to-your-agent, PRP 05 flips hire-a-blueprint and read-the-map.
+// PRP 03 flips automate-a-job and talk-to-your-agent live; hire-a-blueprint
+// and read-the-map stay `available: false` until PRP 05.
 export const JOURNEYS: readonly JourneyDef[] = [
-  { id: 'automate-a-job', requiresModule: 'autonomy', requiresRole: null, available: false },
-  { id: 'talk-to-your-agent', requiresModule: null, requiresRole: null, available: false },
+  { id: 'automate-a-job', requiresModule: 'autonomy', requiresRole: null, available: true },
+  { id: 'talk-to-your-agent', requiresModule: null, requiresRole: null, available: true },
   { id: 'hire-a-blueprint', requiresModule: 'autonomy', requiresRole: ['owner', 'admin'], available: false },
   { id: 'read-the-map', requiresModule: 'autonomy', requiresRole: null, available: false },
 ]

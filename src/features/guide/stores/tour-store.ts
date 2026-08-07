@@ -1,6 +1,7 @@
 'use client'
 
 import { create } from 'zustand'
+import { stepPasses, type TourContext } from '../lib/step-gating'
 import type { TourId, TourStep } from '../types/tour'
 
 const STORAGE_KEY = 'mc_activeTour'
@@ -42,16 +43,33 @@ function writePersistedTour(state: PersistedTour | null): void {
 
 interface TourState {
   activeTour: TourId | null
+  /**
+   * Full, author-order step list for the active tour — NOT pre-filtered.
+   * `stepIndex` is an index into THIS array, not into whatever subset
+   * happens to be visible right now (PRP 03: a precondition like
+   * `job-has-open-work` only becomes knowable mid-tour, once BoardView
+   * mounts and reports it — filtering once at launch would keep BOTH fork
+   * steps in a stale snapshot, never just the one that's actually true).
+   */
+  rawSteps: TourStep[]
   stepIndex: number
-  /** Steps already filtered by requiresModule/requiresRole, so the progress rail shows honest numbers. */
-  visibleSteps: TourStep[]
-  start: (id: TourId, steps: TourStep[]) => void
+  /** Journey 1's fork input, reported by BoardView (the only place that
+   * knows it) via setJobHasOpenWork — see step-gating.ts's TourContext. */
+  jobHasOpenWork: boolean | null
+  setJobHasOpenWork: (value: boolean | null) => void
+  /** `steps` must already have been checked non-empty against `ctx` by the
+   * caller (useStartTour) — starting lands on the first step that passes
+   * live gating, not necessarily index 0. */
+  start: (id: TourId, steps: TourStep[], ctx: TourContext) => void
   /** Restores a tour whose {activeTour, stepIndex} survived a reload via
-   * sessionStorage — `steps` is recomputed fresh (gating may have changed
-   * since the tour was paused), and stepIndex is clamped in case it did. */
+   * sessionStorage. `steps` is the fresh raw list (module/role gating and
+   * jobHasOpenWork may have changed while paused). */
   resume: (id: TourId, stepIndex: number, steps: TourStep[]) => void
-  next: () => void
-  back: () => void
+  /** Walks forward from the current position to the next step that passes
+   * `ctx` live — not a blind +1. No-ops at the end (the host guards the
+   * "Finish" action separately once isLast). */
+  next: (ctx: TourContext) => void
+  back: (ctx: TourContext) => void
   stop: (reason: 'completed' | 'dismissed') => void
 }
 
@@ -61,38 +79,51 @@ interface TourState {
  * in-flight tour should not resurrect in a new tab a week later. */
 export const useTourStore = create<TourState>((set, get) => ({
   activeTour: null,
+  rawSteps: [],
   stepIndex: 0,
-  visibleSteps: [],
+  jobHasOpenWork: null,
 
-  start: (id, steps) => {
-    set({ activeTour: id, stepIndex: 0, visibleSteps: steps })
-    writePersistedTour({ activeTour: id, stepIndex: 0 })
+  setJobHasOpenWork: (value) => set({ jobHasOpenWork: value }),
+
+  start: (id, steps, ctx) => {
+    const firstIndex = steps.findIndex((s) => stepPasses(s, ctx))
+    const index = firstIndex === -1 ? 0 : firstIndex
+    set({ activeTour: id, rawSteps: steps, stepIndex: index })
+    writePersistedTour({ activeTour: id, stepIndex: index })
   },
 
   resume: (id, stepIndex, steps) => {
     const clamped = steps.length === 0 ? 0 : Math.min(Math.max(stepIndex, 0), steps.length - 1)
-    set({ activeTour: id, stepIndex: clamped, visibleSteps: steps })
+    set({ activeTour: id, rawSteps: steps, stepIndex: clamped })
     writePersistedTour({ activeTour: id, stepIndex: clamped })
   },
 
-  next: () => {
-    const { activeTour, stepIndex, visibleSteps } = get()
-    if (!activeTour || visibleSteps.length === 0) return
-    const nextIndex = Math.min(stepIndex + 1, visibleSteps.length - 1)
-    set({ stepIndex: nextIndex })
-    writePersistedTour({ activeTour, stepIndex: nextIndex })
+  next: (ctx) => {
+    const { activeTour, rawSteps, stepIndex } = get()
+    if (!activeTour) return
+    for (let i = stepIndex + 1; i < rawSteps.length; i++) {
+      if (stepPasses(rawSteps[i], ctx)) {
+        set({ stepIndex: i })
+        writePersistedTour({ activeTour, stepIndex: i })
+        return
+      }
+    }
   },
 
-  back: () => {
-    const { activeTour, stepIndex } = get()
-    if (!activeTour || stepIndex === 0) return
-    const prevIndex = stepIndex - 1
-    set({ stepIndex: prevIndex })
-    writePersistedTour({ activeTour, stepIndex: prevIndex })
+  back: (ctx) => {
+    const { activeTour, rawSteps, stepIndex } = get()
+    if (!activeTour) return
+    for (let i = stepIndex - 1; i >= 0; i--) {
+      if (stepPasses(rawSteps[i], ctx)) {
+        set({ stepIndex: i })
+        writePersistedTour({ activeTour, stepIndex: i })
+        return
+      }
+    }
   },
 
   stop: () => {
-    set({ activeTour: null, stepIndex: 0, visibleSteps: [] })
+    set({ activeTour: null, rawSteps: [], stepIndex: 0 })
     writePersistedTour(null)
   },
 }))
