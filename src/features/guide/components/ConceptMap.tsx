@@ -14,7 +14,7 @@ interface ConceptMapProps {
 // Fixed authoring viewport for the desktop column spacing — concept-layout
 // only tightens spacing below its own 640px threshold, so this constant
 // just needs to sit above that.
-const VIEWPORT = { width: 960, height: 420 }
+const VIEWPORT = { width: 940, height: 420 }
 
 const FALLBACK_CATEGORIES: Record<string, string> = {
   catalog: 'Catálogo',
@@ -78,7 +78,7 @@ export function ConceptMap({ selected, onSelect }: ConceptMapProps) {
   }, [selected])
 
   return (
-    <div className="overflow-x-auto overflow-y-hidden rounded-2xl border border-border/80 bg-card/60 p-2 shadow-sm">
+    <div className="overflow-x-auto overflow-y-hidden rounded-2xl border border-border/80 bg-card/60 p-3 shadow-sm scrollbar-thin scrollbar-thumb-border/80 scrollbar-track-transparent">
       <div className="relative" style={{ width: size.width, height: size.height, minWidth: '100%' }}>
         {/* SVG Edges Layer */}
         <svg className="absolute inset-0" width={size.width} height={size.height} aria-hidden="true">
