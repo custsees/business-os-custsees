@@ -16,7 +16,8 @@ export function GuidePage() {
   const [selected, setSelected] = useState<ConceptId | null>(null)
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 md:px-6 md:py-8">
+    <div className="h-full overflow-y-auto scrollbar-thin scrollbar-thumb-border/80 scrollbar-track-transparent">
+      <div className="mx-auto max-w-5xl px-4 py-6 md:px-6 md:py-8">
       <header>
         <h1 className="text-lg font-semibold tracking-[-0.01em] text-foreground">{t('title')}</h1>
         <p className="mt-1 text-sm text-muted">{t('subtitle')}</p>
@@ -52,6 +53,7 @@ export function GuidePage() {
       <div className="mt-8">
         <JourneyGrid />
       </div>
+    </div>
     </div>
   )
 }
