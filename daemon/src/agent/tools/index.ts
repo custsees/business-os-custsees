@@ -25,43 +25,54 @@ import { queryJobsTool, updateJobStatusTool, linkJobTool, queryBlueprintsTool } 
  * delegate_to_agent es la excepción — corre un sub-turno vía engine.ts (ver
  * ese archivo para el porqué del import dinámico). La app es dueña de la
  * validación y los efectos; el daemon no toca Postgres directo.
+ *
+ * Factory, NO singleton (PRP 29): `createSdkMcpServer` devuelve un único
+ * `McpServer` con estado (`instance`), pensado para UNA sesión a la vez. Dos
+ * turnos concurrentes (p.ej. dos crons con el mismo minuto de disparo — ver
+ * scheduler.ts) que reciban el MISMO objeto pueden pisarse el registro de
+ * tools entre sí. engine.ts llama a esta función una vez POR TURNO en vez de
+ * importar un objeto compartido; las tools individuales de abajo sí son
+ * closures sin estado (un fetch por invocación) y es seguro reusarlas en
+ * cada llamada.
  */
-export const businessOsServer = createSdkMcpServer({
-  name: 'business-os',
-  version: '0.1.0',
-  tools: [
-    createTaskTool,
-    updateTaskTool,
-    queryTasksTool,
-    createProjectTool,
-    queryProjectsTool,
-    updateProjectTool,
-    queryEventsTool,
-    createEventTool,
-    addMovementTool,
-    queryFinancesTool,
-    addSnapshotTool,
-    addRecurringTool,
-    listFinanceDocumentsTool,
-    readFinanceDocumentTool,
-    fetchFinanceDocumentTool,
-    updateFinanceDocumentTool,
-    importMovementsTool,
-    releaseStaleFinanceDocumentsTool,
-    queryFinanceSignalsTool,
-    createFinanceAccountTool,
-    notifyOwnerTool,
-    delegateToAgentTool,
-    queryLocalEventSourcesTool,
-    storeLocalEventsTool,
-    searchHistoryTool,
-    storeMemoryTool,
-    queryJobsTool,
-    updateJobStatusTool,
-    linkJobTool,
-    queryBlueprintsTool,
-  ],
-})
+export function createBusinessOsServer() {
+  return createSdkMcpServer({
+    name: 'business-os',
+    version: '0.1.0',
+    tools: [
+      createTaskTool,
+      updateTaskTool,
+      queryTasksTool,
+      createProjectTool,
+      queryProjectsTool,
+      updateProjectTool,
+      queryEventsTool,
+      createEventTool,
+      addMovementTool,
+      queryFinancesTool,
+      addSnapshotTool,
+      addRecurringTool,
+      listFinanceDocumentsTool,
+      readFinanceDocumentTool,
+      fetchFinanceDocumentTool,
+      updateFinanceDocumentTool,
+      importMovementsTool,
+      releaseStaleFinanceDocumentsTool,
+      queryFinanceSignalsTool,
+      createFinanceAccountTool,
+      notifyOwnerTool,
+      delegateToAgentTool,
+      queryLocalEventSourcesTool,
+      storeLocalEventsTool,
+      searchHistoryTool,
+      storeMemoryTool,
+      queryJobsTool,
+      updateJobStatusTool,
+      linkJobTool,
+      queryBlueprintsTool,
+    ],
+  })
+}
 
 /** Ids sin cualificar de las tools business-os (para scoping por agente — ver ../registry.ts). */
 export const BUSINESS_OS_TOOL_IDS = [
