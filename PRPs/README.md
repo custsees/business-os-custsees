@@ -57,9 +57,17 @@ Each package leaves the combined system runnable: app (`npm run dev`) + daemon
 ## Epics in flight (`epics/`)
 
 A new epic starts here (`PRPs/epics/`) and moves to `completed/epics/` when
-every sub-PRP has shipped. Empty as of 2026-08-06 — `agent-blueprint-hiring-flow`,
-`board-teammates-rename`, and `software-dev-department` all shipped this
-week; nothing new has been scoped in behind them yet.
+every sub-PRP has shipped.
+
+| Epic | Goal |
+|---|---|
+| [epics/autonomy-build-job-handoff/](epics/autonomy-build-job-handoff/) | Fixes "Build this job" on `/autonomia`, currently broken in production — the brief it builds is discarded (`?prefill=` is read nowhere) instead of reaching the chat composer. Routes through the existing `useAskAgent()` hook, adds server-side atomic project dedup, error surfacing, and guards against offering the button on always-on jobs or silently demoting a `live` one. 3 PRPs, scoped 2026-08-07. |
+| [epics/autonomy-task-loop-closure/](epics/autonomy-task-loop-closure/) | Closes the loop after "Build this job" files tasks: richer per-task handoff context, and a completion nudge toward marking a job `live` with a real evidence link. 2 PRPs, scoped 2026-08-07. |
+| [epics/operations-program-management/](epics/operations-program-management/) | Adds a dedicated `program-manager` blueprint to the Operations department for PM work (kickoff packs, status updates, handoffs) that was scattered across other blueprints. Catalog content only. Implemented 2026-08-07. |
+| [epics/fleet-self-service-authoring/](epics/fleet-self-service-authoring/) | Closes the one real gap in "the agent is the operator, the UI is a mirror": Agents and Crons are already fully self-service (no file access, no restart), Skills are not — a new skill only exists as a hand-authored file pair today. Moves Skills into Supabase mirroring the Agents pattern exactly, adds chat-native `create_skill`/`create_cron` tools, extends the autonomy board's job-brief handoff to actually build a skill+cron instead of only filing tracking tasks, adds shared topic/category organization across Agents/Skills/Crons (the agent-creation tools picker is a 29-item unsorted flat list today), and user-defined webhook-style tools distinct from skills (URL-embedded auth only, approved 2026-08-08). 6 PRPs, all implementation-ready, scoped 2026-08-08. |
+
+`guided-tour` shipped 2026-08-07 (5 PRPs) and has already moved to
+`completed/epics/`, listed below.
 
 ## Epics (post-v1, grouped under `completed/epics/`)
 
