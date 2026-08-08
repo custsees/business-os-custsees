@@ -2036,6 +2036,22 @@
     "concepts": {
       "viewSurface": "Verlo en la app",
       "notThisLabel": "No confundir con",
+      "categories": {
+        "catalog": "Catálogo",
+        "fleet": "Flota",
+        "execution": "Tablero",
+        "status": "Estado"
+      },
+      "edges": {
+        "department_job": "agrupa",
+        "job_blueprint": "gestionado por",
+        "job_build": "dispara",
+        "agent_blueprint": "ejecuta",
+        "build_project": "crea",
+        "project_task": "contiene",
+        "task_evidence": "requiere",
+        "evidence_live": "pasa a"
+      },
       "department": {
         "name": "Departamento",
         "summary": "Un área del negocio (o del hogar) dentro del catálogo de autonomía.",

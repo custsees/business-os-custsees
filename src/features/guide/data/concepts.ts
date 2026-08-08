@@ -17,8 +17,11 @@ export type ConceptId =
   | 'evidence'
   | 'live'
 
+export type ConceptCategory = 'catalog' | 'fleet' | 'execution' | 'status'
+
 export interface ConceptNodeDef {
   id: ConceptId
+  category: ConceptCategory
   /** Column in the flow, 0-based. Drives layout, not styling. */
   column: number
   /** Row within the column, for the two-track section. */
@@ -32,6 +35,7 @@ export interface ConceptNodeDef {
 export interface ConceptEdgeDef {
   from: ConceptId
   to: ConceptId
+  labelKey: string
   /** 'flow' = the main path; 'declares' = the Agent→Blueprint back-reference. */
   kind: 'flow' | 'declares'
 }
@@ -46,27 +50,27 @@ export interface ConceptEdgeDef {
 //                ▼
 //               project ──► task ──► evidence ──► live
 export const CONCEPT_NODES: readonly ConceptNodeDef[] = [
-  { id: 'department', column: 0, row: 0, route: '/autonomia', requiresModule: 'autonomy' },
-  { id: 'job', column: 1, row: 0, route: '/autonomia', requiresModule: 'autonomy' },
-  { id: 'blueprint', column: 2, row: 0, route: '/autonomia?view=blueprints', requiresModule: 'autonomy' },
-  { id: 'build', column: 1, row: 1, route: null, requiresModule: null },
-  { id: 'agent', column: 2, row: 1, route: '/capabilities?tab=agents', requiresModule: null },
-  { id: 'project', column: 1, row: 2, route: '/board', requiresModule: null },
-  { id: 'task', column: 2, row: 2, route: '/board', requiresModule: null },
-  { id: 'evidence', column: 3, row: 2, route: null, requiresModule: null },
-  { id: 'live', column: 4, row: 2, route: null, requiresModule: null },
+  { id: 'department', category: 'catalog', column: 0, row: 0, route: '/autonomia', requiresModule: 'autonomy' },
+  { id: 'job', category: 'catalog', column: 1, row: 0, route: '/autonomia', requiresModule: 'autonomy' },
+  { id: 'blueprint', category: 'catalog', column: 2, row: 0, route: '/autonomia?view=blueprints', requiresModule: 'autonomy' },
+  { id: 'build', category: 'execution', column: 1, row: 1, route: null, requiresModule: null },
+  { id: 'agent', category: 'fleet', column: 2, row: 1, route: '/capabilities?tab=agents', requiresModule: null },
+  { id: 'project', category: 'execution', column: 1, row: 2, route: '/board', requiresModule: null },
+  { id: 'task', category: 'execution', column: 2, row: 2, route: '/board', requiresModule: null },
+  { id: 'evidence', category: 'status', column: 3, row: 2, route: null, requiresModule: null },
+  { id: 'live', category: 'status', column: 4, row: 2, route: null, requiresModule: null },
 ]
 
 export const CONCEPT_EDGES: readonly ConceptEdgeDef[] = [
-  { from: 'department', to: 'job', kind: 'flow' },
-  { from: 'job', to: 'blueprint', kind: 'flow' },
-  { from: 'job', to: 'build', kind: 'flow' },
+  { from: 'department', to: 'job', labelKey: 'department_job', kind: 'flow' },
+  { from: 'job', to: 'blueprint', labelKey: 'job_blueprint', kind: 'flow' },
+  { from: 'job', to: 'build', labelKey: 'job_build', kind: 'flow' },
   // Not a step after blueprint — an agent CLAIMS one via
   // agent_fleet_config.blueprint_ids. Drawn as a dashed back-edge; getting
   // this wrong would teach the taxonomy incorrectly.
-  { from: 'agent', to: 'blueprint', kind: 'declares' },
-  { from: 'build', to: 'project', kind: 'flow' },
-  { from: 'project', to: 'task', kind: 'flow' },
-  { from: 'task', to: 'evidence', kind: 'flow' },
-  { from: 'evidence', to: 'live', kind: 'flow' },
+  { from: 'agent', to: 'blueprint', labelKey: 'agent_blueprint', kind: 'declares' },
+  { from: 'build', to: 'project', labelKey: 'build_project', kind: 'flow' },
+  { from: 'project', to: 'task', labelKey: 'project_task', kind: 'flow' },
+  { from: 'task', to: 'evidence', labelKey: 'task_evidence', kind: 'flow' },
+  { from: 'evidence', to: 'live', labelKey: 'evidence_live', kind: 'flow' },
 ]
