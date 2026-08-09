@@ -25,10 +25,10 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T002 Implement `case 'create_skill'` payload validation and database insertion in `src/app/api/openclaw/action/route.ts`
-- [ ] T003 [P] Create `create_skill` MCP tool with dynamic registry import in `daemon/src/agent/tools/skills-admin.ts`
-- [ ] T004 [P] Create `create_cron` MCP tool with dynamic scheduler import in `daemon/src/agent/tools/cron-admin.ts`
-- [ ] T005 Register `create_skill` and `create_cron` tools in `daemon/src/agent/tools/index.ts`
+- [x] T002 Implement `case 'create_skill'` payload validation and database insertion in `src/app/api/openclaw/action/route.ts`
+- [x] T003 [P] Create `create_skill` MCP tool with dynamic registry import in `daemon/src/agent/tools/skills-admin.ts`
+- [x] T004 [P] Create `create_cron` MCP tool with dynamic scheduler import in `daemon/src/agent/tools/cron-admin.ts`
+- [x] T005 Register `create_skill` and `create_cron` tools in `daemon/src/agent/tools/index.ts`
 
 **Checkpoint**: Tools created and registered — user story implementation can begin.
 
@@ -42,7 +42,7 @@
 
 ### Implementation for User Story 1
 
-- [ ] T006 [US1] Wire in-process `registry.reload()` trigger inside `create_skill` execution handler in `daemon/src/agent/tools/skills-admin.ts`
+- [x] T006 [US1] Wire in-process `registry.reload()` trigger inside `create_skill` execution handler in `daemon/src/agent/tools/skills-admin.ts`
 
 **Checkpoint**: User Story 1 fully functional — agents can create custom skills conversationally.
 
@@ -56,7 +56,7 @@
 
 ### Implementation for User Story 2
 
-- [ ] T007 [US2] Wire in-process `scheduler.create()` execution and duplicate ID error handling in `daemon/src/agent/tools/cron-admin.ts`
+- [x] T007 [US2] Wire in-process `scheduler.create()` execution and duplicate ID error handling in `daemon/src/agent/tools/cron-admin.ts`
 
 **Checkpoint**: User Stories 1 AND 2 fully functional — agents can create skills and crons via chat.
 

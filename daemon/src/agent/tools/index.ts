@@ -18,6 +18,8 @@ import { queryLocalEventSourcesTool, storeLocalEventsTool } from './local-events
 import { searchHistoryTool } from './recall.js'
 import { storeMemoryTool } from './memory.js'
 import { queryJobsTool, updateJobStatusTool, linkJobTool, queryBlueprintsTool } from './autonomy.js'
+import { createSkillTool } from './skills-admin.js'
+import { createCronTool } from './cron-admin.js'
 
 /**
  * Servidor MCP in-process 'business-os'. Cada herramienta business-os es una
@@ -70,6 +72,8 @@ export function createBusinessOsServer() {
       updateJobStatusTool,
       linkJobTool,
       queryBlueprintsTool,
+      createSkillTool,
+      createCronTool,
     ],
   })
 }
@@ -88,6 +92,7 @@ export const BUSINESS_OS_TOOL_IDS = [
   'search_history',
   'store_memory',
   'query_jobs', 'update_job_status', 'link_job', 'query_blueprints',
+  'create_skill', 'create_cron',
 ]
 
 // Nombres MCP totalmente cualificados para la allowlist (mcp__<server>__<tool>).
