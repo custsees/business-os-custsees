@@ -128,6 +128,8 @@ All server-to-server calls authenticate with `Authorization: Bearer $OPENCLAW_GA
 | You want to | Do this |
 |---|---|
 | Create/update/query tasks | `POST /api/openclaw/action` with `{action: "create_task" \| "update_task" \| "query_tasks" \| "log_activity", ...}` (contract in `docs/AGENT-SERVER.md`). Task actions accept a `project` name to file the task under a board project — `docs/PROJECTS.md` |
+| Create a custom skill | Use the `create_skill` tool or `POST /api/openclaw/action` with `{action: "create_skill", id, name, prompt, tools?}` — automatically reloads the in-process daemon registry |
+| Create/schedule a cron job | Use the `create_cron` tool (daemon-native `scheduler.create()`) or `POST /api/cron` — supports target `agentId` and `telegram` delivery without daemon restarts |
 | Group tasks into a project | `POST /api/openclaw/action` with `{action: "create_project" \| "query_projects" \| "update_project", ...}` — projects are colored buckets on `/board` with an open/closed lifecycle; closing one unassigns its still-open tasks — `docs/PROJECTS.md` |
 | View/update autonomy progress | `POST /api/openclaw/action` with `{action: "query_jobs" \| "update_job_status" \| "link_job" \| "query_blueprints", ...}` — read from the catalog, mark a job live with an evidence link (now including `tool`/`api` kinds), or list blueprints and which fleet agents declare them — `docs/AUTONOMY-MAP.md` |
 | Put something on the calendar | `python3 integrations/calendar/agent-event.py create --calendar primary --title ... --start ... --end ...` — NEVER write to Google directly; this pen updates Google + the local mirror in one move |

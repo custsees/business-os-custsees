@@ -85,7 +85,7 @@
 
 ### Implementation for User Story 4
 
-- [ ] T010 [P] [US4] Update operational guidance table in `AGENTS.md` and tool inventory section in `daemon/README.md`
+- [x] T010 [P] [US4] Update operational guidance table in `AGENTS.md` and tool inventory section in `daemon/README.md`
 
 ---
 
