@@ -106,13 +106,13 @@ export function NewCronJobModal({ onCreate, onDone }: NewCronJobModalProps) {
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="text-[10px] text-primary font-medium uppercase tracking-wider">Agente Asignado</label>
+            <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldAgent')}</label>
             <select
               value={agentId}
               onChange={(e) => setAgentId(e.target.value)}
               className="mt-1 w-full text-xs bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
             >
-              <option value="">(Por defecto)</option>
+              <option value="">{t('defaultAgent')}</option>
               {activeAgents.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.name} ({a.id})
@@ -128,7 +128,7 @@ export function NewCronJobModal({ onCreate, onDone }: NewCronJobModalProps) {
                 onChange={(e) => setTelegram(e.target.checked)}
                 className="rounded border-border-subtle"
               />
-              Notificar por Telegram
+              {t('fieldTelegram')}
             </label>
           </div>
         </div>
