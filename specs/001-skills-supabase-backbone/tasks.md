@@ -25,8 +25,8 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T002 Implement gateway-authenticated GET API route in `src/app/api/openclaw/skills-config/route.ts`
-- [ ] T003 [P] Create remote skills fetch, cache & fallback module in `daemon/src/agent/skills-config.ts`
+- [x] T002 Implement gateway-authenticated GET API route in `src/app/api/openclaw/skills-config/route.ts`
+- [x] T003 [P] Create remote skills fetch, cache & fallback module in `daemon/src/agent/skills-config.ts`
 
 **Checkpoint**: Foundation ready — user story implementation can now begin
 
