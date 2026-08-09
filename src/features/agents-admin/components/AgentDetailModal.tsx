@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Pencil, Loader2, Star, Ban, Bot, Wrench, Zap, Eye, Code, Blocks, Trash2 } from 'lucide-react'
+import { Pencil, Loader2, Star, Ban, Bot, Wrench, Zap, Eye, Code, Blocks, Trash2, Search, Tag } from 'lucide-react'
 import type { AgentDetail, AgentCapabilities, AgentOption, AgentPatch } from '../hooks/useAgentFleet'
 import { blueprintOptionsForMode } from '../hooks/useAgentFleet'
 import { Modal } from '@/shared/components/Modal'
@@ -54,6 +54,8 @@ export function AgentDetailModal({
   const [disabling, setDisabling] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [toolQuery, setToolQuery] = useState('')
+  const [skillQuery, setSkillQuery] = useState('')
 
   const [form, setForm] = useState(() => ({
     name: agent.name,
@@ -61,6 +63,7 @@ export function AgentDetailModal({
     persona: agent.persona,
     model: agent.model,
     effort: agent.effort,
+    category: agent.category ?? '',
     unrestricted: agent.tools === null,
     tools: agent.tools ?? [],
     skills: agent.skills ?? [],
@@ -80,6 +83,7 @@ export function AgentDetailModal({
       persona: form.persona,
       model: form.model,
       effort: form.effort,
+      category: form.category.trim() || null,
       tools: form.unrestricted ? null : form.tools,
       skills: form.skills.length > 0 ? form.skills : null,
       blueprintIds: form.blueprintIds.length > 0 ? form.blueprintIds : null,
@@ -362,15 +366,29 @@ export function AgentDetailModal({
         ) : (
           /* EDIT MODE FORM */
           <div className="space-y-3">
-            <div>
-              <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldName')}</label>
-              <input
-                type="text"
-                value={form.name}
-                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                className="mt-1 w-full text-xs bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-              />
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldName')}</label>
+                <input
+                  type="text"
+                  value={form.name}
+                  onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                  className="mt-1 w-full text-xs bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldCategory')}</label>
+                <input
+                  type="text"
+                  value={form.category}
+                  onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
+                  placeholder={t('fieldCategoryPlaceholder')}
+                  className="mt-1 w-full text-xs bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                />
+              </div>
             </div>
+
             <div>
               <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldDescription')}</label>
               <input
@@ -415,10 +433,6 @@ export function AgentDetailModal({
                   onChange={(e) => setForm((f) => ({ ...f, model: e.target.value }))}
                   className="mt-1 w-full text-xs bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                 >
-                  {/* Un <select> sin option que empate muestra la PRIMERA opción de la
-                      lista sin avisar — si el modelo guardado no está en el catálogo
-                      (descubrimiento aún no corrió, o quedó fuera), esto mentiría
-                      sobre con qué modelo corre el agente. Ver PRP 26 §7. */}
                   {!models.some((m) => m.value === form.model) && (
                     <option value={form.model}>{t('fieldModelNotInCatalog', { id: form.model })}</option>
                   )}
@@ -462,35 +476,92 @@ export function AgentDetailModal({
                 {t('fieldUnrestricted')}
               </label>
               {!form.unrestricted && (
-                <div className="mt-1.5 grid grid-cols-2 gap-1 max-h-36 overflow-y-auto p-1.5 border border-border-subtle rounded-lg">
-                  {capabilities.tools.map((tool) => (
-                    <label key={tool} className="flex items-center gap-1.5 text-[11px] text-foreground/80 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={form.tools.includes(tool)}
-                        onChange={() => setForm((f) => ({ ...f, tools: toggleInArray(f.tools, tool) }))}
-                      />
-                      <span className="truncate">{tool}</span>
-                    </label>
-                  ))}
+                <div className="mt-2 space-y-2 border border-border-subtle rounded-lg p-2 bg-card/30">
+                  <div className="relative">
+                    <Search size={12} className="absolute left-2.5 top-2 text-muted" />
+                    <input
+                      type="text"
+                      value={toolQuery}
+                      onChange={(e) => setToolQuery(e.target.value)}
+                      placeholder={t('searchToolsPlaceholder')}
+                      className="w-full text-[11px] pl-7 pr-2.5 py-1 bg-card/80 border border-border-subtle rounded-md text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                    />
+                  </div>
+                  <div className="max-h-40 overflow-y-auto space-y-3 pr-1">
+                    {(capabilities.toolCategories ?? []).length > 0 ? (
+                      (capabilities.toolCategories ?? []).map((cat) => {
+                        const catTools = cat.tools.filter((tool) =>
+                          capabilities.tools.includes(tool) &&
+                          (toolQuery.trim() ? tool.toLowerCase().includes(toolQuery.toLowerCase()) : true),
+                        )
+                        if (catTools.length === 0) return null
+                        return (
+                          <div key={cat.id}>
+                            <span className="text-[9.5px] font-semibold text-primary/80 uppercase tracking-wider block mb-1">
+                              {t(`toolCategories.${cat.id}`, { defaultValue: cat.label })}
+                            </span>
+                            <div className="grid grid-cols-2 gap-1">
+                              {catTools.map((tool) => (
+                                <label key={tool} className="flex items-center gap-1.5 text-[11px] text-foreground/80 cursor-pointer">
+                                  <input
+                                    type="checkbox"
+                                    checked={form.tools.includes(tool)}
+                                    onChange={() => setForm((f) => ({ ...f, tools: toggleInArray(f.tools, tool) }))}
+                                  />
+                                  <span className="truncate">{tool}</span>
+                                </label>
+                              ))}
+                            </div>
+                          </div>
+                        )
+                      })
+                    ) : (
+                      <div className="grid grid-cols-2 gap-1">
+                        {capabilities.tools
+                          .filter((t) => (toolQuery.trim() ? t.toLowerCase().includes(toolQuery.toLowerCase()) : true))
+                          .map((tool) => (
+                            <label key={tool} className="flex items-center gap-1.5 text-[11px] text-foreground/80 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={form.tools.includes(tool)}
+                                onChange={() => setForm((f) => ({ ...f, tools: toggleInArray(f.tools, tool) }))}
+                              />
+                              <span className="truncate">{tool}</span>
+                            </label>
+                          ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
 
             {capabilities.skills.length > 0 && (
-              <div>
+              <div className="mt-2 space-y-2 border border-border-subtle rounded-lg p-2 bg-card/30">
                 <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldSkills')}</label>
-                <div className="mt-1.5 grid grid-cols-2 gap-1 max-h-28 overflow-y-auto p-1.5 border border-border-subtle rounded-lg">
-                  {capabilities.skills.map((skill) => (
-                    <label key={skill} className="flex items-center gap-1.5 text-[11px] text-foreground/80 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={form.skills.includes(skill)}
-                        onChange={() => setForm((f) => ({ ...f, skills: toggleInArray(f.skills, skill) }))}
-                      />
-                      <span className="truncate">{skill}</span>
-                    </label>
-                  ))}
+                <div className="relative">
+                  <Search size={12} className="absolute left-2.5 top-2 text-muted" />
+                  <input
+                    type="text"
+                    value={skillQuery}
+                    onChange={(e) => setSkillQuery(e.target.value)}
+                    placeholder={t('searchSkillsPlaceholder')}
+                    className="w-full text-[11px] pl-7 pr-2.5 py-1 bg-card/80 border border-border-subtle rounded-md text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                  />
+                </div>
+                <div className="max-h-32 overflow-y-auto grid grid-cols-2 gap-1 pr-1">
+                  {capabilities.skills
+                    .filter((s) => (skillQuery.trim() ? s.toLowerCase().includes(skillQuery.toLowerCase()) : true))
+                    .map((skill) => (
+                      <label key={skill} className="flex items-center gap-1.5 text-[11px] text-foreground/80 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={form.skills.includes(skill)}
+                          onChange={() => setForm((f) => ({ ...f, skills: toggleInArray(f.skills, skill) }))}
+                        />
+                        <span className="truncate">{skill}</span>
+                      </label>
+                    ))}
                 </div>
               </div>
             )}

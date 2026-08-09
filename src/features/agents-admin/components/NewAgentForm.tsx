@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Loader2 } from 'lucide-react'
+import { Loader2, Search } from 'lucide-react'
 import type { AgentCapabilities, AgentOption, AgentCreatePayload } from '../hooks/useAgentFleet'
 import { blueprintOptionsForMode } from '../hooks/useAgentFleet'
 import { Modal } from '@/shared/components/Modal'
@@ -30,6 +30,7 @@ const emptyForm = (defaultModel: string, defaultEffort: string) => ({
   persona: '',
   model: defaultModel,
   effort: defaultEffort,
+  category: '',
   unrestricted: true,
   tools: [] as string[],
   skills: [] as string[],
@@ -44,13 +45,12 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
   const t = useTranslations('settings.agents')
   const toast = useToast()
   const [form, setForm] = useState(() => emptyForm(models[0]?.value ?? '', efforts[0]?.value ?? ''))
+  const [toolQuery, setToolQuery] = useState('')
+  const [skillQuery, setSkillQuery] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const idValid = /^[a-z0-9-]+$/.test(form.id)
-  // Si el catálogo no cargó (daemon caído), models llega vacío: sin esto, el
-  // formulario arrancaría con model: '' y el POST se rechazaría con un error
-  // genérico de zod en vez de decir claramente qué pasó. Ver PRP 26 §7.
   const catalogUnavailable = models.length === 0
 
   const handleCreate = async () => {
@@ -63,6 +63,7 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
       persona: form.persona,
       model: form.model,
       effort: form.effort,
+      category: form.category.trim() || undefined,
       tools: form.unrestricted ? null : form.tools,
       skills: form.skills.length > 0 ? form.skills : null,
       blueprintIds: form.blueprintIds.length > 0 ? form.blueprintIds : null,
@@ -85,6 +86,15 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
     { value: 'admin', label: t('roleAdmin') },
     { value: 'member', label: t('roleMember') },
   ]
+
+  const toolCategories = capabilities.toolCategories ?? []
+  const filteredTools = capabilities.tools.filter((t) =>
+    toolQuery.trim() ? t.toLowerCase().includes(toolQuery.toLowerCase()) : true,
+  )
+
+  const filteredSkills = capabilities.skills.filter((s) =>
+    skillQuery.trim() ? s.toLowerCase().includes(skillQuery.toLowerCase()) : true,
+  )
 
   return (
     <Modal
@@ -140,14 +150,26 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
         </div>
       </div>
 
-      <div>
-        <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldDescription')}</label>
-        <input
-          type="text"
-          value={form.description}
-          onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-          className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
-        />
+      <div className="grid grid-cols-2 gap-2">
+        <div>
+          <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldDescription')}</label>
+          <input
+            type="text"
+            value={form.description}
+            onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+            className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
+          />
+        </div>
+        <div>
+          <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldCategory')}</label>
+          <input
+            type="text"
+            value={form.category}
+            onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
+            placeholder={t('fieldCategoryPlaceholder')}
+            className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
+          />
+        </div>
       </div>
 
       <div className="grid grid-cols-[auto_1fr_1fr] items-end gap-2">
@@ -210,7 +232,7 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
           value={form.persona}
           onChange={(e) => setForm((f) => ({ ...f, persona: e.target.value }))}
           placeholder={t('personaPlaceholder')}
-          rows={5}
+          rows={4}
           className="mt-1 w-full text-[11px] bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground/85 font-mono leading-relaxed focus:outline-none focus:ring-1 focus:ring-primary/50"
         />
       </div>
@@ -225,33 +247,85 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
           {t('fieldUnrestricted')}
         </label>
         {!form.unrestricted && (
-          <div className="mt-1.5 grid grid-cols-2 gap-1">
-            {capabilities.tools.map((tool) => (
-              <label key={tool} className="flex items-center gap-1.5 text-[11px] text-foreground/75">
-                <input
-                  type="checkbox"
-                  checked={form.tools.includes(tool)}
-                  onChange={() => setForm((f) => ({ ...f, tools: toggleInArray(f.tools, tool) }))}
-                />
-                {tool}
-              </label>
-            ))}
+          <div className="mt-2 space-y-2 border border-border-subtle/50 rounded-lg p-2 bg-card/30">
+            <div className="relative">
+              <Search size={12} className="absolute left-2.5 top-2 text-muted" />
+              <input
+                type="text"
+                value={toolQuery}
+                onChange={(e) => setToolQuery(e.target.value)}
+                placeholder={t('searchToolsPlaceholder')}
+                className="w-full text-[11px] pl-7 pr-2.5 py-1 bg-card/80 border border-border-subtle rounded-md text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
+              />
+            </div>
+            <div className="max-h-40 overflow-y-auto space-y-3 pr-1">
+              {toolCategories.length > 0 ? (
+                toolCategories.map((cat) => {
+                  const catTools = cat.tools.filter((t) => filteredTools.includes(t))
+                  if (catTools.length === 0) return null
+                  return (
+                    <div key={cat.id}>
+                      <span className="text-[9.5px] font-semibold text-primary/80 uppercase tracking-wider block mb-1">
+                        {t(`toolCategories.${cat.id}`, { defaultValue: cat.label })}
+                      </span>
+                      <div className="grid grid-cols-2 gap-1">
+                        {catTools.map((tool) => (
+                          <label key={tool} className="flex items-center gap-1.5 text-[11px] text-foreground/75 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={form.tools.includes(tool)}
+                              onChange={() => setForm((f) => ({ ...f, tools: toggleInArray(f.tools, tool) }))}
+                            />
+                            <span className="truncate">{tool}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  )
+                })
+              ) : (
+                <div className="grid grid-cols-2 gap-1">
+                  {filteredTools.map((tool) => (
+                    <label key={tool} className="flex items-center gap-1.5 text-[11px] text-foreground/75 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={form.tools.includes(tool)}
+                        onChange={() => setForm((f) => ({ ...f, tools: toggleInArray(f.tools, tool) }))}
+                      />
+                      <span className="truncate">{tool}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>
 
       {capabilities.skills.length > 0 && (
-        <div>
-          <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldSkills')}</label>
-          <div className="mt-1.5 grid grid-cols-2 gap-1">
-            {capabilities.skills.map((skill) => (
-              <label key={skill} className="flex items-center gap-1.5 text-[11px] text-foreground/75">
+        <div className="mt-2 space-y-2 border border-border-subtle/50 rounded-lg p-2 bg-card/30">
+          <div className="flex items-center justify-between">
+            <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldSkills')}</label>
+          </div>
+          <div className="relative">
+            <Search size={12} className="absolute left-2.5 top-2 text-muted" />
+            <input
+              type="text"
+              value={skillQuery}
+              onChange={(e) => setSkillQuery(e.target.value)}
+              placeholder={t('searchSkillsPlaceholder')}
+              className="w-full text-[11px] pl-7 pr-2.5 py-1 bg-card/80 border border-border-subtle rounded-md text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
+            />
+          </div>
+          <div className="max-h-32 overflow-y-auto grid grid-cols-2 gap-1 pr-1">
+            {filteredSkills.map((skill) => (
+              <label key={skill} className="flex items-center gap-1.5 text-[11px] text-foreground/75 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={form.skills.includes(skill)}
                   onChange={() => setForm((f) => ({ ...f, skills: toggleInArray(f.skills, skill) }))}
                 />
-                {skill}
+                <span className="truncate">{skill}</span>
               </label>
             ))}
           </div>

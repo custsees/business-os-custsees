@@ -45,7 +45,7 @@
 
 ### Implementation for User Story 1
 
-- [ ] T009 [US1] Rewrite tools and skills pickers with category sections and search input in `src/features/agents-admin/components/NewAgentForm.tsx` and `src/features/agents-admin/components/AgentDetailModal.tsx`
+- [x] T009 [US1] Rewrite tools and skills pickers with category sections and search input in `src/features/agents-admin/components/NewAgentForm.tsx` and `src/features/agents-admin/components/AgentDetailModal.tsx`
 
 **Checkpoint**: User Story 1 functional — agent form pickers are grouped and searchable.
 
@@ -59,8 +59,8 @@
 
 ### Implementation for User Story 2
 
-- [ ] T010 [US2] Add `category` text input with autocomplete datalist to `src/features/agents-admin/components/NewAgentForm.tsx` and `src/features/agents-admin/components/AgentDetailModal.tsx`
-- [ ] T011 [US2] Integrate `CatalogToolbar` for search and category chip filtering in `src/features/agents-admin/components/AgentsTab.tsx`
+- [x] T010 [US2] Add `category` text input with autocomplete datalist to `src/features/agents-admin/components/NewAgentForm.tsx` and `src/features/agents-admin/components/AgentDetailModal.tsx`
+- [x] T011 [US2] Integrate `CatalogToolbar` for search and category chip filtering in `src/features/agents-admin/components/AgentsTab.tsx`
 
 **Checkpoint**: User Story 2 functional — agents can be categorized and filtered.
 
