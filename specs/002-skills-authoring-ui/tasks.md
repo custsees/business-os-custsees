@@ -85,8 +85,8 @@
 
 ### Implementation for User Story 4
 
-- [ ] T010 [P] [US4] Add bilingual Spanish and English dictionary keys under `capabilities.skills.*` in `src/messages/es.json` and `src/messages/en.json`
-- [ ] T011 [US4] Enforce role-gated affordances and shipped skill read-only badges in `SkillsTab.tsx` in `src/features/capabilities/components/tabs/SkillsTab.tsx`
+- [x] T010 [P] [US4] Add bilingual Spanish and English dictionary keys under `capabilities.skills.*` in `src/messages/es.json` and `src/messages/en.json`
+- [x] T011 [US4] Enforce role-gated affordances and shipped skill read-only badges in `SkillsTab.tsx` in `src/features/capabilities/components/tabs/SkillsTab.tsx`
 
 ---
 
