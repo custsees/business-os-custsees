@@ -19,6 +19,9 @@ export function AgentsTab() {
   const { params, setParams } = useCapabilitiesParams('agents')
 
   const q = params.get('q') ?? ''
+  const status = params.get('status')
+  const role = params.get('role')
+  const modelFilter = params.get('model')
   const categoryFilter = params.get('cat')
   const sort = params.get('sort') ?? 'name'
   const item = params.get('item')

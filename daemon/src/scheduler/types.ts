@@ -103,7 +103,7 @@ export interface ScheduleTask {
   /** Agente del registro que corre este job (ver ../agent/registry.ts). Ausente ⇒ el agente por defecto. */
   agentId?: string
   /** Categoría o tema para organización del fleet — ver PRP 05. */
-  category: z.string().optional(),
+  category?: string
   /** Modo de autonomía al que pertenece este job — ver cronJobSchema.mode arriba. Ausente ⇒ todos los modos. */
   mode?: 'business' | 'family'
 }

@@ -1,7 +1,7 @@
 # PRP 05: Topic Organization + Picker UX
 
 > **Epic:** Fleet Self-Service Authoring (`fleet-self-service-authoring`)
-> **Status:** Proposed, not started.
+> **Status:** Completed & Verified (2026-08-09).
 > **Dependencies:** PRPs 01–03 (touches files those PRPs also edit —
 > `NewAgentForm.tsx`, `NewCronJobModal.tsx`, `GET /agents/config`'s
 > `capabilities` response shape. Land after them to avoid two PRPs racing

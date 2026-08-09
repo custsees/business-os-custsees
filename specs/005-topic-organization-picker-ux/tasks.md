@@ -98,4 +98,4 @@
 
 **Purpose**: Execute complete verification suite across daemon and app
 
-- [ ] T016 Execute daemon & app typecheck (`cd daemon && npm run typecheck && cd .. && npm run typecheck`), i18n lint (`npm run i18n:lint`), unit tests (`npm run test`), and Next.js build (`npm run build`)
+- [x] T016 Execute daemon & app typecheck (`cd daemon && npm run typecheck && cd .. && npm run typecheck`), i18n lint (`npm run i18n:lint`), unit tests (`npm run test`), and Next.js build (`npm run build`)
