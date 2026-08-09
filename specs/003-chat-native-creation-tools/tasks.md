@@ -70,8 +70,8 @@
 
 ### Implementation for User Story 3
 
-- [ ] T008 [P] [US3] Add agent selection `<select>` and Telegram `<input type="checkbox">` fields to `NewCronJobModal.tsx` in `src/features/cron/components/NewCronJobModal.tsx`
-- [ ] T009 [US3] Ensure `useCronJobs` hook passes `agentId` and `telegram` fields in `src/features/cron/hooks/useCronJobs.ts`
+- [x] T008 [P] [US3] Add agent selection `<select>` and Telegram `<input type="checkbox">` fields to `NewCronJobModal.tsx` in `src/features/cron/components/NewCronJobModal.tsx`
+- [x] T009 [US3] Ensure `useCronJobs` hook passes `agentId` and `telegram` fields in `src/features/cron/hooks/useCronJobs.ts`
 
 **Checkpoint**: Human UI parity complete for cron creation.
 

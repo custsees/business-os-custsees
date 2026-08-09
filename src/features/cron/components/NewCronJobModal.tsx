@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { Loader2 } from 'lucide-react'
 import type { useCronJobs } from '../hooks/useCronJobs'
 import { Modal } from '@/shared/components/Modal'
-import { cronLabel } from '@/shared/constants/cron-taxonomy'
+import { useAgentFleet } from '@/features/agents-admin/hooks/useAgentFleet'
 
 function slugify(label: string): string {
   return label
@@ -29,16 +29,28 @@ interface NewCronJobModalProps {
 
 export function NewCronJobModal({ onCreate, onDone }: NewCronJobModalProps) {
   const t = useTranslations('ops.cronJobs')
+  const { agents } = useAgentFleet()
   const [label, setLabel] = useState('')
   const [schedule, setSchedule] = useState('')
   const [prompt, setPrompt] = useState('')
+  const [agentId, setAgentId] = useState('')
+  const [telegram, setTelegram] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const activeAgents = agents.filter((a) => a.isActive)
 
   const handleCreate = async () => {
     setSaving(true)
     setError(null)
-    const result = await onCreate({ id: newJobId(label), label, schedule, prompt })
+    const result = await onCreate({
+      id: newJobId(label),
+      label,
+      schedule,
+      prompt,
+      agentId: agentId || undefined,
+      telegram: telegram || undefined,
+    })
     setSaving(false)
     if (!result.ok) {
       setError(result.error)
@@ -91,6 +103,34 @@ export function NewCronJobModal({ onCreate, onDone }: NewCronJobModalProps) {
             placeholder="*/30 * * * *"
             className="mt-1 w-full text-xs font-mono bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
           />
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <div>
+            <label className="text-[10px] text-primary font-medium uppercase tracking-wider">Agente Asignado</label>
+            <select
+              value={agentId}
+              onChange={(e) => setAgentId(e.target.value)}
+              className="mt-1 w-full text-xs bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+            >
+              <option value="">(Por defecto)</option>
+              {activeAgents.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name} ({a.id})
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex items-end pb-1.5">
+            <label className="flex items-center gap-2 text-xs text-foreground/80 font-medium cursor-pointer">
+              <input
+                type="checkbox"
+                checked={telegram}
+                onChange={(e) => setTelegram(e.target.checked)}
+                className="rounded border-border-subtle"
+              />
+              Notificar por Telegram
+            </label>
+          </div>
         </div>
         <div>
           <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldPrompt')}</label>
