@@ -89,8 +89,8 @@
 
 ### Implementation for User Story 4
 
-- [ ] T014 [P] [US4] Update `McpTab.tsx` to derive tool count dynamically from `capabilities.tools.length` in `src/features/capabilities/components/tabs/McpTab.tsx`
-- [ ] T015 Add category labels and field placeholders to `src/messages/es.json` and `src/messages/en.json`
+- [x] T014 [P] [US4] Update `McpTab.tsx` to derive tool count dynamically from `capabilities.tools.length` in `src/features/capabilities/components/tabs/McpTab.tsx`
+- [x] T015 Add category labels and field placeholders to `src/messages/es.json` and `src/messages/en.json`
 
 ---
 
