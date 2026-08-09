@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadSkill, resolveSkills, SkillError, parseRemoteSkill, type Skill } from '../src/agent/skills.js'
+import { readCachedSkills, writeCachedSkills } from '../src/agent/skills-config.js'
 
 // skills.ts does not import config.js — these tests run with no daemon env.
 
@@ -80,4 +81,15 @@ test('parseRemoteSkill: parsea un objeto raw válido y rechaza uno malformado', 
     name: 'Invalid Skill',
   })
   assert.equal(invalid, null)
+})
+
+test('writeCachedSkills / readCachedSkills: escribe y recupera la caché de skills', () => {
+  const mockSkills = [
+    { id: 'cached-skill', name: 'Cached Skill', tools: ['cached_tool'], prompt: 'Cached prompt' }
+  ]
+  writeCachedSkills(mockSkills)
+  const restored = readCachedSkills()
+  assert.ok(Array.isArray(restored))
+  assert.equal(restored.length, 1)
+  assert.equal((restored[0] as { id: string }).id, 'cached-skill')
 })

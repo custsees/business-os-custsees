@@ -58,9 +58,9 @@
 
 ### Implementation for User Story 2
 
-- [ ] T009 [US2] Implement atomic local cache write (`writeCachedSkills`) and fallback read (`readCachedSkills`) in `daemon/src/agent/skills-config.ts`
-- [ ] T010 [US2] Add network failure handling to `registry.ts` to log warnings and restore skills from local cache without taking down agent loading
-- [ ] T011 [P] [US2] Add unit test cases for unreachable API fallback and cache recovery in `daemon/test/skills.test.ts`
+- [x] T009 [US2] Implement atomic local cache write (`writeCachedSkills`) and fallback read (`readCachedSkills`) in `daemon/src/agent/skills-config.ts`
+- [x] T010 [US2] Add network failure handling to `registry.ts` to log warnings and restore skills from local cache without taking down agent loading
+- [x] T011 [P] [US2] Add unit test cases for unreachable API fallback and cache recovery in `daemon/test/skills.test.ts`
 
 **Checkpoint**: User Stories 1 AND 2 fully functional — remote skills sync with robust offline cache fallback.
 
