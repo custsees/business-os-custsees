@@ -25,9 +25,9 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T002 Implement gateway & role-gated `GET` and `POST` API routes in `src/app/api/settings/skills/route.ts`
-- [ ] T003 Implement `GET`, `PATCH`, and `DELETE` (soft-disable / hard-delete guard) API routes in `src/app/api/settings/skills/[id]/route.ts`
-- [ ] T004 [P] Create `useSkillsFleet` custom hook for browser state management and mutations in `src/features/skills-admin/hooks/useSkillsFleet.ts`
+- [x] T002 Implement gateway & role-gated `GET` and `POST` API routes in `src/app/api/settings/skills/route.ts`
+- [x] T003 Implement `GET`, `PATCH`, and `DELETE` (soft-disable / hard-delete guard) API routes in `src/app/api/settings/skills/[id]/route.ts`
+- [x] T004 [P] Create `useSkillsFleet` custom hook for browser state management and mutations in `src/features/skills-admin/hooks/useSkillsFleet.ts`
 
 **Checkpoint**: API and hook foundation ready — user story implementation can now begin.
 
