@@ -29,19 +29,26 @@ const envSchema = z.object({
   AGENTS_CONFIG: z.string().default('./agents.json'),
   AGENTS_CONFIG_REFRESH_MS: z.coerce.number().default(300_000),
   DEFAULT_LOCALE: z.enum(['es', 'en']).default('es'),
-  ALLOW_CODING_TOOLS: z.coerce.boolean().default(false),
+  // z.stringbool() (no z.coerce.boolean()): coerce.boolean() runs JS's
+  // `Boolean(str)`, which is `true` for ANY non-empty string — so the literal
+  // env value "false" coerced to `true`, silently defeating this and every
+  // other boolean flag in this file. Found while restarting the daemon for
+  // PRP 29's verification (ALLOW_CODING_TOOLS=false in .env was actually
+  // granting Bash/Edit/Write; DAEMON_ALLOW_MULTIPLE=false was actually
+  // skipping the PRP 17 single-instance lock).
+  ALLOW_CODING_TOOLS: z.stringbool().default(false),
   // Salta el lock de instancia única (PRP 17). Por defecto false: dos daemons
   // sobre la MISMA instalación (mismo DATA_DIR) es el footgun que dispara crons
   // duplicados. Ponlo en 1 solo si sabes lo que haces (segunda instancia sin
   // scheduler, o tests).
-  DAEMON_ALLOW_MULTIPLE: z.coerce.boolean().default(false),
+  DAEMON_ALLOW_MULTIPLE: z.stringbool().default(false),
   DATA_DIR: z.string().default('./data'),
   ACK_GRACE_MS: z.coerce.number().default(8_000),
   CRON_TZ: z.string().default('America/Mexico_City'),
   CRON_CONFIG: z.string().default('./crons.json'),
   TELEGRAM_BOT_TOKEN: z.string().optional(),
   TELEGRAM_ALLOWED_USER_IDS: z.string().optional(),
-  TELEGRAM_VOICE_REPLIES: z.coerce.boolean().default(true),
+  TELEGRAM_VOICE_REPLIES: z.stringbool().default(true),
   GROQ_API_KEY: z.string().optional(),
   ELEVENLABS_API_KEY: z.string().optional(),
   ELEVENLABS_VOICE_ID: z.string().optional(),

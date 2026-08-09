@@ -7,7 +7,7 @@ import { getOverrides } from './commands.js'
 import { buildSystemPrompt } from './system-prompt.js'
 import { questions } from './questions.js'
 import { validateUrl, validateInput, MAX_DOWNLOAD_SIZE } from '../security.js'
-import { businessOsServer } from './tools/index.js'
+import { createBusinessOsServer } from './tools/index.js'
 import { TurnTranslator, type AppSseEvent, type UsageMeta, type UserQuestion } from './translate.js'
 import { resolveLocale, messages } from '../i18n.js'
 import { registry, type AgentProfile } from './registry.js'
@@ -175,7 +175,10 @@ async function runTurnForAgent(p: TurnParams, agent: AgentProfile): Promise<Turn
     includePartialMessages: true,
     // Servidor MCP business-os (opera el tablero, calendario, finanzas, push,
     // delegate_to_agent) + herramientas de lectura/investigación integradas.
-    mcpServers: { 'business-os': businessOsServer },
+    // Construido fresco en CADA turno (PRP 29) — no un objeto compartido,
+    // para que turnos concurrentes (p.ej. dos crons con el mismo minuto de
+    // disparo) no compitan por el mismo McpServer con estado.
+    mcpServers: { 'business-os': createBusinessOsServer() },
     // Tools de ESTE agente (registry.ts: agent.tools ∪ skills, ∩ el techo
     // daemon-wide, + delegate_to_agent si canDelegateTo lo habilita). Sin
     // `tools` declarado en agents.json ⇒ el set completo de siempre.

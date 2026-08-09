@@ -2036,6 +2036,22 @@
     "concepts": {
       "viewSurface": "See it in the app",
       "notThisLabel": "Not to be confused with",
+      "categories": {
+        "catalog": "Catalog",
+        "fleet": "Fleet",
+        "execution": "Board",
+        "status": "Status"
+      },
+      "edges": {
+        "department_job": "groups",
+        "job_blueprint": "managed by",
+        "job_build": "triggers",
+        "agent_blueprint": "executes",
+        "build_project": "creates",
+        "project_task": "contains",
+        "task_evidence": "requires",
+        "evidence_live": "verifies"
+      },
       "department": {
         "name": "Department",
         "summary": "A business (or household) area inside the autonomy catalog.",
