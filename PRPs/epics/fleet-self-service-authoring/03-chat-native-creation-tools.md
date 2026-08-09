@@ -5,6 +5,10 @@
 > **Dependencies:** PRP 01 for `create_skill` (needs `daemon_skills`).
 > `create_cron` has no dependency on PRP 01 or 02 and could ship standalone
 > if sequencing pressure demands it.
+> **Branch:** `feat/chat-native-creation-tools`, off `main`. Commit by
+> phase (tool files → registration in `tools/index.ts` → app action route
+> → `NewCronJobModal` UI fix → docs), PR to `main` when done — see the
+> epic README's "Implementation workflow" section for the full process.
 
 ---
 

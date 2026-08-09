@@ -6,6 +6,11 @@
 > `NewAgentForm.tsx`, `NewCronJobModal.tsx`, `GET /agents/config`'s
 > `capabilities` response shape. Land after them to avoid two PRPs racing
 > on the same diff, per the epic README's sequencing note).
+> **Branch:** `feat/topic-organization-picker-ux`, off `main` (after PRP
+> 01–03 have merged). Commit by phase (tool-category taxonomy + migration
+> → app routes/hook → `NewAgentForm`/`AgentDetailModal` picker rewrite →
+> `AgentsTab`/`CronJobList` toolbars → `McpTab` fix + i18n), PR to `main`
+> when done — see the epic README's "Implementation workflow" section.
 
 ---
 

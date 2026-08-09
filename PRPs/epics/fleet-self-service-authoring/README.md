@@ -346,6 +346,57 @@ exist to copy from.**
    approved 2026-08-08, implementation-ready; independent of everything
    else here and can ship at any point in the sequence.
 
+## Implementation workflow (every PRP in this epic, no exceptions)
+
+One branch per PRP, off `main`, PR'd back to `main` in **this** repo
+(`origin` = `pedrod2g/business-os-pedrod2g` — confirmed via `git remote -v`,
+not a separate upstream fork) — matching how every recent epic in this
+repo's history has actually shipped (`git log`'s merge commits, e.g. PR
+#80; branch names like `feat/autonomy-build-job-handoff`,
+`feat/capabilities-hub`). This supersedes an older, stale note in this
+assistant's own memory describing a local `git merge --ff-only` + a PR to
+a separate upstream repo — that pattern predates the more recent epics and
+does not match what actually happens now.
+
+1. **Branch per PRP**, cut from `main`, named `feat/<slug>`:
+
+   | PRP | Branch |
+   |---|---|
+   | 01 | `feat/skills-supabase-backbone` |
+   | 02 | `feat/skills-authoring-ui` |
+   | 03 | `feat/chat-native-creation-tools` |
+   | 04 | `feat/job-brief-real-build` |
+   | 05 | `feat/topic-organization-picker-ux` |
+   | 06 | `feat/custom-tool-webhooks` |
+
+2. **Commit by phase, not one giant commit at the end.** Each PRP's own
+   "Files to create / modify" table is already ordered roughly by layer
+   (schema/migration → daemon → app API → UI → docs/i18n). Commit once per
+   completed, independently-typecheck-clean layer — e.g. for PRP 01: one
+   commit for the migration + daemon-side skills resolution changes, one
+   for the `GET /agents/config`/`deck/inventory.ts` read-path changes, one
+   for the new app route, one for the `daemon/README.md`/`skill.json` fix.
+   Exact boundaries vary per PRP (some, like 04, are small enough to be
+   1-2 commits total) — the rule is "each commit is a coherent, buildable
+   step," not "N commits exactly." Never bundle unrelated layers (e.g. a
+   UI change and an unrelated docs fix) into one commit.
+3. **Run the PRP's own Verification Plan's automated commands after every
+   phase commit**, not just at the end — `npm run typecheck`
+   (app + daemon), `npm test`/`npm test -w daemon` when the phase touches
+   tested code, `npm run i18n:lint` once any UI/copy phase lands,
+   `npm run build` before the final commit at minimum.
+4. **At the end of the PRP**: final commit, `git push -u origin <branch>`,
+   then `gh pr create --base main --head <branch>` with a summary + test
+   plan (standard format — see this session's own git/PR instructions).
+   Update the PRP's own status blockquote (`> **Status: ✅ Implemented
+   (date).**`, per this repo's established convention — see e.g. PRP 11's
+   or PRP 29's status blocks) in the **same PR**, not a follow-up.
+5. **One PRP, one PR.** Do not stack a second PRP's work on a first PRP's
+   still-open branch — land 01 before starting 02/03's branch, per the
+   Sequencing section above, so each PR reviews and merges independently
+   (matching how `agent-blueprint-hiring-flow`'s 01-03 shipped as 3
+   separate PRs specifically to avoid this).
+
 ## Deliberately out of scope
 
 - Migrating the 4 existing file-based skills into the database (decision 2).

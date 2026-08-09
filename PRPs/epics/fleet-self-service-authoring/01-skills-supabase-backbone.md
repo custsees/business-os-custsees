@@ -3,6 +3,9 @@
 > **Epic:** Fleet Self-Service Authoring (`fleet-self-service-authoring`)
 > **Status:** Proposed, not started.
 > **Dependencies:** none. This is the foundation PRP 02, 03, and 04 build on.
+> **Branch:** `feat/skills-supabase-backbone`, off `main`. Commit by phase
+> (schema → daemon → app route → docs), PR to `main` when done — see the
+> epic README's "Implementation workflow" section for the full process.
 
 ---
 

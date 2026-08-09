@@ -5,11 +5,15 @@
 > "Locked decisions" below are confirmed, not just proposed — this PRP is
 > now implementation-ready, same bar as 01–05. Scope stays exactly what was
 > approved: URL-embedded-auth webhooks only, owner/admin UI-only, no
-> chat-tool creation path. Anything under "What this PRP is NOT proposing"
+> chat-tool creation path. Anything under "What this PRP is NOT building"
 > is out of scope until a separate, future decision reopens it.
 > **Dependencies:** none technically, but should land after 01–03, so
 > `create_skill`'s validation/reload/dynamic-import patterns exist to
 > mirror rather than being invented twice.
+> **Branch:** `feat/custom-tool-webhooks`, off `main`. Commit by phase
+> (migration + `custom-tools.ts` → `registry.ts`/`engine.ts` wiring →
+> app CRUD routes → UI tab → `McpTab` copy update), PR to `main` when
+> done — see the epic README's "Implementation workflow" section.
 
 ---
 

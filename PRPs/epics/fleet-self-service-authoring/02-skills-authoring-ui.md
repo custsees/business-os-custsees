@@ -4,6 +4,10 @@
 > **Status:** Proposed, not started.
 > **Dependencies:** PRP 01 (needs `daemon_skills` table + the daemon's
 > disk-∪-database resolution).
+> **Branch:** `feat/skills-authoring-ui`, off `main` (after PRP 01 has
+> merged). Commit by phase (app routes → hook → form/modal components →
+> tab wiring → i18n/docs), PR to `main` when done — see the epic README's
+> "Implementation workflow" section for the full process.
 
 ---
 

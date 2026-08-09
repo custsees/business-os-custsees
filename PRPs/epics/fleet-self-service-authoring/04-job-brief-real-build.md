@@ -9,6 +9,9 @@
 > src/` returns nothing (that epic's own acceptance criterion) and
 > `useAskAgent()` is confirmed as the live delivery path for
 > `BuildJobButton.tsx`.
+> **Branch:** `feat/job-brief-real-build`, off `main`. Small enough to be
+> 1-2 commits total (brief text + its test) — PR to `main` when done, see
+> the epic README's "Implementation workflow" section.
 
 ---
 
