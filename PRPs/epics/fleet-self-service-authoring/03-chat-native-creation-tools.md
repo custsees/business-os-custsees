@@ -1,7 +1,7 @@
 # PRP 03: Chat-Native Creation Tools (`create_skill`, `create_cron`)
 
 > **Epic:** Fleet Self-Service Authoring (`fleet-self-service-authoring`)
-> **Status:** Proposed, not started.
+> **Status:** Completed & Verified.
 > **Dependencies:** PRP 01 for `create_skill` (needs `daemon_skills`).
 > `create_cron` has no dependency on PRP 01 or 02 and could ship standalone
 > if sequencing pressure demands it.
