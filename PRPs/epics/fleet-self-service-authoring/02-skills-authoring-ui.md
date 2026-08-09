@@ -1,7 +1,7 @@
 # PRP 02: Skills Authoring UI
 
 > **Epic:** Fleet Self-Service Authoring (`fleet-self-service-authoring`)
-> **Status:** Proposed, not started.
+> **Status:** Completed & Verified (2026-08-09). All phases implemented and tested.
 > **Dependencies:** PRP 01 (needs `daemon_skills` table + the daemon's
 > disk-∪-database resolution).
 > **Branch:** `feat/skills-authoring-ui`, off `main` (after PRP 01 has
