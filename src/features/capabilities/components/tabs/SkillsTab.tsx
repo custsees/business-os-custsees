@@ -2,34 +2,24 @@
 
 import { useMemo } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
-import { Zap, Bot, Wrench } from 'lucide-react'
-import { Modal } from '@/shared/components/Modal'
+import { Zap, Bot, Wrench, Plus } from 'lucide-react'
 import { useDeckOverview } from '@/features/deck/hooks/useDeckOverview'
 import { compactNumber, relativeTime } from '@/features/deck/lib/format'
 import { CatalogToolbar } from '@/features/deck/components/library/CatalogToolbar'
 import { EmptyCatalog } from '@/features/deck/components/library/EmptyCatalog'
 import type { DeckSkillInfo } from '@/features/deck/types'
 import { useCapabilitiesParams } from '../../hooks/useCapabilitiesParams'
-
-/**
- * Skills tab (PRP 25, phase 4) — moved from `/deck`'s Library group. Same
- * data source (`/api/deck/overview` → daemon `GET /deck/inventory`), same
- * card/detail-modal shape; only the URL param plumbing changed (writes to
- * `/capabilities?tab=skills&...` instead of `/deck?...`).
- *
- * Still READ ONLY, and says so: skills are files on the daemon's disk
- * (`daemon/skills/<name>/{skill.json,SKILL.md}`), no write path exists, and
- * this PRP doesn't build one. A catalog with no edit button and no
- * explanation reads as a broken feature — the note fixes that.
- */
+import { useSkillsFleet } from '@/features/skills-admin/hooks/useSkillsFleet'
+import { NewSkillForm } from '@/features/skills-admin/components/NewSkillForm'
+import { SkillEditModal } from '@/features/skills-admin/components/SkillEditModal'
+import { useAuthContext } from '@/shared/contexts/auth-context'
 
 function SkillCard({ skill, onOpen, delay }: { skill: DeckSkillInfo; onOpen: () => void; delay: number }) {
   const t = useTranslations('deck.library')
   const tHome = useTranslations('deck.home')
   const locale = useLocale()
   const ago = relativeTime(skill.lastInvokedAt, locale)
+
   return (
     <button
       type="button"
@@ -58,70 +48,58 @@ function SkillCard({ skill, onOpen, delay }: { skill: DeckSkillInfo; onOpen: () 
   )
 }
 
-function SkillDetailModal({ skill, onClose }: { skill: DeckSkillInfo; onClose: () => void }) {
-  const t = useTranslations('deck.library')
-  const tHome = useTranslations('deck.home')
-  const locale = useLocale()
-  return (
-    <Modal open onClose={onClose} title={skill.name}>
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className={`deck-chip ${skill.source === 'custom' ? 'deck-chip-demo' : ''}`}>{tHome(`source.${skill.source}`)}</span>
-        <span className="deck-chip">{skill.category}</span>
-        <span className="ml-auto text-[11px] text-muted">
-          {tHome('invocations', { count: compactNumber(skill.invocations, locale) })}
-          {skill.lastInvokedAt ? ` · ${relativeTime(skill.lastInvokedAt, locale)}` : ''}
-        </span>
-      </div>
-      {skill.description && <p className="text-xs text-muted">{skill.description}</p>}
-      <div>
-        <h3 className="deck-card-title mb-1">{t('toolsGranted')}</h3>
-        <div className="flex flex-wrap gap-1">
-          {skill.tools.length === 0 && <span className="text-xs text-muted">{t('noTools')}</span>}
-          {skill.tools.map((tool) => (
-            <span key={tool} className="deck-chip">{tool}</span>
-          ))}
-        </div>
-      </div>
-      <div>
-        <h3 className="deck-card-title mb-1">{t('usedBy')}</h3>
-        <div className="flex flex-wrap gap-1">
-          {skill.usedByAgents.length === 0 && <span className="text-xs text-muted">{t('noAgents')}</span>}
-          {skill.usedByAgents.map((agent) => (
-            <span key={agent} className="deck-chip">{agent}</span>
-          ))}
-        </div>
-      </div>
-      {skill.prompt && (
-        <div>
-          <h3 className="deck-card-title mb-1">{t('skillGuide')}</h3>
-          <div className="cerebro-md max-h-72 overflow-y-auto rounded-lg border border-border-subtle bg-card-hover/50 p-3 text-xs">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>{skill.prompt}</ReactMarkdown>
-          </div>
-        </div>
-      )}
-    </Modal>
-  )
-}
-
 export function SkillsTab() {
   const t = useTranslations('deck.library')
   const tHome = useTranslations('deck.home')
   const tCap = useTranslations('capabilities.skills')
+  const { role } = useAuthContext()
+  const isOwnerAdmin = role === 'owner' || role === 'admin'
+
   const { overview } = useDeckOverview()
+  const { skills: dbCustomSkills, availableTools, createSkill, updateSkill, disableSkill } = useSkillsFleet()
   const { params, setParams } = useCapabilitiesParams()
-  const skills = useMemo(() => overview?.inventory?.skills ?? [], [overview])
+
+  const shippedAndCustomSkills = useMemo(() => {
+    const fromOverview = overview?.inventory?.skills ?? []
+    // Merge or update custom skills from dbCustomSkills to reflect real-time edits/creations
+    const mergedMap = new Map<string, DeckSkillInfo>()
+
+    for (const sk of fromOverview) {
+      mergedMap.set(sk.name, sk)
+    }
+
+    for (const custom of dbCustomSkills) {
+      if (!custom.isActive) continue
+      const existing = mergedMap.get(custom.name) || mergedMap.get(custom.id)
+      mergedMap.set(custom.id, {
+        id: custom.id,
+        name: custom.name,
+        description: custom.description ?? undefined,
+        category: custom.category ?? 'general',
+        source: 'custom',
+        tools: custom.tools,
+        prompt: custom.prompt,
+        usedByAgents: existing?.usedByAgents ?? [],
+        invocations: existing?.invocations ?? 0,
+        lastInvokedAt: existing?.lastInvokedAt ?? null,
+      })
+    }
+
+    return Array.from(mergedMap.values())
+  }, [overview, dbCustomSkills])
 
   const q = params.get('q') ?? ''
   const src = params.get('src')
   const cat = params.get('cat')
   const sort = params.get('sort') ?? 'usage'
   const item = params.get('item')
+  const isCreating = params.get('action') === 'new'
 
-  const categories = useMemo(() => [...new Set(skills.map((s) => s.category))].sort(), [skills])
+  const categories = useMemo(() => [...new Set(shippedAndCustomSkills.map((s) => s.category))].sort(), [shippedAndCustomSkills])
 
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase()
-    const list = skills.filter((s) => {
+    const list = shippedAndCustomSkills.filter((s) => {
       if (src && s.source !== src) return false
       if (cat && s.category !== cat) return false
       if (!needle) return true
@@ -131,9 +109,9 @@ export function SkillsTab() {
     else if (sort === 'recent') list.sort((a, b) => (b.lastInvokedAt ?? '').localeCompare(a.lastInvokedAt ?? ''))
     else list.sort((a, b) => b.invocations - a.invocations)
     return list
-  }, [skills, q, src, cat, sort])
+  }, [shippedAndCustomSkills, q, src, cat, sort])
 
-  const open = item ? skills.find((s) => s.name === item) : undefined
+  const open = item ? shippedAndCustomSkills.find((s) => s.id === item || s.name === item) : undefined
 
   if (!overview) {
     return (
@@ -145,8 +123,21 @@ export function SkillsTab() {
 
   return (
     <div>
-      <p className="text-xs text-muted mb-3">{tCap('readOnlyNote')}</p>
-      {skills.length === 0 ? <EmptyCatalog message={tHome('topSkillsEmpty')} /> : (
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <p className="text-xs text-muted">{tCap('subtitle') ?? 'Habilidades de la flota para ampliar sus capacidades'}</p>
+        {isOwnerAdmin && (
+          <button
+            type="button"
+            onClick={() => setParams({ action: 'new' })}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm shrink-0"
+          >
+            <Plus size={14} />
+            {tCap('newSkill') ?? 'Nueva Habilidad'}
+          </button>
+        )}
+      </div>
+
+      {shippedAndCustomSkills.length === 0 ? <EmptyCatalog message={tHome('topSkillsEmpty')} /> : (
         <>
           <CatalogToolbar
             search={q}
@@ -184,11 +175,29 @@ export function SkillsTab() {
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {filtered.map((skill, i) => (
-                <SkillCard key={skill.name} skill={skill} delay={i * 40} onOpen={() => setParams({ item: skill.name })} />
+                <SkillCard key={skill.id || skill.name} skill={skill} delay={i * 40} onOpen={() => setParams({ item: skill.id || skill.name })} />
               ))}
             </div>
           )}
-          {open && <SkillDetailModal skill={open} onClose={() => setParams({ item: null })} />}
+          {open && (
+            <SkillEditModal
+              skill={open}
+              isOwnerAdmin={isOwnerAdmin}
+              availableTools={availableTools}
+              existingCategories={categories}
+              onUpdate={updateSkill}
+              onDisable={disableSkill}
+              onClose={() => setParams({ item: null })}
+            />
+          )}
+          {isCreating && (
+            <NewSkillForm
+              availableTools={availableTools}
+              existingCategories={categories}
+              onCreate={createSkill}
+              onDone={() => setParams({ action: null })}
+            />
+          )}
         </>
       )}
     </div>

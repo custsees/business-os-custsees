@@ -41,8 +41,8 @@
 
 ### Implementation for User Story 1
 
-- [ ] T005 [P] [US1] Create custom skill creation form component `NewSkillForm.tsx` in `src/features/skills-admin/components/NewSkillForm.tsx`
-- [ ] T006 [US1] Wire "+ New Skill" button and creation modal state into `SkillsTab.tsx` in `src/features/capabilities/components/tabs/SkillsTab.tsx`
+- [x] T005 [P] [US1] Create custom skill creation form component `NewSkillForm.tsx` in `src/features/skills-admin/components/NewSkillForm.tsx`
+- [x] T006 [US1] Wire "+ New Skill" button and creation modal state into `SkillsTab.tsx` in `src/features/capabilities/components/tabs/SkillsTab.tsx`
 
 **Checkpoint**: User Story 1 fully functional — custom skills can be created via UI.
 
@@ -56,8 +56,8 @@
 
 ### Implementation for User Story 2
 
-- [ ] T007 [P] [US2] Create skill detail and edit modal component `SkillEditModal.tsx` in `src/features/skills-admin/components/SkillEditModal.tsx`
-- [ ] T008 [US2] Wire skill edit modal into `SkillsTab.tsx` in `src/features/capabilities/components/tabs/SkillsTab.tsx`
+- [x] T007 [P] [US2] Create skill detail and edit modal component `SkillEditModal.tsx` in `src/features/skills-admin/components/SkillEditModal.tsx`
+- [x] T008 [US2] Wire skill edit modal into `SkillsTab.tsx` in `src/features/capabilities/components/tabs/SkillsTab.tsx`
 
 **Checkpoint**: User Stories 1 AND 2 fully functional — custom skills can be created and edited.
 
@@ -71,7 +71,7 @@
 
 ### Implementation for User Story 3
 
-- [ ] T009 [US3] Add soft-disable confirmation dialog with agent usage check and hard-delete guard in `src/features/skills-admin/components/SkillEditModal.tsx`
+- [x] T009 [US3] Add soft-disable confirmation dialog with agent usage check and hard-delete guard in `src/features/skills-admin/components/SkillEditModal.tsx`
 
 **Checkpoint**: Custom skill lifecycle management complete with safety guards.
 
