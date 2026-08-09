@@ -25,13 +25,13 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T002 [P] Define and export `TOOL_CATEGORIES` taxonomy array in `daemon/src/agent/tools/index.ts`
-- [ ] T003 [P] Create partition unit test `daemon/test/tools-categories.test.ts` verifying all `BUSINESS_OS_TOOL_IDS` are categorized without orphans or duplicates
-- [ ] T004 Include `toolCategories` in `GET /agents/config` `capabilities` payload in `daemon/src/http/routes/agents.ts`
-- [ ] T005 [P] Add `category?: z.string().optional()` to `cronJobSchema` in `daemon/src/scheduler/types.ts`
-- [ ] T006 Thread `category` through `/api/settings/agents` and `/api/settings/agents/[id]` in `src/app/api/settings/agents/route.ts` and `src/app/api/settings/agents/[id]/route.ts`
-- [ ] T007 Thread `category` through `/api/cron` and `/api/cron/[id]` in `src/app/api/cron/route.ts` and `src/app/api/cron/[id]/route.ts`
-- [ ] T008 Update `useAgentFleet.ts` and `useCronJobs.ts` interfaces with `category` and `toolCategories` in `src/features/agents-admin/hooks/useAgentFleet.ts` and `src/features/cron/hooks/useCronJobs.ts`
+- [x] T002 [P] Define and export `TOOL_CATEGORIES` taxonomy array in `daemon/src/agent/tools/index.ts`
+- [x] T003 [P] Create partition unit test `daemon/test/tools-categories.test.ts` verifying all `BUSINESS_OS_TOOL_IDS` are categorized without orphans or duplicates
+- [x] T004 Include `toolCategories` in `GET /agents/config` `capabilities` payload in `daemon/src/http/routes/agents.ts`
+- [x] T005 [P] Add `category?: z.string().optional()` to `cronJobSchema` in `daemon/src/scheduler/types.ts`
+- [x] T006 Thread `category` through `/api/settings/agents` and `/api/settings/agents/[id]` in `src/app/api/settings/agents/route.ts` and `src/app/api/settings/agents/[id]/route.ts`
+- [x] T007 Thread `category` through `/api/cron` and `/api/cron/[id]` in `src/app/api/cron/route.ts` and `src/app/api/cron/[id]/route.ts`
+- [x] T008 Update `useAgentFleet.ts` and `useCronJobs.ts` interfaces with `category` and `toolCategories` in `src/features/agents-admin/hooks/useAgentFleet.ts` and `src/features/cron/hooks/useCronJobs.ts`
 
 **Checkpoint**: Core data contracts and backend routes updated — UI task implementation can begin.
 

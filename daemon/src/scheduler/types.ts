@@ -54,6 +54,7 @@ export const cronJobSchema = z.object({
    * salta el schedule() cuando no coincide.
    */
   mode: z.enum(['business', 'family']).optional(),
+  category: z.string().optional(),
 })
 
 export type CronJobConfig = z.infer<typeof cronJobSchema>
@@ -101,6 +102,8 @@ export interface ScheduleTask {
   telegram: TelegramDestination[]
   /** Agente del registro que corre este job (ver ../agent/registry.ts). Ausente ⇒ el agente por defecto. */
   agentId?: string
+  /** Categoría o tema para organización del fleet — ver PRP 05. */
+  category: z.string().optional(),
   /** Modo de autonomía al que pertenece este job — ver cronJobSchema.mode arriba. Ausente ⇒ todos los modos. */
   mode?: 'business' | 'family'
 }
