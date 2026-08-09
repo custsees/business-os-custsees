@@ -87,8 +87,8 @@
 
 **Purpose**: Documentation updates and end-to-end verification
 
-- [ ] T016 [P] Document two-tier shipped vs custom skill model in `daemon/README.md`
-- [ ] T017 Execute typechecks (`npm run typecheck`, `cd daemon && npm run typecheck`) and unit test suite (`cd daemon && npm test`) per `quickstart.md`
+- [x] T016 [P] Document two-tier shipped vs custom skill model in `daemon/README.md`
+- [x] T017 Execute typechecks (`npm run typecheck`, `cd daemon && npm run typecheck`) and unit test suite (`cd daemon && npm test`) per `quickstart.md`
 
 ---
 
