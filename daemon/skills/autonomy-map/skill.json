@@ -1,3 +1,6 @@
 {
+  "name": "autonomy-map",
+  "description": "Autonomia board operations and job progress linking",
+  "category": "autonomia",
   "tools": ["query_jobs", "update_job_status", "link_job"]
 }

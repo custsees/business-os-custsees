@@ -9,8 +9,10 @@ import {
   type AgentProfile as CoreAgentProfile,
   type AgentConfigEntry,
 } from './registry-core.js'
+import { parseRemoteSkill, type Skill } from './skills.js'
 import { BUSINESS_OS_TOOL_NAMES, BUILTIN_TOOL_IDS, DAEMON_ALLOWLIST_IDS, DELEGATE_TOOL_NAME, qualifyToolId } from './tools/index.js'
 import { readLegacyAgentsConfig, fetchRemoteFleet, readCachedFleet, writeCachedFleet, type AutonomyMode } from './agents-config.js'
+import { fetchRemoteSkills, readCachedSkills, writeCachedSkills } from './skills-config.js'
 
 export type { AgentConfigEntry } from './registry-core.js'
 export { AgentRegistryError } from './registry-core.js'
@@ -24,6 +26,19 @@ interface RegistryState {
   list: AgentProfile[]
   byId: Map<string, AgentProfile>
   defaultAgent: AgentProfile
+}
+
+function buildRemoteSkillsMap(rawSkills: unknown[]): Map<string, Skill> {
+  const map = new Map<string, Skill>()
+  for (const item of rawSkills) {
+    const parsed = parseRemoteSkill(item)
+    if (parsed) {
+      map.set(parsed.id, parsed.skill)
+    } else {
+      log.warn({ item }, 'skill remoto omitido por forma inválida')
+    }
+  }
+  return map
 }
 
 /**
@@ -78,6 +93,18 @@ async function initialLoad(): Promise<RegistryState> {
   const skillsDir = skillsDirFor()
   const fallback = fallbackModelEffort()
 
+  const remoteSkills = await fetchRemoteSkills()
+  if (remoteSkills.status === 'ok') {
+    activeSkillsMap = buildRemoteSkillsMap(remoteSkills.skills)
+    writeCachedSkills(remoteSkills.skills)
+  } else {
+    log.warn('app inalcanzable para skills — se intenta la caché local de habilidades')
+    const cachedSkills = readCachedSkills()
+    if (cachedSkills) {
+      activeSkillsMap = buildRemoteSkillsMap(cachedSkills)
+    }
+  }
+
   const remote = await fetchRemoteFleet()
   if (remote.status === 'ok') {
     activeAutonomyMode = remote.autonomyMode
@@ -86,7 +113,7 @@ async function initialLoad(): Promise<RegistryState> {
       return toState([synthesizeDefaultAgent(defaultAgentOpts())])
     }
     try {
-      const list = parseFetchedFleet(remote.agents, skillsDir, fallback)
+      const list = parseFetchedFleet(remote.agents, skillsDir, fallback, activeSkillsMap)
       writeCachedFleet(remote.agents)
       return toState(list)
     } catch (err) {
@@ -99,7 +126,7 @@ async function initialLoad(): Promise<RegistryState> {
   const cached = readCachedFleet()
   if (cached) {
     try {
-      return toState(parseFetchedFleet(cached, skillsDir, fallback))
+      return toState(parseFetchedFleet(cached, skillsDir, fallback, activeSkillsMap))
     } catch (err) {
       log.error({ err }, 'caché local de la flota corrupta — se intenta daemon/agents.json legacy')
     }
@@ -109,11 +136,8 @@ async function initialLoad(): Promise<RegistryState> {
   if (legacy) {
     log.warn('sin flota remota ni caché válida — usando daemon/agents.json legacy')
     try {
-      return toState(parseAgentsConfig(legacy, path.dirname(config.AGENTS_CONFIG), skillsDir, fallback))
+      return toState(parseAgentsConfig(legacy, path.dirname(config.AGENTS_CONFIG), skillsDir, fallback, activeSkillsMap))
     } catch (err) {
-      // Una flota legacy mal configurada no debe arrancar en silencio — a
-      // diferencia de crons.json (que ignora jobs inválidos uno a uno), aquí
-      // el radio de impacto es mayor (personas/tools por agente).
       const issues = err instanceof AgentRegistryError ? err.issues : [err instanceof Error ? err.message : String(err)]
       log.error({ issues, path: config.AGENTS_CONFIG }, 'daemon/agents.json legacy inválido — el daemon no puede arrancar')
       for (const issue of issues) console.error(`  - ${issue}`)
@@ -129,11 +153,15 @@ async function initialLoad(): Promise<RegistryState> {
  * Refresh (periódico, cada AGENTS_CONFIG_REFRESH_MS, o disparado por
  * POST /agents/reload tras una mutación exitosa en la app): SOLO intenta el
  * fetch remoto. Si falla (inalcanzable o forma inválida), deja el estado
- * ACTUAL intacto y solo lo registra — un daemon ya corriendo con una flota
- * válida no debe degradarse por un refresh fallido; ese fallback más agresivo
- * solo tiene sentido en initialLoad(), donde no hay nada previo que preservar.
+ * ACTUAL intacto y solo lo registra.
  */
 async function refresh(): Promise<void> {
+  const remoteSkills = await fetchRemoteSkills()
+  if (remoteSkills.status === 'ok') {
+    activeSkillsMap = buildRemoteSkillsMap(remoteSkills.skills)
+    writeCachedSkills(remoteSkills.skills)
+  }
+
   const remote = await fetchRemoteFleet()
   if (remote.status !== 'ok') {
     log.warn('refresh de la flota: app inalcanzable — se mantiene el estado actual')
@@ -145,7 +173,7 @@ async function refresh(): Promise<void> {
   try {
     const coreList = remote.agents.length === 0
       ? [synthesizeDefaultAgent(defaultAgentOpts())]
-      : parseFetchedFleet(remote.agents, skillsDir, fallback)
+      : parseFetchedFleet(remote.agents, skillsDir, fallback, activeSkillsMap)
     writeCachedFleet(remote.agents)
     state = toState(coreList)
   } catch (err) {
@@ -153,28 +181,16 @@ async function refresh(): Promise<void> {
   }
 }
 
-// Carga perezosa por defecto (agente único) hasta que init() corra — nada de
-// esto exige red/IO al solo importar el módulo, igual que antes de PRP 13.
+// Carga perezosa por defecto (agente único) hasta que init() corra.
 let state: RegistryState | undefined
 let refreshTimer: ReturnType<typeof setInterval> | undefined
 
-/**
- * Último modo de autonomía visto desde la app (autonomy-family-mode PRP 06),
- * actualizado en cada fetch remoto exitoso — initialLoad() y refresh(), el
- * mismo ciclo boot/periódico/POST-reload que ya trae la flota. 'business' es
- * el default hasta el primer fetch exitoso (boot sin red, caché local,
- * agents.json legacy) — el mismo default que installation_modules usa en
- * todo el resto del sistema. El scheduler de crons lo lee vía
- * registry.getActiveAutonomyMode() para decidir si un job con `mode` fijo
- * corre ahora.
- */
 let activeAutonomyMode: AutonomyMode = 'business'
+let activeSkillsMap: Map<string, Skill> = new Map()
 
 /**
  * Debe awaitearse UNA vez al boot (daemon/src/index.ts), antes de aceptar
- * tráfico — resuelve la carga inicial y arranca el refresh periódico. Un
- * daemon que nunca llama init() sigue funcionando (ensureLoaded() sintetiza
- * el agente único por defecto como colchón), pero sin flota vía Supabase.
+ * tráfico — resuelve la carga inicial y arranca el refresh periódico.
  */
 export async function init(): Promise<void> {
   state = await initialLoad()
@@ -197,7 +213,7 @@ async function reload(): Promise<void> {
 }
 
 export const registry = {
-  /** Sin id o id desconocido ⇒ el agente por defecto (nunca lanza — un turno nunca se cae por esto). */
+  /** Sin id o id desconocido ⇒ el agente por defecto. */
   resolve(id?: string): AgentProfile {
     const s = ensureLoaded()
     if (!id) return s.defaultAgent
@@ -214,13 +230,17 @@ export const registry = {
   list(): AgentProfile[] {
     return ensureLoaded().list
   },
-  /** A diferencia de resolve(), no cae al default — para validar un id antes de fijarlo (p.ej. /use). */
+  /** A diferencia de resolve(), no cae al default. */
   exists(id: string): boolean {
     return ensureLoaded().byId.has(id)
   },
-  /** Autonomy mode activo, del último fetch remoto exitoso — ver activeAutonomyMode arriba. */
+  /** Autonomy mode activo, del último fetch remoto exitoso. */
   getActiveAutonomyMode(): AutonomyMode {
     return activeAutonomyMode
+  },
+  /** Skills map activos resueltos remotamente. */
+  getSkillsMap(): Map<string, Skill> {
+    return activeSkillsMap
   },
   reload,
   init,

@@ -92,8 +92,8 @@ src/
   channels/telegram/  grammY bot + handlers + markdown→HTML
   voice.ts media.ts   Groq STT / ElevenLabs TTS + Telegram downloads
   security*.ts        injection scan (log-only) + external-data preamble
-skills/               shipped skill bundles (finance-analyst, autonomy-map), committed —
-                      not per-deployment config like agents.json/crons.json
+skills/               shipped skill bundles (finance-analyst, local-events-scout, autonomy-map), committed;
+                      custom skills are per-installation, database-backed (daemon_skills)
 test/                 golden tests (translate, security, format, registry, skills)
 ```
 
@@ -318,17 +318,11 @@ Each agent's `allowedTools` is scoped, not a single daemon-wide set:
   `query_finances`, `WebSearch`, …). **Absent ⇒ the full default set** (every
   business-os tool + `WebSearch`/`WebFetch`/`Read`/`TodoWrite`) — unchanged
   behavior for any agent that doesn't opt into scoping.
-- **`skills`** (agents.json, per agent): named bundles under
-  `daemon/skills/<name>/` — `skill.json` (`{name, description?, category?,
-  tools[], mcpServers?}`) + `SKILL.md` (a prompt fragment appended to the
-  agent's persona). A skill's `tools` get UNIONED into the agent's effective
-  set; its `SKILL.md` guidance gets appended to the composed system prompt.
-  Authored once, equipped by many agents. `cp` isn't needed — skills ship
-  committed (unlike `agents.json`/`crons.json`, which are per-deployment);
-  see `daemon/skills/finance-analyst/` for the shipped example. `category`
-  is optional and purely cosmetic — it's the grouping axis the Command
-  Deck's Skills library and Map view use (`docs/COMMAND-DECK.md`); omit it
-  and the skill just shows up under "general".
+- **`skills`** (agent_fleet_config/agents.json, per agent): named bundles of functionality.
+  Skills operate on a two-tier model (fleet-self-service-authoring epic PRP 01):
+  1. **Shipped skills** (`daemon/skills/<name>/`): file-based bundles (`skill.json` + `SKILL.md`) committed to the repository.
+  2. **Custom skills** (`daemon_skills` table in Supabase): per-installation skills created dynamically via app UI or agent tools, fetched over `/api/openclaw/skills-config` with local fallback caching (`skills-cache.json`).
+  A skill's `tools` get UNIONED into the agent's effective set; its prompt guidance gets appended to the composed system prompt. If a custom skill shares the same identifier as a shipped skill, the database-backed skill takes precedence. `category` is optional and used for grouping in control surfaces.
 - **The ceiling**: whatever `tools ∪ skills' tools` resolves to is always
   intersected with the daemon-wide allowlist (`tools/index.ts`'s
   `DAEMON_ALLOWLIST_IDS`) — an agent's declared scope can only **narrow**, it
