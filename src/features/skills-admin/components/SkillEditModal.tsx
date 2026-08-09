@@ -57,7 +57,7 @@ export function SkillEditModal({
   const handleSave = async () => {
     setSaving(true)
     setError(null)
-    const result = await onUpdate(skill.id ?? skill.name, {
+    const result = await onUpdate(skill.name, {
       name: form.name,
       description: form.description || undefined,
       category: form.category || undefined,
@@ -76,7 +76,7 @@ export function SkillEditModal({
   const handleDisable = async (hard = false) => {
     setDisabling(true)
     setError(null)
-    const result = await onDisable(skill.id ?? skill.name, hard)
+    const result = await onDisable(skill.name, hard)
     setDisabling(false)
     if (!result.ok) {
       setError(result.error ?? 'Error al deshabilitar/eliminar la habilidad')

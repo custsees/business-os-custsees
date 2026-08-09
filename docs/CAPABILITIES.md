@@ -24,7 +24,7 @@ components into one address instead of three.
 | Tab | What it is | Real or placeholder? |
 |---|---|---|
 | **Integrations** | Channel/app integrations — Google Calendar, Web Push, Local Events, Telegram, Todoist, plus a backlog grid | Real (5) + backlog (6, clearly marked) |
-| **Skills** | Catalog of every skill in `daemon/skills/`, searchable/filterable, opens the full `SKILL.md` guide | Real, **read-only** |
+| **Skills** | Catalog of shipped and custom skills, create/edit custom skills, grant tools, and edit prompt guidance | Real, full CRUD |
 | **Agents** | Your fleet — create/edit/disable, persona, model, effort, tools, skills, delegation | Real, full CRUD |
 | **MCP** | What MCP is, and that connecting *external* servers isn't built yet | Honest placeholder |
 | **Automations** | Every cron job — create/edit/pause/resume/run-now | Real, full CRUD |
@@ -39,15 +39,10 @@ nothing reads as broken, not unbuilt. Same idea drives the MCP tab: it says
 plainly that external servers aren't supported, rather than showing an empty
 form that goes nowhere.
 
-## Skills — still read-only, and says so
+## Skills — custom skill authoring & management
 
-Moved verbatim from `/deck`'s old Skills view — same cards, same detail
-modal, same data source (`/api/deck/overview` → daemon `GET /deck/inventory`,
-untouched by this PRP). Skills are files on the daemon's disk
-(`daemon/skills/<name>/{skill.json,SKILL.md}`); there's no write path here
-and this PRP didn't build one. The tab says as much, because a catalog with
-no edit button and no explanation reads as a broken feature, not a design
-choice.
+Shipped file-based skills (`daemon/skills/<name>/`) remain read-only code artifacts.
+Custom skills stored in `daemon_skills` can be created, edited, soft-disabled, or hard-deleted by system owners and admins via the UI (`+ New Skill` button and edit modal). Custom skill edits immediately notify the daemon (`POST /agents/reload`) to re-sync agent system prompts. Soft-disabling warns when a skill is currently equipped by active agents, and hard-deletion is safely blocked while active agent references exist.
 
 ## Agents — the model catalog stays current on its own (PRP 26)
 

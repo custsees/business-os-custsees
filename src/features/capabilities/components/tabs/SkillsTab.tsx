@@ -61,7 +61,6 @@ export function SkillsTab() {
 
   const shippedAndCustomSkills = useMemo(() => {
     const fromOverview = overview?.inventory?.skills ?? []
-    // Merge or update custom skills from dbCustomSkills to reflect real-time edits/creations
     const mergedMap = new Map<string, DeckSkillInfo>()
 
     for (const sk of fromOverview) {
@@ -69,10 +68,9 @@ export function SkillsTab() {
     }
 
     for (const custom of dbCustomSkills) {
-      if (!custom.isActive) continue
+      if (!custom.is_active) continue
       const existing = mergedMap.get(custom.name) || mergedMap.get(custom.id)
-      mergedMap.set(custom.id, {
-        id: custom.id,
+      mergedMap.set(custom.id || custom.name, {
         name: custom.name,
         description: custom.description ?? undefined,
         category: custom.category ?? 'general',
@@ -111,7 +109,7 @@ export function SkillsTab() {
     return list
   }, [shippedAndCustomSkills, q, src, cat, sort])
 
-  const open = item ? shippedAndCustomSkills.find((s) => s.id === item || s.name === item) : undefined
+  const open = item ? shippedAndCustomSkills.find((s) => s.name === item) : undefined
 
   if (!overview) {
     return (
@@ -175,7 +173,7 @@ export function SkillsTab() {
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {filtered.map((skill, i) => (
-                <SkillCard key={skill.id || skill.name} skill={skill} delay={i * 40} onOpen={() => setParams({ item: skill.id || skill.name })} />
+                <SkillCard key={skill.name} skill={skill} delay={i * 40} onOpen={() => setParams({ item: skill.name })} />
               ))}
             </div>
           )}

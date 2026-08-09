@@ -94,8 +94,8 @@
 
 **Purpose**: Documentation updates and build validation
 
-- [ ] T012 [P] Update capabilities documentation table and section in `docs/CAPABILITIES.md`
-- [ ] T013 Execute full typecheck (`npm run typecheck`), i18n lint (`npm run i18n:lint`), tests (`npm run test`), and build (`npm run build`) per `quickstart.md`
+- [x] T012 [P] Update capabilities documentation table and section in `docs/CAPABILITIES.md`
+- [x] T013 Execute full typecheck (`npm run typecheck`), i18n lint (`npm run i18n:lint`), tests (`npm run test`), and build (`npm run build`) per `quickstart.md`
 
 ---
 
