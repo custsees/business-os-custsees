@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { z } from 'zod'
 import { log } from '../log.js'
-import { resolveSkills } from './skills.js'
+import { resolveSkills, type Skill } from './skills.js'
 
 // Núcleo puro del registro de agentes — deliberadamente SIN import de
 // config.js. config.ts exige OPENCLAW_GATEWAY_TOKEN (sin default) y falla al
@@ -107,6 +107,7 @@ function buildProfile(
   configDir: string | null,
   skillsDir: string,
   fallback: { model: string; effort: string },
+  remoteSkills?: Map<string, Skill>,
 ): AgentProfile {
   const ownPersona = resolveOwnPersona(e, configDir)
   let skillFragment = ''
@@ -114,7 +115,7 @@ function buildProfile(
   if (e.skills && e.skills.length > 0) {
     let resolved: { promptFragment: string; tools: string[] }
     try {
-      resolved = resolveSkills(skillsDir, e.skills)
+      resolved = resolveSkills(skillsDir, e.skills, remoteSkills)
     } catch (err) {
       const issues = err instanceof Error ? [err.message] : [String(err)]
       throw new AgentRegistryError([`agente "${e.id}": ${issues.join('; ')}`])
@@ -174,6 +175,7 @@ export function parseAgentsConfig(
   configDir: string,
   skillsDir: string,
   fallback: { model: string; effort: string },
+  remoteSkills?: Map<string, Skill>,
 ): AgentProfile[] {
   const parsed = agentsFileSchema.safeParse(raw)
   if (!parsed.success) {
@@ -190,7 +192,7 @@ export function parseAgentsConfig(
     ])
   }
 
-  return entries.map((e) => buildProfile(e, configDir, skillsDir, fallback))
+  return entries.map((e) => buildProfile(e, configDir, skillsDir, fallback, remoteSkills))
 }
 
 /**
@@ -212,6 +214,7 @@ export function parseFetchedFleet(
   rows: unknown,
   skillsDir: string,
   fallback: { model: string; effort: string },
+  remoteSkills?: Map<string, Skill>,
 ): AgentProfile[] {
   const parsed = agentsFileSchema.safeParse({ agents: rows })
   if (!parsed.success) {
@@ -233,7 +236,7 @@ export function parseFetchedFleet(
     for (const e of defaults.slice(1)) e.default = false
   }
 
-  return entries.map((e) => buildProfile(e, null, skillsDir, fallback))
+  return entries.map((e) => buildProfile(e, null, skillsDir, fallback, remoteSkills))
 }
 
 /** El agente único "de siempre" cuando no hay flota configurada — preserva el comportamiento previo byte a byte. */

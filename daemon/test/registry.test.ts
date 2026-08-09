@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseAgentsConfig, parseFetchedFleet, synthesizeDefaultAgent, AgentRegistryError } from '../src/agent/registry-core.js'
+import type { Skill } from '../src/agent/skills.js'
 
 // registry-core.ts deliberately does not import config.js (which requires
 // OPENCLAW_GATEWAY_TOKEN) — these tests exercise that pure core directly, no
@@ -31,8 +32,6 @@ test('sin agents.json: un agente por defecto derivado del env', () => {
 test('agents.example.json: cada perfil se resuelve con su persona', () => {
   const raw = JSON.parse(fs.readFileSync(path.join(daemonRoot, 'agents.example.json'), 'utf8'))
   const agents = parseAgentsConfig(raw, daemonRoot, skillsDir, fallback)
-  // Se afirma el CONTENIDO, no el conteo: agregar un agente al ejemplo es algo
-  // que va a pasar (pasó con `finance`, PRP 04) y no debería romper esta prueba.
   assert.ok(agents.length >= 3)
   assert.equal(agents.filter((a) => a.isDefault).length, 1, 'exactamente un agente por defecto')
 
@@ -46,24 +45,17 @@ test('agents.example.json: cada perfil se resuelve con su persona', () => {
   assert.equal(assistant!.isDefault, false)
   assert.equal(eventsScout!.isDefault, false)
 
-  // Personas leídas de disco, no vacías, y DISTINTAS entre sí.
   assert.ok(operator!.personaFragment.length > 0)
   assert.ok(assistant!.personaFragment.length > 0)
   assert.notEqual(operator!.personaFragment, assistant!.personaFragment)
 
-  // model/effort declarados explícitamente ⇒ no cae al fallback.
   assert.equal(operator!.model, 'claude-opus-5')
   assert.equal(assistant!.model, 'claude-sonnet-5')
 
-  // operator no declara `tools` ⇒ sin restricción (undefined, compat hacia atrás).
   assert.equal(operator!.resolvedToolIds, undefined)
-  // La delegación es opt-in en QUIEN llama: sin `finance` aquí, el asistente por
-  // defecto no puede pasarle una pregunta de dinero al especialista.
   assert.ok(operator!.canDelegateTo!.includes('assistant'))
   assert.ok(operator!.canDelegateTo!.includes('finance'))
 
-  // assistant declara tools SIN query_finances — lo obtiene solo vía el skill
-  // finance-analyst (que este test también resuelve, prueba real de la unión).
   assert.deepEqual(
     [...assistant!.tools!].sort(),
     ['WebSearch', 'Read', 'notify_owner', 'query_events', 'query_tasks'].sort(),
@@ -72,8 +64,6 @@ test('agents.example.json: cada perfil se resuelve con su persona', () => {
   assert.ok(assistant!.resolvedToolIds!.includes('query_finances'), 'pero SÍ en resolvedToolIds vía el skill')
   assert.ok(assistant!.personaFragment.includes('finance-analyst'), 'la persona debe incluir la guía del SKILL.md equipado')
 
-  // events-scout declara tools:[] (no undefined) + el skill local-events-scout ⇒
-  // resolvedToolIds es EXACTAMENTE lo que el skill otorga, least-privilege real (PRP 09).
   assert.deepEqual(eventsScout!.tools, [])
   assert.deepEqual(
     [...eventsScout!.resolvedToolIds!].sort(),
@@ -87,24 +77,15 @@ test('agents.example.json: el agente finance es least-privilege y ve el dinero d
   const finance = parseAgentsConfig(raw, daemonRoot, skillsDir, fallback).find((a) => a.id === 'finance')
   assert.ok(finance, 'debe existir el agente finance')
 
-  // Nada de tablero, calendario ni canvas: un agente que procesa estados de
-  // cuenta no tiene por qué poder mover una tarea.
   for (const forbidden of ['create_task', 'update_task', 'create_event', 'query_tasks', 'query_events']) {
     assert.ok(!finance!.resolvedToolIds!.includes(forbidden), `${forbidden} no debería estar en el set de finance`)
   }
-  // Y sí todo el pipeline + la escritura en el Cerebro.
   for (const needed of ['import_movements', 'fetch_finance_document', 'store_memory', 'Read']) {
     assert.ok(finance!.resolvedToolIds!.includes(needed), `falta ${needed}`)
   }
-  // Los dos skills se unen en la persona (guía de análisis + procedimiento de ingesta).
   assert.deepEqual([...finance!.skills!].sort(), ['finance-analyst', 'statement-ingestion'])
   assert.match(finance!.personaFragment, /Nunca inventes una cifra/)
   assert.match(finance!.personaFragment, /statement-ingestion/)
-  // Miembros nunca ven las finanzas de la familia. Ojo: el daemon NO conoce
-  // `visibleToRoles` — el filtro por rol es app-side (src/lib/agent-access.ts)
-  // y sólo existe para flotas en Supabase. Aquí se afirma sobre el JSON crudo,
-  // que es lo que documenta la fila a crear; una instalación que corra sólo con
-  // agents.json no tiene ese filtro.
   const entry = (raw.agents as { id: string; visibleToRoles?: string[] }[]).find((a) => a.id === 'finance')
   assert.deepEqual(entry!.visibleToRoles, ['owner', 'admin'])
 })
@@ -157,15 +138,31 @@ test('rechaza un shape que no cumple el schema (agents no es array)', () => {
   assert.throws(() => parseAgentsConfig({ agents: 'nope' }, daemonRoot, skillsDir, fallback), AgentRegistryError)
 })
 
-// parseFetchedFleet (PRP 13): flota vía Supabase — persona ya viene resuelta
-// como texto inline (nunca systemPromptFile), y NO es fail-fast sobre
-// cuántos default hay (una flota en vivo que un admin edita desde la UI
-// puede pasar por un momento transitorio sin uno, o con dos).
-
 test('parseFetchedFleet: persona inline, sin lectura de archivo', () => {
   const rows = [{ id: 'a', name: 'A', default: true, persona: 'Eres A.' }]
   const [agent] = parseFetchedFleet(rows, skillsDir, fallback)
   assert.equal(agent.personaFragment, 'Eres A.')
+})
+
+test('parseFetchedFleet: resuelven skills pasados en remoteSkills map', () => {
+  const remoteSkills = new Map<string, Skill>([
+    [
+      'db-custom-skill',
+      {
+        name: 'DB Custom Skill',
+        description: 'DB skill description',
+        category: 'test',
+        promptFragment: 'Prompt de skill en base de datos',
+        tools: ['custom_db_tool'],
+      },
+    ],
+  ])
+
+  const rows = [{ id: 'a', name: 'A', default: true, persona: 'Eres A.', tools: ['base_tool'], skills: ['db-custom-skill'] }]
+  const [agent] = parseFetchedFleet(rows, skillsDir, fallback, remoteSkills)
+  assert.ok(agent.resolvedToolIds!.includes('custom_db_tool'))
+  assert.ok(agent.resolvedToolIds!.includes('base_tool'))
+  assert.match(agent.personaFragment, /Prompt de skill en base de datos/)
 })
 
 test('parseFetchedFleet: filtra agentes inactivos (isActive: false)', () => {

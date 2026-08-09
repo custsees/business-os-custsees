@@ -40,11 +40,11 @@
 
 ### Implementation for User Story 1
 
-- [ ] T004 [P] [US1] Implement `remoteSkillSchema` and update `resolveSkills()` to check remote map before disk in `daemon/src/agent/skills.ts`
-- [ ] T005 [US1] Thread `remoteSkills` map parameter through `buildProfile()`, `parseAgentsConfig()`, and `parseFetchedFleet()` in `daemon/src/agent/registry-core.ts`
-- [ ] T006 [US1] Wire `fetchRemoteSkills()` into `initialLoad()` and `refresh()` cycles and expose `getSkillsMap()` getter in `daemon/src/agent/registry.ts`
-- [ ] T007 [P] [US1] Add unit test cases for `resolveSkills()` remote resolution and fallback in `daemon/test/skills.test.ts`
-- [ ] T008 [P] [US1] Add unit test cases for `registry-core` profile building with remote skills in `daemon/test/registry.test.ts`
+- [x] T004 [P] [US1] Implement `remoteSkillSchema` and update `resolveSkills()` to check remote map before disk in `daemon/src/agent/skills.ts`
+- [x] T005 [US1] Thread `remoteSkills` map parameter through `buildProfile()`, `parseAgentsConfig()`, and `parseFetchedFleet()` in `daemon/src/agent/registry-core.ts`
+- [x] T006 [US1] Wire `fetchRemoteSkills()` into `initialLoad()` and `refresh()` cycles and expose `getSkillsMap()` getter in `daemon/src/agent/registry.ts`
+- [x] T007 [P] [US1] Add unit test cases for `resolveSkills()` remote resolution and fallback in `daemon/test/skills.test.ts`
+- [x] T008 [P] [US1] Add unit test cases for `registry-core` profile building with remote skills in `daemon/test/registry.test.ts`
 
 **Checkpoint**: User Story 1 fully functional — custom skills can be fetched and equipped by agents dynamically.
 
