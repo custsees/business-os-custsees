@@ -74,8 +74,8 @@
 
 ### Implementation for User Story 3
 
-- [ ] T012 [P] [US3] Add `category` text input field to `src/features/cron/components/NewCronJobModal.tsx`
-- [ ] T013 [US3] Integrate `CatalogToolbar` for search and category chip filtering in `src/features/cron/components/CronJobList.tsx`
+- [x] T012 [P] [US3] Add `category` text input field to `src/features/cron/components/NewCronJobModal.tsx`
+- [x] T013 [US3] Integrate `CatalogToolbar` for search and category chip filtering in `src/features/cron/components/CronJobList.tsx`
 
 **Checkpoint**: User Story 3 functional — cron jobs can be categorized and filtered.
 

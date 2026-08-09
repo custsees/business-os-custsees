@@ -33,6 +33,7 @@ export function NewCronJobModal({ onCreate, onDone }: NewCronJobModalProps) {
   const [label, setLabel] = useState('')
   const [schedule, setSchedule] = useState('')
   const [prompt, setPrompt] = useState('')
+  const [category, setCategory] = useState('')
   const [agentId, setAgentId] = useState('')
   const [telegram, setTelegram] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -48,6 +49,7 @@ export function NewCronJobModal({ onCreate, onDone }: NewCronJobModalProps) {
       label,
       schedule,
       prompt,
+      category: category.trim() || undefined,
       agentId: agentId || undefined,
       telegram: telegram || undefined,
     })
@@ -84,15 +86,27 @@ export function NewCronJobModal({ onCreate, onDone }: NewCronJobModalProps) {
       }
     >
       <div className="space-y-3">
-        <div>
-          <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldLabel')}</label>
-          <input
-            type="text"
-            value={label}
-            onChange={(e) => setLabel(e.target.value)}
-            placeholder={t('fieldLabelPlaceholder')}
-            className="mt-1 w-full text-xs bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-          />
+        <div className="grid grid-cols-2 gap-2">
+          <div>
+            <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldLabel')}</label>
+            <input
+              type="text"
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+              placeholder={t('fieldLabelPlaceholder')}
+              className="mt-1 w-full text-xs bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+            />
+          </div>
+          <div>
+            <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldCategory')}</label>
+            <input
+              type="text"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              placeholder={t('fieldCategoryPlaceholder')}
+              className="mt-1 w-full text-xs bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+            />
+          </div>
         </div>
         <div>
           <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldSchedule')}</label>

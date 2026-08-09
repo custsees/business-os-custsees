@@ -28,27 +28,33 @@ export function CronJobList() {
   const q = params.get('q') ?? ''
   const status = params.get('status')
   const agentFilter = params.get('agent')
+  const categoryFilter = params.get('cat')
   const sort = params.get('sort') ?? 'name'
   const item = params.get('item')
   const isCreating = params.get('action') === 'new'
 
   const agentOptions = useMemo(() => agents.map((a) => ({ id: a.id, label: a.name })), [agents])
+  const categoryOptions = useMemo(() => {
+    const cats = Array.from(new Set(jobs.map((j) => j.category).filter((c): c is string => Boolean(c))))
+    return cats.map((c) => ({ id: c, label: c }))
+  }, [jobs])
 
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase()
     const list = jobs.filter((j) => {
       if (status && j.status !== status) return false
       if (agentFilter && (j.agentId ?? 'default') !== agentFilter) return false
+      if (categoryFilter && j.category !== categoryFilter) return false
       if (!needle) return true
       const label = j.label ?? cronLabel(j.id)
-      return `${label} ${j.id} ${j.prompt} ${j.schedule}`.toLowerCase().includes(needle)
+      return `${label} ${j.id} ${j.prompt} ${j.schedule} ${j.category ?? ''}`.toLowerCase().includes(needle)
     })
 
     if (sort === 'schedule') list.sort((a, b) => a.schedule.localeCompare(b.schedule))
     else if (sort === 'status') list.sort((a, b) => a.status.localeCompare(b.status))
     else list.sort((a, b) => (a.label ?? cronLabel(a.id)).localeCompare(b.label ?? cronLabel(b.id)))
     return list
-  }, [jobs, q, status, agentFilter, sort])
+  }, [jobs, q, status, agentFilter, categoryFilter, sort])
 
   const openJob = item ? jobs.find((j) => j.id === item) : undefined
 
@@ -180,6 +186,16 @@ export function CronJobList() {
                 value: status,
                 onChange: (v) => setParams({ status: v }),
               },
+              ...(categoryOptions.length > 0
+                ? [
+                    {
+                      id: 'cat',
+                      options: categoryOptions,
+                      value: categoryFilter,
+                      onChange: (v: string | null) => setParams({ cat: v }),
+                    },
+                  ]
+                : []),
               ...(agentOptions.length > 0
                 ? [
                     {
