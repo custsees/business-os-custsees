@@ -74,10 +74,10 @@
 
 ### Implementation for User Story 3
 
-- [ ] T012 [P] [US3] Add `skillSource()` helper and update `listSkillNames()` to combine disk and remote sources in `daemon/src/agent/skills.ts`
-- [ ] T013 [US3] Update `GET /agents/config` capabilities endpoint to expose combined disk ∪ database skills in `daemon/src/http/routes/agents.ts`
-- [ ] T014 [US3] Remove `SHIPPED_SKILLS` hardcoded Set and update `buildSkills()` to iterate both sources in `daemon/src/deck/inventory.ts`
-- [ ] T015 [P] [US3] Add missing `name`, `description`, and `category` manifest attributes in `daemon/skills/autonomy-map/skill.json`
+- [x] T012 [P] [US3] Add `skillSource()` helper and update `listSkillNames()` to combine disk and remote sources in `daemon/src/agent/skills.ts`
+- [x] T013 [US3] Update `GET /agents/config` capabilities endpoint to expose combined disk ∪ database skills in `daemon/src/http/routes/agents.ts`
+- [x] T014 [US3] Remove `SHIPPED_SKILLS` hardcoded Set and update `buildSkills()` to iterate both sources in `daemon/src/deck/inventory.ts`
+- [x] T015 [P] [US3] Add missing `name`, `description`, and `category` manifest attributes in `daemon/skills/autonomy-map/skill.json`
 
 **Checkpoint**: All user stories complete — full capabilities inventory integrity restored.
 

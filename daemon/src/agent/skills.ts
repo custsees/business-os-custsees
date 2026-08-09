@@ -116,11 +116,24 @@ export function resolveSkills(
   return { promptFragment, tools }
 }
 
-/** Nombres de skills disponibles (subcarpetas de skillsDir) — catálogo para el editor de agentes (PRP 10). */
-export function listSkillNames(skillsDir: string): string[] {
-  if (!fs.existsSync(skillsDir)) return []
-  return fs
-    .readdirSync(skillsDir, { withFileTypes: true })
-    .filter((d) => d.isDirectory())
-    .map((d) => d.name)
+/** Determina si un skill es 'shipped' (disco) o 'custom' (base de datos). */
+export function skillSource(
+  name: string,
+  skillsDir: string,
+  remoteSkills?: Map<string, Skill>
+): 'shipped' | 'custom' {
+  if (remoteSkills?.has(name)) return 'custom'
+  return 'shipped'
+}
+
+/** Nombres de skills disponibles (subcarpetas de disco ∪ base de datos). */
+export function listSkillNames(skillsDir: string, remoteSkills?: Map<string, Skill>): string[] {
+  const diskNames = fs.existsSync(skillsDir)
+    ? fs
+        .readdirSync(skillsDir, { withFileTypes: true })
+        .filter((d) => d.isDirectory())
+        .map((d) => d.name)
+    : []
+  const remoteNames = remoteSkills ? Array.from(remoteSkills.keys()) : []
+  return [...new Set([...diskNames, ...remoteNames])]
 }

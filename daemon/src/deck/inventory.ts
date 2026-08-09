@@ -2,7 +2,7 @@ import path from 'node:path'
 import { config } from '../config.js'
 import { log } from '../log.js'
 import { registry } from '../agent/registry.js'
-import { loadSkill, listSkillNames, SkillError } from '../agent/skills.js'
+import { loadSkill, listSkillNames, skillSource, SkillError } from '../agent/skills.js'
 import { qualifyToolId } from '../agent/tools/index.js'
 import { scheduler } from '../scheduler/scheduler.js'
 import { cronState } from '../scheduler/state.js'
@@ -22,13 +22,6 @@ import type {
  * skills + agentes (registry) + crons (scheduler) + sesiones y uso de tools
  * (transcripts SDK). Todo computado, nada persistido salvo la caché de scan.
  */
-
-/**
- * Skills que vienen committeadas en el repo (daemon/skills/ es código de
- * producto — ver docs/MULTI-DEPLOYMENT.md). Todo lo demás en el skillsDir es
- * "custom" de esta instalación. Actualizar al committear un skill nuevo.
- */
-const SHIPPED_SKILLS = new Set(['finance-analyst', 'local-events-scout', 'autonomy-map'])
 
 const RESULT_PREVIEW_CHARS = 280
 const RESULT_FULL_CHARS = 4000
@@ -106,11 +99,17 @@ function buildToolUsage(
 function buildSkills(agents: DeckAgentInfo[], toolUsage: DeckToolUsage[]): DeckSkillInfo[] {
   const usageByTool = new Map(toolUsage.map((u) => [u.tool, u] as const))
   const dir = skillsDir()
+  const remoteSkills = registry.getSkillsMap()
   const out: DeckSkillInfo[] = []
-  for (const name of listSkillNames(dir)) {
+
+  for (const name of listSkillNames(dir, remoteSkills)) {
     let skill
     try {
-      skill = loadSkill(dir, name)
+      if (remoteSkills.has(name)) {
+        skill = remoteSkills.get(name)!
+      } else {
+        skill = loadSkill(dir, name)
+      }
     } catch (err) {
       // Un skill roto no debe tumbar el inventario — se reporta como entrada mínima.
       const issues = err instanceof SkillError ? err.issues.join('; ') : String(err)
@@ -121,7 +120,7 @@ function buildSkills(agents: DeckAgentInfo[], toolUsage: DeckToolUsage[]): DeckS
         category: 'general',
         tools: [],
         prompt: '',
-        source: SHIPPED_SKILLS.has(name) ? 'shipped' : 'custom',
+        source: skillSource(name, dir, remoteSkills),
         usedByAgents: [],
         invocations: 0,
         lastInvokedAt: null,
@@ -129,8 +128,6 @@ function buildSkills(agents: DeckAgentInfo[], toolUsage: DeckToolUsage[]): DeckS
       continue
     }
     const usedByAgents = agents.filter((a) => a.skills.includes(name)).map((a) => a.id)
-    // Invocaciones: usos de las tools que este skill otorga, atribuidos SOLO a
-    // los agentes que lo tienen equipado (ver types.ts sobre la aproximación).
     let invocations = 0
     let lastInvokedAt: string | null = null
     for (const bare of skill.tools) {
@@ -149,7 +146,7 @@ function buildSkills(agents: DeckAgentInfo[], toolUsage: DeckToolUsage[]): DeckS
       category: skill.category ?? 'general',
       tools: skill.tools,
       prompt: skill.promptFragment,
-      source: SHIPPED_SKILLS.has(name) ? 'shipped' : 'custom',
+      source: skillSource(name, dir, remoteSkills),
       usedByAgents,
       invocations,
       lastInvokedAt,
