@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { isOwnerOrAdmin } from '@/lib/role-auth'
 import { forwardToDaemon } from '@/lib/daemon-proxy'
 import { createServiceClient } from '@/lib/supabase/service'
+import { ensureDefaultFleetSeeded } from '@/lib/agent-fleet-seed'
 import { fetchToolAllowlist, invalidDelegateTargets, unknownBlueprints, unknownTools } from '@/lib/agent-fleet-validation'
 import { buildCatalog } from '@/features/autonomy/data'
 
@@ -22,13 +23,7 @@ export async function GET() {
   }
 
   const supabase = createServiceClient()
-  const { data: rows, error } = await supabase
-    .from('agent_fleet_config')
-    .select('id, name, description, persona, model, effort, category, is_default, is_active, tools, skills, can_delegate_to, visible_to_roles, avatar, color, mode, blueprint_ids')
-    .order('created_at', { ascending: true })
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
-  }
+  const rows = await ensureDefaultFleetSeeded(supabase)
 
   const configRes = await forwardToDaemon('/agents/config', { method: 'GET' })
   const configData = await configRes.json().catch(() => null) as {

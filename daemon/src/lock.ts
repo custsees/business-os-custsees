@@ -68,7 +68,14 @@ function readLock(lockPath: string): LockInfo | null {
 function writeLock(lockPath: string, info: LockInfo): void {
   const tmp = `${lockPath}.${process.pid}.tmp`
   fs.writeFileSync(tmp, JSON.stringify(info, null, 2), 'utf8')
-  fs.renameSync(tmp, lockPath) // rename atómico en el mismo filesystem
+  try {
+    fs.renameSync(tmp, lockPath)
+  } catch {
+    fs.copyFileSync(tmp, lockPath)
+    try {
+      fs.rmSync(tmp, { force: true })
+    } catch {}
+  }
 }
 
 /**
