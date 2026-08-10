@@ -26,6 +26,7 @@ const patchAgentSchema = z.object({
   /** `null` explicitly clears back to the derived fallback; omit to leave unchanged. */
   avatar: z.string().max(8).nullable().optional(),
   color: z.string().max(32).nullable().optional(),
+  category: z.string().nullable().optional(),
   /** `null` explicitly means "runs in every mode" (the carry-over rule in
    * 20260804010000_agent_fleet_mode.sql); omit to leave unchanged. */
   mode: z.enum(['business', 'family']).nullable().optional(),
@@ -113,6 +114,7 @@ export async function PATCH(
   if ('color' in parsed.data) updates.color = parsed.data.color
   // `in` rather than `!== undefined`: an explicit null must reach the column
   // to clear a mode back to "every mode", same as avatar/color above.
+  if ('category' in parsed.data) updates.category = parsed.data.category
   if ('mode' in parsed.data) updates.mode = parsed.data.mode
   if ('blueprintIds' in parsed.data) updates.blueprint_ids = parsed.data.blueprintIds
 

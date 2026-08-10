@@ -79,7 +79,8 @@ src/
                       newest curated one the API recognizes), skills (skill
                       bundles), delegation-context (AsyncLocalStorage chain
                       guard), turn-registry, questions, commands, system-prompt,
-                      tools/* (incl. delegate_to_agent, autonomy tools),
+                      tools/* (incl. delegate_to_agent, autonomy tools, skills-admin
+                      create_skill, cron-admin create_cron),
                       rate-limit-store.ts (last SDK rate_limit_event, PRP 27),
                       usage-probe(-core).ts (cached 5-min probe of the SDK's
                       experimental usage/rate-limit endpoint),

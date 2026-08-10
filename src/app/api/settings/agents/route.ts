@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { isOwnerOrAdmin } from '@/lib/role-auth'
 import { forwardToDaemon } from '@/lib/daemon-proxy'
 import { createServiceClient } from '@/lib/supabase/service'
+import { ensureDefaultFleetSeeded } from '@/lib/agent-fleet-seed'
 import { fetchToolAllowlist, invalidDelegateTargets, unknownBlueprints, unknownTools } from '@/lib/agent-fleet-validation'
 import { buildCatalog } from '@/features/autonomy/data'
 
@@ -22,13 +23,7 @@ export async function GET() {
   }
 
   const supabase = createServiceClient()
-  const { data: rows, error } = await supabase
-    .from('agent_fleet_config')
-    .select('id, name, description, persona, model, effort, is_default, is_active, tools, skills, can_delegate_to, visible_to_roles, avatar, color, mode, blueprint_ids')
-    .order('created_at', { ascending: true })
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
-  }
+  const rows = await ensureDefaultFleetSeeded(supabase)
 
   const configRes = await forwardToDaemon('/agents/config', { method: 'GET' })
   const configData = await configRes.json().catch(() => null) as {
@@ -47,6 +42,7 @@ export async function GET() {
     persona: (row.persona as string | null) ?? '',
     model: (row.model as string | null) ?? '',
     effort: (row.effort as string | null) ?? '',
+    category: (row.category as string | null) ?? undefined,
     default: row.is_default as boolean,
     isActive: row.is_active as boolean,
     tools: (row.tools as string[] | null) ?? null,
@@ -97,6 +93,7 @@ const createAgentSchema = z.object({
   visibleToRoles: z.array(z.enum(['owner', 'admin', 'member'])).optional(),
   avatar: z.string().max(8).optional(),
   color: z.string().max(32).optional(),
+  category: z.string().nullable().optional(),
   /** Autonomy mode this agent belongs to. Omitted/null = every mode — see
    * 20260804010000_agent_fleet_mode.sql's carry-over rule. */
   mode: z.enum(['business', 'family']).nullable().optional(),
@@ -149,6 +146,7 @@ export async function POST(request: Request) {
     persona: parsed.data.persona ?? '',
     model: parsed.data.model,
     effort: parsed.data.effort,
+    category: parsed.data.category ?? null,
     tools: parsed.data.tools ?? null,
     skills: parsed.data.skills ?? null,
     can_delegate_to: parsed.data.canDelegateTo ?? [],

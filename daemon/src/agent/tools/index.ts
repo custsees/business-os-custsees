@@ -18,6 +18,8 @@ import { queryLocalEventSourcesTool, storeLocalEventsTool } from './local-events
 import { searchHistoryTool } from './recall.js'
 import { storeMemoryTool } from './memory.js'
 import { queryJobsTool, updateJobStatusTool, linkJobTool, queryBlueprintsTool } from './autonomy.js'
+import { createSkillTool } from './skills-admin.js'
+import { createCronTool } from './cron-admin.js'
 
 /**
  * Servidor MCP in-process 'business-os'. Cada herramienta business-os es una
@@ -70,6 +72,8 @@ export function createBusinessOsServer() {
       updateJobStatusTool,
       linkJobTool,
       queryBlueprintsTool,
+      createSkillTool,
+      createCronTool,
     ],
   })
 }
@@ -88,6 +92,24 @@ export const BUSINESS_OS_TOOL_IDS = [
   'search_history',
   'store_memory',
   'query_jobs', 'update_job_status', 'link_job', 'query_blueprints',
+  'create_skill', 'create_cron',
+]
+
+export interface ToolCategory {
+  id: string
+  label: string
+  tools: string[]
+}
+
+export const TOOL_CATEGORIES: ToolCategory[] = [
+  { id: 'tasks', label: 'tasks', tools: ['create_task', 'update_task', 'query_tasks', 'create_project', 'query_projects', 'update_project'] },
+  { id: 'calendar', label: 'calendar', tools: ['query_events', 'create_event'] },
+  { id: 'finance', label: 'finance', tools: ['add_movement', 'query_finances', 'add_snapshot', 'add_recurring', 'list_finance_documents', 'read_finance_document', 'fetch_finance_document', 'update_finance_document', 'import_movements', 'release_stale_finance_documents', 'query_finance_signals', 'create_finance_account'] },
+  { id: 'notify', label: 'notify', tools: ['notify_owner'] },
+  { id: 'local-events', label: 'localEvents', tools: ['query_local_event_sources', 'store_local_events'] },
+  { id: 'memory', label: 'memory', tools: ['search_history', 'store_memory'] },
+  { id: 'autonomy', label: 'autonomy', tools: ['query_jobs', 'update_job_status', 'link_job', 'query_blueprints'] },
+  { id: 'fleet-admin', label: 'fleetAdmin', tools: ['create_skill', 'create_cron'] },
 ]
 
 // Nombres MCP totalmente cualificados para la allowlist (mcp__<server>__<tool>).

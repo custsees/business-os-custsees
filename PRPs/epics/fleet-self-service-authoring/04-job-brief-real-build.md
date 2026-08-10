@@ -1,7 +1,7 @@
 # PRP 04: Job Brief → Real Build (Option 3, Reframed)
 
 > **Epic:** Fleet Self-Service Authoring (`fleet-self-service-authoring`)
-> **Status:** Proposed, not started.
+> **Status:** Completed & Verified.
 > **Dependencies:** PRPs 01–03 of this epic (the tools this PRP's brief text
 > references must exist and be callable). **`epics/autonomy-build-job-handoff/`
 > (all 3 sub-PRPs) must ship first** — see "Why this depends on a whole

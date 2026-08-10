@@ -54,6 +54,16 @@ describe('buildJobBrief', () => {
     expect(buildJobBrief(job, 'en')).toContain(`Autonomy job: ${job.name}`)
     expect(buildJobBrief(jobEs, 'es')).toContain(`Autonomy job: ${jobEs.name}`)
   })
+
+  it('instructs the agent to check for create_skill, create_cron, and call link_job in both locales', () => {
+    for (const locale of ['es', 'en'] as const) {
+      const job = catalog.getJobs(locale, { presentation: 'staged' })[0]
+      const brief = buildJobBrief(job, locale)
+      expect(brief).toContain('create_skill')
+      expect(brief).toContain('create_cron')
+      expect(brief).toContain('link_job')
+    }
+  })
 })
 
 describe('buildJobBrief — re-brief guard', () => {

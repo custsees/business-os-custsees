@@ -6,6 +6,7 @@ import webpush from 'web-push'
 import { z } from 'zod'
 import type { JobFilter } from '@/features/autonomy/data'
 import { getActiveCatalog } from '@/features/autonomy/data/server'
+import { fetchToolAllowlist, unknownTools } from '@/lib/agent-fleet-validation'
 
 // ---------------------------------------------------------------------------
 // VAPID (lazy init for push notifications)
@@ -141,6 +142,16 @@ const queryBlueprintsSchema = baseSchema.extend({
   department: z.string().optional(),
 })
 
+const createSkillSchema = baseSchema.extend({
+  action: z.literal('create_skill'),
+  id: z.string().min(1).regex(/^[a-z0-9-]+$/),
+  name: z.string().min(1),
+  description: z.string().optional(),
+  category: z.string().optional(),
+  tools: z.array(z.string()).optional().default([]),
+  prompt: z.string().min(1),
+})
+
 const actionSchema = z.discriminatedUnion('action', [
   createTaskSchema,
   updateTaskSchema,
@@ -156,6 +167,7 @@ const actionSchema = z.discriminatedUnion('action', [
   updateJobStatusSchema,
   linkJobSchema,
   queryBlueprintsSchema,
+  createSkillSchema,
 ])
 
 type ActionPayload = z.infer<typeof actionSchema>
@@ -762,6 +774,43 @@ async function handleLinkJob(
   return { state: body.state }
 }
 
+async function handleCreateSkill(
+  supabase: ReturnType<typeof createServiceClient>,
+  payload: z.infer<typeof createSkillSchema>,
+) {
+  const { data: existing } = await supabase
+    .from('daemon_skills')
+    .select('id')
+    .eq('id', payload.id)
+    .maybeSingle()
+
+  if (existing) {
+    return { error: `Skill with ID '${payload.id}' already exists` }
+  }
+
+  const allowlist = await fetchToolAllowlist()
+  const badTools = unknownTools(payload.tools, allowlist)
+  if (badTools.length > 0) {
+    return { error: `tools desconocidas: ${badTools.join(', ')}` }
+  }
+
+  const { error } = await supabase.from('daemon_skills').insert({
+    id: payload.id,
+    name: payload.name,
+    description: payload.description ?? null,
+    category: payload.category ?? null,
+    tools: payload.tools,
+    prompt: payload.prompt,
+    is_active: true,
+  })
+
+  if (error) {
+    return { error: error.message }
+  }
+
+  return { ok: true, id: payload.id }
+}
+
 // ---------------------------------------------------------------------------
 // POST handler
 // ---------------------------------------------------------------------------
@@ -840,6 +889,9 @@ export async function POST(request: Request) {
         break
       case 'query_blueprints':
         result = await handleQueryBlueprints(supabase, payload)
+        break
+      case 'create_skill':
+        result = await handleCreateSkill(supabase, payload)
         break
     }
 
