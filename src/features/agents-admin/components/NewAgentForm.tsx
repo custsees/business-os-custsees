@@ -254,7 +254,7 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
                 type="text"
                 value={toolQuery}
                 onChange={(e) => setToolQuery(e.target.value)}
-                placeholder={t('searchToolsPlaceholder')}
+                placeholder={t.has('searchToolsPlaceholder') ? t('searchToolsPlaceholder') : 'Buscar tools por nombre...'}
                 className="w-full text-[11px] pl-7 pr-2.5 py-1 bg-card/80 border border-border-subtle rounded-md text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
               />
             </div>
@@ -313,7 +313,7 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
               type="text"
               value={skillQuery}
               onChange={(e) => setSkillQuery(e.target.value)}
-              placeholder={t('searchSkillsPlaceholder')}
+              placeholder={t.has('searchSkillsPlaceholder') ? t('searchSkillsPlaceholder') : 'Buscar skills por nombre...'}
               className="w-full text-[11px] pl-7 pr-2.5 py-1 bg-card/80 border border-border-subtle rounded-md text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
             />
           </div>
