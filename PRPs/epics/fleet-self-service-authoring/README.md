@@ -12,10 +12,19 @@
 > **Prerequisites:** PRP 04 only depends on `epics/autonomy-build-job-handoff/`
 > (all 3 sub-PRPs) having shipped first — see that PRP's own header. PRPs
 > 01–03 and 05 have no dependency on it and can ship in any order relative
-> to it. **PRP 06 was a design/decision document; approved 2026-08-08** —
-> its recommended defaults (URL-embedded-auth webhooks only, owner/admin
-> UI-only, no chat-tool creation path) are now locked decisions and it is
-> implementation-ready, same bar as 01–05.
+> to it. **PRP 06 was product-revised and re-approved 2026-08-09 after a
+> cross-app audit.** It keeps the safe URL-auth webhook primitive but no
+> longer exposes a technical custom-tool form: Capabilities → Integrations
+> now owns a Connection → Action draft/test/review/activate flow, with
+> app-side encrypted secret execution, explicit per-agent grants, and
+> reflection through Skills, Build this job, Autonomy evidence, Guide, and
+> Deck. A post-plan consistency analysis was approved and incorporated the same
+> day: cached schemas are discovery-only, runtime actor context is explicit
+> (app user / allowlisted Telegram channel / cron system), Deck Recall receives
+> no Action tools, recognized secrets are rejected from public metadata, the
+> existing daemon scheduler store is a narrow constitutional exception, and
+> percentage-based usability claims require a real 20-person protocol. There is
+> still no chat-tool creation path.
 > **Out of scope:** anything not explicitly decided below — see "Deliberately
 > out of scope."
 
@@ -235,16 +244,17 @@ Letting a non-technical user (or a chat agent) inject that kind of handler
 code would functionally be arbitrary code execution — the exact class of
 risk `ALLOW_CODING_TOOLS` gates today, which this repo just finished
 hardening the same day this epic was scoped (see "Live incident" above).
-**PRP 06 proposes the correct, safer primitive instead**: a tool whose
-"handler" is data, not code — a URL, an HTTP method, a header/auth template,
-and a body template, executed generically by one shared handler function
-using `daemon/src/security.ts`'s already-existing `validateUrl()` anti-SSRF
-check (built for exactly this kind of "the daemon fetches a URL a user
-doesn't fully control" concern, currently used for attachment image
-downloads in `engine.ts`). This is deliberately scoped smaller than "connect
-a real external MCP server" (the dormant, unbuilt `mcpServers[]` field on
-skills, and `McpTab.tsx`'s "coming soon" placeholder) — see PRP 06 for the
-full reasoning; its locked decisions are confirmed as of 2026-08-08.
+**PRP 06 proposes the correct, safer primitive instead**: a declarative
+webhook Action, not code. Its public model-facing name/schema is loaded by
+the daemon, but its fixed secret endpoint stays AES-GCM encrypted in the app
+and execution goes back through a gateway-token app route — the same thin-
+daemon/app-owned-effect boundary every built-in business-os tool already
+uses. The customer sees Connection → Action, chooses a provider recipe,
+tests an inactive draft, reviews who can use it, and activates explicitly;
+method/JSON/MCP details stay under Advanced. This is deliberately smaller
+than "connect a real external MCP server" (the dormant `mcpServers[]` field
+and `McpTab.tsx` placeholder) — see PRP 06's 2026-08-09 rewrite for the full
+security, lifecycle, and cross-product reasoning.
 
 ### The naming collision this epic must not reintroduce
 
@@ -299,7 +309,7 @@ autonomy board's "Build this job" flow):
 | 6 | Should `create_skill`/`create_cron` support update/delete too? | **Not in this epic.** The user's ask was specifically about *creating* things conversationally; editing/deleting already has a working UI path (Agents tab, Automations tab, and PRP 02's new Skills tab). Filed under "deliberately out of scope" below. |
 | 7 | Shared field name for the new agent/cron category, matching skills'? | **`category`**, everywhere — same name skills already use, so `CatalogToolbar`'s filter groups and any shared "group by category" logic work identically across all three tabs with zero per-type special-casing. |
 | 8 | Fixed enum or free-text for `category`? | **Free-text, same as skills today** — a fixed enum would need product to pre-decide every possible topic across three very different resource types up front, and skills already proved free-text plus "group by whatever values actually exist" works fine at small scale. Revisit only if real installations end up with messy, near-duplicate category names in practice. |
-| 9 | Can a chat agent create a custom tool the way it can create a skill or cron (PRP 03's pattern)? | **No — UI-only, owner/admin, no `create_custom_tool` MCP tool in this epic.** A custom tool is a standing, reusable configuration for the daemon to make outbound authenticated HTTP calls on a schedule or on request — letting an LLM define one from a conversational description (rather than a human filling a structured form and reviewing the exact URL/headers/body template) is a meaningfully larger trust step than creating a skill (which can only ever compose *already-vetted* tools) or a cron (which can only ever run an *existing* agent on a schedule). PRP 06 is UI-first; a chat tool for this is explicitly deferred, not ruled out forever. |
+| 9 | Can a chat agent create a custom Action the way it can create a skill or cron (PRP 03's pattern)? | **No mutation and no secret in chat.** An agent may identify the missing external capability and link the owner/admin to a prefilled, non-secret Connection setup under Capabilities → Integrations. The Action begins inactive; the human supplies the write-only endpoint, tests the current definition, reviews data/destination/agent/schedule, and activates. No `create_custom_tool`/`create_action` MCP tool ships. |
 
 ## Scope
 
@@ -310,17 +320,16 @@ autonomy board's "Build this job" flow):
 | Daemon tools | `create_skill` + `create_cron` MCP tools, `NewCronJobModal.tsx` gains agent+Telegram fields, `AGENTS.md` operator table updated | [03](03-chat-native-creation-tools.md) |
 | Autonomy integration | `buildJobBrief()` extended to route a job's brief through the new tools + `link_job`, once `autonomy-build-job-handoff` ships | [04](04-job-brief-real-build.md) |
 | Organization | Static tool-category grouping for the tools picker, `category` field on agents + crons, `CatalogToolbar` reused on Agents/Automations tabs, `NewAgentForm`'s pickers reorganized (grouped + searchable) | [05](05-topic-organization-and-picker-ux.md) |
-| Custom tools | User-defined webhook-style tools, distinct from skills — URL-embedded auth only (v1, approved 2026-08-08), owner/admin UI-only | [06](06-custom-tool-creation-feasibility.md) |
+| Connections + Actions | Recipe-led webhook Actions under Integrations; encrypted write-only URL auth, inactive draft/test/review/activate, explicit agent/Skill grants, optional Cron/job assembly, Guide/Deck/Autonomy reflection | [06](06-custom-tool-creation-feasibility.md) |
 
 ## Sequencing
 
 **01 → 02 and 01 → 03 (02 and 03 can run in parallel once 01 lands) → 05
 once 01–03 have settled their file surfaces → 04 last (needs
-`autonomy-build-job-handoff` too). 06 is approved and implementation-ready;
-independent of 01–05's file surfaces, so it can land at any point in the
-sequence — written last here only because it should mirror 01's
-validation/reload/dynamic-import patterns, which is easiest once those
-exist to copy from.**
+`autonomy-build-job-handoff` too). PRP 06 is revised/approved and
+implementation-ready, but now deliberately lands after 01–05 because it
+extends their dynamic Skills, creation tools, Build handoff, categorized
+pickers, and shared scheduling surfaces across the product.**
 
 1. **[01-skills-supabase-backbone.md](01-skills-supabase-backbone.md)** — the
    data model and daemon-side read path everything else depends on.
@@ -343,8 +352,9 @@ exist to copy from.**
    must actually work). The last thing to land in the original three-option
    scope.
 6. **[06-custom-tool-creation-feasibility.md](06-custom-tool-creation-feasibility.md)** —
-   approved 2026-08-08, implementation-ready; independent of everything
-   else here and can ship at any point in the sequence.
+   revised/approved 2026-08-09 and implemented last. Its own ten-phase
+   sequence covers security/data first, then runtime, UX, composition,
+   Autonomy, Guide, Deck, and docs.
 
 ## Implementation workflow (every PRP in this epic, no exceptions)
 
@@ -419,8 +429,9 @@ does not match what actually happens now.
   9's reasoning) — PRP 06's webhook-tool primitive is the only shape this
   epic proposes for user-defined tools.
 - A fixed/enum category taxonomy (decision 8) — free-text only.
-- `create_custom_tool` as a chat-callable MCP tool (decision 9) — UI-only
-  in this epic.
+- `create_custom_tool`/`create_action` as a chat-callable MCP mutation
+  (decision 9). Chat may hand off non-secret intent to the owner/admin UI;
+  it never receives a webhook URL or performs Test/Activate.
 
 ## Verification & acceptance criteria (whole epic)
 
@@ -458,10 +469,19 @@ does not match what actually happens now.
       reimplemented, in a diff review
 - [ ] `McpTab.tsx`'s internal-tool count is derived, not hardcoded — grep
       confirms no literal tool count remains in that file
-- [ ] A custom tool created via PRP 06 becomes a real, individually-named,
-      individually-described MCP tool an unrestricted agent can call, with
-      no daemon restart; a `url_template` `validateUrl()` would block is
-      rejected at creation time, not just at call time
+- [ ] A Connection created via PRP 06 exposes one real, individually named
+      Action as an MCP tool with no daemon restart, but only to agents granted
+      it directly or through a Skill — `tools: null` does not silently grant
+      custom external side effects
+- [ ] Its endpoint is encrypted/write-only in the app and never reaches chat,
+      daemon config/cache, Deck, transcripts, logs, errors, or browser reads;
+      app-owned execution enforces current grants, hardened public-network
+      validation, safe redirects, timeout, streaming response cap, dedupe,
+      and a default rate limit
+- [ ] Capabilities → Integrations, Agent/Skill pickers, Build this job,
+      Autonomy evidence, Guide concepts/tour, Deck inventory/map/usage,
+      Credentials, MCP copy, bilingual catalogs, and deployment docs all use
+      the same Connection → Action model defined by PRP 06
 
 ## What this epic cannot verify from this environment
 

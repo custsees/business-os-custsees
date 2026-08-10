@@ -58,6 +58,10 @@ export function CoverageView() {
       const c = overview.inventory!.crons.find(x => x.id === state.linkedRef)
       return c && c.lastStatus === 'error'
     }
+    if (state.linkedKind === 'tool') {
+      const action = overview.inventory!.customActions?.find(x => x.id === state.linkedRef)
+      return action !== undefined && !action.isActive
+    }
     return false
   }).map(s => {
     const job = allJobs.find(j => j.id === s.jobId)

@@ -4,6 +4,16 @@ The product is two services — the **app** (Next.js dashboard) and the **daemon
 (the agent "brain") — plus a managed **Supabase** project per client. `docker
 compose` brings up app + daemon together; Supabase stays in the cloud.
 
+## Connected Actions key
+
+Before deploying Connected Actions, generate a per-installation
+`CUSTOM_ACTIONS_ENCRYPTION_KEY` with `openssl rand -base64 32` and add it only
+to the app environment. Keep an encrypted offline backup alongside the other
+installation secrets. The daemon must not receive this key: it can discover
+safe Action definitions but the app alone decrypts and executes Connections.
+Loss of the key means existing Connections must be re-entered; do not reuse a
+key across customer installations.
+
 ## Fast path (a clean Linux VPS, from zero)
 
 ```bash

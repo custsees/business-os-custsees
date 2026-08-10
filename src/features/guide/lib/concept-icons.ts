@@ -1,4 +1,4 @@
-import { Building2, Briefcase, ClipboardList, Bot, Hammer, FolderKanban, SquareCheck, Link2, Radio, type LucideIcon } from 'lucide-react'
+import { Building2, Briefcase, ClipboardList, Bot, Hammer, FolderKanban, SquareCheck, Link2, Radio, KeyRound, Zap, type LucideIcon } from 'lucide-react'
 import type { ConceptId } from '../data/concepts'
 
 export const CONCEPT_ICONS: Record<ConceptId, LucideIcon> = {
@@ -6,6 +6,9 @@ export const CONCEPT_ICONS: Record<ConceptId, LucideIcon> = {
   job: Briefcase,
   blueprint: ClipboardList,
   agent: Bot,
+  skill: Zap,
+  connection: KeyRound,
+  action: Zap,
   build: Hammer,
   project: FolderKanban,
   task: SquareCheck,

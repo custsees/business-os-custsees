@@ -2,13 +2,13 @@
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Loader2, Search } from 'lucide-react'
-import type { AgentCapabilities, AgentOption, AgentCreatePayload } from '../hooks/useAgentFleet'
+import type { AgentCapabilities, AgentOption, AgentCreatePayload, MutationOutcome } from '../hooks/useAgentFleet'
 import { blueprintOptionsForMode } from '../hooks/useAgentFleet'
 import { Modal } from '@/shared/components/Modal'
 import { useToast } from '@/shared/components/toast'
 import { AgentAvatar } from '@/shared/components/AgentAvatar'
+import { ConnectedActionsPicker } from '@/features/custom-actions/components'
 
-type MutationOutcome = { ok: true } | { ok: false; error: string }
 type Role = 'owner' | 'admin' | 'member'
 
 interface NewAgentFormProps {
@@ -31,9 +31,12 @@ const emptyForm = (defaultModel: string, defaultEffort: string) => ({
   model: defaultModel,
   effort: defaultEffort,
   category: '',
-  unrestricted: true,
+  // A new agent starts with only the capabilities provided by its selected
+  // skills. Broad or one-off system access is an intentional advanced choice.
+  unrestricted: false,
   tools: [] as string[],
   skills: [] as string[],
+  customActionIds: [] as string[],
   blueprintIds: [] as string[],
   canDelegateTo: [] as string[],
   visibleToRoles: ['owner', 'admin'] as Role[],
@@ -66,6 +69,7 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
       category: form.category.trim() || undefined,
       tools: form.unrestricted ? null : form.tools,
       skills: form.skills.length > 0 ? form.skills : null,
+      customActionIds: form.customActionIds.length > 0 ? form.customActionIds : null,
       blueprintIds: form.blueprintIds.length > 0 ? form.blueprintIds : null,
       canDelegateTo: form.canDelegateTo,
       visibleToRoles: form.visibleToRoles,
@@ -78,6 +82,7 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
       return
     }
     toast.success(t('toastSaved'))
+    if (result.reloadPending) toast.error(t('toastReloadPending'))
     onDone()
   }
 
@@ -237,76 +242,12 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
         />
       </div>
 
-      <div>
-        <label className="flex items-center gap-2 text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">
-          <input
-            type="checkbox"
-            checked={form.unrestricted}
-            onChange={(e) => setForm((f) => ({ ...f, unrestricted: e.target.checked }))}
-          />
-          {t('fieldUnrestricted')}
-        </label>
-        {!form.unrestricted && (
-          <div className="mt-2 space-y-2 border border-border-subtle/50 rounded-lg p-2 bg-card/30">
-            <div className="relative">
-              <Search size={12} className="absolute left-2.5 top-2 text-muted" />
-              <input
-                type="text"
-                value={toolQuery}
-                onChange={(e) => setToolQuery(e.target.value)}
-                placeholder={t.has('searchToolsPlaceholder') ? t('searchToolsPlaceholder') : 'Buscar tools por nombre...'}
-                className="w-full text-[11px] pl-7 pr-2.5 py-1 bg-card/80 border border-border-subtle rounded-md text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
-              />
-            </div>
-            <div className="max-h-40 overflow-y-auto space-y-3 pr-1">
-              {toolCategories.length > 0 ? (
-                toolCategories.map((cat) => {
-                  const catTools = cat.tools.filter((t) => filteredTools.includes(t))
-                  if (catTools.length === 0) return null
-                  return (
-                    <div key={cat.id}>
-                      <span className="text-[9.5px] font-semibold text-primary/80 uppercase tracking-wider block mb-1">
-                        {t.has(`toolCategories.${cat.id}`) ? t(`toolCategories.${cat.id}`) : cat.label}
-                      </span>
-                      <div className="grid grid-cols-2 gap-1">
-                        {catTools.map((tool) => (
-                          <label key={tool} className="flex items-center gap-1.5 text-[11px] text-foreground/75 cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={form.tools.includes(tool)}
-                              onChange={() => setForm((f) => ({ ...f, tools: toggleInArray(f.tools, tool) }))}
-                            />
-                            <span className="truncate">{tool}</span>
-                          </label>
-                        ))}
-                      </div>
-                    </div>
-                  )
-                })
-              ) : (
-                <div className="grid grid-cols-2 gap-1">
-                  {filteredTools.map((tool) => (
-                    <label key={tool} className="flex items-center gap-1.5 text-[11px] text-foreground/75 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={form.tools.includes(tool)}
-                        onChange={() => setForm((f) => ({ ...f, tools: toggleInArray(f.tools, tool) }))}
-                      />
-                      <span className="truncate">{tool}</span>
-                    </label>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-
       {capabilities.skills.length > 0 && (
         <div className="mt-2 space-y-2 border border-border-subtle/50 rounded-lg p-2 bg-card/30">
           <div className="flex items-center justify-between">
             <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldSkills')}</label>
           </div>
+          <p className="text-[10px] text-muted">{t('fieldSkillsHint')}</p>
           <div className="relative">
             <Search size={12} className="absolute left-2.5 top-2 text-muted" />
             <input
@@ -329,6 +270,78 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
               </label>
             ))}
           </div>
+        </div>
+      )}
+
+      <details className="mt-2 rounded-lg border border-border-subtle/50 bg-card/30 p-2">
+        <summary className="cursor-pointer text-[10px] font-medium uppercase tracking-wider text-blue-400/70">
+          {t('advancedAccessTitle')}
+        </summary>
+        <p className="mt-2 text-[10px] text-muted">{t('advancedAccessHint')}</p>
+        <label className="mt-2 flex cursor-pointer items-center gap-2 text-[10px] text-foreground/85">
+          <input
+            type="checkbox"
+            checked={form.unrestricted}
+            onChange={(e) => setForm((f) => ({ ...f, unrestricted: e.target.checked }))}
+          />
+          {t('fieldUnrestricted')}
+        </label>
+        {form.unrestricted && <p className="mt-1 text-[10px] text-amber-400/90">{t('fieldUnrestrictedHint')}</p>}
+        {!form.unrestricted && (
+          <div className="mt-3 space-y-2">
+            <label className="text-[10px] font-medium uppercase tracking-wider text-blue-400/50">{t('fieldExtraTools')}</label>
+            <p className="text-[10px] text-muted">{t('fieldExtraToolsHint')}</p>
+            <div className="relative">
+              <Search size={12} className="absolute left-2.5 top-2 text-muted" />
+              <input
+                type="text"
+                value={toolQuery}
+                onChange={(e) => setToolQuery(e.target.value)}
+                placeholder={t('searchToolsPlaceholder')}
+                className="w-full text-[11px] pl-7 pr-2.5 py-1 bg-card/80 border border-border-subtle rounded-md text-foreground/85 focus:outline-none focus:ring-1 focus:ring-primary/50"
+              />
+            </div>
+            <div className="max-h-40 overflow-y-auto space-y-3 pr-1">
+              {toolCategories.length > 0 ? (
+                toolCategories.map((cat) => {
+                  const catTools = cat.tools.filter((tool) => filteredTools.includes(tool))
+                  if (catTools.length === 0) return null
+                  return (
+                    <div key={cat.id}>
+                      <span className="text-[9.5px] font-semibold text-primary/80 uppercase tracking-wider block mb-1">
+                        {t.has(`toolCategories.${cat.id}`) ? t(`toolCategories.${cat.id}`) : cat.label}
+                      </span>
+                      <div className="grid grid-cols-2 gap-1">
+                        {catTools.map((tool) => (
+                          <label key={tool} className="flex items-center gap-1.5 text-[11px] text-foreground/75 cursor-pointer">
+                            <input type="checkbox" checked={form.tools.includes(tool)} onChange={() => setForm((f) => ({ ...f, tools: toggleInArray(f.tools, tool) }))} />
+                            <span className="truncate">{tool}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  )
+                })
+              ) : (
+                <div className="grid grid-cols-2 gap-1">
+                  {filteredTools.map((tool) => (
+                    <label key={tool} className="flex items-center gap-1.5 text-[11px] text-foreground/75 cursor-pointer">
+                      <input type="checkbox" checked={form.tools.includes(tool)} onChange={() => setForm((f) => ({ ...f, tools: toggleInArray(f.tools, tool) }))} />
+                      <span className="truncate">{tool}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </details>
+
+      {(capabilities.actions?.length ?? 0) > 0 && (
+        <div className="mt-2 space-y-2 border border-border-subtle/50 rounded-lg p-2 bg-card/30">
+          <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('fieldConnectedActions')}</label>
+          <p className="text-[10px] text-muted">{t('fieldConnectedActionsHint')}</p>
+          <ConnectedActionsPicker actions={capabilities.actions ?? []} selectedIds={form.customActionIds} onChange={(customActionIds) => setForm((current) => ({ ...current, customActionIds }))} />
         </div>
       )}
 

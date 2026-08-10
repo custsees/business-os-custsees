@@ -6,6 +6,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useCatalog } from '../data/CatalogProvider'
 import { computeProgress } from '../lib/progress'
 import type { AutonomyJobState, AutonomyStatus } from '../types'
+import { linkOnlyPatch } from '../lib/link-payload'
 
 /** 'tool'/'api' added by agent-blueprint-taxonomy PRP 04 — see the same type
  * in ../types/index.ts for the full rationale (this is a pre-existing
@@ -94,7 +95,7 @@ export function useAutonomyState(): UseAutonomyStateResult {
   const setNotes = useCallback((jobId: string, notes: string | null) => patch(jobId, { notes }), [patch])
 
   const setLink = useCallback(
-    (jobId: string, link: { kind: AutonomyLinkedKind; ref: string; label: string }) => patch(jobId, { link }),
+    (jobId: string, link: { kind: AutonomyLinkedKind; ref: string; label: string }) => patch(jobId, linkOnlyPatch(link)),
     [patch],
   )
   const clearLink = useCallback((jobId: string) => patch(jobId, { unlink: true }), [patch])

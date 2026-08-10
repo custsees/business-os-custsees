@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { Zap, Bot, Wrench, Plus } from 'lucide-react'
 import { useDeckOverview } from '@/features/deck/hooks/useDeckOverview'
@@ -8,6 +8,7 @@ import { compactNumber, relativeTime } from '@/features/deck/lib/format'
 import { CatalogToolbar } from '@/features/deck/components/library/CatalogToolbar'
 import { EmptyCatalog } from '@/features/deck/components/library/EmptyCatalog'
 import type { DeckSkillInfo } from '@/features/deck/types'
+import type { CustomSkillInput } from '@/features/skills-admin/types'
 import { useCapabilitiesParams } from '../../hooks/useCapabilitiesParams'
 import { useSkillsFleet } from '@/features/skills-admin/hooks/useSkillsFleet'
 import { NewSkillForm } from '@/features/skills-admin/components/NewSkillForm'
@@ -56,8 +57,9 @@ export function SkillsTab() {
   const isOwnerAdmin = role === 'owner' || role === 'admin'
 
   const { overview } = useDeckOverview()
-  const { skills: dbCustomSkills, availableTools, createSkill, updateSkill, disableSkill } = useSkillsFleet()
+  const { skills: dbCustomSkills, availableTools, availableActions, createSkill, updateSkill, disableSkill } = useSkillsFleet()
   const { params, setParams } = useCapabilitiesParams()
+  const [customizeDraft, setCustomizeDraft] = useState<CustomSkillInput | null>(null)
 
   const shippedAndCustomSkills = useMemo(() => {
     const fromOverview = overview?.inventory?.skills ?? []
@@ -71,6 +73,7 @@ export function SkillsTab() {
       if (!custom.is_active) continue
       const existing = mergedMap.get(custom.name) || mergedMap.get(custom.id)
       mergedMap.set(custom.id || custom.name, {
+        id: custom.id,
         name: custom.name,
         description: custom.description ?? undefined,
         category: custom.category ?? 'general',
@@ -93,6 +96,23 @@ export function SkillsTab() {
   const item = params.get('item')
   const isCreating = params.get('action') === 'new'
 
+  const customize = (skill: DeckSkillInfo) => {
+    const baseId = skill.name
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'custom-skill'
+    setCustomizeDraft({
+      id: `${baseId}-custom`,
+      name: `${skill.name} (custom)`,
+      description: skill.description ?? '',
+      category: skill.category,
+      tools: [...skill.tools],
+      prompt: skill.prompt,
+    })
+    setParams({ item: null, action: null })
+  }
+
   const categories = useMemo(() => [...new Set(shippedAndCustomSkills.map((s) => s.category))].sort(), [shippedAndCustomSkills])
 
   const filtered = useMemo(() => {
@@ -109,7 +129,7 @@ export function SkillsTab() {
     return list
   }, [shippedAndCustomSkills, q, src, cat, sort])
 
-  const open = item ? shippedAndCustomSkills.find((s) => s.name === item) : undefined
+  const open = item ? shippedAndCustomSkills.find((s) => (s.id ?? s.name) === item) : undefined
 
   if (!overview) {
     return (
@@ -173,7 +193,7 @@ export function SkillsTab() {
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {filtered.map((skill, i) => (
-                <SkillCard key={skill.name} skill={skill} delay={i * 40} onOpen={() => setParams({ item: skill.name })} />
+                <SkillCard key={skill.id ?? skill.name} skill={skill} delay={i * 40} onOpen={() => setParams({ item: skill.id ?? skill.name })} />
               ))}
             </div>
           )}
@@ -182,18 +202,26 @@ export function SkillsTab() {
               skill={open}
               isOwnerAdmin={isOwnerAdmin}
               availableTools={availableTools}
+              availableActions={availableActions}
               existingCategories={categories}
               onUpdate={updateSkill}
               onDisable={disableSkill}
+              onCustomize={() => customize(open)}
               onClose={() => setParams({ item: null })}
             />
           )}
-          {isCreating && (
+          {(isCreating || customizeDraft) && (
             <NewSkillForm
+              key={customizeDraft?.id ?? 'new-skill'}
               availableTools={availableTools}
+              availableActions={availableActions}
               existingCategories={categories}
+              initialValues={customizeDraft ?? undefined}
               onCreate={createSkill}
-              onDone={() => setParams({ action: null })}
+              onDone={() => {
+                setCustomizeDraft(null)
+                setParams({ action: null })
+              }}
             />
           )}
         </>

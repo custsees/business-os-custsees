@@ -6,6 +6,8 @@ import { Loader2 } from 'lucide-react'
 import type { useCronJobs } from '../hooks/useCronJobs'
 import { Modal } from '@/shared/components/Modal'
 import { useAgentFleet } from '@/features/agents-admin/hooks/useAgentFleet'
+import { ScheduleBuilder } from './ScheduleBuilder'
+import { DEFAULT_SCHEDULE_DRAFT, scheduleExpression } from '../lib/schedule-builder'
 
 function slugify(label: string): string {
   return label
@@ -25,13 +27,14 @@ function newJobId(label: string): string {
 interface NewCronJobModalProps {
   onCreate: ReturnType<typeof useCronJobs>['createJob']
   onDone: () => void
+  timeZone?: string | null
 }
 
-export function NewCronJobModal({ onCreate, onDone }: NewCronJobModalProps) {
+export function NewCronJobModal({ onCreate, onDone, timeZone }: NewCronJobModalProps) {
   const t = useTranslations('ops.cronJobs')
   const { agents } = useAgentFleet()
   const [label, setLabel] = useState('')
-  const [schedule, setSchedule] = useState('')
+  const [scheduleDraft, setScheduleDraft] = useState(DEFAULT_SCHEDULE_DRAFT)
   const [prompt, setPrompt] = useState('')
   const [category, setCategory] = useState('')
   const [agentId, setAgentId] = useState('')
@@ -47,7 +50,7 @@ export function NewCronJobModal({ onCreate, onDone }: NewCronJobModalProps) {
     const result = await onCreate({
       id: newJobId(label),
       label,
-      schedule,
+      schedule: scheduleExpression(scheduleDraft) ?? '',
       prompt,
       category: category.trim() || undefined,
       agentId: agentId || undefined,
@@ -70,7 +73,7 @@ export function NewCronJobModal({ onCreate, onDone }: NewCronJobModalProps) {
         <div className="flex items-center gap-2">
           <button
             onClick={handleCreate}
-            disabled={saving || !label.trim() || !schedule.trim() || !prompt.trim()}
+            disabled={saving || !label.trim() || !scheduleExpression(scheduleDraft) || !prompt.trim()}
             className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
           >
             {saving && <Loader2 size={12} className="animate-spin" />}
@@ -108,16 +111,7 @@ export function NewCronJobModal({ onCreate, onDone }: NewCronJobModalProps) {
             />
           </div>
         </div>
-        <div>
-          <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldSchedule')}</label>
-          <input
-            type="text"
-            value={schedule}
-            onChange={(e) => setSchedule(e.target.value)}
-            placeholder="*/30 * * * *"
-            className="mt-1 w-full text-xs font-mono bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-          />
-        </div>
+        <ScheduleBuilder value={scheduleDraft} onChange={setScheduleDraft} timeZone={timeZone} />
         <div className="grid grid-cols-2 gap-2">
           <div>
             <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldAgent')}</label>

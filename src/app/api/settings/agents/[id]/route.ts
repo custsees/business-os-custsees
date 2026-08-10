@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { isOwnerOrAdmin } from '@/lib/role-auth'
 import { forwardToDaemon } from '@/lib/daemon-proxy'
 import { createServiceClient } from '@/lib/supabase/service'
-import { fetchToolAllowlist, invalidDelegateTargets, unknownBlueprints, unknownTools } from '@/lib/agent-fleet-validation'
+import { fetchToolAllowlist, invalidDelegateTargets, unknownBlueprints, unknownCustomActions, unknownTools } from '@/lib/agent-fleet-validation'
 import { isDiscardableDraft } from '@/features/agents-admin/lib/hire'
 
 const patchAgentSchema = z.object({
@@ -34,6 +34,7 @@ const patchAgentSchema = z.object({
    * taxonomy PRP 03). `null` clears back to "not declared"; omit to leave
    * unchanged. */
   blueprintIds: z.array(z.string()).nullable().optional(),
+  customActionIds: z.array(z.string()).nullable().optional(),
 })
 
 // PATCH /api/settings/agents/:id — partial patch, straight to Supabase
@@ -79,6 +80,10 @@ export async function PATCH(
       return NextResponse.json({ error: `blueprints desconocidos: ${badBlueprints.join(', ')}` }, { status: 400 })
     }
   }
+  if ('customActionIds' in parsed.data) {
+    const badActions = await unknownCustomActions(parsed.data.customActionIds)
+    if (badActions.length > 0) return NextResponse.json({ error: `connected Actions inválidas: ${badActions.join(', ')}` }, { status: 400 })
+  }
   if ('canDelegateTo' in parsed.data) {
     const { data: activeRows } = await supabase.from('agent_fleet_config').select('id').eq('is_active', true)
     const activeIds = new Set((activeRows ?? []).map((r) => r.id as string))
@@ -117,6 +122,7 @@ export async function PATCH(
   if ('category' in parsed.data) updates.category = parsed.data.category
   if ('mode' in parsed.data) updates.mode = parsed.data.mode
   if ('blueprintIds' in parsed.data) updates.blueprint_ids = parsed.data.blueprintIds
+  if ('customActionIds' in parsed.data) updates.custom_action_ids = parsed.data.customActionIds
 
   if (Object.keys(updates).length === 0) {
     return NextResponse.json({ error: 'No fields to update' }, { status: 400 })
@@ -127,8 +133,8 @@ export async function PATCH(
     return NextResponse.json({ error: error.message }, { status: 400 })
   }
 
-  await forwardToDaemon('/agents/reload', { method: 'POST' }).catch(() => {})
-  return NextResponse.json({ ok: true })
+  const reload = await forwardToDaemon('/agents/reload', { method: 'POST' }).catch(() => null)
+  return NextResponse.json({ ok: true, reloadPending: !reload?.ok }, { status: reload?.ok ? 200 : 207 })
 }
 
 // DELETE /api/settings/agents/:id — soft-disable (is_active = false), never
@@ -192,8 +198,8 @@ export async function DELETE(
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 400 })
     }
-    await forwardToDaemon('/agents/reload', { method: 'POST' }).catch(() => {})
-    return NextResponse.json({ ok: true })
+    const reload = await forwardToDaemon('/agents/reload', { method: 'POST' }).catch(() => null)
+    return NextResponse.json({ ok: true, reloadPending: !reload?.ok }, { status: reload?.ok ? 200 : 207 })
   }
 
   const { data: row } = await supabase.from('agent_fleet_config').select('is_default').eq('id', id).maybeSingle()
@@ -206,6 +212,6 @@ export async function DELETE(
     return NextResponse.json({ error: error.message }, { status: 400 })
   }
 
-  await forwardToDaemon('/agents/reload', { method: 'POST' }).catch(() => {})
-  return NextResponse.json({ ok: true })
+  const reload = await forwardToDaemon('/agents/reload', { method: 'POST' }).catch(() => null)
+  return NextResponse.json({ ok: true, reloadPending: !reload?.ok }, { status: reload?.ok ? 200 : 207 })
 }

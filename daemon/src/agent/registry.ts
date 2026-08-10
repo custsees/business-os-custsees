@@ -13,6 +13,8 @@ import { parseRemoteSkill, type Skill } from './skills.js'
 import { BUSINESS_OS_TOOL_NAMES, BUILTIN_TOOL_IDS, DAEMON_ALLOWLIST_IDS, DELEGATE_TOOL_NAME, qualifyToolId } from './tools/index.js'
 import { readLegacyAgentsConfig, fetchRemoteFleet, readCachedFleet, writeCachedFleet, type AutonomyMode } from './agents-config.js'
 import { fetchRemoteSkills, readCachedSkills, writeCachedSkills } from './skills-config.js'
+import { fetchRemoteCustomActions, readCachedCustomActions, writeCachedCustomActions, type PublicCustomAction } from './custom-actions-config.js'
+import { resolveEffectiveCustomActionIds } from './action-grants.js'
 
 export type { AgentConfigEntry } from './registry-core.js'
 export { AgentRegistryError } from './registry-core.js'
@@ -20,6 +22,7 @@ export { AgentRegistryError } from './registry-core.js'
 /** El AgentProfile "público" que el resto del daemon consume: el núcleo + tools ya resueltas y listas para allowedTools. */
 export interface AgentProfile extends CoreAgentProfile {
   effectiveAllowedTools: string[]
+  effectiveCustomActionIds: string[]
 }
 
 interface RegistryState {
@@ -50,22 +53,27 @@ function buildRemoteSkillsMap(rawSkills: unknown[]): Map<string, Skill> {
  * delegate_to_agent es un eje aparte, SIEMPRE opt-in vía canDelegateTo — nunca
  * parte del set "todo permitido" por defecto.
  */
-function computeEffectiveAllowedTools(agent: CoreAgentProfile): string[] {
+function computeEffectiveAllowedTools(
+  agent: CoreAgentProfile,
+  actionsCatalog: ReadonlyMap<string, PublicCustomAction>,
+): { tools: string[]; actions: string[] } {
+  const effectiveCustomActionIds = resolveEffectiveCustomActionIds(agent, new Set(actionsCatalog.keys()))
   const base = agent.resolvedToolIds === undefined
     ? [...BUSINESS_OS_TOOL_NAMES, ...BUILTIN_TOOL_IDS] // sin `tools` declarado ⇒ el set completo de hoy
     : agent.resolvedToolIds.filter((id) => DAEMON_ALLOWLIST_IDS.includes(id)).map(qualifyToolId)
   if (agent.canDelegateTo && agent.canDelegateTo.length > 0) {
-    return [...new Set([...base, DELEGATE_TOOL_NAME])]
+    return { tools: [...new Set([...base, ...effectiveCustomActionIds.map((id) => `mcp__business-os__${id}`), DELEGATE_TOOL_NAME])], actions: effectiveCustomActionIds }
   }
-  return base
+  return { tools: [...new Set([...base, ...effectiveCustomActionIds.map((id) => `mcp__business-os__${id}`)])], actions: effectiveCustomActionIds }
 }
 
-function enrich(agent: CoreAgentProfile): AgentProfile {
-  return { ...agent, effectiveAllowedTools: computeEffectiveAllowedTools(agent) }
+function enrich(agent: CoreAgentProfile, actionsCatalog: ReadonlyMap<string, PublicCustomAction>): AgentProfile {
+  const effective = computeEffectiveAllowedTools(agent, actionsCatalog)
+  return { ...agent, effectiveAllowedTools: effective.tools, effectiveCustomActionIds: effective.actions }
 }
 
-function toState(coreList: CoreAgentProfile[]): RegistryState {
-  const list = coreList.map(enrich)
+function toState(coreList: CoreAgentProfile[], actionsCatalog = activeActions): RegistryState {
+  const list = coreList.map((agent) => enrich(agent, actionsCatalog))
   const byId = new Map(list.map((a) => [a.id, a] as const))
   const defaultAgent = list.find((a) => a.isDefault)!
   log.info({ count: list.length, ids: list.map((a) => a.id), default: defaultAgent.id }, 'agentes cargados')
@@ -93,6 +101,14 @@ async function initialLoad(): Promise<RegistryState> {
   const skillsDir = skillsDirFor()
   const fallback = fallbackModelEffort()
 
+  const remoteActions = await fetchRemoteCustomActions()
+  if (remoteActions) {
+    activeActions = new Map(remoteActions.map((action) => [action.id, action] as const))
+    writeCachedCustomActions(remoteActions)
+  } else {
+    const cachedActions = readCachedCustomActions()
+    if (cachedActions) activeActions = new Map(cachedActions.map((action) => [action.id, action] as const))
+  }
   const remoteSkills = await fetchRemoteSkills()
   if (remoteSkills.status === 'ok') {
     activeSkillsMap = buildRemoteSkillsMap(remoteSkills.skills)
@@ -156,26 +172,35 @@ async function initialLoad(): Promise<RegistryState> {
  * ACTUAL intacto y solo lo registra.
  */
 async function refresh(): Promise<void> {
+  const remoteActions = await fetchRemoteCustomActions()
+  const nextActions = remoteActions ? new Map(remoteActions.map((action) => [action.id, action] as const)) : activeActions
   const remoteSkills = await fetchRemoteSkills()
-  if (remoteSkills.status === 'ok') {
-    activeSkillsMap = buildRemoteSkillsMap(remoteSkills.skills)
-    writeCachedSkills(remoteSkills.skills)
-  }
+  const nextSkillsMap = remoteSkills.status === 'ok'
+    ? buildRemoteSkillsMap(remoteSkills.skills)
+    : activeSkillsMap
 
   const remote = await fetchRemoteFleet()
   if (remote.status !== 'ok') {
     log.warn('refresh de la flota: app inalcanzable — se mantiene el estado actual')
     return
   }
-  activeAutonomyMode = remote.autonomyMode
   const skillsDir = skillsDirFor()
   const fallback = fallbackModelEffort()
   try {
     const coreList = remote.agents.length === 0
       ? [synthesizeDefaultAgent(defaultAgentOpts())]
-      : parseFetchedFleet(remote.agents, skillsDir, fallback, activeSkillsMap)
+      : parseFetchedFleet(remote.agents, skillsDir, fallback, nextSkillsMap)
+    const nextState = toState(coreList, nextActions)
+
+    // Publish all three configuration axes together. A failed fetch or parse
+    // must leave the previous fleet, skills, and action catalog coherent.
     writeCachedFleet(remote.agents)
-    state = toState(coreList)
+    if (remoteActions) writeCachedCustomActions(remoteActions)
+    if (remoteSkills.status === 'ok') writeCachedSkills(remoteSkills.skills)
+    activeAutonomyMode = remote.autonomyMode
+    activeSkillsMap = nextSkillsMap
+    activeActions = nextActions
+    state = nextState
   } catch (err) {
     log.error({ err }, 'refresh de la flota: forma inválida — se mantiene el estado actual')
   }
@@ -187,6 +212,7 @@ let refreshTimer: ReturnType<typeof setInterval> | undefined
 
 let activeAutonomyMode: AutonomyMode = 'business'
 let activeSkillsMap: Map<string, Skill> = new Map()
+let activeActions: Map<string, PublicCustomAction> = new Map()
 
 /**
  * Debe awaitearse UNA vez al boot (daemon/src/index.ts), antes de aceptar
@@ -241,6 +267,9 @@ export const registry = {
   /** Skills map activos resueltos remotamente. */
   getSkillsMap(): Map<string, Skill> {
     return activeSkillsMap
+  },
+  getCustomActions(): Map<string, PublicCustomAction> {
+    return activeActions
   },
   reload,
   init,

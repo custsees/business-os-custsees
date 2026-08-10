@@ -213,3 +213,26 @@ product with `docker compose up` — see [`../DEPLOY.md`](../DEPLOY.md) and
 [`../daemon/README.md`](../daemon/README.md). Build blueprints per work package
 are in [`../PRPs/`](../PRPs/). You can still bring your own daemon; this one is a
 drop-in default.
+
+## Connected Action runtime contract
+
+The app exposes `GET /api/openclaw/custom-actions-config` to the daemon using
+the gateway bearer token. It returns only active safe Action definitions:
+`id`, friendly metadata, provider, and typed input descriptions. It never
+returns a connection URL, host, encrypted envelope, request/query template,
+sample value, or provider response.
+
+For a selected Action, the daemon calls
+`POST /api/openclaw/custom-actions/execute` with an Action id, typed arguments,
+agent id, unique invocation id, and trusted context. Interactive turns retain
+their authenticated app-user actor; allowlisted Telegram turns use the explicit
+Telegram channel actor; scheduler turns use `source: cron` with a system/cron
+actor. Delegation preserves the originating actor. The app reloads current
+Action, Agent, Skill, role, and grant state before performing an outbound
+effect, so a daemon cache can never authorize a stale grant.
+
+The daemon may cache only the same public definition shape for discovery when
+the app is unavailable. Actions are added after static tool scoping and are
+excluded from ephemeral synthesis and Deck Recall turns. Reload after a
+successful Action, Agent, or Skill mutation is best-effort; an unavailable
+daemon is reported as pending rather than as a completed runtime update.

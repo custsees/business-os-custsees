@@ -1,14 +1,14 @@
 <!--
 Sync Impact Report:
-- Version change: [CONSTITUTION_VERSION] -> v1.0.0
-- List of modified principles:
-  - Created I. Agent-First Architecture (UI is a Mirror, Agent is Operator)
-  - Created II. Single Source of Truth & Stateless Business Layer
-  - Created III. Modular Surface Isolation & White-Label Extensibility
-  - Created IV. Mandatory Bilingual UI (i18n)
-  - Created V. Strict Type Safety & Append-Only Database Integrity
-- Added sections: Core Principles, Technical & Architectural Constraints, Quality Gates & Verification, Governance
+- Version change: v1.0.0 -> v1.1.0
+- Modified principle:
+  - II. Single Source of Truth & Explicit Operational State — renamed the
+    former Stateless Business Layer principle and documented the
+    repository's existing, tightly scoped daemon operational-state exceptions
+    while preserving Supabase authority for application business records.
+- Added sections: None
 - Removed sections: None
+- Templates requiring follow-up: None
 - Follow-up TODOs: None
 -->
 
@@ -19,8 +19,8 @@ Sync Impact Report:
 ### I. Agent-First Architecture (UI is a Mirror, Agent is Operator)
 The UI serves as a visual mirror of system state, while AI agents act as the primary operators. Work, actions, and state transitions MUST be executable via API contracts (`POST /api/openclaw/action`, background daemons, and tool endpoints) without requiring manual UI interactions.
 
-### II. Single Source of Truth & Stateless Business Layer
-Supabase is the single authoritative source of truth for all business data. Local disks or daemon environments MUST NOT maintain independent business data stores. Browser sessions operate via RLS-limited anonymous clients, while privileged server tasks MUST utilize `createServiceClient()`.
+### II. Single Source of Truth & Explicit Operational State
+Supabase is the single authoritative source of truth for application business records. Existing daemon-owned operational stores explicitly documented by the repository—SDK transcripts, chat-key/session mappings, and cron scheduler configuration—MAY remain local only when no competing Supabase record claims authority over the same state. Supabase references to daemon-owned operational state MUST be provenance only, and synchronization failures MUST be reported honestly. Connection secrets and Action definitions MUST NOT be stored in daemon-local state. Browser sessions operate via RLS-limited anonymous clients, while privileged server tasks MUST utilize `createServiceClient()`.
 
 ### III. Modular Surface Isolation & White-Label Extensibility
 Features MUST be encapsulated inside `src/features/<name>/` and exposed cleanly via API contracts. Installations toggle surfaces via `installation_modules`. Uninstalled or disabled modules MUST respond with HTTP `404` (absent), never `403` (forbidden), ensuring seamless white-label customization.
@@ -53,4 +53,4 @@ This Constitution governs all architectural, operational, and development decisi
   - **MINOR**: Addition of new principles or significant structural guidance.
   - **PATCH**: Clarifications, formatting, or non-semantic refinements.
 
-**Version**: 1.0.0 | **Ratified**: 2026-08-09 | **Last Amended**: 2026-08-09
+**Version**: 1.1.0 | **Ratified**: 2026-08-09 | **Last Amended**: 2026-08-09

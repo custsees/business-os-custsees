@@ -4,6 +4,7 @@ import type { UserRole } from '@/types/database'
 export type JourneyId =
   | 'automate-a-job'
   | 'talk-to-your-agent'
+  | 'connect-an-action'
   | 'hire-a-blueprint'
   | 'read-the-map'
 
@@ -20,6 +21,7 @@ export interface JourneyDef {
 export const JOURNEYS: readonly JourneyDef[] = [
   { id: 'automate-a-job', requiresModule: 'autonomy', requiresRole: null, available: true },
   { id: 'talk-to-your-agent', requiresModule: null, requiresRole: null, available: true },
+  { id: 'connect-an-action', requiresModule: null, requiresRole: ['owner', 'admin'], available: true },
   { id: 'hire-a-blueprint', requiresModule: 'autonomy', requiresRole: ['owner', 'admin'], available: true },
   { id: 'read-the-map', requiresModule: 'autonomy', requiresRole: null, available: true },
 ]

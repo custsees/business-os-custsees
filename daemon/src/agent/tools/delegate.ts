@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { tool } from '@anthropic-ai/claude-agent-sdk'
 import { log } from '../../log.js'
 import { reportStart, reportEnd, reportError } from '../../mc/events.js'
-import { currentChain, MAX_DELEGATION_DEPTH } from '../delegation-context.js'
+import { currentChain, currentDelegatedActionContext, MAX_DELEGATION_DEPTH } from '../delegation-context.js'
 
 // registry.js NO se importa arriba a propósito: registry.ts importa
 // tools/index.ts (para el techo de tools/qualifyToolId), que importa este
@@ -56,6 +56,7 @@ export const delegateToAgentTool = tool(
       context: args.context,
       agentId: args.agentId,
       ephemeral: true,
+      actionContext: currentDelegatedActionContext(),
       onEvent: () => {},
     })
 

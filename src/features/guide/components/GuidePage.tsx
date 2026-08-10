@@ -14,7 +14,6 @@ import { JourneyGrid } from './JourneyGrid'
 export function GuidePage() {
   const t = useTranslations('guide')
   const [selected, setSelected] = useState<ConceptId | null>(null)
-
   return (
     <div className="h-full overflow-y-auto scrollbar-thin scrollbar-thumb-border/80 scrollbar-track-transparent">
       <div className="mx-auto max-w-5xl px-4 py-6 md:px-6 md:py-8">

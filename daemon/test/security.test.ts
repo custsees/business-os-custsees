@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { wrapExternal, SECURITY_PREAMBLE } from '../src/security-preamble.js'
-import { scanInjection, injectionFindings, validateInput, validateUrl, redactSecrets } from '../src/security.js'
+import { scanInjection, injectionFindings, validateInput, validateUrl, redactConnectionSecrets, redactSecrets } from '../src/security.js'
 
 test('wrapExternal usa los marcadores <<<DATA>>> que el preámbulo referencia', () => {
   const wrapped = wrapExternal('hola mundo', 'web:example.com')
@@ -69,4 +69,15 @@ test('redactSecrets tapa credenciales pero deja el texto normal', () => {
 
   const normal = 'Creé la tarea "llamar al proveedor" y quedó en backlog.'
   assert.equal(redactSecrets(normal), normal)
+})
+
+test('redactConnectionSecrets removes known webhook credentials but keeps ordinary URLs', () => {
+  const secret = 'https://hooks.slack.com/services/T000/B000/secret'
+  assert.equal(redactConnectionSecrets(`use ${secret}`), 'use [WEBHOOK URL REDACTED]')
+  assert.equal(redactConnectionSecrets('https://example.com/docs/webhooks'), 'https://example.com/docs/webhooks')
+})
+
+test('security preamble routes connection setup away from chat', () => {
+  assert.match(SECURITY_PREAMBLE, /Connected Actions/)
+  assert.match(SECURITY_PREAMBLE, /webhook/)
 })

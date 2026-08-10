@@ -47,6 +47,12 @@ describe('createTourProgressStore', () => {
     expect(await store.completed()).toEqual(['automate-a-job', 'talk-to-your-agent'])
   })
 
+  it('tracks Connect an Action without changing any business data', async () => {
+    const { store } = makeStore()
+    await store.markComplete('connect-an-action')
+    expect(await store.completed()).toEqual(['connect-an-action'])
+  })
+
   it('reset clears everything', async () => {
     const { store } = makeStore()
     await store.markComplete('automate-a-job')

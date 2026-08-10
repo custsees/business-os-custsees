@@ -11,7 +11,17 @@ export interface GraphModel {
   links: DeckGraphLink[]
 }
 
+/** Read-only map destinations. Configuration remains in Integrations. */
+export function mapNodeHref(id: string): string | null {
+  if (id.startsWith('agent:')) return '/capabilities?tab=agents'
+  if (id.startsWith('skill:')) return `/capabilities?tab=skills&item=${encodeURIComponent(id.slice(6))}`
+  if (id.startsWith('action:')) return '/capabilities?tab=integrations'
+  if (id.startsWith('project:') || id.startsWith('task:')) return '/board'
+  return null
+}
+
 const AGENT_COLOR = '#8B5CF6'
+const ACTION_COLOR = '#14b8a6'
 const HUB_COLOR = '#64748b'
 const TASK_COLOR = '#94a3b8'
 
@@ -38,6 +48,14 @@ export interface AgentsGraphLabels {
   invocations: string
   unassigned: string
   default: string
+  actionActive: string
+  actionInactive: string
+  actionLastUseOk: string
+  actionLastUseFailed: string
+  actionNotUsed: string
+  actionOriginJob: (id: string) => string
+  actionGeneratedSkill: (id: string) => string
+  actionGeneratedSchedule: (id: string) => string
 }
 
 /** Modo Agentes: la flota (delegación dirigida) + sus skills agrupados; huérfanos a un hub "sin asignar". */
@@ -84,12 +102,48 @@ export function buildAgentsGraph(inventory: DeckInventory, labels: AgentsGraphLa
     }
   }
 
+  // Connected Actions are observable capabilities, never their Connection or
+  // request details. Direct grants and Skill ownership remain separate so the
+  // map explains why an agent can use an Action without exposing setup data.
+  for (const action of inventory.customActions) {
+    nodes.push({
+      id: `action:${action.id}`,
+      label: action.name,
+      color: ACTION_COLOR,
+      r: 8 + Math.min(action.invocations / 8, 6),
+      kind: 'action',
+      dimmed: !action.isActive,
+      tooltip: [
+        action.provider,
+        action.isActive ? labels.actionActive : labels.actionInactive,
+        `${labels.invocations}: ${action.invocations}`,
+        action.lastUseOk === true ? labels.actionLastUseOk : action.lastUseOk === false ? labels.actionLastUseFailed : labels.actionNotUsed,
+        ...(action.originJobId ? [labels.actionOriginJob(action.originJobId)] : []),
+        ...(action.generatedSkillId ? [labels.actionGeneratedSkill(action.generatedSkillId)] : []),
+        ...(action.generatedCronId ? [labels.actionGeneratedSchedule(action.generatedCronId)] : []),
+      ],
+    })
+
+    const directAgents = action.directAgentIds.filter((id) => agentIds.has(id))
+    const skills = action.usedBySkills.filter((name) => inventory.skills.some((skill) => skill.name === name))
+    if (directAgents.length === 0 && skills.length === 0) hasOrphans = true
+    for (const agentId of directAgents) links.push({ source: `agent:${agentId}`, target: `action:${action.id}` })
+    for (const skillName of skills) links.push({ source: `skill:${skillName}`, target: `action:${action.id}` })
+  }
+
   // Skills que ningún agente equipa: cluster explícito — honestidad sobre drift.
   if (hasOrphans) {
     nodes.push({ id: 'hub:unassigned', label: labels.unassigned, color: HUB_COLOR, r: 8, kind: 'hub', dimmed: true })
     for (const skill of inventory.skills) {
       if (skill.usedByAgents.filter((id) => agentIds.has(id)).length === 0) {
         links.push({ source: 'hub:unassigned', target: `skill:${skill.name}` })
+      }
+    }
+    for (const action of inventory.customActions) {
+      const hasDirectAgent = action.directAgentIds.some((id) => agentIds.has(id))
+      const hasSkill = action.usedBySkills.some((name) => inventory.skills.some((skill) => skill.name === name))
+      if (!hasDirectAgent && !hasSkill) {
+        links.push({ source: 'hub:unassigned', target: `action:${action.id}` })
       }
     }
   }

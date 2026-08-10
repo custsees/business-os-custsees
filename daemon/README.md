@@ -324,6 +324,14 @@ Each agent's `allowedTools` is scoped, not a single daemon-wide set:
   1. **Shipped skills** (`daemon/skills/<name>/`): file-based bundles (`skill.json` + `SKILL.md`) committed to the repository.
   2. **Custom skills** (`daemon_skills` table in Supabase): per-installation skills created dynamically via app UI or agent tools, fetched over `/api/openclaw/skills-config` with local fallback caching (`skills-cache.json`).
   A skill's `tools` get UNIONED into the agent's effective set; its prompt guidance gets appended to the composed system prompt. If a custom skill shares the same identifier as a shipped skill, the database-backed skill takes precedence. `category` is optional and used for grouping in control surfaces.
+- **Capabilities UI policy**: Skills are the primary, owner-friendly authoring
+  control. Direct `tools` remain available under **Advanced: extra system
+  capabilities** for deliberate exceptions and technical least-privilege
+  boundaries. New agents start restricted and receive the capabilities their
+  selected Skills provide; the broad built-in set is an explicit advanced
+  choice. The agent detail view distinguishes equipped Skills, direct access,
+  and the combined effective access so the UI does not imply these are
+  competing or duplicate configuration systems.
 - **The ceiling**: whatever `tools ∪ skills' tools` resolves to is always
   intersected with the daemon-wide allowlist (`tools/index.ts`'s
   `DAEMON_ALLOWLIST_IDS`) — an agent's declared scope can only **narrow**, it
@@ -346,3 +354,19 @@ Resolution happens once at registry load (`registry.ts`'s
 `computeEffectiveAllowedTools`), not per-turn — `agent.effectiveAllowedTools`
 is a plain `string[]`, already MCP-qualified, ready for the SDK's
 `allowedTools`.
+
+### Connected Actions
+
+The app owns Connections and the final outbound effect. On registry load the
+daemon fetches the safe active Action catalog from
+`/api/openclaw/custom-actions-config`, then exposes one strict dynamic MCP tool
+per Action only to Agents that have a direct grant or an active equipped Skill
+grant. The catalog and the optional local cache contain only id, friendly
+metadata, provider, and input schema â€” never a URL, template, credential, or
+provider response.
+
+Each dynamic tool posts its arguments, a fresh invocation id, its Agent id, and
+the trusted turn context to the app's execute route. The app rechecks live
+permissions and Action state before any request. Dynamic Actions are excluded
+from synthesis/Recall MCP turns and cannot be used to create or receive a
+Connection through chat.

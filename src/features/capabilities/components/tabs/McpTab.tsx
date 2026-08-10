@@ -11,7 +11,8 @@ import { useAgentFleet } from '@/features/agents-admin/hooks/useAgentFleet'
 export function McpTab() {
   const t = useTranslations('capabilities.mcp')
   const { capabilities } = useAgentFleet()
-  const count = capabilities.tools.length > 0 ? capabilities.tools.length : 25
+  const staticCount = capabilities.tools.length > 0 ? capabilities.tools.length : 25
+  const count = staticCount + (capabilities.actions?.filter((action) => action.active).length ?? 0)
 
   return (
     <div className="space-y-4">
@@ -19,6 +20,7 @@ export function McpTab() {
       <p className="text-xs text-muted text-center">
         {t('internalNote', { name: 'business-os', count })}
       </p>
+      <p className="text-xs text-muted text-center">{t('connectedActionNote')}</p>
     </div>
   )
 }

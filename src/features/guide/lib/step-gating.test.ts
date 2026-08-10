@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { stepPasses, visibleSteps, type TourContext } from './step-gating'
+import { stepPasses, tourPasses, visibleSteps, type TourContext } from './step-gating'
 import type { TourStep } from '../types/tour'
+import { getTour } from '../data/tours'
 
 function ctx(overrides: Partial<TourContext> = {}): TourContext {
   return {
@@ -91,5 +92,13 @@ describe('visibleSteps', () => {
   it('can return an empty array — the caller decides what to do about it', () => {
     const steps = [step({ requiresRole: ['owner'] })]
     expect(visibleSteps(steps, ctx({ role: 'member' }))).toEqual([])
+  })
+})
+
+describe('whole-tour gates', () => {
+  it('keeps Connect an Action unavailable to members even through a direct link', () => {
+    const tour = getTour('connect-an-action')!
+    expect(tourPasses(tour, ctx({ role: 'member' }))).toBe(false)
+    expect(tourPasses(tour, ctx({ role: 'admin' }))).toBe(true)
   })
 })

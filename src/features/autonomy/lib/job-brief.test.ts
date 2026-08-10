@@ -64,6 +64,21 @@ describe('buildJobBrief', () => {
       expect(brief).toContain('link_job')
     }
   })
+
+  it('gives bilingual, secret-safe guidance for existing capability, a missing Connection, and genuine custom code', () => {
+    for (const locale of ['es', 'en'] as const) {
+      const job = catalog.getJobs(locale, { presentation: 'staged' })[0]
+      const brief = buildJobBrief(job, locale)
+      expect(brief).toContain('Capabilities')
+      expect(brief).toContain('Integrations')
+      expect(brief).toMatch(/Connection|Conexión/)
+      expect(brief).toMatch(/resume|resumir/i)
+      expect(brief).toMatch(/do not .*address|no .*direcci/i)
+      expect(brief).toMatch(/active Connected Action|Accion conectada activa/)
+      expect(brief).toMatch(/custom application code|codigo de aplicacion personalizado/)
+      expect(brief).toContain(`/capabilities?tab=integrations&job=${encodeURIComponent(job.id)}&return=/autonomia`)
+    }
+  })
 })
 
 describe('buildJobBrief — re-brief guard', () => {

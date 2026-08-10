@@ -12,6 +12,8 @@ import { useToast } from '@/shared/components/toast'
 import { usePushSubscription } from '@/features/notifications/hooks/usePushSubscription'
 import { useGoogleCalendarConnections } from '@/features/calendar/hooks/useGoogleCalendarConnections'
 import { LocalEventsCard } from '@/features/local-events/components/LocalEventsCard'
+import { ActionSetupFlow, ConnectedActionsSection } from '@/features/custom-actions/components'
+import { parseActionSetupContext } from '@/features/custom-actions/lib/setup-params'
 
 /**
  * Integrations tab (PRP 25, phase 3). Moved, not rebuilt: Google Calendar and
@@ -228,7 +230,15 @@ function BacklogCard({ entry }: { entry: BacklogEntry }) {
 export function IntegrationsTab() {
   const t = useTranslations('capabilities.integrations')
   const router = useRouter()
+  const searchParams = useSearchParams()
   const [q, setQ] = useState('')
+  const [showActionHandoff, setShowActionHandoff] = useState(false)
+  const [actionInventoryVersion, setActionInventoryVersion] = useState(0)
+  const setupContext = useMemo(() => parseActionSetupContext(searchParams), [searchParams])
+
+  useEffect(() => {
+    if (searchParams.get('action') === 'setup') setShowActionHandoff(true)
+  }, [searchParams])
 
   const needle = q.trim().toLowerCase()
   const backlogMatches = useMemo(
@@ -268,11 +278,21 @@ export function IntegrationsTab() {
           </label>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <ConnectedActionsSection key={actionInventoryVersion} onCreate={() => setShowActionHandoff(true)} />
           <div className={showGoogleCalendar ? '' : 'hidden'}><GoogleCalendarCard /></div>
           <div className={showLocalEvents ? '' : 'hidden'}><LocalEventsCard /></div>
           <div className={showTodoist ? '' : 'hidden'}><TodoistCard /></div>
           {backlogMatches.map((entry) => <BacklogCard key={entry.id} entry={entry} />)}
         </div>
+        {showActionHandoff && <ActionSetupFlow initialContext={setupContext} onDone={() => {
+          setShowActionHandoff(false)
+          setActionInventoryVersion((version) => version + 1)
+          if (setupContext.returnTo) {
+            router.push(setupContext.returnTo)
+            return
+          }
+          if (searchParams.get('action') === 'setup') router.replace('/capabilities?tab=integrations', { scroll: false })
+        }} />}
       </section>
     </div>
   )

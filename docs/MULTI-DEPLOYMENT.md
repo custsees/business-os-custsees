@@ -19,6 +19,15 @@ repeatably, plus the exact commands per target (local machine, fresh VPS).
 `.example` and editing it can never accidentally get committed back into this
 repo, no matter which clone you're standing in.
 
+### Connected Actions isolation
+
+Each installation owns a distinct `CUSTOM_ACTIONS_ENCRYPTION_KEY` in its app
+environment. Generate and back it up outside the framework repository; never
+copy it from another client, put it in a migration, or give it to the daemon.
+The key encrypts that installation's fixed Connection destinations, while the
+daemon cache remains public-metadata-only. Losing it requires each Connection
+to be entered again, so treat backup/restore as part of installation handoff.
+
 **Agent fleet (PRP 13): now Supabase, not a file.** The primary way to declare
 a fleet is Capabilities → Agents → "+ Nuevo agente" in the running app, or any
 direct write to this installation's own `agent_fleet_config` table — both are

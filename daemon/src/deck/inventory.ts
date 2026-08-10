@@ -10,12 +10,15 @@ import { sessionStore } from '../sessions/store.js'
 import { scanTranscripts, invalidateScanCache, type SessionScanStats } from './transcripts.js'
 import type {
   DeckAgentInfo,
+  DeckCustomActionInfo,
   DeckCronInfo,
   DeckInventory,
   DeckSessionInfo,
   DeckSkillInfo,
   DeckToolUsage,
 } from './types.js'
+import type { PublicCustomAction } from '../agent/custom-actions-config.js'
+import type { Skill } from '../agent/skills.js'
 
 /**
  * Command Deck (PRP-01) — arma el inventario completo de la instalación:
@@ -155,6 +158,36 @@ function buildSkills(agents: DeckAgentInfo[], toolUsage: DeckToolUsage[]): DeckS
   return out.sort((a, b) => b.invocations - a.invocations || a.name.localeCompare(b.name))
 }
 
+/** Maps the daemon's public Action catalog and resolved grants into Deck-safe
+ * observability. This intentionally knows nothing about Connections or HTTP
+ * execution fields; the app overlays additional safe lifecycle provenance. */
+export function buildCustomActions(
+  actions: readonly PublicCustomAction[],
+  agents: Array<{ id: string; directCustomActionIds: string[]; effectiveCustomActionIds: string[]; skills?: string[] }>,
+  skills: ReadonlyMap<string, Skill>,
+  toolUsage: DeckToolUsage[],
+): DeckCustomActionInfo[] {
+  return actions.map((action) => {
+    const usage = toolUsage.find((entry) => entry.tool === `mcp__business-os__${action.id}`)
+    return {
+      id: action.id,
+      name: action.name,
+      description: action.description,
+      provider: action.provider,
+      state: 'active' as const,
+      isActive: true as const,
+      directAgentIds: agents.filter((agent) => agent.directCustomActionIds.includes(action.id)).map((agent) => agent.id),
+      usedBySkills: [...skills.entries()].filter(([, skill]) => skill.tools.includes(action.id)).map(([id]) => id),
+      originJobId: null,
+      generatedSkillId: null,
+      generatedCronId: null,
+      invocations: usage?.count ?? 0,
+      lastUsedAt: usage?.lastUsedAt ?? null,
+      lastUseOk: null,
+    }
+  }).sort((a, b) => b.invocations - a.invocations || a.name.localeCompare(b.name))
+}
+
 export async function buildInventory(opts: { force?: boolean } = {}): Promise<DeckInventory> {
   if (opts.force) await invalidateScanCache()
   const scan = await scanTranscripts(opts.force ?? false)
@@ -193,6 +226,7 @@ export async function buildInventory(opts: { force?: boolean } = {}): Promise<De
   const agents = buildAgents(sessions)
   const skills = buildSkills(agents, toolUsage)
   const crons = buildCrons()
+  const customActions = buildCustomActions([...registry.getCustomActions().values()], registry.list(), registry.getSkillsMap(), toolUsage)
 
   return {
     scannedAt: new Date().toISOString(),
@@ -202,5 +236,6 @@ export async function buildInventory(opts: { force?: boolean } = {}): Promise<De
     crons,
     sessions,
     toolUsage,
+    customActions,
   }
 }

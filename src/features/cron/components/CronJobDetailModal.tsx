@@ -10,6 +10,8 @@ import type { Locale } from '@/i18n/config'
 import { LOCALE_TAG } from '@/i18n/config'
 import { Modal } from '@/shared/components/Modal'
 import { useToast } from '@/shared/components/toast'
+import { ScheduleBuilder } from './ScheduleBuilder'
+import { parseScheduleExpression, scheduleExpression } from '../lib/schedule-builder'
 
 type MutationOutcome = { ok: true } | { ok: false; error: string }
 
@@ -21,6 +23,7 @@ interface CronJobDetailModalProps {
   onAction: (id: string, action: 'run' | 'pause' | 'resume') => void
   onUpdate: (id: string, patch: Partial<CronJobInput>) => Promise<MutationOutcome>
   onDelete: (id: string) => Promise<MutationOutcome>
+  timeZone?: string | null
 }
 
 const CHAT_ID_RE = /^-?\d+$/
@@ -131,6 +134,7 @@ export function CronJobDetailModal({
   onAction,
   onUpdate,
   onDelete,
+  timeZone,
 }: CronJobDetailModalProps) {
   const t = useTranslations('ops.cronJobs')
   const locale = useLocale() as Locale
@@ -152,6 +156,7 @@ export function CronJobDetailModal({
     agentId: job.agentId ?? defaultAgentId(agents),
     ...deriveDelivery(job.telegram),
   }))
+  const [scheduleDraft, setScheduleDraft] = useState(() => parseScheduleExpression(job.schedule))
 
   const selectedAgent = agents.find((a) => a.id === form.agentId)
   const chatIdInvalid = form.tgGroup && form.tgChatId.trim() !== '' && !CHAT_ID_RE.test(form.tgChatId.trim())
@@ -165,7 +170,7 @@ export function CronJobDetailModal({
     setSaveError(null)
     const result = await onUpdate(job.id, {
       label: form.label,
-      schedule: form.schedule,
+      schedule: scheduleExpression(scheduleDraft) ?? form.schedule,
       prompt: form.prompt,
       telegram: buildTelegramConfig(form),
       ...(agents.length > 0 && { agentId: form.agentId }),
@@ -200,7 +205,7 @@ export function CronJobDetailModal({
           <div className="flex items-center gap-2">
             <button
               onClick={handleSave}
-              disabled={saving || !form.schedule.trim() || !form.prompt.trim()}
+              disabled={saving || !scheduleExpression(scheduleDraft) || !form.prompt.trim()}
               className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
             >
               {saving && <Loader2 size={12} className="animate-spin" />}
@@ -269,6 +274,7 @@ export function CronJobDetailModal({
               {job.telegram.includes('allowlist') ? t('deliveryBadgeDm') : t('deliveryBadgeGroup')}
             </span>
           )}
+          {job.connectedAction && <a href={`/capabilities?tab=integrations&action=${encodeURIComponent(job.connectedAction.id)}`} className="deck-chip text-primary hover:underline">{t('connectedActionState', { name: job.connectedAction.name, state: t(`connectedActionStates.${job.connectedAction.state}`) })}</a>}
         </div>
 
         {saveError && <p className="text-xs text-red-400 bg-red-500/10 p-2.5 rounded-lg border border-red-500/20">{saveError}</p>}
@@ -340,16 +346,7 @@ export function CronJobDetailModal({
               />
             </div>
 
-            <div>
-              <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldSchedule')}</label>
-              <input
-                type="text"
-                value={form.schedule}
-                onChange={(e) => setForm((f) => ({ ...f, schedule: e.target.value }))}
-                placeholder="* * * * *"
-                className="mt-1 w-full text-xs font-mono bg-card/60 border border-border-subtle rounded-lg px-2.5 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-              />
-            </div>
+            <ScheduleBuilder value={scheduleDraft} onChange={setScheduleDraft} timeZone={timeZone} />
 
             <div>
               <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldPrompt')}</label>

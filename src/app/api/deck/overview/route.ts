@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireDeckAccess } from '@/lib/deck-auth'
+import { requireDeckUser } from '@/lib/deck-auth'
 import { createServiceClient } from '@/lib/supabase/service'
 import { buildActivitySeries, computeStreak, countBySource, dayKeyInTz } from '@/features/deck/lib/stats'
 import { buildMockOverview } from '@/features/deck/lib/mock'
 import type { DeckInventory, DeckOverview } from '@/features/deck/types'
+import { listSafeActions } from '@/lib/custom-actions/repository'
+import { mergeSafeActionsIntoDeck } from '@/features/deck/lib/overview-actions'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -30,8 +32,8 @@ async function fetchInventory(): Promise<DeckInventory | null> {
 }
 
 export async function GET(req: NextRequest) {
-  const access = await requireDeckAccess(req)
-  if (!access.ok) return access.error
+  const access = await requireDeckUser()
+  if (access.error) return access.error
 
   // Modo demostración: todos los widgets poblados sin depender de datos reales
   // (para revisar el diseño). Sigue detrás del gate owner/admin.
@@ -42,7 +44,7 @@ export async function GET(req: NextRequest) {
   const supabase = createServiceClient()
   const sinceIso = new Date(Date.now() - ACTIVITY_DAYS * 86_400_000).toISOString()
 
-  const [inventory, convsRes, tasksRes] = await Promise.all([
+  const [inventory, convsRes, tasksRes, safeActions] = await Promise.all([
     fetchInventory(),
     supabase
       .from('conversations')
@@ -56,7 +58,13 @@ export async function GET(req: NextRequest) {
       .not('completed_at', 'is', null)
       .gte('completed_at', sinceIso)
       .limit(5000),
+    listSafeActions(supabase).catch(() => []),
   ])
+
+  // The app owns Action lifecycle/provenance. Keep that read-only projection
+  // available even while the daemon is down; daemon-only observations simply
+  // become empty instead of hiding a revoked or recoverable Action.
+  const inventoryWithActions = mergeSafeActionsIntoDeck(inventory, safeActions)
 
   const conversations = (convsRes.data ?? []).map((r) => ({
     createdAt: r.created_at as string,
@@ -71,8 +79,8 @@ export async function GET(req: NextRequest) {
 
   const payload: DeckOverview = {
     generatedAt: new Date().toISOString(),
-    daemonOffline: inventory === null,
-    inventory,
+    daemonOffline: inventoryWithActions === null,
+    inventory: inventoryWithActions,
     activity,
     streak: computeStreak(activity, todayKey),
     sourceUsage: countBySource(conversations),

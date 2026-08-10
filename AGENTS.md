@@ -519,3 +519,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Connected Actions operator rule
+
+Connections are configured and reviewed only at **Capabilities → Integrations
+→ Connected Actions**. Treat a provider URL as write-only protected input:
+never ask for it in chat, put it in a Skill/Agent prompt, log it, or return it
+from an API. Agents may invoke an already active Action within its current
+grant; they may not create, connect, test, or activate one for the human.

@@ -115,6 +115,7 @@ El archivo [.env.example](.env.example) está comentado línea por línea. Resum
 | `NEXT_PUBLIC_SITE_URL` | — | URL canónica del deploy (links de reset de password) |
 | `CLAUDECLAW_URL` | — | URL del daemon del agente. Default `http://localhost:3099` |
 | `OPENCLAW_GATEWAY_TOKEN` | — | Token compartido app ↔ daemon (ambas direcciones) |
+| `CUSTOM_ACTIONS_ENCRYPTION_KEY` | — | Clave base64 de 32 bytes para cifrar Connections de Connected Actions; genera con `openssl rand -base64 32` y respáldala fuera del repo. |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_EMAIL` | — | Web push. Genera el par con `npx web-push generate-vapid-keys` |
 | `GROQ_API_KEY` | — | STT (voz → texto) del chat y el HUD Live |
 | `ELEVENLABS_API_KEY` / `COMMAND_TTS_VOICE` / `COMMAND_TTS_MODEL` | — | TTS rápido del HUD Live (si no, usa el TTS del daemon) |
@@ -128,6 +129,15 @@ El archivo [.env.example](.env.example) está comentado línea por línea. Resum
 
 Sin las opcionales, la feature correspondiente se degrada con gracia (la app
 sigue corriendo).
+
+### Connected Actions encryption key
+
+`CUSTOM_ACTIONS_ENCRYPTION_KEY` belongs to one installation only. Generate it
+with `openssl rand -base64 32`, store it in the app environment (never in the
+daemon), and retain a protected backup. Losing the key makes existing encrypted
+Connections unrecoverable; do not “rotate” it by overwriting the value until a
+supported re-encryption migration exists. The daemon receives only a safe
+Action catalog and cannot decrypt or reconstruct a Connection.
 
 ---
 

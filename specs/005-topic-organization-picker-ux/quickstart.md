@@ -18,9 +18,15 @@ npm run test && npm run build
 
 1. **Agent Authoring Picker Verification**:
    - Open `/capabilities?tab=agents` and click `+ New Agent`.
-   - Verify tool checkboxes are grouped into category sections.
-   - Type in the tool search box and verify instant text filtering.
-   - Verify skills checkboxes are grouped by category.
+   - Verify “What this agent can do (skills)” appears before any direct
+     capability choice and explains that Skills include required capabilities.
+   - Verify the new agent does not start with broad standard access.
+   - Open “Advanced: extra system capabilities”; verify direct capabilities
+     are described as additive, grouped into category sections, and searchable.
+   - Enable broad standard access only deliberately; verify its warning says it
+     does not grant Connected Actions.
+   - Save/open an agent and verify its detail view separately shows Skills,
+     direct system access, and effective combined access.
 
 2. **Category Filtering in Agents Tab**:
    - Assign a category (e.g. `engineering`) to an agent and save.
