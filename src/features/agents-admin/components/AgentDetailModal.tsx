@@ -497,7 +497,7 @@ export function AgentDetailModal({
                         return (
                           <div key={cat.id}>
                             <span className="text-[9.5px] font-semibold text-primary/80 uppercase tracking-wider block mb-1">
-                              {t(`toolCategories.${cat.id}`, { defaultValue: cat.label })}
+                              {t.has(`toolCategories.${cat.id}`) ? t(`toolCategories.${cat.id}`) : cat.label}
                             </span>
                             <div className="grid grid-cols-2 gap-1">
                               {catTools.map((tool) => (
