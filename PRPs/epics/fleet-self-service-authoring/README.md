@@ -1,6 +1,6 @@
 # EPIC: Fleet Self-Service Authoring (`fleet-self-service-authoring`)
 
-> **Status:** All core PRPs (01-04) Completed & Verified. Written 2026-08-08 from an owner question:
+> **Status:** All core PRPs (01-05) Completed & Verified. Written 2026-08-08 from an owner question:
 > the product's whole premise is that a non-technical person operates the
 > fleet through the app, never Claude Code — so how does that person actually
 > **create** a new agent, cron, skill, or blueprint-driven automation? Traced

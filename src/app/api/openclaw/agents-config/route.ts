@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/service'
+import { ensureDefaultFleetSeeded } from '@/lib/agent-fleet-seed'
 import { getModuleState } from '@/lib/modules'
 
 // GET /api/openclaw/agents-config — la flota activa (PRP 13), leída por el
@@ -20,16 +21,8 @@ export async function GET(request: Request) {
   }
 
   const supabase = createServiceClient()
-  const { data, error } = await supabase
-    .from('agent_fleet_config')
-    .select('id, name, description, persona, model, effort, is_default, tools, skills, can_delegate_to, avatar, color, mode')
-    .eq('is_active', true)
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
-  }
-
-  const rows = data ?? []
+  const allRows = await ensureDefaultFleetSeeded(supabase)
+  const rows = allRows.filter((r) => r.is_active)
 
   // Mode filtering (autonomy-family-mode PRP 06): NULL runs in every mode
   // (the carry-over rule, D7) — filtered here, after the query, rather than

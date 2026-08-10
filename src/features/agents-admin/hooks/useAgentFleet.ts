@@ -20,6 +20,7 @@ export interface AgentDetail {
   persona: string
   model: string
   effort: string
+  category?: string
   default: boolean
   isActive: boolean
   /** null = unrestricted (no `tools` declared) — distinct from an empty array. */
@@ -46,8 +47,15 @@ export interface BlueprintOption {
   name: string
 }
 
+export interface ToolCategoryOption {
+  id: string
+  label: string
+  tools: string[]
+}
+
 export interface AgentCapabilities {
   tools: string[]
+  toolCategories?: ToolCategoryOption[]
   skills: string[]
   agentIds: string[]
   /** Both catalogs, always — a `mode`-less agent (the default) can be built
@@ -71,6 +79,7 @@ export interface AgentPatch {
   persona?: string
   model?: string
   effort?: string
+  category?: string | null
   /** Only `true` is accepted — there is no direct way to unset a default, only to assign it elsewhere. */
   default?: true
   /** Only `true` is accepted — the only way to un-set is DELETE (soft-disable).
@@ -98,6 +107,7 @@ export interface AgentCreatePayload {
   persona?: string
   model: string
   effort: string
+  category?: string
   tools?: string[] | null
   skills?: string[] | null
   canDelegateTo?: string[]

@@ -7,7 +7,7 @@ import { listSkillNames } from '../../agent/skills.js'
 import { EFFORTS, modelDescription, effortDescription } from '../../agent/commands.js'
 import { getModelCatalogFresh } from '../../agent/model-catalog.js'
 import { resolveLocale, type Locale } from '../../i18n.js'
-import { DAEMON_ALLOWLIST_IDS } from '../../agent/tools/index.js'
+import { DAEMON_ALLOWLIST_IDS, TOOL_CATEGORIES } from '../../agent/tools/index.js'
 import { config } from '../../config.js'
 
 function localeFromQuery(req: IncomingMessage): Locale {
@@ -42,6 +42,7 @@ export function registerAgentRoutes(): void {
       agents: list.map((a) => ({ id: a.id, effectiveAllowedTools: a.effectiveAllowedTools })),
       capabilities: {
         tools: DAEMON_ALLOWLIST_IDS,
+        toolCategories: TOOL_CATEGORIES,
         skills: listSkillNames(skillsDir, registry.getSkillsMap()),
         agentIds: list.map((a) => a.id),
       },

@@ -22,6 +22,7 @@ export function AgentsTab() {
   const status = params.get('status')
   const role = params.get('role')
   const modelFilter = params.get('model')
+  const categoryFilter = params.get('cat')
   const sort = params.get('sort') ?? 'name'
   const item = params.get('item')
   const isCreating = params.get('action') === 'new'
@@ -32,6 +33,10 @@ export function AgentsTab() {
   const isReviewing = params.get('review') === '1'
 
   const modelOptions = useMemo(() => models.map((m) => ({ id: m.value, label: m.displayName })), [models])
+  const categoryOptions = useMemo(() => {
+    const cats = Array.from(new Set(agents.map((a) => a.category).filter((c): c is string => Boolean(c))))
+    return cats.map((c) => ({ id: c, label: c }))
+  }, [agents])
   // Primer modelo NO-legacy del catálogo — el que se sugiere para agentes que
   // todavía usan uno anterior. Nunca se aplica solo (PRP 26 §6): solo un chip.
   const recommendedModel = useMemo(() => models.find((m) => !m.legacy), [models])
@@ -43,15 +48,16 @@ export function AgentsTab() {
       if (status === 'disabled' && a.isActive) return false
       if (role && !a.visibleToRoles.includes(role)) return false
       if (modelFilter && a.model !== modelFilter) return false
+      if (categoryFilter && a.category !== categoryFilter) return false
       if (!needle) return true
-      return `${a.name} ${a.id} ${a.description ?? ''} ${a.persona ?? ''} ${a.model}`.toLowerCase().includes(needle)
+      return `${a.name} ${a.id} ${a.description ?? ''} ${a.persona ?? ''} ${a.category ?? ''} ${a.model}`.toLowerCase().includes(needle)
     })
 
     if (sort === 'model') list.sort((a, b) => a.model.localeCompare(b.model))
     else if (sort === 'status') list.sort((a, b) => Number(b.isActive) - Number(a.isActive))
     else list.sort((a, b) => a.name.localeCompare(b.name))
     return list
-  }, [agents, q, status, role, modelFilter, sort])
+  }, [agents, q, status, role, modelFilter, categoryFilter, sort])
 
   const openAgent = item ? agents.find((a) => a.id === item || a.name === item) : undefined
 
@@ -141,6 +147,16 @@ export function AgentsTab() {
                 value: role,
                 onChange: (v) => setParams({ role: v }),
               },
+              ...(categoryOptions.length > 0
+                ? [
+                    {
+                      id: 'cat',
+                      options: categoryOptions,
+                      value: categoryFilter,
+                      onChange: (v: string | null) => setParams({ cat: v }),
+                    },
+                  ]
+                : []),
               ...(modelOptions.length > 0
                 ? [
                     {

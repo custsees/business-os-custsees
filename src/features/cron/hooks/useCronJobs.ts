@@ -27,6 +27,7 @@ export interface CronJob {
   telegram?: TelegramDestination[]
   // Agente del registro que corre este job (ver daemon/src/agent/registry.ts). Ausente ⇒ el agente por defecto.
   agentId?: string
+  category?: string
 }
 
 interface CronState {
@@ -222,6 +223,7 @@ export interface CronJobInput {
   enabled?: boolean
   telegram?: TelegramConfig
   agentId?: string
+  category?: string
 }
 
 // ---------------------------------------------------------------------------
