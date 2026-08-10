@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Search, Loader2, Bot, Wrench, Clock, X, Wand2, Link2 } from 'lucide-react'
+import { Search, Loader2, Bot, Wrench, Clock, X, Wand2, Link2, Zap } from 'lucide-react'
 import type { DeckOverview, DeckInventory } from '@/features/deck/types'
 import type { Job } from '../../data'
 import { suggestLinks } from '../../lib/suggest-links'
@@ -43,32 +43,19 @@ export function LinkPicker({ job, currentRef, onSelect, onUnlink, onCancel, over
     )
   }
 
-  if (!overview || overview.daemonOffline || !overview.inventory) {
-    return (
-      <div className="rounded-lg border border-border-subtle bg-background p-4 flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-semibold text-muted uppercase tracking-wider">{t('pickerTitle')}</span>
-          <button type="button" onClick={onCancel} className="text-muted hover:text-foreground"><X size={14} /></button>
-        </div>
-        <p className="text-xs text-muted py-2">{t('daemonOffline')}</p>
-        {currentRef && (
-          <button type="button" onClick={onUnlink} className="text-xs font-medium px-3 py-1.5 rounded-md bg-card-hover text-foreground border border-border-subtle transition-colors hover:bg-card-hover/80">
-            {t('unlink')}
-          </button>
-        )}
-      </div>
-    )
-  }
-
-  const inventory = overview.inventory
-  const suggestions = suggestLinks(job, inventory)
+  // Deck inventory is a convenience for picking known fleet artifacts. An
+  // outage must never remove the manual Tool/API evidence path, and the app
+  // can still supply a safe Action-only fallback while the daemon is down.
+  const inventory = overview?.inventory ?? null
+  const suggestions = inventory ? suggestLinks(job, inventory) : []
 
   const matchFilter = (str: string) => str.toLowerCase().includes(filter.toLowerCase())
-  const filteredSkills = inventory.skills.filter(s => matchFilter(s.name) || matchFilter(s.description || ''))
-  const filteredAgents = inventory.agents.filter(a => matchFilter(a.name) || matchFilter(a.description || ''))
-  const filteredCrons = inventory.crons.filter(c => matchFilter(c.label || c.id) || matchFilter(c.prompt))
+  const filteredSkills = (inventory?.skills ?? []).filter(s => matchFilter(s.name) || matchFilter(s.description || ''))
+  const filteredAgents = (inventory?.agents ?? []).filter(a => matchFilter(a.name) || matchFilter(a.description || ''))
+  const filteredCrons = (inventory?.crons ?? []).filter(c => matchFilter(c.label || c.id) || matchFilter(c.prompt))
+  const filteredActions = (inventory?.customActions ?? []).filter(a => matchFilter(a.name) || matchFilter(a.provider) || matchFilter(a.description))
 
-  const hasAnyFiltered = filteredSkills.length > 0 || filteredAgents.length > 0 || filteredCrons.length > 0
+  const hasAnyFiltered = filteredSkills.length > 0 || filteredAgents.length > 0 || filteredCrons.length > 0 || filteredActions.length > 0
 
   return (
     <div className="rounded-lg border border-border-subtle bg-background flex flex-col max-h-[360px] overflow-hidden">
@@ -86,6 +73,9 @@ export function LinkPicker({ job, currentRef, onSelect, onUnlink, onCancel, over
         <button type="button" onClick={onCancel} className="text-muted hover:text-foreground p-1"><X size={16} /></button>
       </div>
       <div className="flex-1 overflow-y-auto p-2 space-y-4">
+        {(!overview || overview.daemonOffline || !inventory) && (
+          <p className="text-xs text-muted px-2 py-1">{t('daemonOffline')}</p>
+        )}
         {!filter && (
           <div className="space-y-1">
             <h4 className="text-[10px] font-bold text-muted uppercase tracking-wider px-2 py-1">{t('suggested')}</h4>
@@ -98,7 +88,7 @@ export function LinkPicker({ job, currentRef, onSelect, onUnlink, onCancel, over
                   className="w-full text-left px-2 py-2 rounded-md hover:bg-card-hover group flex flex-col gap-1 transition-colors"
                 >
                   <div className="flex items-center gap-2">
-                    {s.kind === 'agent' ? <Bot size={14} className="text-muted" /> : s.kind === 'cron' ? <Clock size={14} className="text-muted" /> : <Wrench size={14} className="text-muted" />}
+                    {s.kind === 'agent' ? <Bot size={14} className="text-muted" /> : s.kind === 'cron' ? <Clock size={14} className="text-muted" /> : s.kind === 'tool' ? <Zap size={14} className="text-muted" /> : <Wrench size={14} className="text-muted" />}
                     <span className="text-xs text-foreground font-medium truncate">{s.label}</span>
                   </div>
                   <span className="text-[11px] text-muted/80 pl-6 line-clamp-1">{s.because}</span>
@@ -141,6 +131,17 @@ export function LinkPicker({ job, currentRef, onSelect, onUnlink, onCancel, over
                   <button key={c.id} type="button" onClick={() => onSelect('cron', c.id, c.label || c.id)} className="w-full text-left px-2 py-1.5 rounded-md hover:bg-card-hover flex items-center justify-between gap-2 transition-colors">
                     <span className="text-xs text-foreground font-medium truncate">{c.label || c.id}</span>
                     <span className="text-[10px] text-muted whitespace-nowrap">{c.lastStatus ? t('stats.lastRunStatus', { status: c.lastStatus }) : t('stats.neverRun')}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            {filteredActions.length > 0 && (
+              <div className="space-y-1">
+                <h4 className="text-[10px] font-bold text-muted uppercase tracking-wider px-2 py-1">{t('kind.action')}</h4>
+                {filteredActions.map(action => (
+                  <button key={action.id} type="button" disabled={!action.isActive} onClick={() => onSelect('tool', action.id, action.name)} className="w-full text-left px-2 py-1.5 rounded-md hover:bg-card-hover flex items-center justify-between gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span className="text-xs text-foreground font-medium truncate">{action.name}</span>
+                    <span className="text-[10px] text-muted whitespace-nowrap">{action.isActive ? action.provider : t('actionInactive')}</span>
                   </button>
                 ))}
               </div>

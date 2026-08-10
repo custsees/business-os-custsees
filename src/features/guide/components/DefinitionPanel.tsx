@@ -16,7 +16,7 @@ interface DefinitionPanelProps {
 // Required for these two — the whole reason this hub exists is the "agent"/
 // "skill" collision docs/AGENT-TAXONOMY.md §1 documents (already caused a
 // real bug once). Optional everywhere else.
-const REQUIRES_NOT_THIS: ReadonlySet<ConceptId> = new Set(['blueprint', 'agent'])
+const REQUIRES_NOT_THIS: ReadonlySet<ConceptId> = new Set(['blueprint', 'agent', 'skill', 'connection', 'action'])
 
 /** Same focus-management idiom as JobDrawer.tsx: capture whatever had focus
  * on open, move focus into the panel, restore it on close. Not a modal (no

@@ -31,7 +31,7 @@ interface CredentialsResponse {
   daemonReachable: boolean
 }
 
-const GROUP_ORDER = ['core', 'agent', 'notifications', 'calendar', 'telegram', 'voice', 'brain'] as const
+const GROUP_ORDER = ['core', 'agent', 'connections', 'notifications', 'calendar', 'telegram', 'voice', 'brain'] as const
 
 function StatusBadge({ set, required, unreachable }: { set: boolean | null; required: boolean; unreachable: boolean }) {
   const t = useTranslations('capabilities.credentials')

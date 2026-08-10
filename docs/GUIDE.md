@@ -60,3 +60,18 @@ id just opens the page it points to.
 - PRP 05 (this doc): the remaining two journeys — all four now live — and
   retiring the `__smoke` throwaway tour PRP 02 shipped to prove the engine
   worked before any real content existed.
+
+## Connection and Action vocabulary
+
+A **Connection** is the protected, fixed provider destination entered and
+reviewed in **Capabilities → Integrations**. An **Action** is the small,
+named effect that uses that Connection. A **Skill** is reusable agent guidance
+plus an allowed capability set; it can include an already active Action, but it
+does not contain a Connection. An **Agent** is the fleet member that can use a
+directly granted Action or one supplied through an active equipped Skill.
+
+The planned `connect-an-action` tour is owner/admin-only and begins at the
+Connected Actions inventory. Its “Add Connection” step is click-only: it may
+open the protected setup form but never writes a provider URL, creates an
+Action, sends a test, or activates anything automatically. Member users see
+the plain Guide rather than a broken or partially runnable tour.

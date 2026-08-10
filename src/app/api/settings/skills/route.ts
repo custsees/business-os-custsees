@@ -3,7 +3,8 @@ import { z } from 'zod'
 import { isOwnerOrAdmin } from '@/lib/role-auth'
 import { forwardToDaemon } from '@/lib/daemon-proxy'
 import { createServiceClient } from '@/lib/supabase/service'
-import { fetchToolAllowlist, unknownTools } from '@/lib/agent-fleet-validation'
+import { unknownFleetToolIds } from '@/lib/agent-fleet-validation'
+import { publicMetadataStringSchema } from '@/lib/custom-actions/schema'
 
 export async function GET() {
   if (!(await isOwnerOrAdmin())) {
@@ -38,11 +39,11 @@ export async function GET() {
 
 const createSkillSchema = z.object({
   id: z.string().min(1).regex(/^[a-z0-9-]+$/, 'usa minúsculas, números y guiones'),
-  name: z.string().min(1),
-  description: z.string().optional(),
-  category: z.string().optional(),
+  name: publicMetadataStringSchema.max(120),
+  description: publicMetadataStringSchema.optional(),
+  category: publicMetadataStringSchema.max(120).optional(),
   tools: z.array(z.string()).default([]),
-  prompt: z.string().default(''),
+  prompt: z.string().max(20000).default('').refine((value) => !/https:\/\/(?:hooks\.slack\.com\/services\/|(?:discord(?:app)?\.com)\/api\/webhooks\/|hooks\.zapier\.com\/hooks\/catch\/|hook\.(?:us\d+\.)?make\.com\/)/i.test(value), 'recognized_connection_secret'),
 })
 
 export async function POST(request: Request) {
@@ -57,11 +58,10 @@ export async function POST(request: Request) {
 
   const parsed = createSkillSchema.safeParse(body)
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues.map((i) => i.message).join('; ') }, { status: 400 })
+    return NextResponse.json({ error: parsed.error.issues.some((issue) => issue.message === 'recognized_connection_secret') ? 'recognized_connection_secret' : parsed.error.issues.map((i) => i.message).join('; ') }, { status: 400 })
   }
 
-  const allowlist = await fetchToolAllowlist()
-  const badTools = unknownTools(parsed.data.tools, allowlist)
+  const badTools = await unknownFleetToolIds(parsed.data.tools)
   if (badTools.length > 0) {
     return NextResponse.json({ error: `tools desconocidas: ${badTools.join(', ')}` }, { status: 400 })
   }
@@ -81,6 +81,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: error.message }, { status: 400 })
   }
 
-  await forwardToDaemon('/agents/reload', { method: 'POST' }).catch(() => {})
-  return NextResponse.json({ ok: true }, { status: 201 })
+  const reload = await forwardToDaemon('/agents/reload', { method: 'POST' }).catch(() => null)
+  return NextResponse.json({ ok: true, reloadPending: !reload?.ok }, { status: reload?.ok ? 201 : 207 })
 }

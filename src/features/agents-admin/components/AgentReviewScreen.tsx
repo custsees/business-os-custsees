@@ -4,11 +4,9 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { ArrowLeft, Blocks, Briefcase, Loader2, Rocket, Trash2 } from 'lucide-react'
-import type { AgentDetail, AgentCapabilities, AgentOption, AgentPatch } from '../hooks/useAgentFleet'
+import type { AgentDetail, AgentCapabilities, AgentOption, AgentPatch, MutationOutcome } from '../hooks/useAgentFleet'
 import { AgentAvatar } from '@/shared/components/AgentAvatar'
 import { useToast } from '@/shared/components/toast'
-
-type MutationOutcome = { ok: true } | { ok: false; error: string }
 
 interface BlueprintContext {
   blueprint: { id: string; name: string; description: string; requires: string } | null
@@ -112,6 +110,7 @@ export function AgentReviewScreen({
       return
     }
     toast.success(tReview('toastActivated'))
+    if (saveResult.reloadPending || activateResult.reloadPending) toast.error(t('toastReloadPending'))
     onDone()
   }
 
@@ -125,6 +124,7 @@ export function AgentReviewScreen({
       return
     }
     toast.success(tReview('toastDiscarded'))
+    if (result.reloadPending) toast.error(t('toastReloadPending'))
     onDone()
   }
 
@@ -240,34 +240,10 @@ export function AgentReviewScreen({
           />
         </div>
 
-        <div>
-          <label className="flex items-center gap-2 text-[10px] text-primary font-medium uppercase tracking-wider cursor-pointer">
-            <input
-              type="checkbox"
-              checked={form.unrestricted}
-              onChange={(e) => setForm((f) => ({ ...f, unrestricted: e.target.checked }))}
-            />
-            {t('fieldUnrestricted')}
-          </label>
-          {!form.unrestricted && (
-            <div className="mt-1.5 grid grid-cols-2 gap-1 max-h-36 overflow-y-auto p-1.5 border border-border-subtle rounded-lg">
-              {capabilities.tools.map((tool) => (
-                <label key={tool} className="flex items-center gap-1.5 text-[11px] text-foreground/80 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={form.tools.includes(tool)}
-                    onChange={() => setForm((f) => ({ ...f, tools: toggleInArray(f.tools, tool) }))}
-                  />
-                  <span className="truncate">{tool}</span>
-                </label>
-              ))}
-            </div>
-          )}
-        </div>
-
         {capabilities.skills.length > 0 && (
           <div>
             <label className="text-[10px] text-primary font-medium uppercase tracking-wider">{t('fieldSkills')}</label>
+            <p className="mt-1 text-[10px] text-muted">{t('fieldSkillsHint')}</p>
             <div className="mt-1.5 grid grid-cols-2 gap-1 max-h-28 overflow-y-auto p-1.5 border border-border-subtle rounded-lg">
               {capabilities.skills.map((skill) => (
                 <label key={skill} className="flex items-center gap-1.5 text-[11px] text-foreground/80 cursor-pointer">
@@ -282,6 +258,36 @@ export function AgentReviewScreen({
             </div>
           </div>
         )}
+
+        <details className="rounded-lg border border-border-subtle bg-card/30 p-2">
+          <summary className="cursor-pointer text-[10px] font-medium uppercase tracking-wider text-primary/80">
+            {t('advancedAccessTitle')}
+          </summary>
+          <p className="mt-2 text-[10px] text-muted">{t('advancedAccessHint')}</p>
+          <label className="mt-2 flex cursor-pointer items-center gap-2 text-[10px] text-foreground/85">
+            <input
+              type="checkbox"
+              checked={form.unrestricted}
+              onChange={(e) => setForm((f) => ({ ...f, unrestricted: e.target.checked }))}
+            />
+            {t('fieldUnrestricted')}
+          </label>
+          {form.unrestricted && <p className="mt-1 text-[10px] text-amber-400/90">{t('fieldUnrestrictedHint')}</p>}
+          {!form.unrestricted && (
+            <div className="mt-3">
+              <label className="text-[10px] font-medium uppercase tracking-wider text-primary/80">{t('fieldExtraTools')}</label>
+              <p className="mt-1 text-[10px] text-muted">{t('fieldExtraToolsHint')}</p>
+              <div className="mt-1.5 grid grid-cols-2 gap-1 max-h-36 overflow-y-auto p-1.5 border border-border-subtle rounded-lg">
+                {capabilities.tools.map((tool) => (
+                  <label key={tool} className="flex items-center gap-1.5 text-[11px] text-foreground/80 cursor-pointer">
+                    <input type="checkbox" checked={form.tools.includes(tool)} onChange={() => setForm((f) => ({ ...f, tools: toggleInArray(f.tools, tool) }))} />
+                    <span className="truncate">{tool}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+        </details>
       </div>
 
       <div className="flex items-center justify-between gap-2 pt-3 border-t border-border-subtle">

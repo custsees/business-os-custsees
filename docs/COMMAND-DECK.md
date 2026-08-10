@@ -195,3 +195,12 @@ the Coverage block first — an errored run reports no usage at all (there was
 nothing to bill), so a job failing repeatedly (visible in full in Logs) is
 invisible to the cost total even though it burned real rate-limit cupo.
 Coverage exists specifically to make that gap visible instead of silent.
+
+## Connected Actions
+
+The Deck may show read-only relationships between Agents, Skills, and connected
+Actions plus safe invocation counts and last-use status. It never displays a
+Connection URL, request payload/template, encrypted material, provider body,
+or lifecycle controls. Follow an Action relationship back to **Capabilities →
+Integrations** to manage it. Recall and synthesis deliberately receive no
+connected-Action tools, so observing history cannot cause an external effect.

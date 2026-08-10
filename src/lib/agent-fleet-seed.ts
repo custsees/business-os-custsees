@@ -18,6 +18,7 @@ export interface AgentFleetRow {
   color: string | null
   mode: 'business' | 'family' | null
   blueprint_ids: string[] | null
+  custom_action_ids: string[] | null
 }
 
 export const DEFAULT_SEED_AGENTS: AgentFleetRow[] = [
@@ -39,6 +40,7 @@ export const DEFAULT_SEED_AGENTS: AgentFleetRow[] = [
     color: null,
     mode: null,
     blueprint_ids: null,
+    custom_action_ids: null,
   },
   {
     id: 'assistant',
@@ -58,6 +60,7 @@ export const DEFAULT_SEED_AGENTS: AgentFleetRow[] = [
     color: null,
     mode: null,
     blueprint_ids: null,
+    custom_action_ids: null,
   },
   {
     id: 'finance',
@@ -77,6 +80,7 @@ export const DEFAULT_SEED_AGENTS: AgentFleetRow[] = [
     color: null,
     mode: null,
     blueprint_ids: null,
+    custom_action_ids: null,
   },
   {
     id: 'events-scout',
@@ -96,6 +100,7 @@ export const DEFAULT_SEED_AGENTS: AgentFleetRow[] = [
     color: null,
     mode: 'family',
     blueprint_ids: null,
+    custom_action_ids: null,
   },
   {
     id: 'dev-lead',
@@ -115,6 +120,7 @@ export const DEFAULT_SEED_AGENTS: AgentFleetRow[] = [
     color: null,
     mode: 'business',
     blueprint_ids: ['schema-architect', 'code-reviewer', 'ci-cd-architect'],
+    custom_action_ids: null,
   },
   {
     id: 'code-agent',
@@ -134,6 +140,7 @@ export const DEFAULT_SEED_AGENTS: AgentFleetRow[] = [
     color: null,
     mode: 'business',
     blueprint_ids: ['feature-builder', 'ui-component-engineer', 'db-migrator', 'api-contract-builder', 'repo-scaffolder'],
+    custom_action_ids: null,
   },
   {
     id: 'qa-agent',
@@ -153,13 +160,14 @@ export const DEFAULT_SEED_AGENTS: AgentFleetRow[] = [
     color: null,
     mode: 'business',
     blueprint_ids: ['test-automator', 'vulnerability-scanner', 'runtime-sentinel', 'deployment-manager'],
+    custom_action_ids: null,
   },
 ]
 
 export async function ensureDefaultFleetSeeded(supabase: SupabaseClient): Promise<AgentFleetRow[]> {
   const { data: existing } = await supabase
     .from('agent_fleet_config')
-    .select('id, name, description, persona, model, effort, category, is_default, is_active, tools, skills, can_delegate_to, visible_to_roles, avatar, color, mode, blueprint_ids')
+    .select('id, name, description, persona, model, effort, category, is_default, is_active, tools, skills, can_delegate_to, visible_to_roles, avatar, color, mode, blueprint_ids, custom_action_ids')
     .order('created_at', { ascending: true })
 
   if (existing && existing.length > 0) {
@@ -175,7 +183,7 @@ export async function ensureDefaultFleetSeeded(supabase: SupabaseClient): Promis
 
   const { data: fresh } = await supabase
     .from('agent_fleet_config')
-    .select('id, name, description, persona, model, effort, category, is_default, is_active, tools, skills, can_delegate_to, visible_to_roles, avatar, color, mode, blueprint_ids')
+    .select('id, name, description, persona, model, effort, category, is_default, is_active, tools, skills, can_delegate_to, visible_to_roles, avatar, color, mode, blueprint_ids, custom_action_ids')
     .order('created_at', { ascending: true })
 
   return (fresh ?? DEFAULT_SEED_AGENTS) as AgentFleetRow[]

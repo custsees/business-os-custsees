@@ -40,6 +40,14 @@ const CATEGORY_STYLES: Record<ConceptCategory, {
     badge: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25',
     activeRing: 'ring-2 ring-emerald-500/60 border-emerald-400 bg-emerald-500/25 shadow-[0_0_15px_rgba(16,185,129,0.3)]',
   },
+  capability: {
+    border: 'border-cyan-500/40 hover:border-cyan-500/80',
+    bg: 'bg-cyan-950/20 dark:bg-cyan-950/40',
+    iconBg: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',
+    text: 'text-foreground font-semibold',
+    badge: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/25',
+    activeRing: 'ring-2 ring-cyan-500/60 border-cyan-400 bg-cyan-500/25 shadow-[0_0_15px_rgba(6,182,212,0.3)]',
+  },
   execution: {
     border: 'border-sky-500/40 hover:border-sky-500/80',
     bg: 'bg-sky-950/20 dark:bg-sky-950/40',

@@ -49,6 +49,7 @@
       "modeProjects": "Proyectos",
       "hint": "Arrastra nodos · rueda para zoom · doble clic re-encuadra · clic abre la ficha",
       "legendAgent": "Agente",
+      "legendAction": "AcciÃ³n conectada",
       "legendProject": "Proyecto",
       "legendTask": "Tarea",
       "legendDelegation": "línea punteada = delegación",
@@ -57,6 +58,14 @@
       "tipSessions": "Sesiones",
       "tipInvocations": "Usos",
       "tipDefault": "Agente por defecto",
+      "tipActionActive": "AcciÃ³n activa",
+      "tipActionInactive": "Necesita reconectarse",
+      "tipActionLastUseOk": "El Ãºltimo uso funcionÃ³",
+      "tipActionLastUseFailed": "El Ãºltimo uso necesita atenciÃ³n",
+      "tipActionNotUsed": "AÃºn no se ha usado",
+      "tipActionOriginJob": "Del trabajo: {id}",
+      "tipActionGeneratedSkill": "Skill generado: {id}",
+      "tipActionGeneratedSchedule": "Horario generado: {id}",
       "tipOpenTasks": "Tareas abiertas",
       "tipDone": "Completada",
       "emptyAgents": "Sin flota configurada — crea agentes en Settings → Agentes.",
@@ -180,6 +189,7 @@
       "categoriesEmpty": "Sin datos de uso todavía.",
       "axis": {
         "agent": "Agente",
+        "connections": "Acciones conectadas",
         "tool": "Tool",
         "source": "Origen"
       },
@@ -224,6 +234,7 @@
       },
       "costTitle": "Costo-equivalente",
       "costNote": "Equivalente a tarifas de API — tu plan es una cuota fija, esto no es un cargo.",
+      "connectedActionsNote": "El uso de Acciones conectadas aparece en Inicio del Deck. Son resultados externos, no un rubro separado de costo de modelo.",
       "totalInputTokens": "{n} tokens de entrada (incl. cache)",
       "outputTokens": "{n} tokens de salida",
       "runsCounted": "{n} corridas contadas",
@@ -256,6 +267,9 @@
       "newSkillTitle": "Nueva Habilidad",
       "newSkillHint": "Crea una habilidad personalizada para la flota",
       "editSkillTitle": "Editar Habilidad",
+      "customizeSkill": "Personalizar esta skill",
+      "customizeSkillTitle": "Personalizar skill",
+      "customizeSkillHint": "Esto crea una copia editable. La skill original no cambia.",
       "fieldName": "Nombre",
       "fieldId": "ID / Slug",
       "fieldIdHint": "Solo minúsculas, números y guiones",
@@ -264,6 +278,8 @@
       "fieldPrompt": "Guía del Agente (SKILL.md)",
       "promptPlaceholder": "Instrucciones del prompt para el agente...",
       "fieldTools": "Herramientas (Allowlist)",
+      "connectedActions": "Acciones conectadas",
+      "connectedActionsHint": "Otorga una acción ya activa a todos los agentes que equipen esta Skill.",
       "create": "Crear",
       "save": "Guardar",
       "cancel": "Cancelar",
@@ -277,10 +293,12 @@
       "toastCreated": "Habilidad creada exitosamente",
       "toastUpdated": "Habilidad actualizada exitosamente",
       "toastDisabled": "Habilidad deshabilitada",
-      "toastDeleted": "Habilidad eliminada permanentemente"
+      "toastDeleted": "Habilidad eliminada permanentemente",
+      "toastReloadPending": "Se guardó, pero la flota aún no recargó esta capacidad. Entrará en vigor cuando el daemon se reconecte."
     },
     "mcp": {
       "title": "Servidores MCP",
+      "connectedActionNote": "Las Acciones conectadas son resultados salientes administrados por la app dentro del servidor interno de capacidades, no servidores MCP externos.",
       "body": "Conectar servidores MCP externos todavía no está disponible.",
       "internalNote": "Esta instalación sí corre un servidor MCP interno ({name}, {count} herramientas) — así es como el agente opera el tablero, el calendario y las finanzas. Lo que falta es agregar servidores externos."
     },
@@ -309,6 +327,97 @@
       }
     },
     "integrations": {
+      "connectedActions": {
+        "title": "Acciones conectadas",
+        "education": "Una Conexión es el destino protegido; una Acción es el resultado aprobado que un Agente puede producir allí. No es una integración completa con la cuenta del proveedor.",
+        "description": "Crea una acción simple y segura que tus agentes puedan usar sin manejar secretos de conexión en el chat.",
+        "new": "Crear acción",
+        "empty": "Aún no hay acciones conectadas.",
+        "configured": "Conexión configurada",
+        "needsConnection": "Falta conexión",
+        "active": "Activa",
+        "review": "Revisar acciones conectadas",
+        "setupTitle": "Crear una acción conectada",
+        "setupHint": "Cuéntanos el resultado y elige a dónde va. La URL de conexión se guarda cifrada y nunca se muestra de nuevo.",
+        "outcome": "¿Qué debe hacer?",
+        "outcomePlaceholder": "Enviar una actualización al equipo",
+        "destination": "Destino",
+        "connection": "URL de conexión",
+        "connectionPlaceholder": "Pega la URL que te dio el proveedor",
+        "cancel": "Cancelar",
+        "continue": "Guardar y probar",
+        "saving": "Guardando…",
+        "failed": "No se pudo completar esta acción. Revisa el destino e inténtalo de nuevo.",
+        "searchActions": "Buscar acciones conectadas",
+        "noActionsMatch": "Ninguna acción conectada coincide con la búsqueda.",
+        "disable": "Desactivar",
+        "revoke": "Revocar conexión",
+        "revoked": "Conexión revocada",
+        "delete": "Eliminar borrador",
+        "confirmRevoke": "¿Revocar la conexión de {name}? Se desactiva de inmediato y la URL no se puede recuperar.",
+        "confirmDelete": "¿Eliminar el borrador sin usar {name}?",
+        "prepareSchedule": "Preparar una programación recurrente (queda desactivada hasta que la habilites después).",
+        "scheduleInvalid": "Elige una hora válida antes de continuar.",
+        "scheduleDisabledHint": "Esta revisión solo prepara la programación. No iniciará efectos externos recurrentes.",
+        "never": "Nunca",
+        "lastTest": "Última prueba",
+        "lastUse": "Último uso",
+        "generatedSkill": "Skill de apoyo",
+        "generatedSchedule": "Programación",
+        "reviewTitle": "Revisa y prueba",
+        "reviewHint": "{name} está lista para probarse en {host}. La URL completa no se muestra ni se guarda aquí.",
+        "effectConfirmation": "Entiendo que esto envía una prueba real al destino.",
+        "runTest": "Enviar prueba",
+        "testing": "Enviando prueba…",
+        "tested": "Prueba superada",
+        "testMessage": "Prueba enviada desde Acciones conectadas",
+        "grantTitle": "Elige quién puede usarla",
+        "grantHint": "Solo los agentes activos seleccionados reciben esta acción. Puedes cambiarlo después desde Agentes.",
+        "memberExposureAcknowledgement": "Revisé el público de los agentes elegidos y apruebo que esta acción esté disponible para las personas a quienes atienden.",
+        "generatedSkillPlan": "Para este trabajo, la Acción se equipará mediante el Skill reutilizable: {name}.",
+        "system": {
+          "keyMissing": "La protección de Conexiones no está configurada. Puedes revisar las Acciones, pero crear Conexiones nuevas y ejecutarlas permanece bloqueado.",
+          "daemonOffline": "El daemon no está disponible. El inventario de Acciones sigue visible; la disponibilidad se comprobará cuando vuelva a conectarse.",
+          "reload_pending": "La Acción se guardó, pero la flota aún no confirmó la nueva capacidad. Seguirá no disponible hasta que la recarga funcione.",
+          "cron_pause_pending": "La Acción cambió de forma segura, pero aún falta pausar su programación generada.",
+          "partial_activation": "La Acción está activa bajo demanda, pero un paso solicitado de runtime o programación necesita atención.",
+          "rate_limited": "Esta Acción alcanzó su límite temporal de entregas. Espera unos minutos y vuelve a intentar.",
+          "ambiguous_delivery": "Es posible que el destino haya recibido la Acción antes de que venciera la conexión. Revisa el destino antes de intentarlo de nuevo.",
+          "loadFailed": "No se pudo actualizar el estado de la Acción. No se muestran detalles de Conexión."
+        },
+        "activate": "Activar acción",
+        "activationSaved": "La activación de {name} se guardó. El contexto de configuración se conserva hasta que elijas dónde continuar.",
+        "returnToActions": "Volver a Acciones conectadas",
+        "continueWithAgent": "Continuar con el agente",
+        "returnToOrigin": "Volver al proceso de origen",
+        "manageAgentAccess": "Gestionar acceso de Agentes",
+        "searchActions": "Buscar acciones conectadas",
+        "noActionsMatch": "No hay acciones conectadas que coincidan.",
+        "inactive": "Inactiva",
+        "manageAction": "Administrar",
+        "filterLifecycle": "Filtrar por ciclo de vida",
+        "allLifecycle": "Todos los estados",
+        "outcomeOk": "correcto",
+        "outcomeFailed": "requiere atención",
+        "lifecycle": {
+          "connection_needed": "Falta conexión",
+          "untested": "Falta prueba",
+          "test_failed": "Prueba fallida",
+          "ready": "Lista para activar",
+          "active": "Activa",
+          "disabled": "Deshabilitada",
+          "revoked": "Conexión revocada",
+          "stale": "Requiere nueva prueba",
+          "offline": "Esperando al daemon",
+          "rate_limited": "Límite de uso alcanzado",
+          "partially_activated": "Activada parcialmente"
+        },
+        "recovery": {
+          "reconnect": "Vuelve a conectar y prueba esta Acción antes de activarla.",
+          "retest": "Realiza una prueba actual antes de activar o usar esta Acción.",
+          "wait": "La configuración guardada está intacta. Espera a que el servicio se recupere y vuelve a revisar esta Acción."
+        }
+      },
       "channelTitle": "Channel Integrations",
       "appTitle": "App Integrations",
       "searchPlaceholder": "Buscar integraciones...",
@@ -1347,7 +1456,7 @@
       "loading": "Cargando flota…",
       "daemonOffline": "No se pudo contactar a la flota ahora mismo",
       "unlink": "Desvincular",
-      "searchPlaceholder": "Buscar skills, agentes, crons…",
+      "searchPlaceholder": "Buscar skills, agentes, crons, acciones…",
       "suggested": "Sugeridos",
       "noSuggestions": "No se encontró nada similar",
       "noResults": "Sin resultados",
@@ -1355,9 +1464,11 @@
         "skill": "Skills",
         "agent": "Agentes",
         "cron": "Crons",
+        "action": "Acciones conectadas",
         "tool": "Tool",
         "api": "Ruta de API"
       },
+      "actionInactive": "inactiva",
       "stats": {
         "invocations": "{count, plural, one {# uso} other {# usos}}",
         "sessions": "{count, plural, one {# sesión} other {# sesiones}}",
@@ -1722,6 +1833,20 @@
       "noOutput": "(no output)",
       "paused": "Paused",
       "active": "Active",
+      "connectedActionState": "Acción: {name} ({state})",
+      "connectedActionStates": {
+        "connection_needed": "falta conexión",
+        "untested": "necesita prueba",
+        "test_failed": "falló la prueba",
+        "ready": "lista",
+        "active": "activa",
+        "disabled": "desactivada",
+        "revoked": "conexión revocada",
+        "stale": "necesita nueva prueba",
+        "offline": "no disponible",
+        "rate_limited": "límite alcanzado",
+        "partially_activated": "parcialmente activa"
+      },
       "schedule": "Schedule",
       "lastRun": "Last run",
       "nextRun": "Next run",
@@ -1783,7 +1908,10 @@
       "cancel": "Cancelar",
       "addJob": "Agregar job",
       "newJob": "Job nuevo",
-      "create": "Crear"
+      "create": "Crear",
+      "scheduleBuilder": {
+        "repeat": "Repetir", "daily": "Todos los días", "weekdays": "Días hábiles", "weekly": "Cada semana", "monthly": "Cada mes", "advanced": "Expresión avanzada", "time": "Hora", "day": "Día", "dayOfMonth": "Día del mes", "summary": "Programación", "invalid": "Ingresa una expresión cron válida de cinco partes", "timezone": "Las horas se interpretan en {timeZone}", "timezoneLoading": "Cargando la zona horaria de la instalación…", "sunday": "Domingo", "monday": "Lunes", "tuesday": "Martes", "wednesday": "Miércoles", "thursday": "Jueves", "friday": "Viernes", "saturday": "Sábado"
+      }
     },
     "sessions": {
       "now": "ahora",
@@ -1904,6 +2032,7 @@
       "edit": "Editar",
       "editTitle": "Editar agente",
       "toastSaved": "Agente guardado",
+      "toastReloadPending": "Se guardó, pero la flota aún no recargó esta capacidad. Entrará en vigor cuando el daemon se reconecte.",
       "persona": "Persona",
       "fieldName": "Nombre",
       "fieldId": "Id",
@@ -1931,8 +2060,20 @@
       "personaPlaceholder": "Describe el rol de este agente...",
       "fieldModel": "Modelo",
       "fieldEffort": "Esfuerzo",
-      "fieldUnrestricted": "Sin restricción (todas las tools)",
-      "fieldSkills": "Skills",
+        "fieldUnrestricted": "Dar acceso a todas las capacidades estándar",
+        "fieldUnrestrictedHint": "Esto da al agente todas las capacidades internas. No otorga acciones conectadas.",
+        "fieldSkills": "Qué puede hacer este agente (skills)",
+        "fieldSkillsHint": "Empieza aquí. Cada skill incluye la guía y las capacidades que necesita.",
+        "advancedAccessTitle": "Avanzado: capacidades extra del sistema",
+        "advancedAccessHint": "Las skills ya incluyen las capacidades que necesitan. Agrega acceso directo solo si este agente necesita algo fuera de sus skills.",
+        "fieldExtraTools": "Capacidades extra además de las skills",
+        "fieldExtraToolsHint": "Se otorgan directamente a este agente, además de sus skills seleccionadas.",
+        "effectiveAccessTitle": "Acceso efectivo al sistema",
+        "effectiveAccessHint": "El acceso combinado de las skills y capacidades directas de este agente.",
+        "directAccessTitle": "Acceso directo al sistema",
+        "directAccessHint": "Acceso extra configurado directamente en este agente, separado de sus skills.",
+        "fieldConnectedActions": "Acciones conectadas",
+        "fieldConnectedActionsHint": "Las acciones son permisos explícitos. Las acciones inactivas no se pueden equipar.",
       "fieldBlueprints": "Construido a partir de (blueprints)",
       "fieldDelegation": "Puede delegar a",
       "fieldVisibleToRoles": "Visible para",
@@ -1951,8 +2092,10 @@
       "deleteConfirm": "¿Eliminar este agente permanentemente? Esto no se puede deshacer.",
       "deleteConfirmYes": "Sí, eliminar",
       "toastDeleted": "Agente eliminado",
-      "noToolsAllowed": "Ninguna",
-      "noSkillsGranted": "Sin skills específicas",
+        "noToolsAllowed": "No hay capacidades disponibles",
+        "noDirectTools": "No hay capacidades extra directas",
+        "noSkillsGranted": "No hay skills seleccionadas",
+        "noConnectedActionsGranted": "No hay acciones conectadas asignadas",
       "noBlueprintsGranted": "No declarado — la cobertura en /autonomia sigue siendo una sugerencia",
       "noDelegation": "No delega a otros agentes",
       "fieldModelNotInCatalog": "{id} (no está en el catálogo)",
@@ -2083,6 +2226,7 @@
       "categories": {
         "catalog": "Catálogo",
         "fleet": "Flota",
+        "capability": "Capacidad",
         "execution": "Tablero",
         "status": "Estado"
       },
@@ -2091,9 +2235,13 @@
         "job_blueprint": "gestionado por",
         "job_build": "dispara",
         "agent_blueprint": "ejecuta",
+        "agent_skill": "equipa",
+        "skill_action": "otorga",
+        "connection_action": "respalda",
         "build_project": "crea",
         "project_task": "contiene",
         "task_evidence": "requiere",
+        "action_evidence": "demuestra",
         "evidence_live": "pasa a"
       },
       "department": {
@@ -2121,6 +2269,27 @@
         "body": "Vive en agent_fleet_config — persona, modelo, herramientas y, opcionalmente, los blueprint_ids que reclama del catálogo. Reclamar un Blueprint es lo que hace que un proceso se lea como «cubierto» en el reporte de contratación.",
         "example": "Ej.: el agente «operator» puede declarar el Blueprint «Program Manager» y así cubrirlo.",
         "notThis": "No confundir con los Agent Blueprints del catálogo de autonomía (roles todavía sin cubrir) ni con los Board Teammates del tablero (compañeros de IA asignables a tareas, sin relación con la flota de chat)."
+      },
+      "skill": {
+        "name": "Skill",
+        "summary": "Un conjunto reutilizable de instrucciones y capacidades aprobadas que un Agente puede equipar.",
+        "body": "Una Skill le indica a un Agente cómo abordar un tipo de trabajo y puede otorgarle una Acción conectada aprobada. No crea un destino ni envía nada por sí sola.",
+        "example": "Por ejemplo, una Skill de resumen semanal puede otorgar a un Agente gerente la Acción aprobada para enviarlo.",
+        "notThis": "No es un Agente (el miembro de la flota que realiza el trabajo) ni una Acción (el resultado externo específico que puede producir)."
+      },
+      "connection": {
+        "name": "Conexión",
+        "summary": "El permiso protegido para enviar a un único destino externo fijo.",
+        "body": "Una Conexión guarda de forma privada la dirección sensible del proveedor y solo muestra una etiqueta segura del destino. En la primera versión, una Conexión respalda una Acción.",
+        "example": "Por ejemplo, una dirección de webhook entrante de Slack puede respaldar en privado la Acción de actualizaciones del equipo.",
+        "notThis": "No es una integración completa con una cuenta del proveedor ni una Acción. Una Conexión define adónde pueden ir los datos; una Acción define qué resultado puede producir el Agente."
+      },
+      "action": {
+        "name": "Acción",
+        "summary": "Un resultado externo revisado que un Agente tiene permiso explícito para producir.",
+        "body": "Las Acciones se crean, prueban, activan y gestionan en Capabilities > Integrations. Requieren una Conexión protegida y acceso explícito mediante un Agente o una Skill; la palabra técnica tool queda en segundo plano.",
+        "example": "Por ejemplo, Enviar actualización de liderazgo puede publicar un resumen revisado en un canal aprobado de Slack.",
+        "notThis": "No es una Conexión (el destino protegido), una Skill (las instrucciones reutilizables y el permiso), ni un Agente (el miembro de la flota que puede usarla)."
       },
       "build": {
         "name": "Construir (Build)",
@@ -2167,6 +2336,11 @@
       "talk-to-your-agent": {
         "name": "Habla con tu agente",
         "summary": "Aprende a pedirle a un agente que haga algo, en vez de buscar el botón tú mismo.",
+        "duration": "Unos 2 minutos"
+      },
+      "connect-an-action": {
+        "name": "Conecta una acción",
+        "summary": "Aprende el camino seguro para dar a un agente un resultado externo aprobado.",
         "duration": "Unos 2 minutos"
       },
       "hire-a-blueprint": {
@@ -2311,6 +2485,36 @@
           "capabilities": "¿Qué puedes hacer por mí?",
           "createTask": "Crea una tarea: ",
           "calendar": "¿Qué tengo en el calendario esta semana?"
+        }
+      },
+      "connect-an-action": {
+        "name": "Conecta una acción",
+        "summary": "Aprende el camino seguro para dar a un agente un resultado externo aprobado.",
+        "duration": "Unos 2 minutos",
+        "steps": {
+          "intro": {
+            "title": "Un resultado aprobado a la vez",
+            "body": "Una Conexión es el destino protegido; una Acción es el resultado que un Agente puede producir. Este recorrido solo explica el flujo y nunca crea, prueba ni activa nada."
+          },
+          "inventory": {
+            "title": "Las Acciones conectadas viven en Integrations",
+            "body": "Este es el único lugar para crearlas, revisarlas, probarlas, activarlas, cambiarlas o revocarlas. Otras áreas pueden otorgar, enlazar u observar una Acción, pero no gestionan su Conexión."
+          },
+          "add": {
+            "title": "Abre la configuración cuando estés listo",
+            "body": "Haz clic en Agregar conexión para abrir el formulario real. Solo abre el formulario; este recorrido no guarda ni envía nada."
+          },
+          "setup": {
+            "title": "Empieza con un resultado y destino claros",
+            "body": "Elige el resultado, selecciona un proveedor compatible e ingresa su Conexión protegida únicamente en este formulario. Antes de activar revisarás una prueba real y el acceso explícito de Agente o Skill."
+          },
+          "handoff": {
+            "title": "O pide ayuda para planificarla",
+            "body": "El agente puede ayudarte a definir un resultado seguro y la información que necesita. Tú sigues ingresando y revisando la Conexión protegida."
+          }
+        },
+        "handoff": {
+          "draft": "Ayúdame a planificar una acción conectada segura para mi equipo."
         }
       },
       "hire-a-blueprint": {

@@ -4,6 +4,7 @@ import type { UserRole } from '@/types/database'
 export type TourId =
   | 'automate-a-job'
   | 'talk-to-your-agent'
+  | 'connect-an-action'
   | 'hire-a-blueprint'
   | 'read-the-map'
 

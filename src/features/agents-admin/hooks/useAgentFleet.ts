@@ -40,6 +40,7 @@ export interface AgentDetail {
    * taxonomy PRP 03). `null`/empty = not declared — coverage on /autonomia
    * falls back to a fuzzy suggestion instead of derived fact. */
   blueprintIds: string[] | null
+  customActionIds: string[] | null
 }
 
 export interface BlueprintOption {
@@ -61,6 +62,7 @@ export interface AgentCapabilities {
   /** Both catalogs, always — a `mode`-less agent (the default) can be built
    * from either. Absent entirely if the response predates PRP 03. */
   blueprints?: { business: BlueprintOption[]; family: BlueprintOption[] }
+  actions?: { id: string; name: string; provider: string; active: boolean }[]
 }
 
 /** Estado del descubrimiento en vivo del catálogo de modelos (PRP 26). */
@@ -98,6 +100,7 @@ export interface AgentPatch {
   color?: string | null
   /** `null` clears back to "not declared"; omit to leave unchanged. */
   blueprintIds?: string[] | null
+  customActionIds?: string[] | null
 }
 
 export interface AgentCreatePayload {
@@ -115,6 +118,7 @@ export interface AgentCreatePayload {
   avatar?: string
   color?: string
   blueprintIds?: string[] | null
+  customActionIds?: string[] | null
 }
 
 /** Which blueprints a picker should offer for a given agent mode — that
@@ -129,7 +133,7 @@ export function blueprintOptionsForMode(
   return [...blueprints.business, ...blueprints.family]
 }
 
-type MutationOutcome = { ok: true } | { ok: false; error: string }
+export type MutationOutcome = { ok: true; reloadPending?: boolean } | { ok: false; error: string }
 
 async function authedFetch(path: string, init: RequestInit = {}) {
   const supabase = createClient()
@@ -201,8 +205,9 @@ export function useAgentFleet() {
         const body = await res.json().catch(() => null)
         return { ok: false, error: body?.error ?? 'No se pudo actualizar el agente' }
       }
+      const body = await res.json().catch(() => null)
       await refresh()
-      return { ok: true }
+      return { ok: true, reloadPending: body?.reloadPending === true }
     } catch (err) {
       return { ok: false, error: err instanceof Error ? err.message : String(err) }
     }
@@ -215,8 +220,9 @@ export function useAgentFleet() {
         const body = await res.json().catch(() => null)
         return { ok: false, error: body?.error ?? 'No se pudo crear el agente' }
       }
+      const body = await res.json().catch(() => null)
       await refresh()
-      return { ok: true }
+      return { ok: true, reloadPending: body?.reloadPending === true }
     } catch (err) {
       return { ok: false, error: err instanceof Error ? err.message : String(err) }
     }
@@ -229,8 +235,9 @@ export function useAgentFleet() {
         const body = await res.json().catch(() => null)
         return { ok: false, error: body?.error ?? 'No se pudo deshabilitar el agente' }
       }
+      const body = await res.json().catch(() => null)
       await refresh()
-      return { ok: true }
+      return { ok: true, reloadPending: body?.reloadPending === true }
     } catch (err) {
       return { ok: false, error: err instanceof Error ? err.message : String(err) }
     }
@@ -253,8 +260,9 @@ export function useAgentFleet() {
         const body = await res.json().catch(() => null)
         return { ok: false, error: body?.error ?? 'No se pudo eliminar el borrador' }
       }
+      const body = await res.json().catch(() => null)
       await refresh()
-      return { ok: true }
+      return { ok: true, reloadPending: body?.reloadPending === true }
     } catch (err) {
       return { ok: false, error: err instanceof Error ? err.message : String(err) }
     }

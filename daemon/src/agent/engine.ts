@@ -8,10 +8,12 @@ import { buildSystemPrompt } from './system-prompt.js'
 import { questions } from './questions.js'
 import { validateUrl, validateInput, MAX_DOWNLOAD_SIZE } from '../security.js'
 import { createBusinessOsServer } from './tools/index.js'
+import { actionDefinitionsForTurn } from './action-mount.js'
 import { TurnTranslator, type AppSseEvent, type UsageMeta, type UserQuestion } from './translate.js'
 import { resolveLocale, messages } from '../i18n.js'
 import { registry, type AgentProfile } from './registry.js'
-import { withDelegationHop } from './delegation-context.js'
+import { withDelegatedActionContext, withDelegationHop } from './delegation-context.js'
+import type { ActionActor } from './custom-actions.js'
 
 export const AGENT_HOME = path.join(config.DATA_DIR, 'agent-home')
 
@@ -33,6 +35,8 @@ export interface TurnParams {
   abort?: AbortController
   /** true = turno efímero, no persistir sesión ni mapeo (cron, /synthesize). */
   ephemeral?: boolean
+  /** Explicit trusted execution context. Without it, no Connected Actions are mounted. */
+  actionContext?: { source: 'agent' | 'cron'; actor: ActionActor }
 }
 
 export interface TurnResult {
@@ -142,7 +146,7 @@ async function buildPrompt(p: TurnParams): Promise<string | AsyncIterable<any>> 
  */
 export async function runTurn(p: TurnParams): Promise<TurnResult> {
   const agent = registry.resolve(p.agentId)
-  return withDelegationHop(agent.id, () => runTurnForAgent(p, agent))
+  return withDelegatedActionContext(p.actionContext, () => withDelegationHop(agent.id, () => runTurnForAgent(p, agent)))
 }
 
 async function runTurnForAgent(p: TurnParams, agent: AgentProfile): Promise<TurnResult> {
@@ -178,7 +182,12 @@ async function runTurnForAgent(p: TurnParams, agent: AgentProfile): Promise<Turn
     // Construido fresco en CADA turno (PRP 29) — no un objeto compartido,
     // para que turnos concurrentes (p.ej. dos crons con el mismo minuto de
     // disparo) no compitan por el mismo McpServer con estado.
-    mcpServers: { 'business-os': createBusinessOsServer() },
+    mcpServers: { 'business-os': createBusinessOsServer(p.actionContext ? {
+      agentId: agent.id,
+      source: p.actionContext.source,
+      actor: p.actionContext.actor,
+      actionDefinitions: actionDefinitionsForTurn(p.actionContext, agent.effectiveCustomActionIds, registry.getCustomActions()),
+    } : undefined) },
     // Tools de ESTE agente (registry.ts: agent.tools ∪ skills, ∩ el techo
     // daemon-wide, + delegate_to_agent si canDelegateTo lo habilita). Sin
     // `tools` declarado en agents.json ⇒ el set completo de siempre.

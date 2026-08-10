@@ -131,6 +131,15 @@ const SECRET_PATTERNS = [
   /\b[A-Za-z0-9+/]{40,}={0,2}\b/g,
 ]
 
+// Connection endpoints are bearer credentials for the launch recipes. Keep
+// this narrow/provider-specific so ordinary URLs continue through chat.
+const CONNECTION_WEBHOOK_PATTERN = /https:\/\/(?:hooks\.slack\.com\/services\/[^\s/?#]+\/[^\s/?#]+\/[^\s/?#]+|(?:discord(?:app)?\.com)\/api\/webhooks\/[^\s/?#]+\/[^\s/?#]+|hooks\.zapier\.com\/hooks\/catch\/[^\s/?#]+\/[^\s/?#]+\/|hook\.(?:us\d+\.)?make\.com\/[^\s/?#]+)/gi
+
+export function redactConnectionSecrets(text: string): string {
+  CONNECTION_WEBHOOK_PATTERN.lastIndex = 0
+  return text.replace(CONNECTION_WEBHOOK_PATTERN, '[WEBHOOK URL REDACTED]')
+}
+
 /**
  * Números de cuenta / tarjeta: 10-22 dígitos, con o sin separadores.
  *
@@ -151,7 +160,7 @@ const ACCOUNT_NUMBER_PATTERN = /\b\d(?:[ -]?\d){9,21}\b/g
  * (chat/complete, run bus). Evita que un token acabe guardado en Supabase.
  */
 export function redactSecrets(text: string): string {
-  let redacted = text
+  let redacted = redactConnectionSecrets(text)
   for (const pattern of SECRET_PATTERNS) {
     pattern.lastIndex = 0
     redacted = redacted.replace(pattern, (match) => {

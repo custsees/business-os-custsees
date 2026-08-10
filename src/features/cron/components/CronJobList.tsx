@@ -18,7 +18,7 @@ import { cronLabel } from '@/shared/constants/cron-taxonomy'
 export function CronJobList() {
   const t = useTranslations('ops.cronJobs')
   const tLib = useTranslations('deck.library')
-  const { jobs, loading, error, offline, offlineReason, configuredUrl, upstreamStatus, detail, refetch, runAction, createJob, updateJob, removeJob } = useCronJobs()
+  const { jobs, loading, error, offline, offlineReason, configuredUrl, upstreamStatus, detail, tz, refetch, runAction, createJob, updateJob, removeJob } = useCronJobs()
   const { historyByJob, refetch: refetchHistory } = useCronHistory()
   const { agents } = useAgentFleet()
   const { isOwner } = useAuth()
@@ -247,6 +247,7 @@ export function CronJobList() {
           onAction={runAction}
           onUpdate={updateJob}
           onDelete={removeJob}
+          timeZone={tz}
         />
       )}
 
@@ -254,6 +255,7 @@ export function CronJobList() {
         <NewCronJobModal
           onCreate={createJob}
           onDone={() => setParams({ action: null })}
+          timeZone={tz}
         />
       )}
     </div>

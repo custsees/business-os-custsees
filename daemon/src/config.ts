@@ -43,6 +43,9 @@ const envSchema = z.object({
   // scheduler, o tests).
   DAEMON_ALLOW_MULTIPLE: z.stringbool().default(false),
   DATA_DIR: z.string().default('./data'),
+  // Public Action schemas only. This cache must never contain endpoint,
+  // template, ciphertext, or credential fields and never authorizes effects.
+  CUSTOM_ACTIONS_PUBLIC_CACHE: z.string().default('./data/custom-actions.public.json'),
   ACK_GRACE_MS: z.coerce.number().default(8_000),
   CRON_TZ: z.string().default('America/Mexico_City'),
   CRON_CONFIG: z.string().default('./crons.json'),
@@ -77,6 +80,7 @@ function load() {
     ...env,
     MISSION_CONTROL_TOKEN: env.MISSION_CONTROL_TOKEN || env.OPENCLAW_GATEWAY_TOKEN,
     DATA_DIR: path.resolve(env.DATA_DIR),
+    CUSTOM_ACTIONS_PUBLIC_CACHE: path.resolve(env.CUSTOM_ACTIONS_PUBLIC_CACHE),
     CRON_CONFIG: path.resolve(env.CRON_CONFIG),
     AGENTS_CONFIG: path.resolve(env.AGENTS_CONFIG),
   }

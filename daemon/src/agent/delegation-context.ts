@@ -12,6 +12,11 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 export const MAX_DELEGATION_DEPTH = 2
 
 const als = new AsyncLocalStorage<string[]>()
+export type DelegatedActionContext = {
+  source: 'agent' | 'cron'
+  actor: { kind: 'user'; userId: string } | { kind: 'channel'; channel: 'telegram' } | { kind: 'system'; reason: 'cron' }
+}
+const actionContextAls = new AsyncLocalStorage<DelegatedActionContext | undefined>()
 
 /** Cadena de agentes activa (el más reciente al final). Vacía fuera de un turno. */
 export function currentChain(): string[] {
@@ -22,4 +27,13 @@ export function currentChain(): string[] {
 export function withDelegationHop<T>(agentId: string, fn: () => Promise<T>): Promise<T> {
   const next = [...currentChain(), agentId]
   return als.run(next, fn)
+}
+
+/** Preserves the originating trusted actor through every delegated sub-turn. */
+export function withDelegatedActionContext<T>(context: DelegatedActionContext | undefined, fn: () => Promise<T>): Promise<T> {
+  return actionContextAls.run(context, fn)
+}
+
+export function currentDelegatedActionContext(): DelegatedActionContext | undefined {
+  return actionContextAls.getStore()
 }

@@ -200,6 +200,21 @@ export async function PATCH(request: NextRequest) {
     nextLinkedRef = null
     nextLinkedLabel = null
   } else if (link) {
+    // A manually entered tool/API remains valid evidence when it has no
+    // Connected Action record. If it does match one, however, honor that
+    // Action's lifecycle instead of letting an inactive/revoked capability
+    // look like current proof through this browser route.
+    if (link.kind === 'tool') {
+      const { data: knownAction, error } = await service
+        .from('daemon_custom_actions')
+        .select('name, is_active, connection_revoked_at')
+        .eq('id', link.ref)
+        .maybeSingle()
+      if (error) return NextResponse.json({ error: 'Could not validate Action evidence' }, { status: 503 })
+      if (knownAction && (!knownAction.is_active || knownAction.connection_revoked_at !== null)) {
+        return NextResponse.json({ error: `Connected Action "${knownAction.name}" is inactive or revoked and cannot be linked as evidence.` }, { status: 422 })
+      }
+    }
     nextLinkedKind = link.kind
     nextLinkedRef = link.ref
     nextLinkedLabel = link.label

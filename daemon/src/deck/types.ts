@@ -80,6 +80,26 @@ export interface DeckToolUsage {
   byAgent: Record<string, number>
 }
 
+/** Public, read-only Connected Action summary. Connection addresses, inputs,
+ * templates, invocation arguments, and response bodies are deliberately not
+ * representable in this Deck contract. */
+export interface DeckCustomActionInfo {
+  id: string
+  name: string
+  description: string
+  provider: string
+  state: 'active'
+  isActive: true
+  directAgentIds: string[]
+  usedBySkills: string[]
+  originJobId: null
+  generatedSkillId: null
+  generatedCronId: null
+  invocations: number
+  lastUsedAt: string | null
+  lastUseOk: null
+}
+
 /**
  * Entrada normalizada del visor de transcripts (PRP-05 la consume). A propósito
  * SIN payloads crudos de tools — solo nombres: mantiene secretos/ruido fuera
@@ -101,4 +121,5 @@ export interface DeckInventory {
   crons: DeckCronInfo[]
   sessions: DeckSessionInfo[]
   toolUsage: DeckToolUsage[]
+  customActions: DeckCustomActionInfo[]
 }

@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { TOURS } from '../data/tours'
+import { isTourId, TOURS } from '../data/tours'
+import { CONCEPT_EDGES, CONCEPT_NODES } from '../data/concepts'
 
 // The single most important file in the guided-tour epic (README "Known
 // hazards" #1, anchor rot). Pure filesystem scan, no jsdom — fits the
@@ -61,6 +62,10 @@ const registeredAnchors = new Set(
 )
 
 describe('tour anchor integrity', () => {
+  it('rejects an unknown deep-link id without needing to start or mutate a tour', () => {
+    expect(isTourId('not-a-tour')).toBe(false)
+  })
+
   it('every registered step.anchor is rendered as a literal data-tour attribute somewhere in src/', () => {
     const missing = [...registeredAnchors].filter((a) => !renderedAnchors.has(a))
     expect(missing).toEqual([])
@@ -91,6 +96,34 @@ describe('tour anchor integrity', () => {
         expect(typeof getPath(esMessages, bodyKey), `es.json missing ${bodyKey}`).toBe('string')
         expect(typeof getPath(enMessages, bodyKey), `en.json missing ${bodyKey}`).toBe('string')
       }
+    }
+  })
+})
+
+describe('guide bilingual concept content', () => {
+  it('keeps every concept definition semantically complete in both locales', () => {
+    for (const concept of CONCEPT_NODES) {
+      for (const field of ['name', 'summary', 'body', 'example']) {
+        const key = `guide.concepts.${concept.id}.${field}`
+        expect(typeof getPath(esMessages, key), `es.json missing ${key}`).toBe('string')
+        expect(typeof getPath(enMessages, key), `en.json missing ${key}`).toBe('string')
+      }
+
+      const categoryKey = `guide.concepts.categories.${concept.category}`
+      expect(typeof getPath(esMessages, categoryKey), `es.json missing ${categoryKey}`).toBe('string')
+      expect(typeof getPath(enMessages, categoryKey), `en.json missing ${categoryKey}`).toBe('string')
+
+      if (['blueprint', 'agent', 'skill', 'connection', 'action'].includes(concept.id)) {
+        const notThisKey = `guide.concepts.${concept.id}.notThis`
+        expect(typeof getPath(esMessages, notThisKey), `es.json missing ${notThisKey}`).toBe('string')
+        expect(typeof getPath(enMessages, notThisKey), `en.json missing ${notThisKey}`).toBe('string')
+      }
+    }
+
+    for (const edge of CONCEPT_EDGES) {
+      const edgeKey = `guide.concepts.edges.${edge.labelKey}`
+      expect(typeof getPath(esMessages, edgeKey), `es.json missing ${edgeKey}`).toBe('string')
+      expect(typeof getPath(enMessages, edgeKey), `en.json missing ${edgeKey}`).toBe('string')
     }
   })
 })

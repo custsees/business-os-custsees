@@ -8,7 +8,7 @@ function ok(body: unknown): { content: Array<{ type: 'text'; text: string }> } {
 
 export const createSkillTool = tool(
   'create_skill',
-  'Crea un skill nuevo: un paquete de guía + herramientas que un agente puede equipar. Úsalo cuando el usuario pida una capacidad nueva y reutilizable, no una tarea puntual.',
+  'Crea un skill nuevo: un paquete de guía + herramientas que un agente puede equipar. Úsalo cuando el usuario pida una capacidad nueva y reutilizable, no una tarea puntual. Never create a connection or accept a provider webhook URL here; direct the owner to Capabilities > Integrations > Connected Actions.',
   {
     id: z.string().min(1).regex(/^[a-z0-9-]+$/, 'usa minúsculas, números y guiones'),
     name: z.string().min(1),

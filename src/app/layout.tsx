@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter, JetBrains_Mono, Roboto_Slab, Montserrat } from 'next/font/google'
-import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages } from 'next-intl/server'
+import { AppIntlProvider } from '@/i18n/AppIntlProvider'
 import './globals.css'
 import { PWARegister } from '@/components/PWARegister'
 import { DesktopReloadShortcut } from '@/components/DesktopReloadShortcut'
@@ -116,7 +116,7 @@ export default async function RootLayout({
         />
       </head>
       <body className="font-sans antialiased" suppressHydrationWarning>
-        <NextIntlClientProvider locale={locale} messages={messages}>
+        <AppIntlProvider locale={locale} messages={messages}>
           <ThemeProvider>
             <AuthProvider>
               <ToastProvider>
@@ -126,7 +126,7 @@ export default async function RootLayout({
               </ToastProvider>
             </AuthProvider>
           </ThemeProvider>
-        </NextIntlClientProvider>
+        </AppIntlProvider>
       </body>
     </html>
   )

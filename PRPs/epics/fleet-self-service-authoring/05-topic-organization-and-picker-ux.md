@@ -196,3 +196,52 @@ so the same class of bug can't recur here.
    `BUSINESS_OS_TOOL_IDS.length` live, not a stale literal.
 4. Confirm an agent/cron with no `category` set still renders correctly
    (uncategorized bucket, not a crash or blank filter option).
+
+---
+
+## Skills-first authoring amendment (2026-08-10)
+
+### Why this changed after completion
+
+The completed grouped-picker work made both lists easier to scan, but it still
+treated **Skills** and raw direct **tools** as equal configuration decisions.
+That accurately reflected the daemon's runtime union, yet it was not an
+appropriate owner experience: a Skill is the reusable, outcome-level package a
+non-technical person expects to choose, while a tool id is an implementation
+permission.
+
+### Decision
+
+Keep both grant paths in the data model and daemon. `effectiveAllowedTools`
+continues to resolve the union of the agent's direct `tools[]` and the
+`tools[]` supplied by each equipped Skill, then intersects it with the daemon
+allowlist. Do **not** remove direct tools or infer their removal when a Skill
+changes: they are still necessary for deliberate one-off capabilities and
+least-privilege boundaries.
+
+Change the authoring hierarchy instead:
+
+1. **Skills first** — the primary label is “What this agent can do (skills),”
+   with an explanation that a Skill provides both guidance and required
+   capabilities.
+2. **Advanced direct access** — direct grants and the broad built-in access
+   toggle live in a collapsed “Advanced: extra system capabilities” section,
+   explicitly described as additive access outside Skills.
+3. **Safe default** — a newly created agent starts with restricted direct
+   access (`tools: []`), not `tools: null`. Existing agents retain their
+   stored configuration unchanged.
+4. **Transparent review** — the agent detail screen separately shows equipped
+   Skills, direct access, and the combined effective access.
+5. **Connected Actions remain separate** — broad static access never grants a
+   Connected Action; those continue to require an explicit direct or
+   Skill-derived Action grant, as specified by PRP 06.
+
+### Scope implemented
+
+- `NewAgentForm.tsx`, `AgentDetailModal.tsx`, and `AgentReviewScreen.tsx`
+  follow the skills-first hierarchy.
+- `AgentDetailModal.tsx` makes the three access sources visible.
+- English and Spanish copy, `docs/CAPABILITIES.md`, and `daemon/README.md`
+  document the same model.
+- `specs/005-topic-organization-picker-ux/` records the amended acceptance
+  criteria and verification task.

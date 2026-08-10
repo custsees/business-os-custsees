@@ -3,6 +3,7 @@ import { useState, useCallback, useRef, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
 import { isOnline, queueChatPrompt } from '@/lib/local-first'
 import { useModelStore } from '../stores/model-store'
+import { redactChatConnectionSecret } from '../lib/connection-secret-guard'
 
 export interface CompactMeta {
   tokensBefore?: number
@@ -886,7 +887,7 @@ export function useChat({ sessionId, onSave, onRestoreInput, isSessionActive }: 
   }, [isSessionActive, consumeStream, setLoading])
 
   const sendMessage = useCallback(async (text: string, opts?: { audioUrl?: string; imageUrl?: string; effort?: string; chatSessionId?: string; sessionPromise?: Promise<{ id: string; sdkSessionId?: string | null } | null>; sdkSessionId?: string; context?: string; agentId?: string }) => {
-    const trimmed = text.trim()
+    const trimmed = redactChatConnectionSecret(text.trim())
     if (!trimmed || loading) return
     intentionalStopRef.current = false
 

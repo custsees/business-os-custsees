@@ -43,6 +43,7 @@ interface JobDrawerProps {
 
 export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatus, onSetNotes, onSetLink, onClearLink, onBuild, projects }: JobDrawerProps) {
   const t = useTranslations('autonomy.board')
+  const tLink = useTranslations('autonomy.link')
   const tLinkStats = useTranslations('autonomy.link.stats')
   const panelRef = useRef<HTMLDivElement>(null)
   const previouslyFocused = useRef<HTMLElement | null>(null)
@@ -371,7 +372,9 @@ export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatu
               <div className="flex flex-col gap-2">
                 <Link
                   href={
-                    state.linkedKind === 'agent'
+                    state.linkedKind === 'tool' && overview?.inventory?.customActions?.some((action) => action.id === state.linkedRef)
+                      ? '/capabilities?tab=integrations'
+                      : state.linkedKind === 'agent'
                       ? '/capabilities?tab=agents'
                       : state.linkedKind === 'cron'
                         ? '/capabilities?tab=automations'
@@ -399,6 +402,9 @@ export function JobDrawer({ job, department, state, canEdit, onClose, onSetStatu
                   } else if (state.linkedKind === 'cron') {
                     const c = inventory.crons.find(x => x.id === state.linkedRef)
                     if (c) stats = c.lastStatus ? tLinkStats('lastRunStatus', { status: c.lastStatus }) : tLinkStats('neverRun')
+                  } else if (state.linkedKind === 'tool') {
+                    const action = inventory.customActions?.find(x => x.id === state.linkedRef)
+                    if (action) stats = action.isActive ? action.provider : tLink('actionInactive')
                   }
                   return stats ? <div className="text-[10px] text-muted">{stats}</div> : null
                 })()}

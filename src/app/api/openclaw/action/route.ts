@@ -6,7 +6,8 @@ import webpush from 'web-push'
 import { z } from 'zod'
 import type { JobFilter } from '@/features/autonomy/data'
 import { getActiveCatalog } from '@/features/autonomy/data/server'
-import { fetchToolAllowlist, unknownTools } from '@/lib/agent-fleet-validation'
+import { unknownFleetToolIds } from '@/lib/agent-fleet-validation'
+import { containsRecognizedConnectionSecret } from '@/lib/custom-actions/secrets'
 
 // ---------------------------------------------------------------------------
 // VAPID (lazy init for push notifications)
@@ -145,11 +146,11 @@ const queryBlueprintsSchema = baseSchema.extend({
 const createSkillSchema = baseSchema.extend({
   action: z.literal('create_skill'),
   id: z.string().min(1).regex(/^[a-z0-9-]+$/),
-  name: z.string().min(1),
-  description: z.string().optional(),
-  category: z.string().optional(),
+  name: z.string().min(1).refine((value) => !containsRecognizedConnectionSecret(value), 'recognized_connection_secret'),
+  description: z.string().optional().refine((value) => value === undefined || !containsRecognizedConnectionSecret(value), 'recognized_connection_secret'),
+  category: z.string().optional().refine((value) => value === undefined || !containsRecognizedConnectionSecret(value), 'recognized_connection_secret'),
   tools: z.array(z.string()).optional().default([]),
-  prompt: z.string().min(1),
+  prompt: z.string().min(1).refine((value) => !containsRecognizedConnectionSecret(value), 'recognized_connection_secret'),
 })
 
 const actionSchema = z.discriminatedUnion('action', [
@@ -734,11 +735,24 @@ async function handleLinkJob(
   supabase: ReturnType<typeof createServiceClient>,
   payload: z.infer<typeof linkJobSchema>,
 ) {
-  // 'tool'/'api' (agent-blueprint-taxonomy PRP 04) have no fleet inventory
-  // to check against — DeckInventory only enumerates skills/agents/crons —
-  // so unlike those three, they're accepted as given, same as a human
-  // typing them into LinkPicker's manual-entry section. zod's .min(1)
-  // above is the only validation they get.
+  // 'api' and unknown 'tool' refs remain valid manual evidence: a human may
+  // link a code tool or API that is intentionally outside this product's
+  // inventory. A ref that *does* resolve to a Connected Action is different:
+  // do not let an inactive or revoked Action be presented as live evidence.
+  // This preserves the historical/manual-tool contract without creating a
+  // bypass for a known Action lifecycle state.
+  if (payload.link?.kind === 'tool') {
+    const { data: knownAction, error } = await supabase
+      .from('daemon_custom_actions')
+      .select('id, name, is_active, connection_revoked_at')
+      .eq('id', payload.link.ref)
+      .maybeSingle()
+    if (error) return { error: `Could not validate Action evidence: ${error.message}` }
+    if (knownAction && (!knownAction.is_active || knownAction.connection_revoked_at !== null)) {
+      return { error: `Connected Action "${knownAction.name}" is inactive or revoked and cannot be linked as evidence.` }
+    }
+  }
+
   if (payload.link && (payload.link.kind === 'skill' || payload.link.kind === 'agent' || payload.link.kind === 'cron')) {
     const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'}/api/deck/overview`, {
       headers: { Authorization: `Bearer ${process.env.OPENCLAW_GATEWAY_TOKEN}` },
@@ -788,8 +802,10 @@ async function handleCreateSkill(
     return { error: `Skill with ID '${payload.id}' already exists` }
   }
 
-  const allowlist = await fetchToolAllowlist()
-  const badTools = unknownTools(payload.tools, allowlist)
+  // Actions are installed app capabilities, not daemon-static tools. This
+  // validation remains strict for Actions while a daemon outage may make only
+  // the static allowlist temporarily unavailable.
+  const badTools = await unknownFleetToolIds(payload.tools)
   if (badTools.length > 0) {
     return { error: `tools desconocidas: ${badTools.join(', ')}` }
   }

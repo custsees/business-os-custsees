@@ -28,6 +28,7 @@ const agentSchema = z.object({
   /** Soft-disable (PRP 13): false oculta el agente de pickers/delegación sin borrar su fila/historial. */
   isActive: z.boolean().optional().default(true),
   tools: z.array(z.string()).optional(),
+  customActionIds: z.array(z.string()).nullable().optional(),
   skills: z.array(z.string()).optional(),
   canDelegateTo: z.array(z.string()).optional(),
   /** Visual identity for the /chat agent panel (PRP 22) — a short glyph/emoji + a CSS color. Both optional: absent ⇒ the client derives a fallback. */
@@ -67,6 +68,8 @@ export interface AgentProfile {
    * caso solo aportan guía de prompt, no tools nuevas (ya tiene todo).
    */
   resolvedToolIds?: string[]
+  resolvedSkillToolIds: string[]
+  directCustomActionIds: string[]
 }
 
 /** Agrupa los issues de validación de un intento de carga fallido. */
@@ -139,6 +142,8 @@ function buildProfile(
     skills: e.skills,
     canDelegateTo: e.canDelegateTo,
     resolvedToolIds,
+    resolvedSkillToolIds: skillTools,
+    directCustomActionIds: e.customActionIds ?? [],
     avatar: e.avatar,
     color: e.color,
   }
@@ -264,5 +269,7 @@ export function synthesizeDefaultAgent(opts: {
     isActive: true,
     // Sin tools/skills declarables por env — este agente siempre tiene el set completo (compat).
     resolvedToolIds: undefined,
+    resolvedSkillToolIds: [],
+    directCustomActionIds: [],
   }
 }

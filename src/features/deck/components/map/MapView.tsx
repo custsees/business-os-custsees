@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { Bot, FolderKanban } from 'lucide-react'
+import { Bot, FolderKanban, PlugZap } from 'lucide-react'
 import { useDeckParams } from '../../hooks/useDeckParams'
-import { buildAgentsGraph, buildProjectsGraph, skillCategoryColor, type MapProject, type MapTask } from '../../lib/graph-model'
+import { buildAgentsGraph, buildProjectsGraph, mapNodeHref, skillCategoryColor, type MapProject, type MapTask } from '../../lib/graph-model'
 import { buildMockMapData } from '../../lib/mock'
 import type { DeckOverview } from '../../types'
 import { ForceGraph } from './ForceGraph'
@@ -54,6 +54,14 @@ export function MapView({ overview }: { overview: DeckOverview }) {
       invocations: t('tipInvocations'),
       unassigned: t('unassigned'),
       default: t('tipDefault'),
+      actionActive: t('tipActionActive'),
+      actionInactive: t('tipActionInactive'),
+      actionLastUseOk: t('tipActionLastUseOk'),
+      actionLastUseFailed: t('tipActionLastUseFailed'),
+      actionNotUsed: t('tipActionNotUsed'),
+      actionOriginJob: (id) => t('tipActionOriginJob', { id }),
+      actionGeneratedSkill: (id) => t('tipActionGeneratedSkill', { id }),
+      actionGeneratedSchedule: (id) => t('tipActionGeneratedSchedule', { id }),
     })
   }, [overview, t])
 
@@ -80,9 +88,8 @@ export function MapView({ overview }: { overview: DeckOverview }) {
   // only gets you to the right TAB, not the specific agent — an honest
   // reduction in precision, not a broken link.
   const handleNodeClick = (id: string) => {
-    if (id.startsWith('agent:')) router.push('/capabilities?tab=agents')
-    else if (id.startsWith('skill:')) router.push(`/capabilities?tab=skills&item=${encodeURIComponent(id.slice(6))}`)
-    else if (id.startsWith('project:') || id.startsWith('task:')) router.push('/board')
+    const href = mapNodeHref(id)
+    if (href) router.push(href)
   }
 
   const graph = mode === 'agents' ? agentsGraph : projectsGraph
@@ -131,6 +138,9 @@ export function MapView({ overview }: { overview: DeckOverview }) {
             {mode === 'agents' ? (
               <>
                 <span className="deck-legend" style={{ ['--legend' as string]: '#8B5CF6' }}>{t('legendAgent')}</span>
+                {(overview.inventory?.customActions.length ?? 0) > 0 && (
+                  <span className="deck-legend" style={{ ['--legend' as string]: '#14b8a6' }}><PlugZap className="mr-1 inline size-3" aria-hidden="true" />{t('legendAction')}</span>
+                )}
                 {categories.map((c) => (
                   <span key={c} className="deck-legend" style={{ ['--legend' as string]: skillCategoryColor(c) }}>{c}</span>
                 ))}

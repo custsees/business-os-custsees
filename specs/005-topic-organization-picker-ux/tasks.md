@@ -99,3 +99,13 @@
 **Purpose**: Execute complete verification suite across daemon and app
 
 - [x] T016 Execute daemon & app typecheck (`cd daemon && npm run typecheck && cd .. && npm run typecheck`), i18n lint (`npm run i18n:lint`), unit tests (`npm run test`), and Next.js build (`npm run build`)
+
+## Phase 8: Skills-First Authoring Amendment (2026-08-10)
+
+**Purpose**: Preserve the runtime union of direct tools and Skill tools without making non-technical owners choose between overlapping technical controls.
+
+- [x] T017 Make Skills the primary “what this agent can do” control and default new agents to restricted direct access in `src/features/agents-admin/components/NewAgentForm.tsx`
+- [x] T018 Move direct tools and broad built-in access behind a clearly explained advanced section in `NewAgentForm.tsx`, `AgentDetailModal.tsx`, and `AgentReviewScreen.tsx`
+- [x] T019 Distinguish equipped Skills, direct access, and effective combined access in `AgentDetailModal.tsx`; add bilingual copy in `src/messages/en.json` and `src/messages/es.json`
+- [ ] T020 Verify the skills-first authoring amendment with app typecheck, i18n lint, and a browser click-through of each agent-authoring surface
+- [x] T021 Replace superseded peer-picker acceptance wording in `spec.md` with the normative skills-first behavior

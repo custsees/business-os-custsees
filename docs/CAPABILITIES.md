@@ -25,7 +25,7 @@ components into one address instead of three.
 |---|---|---|
 | **Integrations** | Channel/app integrations — Google Calendar, Web Push, Local Events, Telegram, Todoist, plus a backlog grid | Real (5) + backlog (6, clearly marked) |
 | **Skills** | Catalog of shipped and custom skills, create/edit custom skills, grant tools, and edit prompt guidance | Real, full CRUD |
-| **Agents** | Your fleet — create/edit/disable, persona, model, effort, tools, skills, delegation | Real, full CRUD |
+| **Agents** | Your fleet — create/edit/disable, persona, model, effort, skills-first access, advanced direct capabilities, delegation | Real, full CRUD |
 | **MCP** | What MCP is, and that connecting *external* servers isn't built yet | Honest placeholder |
 | **Automations** | Every cron job — create/edit/pause/resume/run-now | Real, full CRUD |
 | **Credentials** | Every env var that turns a feature on, and whether it's set — never the value | Real, read-only |
@@ -45,6 +45,25 @@ Shipped file-based skills (`daemon/skills/<name>/`) remain read-only code artifa
 Custom skills stored in `daemon_skills` can be created, edited, soft-disabled, or hard-deleted by system owners and admins via the UI (`+ New Skill` button and edit modal). Custom skill edits immediately notify the daemon (`POST /agents/reload`) to re-sync agent system prompts. Soft-disabling warns when a skill is currently equipped by active agents, and hard-deletion is safely blocked while active agent references exist.
 
 ## Agents — the model catalog stays current on its own (PRP 26)
+
+## Agents — skills first, direct access second
+
+An agent's **Skills** are the normal way to say what it can do. A skill combines
+plain-language guidance with the system capabilities it needs, so an owner can
+configure an agent around outcomes rather than internal tool names.
+
+The daemon still supports direct tool grants. They are useful when an agent
+needs a one-off capability outside its Skills, or when an administrator needs
+to impose an intentionally narrow technical boundary. In the Agent editor this
+appears only under **Advanced: extra system capabilities**, where it is clearly
+separate from Skills. The broad “all standard capabilities” option is also
+advanced and is off by default for newly created agents. It grants built-in
+capabilities only; Connected Actions remain explicit grants.
+
+The agent detail view shows three distinct facts: equipped Skills, direct
+system access, and the resulting effective system access. This prevents the
+same capability from appearing as two competing setup choices while retaining
+least-privilege control for administrators.
 
 The model picker in an agent's edit form used to be a hand-written array
 (`daemon/src/agent/commands.ts`) that only updated when someone edited code and
@@ -137,3 +156,28 @@ destination's own guard right after).
   screen.
 - **No new integrations actually built.** The backlog cards are exactly
   that — backlog, zero integration code behind them.
+
+## Connected Actions
+
+**Capabilities → Integrations → Connected Actions** is the only place to
+configure a provider destination. An owner or admin names an outcome, chooses
+a supported send-only recipe, enters the provider URL once, runs a real test,
+and reviews who may use the resulting Action. The URL is encrypted in the app,
+is never displayed again, and is never sent to chat, Skills, Agents, the Deck,
+or the daemon's public catalog.
+
+An **Action** is a bounded named capability such as “Send leadership update,”
+not a general webhook editor. It has a fixed reviewed destination and typed
+inputs. Grant it directly to selected Agents, or put it in a Skill so only
+Agents equipped with that active Skill receive it. An Agent can use an Action;
+it cannot create a Connection or ask a person to paste a secret in chat.
+
+Disable stops new use while preserving recovery context. Revoke immediately
+clears the encrypted destination and disables the Action. An unused,
+never-activated draft can be deleted only when it has no Agent, Skill, cron,
+or Autonomy evidence dependency. If the daemon is unreachable, the inventory
+reports that honestly and the app still remains the final authorization point.
+
+Connected Actions are not external MCP-server management. The daemon exposes
+one strict internal dynamic tool per active Action and never receives its URL,
+request template, encrypted fields, or provider response body.

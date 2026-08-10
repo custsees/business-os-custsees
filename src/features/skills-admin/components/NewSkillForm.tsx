@@ -2,14 +2,17 @@
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Loader2 } from 'lucide-react'
-import type { CustomSkillInput } from '../types'
+import type { ConnectedActionOption, CustomSkillInput } from '../types'
 import { Modal } from '@/shared/components/Modal'
 import { useToast } from '@/shared/components/toast'
+import { ConnectedActionsPicker } from '@/features/custom-actions/components'
 
 interface NewSkillFormProps {
   availableTools: string[]
+  availableActions: ConnectedActionOption[]
   existingCategories: string[]
-  onCreate: (payload: CustomSkillInput) => Promise<{ ok: boolean; error?: string }>
+  initialValues?: CustomSkillInput
+  onCreate: (payload: CustomSkillInput) => Promise<{ ok: boolean; error?: string; reloadPending?: boolean }>
   onDone: () => void
 }
 
@@ -17,11 +20,11 @@ function toggleInArray(arr: string[], value: string): string[] {
   return arr.includes(value) ? arr.filter((v) => v !== value) : [...arr, value]
 }
 
-export function NewSkillForm({ availableTools, existingCategories, onCreate, onDone }: NewSkillFormProps) {
+export function NewSkillForm({ availableTools, availableActions, existingCategories, initialValues, onCreate, onDone }: NewSkillFormProps) {
   const t = useTranslations('capabilities.skills')
   const toast = useToast()
 
-  const [form, setForm] = useState<CustomSkillInput>({
+  const [form, setForm] = useState<CustomSkillInput>(initialValues ?? {
     id: '',
     name: '',
     description: '',
@@ -51,6 +54,7 @@ export function NewSkillForm({ availableTools, existingCategories, onCreate, onD
       return
     }
     toast.success(t('toastCreated') ?? 'Habilidad creada')
+    if (result.reloadPending) toast.error(t('toastReloadPending'))
     onDone()
   }
 
@@ -58,7 +62,7 @@ export function NewSkillForm({ availableTools, existingCategories, onCreate, onD
     <Modal
       open
       onClose={onDone}
-      title={t('newSkillTitle') ?? 'Nueva Habilidad'}
+      title={initialValues ? t('customizeSkillTitle') : t('newSkillTitle')}
       footer={
         <div className="flex items-center gap-2">
           <button
@@ -78,7 +82,7 @@ export function NewSkillForm({ availableTools, existingCategories, onCreate, onD
         </div>
       }
     >
-      <p className="text-[10px] text-muted/70">{t('newSkillHint') ?? 'Crea una habilidad personalizada para la flota'}</p>
+      <p className="text-[10px] text-muted/70">{initialValues ? t('customizeSkillHint') : t('newSkillHint')}</p>
 
       {error && <p className="text-[11px] text-red-400/80">{error}</p>}
 
@@ -161,6 +165,13 @@ export function NewSkillForm({ availableTools, existingCategories, onCreate, onD
               </label>
             ))}
           </div>
+        </div>
+      )}
+      {availableActions.length > 0 && (
+        <div>
+          <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('connectedActions')}</label>
+          <p className="mt-1 text-[10px] text-muted">{t('connectedActionsHint')}</p>
+          <ConnectedActionsPicker actions={availableActions} selectedIds={form.tools.filter((id) => availableActions.some((action) => action.id === id))} onChange={(actionIds) => setForm((current) => ({ ...current, tools: [...current.tools.filter((id) => !availableActions.some((action) => action.id === id)), ...actionIds] }))} />
         </div>
       )}
     </Modal>

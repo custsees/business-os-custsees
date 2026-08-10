@@ -1,7 +1,7 @@
 import type { ModuleId } from '@/lib/modules'
 
 /**
- * The nine nouns the product's loop is built from (guided-tour epic, PRP
+ * The product nouns the loop is built from (guided-tour epic, PRP
  * 01). Data holds ids and structure only — every human-readable string
  * lives in i18n (`guide.concepts.*`), the same split the autonomy catalog
  * uses between `catalog.json` and `copy.*.json`.
@@ -11,13 +11,16 @@ export type ConceptId =
   | 'job'
   | 'blueprint'
   | 'agent'
+  | 'skill'
+  | 'connection'
+  | 'action'
   | 'build'
   | 'project'
   | 'task'
   | 'evidence'
   | 'live'
 
-export type ConceptCategory = 'catalog' | 'fleet' | 'execution' | 'status'
+export type ConceptCategory = 'catalog' | 'fleet' | 'capability' | 'execution' | 'status'
 
 export interface ConceptNodeDef {
   id: ConceptId
@@ -53,17 +56,23 @@ export const CONCEPT_NODES: readonly ConceptNodeDef[] = [
   { id: 'department', category: 'catalog', column: 0, row: 0, route: '/autonomia', requiresModule: 'autonomy' },
   { id: 'job', category: 'catalog', column: 1, row: 0, route: '/autonomia', requiresModule: 'autonomy' },
   { id: 'blueprint', category: 'catalog', column: 2, row: 0, route: '/autonomia?view=blueprints', requiresModule: 'autonomy' },
+  { id: 'skill', category: 'fleet', column: 3, row: 0, route: '/capabilities?tab=skills', requiresModule: null },
   { id: 'build', category: 'execution', column: 1, row: 1, route: null, requiresModule: null },
   { id: 'agent', category: 'fleet', column: 2, row: 1, route: '/capabilities?tab=agents', requiresModule: null },
+  { id: 'connection', category: 'capability', column: 3, row: 1, route: '/capabilities?tab=integrations', requiresModule: null },
+  { id: 'action', category: 'capability', column: 4, row: 1, route: '/capabilities?tab=integrations', requiresModule: null },
   { id: 'project', category: 'execution', column: 1, row: 2, route: '/board', requiresModule: null },
   { id: 'task', category: 'execution', column: 2, row: 2, route: '/board', requiresModule: null },
-  { id: 'evidence', category: 'status', column: 3, row: 2, route: null, requiresModule: null },
-  { id: 'live', category: 'status', column: 4, row: 2, route: null, requiresModule: null },
+  { id: 'evidence', category: 'status', column: 4, row: 2, route: null, requiresModule: null },
+  { id: 'live', category: 'status', column: 5, row: 2, route: null, requiresModule: null },
 ]
 
 export const CONCEPT_EDGES: readonly ConceptEdgeDef[] = [
   { from: 'department', to: 'job', labelKey: 'department_job', kind: 'flow' },
   { from: 'job', to: 'blueprint', labelKey: 'job_blueprint', kind: 'flow' },
+  { from: 'agent', to: 'skill', labelKey: 'agent_skill', kind: 'flow' },
+  { from: 'skill', to: 'action', labelKey: 'skill_action', kind: 'flow' },
+  { from: 'connection', to: 'action', labelKey: 'connection_action', kind: 'flow' },
   { from: 'job', to: 'build', labelKey: 'job_build', kind: 'flow' },
   // Not a step after blueprint — an agent CLAIMS one via
   // agent_fleet_config.blueprint_ids. Drawn as a dashed back-edge; getting
@@ -72,5 +81,6 @@ export const CONCEPT_EDGES: readonly ConceptEdgeDef[] = [
   { from: 'build', to: 'project', labelKey: 'build_project', kind: 'flow' },
   { from: 'project', to: 'task', labelKey: 'project_task', kind: 'flow' },
   { from: 'task', to: 'evidence', labelKey: 'task_evidence', kind: 'flow' },
+  { from: 'action', to: 'evidence', labelKey: 'action_evidence', kind: 'flow' },
   { from: 'evidence', to: 'live', labelKey: 'evidence_live', kind: 'flow' },
 ]

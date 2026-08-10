@@ -20,6 +20,8 @@ import { storeMemoryTool } from './memory.js'
 import { queryJobsTool, updateJobStatusTool, linkJobTool, queryBlueprintsTool } from './autonomy.js'
 import { createSkillTool } from './skills-admin.js'
 import { createCronTool } from './cron-admin.js'
+import { createCustomActionTools, type ActionActor } from '../custom-actions.js'
+import type { PublicCustomAction } from '../custom-actions-config.js'
 
 /**
  * Servidor MCP in-process 'business-os'. Cada herramienta business-os es una
@@ -37,7 +39,7 @@ import { createCronTool } from './cron-admin.js'
  * closures sin estado (un fetch por invocación) y es seguro reusarlas en
  * cada llamada.
  */
-export function createBusinessOsServer() {
+export function createBusinessOsServer(context?: { agentId: string; source: 'agent' | 'cron'; actor: ActionActor; actionDefinitions: PublicCustomAction[] }) {
   return createSdkMcpServer({
     name: 'business-os',
     version: '0.1.0',
@@ -74,6 +76,7 @@ export function createBusinessOsServer() {
       queryBlueprintsTool,
       createSkillTool,
       createCronTool,
+      ...(context ? createCustomActionTools({ agentId: context.agentId, source: context.source, actor: context.actor, actions: context.actionDefinitions }) : []),
     ],
   })
 }
