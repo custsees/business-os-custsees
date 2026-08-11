@@ -252,7 +252,7 @@
   },
   "capabilities": {
     "title": "Capabilities",
-    "subtitle": "What your fleet can do: integrations, skills, agents, MCP, automations and credentials.",
+    "subtitle": "Start with the work you want repeated, then choose who performs it and how it is guided.",
     "tabs": {
       "integrations": "Integrations",
       "skills": "Skills",
@@ -260,6 +260,18 @@
       "mcp": "MCP",
       "automations": "Automations",
       "credentials": "Credentials"
+    },
+    "harness": {
+      "navLabel": "Capabilities navigation",
+      "primaryLabel": "How work gets done",
+      "secondaryLabel": "Infrastructure",
+      "explanation": "Automations trigger work → Agents perform it → Skills guide the work.",
+      "settled": "Choose any step to configure it.",
+      "steps": {
+        "automations": "1. Start with work you want repeated.",
+        "agents": "2. Choose the Agent that performs it.",
+        "skills": "3. Equip the guidance and capabilities it needs."
+      }
     },
     "skills": {
       "subtitle": "Fleet skills to expand agent capabilities",
@@ -1869,6 +1881,16 @@
       "askAgentTitle": "The daemon is only reachable on desktop; over chat I operate it for you",
       "askInChat": "Ask me via chat",
       "noJobsConfigured": "No cron jobs configured",
+      "emptyHarness": {
+        "title": "Build your first flow",
+        "body": "Turn recurring work into a guided agent workflow.",
+        "steps": {
+          "1": "1. Choose work to repeat",
+          "2": "2. Choose an Agent to run it",
+          "3": "3. Review the Skills it brings"
+        },
+        "cta": "New automation"
+      },
       "jobsSummary": "{jobs, plural, one {# job} other {# jobs}} — {active} active",
       "historyLoaded": "history loaded",
       "refresh": "Refresh",
@@ -2228,11 +2250,13 @@
         "fleet": "Fleet",
         "capability": "Capability",
         "execution": "Board",
+        "harness": "Harness",
         "status": "Status"
       },
       "edges": {
         "department_job": "groups",
         "job_blueprint": "managed by",
+        "automation_agent": "runs through",
         "job_build": "triggers",
         "agent_blueprint": "executes",
         "agent_skill": "equips",
@@ -2262,6 +2286,13 @@
         "body": "Every staged job has at most one Blueprint that owns it (always-on jobs have none, by design). A Blueprint describes WHAT role is needed — \"Billing Manager,\" \"QA Engineer\" — not an agent already running in the fleet.",
         "example": "E.g., the \"Program Manager\" Blueprint belongs to Operations and can cover several related jobs.",
         "notThis": "Not the Skills under Capabilities (prompt packs + tool allowlists an agent equips), and not the Board Teammates on the Kanban board (the AI-teammate roster you assign to tasks)."
+      },
+      "automation": {
+        "name": "Automation",
+        "summary": "A recurring trigger that starts work for an Agent.",
+        "body": "An Automation decides when repeated work starts. It assigns that work to an Agent; the Agent then follows its equipped Skills and approved capabilities.",
+        "example": "For example, a weekday briefing Automation starts the briefing Agent every morning.",
+        "notThis": "Not an Agent, which performs the work, and not a Skill, which guides how that Agent performs it."
       },
       "agent": {
         "name": "Agent",

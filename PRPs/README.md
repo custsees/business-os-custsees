@@ -54,6 +54,12 @@ Each package leaves the combined system runnable: app (`npm run dev`) + daemon
 - `PRPs/completed/epics/` — closed epics (see below), each still in its own
   subfolder with its own `README.md` + ordered sub-PRPs.
 
+## Active epics
+
+| Epic | Goal |
+|---|---|
+| [epics/capabilities-harness-navigation/](epics/capabilities-harness-navigation/) | Reframes Capabilities around the owner mental model: **Automations trigger work → Agents perform it → Skills guide it**. It makes that flow the leading navigation group, gives it a bounded accessible animated pointer and progressive explanation, moves Integrations/MCP/Credentials into a separate right-aligned setup group, and aligns the Guide ontology, docs, i18n, responsive behavior, and verification. One approved implementation PRP; mockup 3 selected 2026-08-10. |
+
 ## Recently closed epics
 
 There are no active epics. The retained Fleet Self-Service Authoring entry

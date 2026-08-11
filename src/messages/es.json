@@ -252,7 +252,7 @@
   },
   "capabilities": {
     "title": "Capabilities",
-    "subtitle": "Lo que tu flota puede hacer: integraciones, skills, agentes, MCP, automatizaciones y credenciales.",
+    "subtitle": "Empieza con el trabajo que quieres repetir, luego elige quién lo realiza y cómo se guía.",
     "tabs": {
       "integrations": "Integrations",
       "skills": "Skills",
@@ -260,6 +260,18 @@
       "mcp": "MCP",
       "automations": "Automations",
       "credentials": "Credentials"
+    },
+    "harness": {
+      "navLabel": "Navegación de capacidades",
+      "primaryLabel": "Cómo se realiza el trabajo",
+      "secondaryLabel": "Infraestructura",
+      "explanation": "Las automatizaciones activan el trabajo → Los agentes lo realizan → Las skills lo guían.",
+      "settled": "Elige cualquier paso para configurarlo.",
+      "steps": {
+        "automations": "1. Empieza con el trabajo que quieres repetir.",
+        "agents": "2. Elige el agente que lo realiza.",
+        "skills": "3. Equipa la guía y capacidades que necesita."
+      }
     },
     "skills": {
       "subtitle": "Habilidades de la flota para ampliar sus capacidades",
@@ -1869,6 +1881,16 @@
       "askAgentTitle": "El daemon solo es alcanzable en desktop; por chat lo opero yo",
       "askInChat": "Pídemelo por chat",
       "noJobsConfigured": "No cron jobs configured",
+      "emptyHarness": {
+        "title": "Crea tu primer flujo",
+        "body": "Convierte trabajo recurrente en un flujo guiado por agentes.",
+        "steps": {
+          "1": "1. Elige el trabajo que quieres repetir",
+          "2": "2. Elige el agente que lo ejecuta",
+          "3": "3. Revisa las skills que aporta"
+        },
+        "cta": "Nueva automatización"
+      },
       "jobsSummary": "{jobs, plural, one {# job} other {# jobs}} — {active} active",
       "historyLoaded": "history loaded",
       "refresh": "Refresh",
@@ -2228,11 +2250,13 @@
         "fleet": "Flota",
         "capability": "Capacidad",
         "execution": "Tablero",
+        "harness": "Harness",
         "status": "Estado"
       },
       "edges": {
         "department_job": "agrupa",
         "job_blueprint": "gestionado por",
+        "automation_agent": "se ejecuta mediante",
         "job_build": "dispara",
         "agent_blueprint": "ejecuta",
         "agent_skill": "equipa",
@@ -2262,6 +2286,13 @@
         "body": "Cada proceso staged tiene como máximo un Blueprint que lo posee (los always-on no tienen ninguno, por diseño). Un Blueprint describe QUÉ rol se necesita — «Billing Manager», «QA Engineer» — no un agente ya corriendo en la flota.",
         "example": "Ej.: el Blueprint «Program Manager» pertenece a Operaciones y puede cubrir varios procesos relacionados.",
         "notThis": "No confundir con las Skills de Capabilities (paquetes de prompt + herramientas que equipa un agente) ni con los Board Teammates del tablero (el roster de compañeros de IA asignables a tareas)."
+      },
+      "automation": {
+        "name": "Automatización",
+        "summary": "Un disparador recurrente que inicia trabajo para un Agente.",
+        "body": "Una Automatización decide cuándo comienza trabajo repetido. Asigna ese trabajo a un Agente; luego el Agente sigue sus Skills equipadas y capacidades aprobadas.",
+        "example": "Por ejemplo, una Automatización de resumen entre semana inicia al Agente de resúmenes cada mañana.",
+        "notThis": "No es un Agente, que realiza el trabajo, ni una Skill, que guía cómo lo realiza ese Agente."
       },
       "agent": {
         "name": "Agente",

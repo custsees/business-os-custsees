@@ -7,7 +7,7 @@ const NARROW = { width: 320, height: 640 }
 
 describe('layoutConcepts', () => {
   it('includes the capability model with distinct, readable dimensions', () => {
-    expect(CONCEPT_NODES.map((node) => node.id)).toEqual(expect.arrayContaining(['skill', 'connection', 'action']))
+    expect(CONCEPT_NODES.map((node) => node.id)).toEqual(expect.arrayContaining(['automation', 'skill', 'connection', 'action']))
     expect(CONCEPT_NODES.find((node) => node.id === 'action')?.category).toBe('capability')
     expect(contentSize(CONCEPT_NODES, DESKTOP).width).toBeGreaterThan(1000)
   })
@@ -67,6 +67,7 @@ describe('connected Action relationships', () => {
   it('teaches the explicit Skill, Connection, Action, and evidence links', () => {
     expect(CONCEPT_EDGES).toEqual(expect.arrayContaining([
       expect.objectContaining({ from: 'agent', to: 'skill' }),
+      expect.objectContaining({ from: 'automation', to: 'agent' }),
       expect.objectContaining({ from: 'skill', to: 'action' }),
       expect.objectContaining({ from: 'connection', to: 'action' }),
       expect.objectContaining({ from: 'action', to: 'evidence' }),

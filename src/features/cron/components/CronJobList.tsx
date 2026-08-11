@@ -14,6 +14,7 @@ import { CatalogToolbar } from '@/features/deck/components/library/CatalogToolba
 import { EmptyCatalog } from '@/features/deck/components/library/EmptyCatalog'
 import { useCapabilitiesParams } from '@/features/capabilities/hooks/useCapabilitiesParams'
 import { cronLabel } from '@/shared/constants/cron-taxonomy'
+import { AutomationEmptyState } from './AutomationEmptyState'
 
 export function CronJobList() {
   const t = useTranslations('ops.cronJobs')
@@ -168,7 +169,7 @@ export function CronJobList() {
       </div>
 
       {jobs.length === 0 ? (
-        <EmptyCatalog message={t('noJobsConfigured')} />
+        <AutomationEmptyState onCreate={() => setParams({ action: 'new' })} />
       ) : (
         <>
           <CatalogToolbar
