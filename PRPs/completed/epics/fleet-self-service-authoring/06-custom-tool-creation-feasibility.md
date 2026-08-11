@@ -1,6 +1,12 @@
 # PRP 06: Connection → Action Builder — Safe Webhook Actions
 
 > **Epic:** Fleet Self-Service Authoring (`fleet-self-service-authoring`)
+> **Current implementation status (2026-08-10):** Completed and merged in PR
+> #86. Automated checks and live database/reload verification passed. The
+> remaining provider-backed, browser/accessibility, member/delegation, and
+> cohort acceptance paths are explicitly unverified or deferred in the
+> implementation verification record; this must not be read as evidence that
+> those paths passed.
 > **Status:** ✅ **Approved, product scope revised (2026-08-09).** This
 > supersedes the 2026-08-08 “technical custom-tool form” design. The safe
 > webhook primitive remains, but the user experience and execution boundary
