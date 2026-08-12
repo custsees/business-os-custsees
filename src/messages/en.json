@@ -309,7 +309,29 @@
       "stateConnected": "Connected",
       "stateFailed": "Connection failed",
       "stateExpired": "Connection expired",
-      "stateRevoked": "Connection revoked"
+      "stateRevoked": "Connection revoked",
+      "retryPendingHint": "Check again",
+      "connect": "Connect",
+      "disconnect": "Disconnect",
+      "cancel": "Cancel",
+      "confirmDisconnect": "Disconnect {name}? Your agents lose access to it immediately.",
+      "disconnectedToast": "{name} disconnected.",
+      "disconnectFailed": "Couldn't disconnect. Try again.",
+      "connectModal": {
+        "title": "Connect {name}",
+        "explanation": "You will be redirected to authorize access. Once authorized, this integration will be available for your agents.",
+        "cancel": "Cancel",
+        "authorize": "Authorize",
+        "connecting": "Connecting…",
+        "finishInBrowser": "Finish connecting in your browser…",
+        "retry": "Retry",
+        "error": "Something went wrong. Try again.",
+        "connectedToast": "{name} connected.",
+        "errorForbidden": "You don't have permission to connect apps.",
+        "errorStateMismatch": "That connection attempt expired. Try connecting again.",
+        "errorAccessDenied": "Authorization was denied or cancelled.",
+        "errorGeneric": "Couldn't complete the connection. Try again."
+      }
     },
     "credentials": {
       "title": "Credentials",

@@ -26,22 +26,24 @@ components into one address instead of three.
 | **Integrations** | Channel/app integrations — Google Calendar, Web Push, Local Events, Telegram, Todoist, Connected Actions | Real, full CRUD |
 | **Skills** | Catalog of shipped and custom skills, create/edit custom skills, grant tools, and edit prompt guidance | Real, full CRUD |
 | **Agents** | Your fleet — create/edit/disable, persona, model, effort, skills-first access, advanced direct capabilities, delegation | Real, full CRUD |
-| **MCP** | The internal `business-os` server, plus a curated catalog of third-party apps (Gmail, Slack, Notion, ...) via Composio — browse/search/filter today; connecting one is `mcp-app-connections` epic PRP 03 | Real catalog, connect flow in progress |
+| **MCP** | The internal `business-os` server, plus a curated catalog of third-party apps (Gmail, Slack, Notion, ...) via Composio — browse/search/filter and connect/disconnect today; choosing enabled actions and granting agents is `mcp-app-connections` epic PRP 04 | Real catalog + connect flow, action grants in progress |
 | **Automations** | Every cron job — create/edit/pause/resume/run-now | Real, full CRUD |
 | **Credentials** | Every env var that turns a feature on, and whether it's set — never the value | Real, read-only |
 
 ### The rule every tab follows
 
 **A card with an action button must do something today.** The MCP tab's app
-catalog (PRP 02 of `mcp-app-connections`) is real — live data from Composio,
-searchable, filtered by category — but deliberately ships with **no**
-`+ Connect` button yet, because clicking it wouldn't do anything until PRP 03
-lands. A grey "Connect" that silently does nothing reads as broken, not
-unbuilt; a card with no button at all reads as exactly what it is, in
-progress. The old Integrations "backlog" grid (dimmed cards for Gmail, Slack,
-WhatsApp, Drive, Notion, Shopify with a "coming soon" badge and no button)
-followed the same rule and is now retired — that promise is the MCP tab's
-real catalog instead.
+catalog (`mcp-app-connections` epic) shipped in two steps for exactly this
+reason: PRP 02 rendered every card with live Composio data and deliberately
+**no** `+ Connect` button, because clicking it wouldn't have done anything
+yet. PRP 03 is what earned the button — `+ Connect` now genuinely walks
+through the hosted Composio auth flow and the card really does say
+`Connected` afterward. A grey "Connect" that silently does nothing reads as
+broken, not unbuilt; shipping the card before the button worked at all was
+the safer order. The old Integrations "backlog" grid (dimmed cards for
+Gmail, Slack, WhatsApp, Drive, Notion, Shopify with a "coming soon" badge and
+no button) followed the same rule and is now retired — that promise is the
+MCP tab's real catalog instead.
 
 ## Skills — custom skill authoring & management
 
@@ -135,13 +137,27 @@ catalog.
 epic, [`PRPs/epics/mcp-app-connections/`](../PRPs/epics/mcp-app-connections/)),
 not a placeholder — Composio brokers a curated shortlist of ~20 third-party
 apps (Gmail, Slack, Notion, GitHub, ...), filtered by the installation's
-business/family mode. As of PRP 02, an owner/admin can browse, search, and
-filter that catalog and see each app's true connection state. **Connecting
-one, choosing its enabled actions, and granting it to specific agents are
-PRPs 03–05** — until those land, every card shows real data with no button,
-per the rule above. See the epic README's "Correction (2026-08-12)" for why
-the underlying Composio integration is built on Sessions rather than the
-deprecated `composio.mcp.*` API the epic was originally scoped against.
+business/family mode. An owner/admin can browse, search, and filter that
+catalog, and — as of PRP 03 — **actually connect one**: `+ Connect` opens a
+confirm dialog, authorizes on Composio's hosted page ("Secured by
+Composio"), and returns with the card showing `Connected`. `Disconnect`
+revokes it. On the desktop build, authorizing opens the system browser
+rather than an in-app webview (the Tauri build has no browser session), and
+the modal polls until the connection lands.
+
+**Connecting an app does not yet grant it to any agent.** That distinction
+is deliberate (epic decision, PRP 03's own design): connecting an account
+and deciding which of its actions the fleet may use, and which agents get
+it, are two separate steps. **Choosing enabled actions and granting agents
+is PRP 04**; **agents actually calling a connected app is PRP 05** — until
+those land, a connected app sits there configured but unused by the fleet.
+See the epic README's "Correction (2026-08-12)" for why the underlying
+Composio integration is built on Sessions rather than the deprecated
+`composio.mcp.*` API the epic was originally scoped against, and note that
+`connectedAccounts.link()`'s callback contract only ever carries
+`?status=success` or `?status=failed` — never a connected-account id, which
+is why the callback route does a separate lookup rather than reading one
+off the URL.
 
 ## What moved from where
 
@@ -160,11 +176,13 @@ destination's own guard right after).
 
 ## No-goals
 
-- **No connecting an app yet.** The MCP tab's catalog (above) is real, but
-  `+ Connect` isn't wired until `mcp-app-connections` PRP 03 — see that
-  epic's README for the full six-PRP sequence (connect flow, action
-  selection + MCP minting, daemon registration, operational hardening, an
-  optional Calendar migration).
+- **No agent can use a connected app yet.** Connecting (above) is real, but
+  choosing which actions are enabled and which agents are granted access
+  isn't wired until `mcp-app-connections` PRP 04, and no agent can actually
+  call a connected app until PRP 05 registers it on the daemon — see that
+  epic's README for the full seven-PRP sequence (action selection + MCP
+  minting, daemon registration, operational hardening, an optional Calendar
+  migration).
 - **No editable secrets.** Credentials is status-only. Making it editable
   needs encryption at rest, rotation, and both app and daemon reading from a
   new store instead of `.env` — a security-architecture change, not a

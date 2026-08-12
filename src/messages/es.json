@@ -309,7 +309,29 @@
       "stateConnected": "Conectado",
       "stateFailed": "Conexión fallida",
       "stateExpired": "Conexión expirada",
-      "stateRevoked": "Conexión revocada"
+      "stateRevoked": "Conexión revocada",
+      "retryPendingHint": "Revisar de nuevo",
+      "connect": "Conectar",
+      "disconnect": "Desconectar",
+      "cancel": "Cancelar",
+      "confirmDisconnect": "¿Desconectar {name}? Tus agentes pierden acceso de inmediato.",
+      "disconnectedToast": "{name} desconectado.",
+      "disconnectFailed": "No se pudo desconectar. Intenta de nuevo.",
+      "connectModal": {
+        "title": "Conectar {name}",
+        "explanation": "Serás redirigido para autorizar el acceso. Una vez autorizado, esta integración estará disponible para tus agentes.",
+        "cancel": "Cancelar",
+        "authorize": "Autorizar",
+        "connecting": "Conectando…",
+        "finishInBrowser": "Termina de conectar en tu navegador…",
+        "retry": "Reintentar",
+        "error": "Algo salió mal. Intenta de nuevo.",
+        "connectedToast": "{name} conectado.",
+        "errorForbidden": "No tienes permiso para conectar apps.",
+        "errorStateMismatch": "Ese intento de conexión expiró. Intenta conectar de nuevo.",
+        "errorAccessDenied": "La autorización fue rechazada o cancelada.",
+        "errorGeneric": "No se pudo completar la conexión. Intenta de nuevo."
+      }
     },
     "credentials": {
       "title": "Credenciales",

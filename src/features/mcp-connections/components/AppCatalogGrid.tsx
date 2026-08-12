@@ -1,14 +1,22 @@
 'use client'
 
-import { useMemo } from 'react'
-import { useRouter } from 'next/navigation'
+import { useEffect, useMemo } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { AlertTriangle, Construction } from 'lucide-react'
 import { CatalogToolbar } from '@/features/deck/components/library/CatalogToolbar'
 import { EmptyCatalog } from '@/features/deck/components/library/EmptyCatalog'
+import { useToast } from '@/shared/components/toast'
 import { useCapabilitiesParams } from '@/features/capabilities/hooks/useCapabilitiesParams'
 import { useComposioCatalog } from '../hooks/useComposioCatalog'
 import { AppCard } from './AppCard'
+
+const CONNECT_ERROR_I18N_KEY = {
+  forbidden: 'errorForbidden',
+  state_mismatch: 'errorStateMismatch',
+  access_denied: 'errorAccessDenied',
+  generic: 'errorGeneric',
+} as const satisfies Record<string, string>
 
 /**
  * The searchable, category-filtered app grid (PRP 02). Real but inert: every
@@ -16,13 +24,38 @@ import { AppCard } from './AppCard'
  */
 export function AppCatalogGrid() {
   const t = useTranslations('capabilities.mcp')
+  const tConnect = useTranslations('capabilities.mcp.connectModal')
   const tLib = useTranslations('deck.library')
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const toast = useToast()
   const { configured, toolkits, categories, loading, error, refresh } = useComposioCatalog()
   const { params, setParams } = useCapabilitiesParams('mcp')
 
   const q = params.get('mq') ?? ''
   const cat = params.get('mcat')
+
+  // Return round-trip from PRP 03's connect flow
+  // (POST /connections → hosted auth → GET .../callback → back here with
+  // ?appConnected=<slug> or ?appError=<reason>). Mirrors
+  // IntegrationsTab's GoogleCalendarCard/ActionSetupFlow handling: toast,
+  // refresh so the card shows its real new state, strip the params so a
+  // reload doesn't re-fire the toast.
+  useEffect(() => {
+    const connectedSlug = searchParams.get('appConnected')
+    const errorKey = searchParams.get('appError')
+    if (!connectedSlug && !errorKey) return
+
+    if (connectedSlug) {
+      toast.success(tConnect('connectedToast', { name: connectedSlug }))
+    } else if (errorKey) {
+      const i18nKey = CONNECT_ERROR_I18N_KEY[errorKey as keyof typeof CONNECT_ERROR_I18N_KEY] ?? CONNECT_ERROR_I18N_KEY.generic
+      toast.error(tConnect(i18nKey))
+    }
+    refresh()
+    router.replace('/capabilities?tab=mcp', { scroll: false })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams])
 
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase()
@@ -97,7 +130,7 @@ export function AppCatalogGrid() {
         <EmptyCatalog message={tLib('noResults')} />
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((toolkit) => <AppCard key={toolkit.slug} toolkit={toolkit} />)}
+          {filtered.map((toolkit) => <AppCard key={toolkit.slug} toolkit={toolkit} onChanged={refresh} />)}
         </div>
       )}
     </div>
