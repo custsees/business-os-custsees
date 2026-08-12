@@ -21,12 +21,14 @@ const FALLBACK_CATEGORIES: Record<string, string> = {
   fleet: 'Flota',
   capability: 'Capability',
   execution: 'Tablero',
+  harness: 'Harness',
   status: 'Estado',
 }
 
 const FALLBACK_EDGES: Record<string, string> = {
   department_job: 'agrupa',
   job_blueprint: 'gestionado por',
+  automation_agent: 'runs through',
   job_build: 'dispara',
   agent_blueprint: 'ejecuta',
   agent_skill: 'equips',
@@ -43,6 +45,7 @@ const FALLBACK_CONCEPT_NAMES: Record<ConceptId, string> = {
   department: 'Department',
   job: 'Job',
   blueprint: 'Agent Blueprint',
+  automation: 'Automation',
   agent: 'Agent',
   skill: 'Skill',
   connection: 'Connection',

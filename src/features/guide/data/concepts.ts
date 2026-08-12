@@ -10,6 +10,7 @@ export type ConceptId =
   | 'department'
   | 'job'
   | 'blueprint'
+  | 'automation'
   | 'agent'
   | 'skill'
   | 'connection'
@@ -20,7 +21,7 @@ export type ConceptId =
   | 'evidence'
   | 'live'
 
-export type ConceptCategory = 'catalog' | 'fleet' | 'capability' | 'execution' | 'status'
+export type ConceptCategory = 'catalog' | 'fleet' | 'capability' | 'execution' | 'harness' | 'status'
 
 export interface ConceptNodeDef {
   id: ConceptId
@@ -48,7 +49,8 @@ export interface ConceptEdgeDef {
 //   department  job ─────────────► blueprint
 //                │                    ▲ (declares, dashed)
 //                ▼                    │
-//               build              agent
+//               automation         agent
+//               build
 //                │
 //                ▼
 //               project ──► task ──► evidence ──► live
@@ -57,7 +59,8 @@ export const CONCEPT_NODES: readonly ConceptNodeDef[] = [
   { id: 'job', category: 'catalog', column: 1, row: 0, route: '/autonomia', requiresModule: 'autonomy' },
   { id: 'blueprint', category: 'catalog', column: 2, row: 0, route: '/autonomia?view=blueprints', requiresModule: 'autonomy' },
   { id: 'skill', category: 'fleet', column: 3, row: 0, route: '/capabilities?tab=skills', requiresModule: null },
-  { id: 'build', category: 'execution', column: 1, row: 1, route: null, requiresModule: null },
+  { id: 'automation', category: 'harness', column: 1, row: 1, route: '/capabilities?tab=automations', requiresModule: null },
+  { id: 'build', category: 'execution', column: 0, row: 1, route: null, requiresModule: null },
   { id: 'agent', category: 'fleet', column: 2, row: 1, route: '/capabilities?tab=agents', requiresModule: null },
   { id: 'connection', category: 'capability', column: 3, row: 1, route: '/capabilities?tab=integrations', requiresModule: null },
   { id: 'action', category: 'capability', column: 4, row: 1, route: '/capabilities?tab=integrations', requiresModule: null },
@@ -70,6 +73,7 @@ export const CONCEPT_NODES: readonly ConceptNodeDef[] = [
 export const CONCEPT_EDGES: readonly ConceptEdgeDef[] = [
   { from: 'department', to: 'job', labelKey: 'department_job', kind: 'flow' },
   { from: 'job', to: 'blueprint', labelKey: 'job_blueprint', kind: 'flow' },
+  { from: 'automation', to: 'agent', labelKey: 'automation_agent', kind: 'flow' },
   { from: 'agent', to: 'skill', labelKey: 'agent_skill', kind: 'flow' },
   { from: 'skill', to: 'action', labelKey: 'skill_action', kind: 'flow' },
   { from: 'connection', to: 'action', labelKey: 'connection_action', kind: 'flow' },

@@ -10,10 +10,15 @@ type AppIntlProviderProps = ComponentProps<typeof NextIntlClientProvider>
  * layout's older message payload after an update. Recover once instead of
  * rendering internal i18n keys to the operator.
  */
-function recoverFromMessageSkew() {
+function recoverFromMessageSkew(missingMessage: string) {
   if (typeof window === 'undefined') return
 
-  const recoveryKey = 'i18n-message-skew-reloaded'
+  // A development HMR update can introduce several message keys over the
+  // lifetime of one browser session. Remembering one recovery for the entire
+  // session leaves later updates exposed as raw keys. Scope the guard to the
+  // reported missing message: each skew gets one safe refresh, while a truly
+  // absent key still cannot cause a reload loop.
+  const recoveryKey = `i18n-message-skew-reloaded:${encodeURIComponent(missingMessage)}`
   try {
     if (sessionStorage.getItem(recoveryKey) === '1') return
     sessionStorage.setItem(recoveryKey, '1')
@@ -27,8 +32,8 @@ function recoverFromMessageSkew() {
 }
 
 export function AppIntlProvider({ children, ...props }: AppIntlProviderProps) {
-  const onError = useCallback((error: { code?: string }) => {
-    if (error.code === 'MISSING_MESSAGE') recoverFromMessageSkew()
+  const onError = useCallback((error: { code?: string; message?: string }) => {
+    if (error.code === 'MISSING_MESSAGE') recoverFromMessageSkew(error.message ?? 'unknown')
     console.error(error)
   }, [])
 

@@ -56,6 +56,14 @@ const CATEGORY_STYLES: Record<ConceptCategory, {
     badge: 'bg-sky-500/15 text-sky-400 border-sky-500/25',
     activeRing: 'ring-2 ring-sky-500/60 border-sky-400 bg-sky-500/25 shadow-[0_0_15px_rgba(14,165,233,0.3)]',
   },
+  harness: {
+    border: 'border-primary/45 hover:border-primary/80',
+    bg: 'bg-primary/8 dark:bg-primary/14',
+    iconBg: 'bg-primary/15 text-primary border-primary/30',
+    text: 'text-foreground font-semibold',
+    badge: 'bg-primary/15 text-primary border-primary/25',
+    activeRing: 'ring-2 ring-primary/60 border-primary bg-primary/20 shadow-[0_0_15px_rgba(var(--primary-rgb),0.3)]',
+  },
   status: {
     border: 'border-amber-500/40 hover:border-amber-500/80',
     bg: 'bg-amber-950/20 dark:bg-amber-950/40',

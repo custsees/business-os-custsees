@@ -61,6 +61,19 @@ id just opens the page it points to.
   retiring the `__smoke` throwaway tour PRP 02 shipped to prove the engine
   worked before any real content existed.
 
+## Automation, Agent, and Skill vocabulary
+
+An **Automation** starts recurring work at the right time. It targets an
+**Agent**, the fleet member that performs the work. A **Skill** is reusable
+guidance and approved capabilities that the Agent equips; it guides work but
+does not schedule or execute it by itself. The same relationship is the leading
+group on **Capabilities**; the Automation concept deep-links to
+`/capabilities?tab=automations`.
+
+Connections and Agent Blueprints stay outside this simplified three-step path:
+a Connection protects where an approved Action can go, while a Blueprint is a
+catalog role that an Agent may declare it covers.
+
 ## Connection and Action vocabulary
 
 A **Connection** is the protected, fixed provider destination entered and

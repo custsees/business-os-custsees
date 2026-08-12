@@ -19,7 +19,26 @@ dead-end mirror, and nothing told you which was which. This page is mostly a
 **move, not a build** — six tabs, most of them wiring existing, working
 components into one address instead of three.
 
-## Tabs
+## Navigation model
+
+Start with **Automations → Agents → Skills**: an Automation triggers work, an
+Agent performs it, and a Skill provides reusable guidance and approved
+capabilities. Integrations, MCP, and Credentials remain in the separately
+labelled **Infrastructure** group: setup/access capabilities, not work-flow
+surfaces on the right of the same navigation bar.
+
+The bare `/capabilities` URL opens **Automations**; all explicit `?tab=` links
+remain stable. The primary pointer may play once per browser session to explain
+the relationship. It never changes a tab or performs configuration. With
+reduced motion it stays static while the same explanation remains visible as
+text.
+
+| Group | Display order |
+|---|---|
+| How work gets done | Automations → Agents → Skills |
+| Infrastructure (setup & access) | Integrations → MCP → Credentials |
+
+## Tab reference (not display order)
 
 | Tab | What it is | Real or placeholder? |
 |---|---|---|
