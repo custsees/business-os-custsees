@@ -3,9 +3,11 @@
 > **Epic:** MCP App Connections (`mcp-app-connections`)
 > **Status:** Not started. **Separable — read the warning below before
 > starting.**
-> **Dependencies:** PRPs 01–05, all landed, plus **one real connection proven
+> **Dependencies:** PRPs 01–06, all landed, plus **one real connection proven
 > end-to-end in a live chat turn**. This PRP is the only one that can break a
-> working surface, so it does not begin on unproven infrastructure.
+> working surface, so it does not begin on unproven infrastructure — and PRP
+> 06's health checks and run log are exactly what will tell you whether the
+> Composio calendar path is actually reliable before you retire the native one.
 > **Branch:** `feat/calendar-composio-migration`, off `main`. Commit by phase
 > (read path → write path → sync → retire native OAuth → docs), PR to `main`.
 

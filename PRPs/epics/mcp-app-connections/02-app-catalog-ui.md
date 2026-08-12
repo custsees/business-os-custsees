@@ -86,6 +86,12 @@ Decision 11 makes this grid **~15–25 cards, in the curated order PRP 01's
 virtualised, because at this size neither earns its complexity. Render the
 route's array order directly.
 
+Decision 13 makes that list **mode-aware**, but the filtering happens
+server-side in PRP 01 — this component renders whatever it is given and must
+not re-filter by mode itself. A connected app outside the current mode's
+shortlist still arrives in the response and still renders; dropping it here
+would hide a live connection the customer is paying for.
+
 ### Card states
 
 The card renders one of four states, driven by `PublicToolkit.connection`:

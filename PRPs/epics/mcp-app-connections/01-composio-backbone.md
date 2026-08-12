@@ -112,7 +112,7 @@ repo keeps service-client code out of browser bundles).
 |---|---|
 | `client.ts` | Lazily constructs the Composio SDK client from `COMPOSIO_API_KEY`. Exports `isComposioConfigured(): boolean` and a `getComposioClient()` that throws a single opaque `composio_unavailable` — the same discipline `crypto.ts` uses, so a missing key and a bad key are indistinguishable to callers and to logs. |
 | `catalog.ts` | `listToolkits()` and `listToolkitTools(slug)`, with the short in-process TTL cache from decision 7 (60s is fine; the point is protecting the grid from N fetches, not durability). Never writes to Supabase. Filters Composio's live response against `CURATED_TOOLKITS` (below). |
-| `curated.ts` | Decision 11's shortlist: an ordered `readonly string[]` of ~15–25 toolkit slugs, with a comment saying this is product copy and adding one is a one-line PR. Order is display order — the grid renders it, not an alphabetical sort. |
+| `curated.ts` | Decisions 11 + 13's shortlist: an ordered `readonly CuratedToolkit[]` of ~15–25 entries, each `{ slug, mode?: 'business' \| 'family' }`, with a comment saying this is product copy and adding one is a one-line PR. Order is display order — the grid renders it, not an alphabetical sort. **`mode` absent means every mode**, the same carry-over rule `agent_fleet_config.mode` and each cron's `mode` already follow; do not invent a different default here. |
 | `connections.ts` | Supabase reads/writes for `composio_connections`, plus `getInstallationUserId()` for the singleton. Owns the encrypt/decrypt of the MCP URL so no route handles ciphertext directly. |
 | `types.ts` | Browser-safe view types only. **Secret-bearing material must not be representable here** — copy `src/features/custom-actions/types.ts`'s header comment and its discipline exactly. |
 
@@ -142,6 +142,15 @@ Both `isOwnerOrAdmin()`-gated (`/capabilities` is already owner/admin per
 reject a slug outside `CURATED_TOOLKITS` with a 404, and PRP 03's connect
 route does the same. A curated catalog that anyone can bypass by typing a slug
 into the API is a curated catalog in name only.
+
+**The mode filter applies to display, not to existing connections.** Read the
+installation's mode the same way the autonomy surfaces do, and filter the
+*catalog*. An already-connected app whose toolkit is not in the current mode's
+shortlist must keep working and keep rendering — flipping a family
+installation to business must never silently deactivate a live connection.
+This is precisely the failure the `autonomy-family-mode` epic guarded against
+with its "absent means every mode" rule, and it has a matching acceptance
+criterion in the epic README.
 
 **Auth config ownership (decision 10).** `auth_config_id` is resolved from
 Composio's managed auth config for the toolkit and then **stored on the row**,

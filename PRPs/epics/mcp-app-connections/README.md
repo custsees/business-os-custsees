@@ -161,6 +161,10 @@ Sources: [Connected Accounts](https://docs.composio.dev/docs/auth-configuration/
 | 10 | Whose OAuth app appears on the provider's consent screen? | **Composio-managed** (owner, 2026-08-12). Zero per-provider setup, whole catalog works day one. Accepted cost, recorded so it is not rediscovered as a surprise: the consent screen and hosted page carry **Composio's** identity, not the installation's brand — a visible seam in a white-label product — and shared OAuth clients are rate-limited by some providers. PRP 01 stores `auth_config_id` per connection rather than deriving it, so a single installation can later override one toolkit with its own credentials without a schema change. |
 | 11 | How many apps does the catalog show? | **A curated shortlist (~15–25), not the full catalog.** "So they do not need to do much" is the brief, and a wall of a thousand apps is a worse experience than a good twenty. The shortlist lives in code as an ordered slug array (product copy, not customer data), and the catalog route filters Composio's live response against it — so the *data* still comes from Composio (decision 7 stands), only the *selection* is ours. Adding an app is a one-line PR. |
 | 12 | Does an agent confirm before running a mutating action? | **Yes — mutating remote tools confirm in chat** (owner, 2026-08-12), via the `AskUserQuestion` interception the daemon already runs to render a QuestionCard (`engine.ts:198-201`). "The agent sent an email I never saw" is the worst outcome this feature can produce, and the toggles alone do not prevent it. **Consequence that had to be decided, not discovered:** a cron turn has no human to ask, so **cron turns may not call mutating remote actions at all** — fail closed. A per-cron opt-in is explicitly out of scope; see "Deliberately out of scope." |
+| 13 | Is the curated shortlist the same for every installation? | **No — mode-aware** (owner, 2026-08-12), following `agent_fleet_config.mode` and the autonomy catalog's business/family split. Each toolkit carries an optional mode; **absent means every mode**, the exact carry-over rule the family-mode epic established so an existing installation is never silently narrowed. A family installation seeing Shopify and HubSpot is noise that makes the whole grid feel unconsidered. |
+| 14 | How does Connect work in the Tauri desktop build, which has no browser session? | **Open the system browser** (owner, 2026-08-12). Desktop hands the hosted-auth URL to the OS browser, the human authorizes there, and the connection lands in Supabase; desktop then polls and picks it up. Desktop **uses** connections normally — it just does not create them in-process. Consistent with `AGENTS.md`'s standing desktop rule that owner data always flows through server-side API routes, and it avoids deep-link registration on a packaging path `AGENTS.md` already flags as untested on a clean machine. |
+| 15 | How does the fleet notice a revoked or expired token? | **A daily health cron plus a push notification** (owner, 2026-08-12) — PRP 06. The cron and `POST /api/notifications/send` both already exist, so this is wiring, not new infrastructure. It converts the worst failure mode this feature has (an automation that quietly stopped working weeks ago) into a message the owner actually receives. Transient failures must not deactivate anything; only consecutive auth failures flip state. |
+| 16 | Cost controls for Composio's per-call billing? | **A hard per-connection rate limit** (owner, 2026-08-12), reusing `src/lib/rate-limit.ts` — chosen over this epic's own visibility-first recommendation. The accepted risk is a legitimate bulk task hitting the ceiling, so PRP 06 carries a matching requirement: **the refusal must name the connection, the limit, and the reset time**, because a hard limit that surfaces as "an error occurred" is worse than no limit — the customer cannot distinguish it from a broken integration. Run-log visibility ships alongside it regardless. |
 
 ### The vendor dependency (decision 1's accepted cost, contained)
 
@@ -187,13 +191,14 @@ Three containment rules, enforced by the PRPs rather than by good intentions:
 | Catalog UI | `McpTab` becomes the searchable app grid with category chips and per-app state; `IntegrationsTab`'s fake `BACKLOG` deleted | [02](02-app-catalog-ui.md) |
 | Connect flow | Confirm modal → `connectedAccounts.link()` → hosted auth redirect → callback → status polling → connected | [03](03-hosted-connect-flow.md) |
 | Actions + MCP minting | Post-connect action modal with curated defaults, `mcp.create({allowedTools})` + `mcp.generate()`, encrypted URL storage, activation guard | [04](04-action-selection-and-mcp-minting.md) |
-| Daemon | Remote `McpHttpServerConfig` entries per turn, `composio_connection_ids` grants, tool qualification, Deck reflection, `skill.mcpServers[]` resolved | [05](05-daemon-remote-mcp.md) |
-| Calendar migration | Google Calendar moves onto Composio; native OAuth, mirror write path, and `agent-event.py` retired | [06](06-calendar-migration.md) |
+| Daemon | Remote `McpHttpServerConfig` entries per turn, `composio_connection_ids` grants, tool qualification, in-chat confirmation for mutating calls, Deck reflection, `skill.mcpServers[]` resolved | [05](05-daemon-remote-mcp.md) |
+| Operational hardening | Run log, hard per-connection rate limit, daily health cron + notification, warning states | [06](06-operational-hardening.md) |
+| Calendar migration | Google Calendar moves onto Composio; native OAuth, mirror write path, and `agent-event.py` retired | [07](07-calendar-migration.md) |
 
 ## Sequencing
 
-**01 → 02 → 03 → 04 → 05, strictly in order** (each consumes the previous
-one's contract), **then 06 last and only if still wanted.**
+**01 → 02 → 03 → 04 → 05 → 06, strictly in order** (each consumes the previous
+one's contract), **then 07 last and only if still wanted.**
 
 1. **[01](01-composio-backbone.md)** — the data model, the server-side client,
    and the catalog read path. Nothing else can start without it.
@@ -207,8 +212,12 @@ one's contract), **then 06 last and only if still wanted.**
    and stored, still unused by any agent.
 5. **[05](05-daemon-remote-mcp.md)** — the payoff: agents actually call the
    app. This is the first PRP where the feature does something in a chat turn.
-6. **[06](06-calendar-migration.md)** — decision 2's migration. Separable by
-   construction. Land 01–05, prove one real connection, *then* decide.
+6. **[06](06-operational-hardening.md)** — the run log, the rate limit, and
+   the health cron. Deliberately after 05, not before: all three need real
+   calls to log, limit, and monitor. **This is where the feature becomes safe
+   to leave running unattended**, so it is part of shipping, not a follow-up.
+7. **[07](07-calendar-migration.md)** — decision 2's migration. Separable by
+   construction. Land 01–06, prove one real connection, *then* decide.
 
 ## Implementation workflow (every PRP in this epic, no exceptions)
 
@@ -223,7 +232,8 @@ in this repo (`origin` = `pedrod2g/business-os-pedrod2g`).
 | 03 | `feat/composio-connect-flow` |
 | 04 | `feat/composio-action-selection` |
 | 05 | `feat/daemon-remote-mcp` |
-| 06 | `feat/calendar-composio-migration` |
+| 06 | `feat/composio-operational-hardening` |
+| 07 | `feat/calendar-composio-migration` |
 
 1. **Commit by phase, not one commit at the end** — each PRP's "Files to
    create / modify" table is ordered by layer (migration → server lib → API
@@ -288,6 +298,19 @@ in this repo (`origin` = `pedrod2g/business-os-pedrod2g`).
       clear reason, not silently executed and not silently dropped
 - [ ] The catalog renders the curated shortlist, and an app absent from it
       cannot be connected by guessing its slug at the API — decision 11
+- [ ] A `family`-mode installation and a `business`-mode one show different
+      shortlists, and a connection made in one mode survives a mode flip —
+      decision 13
+- [ ] Connect from the **desktop build** opens the system browser and the
+      connection is picked up on return, with no in-app webview OAuth —
+      decision 14
+- [ ] A revoked token produces a push notification and a warning card within a
+      day; a single transient failure produces neither — decision 15
+- [ ] Exceeding the per-connection rate limit refuses the call with a message
+      naming the connection, the limit, and the reset time — decision 16, and
+      specifically **not** a generic error
+- [ ] Every remote tool call appears in the run log as metadata only — no
+      arguments, no response bodies
 - [ ] The generated MCP URL never appears in chat, transcripts, the daemon's
       config cache, Deck, logs, error bodies, or any browser-readable response
 - [ ] Concurrent turns (two crons on the same trigger minute) both resolve

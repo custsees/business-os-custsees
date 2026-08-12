@@ -126,6 +126,24 @@ table, and PRP 04's re-connect path reuses it.
   `autonomy-map-hardening` epic already had to fix an idle loop that never
   parked, and that lesson is cheaper to reuse than to relearn.
 
+### Desktop (decision 14)
+
+The Tauri build has no browser session and `AGENTS.md` requires owner data to
+flow through server-side API routes there — so the desktop app does **not**
+run OAuth in-process.
+
+`ConnectAppModal`'s `Authorize` branches on the runtime: on web it sets
+`window.location`; on desktop it hands `redirectUrl` to the OS browser (Tauri's
+shell-open) and switches to a "Finish connecting in your browser" state that
+polls `GET /api/composio/connections/[slug]/status` on the same bounded
+schedule as the web path. When the poll reports `connected`, the modal
+advances exactly as it would on web.
+
+Everything else is unchanged: the callback lands on the web app, writes
+Supabase, and the desktop client simply observes the result. Reuse whatever
+desktop-detection helper `src/lib/desktop-auth.ts` already establishes rather
+than sniffing the user agent.
+
 ### What happens next
 
 On a successful connect, PRP 04's action modal opens immediately. Until PRP 04
@@ -167,6 +185,9 @@ actions are configured separately — accurate, and it goes away next PRP.
   row `connected` and surfaces the error
 - A `member` session sees no Connect/Disconnect affordance and gets 403 from
   every route
+- On the desktop build, `Authorize` opens the **system browser** (not an
+  in-app webview), and the modal completes on its own once the poll sees
+  `connected` — decision 14
 - Grep the callback's redirect and every response body: no token, no
   `redirectUrl`, no Composio id beyond the opaque slug reaches a log
 
