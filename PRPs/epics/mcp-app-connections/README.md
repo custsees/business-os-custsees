@@ -145,6 +145,71 @@ Sources: [Connected Accounts](https://docs.composio.dev/docs/auth-configuration/
 [Composio Connect](https://docs.composio.dev/docs/composio-connect),
 [Changelog](https://docs.composio.dev/reference/changelog).
 
+### Correction (2026-08-12, found while starting PRP 01): `composio.mcp.*` is deprecated
+
+The paragraph above — written from published docs before any implementation
+started — turns out to describe a **deprecated** path. Installing
+`@composio/core@0.16.0` directly and reading its shipped `.d.ts`/`.mdx` (the
+package ships its own API reference alongside the source, which is more
+current than anything indexed externally) surfaces a hard deprecation notice
+on the `MCP` class itself:
+
+> *"Use a session's MCP endpoint instead: `composio.create(userId, { mcp: true
+> })` returns a session that exposes `session.mcp.url` / `session.mcp.headers`.
+> MCP is now opt-in per session; the standalone `composio.mcp`
+> server-management API is kept only for backwards compatibility. **Prefer the
+> session MCP endpoint; do not generate new code against `composio.mcp`.**"*
+
+This is exactly the outcome the epic's own closing paragraph anticipated
+("verify against a real key... if the response shape differs, stop and
+re-scope rather than patching around it") — surfaced one step earlier, at
+install time, before any code was written against the wrong surface. The
+correction, verified against the installed package's real types
+(`src/types/toolRouter.types.ts`, `src/models/Sessions.ts`,
+`src/models/Session.ts`, `src/models/Toolkits.ts`,
+`src/models/AuthConfigs.ts`):
+
+- **Catalog** is real and unrelated to this deprecation: `composio.toolkits.
+  list()` / `.get(slug)` / `.listCategories()` — a proper catalog API, better
+  than the generic fetch PRP 01 originally assumed. `composio.tools.*` lists a
+  toolkit's individual actions for PRP 01's `/toolkits/[slug]/tools` route
+  (exact method name to confirm against the installed version at
+  implementation time — `getRawComposioTools({ toolkits: [slug] })` is the
+  strongest lead, not yet call-site-verified).
+- **Connect is unaffected**: `connectedAccounts.link(userId, authConfigId,
+  { callbackUrl })` → `{ id, redirectUrl }` is exactly as documented above and
+  is not part of this deprecation. PRP 03's design stands. What *is* new:
+  resolving `authConfigId` is itself a real, separate API —
+  `composio.authConfigs.list({ toolkit, isComposioManaged: true })`, falling
+  back to `composio.authConfigs.create(toolkit, { type:
+  AuthConfigTypes.COMPOSIO_MANAGED })` if none exists yet. PRP 01's "resolve
+  and store `auth_config_id`" design already anticipated needing exactly this
+  — it just named the wrong call.
+- **MCP minting is Sessions, not `mcp.create()`/`mcp.generate()`.** The
+  current path: `composio.sessions.create(userId, { toolkits: [slug], tools:
+  { [slug]: { enable: allowedTools } }, authConfigs: { [slug]: authConfigId },
+  connectedAccounts: { [slug]: connectedAccountId }, manageConnections: false,
+  mcp: true, sessionPreset: 'DIRECT_TOOLS' })` returns a `Session` whose
+  `.mcp.url` / `.mcp.headers` **is** the per-connection MCP endpoint —
+  `.headers` already carries whatever auth Composio's hosted session endpoint
+  needs, so **the daemon does not construct its own `x-api-key` header and
+  does not need `COMPOSIO_API_KEY` in its own environment at all** (a real
+  simplification over the original design — only the app talks to Composio,
+  more cleanly than before). Editing `allowedTools` later is `session.
+  update(partialConfig)` on the **same session id** — no re-mint, which
+  simplifies PRP 04's "re-minting" section into an in-place update.
+  `manageConnections: false` matters: without it, a session may try to manage
+  connections itself, which would fight PRP 03's explicit connect flow.
+  `sessionPreset: 'DIRECT_TOOLS'` matters too: it exposes exactly the allowed
+  tools directly (matching PRP 05's `alwaysLoad`-off, tool-search-deferred
+  design one layer up) rather than routing through Composio's own meta-tool
+  search layer, which would reintroduce the "agent discovers and connects
+  autonomously" shape decision 9 exists to prohibit.
+
+**Every PRP below reflects this correction already — this note exists so the
+"why" isn't lost, and as a concrete example of the epic's own instruction to
+stop and re-scope rather than build on an unverified assumption.**
+
 ## Fixed decisions
 
 | # | Question | Decision |
@@ -190,7 +255,7 @@ Three containment rules, enforced by the PRPs rather than by good intentions:
 | Schema + server client | `composio_connections` + singleton installation-user row, `src/lib/composio/` server-only client, `GET /api/composio/toolkits` catalog proxy, `COMPOSIO_API_KEY` in Credentials | [01](01-composio-backbone.md) |
 | Catalog UI | `McpTab` becomes the searchable app grid with category chips and per-app state; `IntegrationsTab`'s fake `BACKLOG` deleted | [02](02-app-catalog-ui.md) |
 | Connect flow | Confirm modal → `connectedAccounts.link()` → hosted auth redirect → callback → status polling → connected | [03](03-hosted-connect-flow.md) |
-| Actions + MCP minting | Post-connect action modal with curated defaults, `mcp.create({allowedTools})` + `mcp.generate()`, encrypted URL storage, activation guard | [04](04-action-selection-and-mcp-minting.md) |
+| Actions + MCP minting | Post-connect action modal with curated defaults, `sessions.create({tools, mcp: true})` + `session.update()`, encrypted URL+headers storage, activation guard | [04](04-action-selection-and-mcp-minting.md) |
 | Daemon | Remote `McpHttpServerConfig` entries per turn, `composio_connection_ids` grants, tool qualification, in-chat confirmation for mutating calls, Deck reflection, `skill.mcpServers[]` resolved | [05](05-daemon-remote-mcp.md) |
 | Operational hardening | Run log, hard per-connection rate limit, daily health cron + notification, warning states | [06](06-operational-hardening.md) |
 | Calendar migration | Google Calendar moves onto Composio; native OAuth, mirror write path, and `agent-event.py` retired | [07](07-calendar-migration.md) |

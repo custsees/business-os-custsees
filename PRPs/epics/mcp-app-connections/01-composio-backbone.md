@@ -83,7 +83,7 @@ in the same migration with `insert ... on conflict do nothing`.
 | `auth_config_id text not null` | Composio's `ac_…`. |
 | `connected_account_id text` | Composio's `ca_…`; null until the callback completes. |
 | `state text not null default 'pending'` | `check (state in ('pending','connected','failed','expired','revoked'))`. |
-| `mcp_config_id text` | From `mcp.create()`; null until PRP 04. |
+| `session_id text` | Composio's tool router session id (`sessions.create()`'s return, PRP 04's ground truth) — replaces the `mcp_config_id` this PRP originally planned before `composio.mcp.*` was found to be deprecated in favor of Sessions. Null until PRP 04. |
 | `mcp_url_ciphertext/_iv/_tag text` | AES-GCM envelope, same all-or-nothing `check` as custom actions. |
 | `secret_key_version smallint not null default 1` | |
 | `allowed_tools text[] not null default '{}'` | The toggles from screenshot 4. |
@@ -111,9 +111,10 @@ repo keeps service-client code out of browser bundles).
 | File | Responsibility |
 |---|---|
 | `client.ts` | Lazily constructs the Composio SDK client from `COMPOSIO_API_KEY`. Exports `isComposioConfigured(): boolean` and a `getComposioClient()` that throws a single opaque `composio_unavailable` — the same discipline `crypto.ts` uses, so a missing key and a bad key are indistinguishable to callers and to logs. |
-| `catalog.ts` | `listToolkits()` and `listToolkitTools(slug)`, with the short in-process TTL cache from decision 7 (60s is fine; the point is protecting the grid from N fetches, not durability). Never writes to Supabase. Filters Composio's live response against `CURATED_TOOLKITS` (below). |
+| `catalog.ts` | `listToolkits()` (wraps `composio.toolkits.list()` + `.listCategories()`) and `listToolkitTools(slug)` (wraps `composio.tools.*` filtered to that toolkit — confirm the exact method against the installed `@composio/core` version; `getRawComposioTools({ toolkits: [slug] })` is the strongest lead from reading the SDK source, not yet call-site-verified), with the short in-process TTL cache from decision 7 (60s is fine; the point is protecting the grid from N fetches, not durability). Never writes to Supabase. Filters Composio's live response against `CURATED_TOOLKITS` (below). |
 | `curated.ts` | Decisions 11 + 13's shortlist: an ordered `readonly CuratedToolkit[]` of ~15–25 entries, each `{ slug, mode?: 'business' \| 'family' }`, with a comment saying this is product copy and adding one is a one-line PR. Order is display order — the grid renders it, not an alphabetical sort. **`mode` absent means every mode**, the same carry-over rule `agent_fleet_config.mode` and each cron's `mode` already follow; do not invent a different default here. |
-| `connections.ts` | Supabase reads/writes for `composio_connections`, plus `getInstallationUserId()` for the singleton. Owns the encrypt/decrypt of the MCP URL so no route handles ciphertext directly. |
+| `auth-configs.ts` | `resolveAuthConfigId(toolkitSlug)`: `composio.authConfigs.list({ toolkit: toolkitSlug, isComposioManaged: true })`, first match wins; if none exists, `composio.authConfigs.create(toolkitSlug, { type: AuthConfigTypes.COMPOSIO_MANAGED })` and use the new id. Called once per toolkit (PRP 03's connect step), result cached on the connection row per decision 10 — never re-resolved on every use. |
+| `connections.ts` | Supabase reads/writes for `composio_connections`, plus `getInstallationUserId()` for the singleton. Owns the encrypt/decrypt of the MCP URL **and headers** (PRP 04) so no route handles ciphertext directly. |
 | `types.ts` | Browser-safe view types only. **Secret-bearing material must not be representable here** — copy `src/features/custom-actions/types.ts`'s header comment and its discipline exactly. |
 
 Add the Composio SDK as an app dependency (`@composio/core`). Pin it; a bridge
@@ -187,7 +188,7 @@ repo's vitest suites exist for.
 | File | Change |
 |---|---|
 | `supabase/migrations/20260812000000_composio_connections.sql` | **create** — both tables, the `agent_fleet_config` column, RLS, indexes, trigger |
-| `src/lib/composio/{client,catalog,curated,connections,types,mutating}.ts` | **create** |
+| `src/lib/composio/{client,catalog,curated,auth-configs,connections,types,mutating}.ts` | **create** |
 | `src/lib/composio/mutating.test.ts` | **create** — the verb heuristic, including the "unknown ⇒ mutating" case |
 | `src/lib/composio/curated.test.ts` | **create** — every slug unique, non-empty, slug-shaped; the gate rejects an uncurated slug |
 | `src/app/api/composio/toolkits/route.ts` | **create** |

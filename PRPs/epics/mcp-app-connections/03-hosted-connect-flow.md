@@ -63,9 +63,10 @@ context guarantee — the state token is what authenticates it, exactly as
 
 **`POST /api/composio/connections`** — body `{ toolkitSlug }`.
 
-1. Resolve or create the toolkit's `auth_config_id`. Composio-managed auth
-   configs are the default path (decision 1's whole point: no per-provider
-   OAuth app to register). Cache the resolved id on the row.
+1. `resolveAuthConfigId(toolkitSlug)` (PRP 01's `auth-configs.ts`) — resolve
+   or create the toolkit's Composio-managed auth config. Composio-managed is
+   the default path (decision 1's whole point: no per-provider OAuth app to
+   register). Cache the resolved id on the row.
 2. `getInstallationUserId()` from the singleton (PRP 01).
 3. Upsert a `composio_connections` row in state `pending`, snapshotting
    `display_name`.

@@ -97,11 +97,17 @@ mcpServers: {
 agent is **explicitly granted**, keyed by a stable server name derived from
 the toolkit slug (`gmail`, `notion`). Each entry:
 
-- `type: 'http'`, `url` from the fetch
-- `headers: { 'x-api-key': COMPOSIO_API_KEY }` — required since Composio's
-  default `require_mcp_api_key` enforcement (2026-03-05); without it the
-  server answers `401`. The daemon therefore needs the key in its own env;
-  add it to `daemon/.env.example` and `DEPLOY.md`.
+- `type: 'http'`, `url` and `headers` **both taken verbatim from what PRP 04
+  stored** — `session.mcp.url` / `session.mcp.headers`, decrypted by the app's
+  bearer route. Per the epic README's correction, this is a Sessions endpoint,
+  not the older per-toolkit MCP server the epic originally assumed, and
+  Composio's own `Session.mcp.headers` already carries whatever auth that
+  endpoint needs. **The daemon does not construct its own `x-api-key` and does
+  not need `COMPOSIO_API_KEY` in its environment at all** — only the app talks
+  to Composio. Do not add the key to `daemon/.env.example`; if a real
+  connection's headers turn out to need something the app isn't already
+  storing, that is a PRP 04 gap to fix at the source, not a daemon-side
+  workaround.
 - `tools: allowedTools.map((name) => ({ name, permission_policy:
   'always_allow' }))` — defence in depth. The app already filtered
   `allowedTools` at mint time; this makes the SDK enforce the same list even
@@ -205,7 +211,7 @@ left meaning nothing a third time.
 | `daemon/src/agent/skills.ts` | **modify** — decision 8 |
 | `daemon/src/http/routes/agents.ts` | **modify** — reload invalidates the connection cache too |
 | `daemon/src/deck/inventory.ts` | **modify** — inventory reflection |
-| `daemon/.env.example`, `DEPLOY.md`, `daemon/README.md` | **modify** — `COMPOSIO_API_KEY`, resolution order, no-disk-cache rule |
+| `DEPLOY.md`, `daemon/README.md` | **modify** — remote-connection resolution order, no-disk-cache rule; explicitly note the daemon holds no Composio credential of its own |
 | `AGENTS.md` | **modify** — operator table row + extend the Connected Actions operator rule |
 | tests | **modify** — grant resolution, `.select()` completeness, ungranted-agent exclusion |
 

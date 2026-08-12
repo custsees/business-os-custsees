@@ -36,16 +36,32 @@ optional; every toggle is a deliberate escalation from a safe default.
   between `PublicCustomAction` and `SafeCustomActionDetail`. Copy the split.
 - `src/lib/custom-actions/crypto.ts` — `encryptConnectionSecret` for the MCP
   URL. Same `credential_unavailable` discipline.
-- **Composio's MCP surface, two calls:**
-  `composio.mcp.create(name, { toolkits: [{ authConfigId, toolkit }],
-  allowedTools })` → a server config with an id, and
-  `composio.mcp.generate(userId, mcpConfigId)` → `{ url }` bound to that
-  user's connected account. `allowedTools` is what makes the toggles real.
-- **The generated URL is not self-authenticating.** MCP API-key enforcement
-  (`require_mcp_api_key`) is on by default for orgs created since 2026-03-05;
-  a request without a valid `x-api-key` gets `401`. The URL is still
-  bearer-grade material and is encrypted regardless — but PRP 05 must send the
-  header too, so this PRP stores the URL and *nothing else secret*.
+- **Composio's MCP surface is Sessions, not the deprecated `composio.mcp.*`.**
+  See the epic README's "Correction (2026-08-12)" section for the full story —
+  the installed `@composio/core@0.16.0` package's own shipped docs mark the
+  `MCP` class deprecated in favor of `composio.sessions`. The real call:
+  `composio.sessions.create(userId, { toolkits: [slug], tools: { [slug]: {
+  enable: allowedTools } }, authConfigs: { [slug]: authConfigId },
+  connectedAccounts: { [slug]: connectedAccountId }, manageConnections: false,
+  mcp: true, sessionPreset: 'DIRECT_TOOLS' })` → a `Session` whose `.mcp.url` /
+  `.mcp.headers` **is** the per-connection MCP endpoint. `allowedTools` (via
+  `tools.{slug}.enable`) is still what makes the toggles real.
+  `manageConnections: false` is required — without it a session may try to
+  manage the connection itself, fighting PRP 03's explicit connect flow.
+  `sessionPreset: 'DIRECT_TOOLS'` exposes exactly the enabled tools directly
+  rather than through Composio's own meta-tool search layer, matching PRP 05's
+  tool-search-deferred design at the daemon layer.
+- **`session.mcp.headers` is not optional to store.** Whatever auth Composio's
+  hosted session endpoint needs is already in that object — this PRP encrypts
+  and stores **both** `mcp.url` and `mcp.headers`, not just the URL. That
+  means PRP 05's daemon spreads the stored headers verbatim rather than
+  constructing its own `x-api-key`, and **the daemon needs no
+  `COMPOSIO_API_KEY` of its own** — only the app talks to Composio, which is a
+  cleaner boundary than the epic originally assumed.
+- **Updating `allowedTools` is `session.update(partialConfig)` on the same
+  session id** — not a re-mint. `session.update()` mutates the session's
+  `configVersion` in place, which is a useful parallel to (but not a
+  replacement for) this PRP's own `definition_version` column below.
 - `src/lib/composio/mutating.ts` (PRP 01) — the `isMutating` classifier that
   decides a toggle's default, including its "unknown ⇒ mutating" rule.
 - `src/features/custom-actions/components/ConnectedActionsPicker.tsx` — the
@@ -123,10 +139,22 @@ Server-side, in order:
    catch, where a migration bypassed the app's own validation.
 2. Recompute `isMutating` server-side. If any selected tool is mutating and
    `mutatingAcknowledged` is false ⇒ `mutating_ack_required`.
-3. `mcp.create()` (or update, if `mcp_config_id` already exists) with the
-   validated `allowedTools`.
-4. `mcp.generate(installationUserId, mcpConfigId)` → `{ url }`.
-5. Encrypt the URL; write the envelope, `allowed_tools`, `mcp_config_id`.
+3. If `session_id` is null (first activation): `composio.sessions.create(
+   installationUserId, { toolkits: [slug], tools: { [slug]: { enable:
+   allowedTools } }, authConfigs: { [slug]: authConfigId }, connectedAccounts:
+   { [slug]: connectedAccountId }, manageConnections: false, mcp: true,
+   sessionPreset: 'DIRECT_TOOLS' })`. Otherwise: `session.update({ tools: {
+   [slug]: { enable: allowedTools } } })` on the existing session — **not** a
+   new session per edit (ground truth above: `session.mcp.url`/`.headers` stay
+   valid across an update, only the tool filter changes).
+4. Read `.mcp.url` and `.mcp.headers` off the (created or updated) session.
+5. Encrypt **both** the URL and the headers object (JSON-stringify headers
+   before encrypting — one envelope covers both, or two envelopes if that's
+   cleaner given the migration's column shape; implementer's call, but never
+   store headers in plaintext, they are exactly as bearer-grade as the URL).
+   Write the envelope(s), `allowed_tools`, `session_id`, `is_mutating_map`
+   (persist the classification from step 2, per the epic README's decision 12
+   note that PRP 05 must not recompute it).
 6. Write `composio_connection_ids` onto the granted agents.
 7. Set `is_active = true`, `activated_at = coalesce(activated_at, now())`.
 8. `forwardToDaemon('/agents/reload', { method: 'POST' })` — best-effort, with
@@ -140,24 +168,29 @@ grant write and the activation flip must not be separately observable.
 **`GET /api/composio/connections/[slug]`** — the modal's read model. Returns a
 `SafeComposioConnection`: state, `isActive`, `allowedTools`, granted agent
 ids, `activatedAt`, `endpointConfigured: boolean`. **Never the URL, never the
-ciphertext** — the same rule `SafeCustomActionDetail` follows.
+headers, never the ciphertext** — the same rule `SafeCustomActionDetail`
+follows, extended to cover the headers envelope this correction added.
 
-### Re-minting
+### Session updates, not re-minting
 
-Changing `allowedTools` changes the MCP server's contract, so treat it as a
-version bump: `definition_version integer` on the row, incremented on every
+Changing `allowedTools` is `session.update()` on the same session (ground
+truth above) — there is no re-mint step to design. What still needs a version
+bump: `definition_version integer` on the row, incremented on every
 successful save, so PRP 05's daemon cache can tell a stale config from a
 current one and so a concurrent edit fails `definition_conflict` rather than
-silently winning.
+silently winning. This is **our own** version counter, kept separate from
+Composio's session `configVersion` — useful as a sanity cross-check during
+implementation, but not a dependency; do not read `configVersion` back from
+Composio as this column's source of truth.
 
 ## Files to create / modify
 
 | File | Change |
 |---|---|
-| `supabase/migrations/20260812020000_composio_activation.sql` | **create** — `activate_composio_connection()`, `definition_version`, service-role-only grants |
+| `supabase/migrations/20260812020000_composio_activation.sql` | **create** — `activate_composio_connection()`, `definition_version`, `session_id`, headers envelope columns, service-role-only grants |
 | `src/app/api/composio/connections/[slug]/actions/route.ts` | **create** — `PUT` |
 | `src/app/api/composio/connections/[slug]/route.ts` | **modify** — add `GET` |
-| `src/lib/composio/{mcp,connections}.ts` | **create / modify** — mint, encrypt, activate |
+| `src/lib/composio/{sessions,connections}.ts` | **create / modify** — session create/update, encrypt (url + headers), activate |
 | `src/features/mcp-connections/components/AppActionsModal.tsx` | **create** |
 | `src/features/mcp-connections/components/AppCard.tsx` | **modify** — `Manage actions`, enabled-action count |
 | `src/features/mcp-connections/hooks/useComposioConnection.ts` | **modify** |
@@ -172,8 +205,8 @@ silently winning.
 - `npm test` — `defaults.test.ts` proves: every non-mutating tool defaults on,
   every mutating tool defaults off, an unrecognised verb defaults **off**
   (mutating), and an empty tool list yields an empty, non-crashing selection
-- `grep -rn "mcp_url_ciphertext\|mcpUrl" src/features/` returns **nothing** —
-  no secret-bearing field reachable from a browser bundle
+- `grep -rn "mcp_url_ciphertext\|mcpUrl\|mcp_headers\|mcpHeaders" src/features/`
+  returns **nothing** — no secret-bearing field reachable from a browser bundle
 
 **Manual / by inspection**
 
@@ -185,11 +218,17 @@ silently winning.
 - Granting an agent visible to `member` ⇒ the member-exposure acknowledgment
   fires, matching custom actions' behaviour
 - Two concurrent saves ⇒ the second gets `definition_conflict`
-- `GET /api/composio/connections/[slug]` response contains no URL under any
-  field name
+- `GET /api/composio/connections/[slug]` response contains no URL, no headers,
+  under any field name
 
-**Cannot verify here:** `mcp.create()`/`mcp.generate()` against a real
-Composio account, the migration round-trip, and the modal's browser
-click-through. If `mcp.generate()` returns anything beyond `{ url }` that is
-required to call the server, that is a PRP 05 input — record it in this PRP's
-status block before starting 05.
+**Cannot verify here:** `composio.sessions.create()`/`.update()` against a
+real Composio account, the migration round-trip, and the modal's browser
+click-through. Two things specifically to confirm on first real use, since
+they were derived by reading SDK source rather than exercised: (1) the exact
+shape of `session.mcp.headers` — this PRP assumes it is a plain
+`Record<string,string>` ready to spread into `McpHttpServerConfig.headers`,
+per the type declared in `Session`'s own `.mcp` property; (2) that
+`composio.tools.*`'s real per-toolkit listing method matches what PRP 01
+guessed (`getRawComposioTools({ toolkits: [slug] })`) — confirm the actual
+call before this PRP's action list renders anything. Record findings in this
+PRP's status block before starting 05.
