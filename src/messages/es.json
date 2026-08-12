@@ -297,10 +297,19 @@
       "toastReloadPending": "Se guardó, pero la flota aún no recargó esta capacidad. Entrará en vigor cuando el daemon se reconecte."
     },
     "mcp": {
-      "title": "Servidores MCP",
       "connectedActionNote": "Las Acciones conectadas son resultados salientes administrados por la app dentro del servidor interno de capacidades, no servidores MCP externos.",
-      "body": "Conectar servidores MCP externos todavía no está disponible.",
-      "internalNote": "Esta instalación sí corre un servidor MCP interno ({name}, {count} herramientas) — así es como el agente opera el tablero, el calendario y las finanzas. Lo que falta es agregar servidores externos."
+      "internalNote": "Esta instalación sí corre un servidor MCP interno ({name}, {count} herramientas) — así es como el agente opera el tablero, el calendario y las finanzas.",
+      "unconfiguredTitle": "Conecta otras apps",
+      "unconfiguredBody": "Conectar Gmail, Slack, Notion y otras apps necesita una llave de Composio que esta instalación todavía no tiene.",
+      "goToCredentials": "Ir a Credenciales",
+      "errorBody": "No se pudo cargar el catálogo de apps. Revisa tu conexión e intenta de nuevo.",
+      "retry": "Reintentar",
+      "enabledActionsCount": "{count, plural, one {# acción habilitada} other {# acciones habilitadas}}",
+      "statePending": "Autorizando…",
+      "stateConnected": "Conectado",
+      "stateFailed": "Conexión fallida",
+      "stateExpired": "Conexión expirada",
+      "stateRevoked": "Conexión revocada"
     },
     "credentials": {
       "title": "Credenciales",
