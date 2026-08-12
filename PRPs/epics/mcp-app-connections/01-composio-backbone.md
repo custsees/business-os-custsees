@@ -1,7 +1,21 @@
 # PRP 01: Composio Backbone — Schema, Server Client, Catalog Read Path
 
 > **Epic:** MCP App Connections (`mcp-app-connections`)
-> **Status:** Not started.
+> **Status: ✅ Implemented (2026-08-12).** All 4 phases committed and pushed
+> to `feat/composio-backbone`: migration, `src/lib/composio/`, the two
+> catalog routes, and Credentials/env/docs. `npm run typecheck`, `npm test`
+> (332 passing, 11 new), `npm run i18n:lint`, and `npm run build` all pass.
+> **A real, load-bearing correction happened during this PRP**: the design
+> below was originally written against `composio.mcp.create()`/`.generate()`
+> from external docs. Installing `@composio/core@0.16.0` for real and reading
+> its shipped types surfaced that class as deprecated in favor of Sessions —
+> corrected in the epic README's "Correction (2026-08-12)" section and in
+> this PRP, PRP 03, PRP 04, and PRP 05 before any code was written against
+> the wrong surface. What's implemented here (catalog via
+> `composio.toolkits.get()`/`.listCategories()`, `composio.authConfigs.*`) was
+> unaffected by that correction and is verified against the real SDK, not
+> just external docs — see "Verification plan" below for what a live key
+> would additionally confirm.
 > **Dependencies:** none. This is the epic's foundation; 02–05 all consume it.
 > **Branch:** `feat/composio-backbone`, off `main`. Commit by phase
 > (migration → `src/lib/composio/` → API routes → Credentials/env/docs), PR to
@@ -222,7 +236,31 @@ repo's vitest suites exist for.
 
 **Cannot verify here:** the live Composio calls (no API key in this
 environment) and the migration against a real Supabase project. Per the epic
-README, the first real `listToolkits()` round-trip is the smoke test — if the
+README, the first real catalog round-trip is the smoke test — if the
 response shape differs from `PublicToolkit` above, fix the mapping in
 `catalog.ts` and record it in this PRP's status block rather than reshaping
 the route contract PRPs 02–04 are written against.
+
+### Implementation notes (2026-08-12)
+
+- **`Toolkits` has no `list()` method** — only overloaded `get()` (`get(slug)`
+  → single toolkit, `get(query)` → filtered list) and `listCategories()`.
+  The SDK's own "Usage" doc example (`composio.toolkits.list()`) does not
+  correspond to a real method on the wrapper class; do not trust that line if
+  re-reading Composio's docs later. `catalog.ts`'s `fetchCatalog()` therefore
+  fetches each curated slug individually via `get(slug)` (parallelized,
+  `Promise.all`), not a single filtered list call — at ~20 curated toolkits
+  this is a non-issue, and a slug that 404s (renamed/removed upstream) is
+  dropped from the grid rather than failing the whole catalog.
+- `composio.tools.getRawComposioTools({ toolkits: [slug] })` — confirmed real
+  and used as designed for `listToolkitTools()`.
+- `composio.authConfigs.list()` returns `{ items, nextCursor, totalPages }`,
+  not a bare array — `resolveAuthConfigId()` reads `.items[0]`.
+- `CURATED_TOOLKITS` (`src/lib/composio/curated.ts`) ships with ~20 real
+  toolkit slugs guessed from Composio's known catalog (gmail,
+  googlecalendar, notion, slack, github, stripe, …) — **not yet confirmed
+  against a live `toolkits.get()` call**. A slug that doesn't exist on
+  Composio's side will simply be silently dropped by the `catch` in
+  `fetchCatalog()` per the point above, so a wrong guess degrades to "one
+  fewer card in the grid," not a crash — but the list should be spot-checked
+  against a real key before PRP 02's UI work treats it as final.
