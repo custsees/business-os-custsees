@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from 'react'
 import { isDesktopRuntime } from '@/lib/local-first/runtime'
+import type { SafeComposioConnection } from '../types'
 
 interface ConnectResult {
   ok: boolean
@@ -13,6 +14,18 @@ interface StatusResult {
   state: 'pending' | 'connected' | 'failed' | 'expired' | 'revoked'
   isActive: boolean
 }
+
+export interface SaveActionsPayload {
+  allowedTools: string[]
+  agentIds: string[]
+  mutatingAcknowledged: boolean
+  memberExposureAcknowledged: boolean
+  definitionVersion: number
+}
+
+export type SaveActionsResult =
+  | { ok: true; connection: SafeComposioConnection }
+  | { ok: false; error: string }
 
 /**
  * Connect/disconnect/poll for the hosted connect flow (PRP 03). Desktop
@@ -79,5 +92,23 @@ export function useComposioConnection() {
     return 'timeout'
   }, [])
 
-  return { pending, connect, disconnect, pollStatus }
+  /** The action modal's Save — PUT .../actions (PRP 04). Returns the fresh SafeComposioConnection on success so the modal never needs a second round-trip to reflect its own write. */
+  const saveActions = useCallback(async (slug: string, payload: SaveActionsPayload): Promise<SaveActionsResult> => {
+    try {
+      const res = await fetch(`/api/composio/connections/${encodeURIComponent(slug)}/actions`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      const data = await res.json().catch(() => null)
+      if (!res.ok || !data?.connection) {
+        return { ok: false, error: (data?.error as string | undefined) ?? 'generic' }
+      }
+      return { ok: true, connection: data.connection as SafeComposioConnection }
+    } catch {
+      return { ok: false, error: 'generic' }
+    }
+  }, [])
+
+  return { pending, connect, disconnect, pollStatus, saveActions }
 }

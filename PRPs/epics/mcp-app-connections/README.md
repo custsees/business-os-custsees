@@ -1,6 +1,9 @@
 # EPIC: MCP App Connections (`mcp-app-connections`)
 
-> **Status:** Scoped 2026-08-12, not started. Six PRPs, none implemented.
+> **Status:** Scoped 2026-08-12. Seven PRPs; 01-04 implemented the same day
+> (backbone, catalog UI, hosted connect flow, action selection + MCP
+> minting) — see each PRP's own status blockquote for what was verified vs.
+> what still needs a live Composio account and a browser. 05-07 not started.
 > **Origin:** Owner request — "we want to work on the MCP connections, so we
 > can connect with other apps," with four reference screenshots of a product
 > using **Composio** as the connection bridge: a searchable app catalog with

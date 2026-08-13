@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { AlertTriangle, Check, Loader2, Puzzle } from 'lucide-react'
@@ -8,18 +8,32 @@ import { useToast } from '@/shared/components/toast'
 import type { PublicToolkit } from '../types'
 import { useComposioConnection } from '../hooks/useComposioConnection'
 import { ConnectAppModal } from './ConnectAppModal'
+import { AppActionsModal } from './AppActionsModal'
 
 /** States that offer `+ Connect` — never `connected` or `pending` (PRP 03). */
 const CONNECTABLE_STATES = new Set(['failed', 'expired', 'revoked'])
 
-/** One app in the catalog grid. `+ Connect` (state null/failed/expired/revoked) or `Disconnect` (state connected) — never both, never for `pending`. */
-export function AppCard({ toolkit, onChanged }: { toolkit: PublicToolkit; onChanged: () => void }) {
+/** One app in the catalog grid. `+ Connect` (state null/failed/expired/revoked) or `Disconnect`/`Manage actions` (state connected) — never both, never for `pending`. `autoOpenActions` (PRP 04) opens the actions modal once, right after AppCatalogGrid's `?appConnected=` round-trip lands on this card. */
+export function AppCard({ toolkit, onChanged, autoOpenActions, onAutoOpenHandled }: {
+  toolkit: PublicToolkit
+  onChanged: () => void
+  autoOpenActions?: boolean
+  onAutoOpenHandled?: () => void
+}) {
   const t = useTranslations('capabilities.mcp')
   const { disconnect, pending: disconnecting } = useComposioConnection()
   const toast = useToast()
   const connection = toolkit.connection
   const [showConnectModal, setShowConnectModal] = useState(false)
+  const [showActionsModal, setShowActionsModal] = useState(false)
   const [confirmingDisconnect, setConfirmingDisconnect] = useState(false)
+
+  useEffect(() => {
+    if (!autoOpenActions) return
+    setShowActionsModal(true)
+    onAutoOpenHandled?.()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoOpenActions])
 
   const handleDisconnect = async () => {
     const ok = await disconnect(toolkit.slug)
@@ -34,6 +48,7 @@ export function AppCard({ toolkit, onChanged }: { toolkit: PublicToolkit; onChan
 
   const canConnect = !connection || CONNECTABLE_STATES.has(connection.state)
   const canDisconnect = connection?.state === 'connected'
+  const canManageActions = connection?.state === 'connected'
 
   return (
     <div className="titanium-panel rounded-2xl p-4 space-y-2">
@@ -67,6 +82,16 @@ export function AppCard({ toolkit, onChanged }: { toolkit: PublicToolkit; onChan
           className="w-full px-3 py-1.5 rounded-lg text-xs font-medium bg-violet-500/90 hover:bg-violet-500 text-foreground transition-colors"
         >
           {t('connect')}
+        </button>
+      )}
+
+      {canManageActions && !confirmingDisconnect && (
+        <button
+          type="button"
+          onClick={() => setShowActionsModal(true)}
+          className="w-full px-3 py-1.5 rounded-lg text-xs font-medium bg-card-hover text-foreground/80 border border-border hover:border-border-accent transition-colors"
+        >
+          {t('manageActions')}
         </button>
       )}
 
@@ -107,6 +132,17 @@ export function AppCard({ toolkit, onChanged }: { toolkit: PublicToolkit; onChan
           onClose={() => setShowConnectModal(false)}
           onConnected={() => {
             setShowConnectModal(false)
+            onChanged()
+          }}
+        />
+      )}
+
+      {showActionsModal && (
+        <AppActionsModal
+          toolkit={toolkit}
+          onClose={() => setShowActionsModal(false)}
+          onSaved={() => {
+            setShowActionsModal(false)
             onChanged()
           }}
         />
