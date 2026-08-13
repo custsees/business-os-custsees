@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { AlertTriangle, Check, Loader2, Puzzle } from 'lucide-react'
@@ -30,6 +31,12 @@ const SAVE_ERROR_I18N_KEY: Record<string, string> = {
  * actions default off (decision 5) — that default is computed server-side
  * (GET .../connections/[slug]) and only ever displayed here, never
  * recomputed client-side.
+ *
+ * Portals into document.body (matches ToastProvider's pattern, see
+ * ConnectAppModal's own comment for why): AppCard renders this inside its
+ * own `.titanium-panel` wrapper, whose unlayered CSS force-sets `position:
+ * relative` on every direct child, which would otherwise defeat these
+ * `fixed inset-0` divs.
  */
 export function AppActionsModal({ toolkit, onClose, onSaved }: {
   toolkit: PublicToolkit
@@ -137,7 +144,9 @@ export function AppActionsModal({ toolkit, onClose, onSaved }: {
     setSaveErrorKey(SAVE_ERROR_I18N_KEY[result.error] ?? 'errorGeneric')
   }
 
-  return (
+  if (typeof document === 'undefined') return null
+
+  return createPortal(
     <>
       <div className="fixed inset-0 z-50 bg-black/60" onClick={saving ? undefined : onClose} />
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
@@ -234,7 +243,8 @@ export function AppActionsModal({ toolkit, onClose, onSaved }: {
           )}
         </div>
       </div>
-    </>
+    </>,
+    document.body,
   )
 }
 
