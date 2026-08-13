@@ -14,6 +14,8 @@ import { resolveLocale, messages } from '../i18n.js'
 import { registry, type AgentProfile } from './registry.js'
 import { withDelegatedActionContext, withDelegationHop } from './delegation-context.js'
 import type { ActionActor } from './custom-actions.js'
+import { remoteServersForAgent, remoteMutatingToolIndex, type RemoteMutatingTool } from './remote-mcp.js'
+import type { Locale } from '../i18n.js'
 
 export const AGENT_HOME = path.join(config.DATA_DIR, 'agent-home')
 
@@ -55,38 +57,78 @@ export interface TurnResult {
  * NOTA: AskUserQuestion solo es alcanzable cuando el agente tiene toolset
  * (WP3+). La infraestructura queda lista aquí; verificar el round-trip en la
  * UI real (QuestionCard) es un criterio de aceptación de PRP-02.
+ *
+ * mcp-app-connections PRP 05 (decisión 12) añade un segundo gate manual, no
+ * uno nativo del SDK: una llamada a un tool remoto MUTATING (marcado así por
+ * la app en PRP 04, nunca reclasificado aquí — mismo motivo que
+ * remote-mcp.ts documenta) reusa el MISMO mecanismo de QuestionCard que
+ * AskUserQuestion, en vez de un tercer camino de confirmación. Un turno cron
+ * (sin humano al otro lado) se niega directamente, con una razón legible —
+ * nunca se le pregunta a nadie, y nunca se ejecuta en silencio.
  */
-function makeCanUseTool(emit: (e: AppSseEvent) => void): CanUseTool {
+export function makeCanUseTool(
+  emit: (e: AppSseEvent) => void,
+  remote: { mutatingIndex: Map<string, RemoteMutatingTool>; isCronTurn: boolean; locale: Locale },
+): CanUseTool {
   return async (toolName, input) => {
-    if (toolName !== 'AskUserQuestion') {
-      return { behavior: 'allow', updatedInput: input }
-    }
-    const rawQuestions = Array.isArray((input as { questions?: unknown }).questions)
-      ? ((input as { questions: unknown[] }).questions)
-      : []
-    const uiQuestions: UserQuestion[] = rawQuestions.map((q) => {
-      const obj = q as Record<string, any>
-      return {
-        question: String(obj.question ?? ''),
-        header: obj.header ? String(obj.header) : undefined,
-        options: Array.isArray(obj.options)
-          ? obj.options.map((o: any) => ({ label: String(o?.label ?? o), description: o?.description }))
-          : [],
-        multiSelect: Boolean(obj.multiSelect),
-      }
-    })
+    if (toolName === 'AskUserQuestion') {
+      const rawQuestions = Array.isArray((input as { questions?: unknown }).questions)
+        ? ((input as { questions: unknown[] }).questions)
+        : []
+      const uiQuestions: UserQuestion[] = rawQuestions.map((q) => {
+        const obj = q as Record<string, any>
+        return {
+          question: String(obj.question ?? ''),
+          header: obj.header ? String(obj.header) : undefined,
+          options: Array.isArray(obj.options)
+            ? obj.options.map((o: any) => ({ label: String(o?.label ?? o), description: o?.description }))
+            : [],
+          multiSelect: Boolean(obj.multiSelect),
+        }
+      })
 
-    const { requestId, wait } = questions.create()
-    emit({ type: 'ask_user_question', requestId, questions: uiQuestions })
-    const answers = await wait
-    if (!answers) {
-      emit({ type: 'question_resolved', requestId, outcome: 'timeout' })
+      const { requestId, wait } = questions.create()
+      emit({ type: 'ask_user_question', requestId, questions: uiQuestions })
+      const answers = await wait
+      if (!answers) {
+        emit({ type: 'question_resolved', requestId, outcome: 'timeout' })
+        return { behavior: 'allow', updatedInput: input }
+      }
+      emit({ type: 'question_resolved', requestId, outcome: 'answered' })
+      // Inyecta las respuestas (mapa questionText → "label1, label2") de vuelta
+      // al input de la herramienta.
+      return { behavior: 'allow', updatedInput: { ...input, __answers: answers } }
+    }
+
+    const mutating = remote.mutatingIndex.get(toolName)
+    if (!mutating) {
       return { behavior: 'allow', updatedInput: input }
     }
-    emit({ type: 'question_resolved', requestId, outcome: 'answered' })
-    // Inyecta las respuestas (mapa questionText → "label1, label2") de vuelta
-    // al input de la herramienta.
-    return { behavior: 'allow', updatedInput: { ...input, __answers: answers } }
+    const m = messages(remote.locale)
+    if (remote.isCronTurn) {
+      // No hay humano al otro lado de un turno cron — negar y decir por qué,
+      // para que el agente reporte la verdad ("no puedo enviar correo desde
+      // un job programado") en vez de narrar un éxito que no ocurrió.
+      return { behavior: 'deny', message: m.remoteMutatingDeniedCron(mutating.displayName) }
+    }
+
+    const question = m.remoteMutatingConfirmQuestion(mutating.displayName, mutating.toolLabel)
+    const { requestId, wait } = questions.create()
+    emit({
+      type: 'ask_user_question',
+      requestId,
+      questions: [{ question, options: [{ label: m.confirmYes }, { label: m.confirmNo }], multiSelect: false }],
+    })
+    const answers = await wait
+    emit({ type: 'question_resolved', requestId, outcome: answers ? 'answered' : 'timeout' })
+    // Sin respuesta (timeout) o "No" ⇒ negar. Nunca se auto-permite una
+    // acción mutating sin una confirmación explícita — declinar significa
+    // que NADA ocurrió, no un reintento silencioso.
+    const approved = answers?.[question] === m.confirmYes
+    if (!approved) {
+      return { behavior: 'deny', message: m.remoteMutatingDeclined(mutating.displayName) }
+    }
+    return { behavior: 'allow', updatedInput: input }
   }
 }
 
@@ -171,6 +213,17 @@ async function runTurnForAgent(p: TurnParams, agent: AgentProfile): Promise<Turn
   const resume = p.sdkSessionId ?? (agentMismatch ? undefined : stored?.sdkSessionId)
   const translator = new TurnTranslator(p.onEvent, { model: overrides.model })
 
+  // Conexiones Composio activas del registro (mcp-app-connections PRP 05) —
+  // leídas frescas en CADA turno, igual que el business-os server de abajo,
+  // porque los grants y el catálogo de conexiones cambian bajo un proceso
+  // de larga duración. Son objetos planos serializables (no un McpServer con
+  // estado como business-os), pero el motivo de reconstruirlos por turno es
+  // el mismo: reflejar un `POST /agents/reload` reciente sin esperar a que
+  // se reconstruya nada más.
+  const composioConnections = registry.getComposioConnections()
+  const remoteServers = remoteServersForAgent(agent, composioConnections)
+  const mutatingIndex = remoteMutatingToolIndex(agent, composioConnections)
+
   const options: Options = {
     resume,
     model: overrides.model,
@@ -178,27 +231,36 @@ async function runTurnForAgent(p: TurnParams, agent: AgentProfile): Promise<Turn
     systemPrompt: buildSystemPrompt(agent, locale),
     includePartialMessages: true,
     // Servidor MCP business-os (opera el tablero, calendario, finanzas, push,
-    // delegate_to_agent) + herramientas de lectura/investigación integradas.
-    // Construido fresco en CADA turno (PRP 29) — no un objeto compartido,
-    // para que turnos concurrentes (p.ej. dos crons con el mismo minuto de
-    // disparo) no compitan por el mismo McpServer con estado.
-    mcpServers: { 'business-os': createBusinessOsServer(p.actionContext ? {
-      agentId: agent.id,
-      source: p.actionContext.source,
-      actor: p.actionContext.actor,
-      actionDefinitions: actionDefinitionsForTurn(p.actionContext, agent.effectiveCustomActionIds, registry.getCustomActions()),
-    } : undefined) },
+    // delegate_to_agent) + herramientas de lectura/investigación integradas,
+    // + 0..n servidores MCP remotos (Gmail, Notion, ...) de las conexiones
+    // Composio que este agente tiene explícitamente concedidas. Construido
+    // fresco en CADA turno (PRP 29) — no un objeto compartido, para que
+    // turnos concurrentes (p.ej. dos crons con el mismo minuto de disparo)
+    // no compitan por el mismo McpServer con estado.
+    mcpServers: {
+      'business-os': createBusinessOsServer(p.actionContext ? {
+        agentId: agent.id,
+        source: p.actionContext.source,
+        actor: p.actionContext.actor,
+        actionDefinitions: actionDefinitionsForTurn(p.actionContext, agent.effectiveCustomActionIds, registry.getCustomActions()),
+      } : undefined),
+      ...remoteServers,
+    },
     // Tools de ESTE agente (registry.ts: agent.tools ∪ skills, ∩ el techo
-    // daemon-wide, + delegate_to_agent si canDelegateTo lo habilita). Sin
-    // `tools` declarado en agents.json ⇒ el set completo de siempre.
+    // daemon-wide, + delegate_to_agent si canDelegateTo lo habilita, + las
+    // tools remotas de sus conexiones Composio concedidas). Sin `tools`
+    // declarado en agents.json ⇒ el set completo de siempre — las
+    // conexiones remotas NUNCA se infieren de eso (decisión 6), solo de un
+    // grant explícito.
     allowedTools: agent.effectiveAllowedTools,
     // Herramientas destructivas solo si se habilita explícitamente — el
     // scoping por agente SOLO puede restar, nunca las vuelve a sumar.
     disallowedTools: config.ALLOW_CODING_TOOLS ? [] : ['Bash', 'Edit', 'Write'],
     // 'default' + canUseTool: las herramientas corren sin prompt (auto-allow)
-    // salvo AskUserQuestion, que se intercepta para renderizar el QuestionCard.
+    // salvo AskUserQuestion (interceptada para el QuestionCard) y una acción
+    // remota MUTATING (interceptada igual — decisión 12).
     permissionMode: 'default',
-    canUseTool: makeCanUseTool(p.onEvent),
+    canUseTool: makeCanUseTool(p.onEvent, { mutatingIndex, isCronTurn: p.actionContext?.source === 'cron', locale }),
     settingSources: [],
     persistSession: !p.ephemeral,
     cwd: AGENT_HOME,
