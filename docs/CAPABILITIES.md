@@ -42,21 +42,25 @@ text.
 
 | Tab | What it is | Real or placeholder? |
 |---|---|---|
-| **Integrations** | Channel/app integrations — Google Calendar, Web Push, Local Events, Telegram, Todoist, plus a backlog grid | Real (5) + backlog (6, clearly marked) |
+| **Integrations** | Channel/app integrations — Google Calendar, Web Push, Local Events, Telegram, Todoist, Connected Actions | Real, full CRUD |
 | **Skills** | Catalog of shipped and custom skills, create/edit custom skills, grant tools, and edit prompt guidance | Real, full CRUD |
 | **Agents** | Your fleet — create/edit/disable, persona, model, effort, skills-first access, advanced direct capabilities, delegation | Real, full CRUD |
-| **MCP** | What MCP is, and that connecting *external* servers isn't built yet | Honest placeholder |
+| **MCP** | The internal `business-os` server, plus a curated catalog of third-party apps (Gmail, Slack, Notion, ...) via Composio — browse/search/filter today; connecting one is `mcp-app-connections` epic PRP 03 | Real catalog, connect flow in progress |
 | **Automations** | Every cron job — create/edit/pause/resume/run-now | Real, full CRUD |
 | **Credentials** | Every env var that turns a feature on, and whether it's set — never the value | Real, read-only |
 
 ### The rule every tab follows
 
-**A card with an action button must do something today.** The Integrations
-backlog (Gmail, Slack, WhatsApp, Drive, Notion, Shopify) is dimmed, carries a
-"coming soon" badge, and has no button — a grey "Connect" that silently does
-nothing reads as broken, not unbuilt. Same idea drives the MCP tab: it says
-plainly that external servers aren't supported, rather than showing an empty
-form that goes nowhere.
+**A card with an action button must do something today.** The MCP tab's app
+catalog (PRP 02 of `mcp-app-connections`) is real — live data from Composio,
+searchable, filtered by category — but deliberately ships with **no**
+`+ Connect` button yet, because clicking it wouldn't do anything until PRP 03
+lands. A grey "Connect" that silently does nothing reads as broken, not
+unbuilt; a card with no button at all reads as exactly what it is, in
+progress. The old Integrations "backlog" grid (dimmed cards for Gmail, Slack,
+WhatsApp, Drive, Notion, Shopify with a "coming soon" badge and no button)
+followed the same rule and is now retired — that promise is the MCP tab's
+real catalog instead.
 
 ## Skills — custom skill authoring & management
 
@@ -143,11 +147,20 @@ the tab says exactly that instead of inventing a checkmark.
 
 The daemon already runs an MCP server internally (`business-os`, ~25 tools —
 `daemon/src/agent/tools/index.ts`) that's how the agent operates the board,
-calendar, and finances. **What doesn't exist is a way to add *external* MCP
-servers** — registering a third-party server, scoping its tools to specific
-agents, managing its credentials. The tab says both halves of that sentence:
-what already works, and what's still a placeholder. Saying only the second
-half would read as "this installation has no MCP at all," which isn't true.
+calendar, and finances. The tab says so, with a live tool count, above the
+catalog.
+
+**External MCP servers are now a real, working catalog** (`mcp-app-connections`
+epic, [`PRPs/epics/mcp-app-connections/`](../PRPs/epics/mcp-app-connections/)),
+not a placeholder — Composio brokers a curated shortlist of ~20 third-party
+apps (Gmail, Slack, Notion, GitHub, ...), filtered by the installation's
+business/family mode. As of PRP 02, an owner/admin can browse, search, and
+filter that catalog and see each app's true connection state. **Connecting
+one, choosing its enabled actions, and granting it to specific agents are
+PRPs 03–05** — until those land, every card shows real data with no button,
+per the rule above. See the epic README's "Correction (2026-08-12)" for why
+the underlying Composio integration is built on Sessions rather than the
+deprecated `composio.mcp.*` API the epic was originally scoped against.
 
 ## What moved from where
 
@@ -166,15 +179,15 @@ destination's own guard right after).
 
 ## No-goals
 
-- **No external MCP server management.** The tab is a placeholder; building
-  this is a separate, materially larger PRP (registry, per-agent scoping,
-  credential storage for third-party servers).
+- **No connecting an app yet.** The MCP tab's catalog (above) is real, but
+  `+ Connect` isn't wired until `mcp-app-connections` PRP 03 — see that
+  epic's README for the full six-PRP sequence (connect flow, action
+  selection + MCP minting, daemon registration, operational hardening, an
+  optional Calendar migration).
 - **No editable secrets.** Credentials is status-only. Making it editable
   needs encryption at rest, rotation, and both app and daemon reading from a
   new store instead of `.env` — a security-architecture change, not a
   screen.
-- **No new integrations actually built.** The backlog cards are exactly
-  that — backlog, zero integration code behind them.
 
 ## Connected Actions
 

@@ -309,10 +309,19 @@
       "toastReloadPending": "Saved, but the fleet has not reloaded this capability yet. It will take effect when the daemon reconnects."
     },
     "mcp": {
-      "title": "MCP servers",
-      "body": "Connecting external MCP servers isn't available yet.",
       "connectedActionNote": "Connected Actions are application-managed outbound outcomes inside this installation's internal capability server, not external MCP servers.",
-      "internalNote": "This installation does run an internal MCP server ({name}, {count} tools) — that's how the agent operates the board, calendar and finances. What's missing is adding external ones."
+      "internalNote": "This installation does run an internal MCP server ({name}, {count} tools) — that's how the agent operates the board, calendar and finances.",
+      "unconfiguredTitle": "Connect other apps",
+      "unconfiguredBody": "Connecting to Gmail, Slack, Notion, and other apps needs a Composio API key this installation doesn't have yet.",
+      "goToCredentials": "Go to Credentials",
+      "errorBody": "Couldn't load the app catalog. Check your connection and try again.",
+      "retry": "Retry",
+      "enabledActionsCount": "{count, plural, one {# action enabled} other {# actions enabled}}",
+      "statePending": "Authorizing…",
+      "stateConnected": "Connected",
+      "stateFailed": "Connection failed",
+      "stateExpired": "Connection expired",
+      "stateRevoked": "Connection revoked"
     },
     "credentials": {
       "title": "Credentials",

@@ -5,8 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import {
   Search, Send, Bell, BellOff, AlertTriangle, Mail, CalendarDays,
-  CheckSquare, MessagesSquare, MessageCircle, HardDrive, FileText,
-  ShoppingBag, type LucideIcon,
+  CheckSquare, type LucideIcon,
 } from 'lucide-react'
 import { useToast } from '@/shared/components/toast'
 import { usePushSubscription } from '@/features/notifications/hooks/usePushSubscription'
@@ -19,12 +18,15 @@ import { parseActionSetupContext } from '@/features/custom-actions/lib/setup-par
  * Integrations tab (PRP 25, phase 3). Moved, not rebuilt: Google Calendar and
  * Push come straight from `/settings` (same hooks, same behavior), Local
  * Events is the same component. Only the chrome around them — the channel
- * list, the app grid, search, and the backlog cards — is new.
+ * list, the app grid, and search — is new.
  *
  * The hard rule this file exists to enforce: a card with an action button
- * must do something TODAY. Five real integrations next to a wall of fake
- * "Connect" buttons would be a promise, not a feature — so backlog cards
- * carry a badge and no button, visibly different from the real ones.
+ * must do something TODAY. This tab no longer carries a backlog of fake
+ * "Connect" buttons for third-party apps (Gmail, Slack, Notion, ...) — that
+ * promise is now a real, working catalog at Capabilities → MCP
+ * (`mcp-app-connections` epic). What stays here is what genuinely lives in
+ * this tab: channels, Connected Actions, Google Calendar, Local Events, and
+ * Todoist.
  */
 
 function ChannelRow({
@@ -196,37 +198,6 @@ function TodoistCard() {
   )
 }
 
-interface BacklogEntry {
-  id: string
-  name: string
-  icon: LucideIcon
-  description: string
-}
-
-const BACKLOG: BacklogEntry[] = [
-  { id: 'gmail', name: 'Gmail', icon: Mail, description: 'Leer y responder correo desde el chat.' },
-  { id: 'slack', name: 'Slack', icon: MessagesSquare, description: 'Recibir y responder mensajes de un workspace.' },
-  { id: 'whatsapp', name: 'WhatsApp', icon: MessageCircle, description: 'Canal de chat alterno a Telegram.' },
-  { id: 'drive', name: 'Google Drive', icon: HardDrive, description: 'Buscar y leer archivos por descripción.' },
-  { id: 'notion', name: 'Notion', icon: FileText, description: 'Leer y escribir páginas de una base de Notion.' },
-  { id: 'shopify', name: 'Shopify', icon: ShoppingBag, description: 'Consultar pedidos e inventario de una tienda.' },
-]
-
-function BacklogCard({ entry }: { entry: BacklogEntry }) {
-  const t = useTranslations('capabilities.integrations')
-  const Icon = entry.icon
-  return (
-    <div className="titanium-panel rounded-2xl p-4 space-y-2 opacity-55">
-      <div className="flex items-center gap-2">
-        <Icon size={16} className="text-muted" />
-        <h3 className="text-sm font-semibold text-foreground/75">{entry.name}</h3>
-        <span className="deck-chip ml-auto">{t('backlogBadge')}</span>
-      </div>
-      <p className="text-xs text-muted">{entry.description}</p>
-    </div>
-  )
-}
-
 export function IntegrationsTab() {
   const t = useTranslations('capabilities.integrations')
   const router = useRouter()
@@ -241,10 +212,6 @@ export function IntegrationsTab() {
   }, [searchParams])
 
   const needle = q.trim().toLowerCase()
-  const backlogMatches = useMemo(
-    () => BACKLOG.filter((b) => !needle || `${b.name} ${b.description}`.toLowerCase().includes(needle)),
-    [needle],
-  )
   // "Real" cards keep their own hooks/state, so filtering them out of the DOM
   // on every keystroke would drop live subscriptions — hide with CSS instead.
   const showGoogleCalendar = !needle || 'google calendar'.includes(needle)
@@ -282,7 +249,6 @@ export function IntegrationsTab() {
           <div className={showGoogleCalendar ? '' : 'hidden'}><GoogleCalendarCard /></div>
           <div className={showLocalEvents ? '' : 'hidden'}><LocalEventsCard /></div>
           <div className={showTodoist ? '' : 'hidden'}><TodoistCard /></div>
-          {backlogMatches.map((entry) => <BacklogCard key={entry.id} entry={entry} />)}
         </div>
         {showActionHandoff && <ActionSetupFlow initialContext={setupContext} onDone={() => {
           setShowActionHandoff(false)

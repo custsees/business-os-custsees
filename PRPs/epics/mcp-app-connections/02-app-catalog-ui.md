@@ -1,7 +1,17 @@
 # PRP 02: The App Catalog UI
 
 > **Epic:** MCP App Connections (`mcp-app-connections`)
-> **Status:** Not started.
+> **Status: ✅ Implemented (2026-08-12).** Branched off `feat/composio-backbone`
+> rather than `main` (PRP 01's PR #88 was still open — its code is a hard
+> dependency, so this couldn't wait), 2 commits (scaffold+components, then
+> tab wiring+i18n+docs). `npm run typecheck`, `npm run i18n:lint`, `npm test`
+> (332 passing, unchanged from PRP 01 — this PRP added UI, not new unit-tested
+> logic), and `npm run build` all pass. One deviation from this PRP's own
+> written verification below, found and corrected during implementation:
+> `backlogBadge` is **not** dead — `EmailRow` (a channel row, unrelated to the
+> removed app-backlog cards) still uses it, so it was kept rather than
+> deleted; `title`/`body` turned out to be the genuinely orphaned keys instead
+> and were removed. See "Implementation notes" at the bottom.
 > **Dependencies:** PRP 01 (`GET /api/composio/toolkits` and its
 > `PublicToolkit` shape).
 > **Branch:** `feat/mcp-app-catalog-ui`, off `main` after 01 merges. Commit by
@@ -173,3 +183,29 @@ than repeals.
 
 **Cannot verify here:** the browser click-through (both themes, both locales,
 mobile width) and a real populated catalog. Standing gaps, unchanged.
+
+### Implementation notes (2026-08-12)
+
+- **`backlogBadge` kept, `title`/`body` removed instead.** This PRP's own
+  automated check (`grep -rn "backlogBadge" src/messages/` returns nothing)
+  turned out to be wrong once written against the real file: `EmailRow` in
+  `IntegrationsTab.tsx` (the Email channel row, a "coming soon" delivery
+  channel unrelated to the app-catalog backlog this PRP removes) independently
+  uses `t('backlogBadge')`. Deleting it would have broken a live, unrelated
+  UI string to satisfy a stale grep. The keys that actually became dead once
+  `McpTab.tsx` stopped rendering `<ComingSoon>` were `title` and `body`
+  (`capabilities.mcp.title`/`.body`) — removed instead, since `/capabilities`'s
+  own shell already renders a page-level `<h1>` and no tab needs its own
+  duplicate heading (confirmed against `SkillsTab.tsx`, which has none either).
+- **Remote logos use `unoptimized`, not a `next.config.ts` host allowlist.**
+  Composio's actual logo CDN hostname wasn't confirmed against a live catalog
+  response (no API key in this environment — same gap PRP 01 flagged for
+  `CURATED_TOOLKITS`' slugs). `unoptimized` on the `next/image` bypasses
+  Next's remote-host validation entirely, which this PRP's own design
+  explicitly allowed as the fallback. Revisit once a real catalog response
+  confirms the CDN host, if the optimization is wanted.
+- Branched off `feat/composio-backbone` instead of `main`, since PRP 01's PR
+  (#88) was still open when this PRP started and its code — the catalog route,
+  `PublicToolkit` shape — is a hard dependency, not just a sequencing
+  preference. Its diff against `main` will include PRP 01's commits until #88
+  merges; this is expected for stacked PRPs, not a mistake to fix here.
