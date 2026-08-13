@@ -74,3 +74,7 @@ supabase/.temp
 
 # Command Deck keep-alive (PRP-07) — per-installation runtime logs
 /logs/
+
+# Local dev server output (npm run dev / npm run dev -w daemon)
+/app-dev.log
+/daemon-dev.log
