@@ -41,8 +41,8 @@ export interface AgentDetail {
    * falls back to a fuzzy suggestion instead of derived fact. */
   blueprintIds: string[] | null
   customActionIds: string[] | null
-  /** composio_connections slugs (mcp-app-connections PRP 05) this agent is explicitly granted — read-only here; managed from Capabilities → MCP's action modal (PRP 04), not from this editor. */
-  composioConnectionIds: string[] | null
+  /** mcp_connections slugs (any provider, dapta-mcp-integration PRP 01 — was mcp-app-connections PRP 05) this agent is explicitly granted — read-only here; managed from Capabilities → MCP's action modal, not from this editor. */
+  mcpConnectionIds: string[] | null
 }
 
 export interface BlueprintOption {
