@@ -39,6 +39,17 @@ export interface Skill {
   /** Contenido de SKILL.md — se añade al system prompt del agente que lo equipa. */
   promptFragment: string
   tools: string[]
+  /**
+   * composio_connections slugs este skill contribuye al agente que lo
+   * equipa (mcp-app-connections epic decisión 8 — "equipar un skill, obtener
+   * sus conexiones", igual que `tools` ya funciona). Solo skills de archivo
+   * (`skill.json`'s `mcpServers`) pueden declarar esto hoy: `daemon_skills`
+   * (skills custom vía base de datos) todavía no tiene una columna
+   * equivalente, así que remoteSkillSchema no la expone y esto siempre es
+   * `[]` para un skill remoto — un límite de alcance real y documentado, no
+   * un descuido.
+   */
+  connections: string[]
 }
 
 export class SkillError extends Error {
@@ -59,6 +70,7 @@ export function parseRemoteSkill(raw: unknown): { id: string; skill: Skill } | n
       category: parsed.data.category,
       promptFragment: parsed.data.prompt,
       tools: parsed.data.tools,
+      connections: [],
     },
   }
 }
@@ -93,6 +105,7 @@ export function loadSkill(skillsDir: string, name: string): Skill {
     category: parsed.data.category,
     promptFragment,
     tools: parsed.data.tools,
+    connections: parsed.data.mcpServers ?? [],
   }
 }
 
@@ -104,7 +117,7 @@ export function resolveSkills(
   skillsDir: string,
   names: string[],
   remoteSkills?: Map<string, Skill>
-): { promptFragment: string; tools: string[] } {
+): { promptFragment: string; tools: string[]; connections: string[] } {
   const skills = names.map((name) => {
     if (remoteSkills?.has(name)) {
       return remoteSkills.get(name)!
@@ -113,7 +126,8 @@ export function resolveSkills(
   })
   const promptFragment = skills.map((s) => s.promptFragment).filter(Boolean).join('\n\n')
   const tools = [...new Set(skills.flatMap((s) => s.tools))]
-  return { promptFragment, tools }
+  const connections = [...new Set(skills.flatMap((s) => s.connections))]
+  return { promptFragment, tools, connections }
 }
 
 /** Determina si un skill es 'shipped' (disco) o 'custom' (base de datos). */

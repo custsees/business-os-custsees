@@ -52,6 +52,7 @@ test('resolveSkills: prioritiza remoteSkills sobre disco si la clave existe', ()
         category: 'test',
         promptFragment: 'Prompt desde remote map',
         tools: ['custom_remote_tool'],
+        connections: [],
       },
     ],
   ])
