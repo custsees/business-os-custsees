@@ -368,10 +368,10 @@ export function AgentDetailModal({
               </h3>
               <p className="mb-1.5 text-[10px] text-muted">{t('connectionsHint')}</p>
               <div className="flex flex-wrap gap-1">
-                {!agent.composioConnectionIds || agent.composioConnectionIds.length === 0 ? (
+                {!agent.mcpConnectionIds || agent.mcpConnectionIds.length === 0 ? (
                   <span className="text-muted">{t('noConnectionsGranted')}</span>
                 ) : (
-                  agent.composioConnectionIds.map((slug) => (
+                  agent.mcpConnectionIds.map((slug) => (
                     <span key={slug} className="deck-chip font-mono text-[10px]">{slug}</span>
                   ))
                 )}

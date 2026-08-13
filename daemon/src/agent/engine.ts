@@ -213,16 +213,17 @@ async function runTurnForAgent(p: TurnParams, agent: AgentProfile): Promise<Turn
   const resume = p.sdkSessionId ?? (agentMismatch ? undefined : stored?.sdkSessionId)
   const translator = new TurnTranslator(p.onEvent, { model: overrides.model })
 
-  // Conexiones Composio activas del registro (mcp-app-connections PRP 05) —
+  // Conexiones MCP activas del registro, cualquier provider
+  // (dapta-mcp-integration PRP 01, antes mcp-app-connections PRP 05) —
   // leídas frescas en CADA turno, igual que el business-os server de abajo,
   // porque los grants y el catálogo de conexiones cambian bajo un proceso
   // de larga duración. Son objetos planos serializables (no un McpServer con
   // estado como business-os), pero el motivo de reconstruirlos por turno es
   // el mismo: reflejar un `POST /agents/reload` reciente sin esperar a que
   // se reconstruya nada más.
-  const composioConnections = registry.getComposioConnections()
-  const remoteServers = remoteServersForAgent(agent, composioConnections)
-  const mutatingIndex = remoteMutatingToolIndex(agent, composioConnections)
+  const mcpConnections = registry.getMcpConnections()
+  const remoteServers = remoteServersForAgent(agent, mcpConnections)
+  const mutatingIndex = remoteMutatingToolIndex(agent, mcpConnections)
 
   const options: Options = {
     resume,
@@ -232,11 +233,11 @@ async function runTurnForAgent(p: TurnParams, agent: AgentProfile): Promise<Turn
     includePartialMessages: true,
     // Servidor MCP business-os (opera el tablero, calendario, finanzas, push,
     // delegate_to_agent) + herramientas de lectura/investigación integradas,
-    // + 0..n servidores MCP remotos (Gmail, Notion, ...) de las conexiones
-    // Composio que este agente tiene explícitamente concedidas. Construido
-    // fresco en CADA turno (PRP 29) — no un objeto compartido, para que
-    // turnos concurrentes (p.ej. dos crons con el mismo minuto de disparo)
-    // no compitan por el mismo McpServer con estado.
+    // + 0..n servidores MCP remotos (Gmail, Notion, ... y en el futuro Dapta)
+    // de las conexiones que este agente tiene explícitamente concedidas.
+    // Construido fresco en CADA turno (PRP 29) — no un objeto compartido,
+    // para que turnos concurrentes (p.ej. dos crons con el mismo minuto de
+    // disparo) no compitan por el mismo McpServer con estado.
     mcpServers: {
       'business-os': createBusinessOsServer(p.actionContext ? {
         agentId: agent.id,
@@ -248,7 +249,7 @@ async function runTurnForAgent(p: TurnParams, agent: AgentProfile): Promise<Turn
     },
     // Tools de ESTE agente (registry.ts: agent.tools ∪ skills, ∩ el techo
     // daemon-wide, + delegate_to_agent si canDelegateTo lo habilita, + las
-    // tools remotas de sus conexiones Composio concedidas). Sin `tools`
+    // tools remotas de sus conexiones MCP concedidas). Sin `tools`
     // declarado en agents.json ⇒ el set completo de siempre — las
     // conexiones remotas NUNCA se infieren de eso (decisión 6), solo de un
     // grant explícito.

@@ -529,14 +529,17 @@ never ask for it in chat, put it in a Skill/Agent prompt, log it, or return it
 from an API. Agents may invoke an already active Action within its current
 grant; they may not create, connect, test, or activate one for the human.
 
-The same rule extends to **Composio App Connections** (`Capabilities → MCP`,
-`mcp-app-connections` epic decision 9): connecting a third-party app,
-choosing which of its actions are enabled, and granting it to specific
-agents are all owner/admin browser actions involving a real OAuth consent
-screen a human must read. Agents may use an already-granted connection's
-tools within their current grant; they may not create, authorize, configure,
-or grant one to themselves or another agent. The generated Composio session
-URL/headers are exactly as protected as a Connected Action's provider URL —
-never ask for them, log them, or return them from an API; the daemon only
-ever receives them decrypted over the bearer channel it already trusts, in
-memory, never on disk.
+The same rule extends to **MCP App Connections** (`Capabilities → MCP`,
+`mcp-app-connections` epic decision 9, generalized across providers by
+`dapta-mcp-integration` epic PRP 01): connecting a third-party app —
+whether via Composio's hosted OAuth or a direct provider like Dapta's pasted
+workspace key — choosing which of its actions/tools are enabled, and
+granting it to specific agents are all owner/admin browser actions. Agents
+may use an already-granted connection's tools within their current grant;
+they may not create, authorize, configure, rotate, or grant one to
+themselves or another agent, regardless of provider or connect strategy. The
+generated MCP session/endpoint URL and headers (any provider) are exactly as
+protected as a Connected Action's provider URL — never ask for them, log
+them, or return them from an API; the daemon only ever receives them
+decrypted over the bearer channel it already trusts (`GET /api/openclaw/
+mcp-connections`), in memory, never on disk.

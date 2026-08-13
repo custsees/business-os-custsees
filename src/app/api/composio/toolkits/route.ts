@@ -3,7 +3,7 @@ import { isOwnerOrAdmin } from '@/lib/role-auth'
 import { createServiceClient } from '@/lib/supabase/service'
 import { getModuleState, isAutonomyMode } from '@/lib/modules'
 import { listToolkits } from '@/lib/composio/catalog'
-import { listConnectionsBySlug } from '@/lib/composio/connections'
+import { listConnectionsBySlug } from '@/lib/mcp-connections/repository'
 
 // GET /api/composio/toolkits — the app catalog (PRP 01, mcp-app-connections
 // epic). Owner/admin only, matching every other Capabilities-configuration

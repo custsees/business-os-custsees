@@ -175,15 +175,29 @@ anything that sends/deletes/changes data off by default and gated behind an
 inline acknowledgment — plus an explicit, always-non-empty agent picker.
 Saving mints (or, on a later edit, updates in place) a per-connection
 Composio session and stores its encrypted MCP endpoint. **Agents actually
-calling a connected app is still PRP 05** — until it lands, a saved
-connection is fully configured and stored but unused by the fleet in a real
-chat turn. See the epic README's "Correction (2026-08-12)" for why the
-underlying Composio integration is built on Sessions rather than the
-deprecated `composio.mcp.*` API the epic was originally scoped against, and
-note that `connectedAccounts.link()`'s callback contract only ever carries
-`?status=success` or `?status=failed` — never a connected-account id, which
-is why the callback route does a separate lookup rather than reading one
-off the URL.
+calling a connected app shipped with PRP 05** — a granted agent can call a
+real action of a connected app in a live chat turn, with confirmation
+required first for anything that sends/deletes/changes data (decision 12),
+and no daemon restart needed. See the epic README's "Correction
+(2026-08-12)" for why the underlying Composio integration is built on
+Sessions rather than the deprecated `composio.mcp.*` API the epic was
+originally scoped against, and note that `connectedAccounts.link()`'s
+callback contract only ever carries `?status=success` or `?status=failed` —
+never a connected-account id, which is why the callback route does a
+separate lookup rather than reading one off the URL.
+
+**The underlying connection core is now provider-neutral**
+(`dapta-mcp-integration` epic PRP 01,
+[`PRPs/epics/dapta-mcp-integration/`](../PRPs/epics/dapta-mcp-integration/)):
+`mcp_connections` (renamed from `composio_connections`) and
+`agent_fleet_config.mcp_connection_ids` can hold a connection from any
+registered provider, not only Composio, behind a small adapter interface
+(`src/lib/mcp-connections/provider.ts`). This tab's *behavior* is unchanged
+— Composio's OAuth-specific routes still live under `/api/composio/**` and
+the catalog still reads/renders identically — the data model just no longer
+requires the catalog to be Composio-only. Dapta (a direct-API-key provider,
+no OAuth redirect) is the epic's first second provider, landing PRP by PRP
+after this core.
 
 **"Persist it immediately on open" (PRP 04's own design language) is scoped
 to the action defaults, not to activation.** A never-configured connection's

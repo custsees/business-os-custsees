@@ -1,7 +1,15 @@
 # PRP 01: Provider-Neutral MCP Connection Core
 
 > **Epic:** Dapta MCP Integration (`dapta-mcp-integration`)
-> **Status:** Not started.
+> **Status:** Implemented 2026-08-13. Migration applied to and verified
+> against the live installation (not just typechecked) — all 4 pre-existing
+> connections and both agent grants survived the rename byte-for-byte;
+> old table/column/RPC names confirmed gone. Full app + daemon test suites
+> (351 + 197), typecheck, i18n lint, and build all pass. Not yet verified:
+> a live chat turn actually calling a remote tool through the renamed
+> daemon contract (no fresh model turn run in this environment — the
+> underlying code path is identical to what mcp-app-connections PRP 05
+> already proved live, just renamed).
 > **Dependencies:** `mcp-app-connections` PRPs 01-05.
 > **Branch:** `feat/mcp-provider-neutral-core`, off `main`.
 

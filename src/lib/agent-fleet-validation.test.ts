@@ -33,15 +33,15 @@ describe('Agent and Skill Connected Action validation', () => {
 })
 
 // `.select(` completeness against `agent_fleet_config` (mcp-app-connections
-// PRP 05's own ground truth): daemon/README.md documents this exact bug
-// shipping twice already — a new nullable per-agent grant column added to
-// the table but omitted from a `.select(` that's supposed to carry the full
-// row, so the daemon never learns the grant exists. Every full-row read that
-// already carries `custom_action_ids` must carry `composio_connection_ids`
-// alongside it — the two are the same *kind* of column (a nullable grant
-// array with no backfill) and always belong together. Reads real source
-// files rather than mocking, the same pattern activation-rpc.test.ts uses
-// for a migration file.
+// PRP 05's own ground truth, column renamed by dapta-mcp-integration PRP 01):
+// daemon/README.md documents this exact bug shipping twice already — a new
+// nullable per-agent grant column added to the table but omitted from a
+// `.select(` that's supposed to carry the full row, so the daemon never
+// learns the grant exists. Every full-row read that already carries
+// `custom_action_ids` must carry `mcp_connection_ids` alongside it — the two
+// are the same *kind* of column (a nullable grant array with no backfill)
+// and always belong together. Reads real source files rather than mocking,
+// the same pattern activation-rpc.test.ts uses for a migration file.
 describe('agent_fleet_config full-row reads stay complete as grant columns are added', () => {
   const files = [
     'src/lib/agent-fleet-seed.ts',
@@ -49,15 +49,15 @@ describe('agent_fleet_config full-row reads stay complete as grant columns are a
     'src/app/api/settings/agents/route.ts',
   ]
 
-  it('never selects/returns custom_action_ids without composio_connection_ids alongside it', () => {
+  it('never selects/returns custom_action_ids without mcp_connection_ids alongside it', () => {
     for (const file of files) {
       const source = readFileSync(path.resolve(process.cwd(), file), 'utf8')
       const selectCalls = [...source.matchAll(/\.select\('([^']*custom_action_ids[^']*)'\)/g)]
       for (const [, columns] of selectCalls) {
-        expect(columns, `${file}: .select(...) carries custom_action_ids but not composio_connection_ids`).toContain('composio_connection_ids')
+        expect(columns, `${file}: .select(...) carries custom_action_ids but not mcp_connection_ids`).toContain('mcp_connection_ids')
       }
       if (source.includes('custom_action_ids:') && source.includes('row.custom_action_ids')) {
-        expect(source, `${file}: maps custom_action_ids but not composio_connection_ids`).toMatch(/composio_connection_ids|composioConnectionIds/)
+        expect(source, `${file}: maps custom_action_ids but not mcp_connection_ids`).toMatch(/mcp_connection_ids|mcpConnectionIds/)
       }
     }
   })

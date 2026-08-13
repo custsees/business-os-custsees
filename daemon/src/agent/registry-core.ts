@@ -29,7 +29,7 @@ const agentSchema = z.object({
   isActive: z.boolean().optional().default(true),
   tools: z.array(z.string()).optional(),
   customActionIds: z.array(z.string()).nullable().optional(),
-  composioConnectionIds: z.array(z.string()).nullable().optional(),
+  mcpConnectionIds: z.array(z.string()).nullable().optional(),
   skills: z.array(z.string()).optional(),
   canDelegateTo: z.array(z.string()).optional(),
   /** Visual identity for the /chat agent panel (PRP 22) — a short glyph/emoji + a CSS color. Both optional: absent ⇒ the client derives a fallback. */
@@ -71,8 +71,8 @@ export interface AgentProfile {
   resolvedToolIds?: string[]
   resolvedSkillToolIds: string[]
   directCustomActionIds: string[]
-  /** composio_connections ids (slugs) this agent is directly granted (mcp-app-connections decisión 6 — siempre explícito, nunca inferido de `tools: null`). */
-  directComposioConnectionIds: string[]
+  /** mcp_connections ids (slugs) this agent is directly granted, any provider (mcp-app-connections decisión 6 — siempre explícito, nunca inferido de `tools: null`). */
+  directMcpConnectionIds: string[]
   /** Slugs que aportan los skills equipados (decisión 8 — "equipar un skill, obtener sus conexiones"). */
   resolvedSkillConnectionIds: string[]
 }
@@ -151,7 +151,7 @@ function buildProfile(
     resolvedToolIds,
     resolvedSkillToolIds: skillTools,
     directCustomActionIds: e.customActionIds ?? [],
-    directComposioConnectionIds: e.composioConnectionIds ?? [],
+    directMcpConnectionIds: e.mcpConnectionIds ?? [],
     resolvedSkillConnectionIds: skillConnections,
     avatar: e.avatar,
     color: e.color,
@@ -280,7 +280,7 @@ export function synthesizeDefaultAgent(opts: {
     resolvedToolIds: undefined,
     resolvedSkillToolIds: [],
     directCustomActionIds: [],
-    directComposioConnectionIds: [],
+    directMcpConnectionIds: [],
     resolvedSkillConnectionIds: [],
   }
 }

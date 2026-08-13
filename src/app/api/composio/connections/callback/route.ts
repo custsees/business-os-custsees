@@ -4,9 +4,9 @@ import { getUserRole } from '@/lib/auth-utils'
 import { createServiceClient } from '@/lib/supabase/service'
 import { findLatestConnectedAccount } from '@/lib/composio/connect'
 import {
-  clearConsumedStateToken, findConnectionByStateToken, getInstallationUserId,
+  clearConsumedStateToken, findConnectionByStateToken, getComposioInstallationUserId,
   markConnectionConnected, markConnectionFailed,
-} from '@/lib/composio/connections'
+} from '@/lib/mcp-connections/repository'
 import { isStateTokenValid } from '@/lib/composio/state-token'
 
 export const runtime = 'nodejs'
@@ -59,7 +59,7 @@ export async function GET(request: NextRequest) {
       return redirectTo(`/capabilities?tab=mcp&appError=access_denied&app=${encodeURIComponent(slug)}`)
     }
 
-    const installationUserId = await getInstallationUserId(service)
+    const installationUserId = await getComposioInstallationUserId(service)
     const account = await findLatestConnectedAccount(installationUserId, slug)
 
     if (account?.status === 'ACTIVE') {
