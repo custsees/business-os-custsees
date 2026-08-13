@@ -1,7 +1,35 @@
 # PRP 03: The Hosted Connect Flow
 
 > **Epic:** MCP App Connections (`mcp-app-connections`)
-> **Status:** Not started.
+> **Status: ✅ Implemented (2026-08-12).** Branched off `feat/mcp-app-catalog-ui`
+> (PRP 02's PR #89 still open at the time). 4 commits: lib (connect/lookup/revoke
+> + state-token validation), routes, UI, docs. `typecheck`, `i18n:lint`,
+> `npm test` (338 passing, 6 new), `build` all pass.
+> **Two real, load-bearing corrections happened while implementing, both found
+> by reading the installed SDK before writing code against this PRP's own
+> written design:**
+> 1. **The callback contract only ever carries `?status=success` or
+>    `?status=failed`** — never a connected-account id, contrary to what this
+>    PRP's original "Design" section assumed ("Confirm the connected account
+>    with Composio, write `connected_account_id`"). The callback route instead
+>    does a separate `connectedAccounts.list({ userIds, toolkitSlugs })` lookup.
+> 2. **State validation uses the `composio_connections` row's own
+>    `state_token` columns (from PRP 01), not an httpOnly cookie** matching
+>    the calendar OAuth flow's precedent this PRP's ground truth pointed at.
+>    Deliberate deviation: the POST here is a `fetch()` the client follows
+>    with `window.location.href`, not a top-level GET redirect the way
+>    `/api/calendar/oauth/start` is, and the row already exists as a natural
+>    home for a single-use token from the very first request. Documented in
+>    `connections.ts`'s own header comment, not just here.
+>
+> Also: `AppCard`'s pure `+ Connect`/`Disconnect`/pending-retry UI needed
+> `node:crypto`'s `randomBytes` (via `state-token.ts`) kept **out** of any
+> `server-only`-marked file, mirroring PRP 01's `mutating.ts`/`curated.ts`
+> pattern — `server-only` throws when vitest imports it directly, which is
+> what forced the state-token logic into its own pure module rather than
+> living inline in `connections.ts`. See "Implementation notes" at the bottom
+> for the desktop-opener API correction (`openUrl`, not `open`) and the
+> duplicate-JSON-key bug caught before it shipped.
 > **Dependencies:** PRP 01 (client + schema), PRP 02 (the card that gets the
 > button).
 > **Branch:** `feat/composio-connect-flow`, off `main` after 02 merges. Commit
@@ -196,3 +224,31 @@ actions are configured separately — accurate, and it goes away next PRP.
 browser. This is the epic's designated smoke test. If `link()`'s response
 shape or the hosted page's return contract differs from what is written above,
 **stop and re-scope** rather than patching around it, per the epic README.
+
+### Implementation notes (2026-08-12)
+
+- **Desktop opener API corrected before use, not guessed.** The design above
+  didn't name a specific Tauri API. Installed `@tauri-apps/plugin-opener`
+  (already registered in `src-tauri/capabilities/*.json` as `opener:default`,
+  confirmed before adding the JS dependency) and read its real `.d.ts`: the
+  export is `openUrl(url)`, not `open()`. `useComposioConnection.ts` uses the
+  correct name. This path is code-reading-verified against the plugin's
+  shipped types and the app's own already-granted capability, but genuinely
+  untested against a real Tauri build — no desktop build available in this
+  environment, the same standing gap `AGENTS.md` records for Tauri packaging.
+- **Caught and fixed before it shipped: a duplicate JSON key.** The first
+  draft of `capabilities.mcp` in both message catalogs declared `"connect"`
+  twice — once as PRP 02's flat button-label string, once as this PRP's
+  nested object of modal/toast strings. That's invalid/silently-overwriting
+  JSON, not just untidy; found while re-reading the diff before committing,
+  not by a linter. Fixed by renaming the nested namespace to `connectModal`
+  (`ConnectAppModal.tsx` and `AppCatalogGrid.tsx`'s round-trip toast both
+  read from `capabilities.mcp.connectModal.*`; the flat `connect`/`disconnect`
+  /`cancel` strings stay under `capabilities.mcp` directly for `AppCard`).
+- **`allowMultiple` on `link()` is deliberately left at its default
+  (`false`).** Composio would otherwise let a second overlapping connected
+  account exist for the same user+toolkit, which nothing in this schema could
+  represent — `composio_connections.id` is the toolkit slug itself (decision
+  3, one connection per toolkit per installation).
+- **State token TTL is 10 minutes**, matching the calendar OAuth flow's
+  600-second cookie `maxAge` exactly — not an independently chosen number.
