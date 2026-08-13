@@ -1,6 +1,9 @@
 # EPIC: Dapta MCP Integration (`dapta-mcp-integration`)
 
-> **Status:** Scoped 2026-08-13. Six PRPs; none implemented.
+> **Status:** Scoped 2026-08-13. Six PRPs; PRP 01 implemented and verified
+> against the live installation the same day — see its own status blockquote.
+> Awaiting review/merge before PRP 02 starts (no Dapta workspace key
+> available yet in this environment either).
 > **Origin:** Follow-on to `mcp-app-connections`. The Composio-backed MCP
 > catalog now works end to end through PRP 05. This epic adds Dapta as the
 > first direct remote-MCP provider, removes the Composio-only assumptions from
