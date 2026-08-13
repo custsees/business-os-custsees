@@ -59,6 +59,7 @@ export async function GET() {
     mode: (row.mode as 'business' | 'family' | null) ?? null,
     blueprintIds: (row.blueprint_ids as string[] | null) ?? null,
     customActionIds: (row.custom_action_ids as string[] | null) ?? null,
+    composioConnectionIds: (row.composio_connection_ids as string[] | null) ?? null,
   }))
 
   // Computed here, not asked of the daemon: the catalog is local JSON this
