@@ -1,7 +1,15 @@
 # PRP 06: Operational Hardening — Run Log, Health Checks, Rate Limits
 
 > **Epic:** MCP App Connections (`mcp-app-connections`)
-> **Status:** Not started.
+> **Status:** SUPERSEDED (2026-08-13). Do not implement this PRP.
+> **Superseded by:** `PRPs/epics/dapta-mcp-integration/05-operations-and-live-verification.md`,
+> which is provider-neutral (covers Composio and Dapta both, over the generic
+> `mcp_connections` table PRP 01 of that epic introduces) and was scoped after
+> PRPs 01-05 of this epic actually shipped and the operational shape of a real
+> connection was known. Implementing this PRP instead would build a
+> Composio-only run log/rate-limit/health-check path the Dapta epic would then
+> have to either duplicate or unwind. See `dapta-mcp-integration/README.md`
+> decision 20.
 > **Dependencies:** PRP 05 (agents actually call remote tools, so there is
 > something to log, monitor, and limit).
 > **Branch:** `feat/composio-operational-hardening`, off `main` after 05

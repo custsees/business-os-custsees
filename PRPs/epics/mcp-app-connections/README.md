@@ -4,7 +4,10 @@
 > (backbone, catalog UI, hosted connect flow, action selection + MCP
 > minting, daemon remote MCP — the payoff) — see each PRP's own status
 > blockquote for what was verified vs. what still needs a live Composio
-> account and a browser. 06-07 not started.
+> account and a browser. **PRP 06 is superseded (2026-08-13) by
+> `dapta-mcp-integration` PRP 05 — do not implement PRP 06, see its own
+> status blockquote.** PRP 07 (Calendar migration) remains not started and
+> unrelated to that supersession.
 > **Origin:** Owner request — "we want to work on the MCP connections, so we
 > can connect with other apps," with four reference screenshots of a product
 > using **Composio** as the connection bridge: a searchable app catalog with
