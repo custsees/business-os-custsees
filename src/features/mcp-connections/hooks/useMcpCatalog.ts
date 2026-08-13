@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { ComposioCatalogResponse } from '../types'
 
-interface UseComposioCatalogResult {
+interface UseMcpCatalogResult {
   configured: boolean
   toolkits: ComposioCatalogResponse['toolkits']
   categories: string[]
@@ -13,11 +13,13 @@ interface UseComposioCatalogResult {
 }
 
 /**
- * Fetches GET /api/composio/toolkits. `refresh` matters beyond the initial
- * load: PRP 03's connect-flow return round-trip calls it so the grid picks
- * up a newly-connected app's state without a full page reload.
+ * Fetches GET /api/mcp/catalog (dapta-mcp-integration PRP 01 — was
+ * useComposioCatalog against /api/composio/toolkits; same response shape,
+ * provider-neutral route). `refresh` matters beyond the initial load: the
+ * connect-flow return round-trip calls it so the grid picks up a
+ * newly-connected app's state without a full page reload.
  */
-export function useComposioCatalog(): UseComposioCatalogResult {
+export function useMcpCatalog(): UseMcpCatalogResult {
   const [configured, setConfigured] = useState(false)
   const [toolkits, setToolkits] = useState<ComposioCatalogResponse['toolkits']>([])
   const [categories, setCategories] = useState<string[]>([])
@@ -31,7 +33,7 @@ export function useComposioCatalog(): UseComposioCatalogResult {
     let cancelled = false
     setLoading(true)
     setError(false)
-    fetch('/api/composio/toolkits', { cache: 'no-store' })
+    fetch('/api/mcp/catalog', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() as Promise<ComposioCatalogResponse> : Promise.reject(res)))
       .then((data) => {
         if (cancelled) return

@@ -8,7 +8,7 @@ import { CatalogToolbar } from '@/features/deck/components/library/CatalogToolba
 import { EmptyCatalog } from '@/features/deck/components/library/EmptyCatalog'
 import { useToast } from '@/shared/components/toast'
 import { useCapabilitiesParams } from '@/features/capabilities/hooks/useCapabilitiesParams'
-import { useComposioCatalog } from '../hooks/useComposioCatalog'
+import { useMcpCatalog } from '../hooks/useMcpCatalog'
 import { AppCard } from './AppCard'
 
 const CONNECT_ERROR_I18N_KEY = {
@@ -29,7 +29,7 @@ export function AppCatalogGrid() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const toast = useToast()
-  const { configured, toolkits, categories, loading, error, refresh } = useComposioCatalog()
+  const { configured, toolkits, categories, loading, error, refresh } = useMcpCatalog()
   const { params, setParams } = useCapabilitiesParams('mcp')
   const [autoOpenActionsSlug, setAutoOpenActionsSlug] = useState<string | null>(null)
 

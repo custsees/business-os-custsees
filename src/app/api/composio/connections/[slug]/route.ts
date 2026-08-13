@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { isOwnerOrAdmin } from '@/lib/role-auth'
 import { createServiceClient } from '@/lib/supabase/service'
 import { revokeConnectedAccount } from '@/lib/composio/connect'
-import { getConnectionForDisconnect, getSafeConnection, markConnectionRevoked } from '@/lib/composio/connections'
+import { getConnectionForDisconnect, getSafeConnection, markConnectionRevoked } from '@/lib/mcp-connections/repository'
 import { listToolkitTools } from '@/lib/composio/catalog'
 import { computeDefaultAllowedTools } from '@/features/mcp-connections/lib/defaults'
 

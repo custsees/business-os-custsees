@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { isOwnerOrAdmin } from '@/lib/role-auth'
 import { createServiceClient } from '@/lib/supabase/service'
-import { getConnectionStatus } from '@/lib/composio/connections'
+import { getConnectionStatus } from '@/lib/mcp-connections/repository'
 
 interface Params {
   params: Promise<{ slug: string }>

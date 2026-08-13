@@ -6,8 +6,8 @@ import { siteUrl } from '@/lib/site-url'
 import { isCuratedToolkit } from '@/lib/composio/curated'
 import { resolveAuthConfigId } from '@/lib/composio/auth-configs'
 import { beginLink } from '@/lib/composio/connect'
-import { upsertPendingConnection, getInstallationUserId } from '@/lib/composio/connections'
-import { generateStateToken } from '@/lib/composio/state-token'
+import { upsertPendingConnection, getComposioInstallationUserId } from '@/lib/mcp-connections/repository'
+import { generateStateToken, stateTokenExpiresAt } from '@/lib/composio/state-token'
 
 export const runtime = 'nodejs'
 
@@ -42,11 +42,20 @@ export async function POST(request: NextRequest) {
     const supabase = createServiceClient()
     const [authConfigId, installationUserId] = await Promise.all([
       resolveAuthConfigId(toolkitSlug),
-      getInstallationUserId(supabase),
+      getComposioInstallationUserId(supabase),
     ])
 
     const stateToken = generateStateToken()
-    await upsertPendingConnection(supabase, { slug: toolkitSlug, displayName, authConfigId, stateToken })
+    await upsertPendingConnection(supabase, {
+      slug: toolkitSlug,
+      displayName,
+      provider: 'composio',
+      providerConnectionKey: toolkitSlug,
+      serverName: toolkitSlug,
+      authConfigId,
+      stateToken,
+      stateTokenExpiresAt: stateTokenExpiresAt(),
+    })
 
     const callbackUrl = `${siteUrl()}/api/composio/connections/callback?slug=${encodeURIComponent(toolkitSlug)}&state=${encodeURIComponent(stateToken)}`
     const { redirectUrl } = await beginLink(installationUserId, authConfigId, callbackUrl)
