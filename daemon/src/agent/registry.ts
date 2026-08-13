@@ -13,6 +13,10 @@ import { parseRemoteSkill, type Skill } from './skills.js'
 import { BUSINESS_OS_TOOL_NAMES, BUILTIN_TOOL_IDS, DAEMON_ALLOWLIST_IDS, DELEGATE_TOOL_NAME, qualifyToolId } from './tools/index.js'
 import { readLegacyAgentsConfig, fetchRemoteFleet, readCachedFleet, writeCachedFleet, type AutonomyMode } from './agents-config.js'
 import { fetchRemoteSkills, readCachedSkills, writeCachedSkills } from './skills-config.js'
+import { fetchRemoteCustomActions, readCachedCustomActions, writeCachedCustomActions, type PublicCustomAction } from './custom-actions-config.js'
+import { resolveEffectiveCustomActionIds } from './action-grants.js'
+import { resolveEffectiveComposioConnectionIds } from './connection-grants.js'
+import { getComposioConnections as fetchComposioConnections, invalidateComposioConnectionsCache, type RemoteComposioConnection } from './composio-connections.js'
 
 export type { AgentConfigEntry } from './registry-core.js'
 export { AgentRegistryError } from './registry-core.js'
@@ -20,6 +24,9 @@ export { AgentRegistryError } from './registry-core.js'
 /** El AgentProfile "público" que el resto del daemon consume: el núcleo + tools ya resueltas y listas para allowedTools. */
 export interface AgentProfile extends CoreAgentProfile {
   effectiveAllowedTools: string[]
+  effectiveCustomActionIds: string[]
+  /** composio_connections slugs este agente puede usar (mcp-app-connections PRP 05), mirroring effectiveCustomActionIds — para que Deck/la app rendericen lo que un agente realmente tiene, no lo que declaró. */
+  effectiveComposioConnectionIds: string[]
 }
 
 interface RegistryState {
@@ -50,22 +57,38 @@ function buildRemoteSkillsMap(rawSkills: unknown[]): Map<string, Skill> {
  * delegate_to_agent es un eje aparte, SIEMPRE opt-in vía canDelegateTo — nunca
  * parte del set "todo permitido" por defecto.
  */
-function computeEffectiveAllowedTools(agent: CoreAgentProfile): string[] {
+function computeEffectiveAllowedTools(
+  agent: CoreAgentProfile,
+  actionsCatalog: ReadonlyMap<string, PublicCustomAction>,
+  connectionsCatalog: ReadonlyMap<string, RemoteComposioConnection>,
+): { tools: string[]; actions: string[]; connections: string[] } {
+  const effectiveCustomActionIds = resolveEffectiveCustomActionIds(agent, new Set(actionsCatalog.keys()))
+  // mcp-app-connections PRP 05, structurally identical to the custom_action_ids
+  // mapping just above: append mcp__<serverName>__<TOOL> for every tool
+  // enabled on each connection this agent is explicitly granted. Additive
+  // only — never widened by a `tools: null` agent (decision 6).
+  const effectiveComposioConnectionIds = resolveEffectiveComposioConnectionIds(agent, new Set(connectionsCatalog.keys()))
+  const remoteToolNames = effectiveComposioConnectionIds.flatMap((slug) => {
+    const connection = connectionsCatalog.get(slug)
+    return connection ? connection.allowedTools.map((tool) => `mcp__${connection.serverName}__${tool}`) : []
+  })
   const base = agent.resolvedToolIds === undefined
     ? [...BUSINESS_OS_TOOL_NAMES, ...BUILTIN_TOOL_IDS] // sin `tools` declarado ⇒ el set completo de hoy
     : agent.resolvedToolIds.filter((id) => DAEMON_ALLOWLIST_IDS.includes(id)).map(qualifyToolId)
+  const withGrants = [...base, ...effectiveCustomActionIds.map((id) => `mcp__business-os__${id}`), ...remoteToolNames]
   if (agent.canDelegateTo && agent.canDelegateTo.length > 0) {
-    return [...new Set([...base, DELEGATE_TOOL_NAME])]
+    return { tools: [...new Set([...withGrants, DELEGATE_TOOL_NAME])], actions: effectiveCustomActionIds, connections: effectiveComposioConnectionIds }
   }
-  return base
+  return { tools: [...new Set(withGrants)], actions: effectiveCustomActionIds, connections: effectiveComposioConnectionIds }
 }
 
-function enrich(agent: CoreAgentProfile): AgentProfile {
-  return { ...agent, effectiveAllowedTools: computeEffectiveAllowedTools(agent) }
+function enrich(agent: CoreAgentProfile, actionsCatalog: ReadonlyMap<string, PublicCustomAction>, connectionsCatalog: ReadonlyMap<string, RemoteComposioConnection>): AgentProfile {
+  const effective = computeEffectiveAllowedTools(agent, actionsCatalog, connectionsCatalog)
+  return { ...agent, effectiveAllowedTools: effective.tools, effectiveCustomActionIds: effective.actions, effectiveComposioConnectionIds: effective.connections }
 }
 
-function toState(coreList: CoreAgentProfile[]): RegistryState {
-  const list = coreList.map(enrich)
+function toState(coreList: CoreAgentProfile[], actionsCatalog = activeActions, connectionsCatalog = activeConnections): RegistryState {
+  const list = coreList.map((agent) => enrich(agent, actionsCatalog, connectionsCatalog))
   const byId = new Map(list.map((a) => [a.id, a] as const))
   const defaultAgent = list.find((a) => a.isDefault)!
   log.info({ count: list.length, ids: list.map((a) => a.id), default: defaultAgent.id }, 'agentes cargados')
@@ -93,6 +116,14 @@ async function initialLoad(): Promise<RegistryState> {
   const skillsDir = skillsDirFor()
   const fallback = fallbackModelEffort()
 
+  const remoteActions = await fetchRemoteCustomActions()
+  if (remoteActions) {
+    activeActions = new Map(remoteActions.map((action) => [action.id, action] as const))
+    writeCachedCustomActions(remoteActions)
+  } else {
+    const cachedActions = readCachedCustomActions()
+    if (cachedActions) activeActions = new Map(cachedActions.map((action) => [action.id, action] as const))
+  }
   const remoteSkills = await fetchRemoteSkills()
   if (remoteSkills.status === 'ok') {
     activeSkillsMap = buildRemoteSkillsMap(remoteSkills.skills)
@@ -104,6 +135,13 @@ async function initialLoad(): Promise<RegistryState> {
       activeSkillsMap = buildRemoteSkillsMap(cachedSkills)
     }
   }
+
+  // Sin caché de disco (regla de contención de la epic mcp-app-connections):
+  // fetchComposioConnections() nunca lanza y nunca deja secretos en memoria
+  // más allá de su propio TTL — un app inalcanzable simplemente arranca sin
+  // conexiones remotas, degradando a las tools internas de cada agente.
+  const remoteConnections = await fetchComposioConnections()
+  activeConnections = new Map(remoteConnections.map((c) => [c.slug, c] as const))
 
   const remote = await fetchRemoteFleet()
   if (remote.status === 'ok') {
@@ -156,26 +194,44 @@ async function initialLoad(): Promise<RegistryState> {
  * ACTUAL intacto y solo lo registra.
  */
 async function refresh(): Promise<void> {
+  const remoteActions = await fetchRemoteCustomActions()
+  const nextActions = remoteActions ? new Map(remoteActions.map((action) => [action.id, action] as const)) : activeActions
   const remoteSkills = await fetchRemoteSkills()
-  if (remoteSkills.status === 'ok') {
-    activeSkillsMap = buildRemoteSkillsMap(remoteSkills.skills)
-    writeCachedSkills(remoteSkills.skills)
-  }
+  const nextSkillsMap = remoteSkills.status === 'ok'
+    ? buildRemoteSkillsMap(remoteSkills.skills)
+    : activeSkillsMap
+  // fetchComposioConnections() owns its own ≈60s TTL and never throws — a
+  // reload() (see below) invalidates that cache first, so this call always
+  // re-fetches on the path that actually matters (right after a PRP 04
+  // save); the periodic AGENTS_CONFIG_REFRESH_MS path is slower than 60s
+  // anyway, so it always re-fetches too.
+  const remoteConnections = await fetchComposioConnections()
+  const nextConnections = new Map(remoteConnections.map((c) => [c.slug, c] as const))
 
   const remote = await fetchRemoteFleet()
   if (remote.status !== 'ok') {
     log.warn('refresh de la flota: app inalcanzable — se mantiene el estado actual')
     return
   }
-  activeAutonomyMode = remote.autonomyMode
   const skillsDir = skillsDirFor()
   const fallback = fallbackModelEffort()
   try {
     const coreList = remote.agents.length === 0
       ? [synthesizeDefaultAgent(defaultAgentOpts())]
-      : parseFetchedFleet(remote.agents, skillsDir, fallback, activeSkillsMap)
+      : parseFetchedFleet(remote.agents, skillsDir, fallback, nextSkillsMap)
+    const nextState = toState(coreList, nextActions, nextConnections)
+
+    // Publish all four configuration axes together. A failed fetch or parse
+    // must leave the previous fleet, skills, action catalog, and Composio
+    // connections catalog coherent.
     writeCachedFleet(remote.agents)
-    state = toState(coreList)
+    if (remoteActions) writeCachedCustomActions(remoteActions)
+    if (remoteSkills.status === 'ok') writeCachedSkills(remoteSkills.skills)
+    activeAutonomyMode = remote.autonomyMode
+    activeSkillsMap = nextSkillsMap
+    activeActions = nextActions
+    activeConnections = nextConnections
+    state = nextState
   } catch (err) {
     log.error({ err }, 'refresh de la flota: forma inválida — se mantiene el estado actual')
   }
@@ -187,6 +243,8 @@ let refreshTimer: ReturnType<typeof setInterval> | undefined
 
 let activeAutonomyMode: AutonomyMode = 'business'
 let activeSkillsMap: Map<string, Skill> = new Map()
+let activeActions: Map<string, PublicCustomAction> = new Map()
+let activeConnections: Map<string, RemoteComposioConnection> = new Map()
 
 /**
  * Debe awaitearse UNA vez al boot (daemon/src/index.ts), antes de aceptar
@@ -207,8 +265,16 @@ function ensureLoaded(): RegistryState {
   return state
 }
 
-/** Fuerza un refresh inmediato — llamado por POST /agents/reload tras una mutación exitosa en la app. */
+/**
+ * Fuerza un refresh inmediato — llamado por POST /agents/reload tras una
+ * mutación exitosa en la app. Invalida la caché de conexiones Composio
+ * ANTES de refrescar: sin esto, un guardado en el modal de acciones de
+ * PRP 04 podría seguir sirviendo la sesión/URL vieja hasta 60s más — el
+ * mismo bug de "reload que no avisa a todo lo que cachea algo" que
+ * autonomy-family-mode encontró con el scheduler de crons.
+ */
 async function reload(): Promise<void> {
+  invalidateComposioConnectionsCache()
   await refresh()
 }
 
@@ -241,6 +307,13 @@ export const registry = {
   /** Skills map activos resueltos remotamente. */
   getSkillsMap(): Map<string, Skill> {
     return activeSkillsMap
+  },
+  getCustomActions(): Map<string, PublicCustomAction> {
+    return activeActions
+  },
+  /** Conexiones Composio activas, keyed por slug — engine.ts arma remoteServersForAgent() a partir de esto, fresco en CADA turno (ver ese archivo). */
+  getComposioConnections(): Map<string, RemoteComposioConnection> {
+    return activeConnections
   },
   reload,
   init,

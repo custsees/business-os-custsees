@@ -2,8 +2,8 @@
 
 **Feature Branch**: `001-skills-supabase-backbone`  
 **Created**: 2026-08-09  
-**Status**: Draft  
-**Input**: User description: `@[c:\repos\business-os-pedrod2g\PRPs\epics\fleet-self-service-authoring\01-skills-supabase-backbone.md] /speckit-specify create spec for this PRP`
+**Status**: Completed & Verified (2026-08-09)
+**Input**: User description: `@[c:\repos\business-os-pedrod2g\PRPs\completed\epics\fleet-self-service-authoring\01-skills-supabase-backbone.md] /speckit-specify create spec for this PRP`
 
 ## User Scenarios & Testing *(mandatory)*
 

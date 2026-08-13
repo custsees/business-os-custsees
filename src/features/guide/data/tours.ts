@@ -74,6 +74,21 @@ export const TOURS: readonly TourDef[] = [
     ],
   },
   {
+    // A read-only orientation to the protected setup flow. The only
+    // click-to-advance step opens the form; it never submits it or writes a
+    // Connection. The owner/admin completes every real review step later.
+    id: 'connect-an-action',
+    handoff: true,
+    requiresRole: ['owner', 'admin'],
+    steps: [
+      { id: 'intro', anchor: null, placement: 'center', route: '/capabilities?tab=integrations' },
+      { id: 'inventory', anchor: 'integrations.connected-actions', placement: 'bottom' },
+      { id: 'add', anchor: 'integrations.add-connected-action', placement: 'left', advanceOn: 'click' },
+      { id: 'setup', anchor: 'integrations.action-setup', placement: 'top' },
+      { id: 'handoff', anchor: null, placement: 'center' },
+    ],
+  },
+  {
     // Journey 2 (PRP 03): the product thesis. Ends where every journey ends
     // — a prefilled handoff (decision 10).
     //
@@ -171,6 +186,7 @@ export function isTourId(id: string): id is TourId {
 export const HANDOFF_DRAFT_KEYS: Partial<Record<TourId, readonly string[]>> = {
   'automate-a-job': ['draft'],
   'talk-to-your-agent': ['capabilities', 'createTask', 'calendar'],
+  'connect-an-action': ['draft'],
   'hire-a-blueprint': ['draft'],
   'read-the-map': ['draft'],
 }

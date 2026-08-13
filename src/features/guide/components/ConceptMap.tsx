@@ -19,19 +19,42 @@ const VIEWPORT = { width: 940, height: 420 }
 const FALLBACK_CATEGORIES: Record<string, string> = {
   catalog: 'Catálogo',
   fleet: 'Flota',
+  capability: 'Capability',
   execution: 'Tablero',
+  harness: 'Harness',
   status: 'Estado',
 }
 
 const FALLBACK_EDGES: Record<string, string> = {
   department_job: 'agrupa',
   job_blueprint: 'gestionado por',
+  automation_agent: 'runs through',
   job_build: 'dispara',
   agent_blueprint: 'ejecuta',
+  agent_skill: 'equips',
+  skill_action: 'grants',
+  connection_action: 'backs',
   build_project: 'crea',
   project_task: 'contiene',
   task_evidence: 'requiere',
+  action_evidence: 'proves',
   evidence_live: 'pasa a',
+}
+
+const FALLBACK_CONCEPT_NAMES: Record<ConceptId, string> = {
+  department: 'Department',
+  job: 'Job',
+  blueprint: 'Agent Blueprint',
+  automation: 'Automation',
+  agent: 'Agent',
+  skill: 'Skill',
+  connection: 'Connection',
+  action: 'Action',
+  build: 'Build',
+  project: 'Project',
+  task: 'Task',
+  evidence: 'Evidence',
+  live: 'Live',
 }
 
 /** The hero diagram: hand-authored SVG ontology map (decision 9), not mermaid —
@@ -60,6 +83,11 @@ export function ConceptMap({ selected, onSelect }: ConceptMapProps) {
       // fallback
     }
     return FALLBACK_EDGES[key] || key
+  }
+
+  const resolveConceptName = (id: ConceptId) => {
+    const key = `${id}.name`
+    return t.has(key) ? t(key) : FALLBACK_CONCEPT_NAMES[id]
   }
 
   const positioned = useMemo(() => layoutConcepts(CONCEPT_NODES, VIEWPORT), [])
@@ -193,7 +221,7 @@ export function ConceptMap({ selected, onSelect }: ConceptMapProps) {
               categoryLabel={resolveCategoryLabel(node.category)}
               x={pos.x}
               y={pos.y}
-              label={t(`${node.id}.name`)}
+              label={resolveConceptName(node.id)}
               selected={isSelected}
               isConnected={isConnected}
               isDimmed={isDimmed}

@@ -154,6 +154,7 @@ test('parseFetchedFleet: resuelven skills pasados en remoteSkills map', () => {
         category: 'test',
         promptFragment: 'Prompt de skill en base de datos',
         tools: ['custom_db_tool'],
+        connections: [],
       },
     ],
   ])
@@ -163,6 +164,18 @@ test('parseFetchedFleet: resuelven skills pasados en remoteSkills map', () => {
   assert.ok(agent.resolvedToolIds!.includes('custom_db_tool'))
   assert.ok(agent.resolvedToolIds!.includes('base_tool'))
   assert.match(agent.personaFragment, /Prompt de skill en base de datos/)
+})
+
+test('parseFetchedFleet retains direct and Skill-derived Connected Action ids as separate axes', () => {
+  const remoteSkills = new Map<string, Skill>([
+    ['action-skill', { name: 'Action Skill', promptFragment: '', tools: ['send_update'], connections: [] }],
+  ])
+  const [agent] = parseFetchedFleet([
+    { id: 'a', name: 'A', default: true, persona: 'Eres A.', tools: undefined, skills: ['action-skill'], customActionIds: ['send_update', 'other_action'] },
+  ], skillsDir, fallback, remoteSkills)
+  assert.deepEqual(agent.directCustomActionIds, ['send_update', 'other_action'])
+  assert.deepEqual(agent.resolvedSkillToolIds, ['send_update'])
+  assert.equal(agent.resolvedToolIds, undefined, 'unrestricted static tools remain a distinct axis')
 })
 
 test('parseFetchedFleet: filtra agentes inactivos (isActive: false)', () => {

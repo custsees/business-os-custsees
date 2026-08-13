@@ -36,6 +36,14 @@ interface DaemonMessages {
   localeDirective: (locale: Locale) => string
   modelDescriptions: Record<string, string>
   effortDescriptions: Record<string, string>
+  /** mcp-app-connections PRP 05, decisión 12: confirmación de una acción remota mutating en un turno interactivo. */
+  remoteMutatingConfirmQuestion: (appName: string, toolLabel: string) => string
+  /** Mismo turno, pero cron (sin humano al otro lado) — se niega, nunca se pregunta. */
+  remoteMutatingDeniedCron: (appName: string) => string
+  /** El humano respondió "No" (o no respondió a tiempo). */
+  remoteMutatingDeclined: (appName: string) => string
+  confirmYes: string
+  confirmNo: string
 }
 
 const MESSAGES: Record<Locale, DaemonMessages> = {
@@ -70,6 +78,11 @@ const MESSAGES: Record<Locale, DaemonMessages> = {
       xhigh: 'Código y trabajo agéntico exigente',
       max: 'Corrección por encima del costo',
     },
+    remoteMutatingConfirmQuestion: (appName, toolLabel) => `¿Permitir que ejecute "${toolLabel}" en ${appName}? Esta acción puede enviar, borrar o cambiar datos ahí.`,
+    remoteMutatingDeniedCron: (appName) => `No puedo ejecutar esa acción en ${appName} desde un job programado — cambia datos reales y no hay nadie que la confirme. Un owner/admin puede ejecutarla desde el chat.`,
+    remoteMutatingDeclined: (appName) => `No se ejecutó la acción en ${appName} — no se confirmó a tiempo o se rechazó.`,
+    confirmYes: 'Sí, permitir',
+    confirmNo: 'No, cancelar',
   },
   en: {
     modelsAvailable: (list) => `Available models:\n${list}\n\nUse \`/model <name>\` to switch.`,
@@ -102,6 +115,11 @@ const MESSAGES: Record<Locale, DaemonMessages> = {
       xhigh: 'Demanding code and agentic work',
       max: 'Correctness over cost',
     },
+    remoteMutatingConfirmQuestion: (appName, toolLabel) => `Allow running "${toolLabel}" on ${appName}? This action can send, delete, or change data there.`,
+    remoteMutatingDeniedCron: (appName) => `I can't run that action on ${appName} from a scheduled job — it changes real data and there's no one to confirm it. An owner/admin can run it from chat.`,
+    remoteMutatingDeclined: (appName) => `The action on ${appName} did not run — it wasn't confirmed in time or was declined.`,
+    confirmYes: 'Yes, allow',
+    confirmNo: 'No, cancel',
   },
 }
 

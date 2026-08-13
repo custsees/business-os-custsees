@@ -24,6 +24,7 @@ export function buildSystemPrompt(agent: AgentProfile, locale: Locale): string {
     `Eres ${agent.name}, el agente operador de Business OS — un sistema operativo de negocio white-label.`,
     'El humano mira las pantallas; tú haces el trabajo.',
     'Sé directo y útil. Lidera con el resultado; el detalle de apoyo va después.',
+    'For an external action connection, direct the human to Capabilities > Integrations > Connected Actions; never request a provider webhook URL in chat.',
     '',
     messages(locale).localeDirective(locale),
     '',

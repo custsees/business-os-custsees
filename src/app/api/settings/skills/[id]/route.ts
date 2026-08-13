@@ -3,7 +3,8 @@ import { z } from 'zod'
 import { isOwnerOrAdmin } from '@/lib/role-auth'
 import { forwardToDaemon } from '@/lib/daemon-proxy'
 import { createServiceClient } from '@/lib/supabase/service'
-import { fetchToolAllowlist, unknownTools } from '@/lib/agent-fleet-validation'
+import { unknownFleetToolIds } from '@/lib/agent-fleet-validation'
+import { publicMetadataStringSchema } from '@/lib/custom-actions/schema'
 
 export async function GET(
   _req: NextRequest,
@@ -44,11 +45,11 @@ export async function GET(
 }
 
 const patchSkillSchema = z.object({
-  name: z.string().min(1).optional(),
-  description: z.string().optional(),
-  category: z.string().optional(),
+  name: publicMetadataStringSchema.max(120).optional(),
+  description: publicMetadataStringSchema.optional(),
+  category: publicMetadataStringSchema.max(120).optional(),
   tools: z.array(z.string()).optional(),
-  prompt: z.string().optional(),
+  prompt: z.string().max(20000).optional().refine((value) => value === undefined || !/https:\/\/(?:hooks\.slack\.com\/services\/|(?:discord(?:app)?\.com)\/api\/webhooks\/|hooks\.zapier\.com\/hooks\/catch\/|hook\.(?:us\d+\.)?make\.com\/)/i.test(value), 'recognized_connection_secret'),
   isActive: z.boolean().optional(),
 })
 
@@ -66,12 +67,11 @@ export async function PATCH(
   }
   const parsed = patchSkillSchema.safeParse(body)
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues.map((i) => i.message).join('; ') }, { status: 400 })
+    return NextResponse.json({ error: parsed.error.issues.some((issue) => issue.message === 'recognized_connection_secret') ? 'recognized_connection_secret' : parsed.error.issues.map((i) => i.message).join('; ') }, { status: 400 })
   }
 
   if ('tools' in parsed.data && parsed.data.tools) {
-    const allowlist = await fetchToolAllowlist()
-    const badTools = unknownTools(parsed.data.tools, allowlist)
+    const badTools = await unknownFleetToolIds(parsed.data.tools)
     if (badTools.length > 0) {
       return NextResponse.json({ error: `tools desconocidas: ${badTools.join(', ')}` }, { status: 400 })
     }
@@ -88,13 +88,21 @@ export async function PATCH(
   if (parsed.data.isActive !== undefined) updates.is_active = parsed.data.isActive
 
   const supabase = createServiceClient()
-  const { error } = await supabase.from('daemon_skills').update(updates).eq('id', id)
+  const { data, error } = await supabase
+    .from('daemon_skills')
+    .update(updates)
+    .eq('id', id)
+    .select('id')
+    .maybeSingle()
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 400 })
   }
+  if (!data) {
+    return NextResponse.json({ error: 'Skill not found' }, { status: 404 })
+  }
 
-  await forwardToDaemon('/agents/reload', { method: 'POST' }).catch(() => {})
-  return NextResponse.json({ ok: true })
+  const reload = await forwardToDaemon('/agents/reload', { method: 'POST' }).catch(() => null)
+  return NextResponse.json({ ok: true, reloadPending: !reload?.ok }, { status: reload?.ok ? 200 : 207 })
 }
 
 export async function DELETE(
@@ -130,8 +138,8 @@ export async function DELETE(
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 400 })
     }
-    await forwardToDaemon('/agents/reload', { method: 'POST' }).catch(() => {})
-    return NextResponse.json({ ok: true })
+    const reload = await forwardToDaemon('/agents/reload', { method: 'POST' }).catch(() => null)
+    return NextResponse.json({ ok: true, reloadPending: !reload?.ok }, { status: reload?.ok ? 200 : 207 })
   }
 
   const { error } = await supabase.from('daemon_skills').update({ is_active: false, updated_at: new Date().toISOString() }).eq('id', id)
@@ -139,6 +147,6 @@ export async function DELETE(
     return NextResponse.json({ error: error.message }, { status: 400 })
   }
 
-  await forwardToDaemon('/agents/reload', { method: 'POST' }).catch(() => {})
-  return NextResponse.json({ ok: true })
+  const reload = await forwardToDaemon('/agents/reload', { method: 'POST' }).catch(() => null)
+  return NextResponse.json({ ok: true, reloadPending: !reload?.ok }, { status: reload?.ok ? 200 : 207 })
 }

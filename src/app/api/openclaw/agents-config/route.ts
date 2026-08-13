@@ -54,6 +54,8 @@ export async function GET(request: Request) {
     isActive: true,
     tools: row.tools ?? undefined,
     skills: row.skills ?? undefined,
+    customActionIds: row.custom_action_ids ?? null,
+    composioConnectionIds: row.composio_connection_ids ?? null,
     canDelegateTo: row.can_delegate_to ?? [],
     avatar: row.avatar ?? undefined,
     color: row.color ?? undefined,

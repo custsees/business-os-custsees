@@ -60,3 +60,31 @@ id just opens the page it points to.
 - PRP 05 (this doc): the remaining two journeys — all four now live — and
   retiring the `__smoke` throwaway tour PRP 02 shipped to prove the engine
   worked before any real content existed.
+
+## Automation, Agent, and Skill vocabulary
+
+An **Automation** starts recurring work at the right time. It targets an
+**Agent**, the fleet member that performs the work. A **Skill** is reusable
+guidance and approved capabilities that the Agent equips; it guides work but
+does not schedule or execute it by itself. The same relationship is the leading
+group on **Capabilities**; the Automation concept deep-links to
+`/capabilities?tab=automations`.
+
+Connections and Agent Blueprints stay outside this simplified three-step path:
+a Connection protects where an approved Action can go, while a Blueprint is a
+catalog role that an Agent may declare it covers.
+
+## Connection and Action vocabulary
+
+A **Connection** is the protected, fixed provider destination entered and
+reviewed in **Capabilities → Integrations**. An **Action** is the small,
+named effect that uses that Connection. A **Skill** is reusable agent guidance
+plus an allowed capability set; it can include an already active Action, but it
+does not contain a Connection. An **Agent** is the fleet member that can use a
+directly granted Action or one supplied through an active equipped Skill.
+
+The planned `connect-an-action` tour is owner/admin-only and begins at the
+Connected Actions inventory. Its “Add Connection” step is click-only: it may
+open the protected setup form but never writes a provider URL, creates an
+Action, sends a test, or activates anything automatically. Member users see
+the plain Guide rather than a broken or partially runnable tour.

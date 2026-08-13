@@ -491,3 +491,19 @@ not as an open question.
    (the Kanban roster) stays alive, out of the user's way, tracked in
    `AGENTS.md`'s "Known alpha gaps" rather than forgotten. Separate future
    epic, per §8.
+
+## Connected Action vocabulary
+
+These names stay deliberately separate:
+
+- **Connection** — a write-only, encrypted provider destination reviewed in
+  Capabilities → Integrations. It is not a tool, Skill, Agent, or Blueprint.
+- **Action** — one bounded named effect backed by a fixed Connection. It can
+  be granted directly to an Agent or through an active Skill.
+- **Skill** — reusable guidance plus capabilities an Agent equips; it may
+  refer to an active Action but never contains a Connection or creates one.
+- **Tool** — the daemon-facing callable surface. Each active Action appears as
+  one strict dynamic internal tool, not as an external MCP server.
+- **Agent Blueprint** — a catalogued role that may be hired into a real Agent;
+  it is unrelated to an Action grant and must not be used as a synonym for an
+  Agent, Skill, or Kanban board teammate.

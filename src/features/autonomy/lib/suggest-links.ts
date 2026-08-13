@@ -1,7 +1,7 @@
 import type { Job } from '../data'
 import type { DeckInventory } from '@/features/deck/types'
 
-export type LinkedKind = 'skill' | 'agent' | 'cron'
+export type LinkedKind = 'skill' | 'agent' | 'cron' | 'tool'
 export interface LinkSuggestion { 
   kind: LinkedKind
   ref: string
@@ -81,6 +81,7 @@ export function suggestLinks(job: Job, inventory: DeckInventory): LinkSuggestion
   inventory.skills.forEach(skill => evaluate('skill', skill.name, skill.name, skill.description, skill.category))
   inventory.agents.forEach(agent => evaluate('agent', agent.id, agent.name, agent.description, undefined))
   inventory.crons.forEach(cron => evaluate('cron', cron.id, cron.label || cron.id, cron.prompt, undefined))
+  inventory.customActions?.filter((action) => action.isActive).forEach((action) => evaluate('tool', action.id, action.name, action.description, action.provider))
 
   return suggestions
     .filter(s => s.score >= 2)

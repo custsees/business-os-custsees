@@ -64,6 +64,8 @@ export function CronJobCard({ job, agents, onOpen, onAction, delay }: CronJobCar
 
       {job.prompt && <p className="line-clamp-2 text-xs text-muted leading-relaxed">{job.prompt}</p>}
 
+      {job.connectedAction && <a href={`/capabilities?tab=integrations&action=${encodeURIComponent(job.connectedAction.id)}`} onClick={(event) => event.stopPropagation()} className="w-fit text-[11px] text-primary hover:underline">{t('connectedActionState', { name: job.connectedAction.name, state: t(`connectedActionStates.${job.connectedAction.state}`) })}</a>}
+
       <div className="flex items-center gap-2 text-[11px] text-muted font-mono">
         <span className="deck-chip">{job.schedule}</span>
         {job.next_run && !isPaused && (

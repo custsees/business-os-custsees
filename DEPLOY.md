@@ -4,6 +4,31 @@ The product is two services — the **app** (Next.js dashboard) and the **daemon
 (the agent "brain") — plus a managed **Supabase** project per client. `docker
 compose` brings up app + daemon together; Supabase stays in the cloud.
 
+## Connected Actions key
+
+Before deploying Connected Actions, generate a per-installation
+`CUSTOM_ACTIONS_ENCRYPTION_KEY` with `openssl rand -base64 32` and add it only
+to the app environment. Keep an encrypted offline backup alongside the other
+installation secrets. The daemon must not receive this key: it can discover
+safe Action definitions but the app alone decrypts and executes Connections.
+Loss of the key means existing Connections must be re-entered; do not reuse a
+key across customer installations.
+
+## Composio App Connections key
+
+`mcp-app-connections` (`Capabilities → MCP`'s app catalog/connect/action
+modal) needs its own per-installation `COMPOSIO_API_KEY`, app environment
+only — never shared across customer installations, same custody rule as
+`CUSTOM_ACTIONS_ENCRYPTION_KEY`. It reuses `CUSTOM_ACTIONS_ENCRYPTION_KEY`
+itself to encrypt each connection's Composio session `url`/`headers` at
+rest, so generate that key regardless of whether Connected Actions is used.
+**The daemon needs neither key.** Only the app talks to Composio; the
+daemon's `GET /api/openclaw/composio-connections` receives already-decrypted
+url/headers over the bearer channel, in memory only, never written to disk
+(`daemon/README.md`'s "Composio App Connections" section). Without
+`COMPOSIO_API_KEY`, the MCP tab renders its existing honest empty state —
+absent key, absent feature, no half-built catalog.
+
 ## Fast path (a clean Linux VPS, from zero)
 
 ```bash

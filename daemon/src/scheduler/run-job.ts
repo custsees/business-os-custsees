@@ -59,6 +59,7 @@ export async function runJob(job: CronJobConfig): Promise<void> {
       effort: job.effort,
       agentId,
       ephemeral: true,
+      actionContext: { source: 'cron', actor: { kind: 'system', reason: 'cron' } },
       onEvent: () => {},
     })
     if (result.errored) {

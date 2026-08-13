@@ -9,6 +9,7 @@ import { loadSkill } from '../src/agent/skills.js'
 // valor dummy ANTES del import dinámico; ningún test toca red ni transcripts reales.
 process.env.OPENCLAW_GATEWAY_TOKEN = process.env.OPENCLAW_GATEWAY_TOKEN || 'test-token'
 const { extractSessionStats, normalizeTranscript } = await import('../src/deck/transcripts.js')
+const { buildCustomActions } = await import('../src/deck/inventory.js')
 
 function entry(type: 'user' | 'assistant', content: unknown, timestamp?: string) {
   return { type, timestamp, message: { role: type, content } }
@@ -77,4 +78,18 @@ test('skill.json: category opcional fluye por loadSkill; ausente ⇒ undefined',
 
   assert.equal(loadSkill(dir, 'con-cat').category, 'finance')
   assert.equal(loadSkill(dir, 'sin-cat').category, undefined)
+})
+
+test('deck Connected Actions: only public identity, grants, and safe usage are projected', () => {
+  const actions = [{ id: 'send_update', name: 'Send update', description: 'Send a review update', provider: 'slack', inputParams: [] }]
+  const agents = [{ id: 'operator', directCustomActionIds: ['send_update'], effectiveCustomActionIds: ['send_update'], skills: ['updates'] }]
+  const skills = new Map([['updates', { name: 'updates', promptFragment: '', tools: ['send_update'], connections: [] }]])
+  const usage = [{ tool: 'mcp__business-os__send_update', count: 3, lastUsedAt: '2026-08-10T10:00:00Z', byAgent: { operator: 3 } }]
+  const result = buildCustomActions(actions, agents, skills, usage)
+  assert.deepEqual(result[0], {
+    id: 'send_update', name: 'Send update', description: 'Send a review update', provider: 'slack', state: 'active', isActive: true,
+    directAgentIds: ['operator'], usedBySkills: ['updates'], originJobId: null, generatedSkillId: null, generatedCronId: null,
+    invocations: 3, lastUsedAt: '2026-08-10T10:00:00Z', lastUseOk: null,
+  })
+  assert.ok(!JSON.stringify(result).match(/endpoint|payload|template|inputParams/i))
 })

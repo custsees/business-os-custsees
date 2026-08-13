@@ -5,6 +5,8 @@
  */
 
 export interface DeckSkillInfo {
+  /** Immutable database id when this is an installation-authored skill. */
+  id?: string
   name: string
   description?: string
   category: string
@@ -66,6 +68,25 @@ export interface DeckToolUsage {
   byAgent: Record<string, number>
 }
 
+/** Safe observability projection for an app-managed Connected Action. No
+ * Connection address, inputs, request template, payload, or provider output. */
+export interface DeckCustomActionInfo {
+  id: string
+  name: string
+  description: string
+  provider: string
+  state: string
+  isActive: boolean
+  directAgentIds: string[]
+  usedBySkills: string[]
+  originJobId: string | null
+  generatedSkillId: string | null
+  generatedCronId: string | null
+  invocations: number
+  lastUsedAt: string | null
+  lastUseOk: boolean | null
+}
+
 export interface DeckTranscriptEntry {
   role: 'user' | 'assistant'
   text: string
@@ -81,6 +102,7 @@ export interface DeckInventory {
   crons: DeckCronInfo[]
   sessions: DeckSessionInfo[]
   toolUsage: DeckToolUsage[]
+  customActions: DeckCustomActionInfo[]
 }
 
 // ── Agregados app-side (Supabase) que el daemon no ve ────────────────────────

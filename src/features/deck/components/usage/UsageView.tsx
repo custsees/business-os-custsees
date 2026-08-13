@@ -130,6 +130,7 @@ export function UsageView() {
         </h3>
         <div className="deck-stat-value mb-1">{formatUsd(totals.costUsdEquivalent, locale)}</div>
         <p className="mb-2 text-[11px] text-muted">{t('costNote')}</p>
+        <p className="mb-2 text-[11px] text-muted">{t('connectedActionsNote')}</p>
         <div className="flex flex-wrap gap-3 text-[11px] text-muted">
           <span>{t('totalInputTokens', { n: compactNumber(totals.totalInputTokens, locale) })}</span>
           <span>{t('outputTokens', { n: compactNumber(totals.outputTokens, locale) })}</span>

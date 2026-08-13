@@ -1,7 +1,9 @@
 # PRP 01: Skills → Supabase Backbone
 
 > **Epic:** Fleet Self-Service Authoring (`fleet-self-service-authoring`)
-> **Status:** Proposed, not started.
+> **Status:** Completed & Verified (2026-08-09). The Supabase-backed custom
+> skill store, daemon refresh/cache path, integrity fixes, and verification
+> suite shipped before the epic was archived.
 > **Dependencies:** none. This is the foundation PRP 02, 03, and 04 build on.
 > **Branch:** `feat/skills-supabase-backbone`, off `main`. Commit by phase
 > (schema → daemon → app route → docs), PR to `main` when done — see the

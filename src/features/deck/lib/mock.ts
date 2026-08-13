@@ -2,6 +2,7 @@ import type {
   DeckActivityDay,
   DeckAgentInfo,
   DeckCronInfo,
+  DeckCustomActionInfo,
   DeckInventory,
   DeckOverview,
   DeckSessionInfo,
@@ -150,6 +151,21 @@ export function buildMockOverview(): DeckOverview {
     lastInvokedAt: isoDaysAgo(Math.floor(rand() * 7)),
   })).sort((a, b) => b.invocations - a.invocations)
 
+  const customActions: DeckCustomActionInfo[] = [
+    {
+      id: 'send-client-update', name: 'Send client update', description: 'Delivers an approved client update.', provider: 'Slack',
+      state: 'active', isActive: true, directAgentIds: ['operator'], usedBySkills: ['social-poster'],
+      originJobId: null, generatedSkillId: 'social-poster', generatedCronId: null, invocations: 24,
+      lastUsedAt: isoDaysAgo(1), lastUseOk: true,
+    },
+    {
+      id: 'weekly-summary', name: 'Weekly summary', description: 'Shares the weekly operating summary.', provider: 'Email',
+      state: 'revoked', isActive: false, directAgentIds: [], usedBySkills: [],
+      originJobId: 'weekly-review', generatedSkillId: null, generatedCronId: 'weekly-review', invocations: 3,
+      lastUsedAt: isoDaysAgo(18), lastUseOk: false,
+    },
+  ]
+
   const crons: DeckCronInfo[] = MOCK_CRONS.map((c, i) => {
     const lastResult = i === 3
       ? 'Error: el borrador excede el límite de la plataforma; se requiere revisión manual.\n\nDetalle: el post programado del jueves supera los 3000 caracteres permitidos. Sugerencia: dividirlo en un hilo de 2 partes.'
@@ -174,6 +190,7 @@ export function buildMockOverview(): DeckOverview {
     crons,
     sessions,
     toolUsage,
+    customActions,
   }
 
   const todayKey = dateKey(0)

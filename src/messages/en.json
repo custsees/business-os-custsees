@@ -49,6 +49,7 @@
       "modeProjects": "Projects",
       "hint": "Drag nodes · wheel to zoom · double-click refits · click opens the card",
       "legendAgent": "Agent",
+      "legendAction": "Connected Action",
       "legendProject": "Project",
       "legendTask": "Task",
       "legendDelegation": "dashed line = delegation",
@@ -57,6 +58,14 @@
       "tipSessions": "Sessions",
       "tipInvocations": "Uses",
       "tipDefault": "Default agent",
+      "tipActionActive": "Active Action",
+      "tipActionInactive": "Needs reconnection",
+      "tipActionLastUseOk": "Last use succeeded",
+      "tipActionLastUseFailed": "Last use needs attention",
+      "tipActionNotUsed": "Not used yet",
+      "tipActionOriginJob": "From job: {id}",
+      "tipActionGeneratedSkill": "Generated Skill: {id}",
+      "tipActionGeneratedSchedule": "Generated schedule: {id}",
       "tipOpenTasks": "Open tasks",
       "tipDone": "Done",
       "emptyAgents": "No fleet configured — create agents in Settings → Agents.",
@@ -180,6 +189,7 @@
       "categoriesEmpty": "No usage data yet.",
       "axis": {
         "agent": "Agent",
+        "connections": "Connected Actions",
         "tool": "Tool",
         "source": "Source"
       },
@@ -224,6 +234,7 @@
       },
       "costTitle": "Cost-equivalent",
       "costNote": "Equivalent to API rates — your plan is a flat fee, this is not a charge.",
+      "connectedActionsNote": "Connected Action use is shown on Deck Home. Those are external outcomes, not a separate model-cost bucket.",
       "totalInputTokens": "{n} input tokens (incl. cache)",
       "outputTokens": "{n} output tokens",
       "runsCounted": "{n} runs counted",
@@ -241,7 +252,7 @@
   },
   "capabilities": {
     "title": "Capabilities",
-    "subtitle": "What your fleet can do: integrations, skills, agents, MCP, automations and credentials.",
+    "subtitle": "Start with the work you want repeated, then choose who performs it and how it is guided.",
     "tabs": {
       "integrations": "Integrations",
       "skills": "Skills",
@@ -250,12 +261,27 @@
       "automations": "Automations",
       "credentials": "Credentials"
     },
+    "harness": {
+      "navLabel": "Capabilities navigation",
+      "primaryLabel": "How work gets done",
+      "secondaryLabel": "Infrastructure",
+      "explanation": "Automations trigger work → Agents perform it → Skills guide the work.",
+      "settled": "Choose any step to configure it.",
+      "steps": {
+        "automations": "1. Start with work you want repeated.",
+        "agents": "2. Choose the Agent that performs it.",
+        "skills": "3. Equip the guidance and capabilities it needs."
+      }
+    },
     "skills": {
       "subtitle": "Fleet skills to expand agent capabilities",
       "newSkill": "New Skill",
       "newSkillTitle": "New Skill",
       "newSkillHint": "Create a custom skill for the fleet",
       "editSkillTitle": "Edit Skill",
+      "customizeSkill": "Customize this skill",
+      "customizeSkillTitle": "Customize Skill",
+      "customizeSkillHint": "This creates an editable copy. The shipped skill stays unchanged.",
       "fieldName": "Name",
       "fieldId": "ID / Slug",
       "fieldIdHint": "Lowercase, numbers and hyphens only",
@@ -264,6 +290,8 @@
       "fieldPrompt": "Agent Guidance (SKILL.md)",
       "promptPlaceholder": "Prompt instructions for the agent...",
       "fieldTools": "Tools (Allowlist)",
+      "connectedActions": "Connected Actions",
+      "connectedActionsHint": "Grant an already active action to every agent that equips this Skill.",
       "create": "Create",
       "save": "Save",
       "cancel": "Cancel",
@@ -277,12 +305,74 @@
       "toastCreated": "Skill created successfully",
       "toastUpdated": "Skill updated successfully",
       "toastDisabled": "Skill disabled",
-      "toastDeleted": "Skill deleted permanently"
+      "toastDeleted": "Skill deleted permanently",
+      "toastReloadPending": "Saved, but the fleet has not reloaded this capability yet. It will take effect when the daemon reconnects."
     },
     "mcp": {
-      "title": "MCP servers",
-      "body": "Connecting external MCP servers isn't available yet.",
-      "internalNote": "This installation does run an internal MCP server ({name}, {count} tools) — that's how the agent operates the board, calendar and finances. What's missing is adding external ones."
+      "connectedActionNote": "Connected Actions are application-managed outbound outcomes inside this installation's internal capability server, not external MCP servers.",
+      "internalNote": "This installation does run an internal MCP server ({name}, {count} tools) — that's how the agent operates the board, calendar and finances.",
+      "unconfiguredTitle": "Connect other apps",
+      "unconfiguredBody": "Connecting to Gmail, Slack, Notion, and other apps needs a Composio API key this installation doesn't have yet.",
+      "goToCredentials": "Go to Credentials",
+      "errorBody": "Couldn't load the app catalog. Check your connection and try again.",
+      "retry": "Retry",
+      "enabledActionsCount": "{count, plural, one {# action enabled} other {# actions enabled}}",
+      "statePending": "Authorizing…",
+      "stateConnected": "Connected",
+      "stateFailed": "Connection failed",
+      "stateExpired": "Connection expired",
+      "stateRevoked": "Connection revoked",
+      "retryPendingHint": "Check again",
+      "connect": "Connect",
+      "manageActions": "Manage actions",
+      "disconnect": "Disconnect",
+      "cancel": "Cancel",
+      "confirmDisconnect": "Disconnect {name}? Your agents lose access to it immediately.",
+      "disconnectedToast": "{name} disconnected.",
+      "disconnectFailed": "Couldn't disconnect. Try again.",
+      "actionsModal": {
+        "title": "Manage actions for {name}",
+        "connectedBadge": "Connected",
+        "subtitle": "Manage which actions are available to your agents.",
+        "loadError": "Couldn't load this connection's actions. Close and try again.",
+        "searchActions": "Search actions…",
+        "readActionsGroup": "Read actions",
+        "writeActionsGroup": "Actions that change data",
+        "noToolsMatch": "No actions match your search.",
+        "summary": "{readCount, plural, one {# read action enabled} other {# read actions enabled}} · {writeCount, plural, one {# action that changes data} other {# actions that change data}}",
+        "enableAllRead": "Enable all read actions",
+        "disableAll": "Disable all",
+        "mutatingAckLabel": "These actions can send, delete, or change data in {app}. Your agents will ask you in chat before running one, and scheduled automations can't run them at all.",
+        "agentsTitle": "Which agents may use this connection",
+        "agentsHint": "Only agents you explicitly select here gain access — an unrestricted agent does not inherit it automatically.",
+        "noAgentsAvailable": "No active agents yet — add one in Capabilities → Agents first.",
+        "noEffectiveGrantHint": "Select at least one agent to activate this connection.",
+        "memberExposureAcknowledgement": "One or more selected agents are visible to every team member, not just owners/admins. I understand they will be able to use this connection.",
+        "close": "Close",
+        "save": "Save",
+        "saving": "Saving…",
+        "errorConnectionNotReady": "This connection isn't ready yet — reconnect the app first.",
+        "errorMutatingAck": "Acknowledge the warning above before saving an action that changes data.",
+        "errorNoGrant": "Select at least one agent before saving.",
+        "errorMemberAck": "Acknowledge the member-visibility warning before saving.",
+        "errorDefinitionConflict": "This connection changed elsewhere. Close and reopen to see the latest state.",
+        "errorGeneric": "Couldn't save. Try again."
+      },
+      "connectModal": {
+        "title": "Connect {name}",
+        "explanation": "You will be redirected to authorize access. Once authorized, this integration will be available for your agents.",
+        "cancel": "Cancel",
+        "authorize": "Authorize",
+        "connecting": "Connecting…",
+        "finishInBrowser": "Finish connecting in your browser…",
+        "retry": "Retry",
+        "error": "Something went wrong. Try again.",
+        "connectedToast": "{name} connected.",
+        "errorForbidden": "You don't have permission to connect apps.",
+        "errorStateMismatch": "That connection attempt expired. Try connecting again.",
+        "errorAccessDenied": "Authorization was denied or cancelled.",
+        "errorGeneric": "Couldn't complete the connection. Try again."
+      }
     },
     "credentials": {
       "title": "Credentials",
@@ -309,6 +399,97 @@
       }
     },
     "integrations": {
+      "connectedActions": {
+        "title": "Connected Actions",
+        "education": "A Connection is the protected destination; an Action is the approved outcome an Agent may produce there. This is not a full provider-account integration.",
+        "description": "Create a simple, safe action your agents can use without handling connection secrets in chat.",
+        "new": "Create action",
+        "empty": "No connected actions yet.",
+        "configured": "Connection configured",
+        "needsConnection": "Connection needed",
+        "active": "Active",
+        "review": "Review in Connected Actions",
+        "setupTitle": "Create a connected action",
+        "setupHint": "Tell us the outcome and choose where it goes. The connection URL is stored encrypted and is never shown again.",
+        "outcome": "What should this do?",
+        "outcomePlaceholder": "Send a team update",
+        "destination": "Destination",
+        "connection": "Connection URL",
+        "connectionPlaceholder": "Paste the URL from the provider",
+        "cancel": "Cancel",
+        "continue": "Save and test",
+        "saving": "Saving…",
+        "failed": "Couldn’t complete this action. Check the destination and try again.",
+        "searchActions": "Search connected actions",
+        "noActionsMatch": "No connected actions match that search.",
+        "disable": "Disable",
+        "revoke": "Revoke connection",
+        "revoked": "Connection revoked",
+        "delete": "Delete draft",
+        "confirmRevoke": "Revoke the connection for {name}? This immediately disables it and the URL cannot be recovered.",
+        "confirmDelete": "Delete the unused draft {name}?",
+        "prepareSchedule": "Prepare a recurring schedule (it stays disabled until you enable it later).",
+        "scheduleInvalid": "Choose a valid time before continuing.",
+        "scheduleDisabledHint": "This review only prepares the schedule. It will not start recurring external effects.",
+        "never": "Never",
+        "lastTest": "Last test",
+        "lastUse": "Last use",
+        "generatedSkill": "Supporting skill",
+        "generatedSchedule": "Schedule",
+        "reviewTitle": "Review and test",
+        "reviewHint": "{name} is ready to test at {host}. The full connection URL is not shown or kept here.",
+        "effectConfirmation": "I understand this sends a real test to the destination.",
+        "runTest": "Send test",
+        "testing": "Sending test…",
+        "tested": "Test passed",
+        "testMessage": "Test sent from Connected Actions",
+        "grantTitle": "Choose who can use it",
+        "grantHint": "Only the selected active agents receive this action. You can change that later from Agents.",
+        "memberExposureAcknowledgement": "I reviewed the selected agents' audience and approve this action being available to anyone they serve.",
+        "generatedSkillPlan": "For this job, the Action will be equipped through the reusable Skill: {name}.",
+        "system": {
+          "keyMissing": "Connection protection is not configured. Actions can be reviewed, but new Connections and execution stay blocked.",
+          "daemonOffline": "The daemon is unavailable. Your Action inventory remains visible; runtime availability will be checked again when it reconnects.",
+          "reload_pending": "The Action was saved, but the fleet has not confirmed the new capability yet. It will stay unavailable until reload succeeds.",
+          "cron_pause_pending": "The Action was changed safely, but its generated schedule still needs to be paused.",
+          "partial_activation": "The Action is active on demand, but one requested runtime or schedule step still needs attention.",
+          "rate_limited": "This Action reached its temporary delivery limit. Wait a few minutes, then try again.",
+          "ambiguous_delivery": "The destination may have received the Action before the connection timed out. Check the destination before trying again.",
+          "loadFailed": "Could not refresh Action status. No Connection details are shown."
+        },
+        "activate": "Activate action",
+        "activationSaved": "Activation for {name} was saved. Your setup context is preserved until you choose where to continue.",
+        "returnToActions": "Return to Connected Actions",
+        "continueWithAgent": "Continue with agent",
+        "returnToOrigin": "Return to source job",
+        "manageAgentAccess": "Manage Agent access",
+        "searchActions": "Search connected actions",
+        "noActionsMatch": "No connected actions match.",
+        "inactive": "Inactive",
+        "manageAction": "Manage",
+        "filterLifecycle": "Filter by lifecycle",
+        "allLifecycle": "All states",
+        "outcomeOk": "successful",
+        "outcomeFailed": "needs attention",
+        "lifecycle": {
+          "connection_needed": "Connection needed",
+          "untested": "Needs test",
+          "test_failed": "Test failed",
+          "ready": "Ready to activate",
+          "active": "Active",
+          "disabled": "Disabled",
+          "revoked": "Connection revoked",
+          "stale": "Needs retest",
+          "offline": "Waiting for daemon",
+          "rate_limited": "Rate limited",
+          "partially_activated": "Partially activated"
+        },
+        "recovery": {
+          "reconnect": "Reconnect and test this Action before activating it.",
+          "retest": "Run a current test before activating or using this Action.",
+          "wait": "The saved configuration is intact. Wait for the service to recover, then review this Action again."
+        }
+      },
       "channelTitle": "Channel Integrations",
       "appTitle": "App Integrations",
       "searchPlaceholder": "Search integrations...",
@@ -1347,7 +1528,7 @@
       "loading": "Loading fleet…",
       "daemonOffline": "Couldn't reach the fleet right now",
       "unlink": "Unlink",
-      "searchPlaceholder": "Search skills, agents, crons…",
+      "searchPlaceholder": "Search skills, agents, crons, actions…",
       "suggested": "Suggested",
       "noSuggestions": "Nothing similar found",
       "noResults": "No results",
@@ -1355,9 +1536,11 @@
         "skill": "Skills",
         "agent": "Agents",
         "cron": "Crons",
+        "action": "Connected Actions",
         "tool": "Tool",
         "api": "API route"
       },
+      "actionInactive": "inactive",
       "stats": {
         "invocations": "{count, plural, one {# use} other {# uses}}",
         "sessions": "{count, plural, one {# session} other {# sessions}}",
@@ -1722,6 +1905,20 @@
       "noOutput": "(no output)",
       "paused": "Paused",
       "active": "Active",
+      "connectedActionState": "Action: {name} ({state})",
+      "connectedActionStates": {
+        "connection_needed": "connection needed",
+        "untested": "needs a test",
+        "test_failed": "test failed",
+        "ready": "ready",
+        "active": "active",
+        "disabled": "disabled",
+        "revoked": "connection revoked",
+        "stale": "needs retesting",
+        "offline": "unavailable",
+        "rate_limited": "rate limited",
+        "partially_activated": "partially active"
+      },
       "schedule": "Schedule",
       "lastRun": "Last run",
       "nextRun": "Next run",
@@ -1744,6 +1941,16 @@
       "askAgentTitle": "The daemon is only reachable on desktop; over chat I operate it for you",
       "askInChat": "Ask me via chat",
       "noJobsConfigured": "No cron jobs configured",
+      "emptyHarness": {
+        "title": "Build your first flow",
+        "body": "Turn recurring work into a guided agent workflow.",
+        "steps": {
+          "1": "1. Choose work to repeat",
+          "2": "2. Choose an Agent to run it",
+          "3": "3. Review the Skills it brings"
+        },
+        "cta": "New automation"
+      },
       "jobsSummary": "{jobs, plural, one {# job} other {# jobs}} — {active} active",
       "historyLoaded": "history loaded",
       "refresh": "Refresh",
@@ -1783,7 +1990,10 @@
       "cancel": "Cancel",
       "addJob": "Add job",
       "newJob": "New job",
-      "create": "Create"
+      "create": "Create",
+      "scheduleBuilder": {
+        "repeat": "Repeat", "daily": "Every day", "weekdays": "Weekdays", "weekly": "Every week", "monthly": "Every month", "advanced": "Advanced expression", "time": "Time", "day": "Day", "dayOfMonth": "Day of month", "summary": "Schedule", "invalid": "Enter a valid five-part cron expression", "timezone": "Times are interpreted in {timeZone}", "timezoneLoading": "Loading installation time zone…", "sunday": "Sunday", "monday": "Monday", "tuesday": "Tuesday", "wednesday": "Wednesday", "thursday": "Thursday", "friday": "Friday", "saturday": "Saturday"
+      }
     },
     "sessions": {
       "now": "now",
@@ -1904,6 +2114,7 @@
       "edit": "Edit",
       "editTitle": "Edit agent",
       "toastSaved": "Agent saved",
+      "toastReloadPending": "Saved, but the fleet has not reloaded this capability yet. It will take effect when the daemon reconnects.",
       "persona": "Persona",
       "fieldName": "Name",
       "fieldId": "Id",
@@ -1931,8 +2142,22 @@
       "personaPlaceholder": "Describe this agent's role...",
       "fieldModel": "Model",
       "fieldEffort": "Effort",
-      "fieldUnrestricted": "Unrestricted (all tools)",
-      "fieldSkills": "Skills",
+        "fieldUnrestricted": "Give access to every standard capability",
+        "fieldUnrestrictedHint": "This gives the agent all built-in system capabilities. It does not grant connected actions.",
+        "fieldSkills": "What this agent can do (skills)",
+        "fieldSkillsHint": "Start here. Each skill includes guidance and the capabilities it needs.",
+        "advancedAccessTitle": "Advanced: extra system capabilities",
+        "advancedAccessHint": "Skills already bring their required capabilities. Only add direct access when this agent needs something outside its skills.",
+        "fieldExtraTools": "Extra capabilities beyond skills",
+        "fieldExtraToolsHint": "These are granted directly to this agent in addition to its selected skills.",
+        "effectiveAccessTitle": "Effective system access",
+        "effectiveAccessHint": "The combined access from this agent's skills and direct capabilities.",
+        "directAccessTitle": "Direct system access",
+        "directAccessHint": "Extra access set directly on this agent, separate from its skills.",
+        "fieldConnectedActions": "Connected Actions",
+        "fieldConnectedActionsHint": "Actions are explicit grants. Inactive actions cannot be equipped.",
+        "fieldConnections": "Connections",
+        "connectionsHint": "Third-party apps (Gmail, Notion, ...) this agent may use — an explicit grant, never inherited from an unrestricted tool scope.",
       "fieldBlueprints": "Built from (blueprints)",
       "fieldDelegation": "Can delegate to",
       "fieldVisibleToRoles": "Visible to",
@@ -1951,8 +2176,12 @@
       "deleteConfirm": "Permanently delete this agent? This can't be undone.",
       "deleteConfirmYes": "Yes, delete",
       "toastDeleted": "Agent deleted",
-      "noToolsAllowed": "None",
-      "noSkillsGranted": "No specific skills",
+        "noToolsAllowed": "No capabilities available",
+        "noDirectTools": "No extra direct capabilities",
+        "noSkillsGranted": "No skills selected",
+        "noConnectedActionsGranted": "No connected actions granted",
+        "noConnectionsGranted": "No app connections granted",
+        "manageConnections": "Manage in Capabilities → MCP",
       "noBlueprintsGranted": "Not declared — coverage on /autonomia stays a suggestion",
       "noDelegation": "Does not delegate to other agents",
       "fieldModelNotInCatalog": "{id} (not in the catalog)",
@@ -2083,17 +2312,24 @@
       "categories": {
         "catalog": "Catalog",
         "fleet": "Fleet",
+        "capability": "Capability",
         "execution": "Board",
+        "harness": "Harness",
         "status": "Status"
       },
       "edges": {
         "department_job": "groups",
         "job_blueprint": "managed by",
+        "automation_agent": "runs through",
         "job_build": "triggers",
         "agent_blueprint": "executes",
+        "agent_skill": "equips",
+        "skill_action": "grants",
+        "connection_action": "backs",
         "build_project": "creates",
         "project_task": "contains",
         "task_evidence": "requires",
+        "action_evidence": "proves",
         "evidence_live": "verifies"
       },
       "department": {
@@ -2115,12 +2351,40 @@
         "example": "E.g., the \"Program Manager\" Blueprint belongs to Operations and can cover several related jobs.",
         "notThis": "Not the Skills under Capabilities (prompt packs + tool allowlists an agent equips), and not the Board Teammates on the Kanban board (the AI-teammate roster you assign to tasks)."
       },
+      "automation": {
+        "name": "Automation",
+        "summary": "A recurring trigger that starts work for an Agent.",
+        "body": "An Automation decides when repeated work starts. It assigns that work to an Agent; the Agent then follows its equipped Skills and approved capabilities.",
+        "example": "For example, a weekday briefing Automation starts the briefing Agent every morning.",
+        "notThis": "Not an Agent, which performs the work, and not a Skill, which guides how that Agent performs it."
+      },
       "agent": {
         "name": "Agent",
         "summary": "A real member of the fleet you chat with, who can declare which Blueprints it covers.",
         "body": "Lives in agent_fleet_config — persona, model, tools, and optionally the blueprint_ids it claims from the catalog. Claiming a Blueprint is what makes a job read as \"covered\" in the hiring report.",
         "example": "E.g., the \"operator\" agent can declare the \"Program Manager\" Blueprint and cover it.",
         "notThis": "Not the Agent Blueprints in the autonomy catalog (roles still waiting to be filled), and not the Board Teammates on the Kanban board (task-assignable AI teammates, unrelated to the chat fleet)."
+      },
+      "skill": {
+        "name": "Skill",
+        "summary": "A reusable set of instructions and approved capabilities an Agent can equip.",
+        "body": "A Skill tells an Agent how to approach a kind of work and may grant it an approved Connected Action. It does not create a destination or send anything by itself.",
+        "example": "For example, a weekly-update Skill can give a manager Agent the approved Action for sending an update.",
+        "notThis": "Not an Agent (the fleet member that does the work), and not an Action (the specific external outcome it is allowed to produce)."
+      },
+      "connection": {
+        "name": "Connection",
+        "summary": "The protected permission to send to one fixed external destination.",
+        "body": "A Connection stores the sensitive provider address privately and only exposes a safe destination label. In the first release, one Connection backs one Action.",
+        "example": "For example, a Slack incoming-webhook address can privately back the team-updates Action.",
+        "notThis": "Not a full provider account integration, and not an Action. A Connection says where data may go; an Action says what outcome the Agent may produce."
+      },
+      "action": {
+        "name": "Action",
+        "summary": "A reviewed external outcome an Agent is explicitly allowed to produce.",
+        "body": "Actions are created, tested, activated, and managed in Capabilities > Integrations. They require a protected Connection and explicit access through an Agent or Skill; the technical word tool stays behind the scenes.",
+        "example": "For example, Send leadership update can post a reviewed summary to one approved Slack channel.",
+        "notThis": "Not a Connection (the protected destination), not a Skill (the reusable instructions and grant), and not an Agent (the fleet member that may use it)."
       },
       "build": {
         "name": "Build",
@@ -2167,6 +2431,11 @@
       "talk-to-your-agent": {
         "name": "Talk to your agent",
         "summary": "Learn to ask an agent to do something, instead of hunting for the button yourself.",
+        "duration": "About 2 minutes"
+      },
+      "connect-an-action": {
+        "name": "Connect an action",
+        "summary": "Learn the safe path for giving an agent one approved external outcome.",
         "duration": "About 2 minutes"
       },
       "hire-a-blueprint": {
@@ -2311,6 +2580,36 @@
           "capabilities": "What can you do for me?",
           "createTask": "Create a task: ",
           "calendar": "What's on my calendar this week?"
+        }
+      },
+      "connect-an-action": {
+        "name": "Connect an action",
+        "summary": "Learn the safe path for giving an agent one approved external outcome.",
+        "duration": "About 2 minutes",
+        "steps": {
+          "intro": {
+            "title": "One approved outcome at a time",
+            "body": "A Connection is the protected destination; an Action is the outcome an Agent may produce. This tour only explains the flow and never creates, tests, or activates anything."
+          },
+          "inventory": {
+            "title": "Connected Actions live in Integrations",
+            "body": "This is the only place to create, review, test, activate, change, or revoke them. Other surfaces can grant, link, or observe an Action, but they do not manage its Connection."
+          },
+          "add": {
+            "title": "Open the setup when you are ready",
+            "body": "Click Add Connection to open the real setup form. It only opens the form; nothing is saved or sent by this tour."
+          },
+          "setup": {
+            "title": "Start with a clear outcome and destination",
+            "body": "Choose the outcome, select a supported provider, and enter its protected Connection only in this form. You will review a real test and explicit Agent or Skill access before activation."
+          },
+          "handoff": {
+            "title": "Or ask for help planning it",
+            "body": "The agent can help you define a safe outcome and the information it needs. You still enter and review the protected Connection yourself."
+          }
+        },
+        "handoff": {
+          "draft": "Help me plan a safe connected action for my team."
         }
       },
       "hire-a-blueprint": {

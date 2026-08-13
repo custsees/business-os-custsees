@@ -1,6 +1,7 @@
 import { forwardToDaemon } from '@/lib/daemon-proxy'
 import { buildCatalog } from '@/features/autonomy/data'
 import type { AutonomyMode } from '@/lib/modules'
+import { createServiceClient } from '@/lib/supabase/service'
 
 // PRP 13 write-path validation — restores checks that daemon/src/agent/registry.ts's
 // old update() used to do before the fleet's mutation path moved from a file
@@ -30,6 +31,24 @@ export async function fetchToolAllowlist(): Promise<string[] | null> {
 export function unknownTools(tools: string[] | null | undefined, allowlist: string[] | null): string[] {
   if (!tools || !allowlist) return []
   return tools.filter((t) => !allowlist.includes(t))
+}
+
+/** Installed Action ids are app data, so this remains strict even while the daemon is offline. */
+export async function unknownCustomActions(ids: string[] | null | undefined): Promise<string[]> {
+  if (!ids?.length) return []
+  const { data, error } = await createServiceClient().from('daemon_custom_actions').select('id').eq('is_active', true).is('connection_revoked_at', null)
+  if (error) return [...ids]
+  const active = new Set((data ?? []).map((row) => row.id as string))
+  return ids.filter((id) => !active.has(id))
+}
+
+/** Static daemon tools may be unavailable during an outage; Action ids stay strict because the app owns them. */
+export async function unknownFleetToolIds(tools: string[] | null | undefined): Promise<string[]> {
+  if (!tools?.length) return []
+  const [staticAllowlist, customUnknown] = await Promise.all([fetchToolAllowlist(), unknownCustomActions(tools)])
+  const customIds = new Set(tools.filter((id) => !customUnknown.includes(id)))
+  if (!staticAllowlist) return tools.filter((id) => !customIds.has(id))
+  return tools.filter((id) => !customIds.has(id) && !staticAllowlist.includes(id))
 }
 
 /** canDelegateTo entries that self-reference or don't name a currently active agent. */

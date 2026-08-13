@@ -3,20 +3,23 @@ import { useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { Loader2, Trash2, ShieldAlert } from 'lucide-react'
+import { CopyPlus, Loader2, Trash2, ShieldAlert } from 'lucide-react'
 import type { DeckSkillInfo } from '@/features/deck/types'
-import type { CustomSkillInput } from '../types'
+import type { ConnectedActionOption, CustomSkillInput } from '../types'
 import { Modal } from '@/shared/components/Modal'
 import { useToast } from '@/shared/components/toast'
 import { compactNumber, relativeTime } from '@/features/deck/lib/format'
+import { ConnectedActionsPicker } from '@/features/custom-actions/components'
 
 interface SkillEditModalProps {
   skill: DeckSkillInfo
   isOwnerAdmin: boolean
   availableTools: string[]
+  availableActions: ConnectedActionOption[]
   existingCategories: string[]
-  onUpdate: (id: string, input: Partial<CustomSkillInput>) => Promise<{ ok: boolean; error?: string }>
-  onDisable: (id: string, hard?: boolean) => Promise<{ ok: boolean; error?: string }>
+  onUpdate: (id: string, input: Partial<CustomSkillInput>) => Promise<{ ok: boolean; error?: string; reloadPending?: boolean }>
+  onDisable: (id: string, hard?: boolean) => Promise<{ ok: boolean; error?: string; reloadPending?: boolean }>
+  onCustomize?: () => void
   onClose: () => void
 }
 
@@ -28,9 +31,11 @@ export function SkillEditModal({
   skill,
   isOwnerAdmin,
   availableTools,
+  availableActions,
   existingCategories,
   onUpdate,
   onDisable,
+  onCustomize,
   onClose,
 }: SkillEditModalProps) {
   const t = useTranslations('capabilities.skills')
@@ -40,7 +45,8 @@ export function SkillEditModal({
   const toast = useToast()
 
   const isCustom = skill.source === 'custom'
-  const canEdit = isCustom && isOwnerAdmin
+  const skillId = skill.id
+  const canEdit = isCustom && isOwnerAdmin && !!skillId
 
   const [form, setForm] = useState<Partial<CustomSkillInput>>({
     name: skill.name,
@@ -57,7 +63,8 @@ export function SkillEditModal({
   const handleSave = async () => {
     setSaving(true)
     setError(null)
-    const result = await onUpdate(skill.name, {
+    if (!skillId) return
+    const result = await onUpdate(skillId, {
       name: form.name,
       description: form.description || undefined,
       category: form.category || undefined,
@@ -70,26 +77,43 @@ export function SkillEditModal({
       return
     }
     toast.success(t('toastUpdated') ?? 'Habilidad actualizada')
+    if (result.reloadPending) toast.error(t('toastReloadPending'))
     onClose()
   }
 
   const handleDisable = async (hard = false) => {
     setDisabling(true)
     setError(null)
-    const result = await onDisable(skill.name, hard)
+    if (!skillId) return
+    const result = await onDisable(skillId, hard)
     setDisabling(false)
     if (!result.ok) {
       setError(result.error ?? 'Error al deshabilitar/eliminar la habilidad')
       return
     }
     toast.success(hard ? (t('toastDeleted') ?? 'Habilidad eliminada') : (t('toastDisabled') ?? 'Habilidad deshabilitada'))
+    if (result.reloadPending) toast.error(t('toastReloadPending'))
     onClose()
   }
 
   // Read-only modal for shipped skills or member-role users
   if (!canEdit) {
     return (
-      <Modal open onClose={onClose} title={skill.name}>
+      <Modal
+        open
+        onClose={onClose}
+        title={skill.name}
+        footer={!isCustom && isOwnerAdmin && onCustomize ? (
+          <button
+            type="button"
+            onClick={onCustomize}
+            className="ml-auto flex items-center gap-1.5 rounded-lg bg-primary/15 px-3 py-1.5 text-[11px] font-medium text-primary transition-colors hover:bg-primary/20"
+          >
+            <CopyPlus size={13} aria-hidden="true" />
+            {t('customizeSkill')}
+          </button>
+        ) : undefined}
+      >
         <div className="flex flex-wrap items-center gap-1.5">
           <span className={`deck-chip ${skill.source === 'custom' ? 'deck-chip-demo' : ''}`}>{tHome(`source.${skill.source}`)}</span>
           <span className="deck-chip">{skill.category}</span>
@@ -124,6 +148,9 @@ export function SkillEditModal({
               <ReactMarkdown remarkPlugins={[remarkGfm]}>{skill.prompt}</ReactMarkdown>
             </div>
           </div>
+        )}
+        {!isCustom && isOwnerAdmin && onCustomize && (
+          <p className="text-[11px] leading-relaxed text-muted">{t('customizeSkillHint')}</p>
         )}
       </Modal>
     )
@@ -271,6 +298,13 @@ export function SkillEditModal({
                   </label>
                 ))}
               </div>
+            </div>
+          )}
+          {availableActions.length > 0 && (
+            <div>
+              <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{t('connectedActions')}</label>
+              <p className="mt-1 text-[10px] text-muted">{t('connectedActionsHint')}</p>
+              <ConnectedActionsPicker actions={availableActions} selectedIds={(form.tools ?? []).filter((id) => availableActions.some((action) => action.id === id))} onChange={(actionIds) => setForm((current) => ({ ...current, tools: [...(current.tools ?? []).filter((id) => !availableActions.some((action) => action.id === id)), ...actionIds] }))} />
             </div>
           )}
         </>

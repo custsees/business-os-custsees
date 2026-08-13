@@ -10,6 +10,7 @@ import { reportStart } from '../../mc/events.js'
 import { log } from '../../log.js'
 import { resolveLocale } from '../../i18n.js'
 import { registry } from '../../agent/registry.js'
+import type { ActionActor } from '../../agent/custom-actions.js'
 
 interface ChatStreamBody {
   message?: string
@@ -25,6 +26,7 @@ interface ChatStreamBody {
   locale?: string
   /** Agente elegido para este turno (ver ../../agent/registry.ts). Ausente ⇒ el pin de la conversación, o el default. */
   agentId?: string
+  actor?: ActionActor
 }
 
 function chatKeyOf(body: ChatStreamBody): string {
@@ -90,6 +92,9 @@ export function registerChatRoutes(): void {
       imageUrl: body.imageUrl,
       locale,
       agentId: agent.id,
+      // Only the app proxy can introduce a user actor. If it is absent (an
+      // old app deployment or an internal caller), Actions stay unmounted.
+      actionContext: body.actor?.kind === 'user' ? { source: 'agent', actor: body.actor } : undefined,
       onEvent: (e) => turn.push(e),
       abort: turn.abort,
     })

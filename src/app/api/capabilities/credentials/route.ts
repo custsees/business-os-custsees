@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
 import { requireDeckUser } from '@/lib/deck-auth'
+import { isEncryptionKeyReady } from '@/lib/custom-actions/crypto'
+import { isComposioConfigured } from '@/lib/composio/client'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -61,6 +63,13 @@ export async function GET() {
     // Agente
     { key: 'CLAUDECLAW_URL', group: 'agent', required: true, set: isSet('CLAUDECLAW_URL') },
     { key: 'OPENCLAW_GATEWAY_TOKEN', group: 'agent', required: true, set: isSet('OPENCLAW_GATEWAY_TOKEN') },
+    // App-owned, presence/validity only. Its value, length, prefix, and any
+    // derived material are never returned to a browser.
+    { key: 'CUSTOM_ACTIONS_ENCRYPTION_KEY', group: 'connections', required: false, set: isEncryptionKeyReady(process.env.CUSTOM_ACTIONS_ENCRYPTION_KEY) },
+    // Composio bridge for Capabilities -> MCP (mcp-app-connections epic).
+    // Absent ⇒ that tab's honest empty state, not an error — same posture
+    // as CUSTOM_ACTIONS_ENCRYPTION_KEY above.
+    { key: 'COMPOSIO_API_KEY', group: 'connections', required: false, set: isComposioConfigured() },
     { key: 'ANTHROPIC_API_KEY', group: 'agent', required: true, set: fromDaemon('ANTHROPIC_API_KEY') },
     // Notificaciones
     { key: 'NEXT_PUBLIC_VAPID_PUBLIC_KEY', group: 'notifications', required: true, set: isSet('NEXT_PUBLIC_VAPID_PUBLIC_KEY') },

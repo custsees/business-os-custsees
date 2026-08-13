@@ -38,11 +38,14 @@ export function registerAgentRoutes(): void {
     const list = registry.list()
     const skillsDir = path.join(path.dirname(config.AGENTS_CONFIG), 'skills')
     const catalog = await getModelCatalogFresh()
+    const actions = [...registry.getCustomActions().values()].map((action) => ({ id: action.id, name: action.name, provider: action.provider }))
     json(res, 200, {
-      agents: list.map((a) => ({ id: a.id, effectiveAllowedTools: a.effectiveAllowedTools })),
+      agents: list.map((a) => ({ id: a.id, effectiveAllowedTools: a.effectiveAllowedTools, effectiveCustomActionIds: a.effectiveCustomActionIds })),
       capabilities: {
         tools: DAEMON_ALLOWLIST_IDS,
         toolCategories: TOOL_CATEGORIES,
+        actions,
+        actionCategory: { id: 'connected-actions', label: 'connectedActions', tools: actions.map((action) => action.id) },
         skills: listSkillNames(skillsDir, registry.getSkillsMap()),
         agentIds: list.map((a) => a.id),
       },

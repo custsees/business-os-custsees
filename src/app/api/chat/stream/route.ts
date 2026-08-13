@@ -3,6 +3,7 @@ import { createServiceClient } from '@/lib/supabase/service'
 import { getUserRole } from '@/lib/auth-utils'
 import { getLocale } from '@/i18n/getLocale'
 import { resolveAuthorizedAgentId, loadFleetAccessInfo } from '@/lib/agent-access'
+import { redactRecognizedConnectionSecrets } from '@/lib/custom-actions/secrets'
 
 const CLAUDECLAW_URL = process.env.CLAUDECLAW_URL ?? 'http://localhost:3099'
 const CLAUDECLAW_TOKEN = process.env.OPENCLAW_GATEWAY_TOKEN ?? ''
@@ -112,7 +113,10 @@ export async function POST(request: Request) {
         Authorization: `Bearer ${CLAUDECLAW_TOKEN}`,
       },
       body: JSON.stringify({
-        message: message.trim(),
+        // A recognized provider webhook is a Connection credential, not chat
+        // context. Strip it before it can enter daemon logs, SDK transcripts,
+        // or a persisted conversation; ordinary URLs remain unchanged.
+        message: redactRecognizedConnectionSecrets(message.trim()),
         locale,
         ...(typeof body['source'] === 'string' && { source: body['source'] }),
         ...(typeof body['turnId'] === 'string' && { turnId: body['turnId'] }),
@@ -126,6 +130,7 @@ export async function POST(request: Request) {
         // agentId:"operator" recibe igual su agente permitido (verificado
         // aquí, server-side, no en el daemon ni en el cliente).
         ...(agentId && { agentId }),
+        actor: { kind: 'user', userId: user.id },
         ...(contextParam && { context: contextParam }),
       }),
       signal: request.signal,

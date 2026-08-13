@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import type { CustomSkillInput, CustomSkillRecord, SkillsFleetHook } from '../types'
+import type { ConnectedActionOption, CustomSkillInput, CustomSkillRecord, SkillsFleetHook } from '../types'
 
 async function authedFetch(path: string, init: RequestInit = {}) {
   const supabase = createClient()
@@ -22,6 +22,7 @@ export function useSkillsFleet(): SkillsFleetHook {
   const [error, setError] = useState<string | null>(null)
   const [skills, setSkills] = useState<CustomSkillRecord[]>([])
   const [availableTools, setAvailableTools] = useState<string[]>([])
+  const [availableActions, setAvailableActions] = useState<ConnectedActionOption[]>([])
 
   const refresh = useCallback(async () => {
     setIsLoading(true)
@@ -39,6 +40,7 @@ export function useSkillsFleet(): SkillsFleetHook {
       if (agentsConfigRes.ok) {
         const agentsData = await agentsConfigRes.json()
         setAvailableTools(agentsData.capabilities?.tools ?? [])
+        setAvailableActions(agentsData.capabilities?.actions ?? [])
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error cargando habilidades')
@@ -61,8 +63,9 @@ export function useSkillsFleet(): SkillsFleetHook {
         const data = await res.json().catch(() => null)
         return { ok: false, error: data?.error ?? 'Error creando la habilidad' }
       }
+      const data = await res.json().catch(() => null)
       await refresh()
-      return { ok: true }
+      return { ok: true, reloadPending: data?.reloadPending === true }
     } catch (err) {
       return { ok: false, error: err instanceof Error ? err.message : String(err) }
     }
@@ -78,8 +81,9 @@ export function useSkillsFleet(): SkillsFleetHook {
         const data = await res.json().catch(() => null)
         return { ok: false, error: data?.error ?? 'Error actualizando la habilidad' }
       }
+      const data = await res.json().catch(() => null)
       await refresh()
-      return { ok: true }
+      return { ok: true, reloadPending: data?.reloadPending === true }
     } catch (err) {
       return { ok: false, error: err instanceof Error ? err.message : String(err) }
     }
@@ -93,8 +97,9 @@ export function useSkillsFleet(): SkillsFleetHook {
         const data = await res.json().catch(() => null)
         return { ok: false, error: data?.error ?? 'Error al deshabilitar/eliminar la habilidad' }
       }
+      const data = await res.json().catch(() => null)
       await refresh()
-      return { ok: true }
+      return { ok: true, reloadPending: data?.reloadPending === true }
     } catch (err) {
       return { ok: false, error: err instanceof Error ? err.message : String(err) }
     }
@@ -103,6 +108,7 @@ export function useSkillsFleet(): SkillsFleetHook {
   return {
     skills,
     availableTools,
+    availableActions,
     isLoading,
     error,
     refresh,

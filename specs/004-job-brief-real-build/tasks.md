@@ -28,5 +28,5 @@
 
 ## Phase 3: Documentation & Verification
 
-- [x] T004 Update status in `PRPs/epics/fleet-self-service-authoring/04-job-brief-real-build.md` to `Completed & Verified`
+- [x] T004 Update status in `PRPs/completed/epics/fleet-self-service-authoring/04-job-brief-real-build.md` to `Completed & Verified`
 - [x] T005 Run full verification suite (`npm run typecheck`, `npm run i18n:lint`, `npm run test`, `npm run build`)

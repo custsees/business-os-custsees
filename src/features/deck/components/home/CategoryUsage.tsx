@@ -6,8 +6,8 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { compactNumber } from '../../lib/format'
 import type { DeckOverview } from '../../types'
 
-type Axis = 'agent' | 'tool' | 'source'
-const AXES: Axis[] = ['agent', 'tool', 'source']
+type Axis = 'agent' | 'connections' | 'tool' | 'source'
+const AXES: Axis[] = ['agent', 'connections', 'tool', 'source']
 const TOP_N = 8
 
 /** Recorta el prefijo MCP para mostrar nombres de tool legibles. */
@@ -27,6 +27,12 @@ export function CategoryUsage({ overview }: { overview: DeckOverview }) {
       return overview.sourceUsage.slice(0, TOP_N).map((s) => ({ name: s.source, count: s.count }))
     }
     if (!inv) return []
+    if (axis === 'connections') {
+      return inv.customActions
+        .map((action) => ({ name: action.name, count: action.invocations }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, TOP_N)
+    }
     if (axis === 'tool') {
       return inv.toolUsage.slice(0, TOP_N).map((u) => ({ name: toolLabel(u.tool), count: u.count }))
     }

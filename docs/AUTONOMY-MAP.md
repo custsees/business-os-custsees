@@ -275,3 +275,12 @@ If a linked artifact is renamed in the fleet, the `linkedRef` pointer becomes in
 - **No `?dept=` deep-link on the MAP view yet**: a blueprint's "View on Map" link from the Blueprints catalog lands on the map's default sky view, not the exact department/job it came from — the map has no support for restoring a specific department from the URL.
 - **No custom jobs**: The catalog is static and curated; users cannot create their own job definitions via the UI.
 - **Licensing**: The structural inspiration stems from a public reference, but **all shipped prose is completely original**. The `docs/skilltree-reference/` directory contains build-time briefs used during drafting and must **not** be deployed to a client installation.
+
+## Connected Action evidence
+
+An Action may be linked as existing `tool` evidence for a job. Known active
+Actions use their current safe friendly label; manual tool/API evidence remains
+available for anything outside the catalog. Linking evidence never changes a
+job's autonomy state or marks it live automatically. A revoked or inactive
+Action is shown as drift and should be repaired from Capabilities →
+Integrations, not reconfigured from the map.

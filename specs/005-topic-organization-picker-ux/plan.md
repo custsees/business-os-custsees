@@ -94,3 +94,26 @@
 cd daemon && npm run typecheck && npm test
 cd .. && npm run typecheck && npm run i18n:lint && npm run test && npm run build
 ```
+
+---
+
+## Skills-first authoring amendment (2026-08-10)
+
+The original plan correctly preserves the daemon's direct-tool-plus-Skill-tool
+union. The UI plan is amended so the runtime model does not become a confusing
+owner decision:
+
+- Keep `tools: string[] | null` unchanged in storage and daemon resolution.
+  `null` remains broad static built-in access; `[]` remains no direct static
+  access. No migration is required.
+- `NewAgentForm` initializes `tools` as `[]` (restricted) and serializes it as
+  such unless the administrator explicitly enables broad access.
+- Render the Skills selector before direct capabilities. The direct picker and
+  broad access toggle live in a collapsed advanced disclosure and use additive
+  language.
+- Apply the same hierarchy to the existing-agent modal and blueprint hire
+  review screen. The detail view exposes the direct, Skill, and effective
+  access concepts separately.
+- Connected Actions remain out of this static-access control. Their explicit
+  direct/Skill grant mechanism and `tools: null` boundary remain governed by
+  `006-connection-action-builder`.

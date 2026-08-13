@@ -19,6 +19,32 @@ repeatably, plus the exact commands per target (local machine, fresh VPS).
 `.example` and editing it can never accidentally get committed back into this
 repo, no matter which clone you're standing in.
 
+### Connected Actions isolation
+
+Each installation owns a distinct `CUSTOM_ACTIONS_ENCRYPTION_KEY` in its app
+environment. Generate and back it up outside the framework repository; never
+copy it from another client, put it in a migration, or give it to the daemon.
+The key encrypts that installation's fixed Connection destinations, while the
+daemon cache remains public-metadata-only. Losing it requires each Connection
+to be entered again, so treat backup/restore as part of installation handoff.
+
+### App Connections (Composio) isolation
+
+Same custody rules, one more key: `COMPOSIO_API_KEY`, per-installation,
+never shared between customers, never committed. It powers Capabilities →
+MCP's app catalog (Gmail, Slack, Notion, and the rest of the curated
+shortlist — `PRPs/epics/mcp-app-connections/`). Unlike
+`CUSTOM_ACTIONS_ENCRYPTION_KEY`, this key is a real credential against a
+third-party vendor, not just an encryption key for data this app already
+owns — treat it accordingly in whatever secrets manager the deployment
+uses. An absent key disables that tab's catalog outright (an honest empty
+state, never a fake list of connectable apps); losing it after connections
+exist breaks the fleet's access to those apps until a new key is issued and
+each connection is re-authorized. The daemon holds **no Composio credential
+of its own** — only the app talks to Composio, and the daemon receives
+already-resolved, encrypted-at-rest session endpoints over the existing
+bearer-token app↔daemon channel.
+
 **Agent fleet (PRP 13): now Supabase, not a file.** The primary way to declare
 a fleet is Capabilities → Agents → "+ Nuevo agente" in the running app, or any
 direct write to this installation's own `agent_fleet_config` table — both are

@@ -4,7 +4,7 @@ import { isOwnerOrAdmin } from '@/lib/role-auth'
 import { forwardToDaemon } from '@/lib/daemon-proxy'
 import { createServiceClient } from '@/lib/supabase/service'
 import { ensureDefaultFleetSeeded } from '@/lib/agent-fleet-seed'
-import { fetchToolAllowlist, invalidDelegateTargets, unknownBlueprints, unknownTools } from '@/lib/agent-fleet-validation'
+import { fetchToolAllowlist, invalidDelegateTargets, unknownBlueprints, unknownCustomActions, unknownTools } from '@/lib/agent-fleet-validation'
 import { buildCatalog } from '@/features/autonomy/data'
 
 // GET /api/settings/agents — rich agent-fleet detail (tools/skills/persona/
@@ -35,6 +35,8 @@ export async function GET() {
   } | null
   const effectiveById = new Map((configData?.agents ?? []).map((a) => [a.id, a.effectiveAllowedTools] as const))
 
+  const { data: actionRows } = await supabase.from('daemon_custom_actions').select('id, name, provider, is_active, connection_revoked_at')
+  const actions = (actionRows ?? []).map((row) => ({ id: row.id as string, name: row.name as string, provider: row.provider as string, active: Boolean(row.is_active) && !row.connection_revoked_at }))
   const agents = (rows ?? []).map((row) => ({
     id: row.id as string,
     name: row.name as string,
@@ -56,6 +58,8 @@ export async function GET() {
     // rather than coerced to undefined like avatar/color above.
     mode: (row.mode as 'business' | 'family' | null) ?? null,
     blueprintIds: (row.blueprint_ids as string[] | null) ?? null,
+    customActionIds: (row.custom_action_ids as string[] | null) ?? null,
+    composioConnectionIds: (row.composio_connection_ids as string[] | null) ?? null,
   }))
 
   // Computed here, not asked of the daemon: the catalog is local JSON this
@@ -72,6 +76,8 @@ export async function GET() {
     agents,
     capabilities: {
       ...(configData?.capabilities ?? { tools: [], skills: [], agentIds: agents.map((a) => a.id) }),
+      actions,
+      actionCategory: { id: 'connected-actions', tools: actions.filter((action) => action.active).map((action) => action.id) },
       blueprints,
     },
     models: configData?.models ?? [],
@@ -101,6 +107,7 @@ const createAgentSchema = z.object({
    * taxonomy PRP 03). Omitted/null = not declared — coverage falls back to
    * suggest-blueprint-coverage.ts's fuzzy match. */
   blueprintIds: z.array(z.string()).nullable().optional(),
+  customActionIds: z.array(z.string()).nullable().optional(),
 })
 
 // POST /api/settings/agents — create a new agent. Never accepts `default` or
@@ -133,6 +140,8 @@ export async function POST(request: Request) {
   if (badBlueprints.length > 0) {
     return NextResponse.json({ error: `blueprints desconocidos: ${badBlueprints.join(', ')}` }, { status: 400 })
   }
+  const badActions = await unknownCustomActions(parsed.data.customActionIds)
+  if (badActions.length > 0) return NextResponse.json({ error: `connected Actions inválidas: ${badActions.join(', ')}` }, { status: 400 })
   const activeIds = new Set((activeRows.data ?? []).map((r) => r.id as string))
   const badDelegates = invalidDelegateTargets(parsed.data.id, parsed.data.canDelegateTo, activeIds)
   if (badDelegates.length > 0) {
@@ -155,6 +164,7 @@ export async function POST(request: Request) {
     color: parsed.data.color,
     mode: parsed.data.mode ?? null,
     blueprint_ids: parsed.data.blueprintIds ?? null,
+    custom_action_ids: parsed.data.customActionIds ?? null,
   })
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 400 })
@@ -162,6 +172,6 @@ export async function POST(request: Request) {
 
   // Best-effort: the periodic refresh (AGENTS_CONFIG_REFRESH_MS) is the
   // safety net if this signal doesn't land.
-  await forwardToDaemon('/agents/reload', { method: 'POST' }).catch(() => {})
-  return NextResponse.json({ ok: true })
+  const reload = await forwardToDaemon('/agents/reload', { method: 'POST' }).catch(() => null)
+  return NextResponse.json({ ok: true, reloadPending: !reload?.ok }, { status: reload?.ok ? 200 : 207 })
 }

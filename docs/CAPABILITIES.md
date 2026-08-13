@@ -19,25 +19,50 @@ dead-end mirror, and nothing told you which was which. This page is mostly a
 **move, not a build** — six tabs, most of them wiring existing, working
 components into one address instead of three.
 
-## Tabs
+## Navigation model
+
+Start with **Automations → Agents → Skills**: an Automation triggers work, an
+Agent performs it, and a Skill provides reusable guidance and approved
+capabilities. Integrations, MCP, and Credentials remain in the separately
+labelled **Infrastructure** group: setup/access capabilities, not work-flow
+surfaces on the right of the same navigation bar.
+
+The bare `/capabilities` URL opens **Automations**; all explicit `?tab=` links
+remain stable. The primary pointer may play once per browser session to explain
+the relationship. It never changes a tab or performs configuration. With
+reduced motion it stays static while the same explanation remains visible as
+text.
+
+| Group | Display order |
+|---|---|
+| How work gets done | Automations → Agents → Skills |
+| Infrastructure (setup & access) | Integrations → MCP → Credentials |
+
+## Tab reference (not display order)
 
 | Tab | What it is | Real or placeholder? |
 |---|---|---|
-| **Integrations** | Channel/app integrations — Google Calendar, Web Push, Local Events, Telegram, Todoist, plus a backlog grid | Real (5) + backlog (6, clearly marked) |
+| **Integrations** | Channel/app integrations — Google Calendar, Web Push, Local Events, Telegram, Todoist, Connected Actions | Real, full CRUD |
 | **Skills** | Catalog of shipped and custom skills, create/edit custom skills, grant tools, and edit prompt guidance | Real, full CRUD |
-| **Agents** | Your fleet — create/edit/disable, persona, model, effort, tools, skills, delegation | Real, full CRUD |
-| **MCP** | What MCP is, and that connecting *external* servers isn't built yet | Honest placeholder |
+| **Agents** | Your fleet — create/edit/disable, persona, model, effort, skills-first access, advanced direct capabilities, delegation | Real, full CRUD |
+| **MCP** | The internal `business-os` server, plus a curated catalog of third-party apps (Gmail, Slack, Notion, ...) via Composio — browse/search/filter, connect/disconnect, and choose enabled actions + granted agents | Real catalog, connect flow, and action/grant modal; agents actually calling a connected app is `mcp-app-connections` epic PRP 05 |
 | **Automations** | Every cron job — create/edit/pause/resume/run-now | Real, full CRUD |
 | **Credentials** | Every env var that turns a feature on, and whether it's set — never the value | Real, read-only |
 
 ### The rule every tab follows
 
-**A card with an action button must do something today.** The Integrations
-backlog (Gmail, Slack, WhatsApp, Drive, Notion, Shopify) is dimmed, carries a
-"coming soon" badge, and has no button — a grey "Connect" that silently does
-nothing reads as broken, not unbuilt. Same idea drives the MCP tab: it says
-plainly that external servers aren't supported, rather than showing an empty
-form that goes nowhere.
+**A card with an action button must do something today.** The MCP tab's app
+catalog (`mcp-app-connections` epic) shipped in two steps for exactly this
+reason: PRP 02 rendered every card with live Composio data and deliberately
+**no** `+ Connect` button, because clicking it wouldn't have done anything
+yet. PRP 03 is what earned the button — `+ Connect` now genuinely walks
+through the hosted Composio auth flow and the card really does say
+`Connected` afterward. A grey "Connect" that silently does nothing reads as
+broken, not unbuilt; shipping the card before the button worked at all was
+the safer order. The old Integrations "backlog" grid (dimmed cards for
+Gmail, Slack, WhatsApp, Drive, Notion, Shopify with a "coming soon" badge and
+no button) followed the same rule and is now retired — that promise is the
+MCP tab's real catalog instead.
 
 ## Skills — custom skill authoring & management
 
@@ -45,6 +70,25 @@ Shipped file-based skills (`daemon/skills/<name>/`) remain read-only code artifa
 Custom skills stored in `daemon_skills` can be created, edited, soft-disabled, or hard-deleted by system owners and admins via the UI (`+ New Skill` button and edit modal). Custom skill edits immediately notify the daemon (`POST /agents/reload`) to re-sync agent system prompts. Soft-disabling warns when a skill is currently equipped by active agents, and hard-deletion is safely blocked while active agent references exist.
 
 ## Agents — the model catalog stays current on its own (PRP 26)
+
+## Agents — skills first, direct access second
+
+An agent's **Skills** are the normal way to say what it can do. A skill combines
+plain-language guidance with the system capabilities it needs, so an owner can
+configure an agent around outcomes rather than internal tool names.
+
+The daemon still supports direct tool grants. They are useful when an agent
+needs a one-off capability outside its Skills, or when an administrator needs
+to impose an intentionally narrow technical boundary. In the Agent editor this
+appears only under **Advanced: extra system capabilities**, where it is clearly
+separate from Skills. The broad “all standard capabilities” option is also
+advanced and is off by default for newly created agents. It grants built-in
+capabilities only; Connected Actions remain explicit grants.
+
+The agent detail view shows three distinct facts: equipped Skills, direct
+system access, and the resulting effective system access. This prevents the
+same capability from appearing as two competing setup choices while retaining
+least-privilege control for administrators.
 
 The model picker in an agent's edit form used to be a hand-written array
 (`daemon/src/agent/commands.ts`) that only updated when someone edited code and
@@ -105,11 +149,52 @@ the tab says exactly that instead of inventing a checkmark.
 
 The daemon already runs an MCP server internally (`business-os`, ~25 tools —
 `daemon/src/agent/tools/index.ts`) that's how the agent operates the board,
-calendar, and finances. **What doesn't exist is a way to add *external* MCP
-servers** — registering a third-party server, scoping its tools to specific
-agents, managing its credentials. The tab says both halves of that sentence:
-what already works, and what's still a placeholder. Saying only the second
-half would read as "this installation has no MCP at all," which isn't true.
+calendar, and finances. The tab says so, with a live tool count, above the
+catalog.
+
+**External MCP servers are now a real, working catalog** (`mcp-app-connections`
+epic, [`PRPs/epics/mcp-app-connections/`](../PRPs/epics/mcp-app-connections/)),
+not a placeholder — Composio brokers a curated shortlist of ~20 third-party
+apps (Gmail, Slack, Notion, GitHub, ...), filtered by the installation's
+business/family mode. An owner/admin can browse, search, and filter that
+catalog, and — as of PRP 03 — **actually connect one**: `+ Connect` opens a
+confirm dialog, authorizes on Composio's hosted page ("Secured by
+Composio"), and returns with the card showing `Connected`. `Disconnect`
+revokes it. On the desktop build, authorizing opens the system browser
+rather than an in-app webview (the Tauri build has no browser session), and
+the modal polls until the connection lands.
+
+**Connecting an app does not yet grant it to any agent** — that first
+required a deliberate second step (epic decision, PRP 03's own design):
+connecting an account and deciding which of its actions the fleet may use,
+and which agents get it, are two separate steps. **As of PRP 04**, that
+second step is real: a successful connect opens an action-selection modal
+(also reachable later from a connected card's `Manage actions`) with the
+app's individual actions as toggles — read-shaped actions on by default,
+anything that sends/deletes/changes data off by default and gated behind an
+inline acknowledgment — plus an explicit, always-non-empty agent picker.
+Saving mints (or, on a later edit, updates in place) a per-connection
+Composio session and stores its encrypted MCP endpoint. **Agents actually
+calling a connected app is still PRP 05** — until it lands, a saved
+connection is fully configured and stored but unused by the fleet in a real
+chat turn. See the epic README's "Correction (2026-08-12)" for why the
+underlying Composio integration is built on Sessions rather than the
+deprecated `composio.mcp.*` API the epic was originally scoped against, and
+note that `connectedAccounts.link()`'s callback contract only ever carries
+`?status=success` or `?status=failed` — never a connected-account id, which
+is why the callback route does a separate lookup rather than reading one
+off the URL.
+
+**"Persist it immediately on open" (PRP 04's own design language) is scoped
+to the action defaults, not to activation.** A never-configured connection's
+action toggles come back from `GET /api/composio/connections/[slug]`
+pre-filled with the curated safe default — computed server-side, not in the
+modal component — so the customer needs zero clicks to reach a safe toggle
+state. Activation itself (minting the Composio session, writing the agent
+grant, flipping `is_active`) always requires one deliberate Save, because it
+is a real external side effect and decision 6's "explicit grants only" only
+means something if a human can decline it. A GET never mints a session and
+never writes anything.
 
 ## What moved from where
 
@@ -128,12 +213,38 @@ destination's own guard right after).
 
 ## No-goals
 
-- **No external MCP server management.** The tab is a placeholder; building
-  this is a separate, materially larger PRP (registry, per-agent scoping,
-  credential storage for third-party servers).
+- **No agent can use a connected app yet.** Connecting and configuring
+  (above) are both real — an owner picks enabled actions and grants specific
+  agents — but no agent can actually call a connected app until
+  `mcp-app-connections` PRP 05 registers it on the daemon — see that epic's
+  README for the full seven-PRP sequence (daemon registration, operational
+  hardening, an optional Calendar migration).
 - **No editable secrets.** Credentials is status-only. Making it editable
   needs encryption at rest, rotation, and both app and daemon reading from a
   new store instead of `.env` — a security-architecture change, not a
   screen.
-- **No new integrations actually built.** The backlog cards are exactly
-  that — backlog, zero integration code behind them.
+
+## Connected Actions
+
+**Capabilities → Integrations → Connected Actions** is the only place to
+configure a provider destination. An owner or admin names an outcome, chooses
+a supported send-only recipe, enters the provider URL once, runs a real test,
+and reviews who may use the resulting Action. The URL is encrypted in the app,
+is never displayed again, and is never sent to chat, Skills, Agents, the Deck,
+or the daemon's public catalog.
+
+An **Action** is a bounded named capability such as “Send leadership update,”
+not a general webhook editor. It has a fixed reviewed destination and typed
+inputs. Grant it directly to selected Agents, or put it in a Skill so only
+Agents equipped with that active Skill receive it. An Agent can use an Action;
+it cannot create a Connection or ask a person to paste a secret in chat.
+
+Disable stops new use while preserving recovery context. Revoke immediately
+clears the encrypted destination and disables the Action. An unused,
+never-activated draft can be deleted only when it has no Agent, Skill, cron,
+or Autonomy evidence dependency. If the daemon is unreachable, the inventory
+reports that honestly and the app still remains the final authorization point.
+
+Connected Actions are not external MCP-server management. The daemon exposes
+one strict internal dynamic tool per active Action and never receives its URL,
+request template, encrypted fields, or provider response body.

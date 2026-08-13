@@ -14,11 +14,12 @@ import { CatalogToolbar } from '@/features/deck/components/library/CatalogToolba
 import { EmptyCatalog } from '@/features/deck/components/library/EmptyCatalog'
 import { useCapabilitiesParams } from '@/features/capabilities/hooks/useCapabilitiesParams'
 import { cronLabel } from '@/shared/constants/cron-taxonomy'
+import { AutomationEmptyState } from './AutomationEmptyState'
 
 export function CronJobList() {
   const t = useTranslations('ops.cronJobs')
   const tLib = useTranslations('deck.library')
-  const { jobs, loading, error, offline, offlineReason, configuredUrl, upstreamStatus, detail, refetch, runAction, createJob, updateJob, removeJob } = useCronJobs()
+  const { jobs, loading, error, offline, offlineReason, configuredUrl, upstreamStatus, detail, tz, refetch, runAction, createJob, updateJob, removeJob } = useCronJobs()
   const { historyByJob, refetch: refetchHistory } = useCronHistory()
   const { agents } = useAgentFleet()
   const { isOwner } = useAuth()
@@ -168,7 +169,7 @@ export function CronJobList() {
       </div>
 
       {jobs.length === 0 ? (
-        <EmptyCatalog message={t('noJobsConfigured')} />
+        <AutomationEmptyState onCreate={() => setParams({ action: 'new' })} />
       ) : (
         <>
           <CatalogToolbar
@@ -247,6 +248,7 @@ export function CronJobList() {
           onAction={runAction}
           onUpdate={updateJob}
           onDelete={removeJob}
+          timeZone={tz}
         />
       )}
 
@@ -254,6 +256,7 @@ export function CronJobList() {
         <NewCronJobModal
           onCreate={createJob}
           onDone={() => setParams({ action: null })}
+          timeZone={tz}
         />
       )}
     </div>

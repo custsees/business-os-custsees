@@ -9,7 +9,7 @@ import { registry } from '../../agent/registry.js'
 import { reportStart, reportEnd, reportError } from '../../mc/events.js'
 import { transcribe, synthesize } from '../../voice.js'
 import { downloadTelegramFile } from '../../media.js'
-import { scanInjection } from '../../security.js'
+import { redactConnectionSecrets, scanInjection } from '../../security.js'
 import { wrapExternal } from '../../security-preamble.js'
 import { resolveLocale } from '../../i18n.js'
 import { toTelegramChunks } from './format.js'
@@ -65,23 +65,25 @@ async function fileUrl(ctx: Context, fileId: string): Promise<string | null> {
 }
 
 async function respond(ctx: Context, chatKey: string, agentId: string, text: string, opts: { withVoice: boolean }): Promise<void> {
+  const safeText = redactConnectionSecrets(text)
   const runId = `tg-${Date.now()}`
-  await reportStart({ runId, source: 'business-os', prompt: text, agentId })
+  await reportStart({ runId, source: 'business-os', prompt: safeText, agentId })
   await ctx.replyWithChatAction('typing').catch(() => {})
 
   const result = await runTurn({
     chatKey,
-    message: text,
+    message: safeText,
     agentId,
+    actionContext: { source: 'agent', actor: { kind: 'channel', channel: 'telegram' } },
     onEvent: () => {},
   })
 
   if (result.errored) {
-    await reportError({ runId, source: 'business-os', prompt: text, error: result.text || 'error', agentId })
+    await reportError({ runId, source: 'business-os', prompt: safeText, error: result.text || 'error', agentId })
     await ctx.reply('Hubo un error procesando tu mensaje.').catch(() => {})
     return
   }
-  await reportEnd({ runId, source: 'business-os', prompt: text, response: result.text, usage: result.usage, agentId })
+  await reportEnd({ runId, source: 'business-os', prompt: safeText, response: result.text, usage: result.usage, agentId })
 
   const answer = result.text || '(sin respuesta)'
   for (const chunk of toTelegramChunks(answer)) {
@@ -141,7 +143,7 @@ export function registerTelegramHandlers(bot: Bot): void {
 
   bot.on('message:text', async (ctx) => {
     if (!isAllowed(ctx)) return
-    const text = ctx.message.text
+    const text = redactConnectionSecrets(ctx.message.text)
     scanInjection(text, 'telegram:text')
     const rawChatId = String(ctx.chat.id)
     const pinKey = `tg:${rawChatId}`
@@ -171,22 +173,23 @@ export function registerTelegramHandlers(bot: Bot): void {
     if (!audio) { await ctx.reply('No pude descargar la nota de voz.').catch(() => {}); return }
     const text = await transcribe(audio, 'voice.ogg')
     if (!text) { await ctx.reply('No pude transcribir la nota de voz.').catch(() => {}); return }
-    scanInjection(text, 'telegram:voice')
-    await respond(ctx, chatKeyFor(rawChatId), currentAgentId(rawChatId), text, { withVoice: true })
+    const safeText = redactConnectionSecrets(text)
+    scanInjection(safeText, 'telegram:voice')
+    await respond(ctx, chatKeyFor(rawChatId), currentAgentId(rawChatId), safeText, { withVoice: true })
   })
 
   bot.on('message:photo', async (ctx) => {
     if (!isAllowed(ctx)) return
     const rawChatId = String(ctx.chat.id)
     const photo = ctx.message.photo.at(-1) // mayor resolución
-    const caption = ctx.message.caption ?? 'Describe esta imagen.'
+    const caption = redactConnectionSecrets(ctx.message.caption ?? 'Describe esta imagen.')
     scanInjection(caption, 'telegram:caption')
     const url = photo ? await fileUrl(ctx, photo.file_id) : null
     await ctx.replyWithChatAction('typing').catch(() => {})
     const agentId = currentAgentId(rawChatId)
     const runId = `tg-${Date.now()}`
     await reportStart({ runId, source: 'business-os', prompt: caption, agentId })
-    const result = await runTurn({ chatKey: chatKeyFor(rawChatId), message: caption, imageUrl: url ?? undefined, agentId, onEvent: () => {} })
+    const result = await runTurn({ chatKey: chatKeyFor(rawChatId), message: caption, imageUrl: url ?? undefined, agentId, actionContext: { source: 'agent', actor: { kind: 'channel', channel: 'telegram' } }, onEvent: () => {} })
     await reportEnd({ runId, source: 'business-os', prompt: caption, response: result.text, usage: result.usage, agentId })
     for (const chunk of toTelegramChunks(result.text || '(sin respuesta)')) {
       await ctx.reply(chunk, { parse_mode: 'HTML' }).catch(() => ctx.reply(chunk).catch(() => {}))
@@ -197,14 +200,14 @@ export function registerTelegramHandlers(bot: Bot): void {
     if (!isAllowed(ctx)) return
     const rawChatId = String(ctx.chat.id)
     const doc = ctx.message.document
-    const caption = ctx.message.caption ?? ''
+    const caption = redactConnectionSecrets(ctx.message.caption ?? '')
     if (!config.TELEGRAM_BOT_TOKEN) return
     const file = await ctx.api.getFile(doc.file_id).catch(() => null)
     const buf = file?.file_path ? await downloadTelegramFile(config.TELEGRAM_BOT_TOKEN, file.file_path) : null
     // Solo intentamos texto plano; binarios se ignoran con nota.
     let body = ''
     if (buf && /^text\/|json|csv|markdown/.test(doc.mime_type ?? '')) {
-      body = wrapExternal(buf.toString('utf8').slice(0, 20000), `telegram:doc:${doc.file_name}`)
+      body = wrapExternal(redactConnectionSecrets(buf.toString('utf8').slice(0, 20000)), `telegram:doc:${doc.file_name}`)
     }
     scanInjection(body || caption, 'telegram:document')
     const message = body
