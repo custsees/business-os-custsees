@@ -147,6 +147,7 @@ All server-to-server calls authenticate with `Authorization: Bearer $OPENCLAW_GA
 | Search the whole conversation history | You already have this as a tool: `search_history` (granted to every agent by default) — same endpoint the Command Deck's Recall view uses, `POST /api/deck/recall` — `docs/COMMAND-DECK.md` |
 | Inspect the fleet's own skills/agents/crons/sessions | `GET /api/deck/overview` (owner/admin session only — not a bearer route, this one's for the human via the browser) — `docs/COMMAND-DECK.md` |
 | Check subscription rate-limit cupo / cost-equivalent | `GET /api/deck/usage` (owner/admin session; not a bearer route) — `/deck?view=usage`, `docs/COMMAND-DECK.md`'s "Usage: cupo, not dollars" |
+| Use a connected third-party app (Gmail, Notion, ...) | Nothing to call directly — a granted connection's tools appear in your own toolset as `mcp__<app>__<TOOL>` (e.g. `mcp__gmail__GMAIL_SEND_EMAIL`) once `Capabilities → MCP`'s action modal has both configured the connection and granted it to you. A mutating one (send/delete/change data) always asks for confirmation in chat first, and never runs at all from a cron turn — `PRPs/epics/mcp-app-connections/README.md` |
 
 Sync tasks to the human's phone: add the Todoist label (`TODOIST_SYNC_LABEL`,
 default `business-os`) — only labeled tasks cross. Completing on either side
@@ -527,3 +528,15 @@ Connections are configured and reviewed only at **Capabilities → Integrations
 never ask for it in chat, put it in a Skill/Agent prompt, log it, or return it
 from an API. Agents may invoke an already active Action within its current
 grant; they may not create, connect, test, or activate one for the human.
+
+The same rule extends to **Composio App Connections** (`Capabilities → MCP`,
+`mcp-app-connections` epic decision 9): connecting a third-party app,
+choosing which of its actions are enabled, and granting it to specific
+agents are all owner/admin browser actions involving a real OAuth consent
+screen a human must read. Agents may use an already-granted connection's
+tools within their current grant; they may not create, authorize, configure,
+or grant one to themselves or another agent. The generated Composio session
+URL/headers are exactly as protected as a Connected Action's provider URL —
+never ask for them, log them, or return them from an API; the daemon only
+ever receives them decrypted over the bearer channel it already trusts, in
+memory, never on disk.

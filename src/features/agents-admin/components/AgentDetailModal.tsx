@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Pencil, Loader2, Star, Ban, Bot, Wrench, Zap, Eye, Code, Blocks, Trash2, Search, Tag } from 'lucide-react'
+import { Pencil, Loader2, Star, Ban, Bot, Wrench, Zap, Eye, Code, Blocks, Trash2, Search, Tag, Plug } from 'lucide-react'
 import type { AgentDetail, AgentCapabilities, AgentOption, AgentPatch, MutationOutcome } from '../hooks/useAgentFleet'
 import { blueprintOptionsForMode } from '../hooks/useAgentFleet'
 import { Modal } from '@/shared/components/Modal'
@@ -359,6 +359,23 @@ export function AgentDetailModal({
                 {form.customActionIds.length === 0 ? <span className="text-muted">{t('noConnectedActionsGranted')}</span> : form.customActionIds.map((id) => (
                   <span key={id} className="deck-chip">{capabilities.actions?.find((action) => action.id === id)?.name ?? id}</span>
                 ))}
+              </div>
+            </div>
+
+            <div>
+              <h3 className="deck-card-title mb-1.5 flex items-center gap-1.5">
+                <Plug className="size-3.5 text-primary" /> {t('fieldConnections')}
+              </h3>
+              <p className="mb-1.5 text-[10px] text-muted">{t('connectionsHint')}</p>
+              <div className="flex flex-wrap gap-1">
+                {!agent.composioConnectionIds || agent.composioConnectionIds.length === 0 ? (
+                  <span className="text-muted">{t('noConnectionsGranted')}</span>
+                ) : (
+                  agent.composioConnectionIds.map((slug) => (
+                    <span key={slug} className="deck-chip font-mono text-[10px]">{slug}</span>
+                  ))
+                )}
+                <a href="/capabilities?tab=mcp" className="text-[10px] text-primary hover:underline self-center ml-1">{t('manageConnections')}</a>
               </div>
             </div>
 

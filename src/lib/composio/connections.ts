@@ -32,8 +32,30 @@ export async function getInstallationUserId(supabase: SupabaseClient): Promise<s
   return data.composio_user_id as string
 }
 
+/**
+ * A `pending` row whose state token has expired without Composio's callback
+ * ever landing (tab closed, provider-side hang — e.g. a Slack workspace
+ * gating the install behind admin approval that never came) has no other
+ * path back: the callback route is the only code that ever moves a `pending`
+ * row, so it would otherwise show "Authorizing…" forever. Swept here, on the
+ * read every catalog fetch already does, rather than a cron — cheap
+ * (`state='pending'` is always a handful of rows) and no race with a
+ * legitimate in-flight callback: that route independently rejects an
+ * expired token via the same `state_token_expires_at` column.
+ */
+async function expireStalePendingConnections(supabase: SupabaseClient): Promise<void> {
+  const { error } = await supabase
+    .from('composio_connections')
+    .update({ state: 'expired', last_error_code: 'timed_out', state_token: null, state_token_expires_at: null })
+    .eq('state', 'pending')
+    .lt('state_token_expires_at', new Date().toISOString())
+  if (error) throw error
+}
+
 /** One row per connected/attempted toolkit, keyed by slug — used to join catalog entries with their live state (PRP 01's `GET /api/composio/toolkits`). */
 export async function listConnectionsBySlug(supabase: SupabaseClient): Promise<Map<string, PublicToolkitConnection>> {
+  await expireStalePendingConnections(supabase)
+
   const { data, error } = await supabase
     .from('composio_connections')
     .select('id, display_name, state, is_active, activated_at, last_error_code, allowed_tools')

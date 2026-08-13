@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { Loader2, Puzzle } from 'lucide-react'
@@ -16,6 +17,12 @@ type ModalState = 'confirm' | 'authorizing' | 'awaiting-desktop-browser' | 'erro
  * navigates the tab away entirely — this modal never "completes" there, the
  * return round-trip lands back on the tab fresh. On desktop it stays open,
  * opens the system browser, and polls until the connection lands.
+ *
+ * Portals into document.body (matches ToastProvider's pattern): AppCard
+ * renders this inside its own `.titanium-panel` wrapper, and globals.css's
+ * unlayered `.titanium-panel > *` rule force-sets `position: relative` on
+ * every direct child — without the portal these `fixed inset-0` divs would
+ * render inline in the card instead of as a full-viewport overlay.
  */
 export function ConnectAppModal({ toolkit, onClose, onConnected }: {
   toolkit: PublicToolkit
@@ -54,7 +61,9 @@ export function ConnectAppModal({ toolkit, onClose, onConnected }: {
     // more to do here — the tab is leaving.
   }
 
-  return (
+  if (typeof document === 'undefined') return null
+
+  return createPortal(
     <>
       <div className="fixed inset-0 z-50 bg-black/60" onClick={state === 'authorizing' ? undefined : onClose} />
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
@@ -106,6 +115,7 @@ export function ConnectAppModal({ toolkit, onClose, onConnected }: {
           </div>
         </div>
       </div>
-    </>
+    </>,
+    document.body,
   )
 }

@@ -83,7 +83,7 @@ test('skill.json: category opcional fluye por loadSkill; ausente ⇒ undefined',
 test('deck Connected Actions: only public identity, grants, and safe usage are projected', () => {
   const actions = [{ id: 'send_update', name: 'Send update', description: 'Send a review update', provider: 'slack', inputParams: [] }]
   const agents = [{ id: 'operator', directCustomActionIds: ['send_update'], effectiveCustomActionIds: ['send_update'], skills: ['updates'] }]
-  const skills = new Map([['updates', { name: 'updates', promptFragment: '', tools: ['send_update'] }]])
+  const skills = new Map([['updates', { name: 'updates', promptFragment: '', tools: ['send_update'], connections: [] }]])
   const usage = [{ tool: 'mcp__business-os__send_update', count: 3, lastUsedAt: '2026-08-10T10:00:00Z', byAgent: { operator: 3 } }]
   const result = buildCustomActions(actions, agents, skills, usage)
   assert.deepEqual(result[0], {

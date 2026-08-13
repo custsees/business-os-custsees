@@ -29,6 +29,7 @@ const agentSchema = z.object({
   isActive: z.boolean().optional().default(true),
   tools: z.array(z.string()).optional(),
   customActionIds: z.array(z.string()).nullable().optional(),
+  composioConnectionIds: z.array(z.string()).nullable().optional(),
   skills: z.array(z.string()).optional(),
   canDelegateTo: z.array(z.string()).optional(),
   /** Visual identity for the /chat agent panel (PRP 22) — a short glyph/emoji + a CSS color. Both optional: absent ⇒ the client derives a fallback. */
@@ -70,6 +71,10 @@ export interface AgentProfile {
   resolvedToolIds?: string[]
   resolvedSkillToolIds: string[]
   directCustomActionIds: string[]
+  /** composio_connections ids (slugs) this agent is directly granted (mcp-app-connections decisión 6 — siempre explícito, nunca inferido de `tools: null`). */
+  directComposioConnectionIds: string[]
+  /** Slugs que aportan los skills equipados (decisión 8 — "equipar un skill, obtener sus conexiones"). */
+  resolvedSkillConnectionIds: string[]
 }
 
 /** Agrupa los issues de validación de un intento de carga fallido. */
@@ -115,8 +120,9 @@ function buildProfile(
   const ownPersona = resolveOwnPersona(e, configDir)
   let skillFragment = ''
   let skillTools: string[] = []
+  let skillConnections: string[] = []
   if (e.skills && e.skills.length > 0) {
-    let resolved: { promptFragment: string; tools: string[] }
+    let resolved: { promptFragment: string; tools: string[]; connections: string[] }
     try {
       resolved = resolveSkills(skillsDir, e.skills, remoteSkills)
     } catch (err) {
@@ -125,6 +131,7 @@ function buildProfile(
     }
     skillFragment = resolved.promptFragment
     skillTools = resolved.tools
+    skillConnections = resolved.connections
   }
   const personaFragment = [ownPersona, skillFragment].filter(Boolean).join('\n\n')
   const resolvedToolIds = e.tools === undefined ? undefined : [...new Set([...e.tools, ...skillTools])]
@@ -144,6 +151,8 @@ function buildProfile(
     resolvedToolIds,
     resolvedSkillToolIds: skillTools,
     directCustomActionIds: e.customActionIds ?? [],
+    directComposioConnectionIds: e.composioConnectionIds ?? [],
+    resolvedSkillConnectionIds: skillConnections,
     avatar: e.avatar,
     color: e.color,
   }
@@ -271,5 +280,7 @@ export function synthesizeDefaultAgent(opts: {
     resolvedToolIds: undefined,
     resolvedSkillToolIds: [],
     directCustomActionIds: [],
+    directComposioConnectionIds: [],
+    resolvedSkillConnectionIds: [],
   }
 }

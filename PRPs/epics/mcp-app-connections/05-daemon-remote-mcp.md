@@ -1,7 +1,14 @@
 # PRP 05: Daemon — Remote MCP Registration, Grants, and Reflection
 
 > **Epic:** MCP App Connections (`mcp-app-connections`)
-> **Status:** Not started.
+> **Status:** ✅ Implemented (2026-08-12) — the payoff PRP. A granted agent's
+> remote tools are now genuinely reachable in a live turn, an ungranted
+> agent (including one with an unrestricted internal tool scope) gets
+> nothing, and a mutating remote tool asks in chat or is denied outright on
+> a cron turn. `npm run typecheck` / `test` clean on both app (344 tests)
+> and daemon (197 tests, +11 new). See "Implementation notes" below for the
+> real design questions this PRP's own ground truth left underspecified and
+> how they were resolved.
 > **Dependencies:** PRP 04 (an active connection with a stored MCP URL and
 > per-agent grants).
 > **Branch:** `feat/daemon-remote-mcp`, off `main` after 04 merges. Commit by
@@ -250,3 +257,68 @@ left meaning nothing a third time.
 live Composio server. Substitute by calling `remoteServersForAgent()` and
 `computeEffectiveAllowedTools()` directly and asserting the config they
 build — the same substitution the multi-agent epic used for its guard logic.
+
+## Implementation notes (2026-08-12)
+
+**The 60s TTL's actual purpose, resolved after real back-and-forth.** This
+PRP's own ground truth specifies a "short in-memory TTL (≈60s) plus
+invalidation on `POST /agents/reload`" for the connections fetch — a TTL
+much tighter than `AGENTS_CONFIG_REFRESH_MS` (300s default). Two coherent
+designs fit that sentence: (a) engine.ts calls the TTL-cached fetch directly
+every turn, independent of the registry's own refresh cadence, or (b) the
+registry owns one snapshot refreshed on its usual cadence (matching
+`activeActions`/`activeSkillsMap` exactly), and the 60s TTL is really just
+`composio-connections.ts`'s own internal collapsing of near-simultaneous
+calls. Chosen: **(b)**, because this PRP's own text is explicit that
+`computeEffectiveAllowedTools()` — a registry-cadence function, called once
+per refresh, never per turn — is where the qualified remote tool names get
+appended, "structurally identical to the custom_action_ids mapping." Since
+PRP 04 already fires `POST /agents/reload` on every save, and `reload()`
+here invalidates the connections cache before refreshing, the two
+mechanisms converge: every real change is reflected on the very next turn
+regardless, and the TTL's practical job is just avoiding redundant fetches
+if `refresh()`/`reload()` happen to fire in quick succession. `engine.ts`
+still reads `registry.getComposioConnections()` fresh inside
+`runTurnForAgent()` every turn — satisfying "assembled per turn" — it just
+never re-fetches from the network itself; the app already has that.
+
+**`registry.getComposioConnections()` deliberately shadows the module's own
+bare `getComposioConnections()` import.** `registry.ts` imports the fetch
+function from `composio-connections.ts` aliased to `fetchComposioConnections`
+specifically to avoid this — matching how `custom-actions-config.ts`'s
+`fetchRemoteCustomActions` is already named distinctly from
+`registry.getCustomActions()`. Noted here since the naming symmetry isn't
+obvious from a diff alone.
+
+**Full grant-replace design carried over from PRP 04, not reinvented here.**
+This PRP's own file table only asked for the *read* side
+(`effectiveComposioConnectionIds`, `remoteServersForAgent()`); the *write*
+side (full-replace agent grants on save, not append-only) was already
+decided in PRP 04's own migration. Flagged here only because it's the fact
+that makes `resolveEffectiveComposioConnectionIds`'s "unknown ⇒ dropped"
+behavior actually matter in practice: a revoked grant really does disappear
+from `directComposioConnectionIds` on the very next fetch, not just get
+silently ignored forever.
+
+**`skill.mcpServers[]` (decision 8) is resolved for file-based skills only.**
+`daemon_skills` (the database-backed custom-skill table) has no equivalent
+column, and `remoteSkillSchema` doesn't expose one — a real, checked scope
+boundary (grepped the migrations directory before writing any code), not an
+oversight. The field is genuinely read and aggregated for shipped
+`skill.json` skills; a custom skill's `connections` is always `[]` today.
+Extending custom skills to declare this would need its own migration + a
+picker in the custom-skill editor — out of scope here, not silently
+half-done.
+
+**No `agent_not_found` check in the connections resolver**, matching PRP 04's
+own choice to mirror the simpler `activate_daemon_custom_action` rather than
+the bundle version. `resolveEffectiveComposioConnectionIds` only drops
+unknown *connection* slugs; an agent id that no longer exists is not this
+resolver's problem (grants live on the agent row itself, so a deleted agent
+simply stops being enrolled at all).
+
+**`makeCanUseTool` exported for the first time**, specifically so
+`engine-remote-permission.test.ts` could exercise the real handler (per this
+PRP's own verification-plan instruction: "exercised against the real
+handler rather than a mock") instead of re-implementing its logic in a
+test-only shim. No other behavior change from the export itself.

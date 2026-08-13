@@ -154,6 +154,7 @@ test('parseFetchedFleet: resuelven skills pasados en remoteSkills map', () => {
         category: 'test',
         promptFragment: 'Prompt de skill en base de datos',
         tools: ['custom_db_tool'],
+        connections: [],
       },
     ],
   ])
@@ -167,7 +168,7 @@ test('parseFetchedFleet: resuelven skills pasados en remoteSkills map', () => {
 
 test('parseFetchedFleet retains direct and Skill-derived Connected Action ids as separate axes', () => {
   const remoteSkills = new Map<string, Skill>([
-    ['action-skill', { name: 'Action Skill', promptFragment: '', tools: ['send_update'] }],
+    ['action-skill', { name: 'Action Skill', promptFragment: '', tools: ['send_update'], connections: [] }],
   ])
   const [agent] = parseFetchedFleet([
     { id: 'a', name: 'A', default: true, persona: 'Eres A.', tools: undefined, skills: ['action-skill'], customActionIds: ['send_update', 'other_action'] },
