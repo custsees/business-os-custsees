@@ -311,6 +311,8 @@
     "mcp": {
       "connectedActionNote": "Connected Actions are application-managed outbound outcomes inside this installation's internal capability server, not external MCP servers.",
       "internalNote": "This installation does run an internal MCP server ({name}, {count} tools) — that's how the agent operates the board, calendar and finances.",
+      "directConnectionsHeading": "Direct connection (no OAuth)",
+      "catalogHeading": "App catalog (via Composio)",
       "unconfiguredTitle": "Connect other apps",
       "unconfiguredBody": "Connecting to Gmail, Slack, Notion, and other apps needs a Composio API key this installation doesn't have yet.",
       "goToCredentials": "Go to Credentials",
@@ -372,6 +374,39 @@
         "errorStateMismatch": "That connection attempt expired. Try connecting again.",
         "errorAccessDenied": "Authorization was denied or cancelled.",
         "errorGeneric": "Couldn't complete the connection. Try again."
+      },
+      "dapta": {
+        "name": "Dapta",
+        "description": "Voice and text agents, Flow Studio automations, and WhatsApp — one workspace key, no OAuth.",
+        "stateConnected": "Connected",
+        "stateFailed": "Connection failed",
+        "configuredHint": "{count, plural, one {# tool enabled} other {# tools enabled}}",
+        "connect": "Connect",
+        "rotateKey": "Rotate key",
+        "disconnect": "Disconnect",
+        "cancel": "Cancel",
+        "confirmDisconnect": "Disconnect Dapta? Your agents lose access immediately. The key stays active in Dapta until you revoke it there.",
+        "disconnectedToast": "Dapta disconnected.",
+        "disconnectFailed": "Couldn't disconnect. Try again.",
+        "modal": {
+          "connectTitle": "Connect Dapta",
+          "rotateTitle": "Rotate Dapta's key",
+          "connectExplanation": "Paste your Dapta workspace API key. We verify it against your real workspace before saving anything.",
+          "rotateExplanation": "Paste the new key. We test it first — if it fails, your current key keeps working unchanged.",
+          "keyLabel": "Dapta API key",
+          "keyPlaceholder": "Paste your key here",
+          "mintKeyLink": "Don't have a key? Mint one in Dapta",
+          "shownOnceHint": "Dapta allows only one active key per workspace and shows it once when minted — keep it somewhere safe.",
+          "cancel": "Cancel",
+          "submit": "Connect",
+          "connecting": "Connecting…",
+          "checkingWorkspace": "Checking workspace…",
+          "errorInvalidKey": "That key is invalid or was revoked in Dapta.",
+          "errorUnavailable": "Couldn't reach Dapta. Try again in a moment.",
+          "errorProtocolMismatch": "Dapta responded unexpectedly. Try again or contact support.",
+          "errorRateLimited": "Too many attempts. Wait a moment before trying again.",
+          "errorGeneric": "Couldn't complete the connection. Try again."
+        }
       }
     },
     "credentials": {

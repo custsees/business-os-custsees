@@ -311,6 +311,8 @@
     "mcp": {
       "connectedActionNote": "Las Acciones conectadas son resultados salientes administrados por la app dentro del servidor interno de capacidades, no servidores MCP externos.",
       "internalNote": "Esta instalación sí corre un servidor MCP interno ({name}, {count} herramientas) — así es como el agente opera el tablero, el calendario y las finanzas.",
+      "directConnectionsHeading": "Conexión directa (sin OAuth)",
+      "catalogHeading": "Catálogo de apps (vía Composio)",
       "unconfiguredTitle": "Conecta otras apps",
       "unconfiguredBody": "Conectar Gmail, Slack, Notion y otras apps necesita una llave de Composio que esta instalación todavía no tiene.",
       "goToCredentials": "Ir a Credenciales",
@@ -372,6 +374,39 @@
         "errorStateMismatch": "Ese intento de conexión expiró. Intenta conectar de nuevo.",
         "errorAccessDenied": "La autorización fue rechazada o cancelada.",
         "errorGeneric": "No se pudo completar la conexión. Intenta de nuevo."
+      },
+      "dapta": {
+        "name": "Dapta",
+        "description": "Agentes de voz y texto, automatizaciones de Flow Studio y WhatsApp — una sola llave de workspace, sin OAuth.",
+        "stateConnected": "Conectado",
+        "stateFailed": "Conexión fallida",
+        "configuredHint": "{count, plural, one {# herramienta habilitada} other {# herramientas habilitadas}}",
+        "connect": "Conectar",
+        "rotateKey": "Rotar llave",
+        "disconnect": "Desconectar",
+        "cancel": "Cancelar",
+        "confirmDisconnect": "¿Desconectar Dapta? Tus agentes pierden acceso de inmediato. La llave sigue activa en Dapta hasta que la revoques ahí.",
+        "disconnectedToast": "Dapta desconectado.",
+        "disconnectFailed": "No se pudo desconectar. Intenta de nuevo.",
+        "modal": {
+          "connectTitle": "Conectar Dapta",
+          "rotateTitle": "Rotar la llave de Dapta",
+          "connectExplanation": "Pega la llave de API de tu workspace de Dapta. La verificamos contra tu workspace real antes de guardar nada.",
+          "rotateExplanation": "Pega la nueva llave. La probamos primero — si falla, tu llave actual sigue funcionando sin cambios.",
+          "keyLabel": "Llave de API de Dapta",
+          "keyPlaceholder": "Pega tu llave aquí",
+          "mintKeyLink": "¿No tienes una llave? Genera una en Dapta",
+          "shownOnceHint": "Dapta solo permite una llave activa por workspace y la muestra una sola vez al generarla — guárdala en un lugar seguro.",
+          "cancel": "Cancelar",
+          "submit": "Conectar",
+          "connecting": "Conectando…",
+          "checkingWorkspace": "Verificando workspace…",
+          "errorInvalidKey": "Esa llave no es válida o fue revocada en Dapta.",
+          "errorUnavailable": "No se pudo alcanzar Dapta. Intenta de nuevo en un momento.",
+          "errorProtocolMismatch": "Dapta respondió de forma inesperada. Intenta de nuevo o contacta soporte.",
+          "errorRateLimited": "Demasiados intentos. Espera un momento antes de volver a intentar.",
+          "errorGeneric": "No se pudo completar la conexión. Intenta de nuevo."
+        }
       }
     },
     "credentials": {

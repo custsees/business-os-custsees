@@ -10,6 +10,7 @@ import { useToast } from '@/shared/components/toast'
 import { useCapabilitiesParams } from '@/features/capabilities/hooks/useCapabilitiesParams'
 import { useMcpCatalog } from '../hooks/useMcpCatalog'
 import { AppCard } from './AppCard'
+import { DaptaCard } from './DaptaCard'
 
 const CONNECT_ERROR_I18N_KEY = {
   forbidden: 'errorForbidden',
@@ -21,6 +22,13 @@ const CONNECT_ERROR_I18N_KEY = {
 /**
  * The searchable, category-filtered app grid (PRP 02). Real but inert: every
  * app shows its true state, nothing is connectable yet — that's PRP 03.
+ *
+ * Dapta's card (dapta-mcp-integration PRP 02) always renders, independent of
+ * Composio's configured/loading/error state — decision 3: "the Dapta card
+ * remains visible even when Composio is not configured." It is deliberately
+ * NOT one of `toolkits` (Composio's catalog-entry shape doesn't fit a
+ * single-workspace, direct-key connection) and fetches its own state
+ * through its own route.
  */
 export function AppCatalogGrid() {
   const t = useTranslations('capabilities.mcp')
@@ -71,17 +79,16 @@ export function AppCatalogGrid() {
     })
   }, [toolkits, q, cat])
 
+  let composioSection: React.ReactNode
   if (loading) {
-    return (
+    composioSection = (
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {[0, 1, 2, 3].map((i) => <div key={i} className="deck-card deck-skeleton h-[120px]" />)}
+        {[0, 1, 2].map((i) => <div key={i} className="deck-card deck-skeleton h-[120px]" />)}
       </div>
     )
-  }
-
-  if (!configured) {
-    return (
-      <div className="deck-fade-in flex h-full min-h-[300px] items-center justify-center">
+  } else if (!configured) {
+    composioSection = (
+      <div className="deck-fade-in flex min-h-[240px] items-center justify-center">
         <div className="deck-card flex max-w-md flex-col items-center gap-3 px-8 py-10 text-center">
           <Construction className="size-8 text-primary" aria-hidden="true" />
           <h2 className="text-sm font-semibold">{t('unconfiguredTitle')}</h2>
@@ -96,10 +103,8 @@ export function AppCatalogGrid() {
         </div>
       </div>
     )
-  }
-
-  if (error) {
-    return (
+  } else if (error) {
+    composioSection = (
       <div className="deck-fade-in flex min-h-[240px] items-center justify-center">
         <div className="deck-card flex max-w-md flex-col items-center gap-3 px-8 py-10 text-center">
           <AlertTriangle className="size-7 text-warning" aria-hidden="true" />
@@ -114,38 +119,53 @@ export function AppCatalogGrid() {
         </div>
       </div>
     )
+  } else {
+    composioSection = (
+      <div className="space-y-3">
+        <CatalogToolbar
+          search={q}
+          onSearch={(v) => setParams({ mq: v || null })}
+          count={filtered.length}
+          groups={categories.length > 0 ? [
+            {
+              id: 'mcat',
+              options: categories.map((c) => ({ id: c, label: c })),
+              value: cat,
+              onChange: (v) => setParams({ mcat: v }),
+            },
+          ] : []}
+        />
+        {filtered.length === 0 ? (
+          <EmptyCatalog message={tLib('noResults')} />
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {filtered.map((toolkit) => (
+              <AppCard
+                key={toolkit.slug}
+                toolkit={toolkit}
+                onChanged={refresh}
+                autoOpenActions={toolkit.slug === autoOpenActionsSlug}
+                onAutoOpenHandled={() => setAutoOpenActionsSlug(null)}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    )
   }
 
   return (
-    <div className="space-y-3">
-      <CatalogToolbar
-        search={q}
-        onSearch={(v) => setParams({ mq: v || null })}
-        count={filtered.length}
-        groups={categories.length > 0 ? [
-          {
-            id: 'mcat',
-            options: categories.map((c) => ({ id: c, label: c })),
-            value: cat,
-            onChange: (v) => setParams({ mcat: v }),
-          },
-        ] : []}
-      />
-      {filtered.length === 0 ? (
-        <EmptyCatalog message={tLib('noResults')} />
-      ) : (
+    <div className="space-y-5">
+      <div className="space-y-1.5">
+        <p className="text-[11px] font-medium text-muted uppercase tracking-wide">{t('directConnectionsHeading')}</p>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((toolkit) => (
-            <AppCard
-              key={toolkit.slug}
-              toolkit={toolkit}
-              onChanged={refresh}
-              autoOpenActions={toolkit.slug === autoOpenActionsSlug}
-              onAutoOpenHandled={() => setAutoOpenActionsSlug(null)}
-            />
-          ))}
+          <DaptaCard />
         </div>
-      )}
+      </div>
+      <div className="space-y-1.5">
+        <p className="text-[11px] font-medium text-muted uppercase tracking-wide">{t('catalogHeading')}</p>
+        {composioSection}
+      </div>
     </div>
   )
 }

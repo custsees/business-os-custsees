@@ -1,7 +1,17 @@
 # PRP 02: Dapta Direct-Key Connection
 
 > **Epic:** Dapta MCP Integration (`dapta-mcp-integration`)
-> **Status:** Not started.
+> **Status:** Implemented 2026-08-13. Full app test suite (365, +14 new),
+> daemon suite (197, unaffected), typecheck, i18n lint, and build all pass.
+> The new `revoke_mcp_connection` RPC is applied to and verified against the
+> live installation directly (called with a nonexistent slug, confirmed it
+> answers `connection_not_found`). The adapter's validation logic is verified
+> against a real in-process mock MCP server (SDK `Server` +
+> `InMemoryTransport`, not a hand-rolled protocol mock) reproducing Dapta's
+> documented HTTP-200/`isError:false`/embedded-error contract. **Not
+> verified: a real Dapta workspace key** — no key is available in this
+> environment; that live proof remains PRP 05's blocking acceptance item per
+> this PRP's own "Cannot verify here" section.
 > **Dependencies:** PRP 01.
 > **Branch:** `feat/dapta-mcp-connection`, off `main` after PRP 01 merges.
 

@@ -195,9 +195,29 @@ registered provider, not only Composio, behind a small adapter interface
 (`src/lib/mcp-connections/provider.ts`). This tab's *behavior* is unchanged
 — Composio's OAuth-specific routes still live under `/api/composio/**` and
 the catalog still reads/renders identically — the data model just no longer
-requires the catalog to be Composio-only. Dapta (a direct-API-key provider,
-no OAuth redirect) is the epic's first second provider, landing PRP by PRP
-after this core.
+requires the catalog to be Composio-only.
+
+**Dapta is connectable** (`dapta-mcp-integration` epic PRP 02): a card that
+always renders in this tab, independent of whether `COMPOSIO_API_KEY` is
+set — Dapta is a direct-API-key provider (paste a workspace key, no OAuth
+redirect) rather than one more entry in Composio's catalog. `+ Connect`
+opens an in-app modal (never a redirect — there is nothing to redirect to)
+that runs the real validation sequence against `https://mcp.dapta.ai/mcp`
+before saving anything: `initialize`, `tools/list`, and a cheap
+workspace-scoped read (`list_agents`) whose response is inspected for an
+embedded JSON error, because Dapta's live server currently answers
+`initialize`/`tools/list` successfully even for a missing or invalid key —
+only the workspace read is a real credential test. A successful connect
+encrypts the fixed endpoint and the key as a header (same AES-256-GCM
+envelope Composio's session uses) and stores the row `connected`/inactive;
+`Rotate key` re-runs the same validation on a new key before atomically
+swapping the envelope, leaving the old one untouched on failure; `Disconnect`
+means *remove from Business OS*, not revoke at Dapta — the card says so, and
+strips the connection from every agent's grants in one transaction, but the
+workspace key itself may remain active in Dapta until revoked there
+directly. **No Dapta tool is granted to an agent yet** — PRP 03 adds the
+capability-pack/tool-policy selection PRP 04 (Composio) already has an
+equivalent of.
 
 **"Persist it immediately on open" (PRP 04's own design language) is scoped
 to the action defaults, not to activation.** A never-configured connection's

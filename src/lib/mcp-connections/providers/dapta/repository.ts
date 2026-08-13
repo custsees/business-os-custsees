@@ -1,0 +1,119 @@
+import 'server-only'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { EncryptedEnvelope } from '../../types'
+import { DAPTA_PROVIDER_CONNECTION_KEY, DAPTA_PROVIDER_ID, DAPTA_SERVER_NAME } from './constants'
+import type { DaptaProviderMetadata, DaptaSafeConnection } from './types'
+
+const DAPTA_SLUG = 'dapta'
+const DAPTA_DISPLAY_NAME = 'Dapta'
+
+interface DaptaRow {
+  id: string
+  state: DaptaSafeConnection['state']
+  is_active: boolean
+  allowed_tools: string[] | null
+  last_error_code: string | null
+  mcp_url_ciphertext: string | null
+  provider_metadata: Partial<DaptaProviderMetadata> | null
+}
+
+/** Null when no Dapta connection has ever been attempted — a legitimate, common state, not an error. */
+export async function getDaptaSafeConnection(supabase: SupabaseClient): Promise<DaptaSafeConnection | null> {
+  const { data, error } = await supabase
+    .from('mcp_connections')
+    .select('id, state, is_active, allowed_tools, last_error_code, mcp_url_ciphertext, provider_metadata')
+    .eq('id', DAPTA_SLUG)
+    .maybeSingle()
+  if (error) throw error
+  if (!data) return null
+  const row = data as DaptaRow
+
+  const { count } = await supabase
+    .from('agent_fleet_config')
+    .select('id', { count: 'exact', head: true })
+    .contains('mcp_connection_ids', [DAPTA_SLUG])
+
+  return {
+    id: 'dapta',
+    provider: 'dapta',
+    state: row.state,
+    isActive: row.is_active,
+    endpointConfigured: Boolean(row.mcp_url_ciphertext),
+    enabledToolCount: row.allowed_tools?.length ?? 0,
+    grantedAgentCount: count ?? 0,
+    serverVersion: row.provider_metadata?.serverVersion ?? null,
+    lastValidatedAt: row.provider_metadata?.lastValidatedAt ?? null,
+    lastErrorCode: row.last_error_code,
+  }
+}
+
+/** First connect or a fresh reconnect after a prior failure/revoke — always lands `connected`/inactive; PRP 03's tool-and-grant step is what flips `is_active`. */
+export async function upsertDaptaConnection(supabase: SupabaseClient, params: {
+  mcpUrlEnvelope: EncryptedEnvelope
+  mcpHeadersEnvelope: EncryptedEnvelope
+  providerMetadata: DaptaProviderMetadata
+}): Promise<void> {
+  const { error } = await supabase.from('mcp_connections').upsert({
+    id: DAPTA_SLUG,
+    display_name: DAPTA_DISPLAY_NAME,
+    provider: DAPTA_PROVIDER_ID,
+    provider_connection_key: DAPTA_PROVIDER_CONNECTION_KEY,
+    server_name: DAPTA_SERVER_NAME,
+    state: 'connected',
+    is_active: false,
+    last_error_code: null,
+    mcp_url_ciphertext: params.mcpUrlEnvelope.ciphertext,
+    mcp_url_iv: params.mcpUrlEnvelope.iv,
+    mcp_url_tag: params.mcpUrlEnvelope.tag,
+    mcp_headers_ciphertext: params.mcpHeadersEnvelope.ciphertext,
+    mcp_headers_iv: params.mcpHeadersEnvelope.iv,
+    mcp_headers_tag: params.mcpHeadersEnvelope.tag,
+    secret_key_version: params.mcpUrlEnvelope.keyVersion,
+    provider_metadata: params.providerMetadata,
+  }, { onConflict: 'id' })
+  if (error) throw error
+}
+
+/** Test-before-swap rotation (PRP 02): caller has already validated the new key before this is called — this only ever replaces an envelope with one already proven to work. */
+export async function rotateDaptaCredential(supabase: SupabaseClient, params: {
+  mcpUrlEnvelope: EncryptedEnvelope
+  mcpHeadersEnvelope: EncryptedEnvelope
+  providerMetadata: DaptaProviderMetadata
+}): Promise<{ notFound: boolean }> {
+  const { data: current, error: readError } = await supabase
+    .from('mcp_connections')
+    .select('definition_version')
+    .eq('id', DAPTA_SLUG)
+    .maybeSingle()
+  if (readError) throw readError
+  if (!current) return { notFound: true }
+
+  const { error } = await supabase
+    .from('mcp_connections')
+    .update({
+      state: 'connected',
+      last_error_code: null,
+      mcp_url_ciphertext: params.mcpUrlEnvelope.ciphertext,
+      mcp_url_iv: params.mcpUrlEnvelope.iv,
+      mcp_url_tag: params.mcpUrlEnvelope.tag,
+      mcp_headers_ciphertext: params.mcpHeadersEnvelope.ciphertext,
+      mcp_headers_iv: params.mcpHeadersEnvelope.iv,
+      mcp_headers_tag: params.mcpHeadersEnvelope.tag,
+      secret_key_version: params.mcpUrlEnvelope.keyVersion,
+      provider_metadata: params.providerMetadata,
+      definition_version: (current.definition_version as number) + 1,
+    })
+    .eq('id', DAPTA_SLUG)
+  if (error) throw error
+  return { notFound: false }
+}
+
+/** Wraps revoke_mcp_connection(text) — clears the local credential and every agent's grant in one transaction. Does not, and cannot, revoke the key at Dapta itself (decision 15). */
+export async function revokeDaptaConnection(supabase: SupabaseClient): Promise<{ notFound: boolean }> {
+  const { error } = await supabase.rpc('revoke_mcp_connection', { p_slug: DAPTA_SLUG })
+  if (error) {
+    if (error.message.includes('connection_not_found')) return { notFound: true }
+    throw error
+  }
+  return { notFound: false }
+}

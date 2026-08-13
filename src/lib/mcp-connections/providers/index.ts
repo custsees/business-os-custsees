@@ -7,3 +7,4 @@ import 'server-only'
  * else needs to change to make it visible to the generic catalog/registry.
  */
 import './composio'
+import './dapta'
