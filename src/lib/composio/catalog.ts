@@ -21,7 +21,6 @@ const CATALOG_TTL_MS = 60_000
 interface CatalogCacheEntry {
   fetchedAt: number
   toolkits: Map<string, PublicToolkit>
-  categories: string[]
 }
 
 let cache: CatalogCacheEntry | null = null
@@ -40,32 +39,25 @@ function toPublicToolkit(raw: ToolkitRetrieveResponse): PublicToolkit {
 async function fetchCatalog(): Promise<CatalogCacheEntry> {
   const composio = getComposioClient()
 
-  const [toolkitResults, categoriesResponse] = await Promise.all([
-    Promise.all(
-      CURATED_TOOLKITS.map(async (entry) => {
-        try {
-          const toolkit = await composio.toolkits.get(entry.slug)
-          return toPublicToolkit(toolkit)
-        } catch {
-          // A curated slug that 404s (renamed/removed on Composio's side)
-          // is dropped from the grid rather than crashing the whole catalog.
-          return null
-        }
-      }),
-    ),
-    composio.toolkits.listCategories().catch(() => ({ items: [] as { id: string; name: string }[] })),
-  ])
+  const toolkitResults = await Promise.all(
+    CURATED_TOOLKITS.map(async (entry) => {
+      try {
+        const toolkit = await composio.toolkits.get(entry.slug)
+        return toPublicToolkit(toolkit)
+      } catch {
+        // A curated slug that 404s (renamed/removed on Composio's side)
+        // is dropped from the grid rather than crashing the whole catalog.
+        return null
+      }
+    }),
+  )
 
   const toolkits = new Map<string, PublicToolkit>()
   for (const t of toolkitResults) {
     if (t) toolkits.set(t.slug, t)
   }
 
-  return {
-    fetchedAt: Date.now(),
-    toolkits,
-    categories: categoriesResponse.items.map((c) => c.id),
-  }
+  return { fetchedAt: Date.now(), toolkits }
 }
 
 async function getCachedCatalog(): Promise<CatalogCacheEntry> {
@@ -80,9 +72,14 @@ export async function listToolkits(installationMode: 'business' | 'family' | nul
     return { configured: false, categories: [], toolkits: [] }
   }
 
-  const { toolkits, categories } = await getCachedCatalog()
+  const { toolkits } = await getCachedCatalog()
   const allowedSlugs = new Set(curatedSlugsForMode(installationMode))
   const filtered = [...toolkits.values()].filter((t) => allowedSlugs.has(t.slug))
+
+  // Category filter chips must reflect only the curated apps actually shown,
+  // not Composio's ~1000-toolkit-wide taxonomy (hundreds of categories like
+  // "field-service-management" that none of our 20 curated apps belong to).
+  const categories = [...new Set(filtered.flatMap((t) => t.categories))].sort()
 
   return { configured: true, categories, toolkits: filtered }
 }
