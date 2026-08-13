@@ -28,22 +28,26 @@ The key encrypts that installation's fixed Connection destinations, while the
 daemon cache remains public-metadata-only. Losing it requires each Connection
 to be entered again, so treat backup/restore as part of installation handoff.
 
-### App Connections (Composio) isolation
+### App Connections (MCP providers) isolation
 
-Same custody rules, one more key: `COMPOSIO_API_KEY`, per-installation,
-never shared between customers, never committed. It powers Capabilities →
-MCP's app catalog (Gmail, Slack, Notion, and the rest of the curated
-shortlist — `PRPs/epics/mcp-app-connections/`). Unlike
-`CUSTOM_ACTIONS_ENCRYPTION_KEY`, this key is a real credential against a
-third-party vendor, not just an encryption key for data this app already
+Same custody rules, one more key per provider: `COMPOSIO_API_KEY` today,
+each per-installation, never shared between customers, never committed.
+Composio powers Capabilities → MCP's app catalog (Gmail, Slack, Notion, and
+the rest of the curated shortlist — `PRPs/epics/mcp-app-connections/`); a
+second provider (Dapta — `PRPs/epics/dapta-mcp-integration/`) follows the
+identical custody pattern with its own key, once connected. Unlike
+`CUSTOM_ACTIONS_ENCRYPTION_KEY`, a provider key is a real credential against
+a third-party vendor, not just an encryption key for data this app already
 owns — treat it accordingly in whatever secrets manager the deployment
-uses. An absent key disables that tab's catalog outright (an honest empty
-state, never a fake list of connectable apps); losing it after connections
-exist breaks the fleet's access to those apps until a new key is issued and
-each connection is re-authorized. The daemon holds **no Composio credential
-of its own** — only the app talks to Composio, and the daemon receives
-already-resolved, encrypted-at-rest session endpoints over the existing
-bearer-token app↔daemon channel.
+uses. An absent key disables that provider's card outright (an honest empty
+state, never a fake list of connectable apps) without affecting any other
+provider's card; losing it after connections exist breaks the fleet's
+access to those apps until a new key is issued and each connection is
+re-authorized/re-entered. The daemon holds **no provider credential of its
+own for any provider** — only the app talks to Composio/Dapta/etc, and the
+daemon receives already-resolved, encrypted-at-rest connection endpoints
+over the existing bearer-token app↔daemon channel
+(`GET /api/openclaw/mcp-connections`).
 
 **Agent fleet (PRP 13): now Supabase, not a file.** The primary way to declare
 a fleet is Capabilities → Agents → "+ Nuevo agente" in the running app, or any
