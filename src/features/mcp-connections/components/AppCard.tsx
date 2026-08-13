@@ -1,18 +1,39 @@
 'use client'
 
+import { useState } from 'react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { AlertTriangle, Check, Loader2, Puzzle } from 'lucide-react'
+import { useToast } from '@/shared/components/toast'
 import type { PublicToolkit } from '../types'
+import { useComposioConnection } from '../hooks/useComposioConnection'
+import { ConnectAppModal } from './ConnectAppModal'
 
-/**
- * One app in the catalog grid (PRP 02). No `+ Connect` button yet — PRP 03
- * adds it once clicking it does something, per this repo's own rule that a
- * card with an action button must do something today.
- */
-export function AppCard({ toolkit }: { toolkit: PublicToolkit }) {
+/** States that offer `+ Connect` — never `connected` or `pending` (PRP 03). */
+const CONNECTABLE_STATES = new Set(['failed', 'expired', 'revoked'])
+
+/** One app in the catalog grid. `+ Connect` (state null/failed/expired/revoked) or `Disconnect` (state connected) — never both, never for `pending`. */
+export function AppCard({ toolkit, onChanged }: { toolkit: PublicToolkit; onChanged: () => void }) {
   const t = useTranslations('capabilities.mcp')
+  const { disconnect, pending: disconnecting } = useComposioConnection()
+  const toast = useToast()
   const connection = toolkit.connection
+  const [showConnectModal, setShowConnectModal] = useState(false)
+  const [confirmingDisconnect, setConfirmingDisconnect] = useState(false)
+
+  const handleDisconnect = async () => {
+    const ok = await disconnect(toolkit.slug)
+    setConfirmingDisconnect(false)
+    if (ok) {
+      toast.success(t('disconnectedToast', { name: toolkit.name }))
+      onChanged()
+    } else {
+      toast.error(t('disconnectFailed'))
+    }
+  }
+
+  const canConnect = !connection || CONNECTABLE_STATES.has(connection.state)
+  const canDisconnect = connection?.state === 'connected'
 
   return (
     <div className="titanium-panel rounded-2xl p-4 space-y-2">
@@ -25,7 +46,7 @@ export function AppCard({ toolkit }: { toolkit: PublicToolkit }) {
           )}
         </span>
         <h3 className="text-sm font-semibold text-foreground/85 truncate flex-1 min-w-0">{toolkit.name}</h3>
-        <ConnectionBadge connection={connection} />
+        <ConnectionBadge connection={connection} onRetry={onChanged} />
       </div>
       {toolkit.description && <p className="text-xs text-muted line-clamp-2">{toolkit.description}</p>}
       {toolkit.categories.length > 0 && (
@@ -38,20 +59,77 @@ export function AppCard({ toolkit }: { toolkit: PublicToolkit }) {
       {connection?.isActive && (
         <p className="text-[11px] text-muted">{t('enabledActionsCount', { count: connection.enabledActionCount })}</p>
       )}
+
+      {canConnect && (
+        <button
+          type="button"
+          onClick={() => setShowConnectModal(true)}
+          className="w-full px-3 py-1.5 rounded-lg text-xs font-medium bg-violet-500/90 hover:bg-violet-500 text-foreground transition-colors"
+        >
+          {t('connect')}
+        </button>
+      )}
+
+      {canDisconnect && !confirmingDisconnect && (
+        <button
+          type="button"
+          onClick={() => setConfirmingDisconnect(true)}
+          className="w-full px-3 py-1.5 rounded-lg text-xs font-medium bg-card-hover text-muted border border-border hover:bg-red-400/[0.08] hover:text-red-400/70 hover:border-red-400/20 transition-colors"
+        >
+          {t('disconnect')}
+        </button>
+      )}
+
+      {confirmingDisconnect && (
+        <div role="alertdialog" aria-label={t('confirmDisconnect', { name: toolkit.name })} className="flex flex-wrap items-center gap-2 rounded-md border border-red-400/20 bg-red-400/5 p-2 text-[11px] text-foreground/80">
+          <p className="min-w-32 flex-1">{t('confirmDisconnect', { name: toolkit.name })}</p>
+          <button
+            type="button"
+            onClick={() => setConfirmingDisconnect(false)}
+            className="px-2 py-1 rounded text-[11px] text-muted hover:text-foreground/80"
+          >
+            {t('cancel')}
+          </button>
+          <button
+            type="button"
+            onClick={handleDisconnect}
+            disabled={disconnecting}
+            className="px-2 py-1 rounded text-[11px] font-medium bg-red-400/15 text-red-400/90 hover:bg-red-400/25 disabled:opacity-50"
+          >
+            {disconnecting ? <Loader2 size={11} className="animate-spin inline" /> : t('disconnect')}
+          </button>
+        </div>
+      )}
+
+      {showConnectModal && (
+        <ConnectAppModal
+          toolkit={toolkit}
+          onClose={() => setShowConnectModal(false)}
+          onConnected={() => {
+            setShowConnectModal(false)
+            onChanged()
+          }}
+        />
+      )}
     </div>
   )
 }
 
-function ConnectionBadge({ connection }: { connection: PublicToolkit['connection'] }) {
+function ConnectionBadge({ connection, onRetry }: { connection: PublicToolkit['connection']; onRetry: () => void }) {
   const t = useTranslations('capabilities.mcp')
   if (!connection) return null
 
   switch (connection.state) {
     case 'pending':
       return (
-        <span className="deck-chip shrink-0">
+        <button
+          type="button"
+          onClick={onRetry}
+          className="deck-chip shrink-0 hover:border-border-accent transition-colors"
+          title={t('retryPendingHint')}
+        >
           <Loader2 size={11} className="animate-spin" /> {t('statePending')}
-        </span>
+        </button>
       )
     case 'connected':
       return connection.isActive ? (

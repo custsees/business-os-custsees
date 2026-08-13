@@ -1,3 +1,5 @@
 export { AppCatalogGrid } from './components/AppCatalogGrid'
 export { AppCard } from './components/AppCard'
+export { ConnectAppModal } from './components/ConnectAppModal'
 export { useComposioCatalog } from './hooks/useComposioCatalog'
+export { useComposioConnection } from './hooks/useComposioConnection'
