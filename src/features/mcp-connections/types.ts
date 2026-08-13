@@ -9,4 +9,5 @@ export type {
   PublicToolkit,
   PublicToolkitConnection,
   PublicToolkitTool,
+  SafeComposioConnection,
 } from '@/lib/composio/types'

@@ -26,7 +26,7 @@ components into one address instead of three.
 | **Integrations** | Channel/app integrations — Google Calendar, Web Push, Local Events, Telegram, Todoist, Connected Actions | Real, full CRUD |
 | **Skills** | Catalog of shipped and custom skills, create/edit custom skills, grant tools, and edit prompt guidance | Real, full CRUD |
 | **Agents** | Your fleet — create/edit/disable, persona, model, effort, skills-first access, advanced direct capabilities, delegation | Real, full CRUD |
-| **MCP** | The internal `business-os` server, plus a curated catalog of third-party apps (Gmail, Slack, Notion, ...) via Composio — browse/search/filter and connect/disconnect today; choosing enabled actions and granting agents is `mcp-app-connections` epic PRP 04 | Real catalog + connect flow, action grants in progress |
+| **MCP** | The internal `business-os` server, plus a curated catalog of third-party apps (Gmail, Slack, Notion, ...) via Composio — browse/search/filter, connect/disconnect, and choose enabled actions + granted agents | Real catalog, connect flow, and action/grant modal; agents actually calling a connected app is `mcp-app-connections` epic PRP 05 |
 | **Automations** | Every cron job — create/edit/pause/resume/run-now | Real, full CRUD |
 | **Credentials** | Every env var that turns a feature on, and whether it's set — never the value | Real, read-only |
 
@@ -145,19 +145,37 @@ revokes it. On the desktop build, authorizing opens the system browser
 rather than an in-app webview (the Tauri build has no browser session), and
 the modal polls until the connection lands.
 
-**Connecting an app does not yet grant it to any agent.** That distinction
-is deliberate (epic decision, PRP 03's own design): connecting an account
-and deciding which of its actions the fleet may use, and which agents get
-it, are two separate steps. **Choosing enabled actions and granting agents
-is PRP 04**; **agents actually calling a connected app is PRP 05** — until
-those land, a connected app sits there configured but unused by the fleet.
-See the epic README's "Correction (2026-08-12)" for why the underlying
-Composio integration is built on Sessions rather than the deprecated
-`composio.mcp.*` API the epic was originally scoped against, and note that
-`connectedAccounts.link()`'s callback contract only ever carries
+**Connecting an app does not yet grant it to any agent** — that first
+required a deliberate second step (epic decision, PRP 03's own design):
+connecting an account and deciding which of its actions the fleet may use,
+and which agents get it, are two separate steps. **As of PRP 04**, that
+second step is real: a successful connect opens an action-selection modal
+(also reachable later from a connected card's `Manage actions`) with the
+app's individual actions as toggles — read-shaped actions on by default,
+anything that sends/deletes/changes data off by default and gated behind an
+inline acknowledgment — plus an explicit, always-non-empty agent picker.
+Saving mints (or, on a later edit, updates in place) a per-connection
+Composio session and stores its encrypted MCP endpoint. **Agents actually
+calling a connected app is still PRP 05** — until it lands, a saved
+connection is fully configured and stored but unused by the fleet in a real
+chat turn. See the epic README's "Correction (2026-08-12)" for why the
+underlying Composio integration is built on Sessions rather than the
+deprecated `composio.mcp.*` API the epic was originally scoped against, and
+note that `connectedAccounts.link()`'s callback contract only ever carries
 `?status=success` or `?status=failed` — never a connected-account id, which
 is why the callback route does a separate lookup rather than reading one
 off the URL.
+
+**"Persist it immediately on open" (PRP 04's own design language) is scoped
+to the action defaults, not to activation.** A never-configured connection's
+action toggles come back from `GET /api/composio/connections/[slug]`
+pre-filled with the curated safe default — computed server-side, not in the
+modal component — so the customer needs zero clicks to reach a safe toggle
+state. Activation itself (minting the Composio session, writing the agent
+grant, flipping `is_active`) always requires one deliberate Save, because it
+is a real external side effect and decision 6's "explicit grants only" only
+means something if a human can decline it. A GET never mints a session and
+never writes anything.
 
 ## What moved from where
 
@@ -176,13 +194,12 @@ destination's own guard right after).
 
 ## No-goals
 
-- **No agent can use a connected app yet.** Connecting (above) is real, but
-  choosing which actions are enabled and which agents are granted access
-  isn't wired until `mcp-app-connections` PRP 04, and no agent can actually
-  call a connected app until PRP 05 registers it on the daemon — see that
-  epic's README for the full seven-PRP sequence (action selection + MCP
-  minting, daemon registration, operational hardening, an optional Calendar
-  migration).
+- **No agent can use a connected app yet.** Connecting and configuring
+  (above) are both real — an owner picks enabled actions and grants specific
+  agents — but no agent can actually call a connected app until
+  `mcp-app-connections` PRP 05 registers it on the daemon — see that epic's
+  README for the full seven-PRP sequence (daemon registration, operational
+  hardening, an optional Calendar migration).
 - **No editable secrets.** Credentials is status-only. Making it editable
   needs encryption at rest, rotation, and both app and daemon reading from a
   new store instead of `.env` — a security-architecture change, not a

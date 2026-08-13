@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { AlertTriangle, Construction } from 'lucide-react'
@@ -31,6 +31,7 @@ export function AppCatalogGrid() {
   const toast = useToast()
   const { configured, toolkits, categories, loading, error, refresh } = useComposioCatalog()
   const { params, setParams } = useCapabilitiesParams('mcp')
+  const [autoOpenActionsSlug, setAutoOpenActionsSlug] = useState<string | null>(null)
 
   const q = params.get('mq') ?? ''
   const cat = params.get('mcat')
@@ -40,7 +41,10 @@ export function AppCatalogGrid() {
   // ?appConnected=<slug> or ?appError=<reason>). Mirrors
   // IntegrationsTab's GoogleCalendarCard/ActionSetupFlow handling: toast,
   // refresh so the card shows its real new state, strip the params so a
-  // reload doesn't re-fire the toast.
+  // reload doesn't re-fire the toast. PRP 04 adds one more step on success:
+  // the action-selection modal is "opened automatically on a successful
+  // connect" (that PRP's own design) — autoOpenActionsSlug hands that one
+  // card a one-shot signal to open it itself.
   useEffect(() => {
     const connectedSlug = searchParams.get('appConnected')
     const errorKey = searchParams.get('appError')
@@ -48,6 +52,7 @@ export function AppCatalogGrid() {
 
     if (connectedSlug) {
       toast.success(tConnect('connectedToast', { name: connectedSlug }))
+      setAutoOpenActionsSlug(connectedSlug)
     } else if (errorKey) {
       const i18nKey = CONNECT_ERROR_I18N_KEY[errorKey as keyof typeof CONNECT_ERROR_I18N_KEY] ?? CONNECT_ERROR_I18N_KEY.generic
       toast.error(tConnect(i18nKey))
@@ -130,7 +135,15 @@ export function AppCatalogGrid() {
         <EmptyCatalog message={tLib('noResults')} />
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((toolkit) => <AppCard key={toolkit.slug} toolkit={toolkit} onChanged={refresh} />)}
+          {filtered.map((toolkit) => (
+            <AppCard
+              key={toolkit.slug}
+              toolkit={toolkit}
+              onChanged={refresh}
+              autoOpenActions={toolkit.slug === autoOpenActionsSlug}
+              onAutoOpenHandled={() => setAutoOpenActionsSlug(null)}
+            />
+          ))}
         </div>
       )}
     </div>
