@@ -1,7 +1,12 @@
 # PRP 04: Action Selection + Per-Connection MCP Minting
 
 > **Epic:** MCP App Connections (`mcp-app-connections`)
-> **Status:** Not started.
+> **Status:** ✅ Implemented (2026-08-12). `activate_composio_connection()`,
+> Sessions-based minting/updating, the `PUT .../actions` route, `GET
+> /api/composio/connections/[slug]`, and `AppActionsModal` all shipped.
+> `npm run typecheck` / `i18n:lint` / `test` (343 passing) / `build` all
+> clean. See "Implementation notes" below for corrections and resolved
+> ambiguities found while building this.
 > **Dependencies:** PRP 03 (a connection can reach `connected`).
 > **Branch:** `feat/composio-action-selection`, off `main` after 03 merges.
 > Commit by phase (activation SQL → mint/save routes → actions modal → agent
@@ -232,3 +237,79 @@ per the type declared in `Session`'s own `.mcp` property; (2) that
 guessed (`getRawComposioTools({ toolkits: [slug] })`) — confirm the actual
 call before this PRP's action list renders anything. Record findings in this
 PRP's status block before starting 05.
+
+## Implementation notes (2026-08-12)
+
+**Ground-truth correction, found before writing any minting code.** This
+PRP's own quoted example — `sessionPreset: 'DIRECT_TOOLS'` — is wrong: that
+upper-case string is not a valid value. Installing `@composio/core@0.16.0`
+and reading its real source (`src/types/toolRouter.types.ts`) shows the
+actual wire value is the lower-case `'direct_tools'`, exported as the
+`SessionPreset.DIRECT_TOOLS` constant. `src/lib/composio/sessions.ts` imports
+and uses that constant rather than a hand-typed string, so a future SDK
+change to the literal can't silently break this again. The same read
+resolved both "cannot verify here" items above: `session.mcp.headers` is
+confirmed `Record<string,string> | undefined` by
+`ToolRouterMCPServerConfigSchema`, and `composio.tools.getRawComposioTools({
+toolkits: [slug] })` was already correct from PRP 01 — unchanged, just
+confirmed against the real `Sessions`/`ToolRouterSession` source this time
+instead of the SDK's own doc examples. Also confirmed directly in source
+(`ToolRouterSession.ts`): `session.update()` mutates only `configVersion`,
+`preload`, and `warnings` — never `mcp` — so reading `session.mcp` off the
+*same* object returned by `sessions.use(id, { mcp: true })`, after awaiting
+`.update()` on it, is exactly the "no re-mint" design this PRP called for.
+
+**Migration file-list correction.** This PRP's own "Files to create /
+modify" table says the migration adds `definition_version`, `session_id`,
+and the mcp_url/mcp_headers envelope columns. They already exist —
+PRP 01's migration added them up front (that file's own comments say so:
+"Composio tool router session id (sessions.create()'s return — PRP 04)").
+`20260812020000_composio_activation.sql` only adds the
+`activate_composio_connection()` function itself.
+
+**Missing fields in the PRP's own quoted body shape.** The literal line
+`{ allowedTools: string[], agentIds: string[], mutatingAcknowledged: boolean
+}` omits two fields this same PRP's numbered steps and verification plan
+both require: `definitionVersion` (optimistic concurrency —
+`definition_conflict` is not reachable without it) and
+`memberExposureAcknowledged` (mirroring `activate_daemon_custom_action`'s
+`member_exposure_ack_required` verbatim, this PRP's own explicit
+instruction). Both were added to the route's body schema; the modal holds
+`definitionVersion` in the `SafeComposioConnection` it already fetched and
+resends it unchanged.
+
+**Agent-grant semantics: full replace, not append-only.** Custom actions'
+own activation function only ever adds ids to `custom_action_ids`, never
+removes them on a later activation call. `activate_composio_connection`
+deliberately does not copy that: this modal is the *one* place a
+connection's grants are managed (there is no separate agent-editor path that
+also writes `composio_connection_ids`, unlike `custom_action_ids`, which an
+agent's own edit form can also set directly), so deselecting an agent and
+saving must actually revoke it — an append-only array would let an unchecked
+box silently leave the grant in place. The RPC removes the slug from every
+agent no longer selected, then adds it to every agent that is.
+
+**Resolved ambiguity: "persist it immediately on open" is about the action
+toggles, not activation.** A literal reading — mint a session and activate
+purely because the modal was opened, with no agent grant yet chosen — is
+impossible without also silently choosing an agent for the customer, which
+nothing in the epic's fixed decisions supports (decision 5 governs actions;
+decision 6 requires grants to always be explicit, and explicitly rejects
+implicit inheritance) and which would turn a page-open into an unconfirmed
+external Composio call. Implemented instead: `GET
+/api/composio/connections/[slug]` computes the curated default action list
+server-side and returns it pre-filled for a never-configured connection,
+*without persisting anything* — the modal opens with the toggles already
+correct (decision 5's "no extra step" bar) and the agent picker empty
+(decision 6's "always explicit" bar), and one deliberate Save is what
+actually mints the session, encrypts, and activates. `docs/CAPABILITIES.md`
+records this same reasoning for anyone reading the product doc instead of
+this PRP.
+
+**No agent-not-found check in the RPC.** The ground truth names four things
+to mirror from `activate_daemon_custom_action` — the row lock,
+`definition_conflict`, `no_effective_grant`, and
+`member_exposure_ack_required` — and that (simpler, non-bundle) function has
+no `agent_not_found` check either. `activate_composio_connection` matches it
+exactly rather than importing the bundle function's stricter
+`agent_not_found` behavior, which was never asked for here.
