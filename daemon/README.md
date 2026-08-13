@@ -210,6 +210,21 @@ to this agent's `mode` if it has one). Not proxied through the daemon at all
 — `GET /api/settings/agents` reads and writes it straight against this app's
 own Supabase project, same as every other column here.
 
+`composio_connection_ids` (`text[]`, `mcp-app-connections` PRP 01/04) is the
+explicit per-agent grant onto `composio_connections` — the third column of
+this exact shape (nullable, no backfill, "explicit grant, never inherited
+from `tools: null`"), and the third time this table has needed the "every
+full-row `.select(` must carry the new column" fix
+`blueprint_ids`/`mode` already needed once each. `agent-fleet-seed.ts`'s two
+selects, `GET /api/openclaw/agents-config`, and `GET /api/settings/agents`
+all carry it as of PRP 05 — `src/lib/agent-fleet-validation.test.ts` now
+greps for `custom_action_ids` alongside `composio_connection_ids` in those
+same files specifically so a fourth column of this shape doesn't repeat the
+mistake silently. Edited from **Capabilities → MCP**'s per-connection action
+modal (PRP 04), not from Settings → Agents — the agent detail view shows it
+read-only with a link there, the same "grants are edited in one place" rule
+Connected Actions already follows.
+
 ### How the daemon loads it (`registry.ts`, `agents-config.ts`)
 
 `registry.init()` (awaited once at boot, `index.ts`) resolves the fleet through
@@ -370,3 +385,62 @@ the trusted turn context to the app's execute route. The app rechecks live
 permissions and Action state before any request. Dynamic Actions are excluded
 from synthesis/Recall MCP turns and cannot be used to create or receive a
 Connection through chat.
+
+### Composio App Connections (`mcp-app-connections` epic PRP 05)
+
+A structurally different shape from Connected Actions, on purpose: this
+daemon does receive decrypted bearer-grade material (the Composio session's
+MCP `url`/`headers`), because the SDK connects to that URL **directly** as a
+remote `http` MCP server (`daemon/src/agent/remote-mcp.ts`'s
+`RemoteMcpServerConfig`) — there is no app-side execution proxy the way
+Connected Actions has one, so there is nothing to proxy through.
+
+- **The daemon holds no Composio credential of its own and needs none.**
+  Only the app talks to Composio (mints/updates the session, encrypts,
+  decrypts). `GET /api/openclaw/composio-connections` (bearer
+  `OPENCLAW_GATEWAY_TOKEN`) hands back only **active** connections with
+  their url/headers already decrypted at request time. `COMPOSIO_API_KEY`
+  does not belong in `daemon/.env.example` and never will.
+- **Memory only, never disk.** `composio-connections.ts` fetches with its
+  own ≈60s in-memory TTL and never calls `fs` — every other config axis this
+  daemon caches (fleet, skills, actions) has a JSON fallback file for when
+  the app is unreachable; connections deliberately don't, because a cached
+  MCP url/headers pair would outlive the app's ability to revoke it. An
+  unreachable app just means every agent degrades to its internal tools for
+  that turn — the same honest degradation an unset `MEMORY_ROOT` already
+  produces elsewhere.
+- **`registry.ts` owns the current snapshot** (`activeConnections`, refreshed
+  on the same cadence as skills/actions/fleet), exposed as
+  `registry.getComposioConnections()`. `computeEffectiveAllowedTools()`
+  appends `mcp__<serverName>__<TOOL>` for each granted connection's enabled
+  tools — structurally identical to how it already handles
+  `custom_action_ids`. `reload()` invalidates the connections TTL cache
+  **before** refreshing, so a PRP 04 save is reflected on the very next
+  turn, not up to 60s later — the exact "reload handler that refreshes one
+  thing but forgets another" bug class `autonomy-family-mode` already found
+  once with the cron scheduler.
+- **`remoteServersForAgent()`/`remoteMutatingToolIndex()`** (`remote-mcp.ts`,
+  pure, config.js-free, directly testable) assemble the actual per-turn
+  `McpHttpServerConfig` entries and the mutating-tool lookup canUseTool
+  needs — built fresh every turn in `engine.ts`, same reasoning as the
+  business-os server's PRP 29 per-turn construction, even though these are
+  plain data rather than a stateful `McpServer` instance.
+- **Decision 12 — mutating confirmation is a second manual gate in
+  `makeCanUseTool`, not an SDK-native `permission_policy`.** Every remote
+  tool's server-config policy is `always_allow` (defence in depth only: the
+  app already filtered `allowedTools` at mint time, this just makes the SDK
+  enforce the same list even if Composio's server advertises more — see the
+  three-gate note in `engine.ts`). The real authorization decision reuses
+  the exact QuestionCard mechanism `AskUserQuestion` already drives
+  (`questions.create()` + `emit` + `questions.resolve()` via
+  `/chat/answer`). A cron turn (`actionContext.source === 'cron'`) is denied
+  outright with a legible reason — there is no human to ask, so it never
+  asks. Which tools are mutating is never recomputed daemon-side — carried
+  through verbatim from what the app classified (`src/lib/composio/
+  mutating.ts`) and PRP 04 persisted.
+- **`skill.mcpServers[]`** (epic decision 8) is now genuinely wired for
+  file-based skills (`skill.json`) — `resolveSkills()` aggregates it into
+  `resolvedSkillConnectionIds` the same way it already aggregates `tools`.
+  Custom (database-backed) skills can't declare it yet — `daemon_skills` has
+  no equivalent column — a real, documented scope boundary, not a silent
+  gap.
