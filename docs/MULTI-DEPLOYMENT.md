@@ -35,7 +35,7 @@ same *place*. `COMPOSIO_API_KEY` (env var, per-installation, never shared
 between customers, never committed) powers Capabilities → MCP's app catalog
 (Gmail, Slack, Notion, and the rest of the curated shortlist —
 `PRPs/epics/mcp-app-connections/`). **Dapta's workspace key is different**
-(`PRPs/epics/dapta-mcp-integration/` PRP 02): there is no `DAPTA_API_KEY`
+(`PRPs/completed/epics/dapta-mcp-integration/` PRP 02): there is no `DAPTA_API_KEY`
 env var at all — the owner pastes it once through the Dapta card's own
 in-app modal, and it is validated against the real workspace, encrypted with
 `CUSTOM_ACTIONS_ENCRYPTION_KEY` (the same envelope Connected Actions and

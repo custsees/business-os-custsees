@@ -7,6 +7,7 @@ import { ArrowLeft, Blocks, Briefcase, Loader2, Rocket, Trash2 } from 'lucide-re
 import type { AgentDetail, AgentCapabilities, AgentOption, AgentPatch, MutationOutcome } from '../hooks/useAgentFleet'
 import { AgentAvatar } from '@/shared/components/AgentAvatar'
 import { useToast } from '@/shared/components/toast'
+import { AgentReviewDaptaEquipment } from './AgentReviewDaptaEquipment'
 
 interface BlueprintContext {
   blueprint: { id: string; name: string; description: string; requires: string } | null
@@ -26,6 +27,8 @@ interface AgentReviewScreenProps {
   onUpdate: (id: string, patch: AgentPatch) => Promise<MutationOutcome>
   onActivate: (id: string) => Promise<MutationOutcome>
   onDiscard: (id: string) => Promise<MutationOutcome>
+  /** dapta-mcp-integration PRP 06 — the Equipment card's "Equip this agent" action. */
+  onEquipDapta: (agentId: string, definitionVersion: number, memberExposureAcknowledged: boolean) => Promise<MutationOutcome>
   onDone: () => void
 }
 
@@ -45,6 +48,7 @@ export function AgentReviewScreen({
   onUpdate,
   onActivate,
   onDiscard,
+  onEquipDapta,
   onDone,
 }: AgentReviewScreenProps) {
   const t = useTranslations('settings.agents')
@@ -188,6 +192,10 @@ export function AgentReviewScreen({
             </div>
           )}
         </section>
+      )}
+
+      {context?.blueprint && (
+        <AgentReviewDaptaEquipment agent={agent} blueprintId={context.blueprint.id} onEquip={onEquipDapta} />
       )}
 
       {error && <p className="text-xs text-red-400 bg-red-500/10 p-2.5 rounded-lg border border-red-500/20">{error}</p>}

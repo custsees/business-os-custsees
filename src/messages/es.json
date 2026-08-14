@@ -1656,7 +1656,23 @@
         "viewOnMap": "Ver en el Mapa",
         "closeLabel": "Cerrar panel de detalle",
         "hire": "Contratar este blueprint",
-        "jobsLiveHint": "Contratar esta posición no marca sus trabajos como en vivo automáticamente — vincula evidencia por trabajo conforme se compruebe que funciona sin intervención humana."
+        "jobsLiveHint": "Contratar esta posición no marca sus trabajos como en vivo automáticamente — vincula evidencia por trabajo conforme se compruebe que funciona sin intervención humana.",
+        "equipment": {
+          "title": "Equipo Dapta",
+          "state": {
+            "not_connected": "No conectado",
+            "connected_needs_configure": "Conectado — falta configurar",
+            "configured_not_granted": "Configurado — sin agente asignado",
+            "equipped": "Equipado",
+            "needs_policy_review": "Requiere revisión de política"
+          },
+          "requiredPacks": "Requiere: {packs}",
+          "readyToEquipHint": "Listo para equipar — todavía ningún agente lo tiene asignado.",
+          "equippedByNames": "Equipado por: {names}",
+          "equippedByCount": "{count, plural, one {Equipado por # agente} other {Equipado por # agentes}}",
+          "needsPolicyReviewHint": "El servidor Dapta cambió algo de lo configurado — un owner/admin debe revisar y volver a guardar la configuración.",
+          "connectOrConfigure": "Conectar o configurar Dapta"
+        }
       }
     },
     "coverage": {
@@ -1680,7 +1696,9 @@
       "unevidencedTitle": "{count} en vivo sin evidencia",
       "unevidencedHint": "Marcados como en vivo sin un skill, agente o cron vinculado — un autorreporte, no un hecho verificado.",
       "driftedTitle": "{count} en vivo pero desviados",
-      "driftedHint": "Un trabajo en vivo cuyo cron vinculado falló o cuyo skill vinculado tiene 0 usos."
+      "driftedHint": "Un trabajo en vivo cuyo cron vinculado falló, cuyo skill vinculado tiene 0 usos, o cuya tool remota (MCP) vinculada ya no está disponible o ya no está concedida.",
+      "notObservedTitle": "{count} con evidencia MCP aún sin uso observado",
+      "notObservedHint": "La tool remota (MCP) vinculada sigue configurada y disponible, pero todavía no se ha invocado — no es una desviación, solo evidencia sin actividad registrada todavía."
     },
     "link": {
       "pickerTitle": "Vincular un artefacto",
@@ -1696,6 +1714,7 @@
         "agent": "Agentes",
         "cron": "Crons",
         "action": "Acciones conectadas",
+        "mcpTool": "Tools remotas (MCP)",
         "tool": "Tool",
         "api": "Ruta de API"
       },
@@ -2363,7 +2382,20 @@
         "discardConfirmYes": "Sí, eliminar",
         "toastActivated": "Agente activado",
         "toastDiscarded": "Borrador eliminado",
-        "backToList": "Volver a agentes"
+        "backToList": "Volver a agentes",
+        "equipment": {
+          "title": "Equipo Dapta",
+          "loading": "Revisando la conexión Dapta…",
+          "requiredPacks": "Este blueprint necesita: {packs}",
+          "connectCta": "Conectar Dapta",
+          "configureCta": "Configurar Dapta con los paquetes requeridos",
+          "readyHint": "Dapta está configurado con lo que este blueprint necesita — listo para equipar.",
+          "equipAction": "Equipar este agente",
+          "alreadyEquipped": "Ya equipado con Dapta",
+          "toastEquipped": "Agente equipado con Dapta",
+          "memberExposureAcknowledgement": "Entiendo que este agente es visible para miembros y podrá usar estas herramientas de Dapta.",
+          "reviewRequiredHint": "La configuración de Dapta necesita revisión — un owner/admin debe volver a guardarla antes de confiar en este equipo."
+        }
       }
     },
     "canvasShortcuts": {

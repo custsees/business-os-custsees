@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { AlertTriangle, Check, Sparkles } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useToast } from '@/shared/components/toast'
@@ -19,11 +20,50 @@ import { DaptaConfigModal } from './DaptaConfigModal'
 export function DaptaCard() {
   const t = useTranslations('capabilities.mcp.dapta')
   const toast = useToast()
+  const router = useRouter()
+  const searchParams = useSearchParams()
   const { connection, loading, refresh, disconnect } = useDaptaConnection()
   const [showModal, setShowModal] = useState(false)
   const [showConfigModal, setShowConfigModal] = useState(false)
   const [confirmingDisconnect, setConfirmingDisconnect] = useState(false)
   const [disconnecting, setDisconnecting] = useState(false)
+  const cardRef = useRef<HTMLDivElement>(null)
+  // One-shot: a deep link that auto-opened the config modal must not
+  // re-open it every time `refresh()` re-runs this component's effects
+  // (e.g. right after the modal's own save calls refresh()).
+  const [autoOpenedFromLink, setAutoOpenedFromLink] = useState(false)
+
+  // Capabilities deep-link contract (dapta-mcp-integration PRP 06):
+  // ?provider=dapta scrolls/focuses this card; ?configure=dapta opens the
+  // config modal if connected; repeated ?pack=<id> and ?agent=<id> become
+  // unsaved suggestions inside that modal; ?return=blueprint:<id> is read
+  // by the modal's onSaved handler below. An unknown provider (not 'dapta',
+  // reserved for a future direct-connection provider) or a malformed param
+  // is simply ignored — this card only ever reacts to `provider === 'dapta'`.
+  const isDeepLinkTarget = searchParams.get('provider') === 'dapta'
+  const wantsConfigure = searchParams.get('configure') === 'dapta'
+  const deepLinkPackIds = searchParams.getAll('pack')
+  const deepLinkAgentId = searchParams.get('agent')
+  const returnTo = searchParams.get('return')
+
+  useEffect(() => {
+    // Re-runs once `loading` flips false too — the skeleton returned below
+    // while loading has no ref attached, so the first pass (mount, still
+    // loading) would otherwise find cardRef.current still null.
+    if (isDeepLinkTarget && !loading) cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [isDeepLinkTarget, loading])
+
+  function stripDeepLinkParams() {
+    if (!isDeepLinkTarget && !wantsConfigure) return
+    router.replace('/capabilities?tab=mcp', { scroll: false })
+  }
+
+  useEffect(() => {
+    if (wantsConfigure && connection?.state === 'connected' && !autoOpenedFromLink) {
+      setShowConfigModal(true)
+      setAutoOpenedFromLink(true)
+    }
+  }, [wantsConfigure, connection?.state, autoOpenedFromLink])
 
   const isConnected = connection?.state === 'connected'
   const isRevokedOrNone = !connection || connection.state === 'revoked'
@@ -54,7 +94,7 @@ export function DaptaCard() {
   }
 
   return (
-    <div className="titanium-panel rounded-2xl p-4 space-y-2">
+    <div ref={cardRef} className={`titanium-panel rounded-2xl p-4 space-y-2 ${isDeepLinkTarget ? 'ring-2 ring-gold/50' : ''}`}>
       <div className="flex items-center gap-2">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-card-hover overflow-hidden">
           <Sparkles size={16} className="text-primary" aria-hidden="true" />
@@ -170,10 +210,25 @@ export function DaptaCard() {
 
       {showConfigModal && (
         <DaptaConfigModal
-          onClose={() => setShowConfigModal(false)}
+          initialPackIds={deepLinkPackIds}
+          initialAgentId={deepLinkAgentId}
+          onClose={() => {
+            setShowConfigModal(false)
+            stripDeepLinkParams()
+          }}
           onSaved={() => {
             setShowConfigModal(false)
             refresh()
+            // ?return=blueprint:<id> (dapta-mcp-integration PRP 06) — return
+            // to the exact drawer the Configure CTA was launched from,
+            // rather than leaving the owner/admin stranded on Capabilities.
+            // An unrecognized return value just falls through to the
+            // ordinary strip-and-stay behavior below.
+            if (returnTo?.startsWith('blueprint:')) {
+              router.push(`/autonomia?view=blueprints&blueprint=${encodeURIComponent(returnTo.slice('blueprint:'.length))}`)
+              return
+            }
+            stripDeepLinkParams()
           }}
         />
       )}

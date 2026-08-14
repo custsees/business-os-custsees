@@ -48,3 +48,23 @@ describe('LinkPicker Connected Actions', () => {
     expect(payload).not.toHaveProperty('status')
   })
 })
+
+describe('LinkPicker remote MCP tools (dapta-mcp-integration PRP 06)', () => {
+  it('lists a granted, active MCP tool as selectable evidence', () => {
+    const html = picker({
+      generatedAt: '2026-08-10T00:00:00.000Z', daemonOffline: false, activity: [], streak: { current: 0, best: 0 }, sourceUsage: [],
+      inventory: {
+        scannedAt: '2026-08-10T00:00:00.000Z', transcriptsAvailable: true, skills: [], agents: [], crons: [], sessions: [], toolUsage: [], customActions: [],
+        mcpConnections: [
+          {
+            id: 'dapta', provider: 'dapta', displayName: 'Dapta', state: 'active', packIds: ['guidance'],
+            allowedTools: [{ qualifiedName: 'mcp__dapta__get_guidance', bareName: 'get_guidance', policy: 'safe_read', invocations: 3, lastUsedAt: null }],
+            directAgentIds: [], usedBySkills: [],
+          },
+        ],
+      },
+    })
+    expect(html).toContain('get_guidance')
+    expect(html).toContain('kind.mcpTool')
+  })
+})

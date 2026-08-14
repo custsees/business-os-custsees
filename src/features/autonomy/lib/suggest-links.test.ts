@@ -22,3 +22,45 @@ describe('suggestLinks with Connected Actions', () => {
     expect(suggested.find((item) => item.ref === 'old_summary')).toBeUndefined()
   })
 })
+
+describe('suggestLinks with remote MCP tools (dapta-mcp-integration PRP 06)', () => {
+  const knowledgeBaseJob = {
+    id: 'operations--context-maintenance', name: 'Context maintenance', group: 'Operations',
+    what_it_does: 'Keep the company knowledge base current', blueprint_name: 'Company knowledge base', department: 'operations',
+  } as Job
+
+  const inventoryWithMcp = {
+    ...inventory,
+    customActions: [],
+    mcpConnections: [
+      {
+        id: 'dapta', provider: 'dapta', displayName: 'Dapta', state: 'active', packIds: ['guidance'],
+        allowedTools: [
+          { qualifiedName: 'mcp__dapta__get_guidance', bareName: 'get_guidance', policy: 'safe_read', invocations: 0, lastUsedAt: null },
+          { qualifiedName: 'mcp__dapta__list_agents', bareName: 'list_agents', policy: 'safe_read', invocations: 0, lastUsedAt: null },
+        ],
+        directAgentIds: [], usedBySkills: [],
+      },
+    ],
+  } as DeckInventory
+
+  it('suggests a granted MCP tool via ordinary fuzzy overlap', () => {
+    // tokenize() treats an underscore as a word character, so the bare tool
+    // name 'list_agents' only overlaps a job whose own text contains that
+    // exact token — not a looser "list" + "agents" substring match.
+    const job2 = { id: 'weekly-summary', name: 'list_agents weekly digest', group: 'Operations', what_it_does: 'Runs list_agents every week', blueprint_name: null, department: 'operations' } as Job
+    const suggested = suggestLinks(job2, inventoryWithMcp)
+    expect(suggested).toEqual(expect.arrayContaining([expect.objectContaining({ kind: 'tool', ref: 'mcp__dapta__list_agents' })]))
+  })
+
+  it('boosts a blueprint-equipment-mapped tool to the top even with weak fuzzy overlap', () => {
+    const suggested = suggestLinks(knowledgeBaseJob, inventoryWithMcp)
+    expect(suggested[0]).toMatchObject({ kind: 'tool', ref: 'mcp__dapta__get_guidance' })
+  })
+
+  it('never suggests an equipment-mapped tool the connection does not actually grant', () => {
+    const noToolsInventory = { ...inventoryWithMcp, mcpConnections: [{ ...inventoryWithMcp.mcpConnections![0], allowedTools: [] }] } as DeckInventory
+    const suggested = suggestLinks(knowledgeBaseJob, noToolsInventory)
+    expect(suggested.find((s) => s.ref === 'mcp__dapta__get_guidance')).toBeUndefined()
+  })
+})

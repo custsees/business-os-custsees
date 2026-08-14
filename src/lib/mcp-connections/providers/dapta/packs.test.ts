@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import fixture from './__fixtures__/tool-discovery-2026-08-13.json'
 import { DAPTA_TOOL_POLICY } from './policy'
 import {
-  DAPTA_PACKS, GUIDANCE_PACK_ID, computeDefaultDaptaAllowedTools, daptaPackForTool, normalizeDaptaSelection,
+  DAPTA_PACKS, GUIDANCE_PACK_ID, computeDefaultDaptaAllowedTools, daptaConfiguredPackIds, daptaPackForTool, normalizeDaptaSelection,
 } from './packs'
 
 const fixtureNames = new Set(fixture.tools.map((tool) => tool.name))
@@ -125,5 +125,24 @@ describe('normalizeDaptaSelection', () => {
     const once = normalizeDaptaSelection(['commit_create_flow'])
     const twice = normalizeDaptaSelection(once)
     expect(new Set(twice)).toEqual(new Set(once))
+  })
+})
+
+describe('daptaConfiguredPackIds', () => {
+  it('returns empty for an empty selection', () => {
+    expect(daptaConfiguredPackIds([])).toEqual([])
+  })
+
+  it('reports a pack only once every one of its tools is selected', () => {
+    const meetings = DAPTA_PACKS.find((p) => p.id === 'meetings')!
+    const allButOne = meetings.tools.slice(0, -1)
+    expect(daptaConfiguredPackIds(allButOne)).not.toContain('meetings')
+    expect(daptaConfiguredPackIds(meetings.tools)).toContain('meetings')
+  })
+
+  it('reports every fully-covered pack for a real full default selection', () => {
+    const defaults = computeDefaultDaptaAllowedTools()
+    const expected = DAPTA_PACKS.filter((p) => p.defaultOn).map((p) => p.id)
+    expect(daptaConfiguredPackIds(defaults).sort()).toEqual([...expected].sort())
   })
 })

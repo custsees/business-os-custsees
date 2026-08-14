@@ -163,6 +163,22 @@ export function daptaPackForTool(toolName: string): DaptaPackId | null {
 }
 
 /**
+ * Packs fully covered by a given `allowed_tools` selection — safe to surface
+ * (pack ids only, never the underlying tool list) in Deck inventory and the
+ * Blueprint Equipment section (dapta-mcp-integration PRP 06). A pack with
+ * zero tools can never be "on"; partial coverage (some but not all of a
+ * pack's tools selected, e.g. after a drift-driven tool removal) does not
+ * count either — the Equipment section's "Configured" state means the whole
+ * pack, not a remnant of it.
+ */
+export function daptaConfiguredPackIds(allowedTools: readonly string[]): DaptaPackId[] {
+  const selected = new Set(allowedTools)
+  return DAPTA_PACKS
+    .filter((pack) => pack.tools.length > 0 && pack.tools.every((name) => selected.has(name)))
+    .map((pack) => pack.id)
+}
+
+/**
  * Server-side default selection for a never-activated connection (epic
  * decision 10): guidance is forced on, plus every other `defaultOn` pack.
  * Never called for an already-active connection — the modal loads its real

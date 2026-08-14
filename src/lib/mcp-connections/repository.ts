@@ -367,3 +367,34 @@ export async function activateConnection(supabase: SupabaseClient, params: Activ
   }
   return data as { slug: string; active: boolean; agentIds: string[]; definitionVersion: number }
 }
+
+export interface EquipAgentConnectionParams {
+  agentId: string
+  slug: string
+  definitionVersion: number
+  memberExposureAcknowledged: boolean
+}
+
+/**
+ * Wraps the security-definer `equip_agent_mcp_connection` RPC
+ * (dapta-mcp-integration PRP 06) — the Blueprint hire/review flow's
+ * "Equip this agent" action. Unlike `activateConnection`, this adds `slug`
+ * to exactly one agent's `mcp_connection_ids` without touching any other
+ * agent's grant or the connection's selected tools; it still bumps
+ * `definition_version` so it and the connection-modal's full-replace save
+ * stay mutually exclusive under concurrent use (a stale save fails
+ * `definition_conflict` instead of silently erasing this grant).
+ */
+export async function equipAgentConnection(supabase: SupabaseClient, params: EquipAgentConnectionParams): Promise<{ slug: string; agentId: string; definitionVersion: number }> {
+  const { data, error } = await supabase.rpc('equip_agent_mcp_connection', {
+    p_agent_id: params.agentId,
+    p_slug: params.slug,
+    p_definition_version: params.definitionVersion,
+    p_member_exposure_acknowledged: params.memberExposureAcknowledged,
+  })
+  if (error) {
+    const known = /connection_not_found|connection_not_ready|definition_conflict|agent_not_found|member_exposure_ack_required/.exec(error.message)?.[0]
+    throw new Error(known ?? 'equip_failed')
+  }
+  return data as { slug: string; agentId: string; definitionVersion: number }
+}

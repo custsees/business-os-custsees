@@ -3,8 +3,10 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { RuntimeActor } from '@/lib/custom-actions/schema'
 import type { ToolPolicy } from './types'
 import { DEFAULT_CONNECTION_LIMIT, directEffectSubLimit } from './rate-limit-policy'
+import { aggregateToolUsage, type ConnectionToolUsage } from './tool-usage'
 
 export { directEffectSubLimit } from './rate-limit-policy'
+export type { ConnectionToolUsage } from './tool-usage'
 
 /**
  * Metadata-only run log (dapta-mcp-integration PRP 05) — the rate limiter's
@@ -150,4 +152,24 @@ export async function getConnectionUsage(supabase: SupabaseClient, connectionId:
     .gte('created_at', since)
   if (error) throw error
   return { count: count ?? 0, limit: DEFAULT_CONNECTION_LIMIT, resetsInMs: await windowResetMs(supabase, connectionId, since) }
+}
+
+/**
+ * All-time per-tool invocation count/last-used, for the Deck MCP inventory
+ * projection (dapta-mcp-integration PRP 06) — mirrors how the daemon's own
+ * `buildToolUsage()` aggregates transcript tool calls, just against this
+ * table instead. `limit(5000)` matches the same "no pagination yet at this
+ * scale" ceiling `/api/deck/overview` already applies to its own Supabase
+ * reads. The actual aggregation (order-dependent — see its own header) lives
+ * in tool-usage.ts, pure and independently tested.
+ */
+export async function getConnectionToolUsage(supabase: SupabaseClient, connectionId: string): Promise<Map<string, ConnectionToolUsage>> {
+  const { data, error } = await supabase
+    .from('mcp_connection_runs')
+    .select('tool_name, created_at')
+    .eq('connection_id', connectionId)
+    .order('created_at', { ascending: false })
+    .limit(5000)
+  if (error) throw error
+  return aggregateToolUsage((data ?? []) as { tool_name: string; created_at: string }[])
 }

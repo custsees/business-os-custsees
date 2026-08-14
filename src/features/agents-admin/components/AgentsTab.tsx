@@ -15,7 +15,7 @@ import { useCapabilitiesParams } from '@/features/capabilities/hooks/useCapabili
 export function AgentsTab() {
   const t = useTranslations('settings.agents')
   const tLib = useTranslations('deck.library')
-  const { loading, agents, capabilities, models, efforts, discovery, refreshingModels, refreshModels, updateAgent, createAgent, disableAgent, activateAgent, discardDraft } = useAgentFleet()
+  const { loading, agents, capabilities, models, efforts, discovery, refreshingModels, refreshModels, updateAgent, createAgent, disableAgent, activateAgent, discardDraft, equipDaptaConnection } = useAgentFleet()
   const { params, setParams } = useCapabilitiesParams('agents')
 
   const q = params.get('q') ?? ''
@@ -81,6 +81,7 @@ export function AgentsTab() {
         onUpdate={updateAgent}
         onActivate={activateAgent}
         onDiscard={discardDraft}
+        onEquipDapta={equipDaptaConnection}
         onDone={() => setParams({ item: null, review: null })}
       />
     )

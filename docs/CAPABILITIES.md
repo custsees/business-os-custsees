@@ -188,7 +188,7 @@ separate lookup rather than reading one off the URL.
 
 **The underlying connection core is now provider-neutral**
 (`dapta-mcp-integration` epic PRP 01,
-[`PRPs/epics/dapta-mcp-integration/`](../PRPs/epics/dapta-mcp-integration/)):
+[`PRPs/completed/epics/dapta-mcp-integration/`](../PRPs/completed/epics/dapta-mcp-integration/)):
 `mcp_connections` (renamed from `composio_connections`) and
 `agent_fleet_config.mcp_connection_ids` can hold a connection from any
 registered provider, not only Composio, behind a small adapter interface
@@ -305,6 +305,31 @@ grant, flipping `is_active`) always requires one deliberate Save, because it
 is a real external side effect and decision 6's "explicit grants only" only
 means something if a human can decline it. A GET never mints a session and
 never writes anything.
+
+## Dapta as reusable equipment, and the deep-link contract (dapta-mcp-integration PRP 06)
+
+Beyond this page, a working Dapta connection surfaces as **equipment** on
+`/autonomia`: which Blueprints benefit from it, an explicit **Equip this
+agent** action on the hire/review screen, and remote-tool evidence linking
+on the board — see `docs/AUTONOMY-MAP.md`'s own "Dapta equipment" section
+for the full five-state model. This page stays the only place that
+connects, configures, or grants Dapta; Autonomy only ever reads that state
+and adds one narrow mutation (equip one more agent).
+
+The MCP tab honors deep-link query params on top of its existing `mq`
+(search) / `mcat` (category, Composio catalog only) pair, read by
+`DaptaCard.tsx`:
+
+| Param | Effect |
+|---|---|
+| `provider=dapta` | Scrolls to and highlights the Dapta card. |
+| `configure=dapta` | Opens the configuration modal once, only while the connection is `state: 'connected'` — never for a member session (this page is owner/admin only anyway) and never re-opens itself after being closed. |
+| `pack=<id>` (repeatable) | Unions each pack's tools into the modal's load-time selection as a suggestion — never an unsaved mutation; an unknown pack id is silently ignored. Pure merge logic in `src/features/mcp-connections/lib/deep-link-preselection.ts`. |
+| `agent=<id>` | Unions a real, active agent id into the modal's grant selection the same way, and highlights that row; a garbage or inactive id is dropped. |
+| `return=blueprint:<id>` | After a successful save, navigates to `/autonomia?view=blueprints&blueprint=<id>` instead of just closing — the Blueprint drawer's own "Connect or configure" link sets this. |
+
+No credential material or tool input ever rides in these params — only ids
+already safe to display (a pack id, an agent id, a blueprint id).
 
 ## What moved from where
 

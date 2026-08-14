@@ -12,6 +12,7 @@ import { useAutonomyState } from '../../hooks/useAutonomyState'
 import { useAutonomyParams } from '../../hooks/useAutonomyParams'
 import { shouldShowHireButton, type BlueprintCoverageResult } from '../../lib/suggest-blueprint-coverage'
 import { BlueprintCoverageBadge } from './BlueprintCoverageBadge'
+import { BlueprintEquipmentSection } from './BlueprintEquipmentSection'
 import { hireBlueprint } from '@/features/agents-admin/lib/hire-client'
 import { useToast } from '@/shared/components/toast'
 
@@ -24,10 +25,12 @@ interface BlueprintDrawerProps {
   /** False when fleet inventory couldn't be checked (member session, or
    * daemon offline) — see BlueprintCoverageBadge. */
   hasInventory?: boolean
+  /** id -> display name for the Equipment section's "equipped by" list — null for a member session (the source fetch, /api/settings/agents, is owner/admin only). */
+  agentNames?: Map<string, string> | null
   onClose: () => void
 }
 
-export function BlueprintDrawer({ blueprint, coverage, hasInventory = true, onClose }: BlueprintDrawerProps) {
+export function BlueprintDrawer({ blueprint, coverage, hasInventory = true, agentNames = null, onClose }: BlueprintDrawerProps) {
   const t = useTranslations('autonomy.blueprints')
   const tDrawer = useTranslations('autonomy.blueprints.drawer')
   const tBoard = useTranslations('autonomy.board')
@@ -211,6 +214,13 @@ export function BlueprintDrawer({ blueprint, coverage, hasInventory = true, onCl
               <p className="text-xs text-foreground/80 font-mono leading-relaxed">{blueprint.requires}</p>
             </section>
           )}
+
+          <BlueprintEquipmentSection
+            blueprintId={blueprint.id}
+            canEdit={canEdit}
+            agentNames={agentNames}
+            onNavigateAway={onClose}
+          />
 
           {/* Fleet Fulfillment Links */}
           {coverage && coverage.links.length > 0 && (

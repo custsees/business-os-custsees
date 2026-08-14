@@ -284,3 +284,61 @@ available for anything outside the catalog. Linking evidence never changes a
 job's autonomy state or marks it live automatically. A revoked or inactive
 Action is shown as drift and should be repaired from Capabilities →
 Integrations, not reconfigured from the map.
+
+## Dapta equipment and remote MCP tool evidence (dapta-mcp-integration PRP 06)
+
+A small, code-owned table (`src/features/autonomy/data/equipment/dapta.ts`,
+validated against the real catalog and `DAPTA_TOOL_POLICY` by its own test)
+maps 12 business Blueprints to the Dapta capability packs they need. Family
+mode has no mapping yet — inventing one without a real use case would make
+the board less honest than showing none. This is deliberately separate
+bookkeeping from "coverage" above: connecting/configuring/equipping Dapta
+never changes `suggestBlueprintCoverage()`'s status or the hiring report. A
+green "Equipped" badge is not evidence a workflow runs autonomously.
+
+Five states, evaluated per mapped Blueprint in its drawer's Equipment
+section (`BlueprintEquipmentSection.tsx`, state machine in
+`lib/blueprint-equipment.ts`): **Not connected**, **Connected — needs
+configuration**, **Configured — not granted**, **Equipped**, **Needs policy
+review** (drift flagged the saved configuration for re-review). A member
+session sees the same five states through a role-filtered read
+(`GET /api/autonomy/mcp-equipment` — the one MCP-connection endpoint a
+member can reach, trimmed to connections/tools reachable through an agent
+visible to their role) rather than the owner/admin-only `useDaptaConnection`
+signal the drawer also layers in when available; a member never sees Connect/
+Configure CTAs or raw Dapta internals.
+
+The hire/review screen (`AgentReviewDaptaEquipment.tsx`) shows the same
+mapping for the blueprint a draft was hired from, with a Connect CTA, a
+Configure CTA that deep-links the required packs as a preselected — not
+saved — suggestion, or an explicit **Equip this agent** action once every
+required pack is already configured. Equip calls a dedicated add-one grant
+RPC (`equip_agent_mcp_connection`) that adds this agent's id to
+`mcp_connection_ids` without touching any other agent's grant or the
+connection's selected tools — never the full-replace path the configuration
+modal itself uses. Hiring never connects, configures, or activates Dapta on
+the owner's behalf; equip is the one explicit mutation this screen adds.
+
+`LinkPicker` gains a **Remote MCP Tools** section (any active, granted,
+non-restricted tool, by construction — a restricted tool is never mounted at
+all) alongside the existing Skills/Agents/Crons/Actions ones, storing the
+qualified tool name (e.g. `mcp__dapta__get_call_analytics`) as `linked_ref`
+under the existing `'tool'` `linkedKind` — no new kind, no migration.
+`suggestLinks()` also boosts a job's Dapta-equipment-mapped tool to the top
+of its suggestions, but only when that tool is actually granted right now;
+a mapped-but-unavailable tool is never suggested. `CoverageView` extends its
+drift check to this overloaded `'tool'` kind: a `mcp__`-prefixed ref counts
+as drifted when the connection or that specific tool is no longer granted
+(inactive connection, reconfigure, or drift-driven removal), surfaced as a
+warning, never auto-unlinked or auto-demoted. A granted tool with zero
+invocations is reported separately as "not observed yet" — still valid
+configured evidence, just no runtime proof recorded so far.
+
+Capabilities' MCP tab honors a small deep-link contract on top of its
+existing `mq`/`mcat` search/category params: `?provider=dapta` scrolls to
+and highlights the Dapta card; `?configure=dapta` opens its configuration
+modal once (only while connected); repeated `?pack=<id>` and `?agent=<id>`
+become unsaved suggestions inside that modal; `?return=blueprint:<id>`
+returns to the exact Blueprint drawer after a successful save. An unknown
+provider, pack id, or agent id degrades safely to the ordinary MCP tab
+rather than erroring — never a credential or tool input in the URL.

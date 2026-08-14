@@ -1,7 +1,11 @@
 # PRP 06: Autonomy and Agent Blueprint Equipment
 
 > **Epic:** Dapta MCP Integration (`dapta-mcp-integration`)
-> **Status:** Not started.
+> **Status:** Implemented and verified 2026-08-15 — see "Ground truth from
+> implementation" at the end of this file. `npm run typecheck` (app +
+> daemon), `npx vitest run`, `npm run i18n:lint`, and `npm run build` all
+> green. This is the epic's final PRP; the whole epic is done pending
+> review/merge of this branch.
 > **Dependencies:** PRP 05.
 > **Branch:** `feat/dapta-autonomy-equipment`, off `main` after PRP 05 merges.
 
@@ -246,3 +250,73 @@ Supabase installation. The full cross-surface flow therefore requires the
 same human browser and role QA the preceding Autonomy epics record. Those gaps
 must be written into this PRP's status block if still unavailable; they do not
 justify weakening the automated state/permission tests.
+
+## Ground truth from implementation (2026-08-15)
+
+Real findings and deliberate decisions made while building this PRP, beyond
+what its own text specified up front:
+
+1. **`LinkPicker` turned out to already be owner/admin-only in practice**,
+   even though `/autonomia` itself is member-visible: `JobDrawer.tsx` only
+   ever renders it behind `canEdit` (the "Add link"/"Edit link" button and
+   the ready-to-build nudge are both `canEdit`-gated, and `isLinking` has no
+   other path to `true`). This meaningfully narrowed the PRP's own "member
+   role-filtering" requirement — LinkPicker and CoverageView's drift section
+   both already sit behind the exact same owner/admin gate `/api/deck/
+   overview` itself requires, so `DeckInventory.mcpConnections` (added to
+   that endpoint, unfiltered) is all either one ever needed. The ONE surface
+   that genuinely needed a member-safe read is the Blueprint drawer's
+   Equipment section, since `BlueprintsView.tsx` renders for every role.
+2. **New `GET /api/autonomy/mcp-equipment` route**, not named anywhere in
+   the PRP's own text, exists specifically to serve that one case: any
+   signed-in role (mirrors `GET /api/autonomy/state`'s own "board is shared/
+   read for everyone" posture), returning the same `DeckMcpConnectionInfo[]`
+   projection role-filtered to connections reachable through an agent
+   visible to the caller's role. Built on the same `listSafeMcpConnectionsForDeck`
+   the Deck merge uses, parameterized by `visibleToRole`, not a second
+   implementation.
+3. **`DeckMcpConnectionInfo` only ever lists `is_active` connections.** A
+   connected-but-never-configured row (`state: 'connected', is_active:
+   false`) is invisible to this projection by design — the finer
+   "Connected — needs configuration" distinction the Blueprint drawer's
+   five-state model needs comes from a second, owner/admin-only signal
+   (`useDaptaConnection`, the card-level hook). A member session has no
+   access to that hook's route and degrades to "Not connected" for that one
+   distinction — an honest under-claim, not a wrong one, per the PRP's own
+   "no key/tool internals for member sessions" rule.
+4. **`equip_agent_mcp_connection` bumps `mcp_connections.definition_version`**
+   even though it never touches `allowed_tools`/`tool_policy_map` — this is
+   deliberate and is what makes the version check a real cross-mutation
+   optimistic lock: without it, a stale connection-modal full-replace save
+   (read before an equip call, submitted after) would carry a still-current
+   version and silently erase the grant equip just added, instead of
+   correctly failing `definition_conflict`.
+5. **A real, pre-existing latent bug**, not something this PRP introduced:
+   `CoverageView.tsx`'s drift check for `linkedKind === 'tool'` only ever
+   looked the ref up in `customActions`, so an MCP-qualified ref (this PRP's
+   own new evidence shape, `mcp__dapta__...`) would have silently evaluated
+   to "not drifted" no matter what. Fixed as part of wiring the new evidence
+   kind in, not filed separately, since the two are inseparable — there was
+   no MCP-tool evidence to drift-check before this PRP existed.
+6. **Deep-link `return=blueprint:<id>` only fires after the Configure save
+   completes**, not after the initial Connect step — `DaptaConnectModal`'s
+   own `onSucceeded` deliberately does not consume or clear the `return`
+   param, so it survives from "Connect" through to whichever later
+   "Configure tools" save actually satisfies the Blueprint drawer's CTA.
+7. Every new piece of branching/classification logic (Deck MCP projection,
+   Blueprint equipment state machine, MCP evidence drift/not-observed,
+   deep-link pack/agent preselection) was extracted into a pure, `server-
+   only`-free sibling file and independently tested — the same seam PRP 05
+   established for drift/health/rate-limit-policy, applied five more times
+   in this PRP (`deck-projection-decision.ts`, `blueprint-equipment.ts`,
+   `mcp-evidence-drift.ts`, `deep-link-preselection.ts`, `tool-usage.ts`).
+
+What a live session could not verify, exactly as this PRP's own "Cannot
+verify here" section anticipated: the full browser click-through (Blueprint
+→ Configure → return; Hire → review → configure/equip → activate → agent
+uses a safe Dapta tool in chat; Job → LinkPicker suggestion → evidence →
+live → drift after a local disconnect; owner/admin/member sessions, both
+locales/themes, mobile width, keyboard/focus) — no browser is available in
+this environment, the same standing gap every prior epic in this family has
+flagged. Everything above was verified by reading code, running the full
+automated test suite, and typechecking/building — not by opening a browser.

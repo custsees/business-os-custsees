@@ -270,5 +270,28 @@ export function useAgentFleet() {
     }
   }, [refresh])
 
-  return { loading, agents, capabilities, models, efforts, discovery, refreshingModels, refresh, refreshModels, updateAgent, createAgent, disableAgent, activateAgent, discardDraft }
+  // dapta-mcp-integration PRP 06 — the Blueprint review screen's "Equip this
+  // agent" action. Deliberately NOT routed through updateAgent/PATCH: that
+  // endpoint has no field that can add-one to mcp_connection_ids without
+  // replacing it wholesale, and the real add-one semantics (concurrency-
+  // safe against the connection modal's own full-replace save) live server
+  // side in equip_agent_mcp_connection (src/lib/mcp-connections/repository.ts).
+  const equipDaptaConnection = useCallback(async (agentId: string, definitionVersion: number, memberExposureAcknowledged: boolean): Promise<MutationOutcome> => {
+    try {
+      const res = await authedFetch('/api/mcp/providers/dapta/equip', {
+        method: 'POST',
+        body: JSON.stringify({ agentId, definitionVersion, memberExposureAcknowledged }),
+      })
+      if (!res.ok) {
+        const body = await res.json().catch(() => null)
+        return { ok: false, error: body?.error ?? 'No se pudo equipar el agente' }
+      }
+      await refresh()
+      return { ok: true }
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err) }
+    }
+  }, [refresh])
+
+  return { loading, agents, capabilities, models, efforts, discovery, refreshingModels, refresh, refreshModels, updateAgent, createAgent, disableAgent, activateAgent, discardDraft, equipDaptaConnection }
 }

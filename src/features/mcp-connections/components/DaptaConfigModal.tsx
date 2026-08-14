@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import { AlertTriangle, ChevronDown, Loader2, Sparkles } from 'lucide-react'
 import type { DaptaDiscoveredToolView, DaptaPackView, SafeMcpConnection, ToolPolicy } from '../types'
 import { useDaptaConfiguration } from '../hooks/useDaptaConfiguration'
+import { mergeInitialDaptaAgentSelection, mergeInitialDaptaToolSelection } from '../lib/deep-link-preselection'
 
 interface FleetAgent {
   id: string
@@ -68,7 +69,16 @@ function PolicyBadge({ policy, label }: { policy: ToolPolicy; label: string }) {
  * Portals into document.body — same `.titanium-panel` unlayered-CSS reason
  * as AppActionsModal/DaptaConnectModal.
  */
-export function DaptaConfigModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
+interface DaptaConfigModalProps {
+  onClose: () => void
+  onSaved: () => void
+  /** From Capabilities' `?pack=<id>` deep-link params (dapta-mcp-integration PRP 06) — unioned into the initial tool selection as a suggestion only, never auto-saved. Unknown ids are silently ignored (no pack in `packs` matches them). */
+  initialPackIds?: readonly string[]
+  /** From `?agent=<id>` — unioned into the initial agent selection the same way. */
+  initialAgentId?: string | null
+}
+
+export function DaptaConfigModal({ onClose, onSaved, initialPackIds, initialAgentId }: DaptaConfigModalProps) {
   const t = useTranslations('capabilities.mcp.dapta.configModal')
   const tPack = useTranslations('capabilities.mcp.dapta.packs')
   const { load, save } = useDaptaConfiguration()
@@ -111,10 +121,17 @@ export function DaptaConfigModal({ onClose, onSaved }: { onClose: () => void; on
       setTools(loadResult.data.tools)
       setPacks(loadResult.data.packs)
       setAgents((agentsBody?.agents ?? []).filter((agent) => agent.isActive).map((agent) => ({ id: agent.id, name: agent.name, visibleToRoles: agent.visibleToRoles })))
-      setSelectedTools(loadResult.data.connection.allowedTools.length > 0 || loadResult.data.connection.isActive
+
+      const baseTools = loadResult.data.connection.allowedTools.length > 0 || loadResult.data.connection.isActive
         ? loadResult.data.connection.allowedTools
-        : loadResult.data.defaultAllowedTools)
-      setSelectedAgentIds(loadResult.data.connection.agentIds)
+        : loadResult.data.defaultAllowedTools
+      // Deep-link pack/agent suggestions (PRP 06): unioned into the
+      // load-time selection, same "opening the modal never persists or
+      // grants anything" rule as the base selection itself — nothing is
+      // saved until the owner/admin explicitly clicks Save. Pure merge
+      // logic lives in deep-link-preselection.ts, independently tested.
+      setSelectedTools(mergeInitialDaptaToolSelection(baseTools, loadResult.data.packs, initialPackIds ?? []))
+      setSelectedAgentIds(mergeInitialDaptaAgentSelection(loadResult.data.connection.agentIds, agentsBody?.agents ?? [], initialAgentId))
       setLoading(false)
     })()
     return () => { cancelled = true }
@@ -335,7 +352,10 @@ export function DaptaConfigModal({ onClose, onSaved }: { onClose: () => void; on
                 ) : (
                   <div className="max-h-28 overflow-y-auto space-y-1 pr-1">
                     {agents.map((agent) => (
-                      <label key={agent.id} className="flex items-center gap-2 text-[11px] text-foreground/85 cursor-pointer">
+                      <label
+                        key={agent.id}
+                        className={`flex items-center gap-2 rounded px-1 text-[11px] text-foreground/85 cursor-pointer ${agent.id === initialAgentId ? 'ring-1 ring-gold/50 bg-gold/5' : ''}`}
+                      >
                         <input type="checkbox" checked={selectedAgentIds.includes(agent.id)} onChange={() => toggleAgent(agent.id)} />
                         <span className="truncate">{agent.name}</span>
                       </label>

@@ -510,6 +510,51 @@ closes the other.
   has flagged) and the usual browser click-through (the 8-spoke radial map,
   DepartmentTabs, a live agent chat turn actually exercising one of the 3
   new personas).
+- **Dapta MCP Integration epic** (`PRPs/completed/epics/dapta-mcp-integration/`)
+  is done: generalized the Composio-only connection core into a
+  provider-neutral one (`mcp_connections`, a six-state tool-risk vocabulary,
+  a generic `activate_mcp_connection` RPC) and added Dapta as the first
+  direct-key remote-MCP provider — a real, live-discovered 77-tool server
+  classified into 14 curated capability packs, a daemon `canUseTool` gate
+  that's now the real authorization boundary for every remote tool call
+  (not only mutating ones), a metadata-only run log/rate limiter/health
+  check/tool-drift detector, and — this epic's final PRP — Dapta surfaced as
+  reusable Agent Blueprint equipment: a code-owned mapping from 12 real
+  business Blueprints to the packs they need, a five-state honesty model
+  (Not connected / Connected-needs-configure / Configured-not-granted /
+  Equipped / Needs-policy-review) on the Blueprint drawer and the hire/
+  review screen's explicit "Equip this agent" action, remote MCP tools as
+  first-class `LinkPicker` evidence (reusing the existing `'tool'`
+  `linkedKind`, no new one, no migration), and a Capabilities deep-link
+  contract (`provider=`, `configure=`, repeated `pack=`, `agent=`,
+  `return=blueprint:<id>`) tying it all together. Found and fixed one real
+  latent bug along the way: `CoverageView.tsx`'s drift check for
+  `linkedKind === 'tool'` only ever understood Connected Action ids, so an
+  MCP-qualified ref would have silently read as "not drifted" no matter
+  what — impossible to hit before this epic added MCP-tool evidence to link
+  in the first place, fixed as part of wiring the new evidence kind in.
+  Also discovered that `LinkPicker` was already owner/admin-only in
+  practice (`JobDrawer.tsx` only ever renders it behind `canEdit`, even
+  though `/autonomia` itself is member-visible), which narrowed the final
+  PRP's own "member role-filtering" requirement down to the one surface
+  that genuinely needed it — the Blueprint drawer's Equipment section — via
+  a new `GET /api/autonomy/mcp-equipment` route rather than loosening
+  `/api/deck/overview`'s owner/admin gate. The add-one equip grant RPC
+  (`equip_agent_mcp_connection`) bumps the connection's `definition_version`
+  even though it never touches `allowed_tools`/`tool_policy_map`, deliberately
+  making that version check a real optimistic lock across BOTH the equip
+  path and the configuration modal's own full-replace save, not just within
+  each one separately. Six PRPs, decided/shipped 2026-08-13 through
+  2026-08-15. What a live session could not verify, on top of the standing
+  gaps every migration-bearing PRP in this repo has flagged (a live
+  Supabase round-trip, RLS against real rows): no Dapta workspace API key
+  was ever available in this environment, so the operations PRP's own
+  thirteen-step live acceptance run against a real Dapta workspace remains
+  genuinely blocked on an owner supplying one — not weakened or waived
+  around; and the usual full browser click-through (both roles, both
+  locales/themes, mobile width, keyboard/focus, a live agent chat turn
+  actually calling a granted Dapta tool) never ran, the same standing gap
+  every epic in this family has recorded since the first one.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
@@ -531,7 +576,8 @@ grant; they may not create, connect, test, or activate one for the human.
 
 The same rule extends to **MCP App Connections** (`Capabilities → MCP`,
 `mcp-app-connections` epic decision 9, generalized across providers by
-`dapta-mcp-integration` epic PRP 01): connecting a third-party app —
+`dapta-mcp-integration` epic PRP 01, `PRPs/completed/epics/dapta-mcp-integration/`):
+connecting a third-party app —
 whether via Composio's hosted OAuth or a direct provider like Dapta's pasted
 workspace key — choosing which of its actions/tools are enabled, and
 granting it to specific agents are all owner/admin browser actions. Agents

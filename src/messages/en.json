@@ -1656,7 +1656,23 @@
         "viewOnMap": "View on Map",
         "closeLabel": "Close detail panel",
         "hire": "Hire this blueprint",
-        "jobsLiveHint": "Staffing this position doesn't mark its jobs live automatically — link evidence per job as it's proven to run without a human."
+        "jobsLiveHint": "Staffing this position doesn't mark its jobs live automatically — link evidence per job as it's proven to run without a human.",
+        "equipment": {
+          "title": "Dapta equipment",
+          "state": {
+            "not_connected": "Not connected",
+            "connected_needs_configure": "Connected — needs configuration",
+            "configured_not_granted": "Configured — not granted",
+            "equipped": "Equipped",
+            "needs_policy_review": "Needs policy review"
+          },
+          "requiredPacks": "Requires: {packs}",
+          "readyToEquipHint": "Ready to equip — no agent has it yet.",
+          "equippedByNames": "Equipped by: {names}",
+          "equippedByCount": "{count, plural, one {Equipped by # agent} other {Equipped by # agents}}",
+          "needsPolicyReviewHint": "The Dapta server changed something about the saved configuration — an owner/admin needs to review and re-save it.",
+          "connectOrConfigure": "Connect or configure Dapta"
+        }
       }
     },
     "coverage": {
@@ -1680,7 +1696,9 @@
       "unevidencedTitle": "{count} live with no evidence",
       "unevidencedHint": "Marked live with no linked skill, agent, or cron — a self-report, not a verified fact.",
       "driftedTitle": "{count} live but drifted",
-      "driftedHint": "A live job whose linked cron errored or linked skill has 0 invocations."
+      "driftedHint": "A live job whose linked cron errored, linked skill has 0 invocations, or linked remote (MCP) tool is no longer available or no longer granted.",
+      "notObservedTitle": "{count} with MCP evidence not yet observed",
+      "notObservedHint": "The linked remote (MCP) tool is still configured and available, just never invoked yet — not drift, just evidence with no recorded activity so far."
     },
     "link": {
       "pickerTitle": "Link an artifact",
@@ -1696,6 +1714,7 @@
         "agent": "Agents",
         "cron": "Crons",
         "action": "Connected Actions",
+        "mcpTool": "Remote MCP tools",
         "tool": "Tool",
         "api": "API route"
       },
@@ -2363,7 +2382,20 @@
         "discardConfirmYes": "Yes, delete",
         "toastActivated": "Agent activated",
         "toastDiscarded": "Draft discarded",
-        "backToList": "Back to agents"
+        "backToList": "Back to agents",
+        "equipment": {
+          "title": "Dapta equipment",
+          "loading": "Checking the Dapta connection…",
+          "requiredPacks": "This blueprint needs: {packs}",
+          "connectCta": "Connect Dapta",
+          "configureCta": "Configure Dapta with the required packs",
+          "readyHint": "Dapta is configured with what this blueprint needs — ready to equip.",
+          "equipAction": "Equip this agent",
+          "alreadyEquipped": "Already equipped with Dapta",
+          "toastEquipped": "Agent equipped with Dapta",
+          "memberExposureAcknowledgement": "I understand this agent is visible to members and will be able to use these Dapta tools.",
+          "reviewRequiredHint": "The Dapta configuration needs review — an owner/admin must re-save it before this equipment can be trusted."
+        }
       }
     },
     "canvasShortcuts": {

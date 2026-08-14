@@ -1,11 +1,15 @@
 # EPIC: Dapta MCP Integration (`dapta-mcp-integration`)
 
-> **Status:** Scoped 2026-08-13. Six PRPs; PRP 01-05's automatable half
-> implemented and verified 2026-08-14 — see each PRP's own status
-> blockquote. Awaiting review/merge before PRP 06 starts. No Dapta workspace
-> key available yet in this environment; PRP 05's own thirteen-step live
-> acceptance run remains genuinely blocked on that, exactly as its own text
-> requires for "complete" — not something weakened or waived around.
+> **Status:** ✅ Done 2026-08-15 — all six PRPs implemented and verified; see
+> each PRP's own status blockquote and "Ground truth from implementation"
+> section. No Dapta workspace key was ever available in this environment;
+> PRP 05's own thirteen-step live acceptance run remains genuinely blocked on
+> that, exactly as its own text requires for "complete" — not something
+> weakened or waived around. The full browser click-through every PRP's own
+> "Cannot verify here" section anticipated (both roles, both locales/themes,
+> mobile width, keyboard/focus) was never run either, for the same reason
+> every prior epic in this family records: no browser available in this
+> environment.
 > **Origin:** Follow-on to `mcp-app-connections`. The Composio-backed MCP
 > catalog now works end to end through PRP 05. This epic adds Dapta as the
 > first direct remote-MCP provider, removes the Composio-only assumptions from

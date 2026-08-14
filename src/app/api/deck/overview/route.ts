@@ -6,6 +6,7 @@ import { buildMockOverview } from '@/features/deck/lib/mock'
 import type { DeckInventory, DeckOverview } from '@/features/deck/types'
 import { listSafeActions } from '@/lib/custom-actions/repository'
 import { mergeSafeActionsIntoDeck } from '@/features/deck/lib/overview-actions'
+import { listSafeMcpConnectionsForDeck } from '@/lib/mcp-connections/deck-projection'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -66,6 +67,17 @@ export async function GET(req: NextRequest) {
   // become empty instead of hiding a revoked or recoverable Action.
   const inventoryWithActions = mergeSafeActionsIntoDeck(inventory, safeActions)
 
+  // MCP connections/tools (dapta-mcp-integration PRP 06) — same "app owns
+  // this projection, and it must survive a daemon outage" posture as Actions
+  // above. usedBySkills is computed from whatever skills the daemon actually
+  // returned (empty, not thrown, on a daemon outage).
+  const mcpConnections = await listSafeMcpConnectionsForDeck(supabase, { skills: inventory?.skills ?? [] }).catch(() => [])
+  const inventoryWithMcp = inventoryWithActions
+    ? { ...inventoryWithActions, mcpConnections }
+    : mcpConnections.length > 0
+      ? { scannedAt: new Date().toISOString(), transcriptsAvailable: false, skills: [], agents: [], crons: [], sessions: [], toolUsage: [], customActions: [], mcpConnections }
+      : null
+
   const conversations = (convsRes.data ?? []).map((r) => ({
     createdAt: r.created_at as string,
     source: (r.source as string) ?? 'business-os',
@@ -79,8 +91,12 @@ export async function GET(req: NextRequest) {
 
   const payload: DeckOverview = {
     generatedAt: new Date().toISOString(),
+    // Unchanged from before PRP 06: "daemon offline" reflects the daemon
+    // fetch itself, not whether the app-owned mcpConnections projection
+    // found anything — a real Dapta connection with zero daemon reachability
+    // still surfaces via inventoryWithMcp above, same as Actions already did.
     daemonOffline: inventoryWithActions === null,
-    inventory: inventoryWithActions,
+    inventory: inventoryWithMcp,
     activity,
     streak: computeStreak(activity, todayKey),
     sourceUsage: countBySource(conversations),
