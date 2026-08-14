@@ -292,7 +292,7 @@ async function runTurnForAgent(p: TurnParams, agent: AgentProfile): Promise<Turn
     resume,
     model: overrides.model,
     effort,
-    systemPrompt: buildSystemPrompt(agent, locale),
+    systemPrompt: buildSystemPrompt(agent, locale, registry.list()),
     includePartialMessages: true,
     // Servidor MCP business-os (opera el tablero, calendario, finanzas, push,
     // delegate_to_agent) + herramientas de lectura/investigación integradas,

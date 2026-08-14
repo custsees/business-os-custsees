@@ -17,6 +17,7 @@ import { fetchRemoteCustomActions, readCachedCustomActions, writeCachedCustomAct
 import { resolveEffectiveCustomActionIds } from './action-grants.js'
 import { resolveEffectiveMcpConnectionIds } from './connection-grants.js'
 import { getMcpConnections as fetchMcpConnections, invalidateMcpConnectionsCache, type RemoteMcpConnection } from './mcp-connections.js'
+import { effectiveToolsForAgent } from './effective-tools.js'
 
 export type { AgentConfigEntry } from './registry-core.js'
 export { AgentRegistryError } from './registry-core.js'
@@ -68,11 +69,16 @@ function computeEffectiveAllowedTools(
   // añade mcp__<serverName>__<TOOL> por cada tool habilitada en cada
   // conexión que este agente tiene explícitamente concedida, de cualquier
   // provider. Solo aditivo — nunca ampliado por un agente `tools: null`
-  // (decisión 6).
+  // (decisión 6). agent-mcp-equipment PRP 04: intersectado además con el
+  // grant por-agente de esa conexión (agent.directMcpToolGrants[slug]) —
+  // el techo workspace-wide (connection.allowedTools) sigue siendo el
+  // límite, un grant por-agente solo puede acotar, nunca ampliarlo.
   const effectiveMcpConnectionIds = resolveEffectiveMcpConnectionIds(agent, new Set(connectionsCatalog.keys()))
   const remoteToolNames = effectiveMcpConnectionIds.flatMap((slug) => {
     const connection = connectionsCatalog.get(slug)
-    return connection ? connection.allowedTools.map((tool) => `mcp__${connection.serverName}__${tool}`) : []
+    if (!connection) return []
+    const grant = agent.directMcpToolGrants[slug]
+    return effectiveToolsForAgent(connection.allowedTools, connection.toolPolicyMap, grant).map((tool) => `mcp__${connection.serverName}__${tool}`)
   })
   const base = agent.resolvedToolIds === undefined
     ? [...BUSINESS_OS_TOOL_NAMES, ...BUILTIN_TOOL_IDS] // sin `tools` declarado ⇒ el set completo de hoy

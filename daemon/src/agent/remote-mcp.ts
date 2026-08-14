@@ -1,5 +1,6 @@
 import type { AgentProfile } from './registry.js'
 import type { RemoteMcpConnection } from './mcp-connections.js'
+import { effectiveToolsForAgent } from './effective-tools.js'
 
 /**
  * Per-turn assembly of remote MCP server configs (dapta-mcp-integration
@@ -69,16 +70,22 @@ export interface RemoteMcpServerConfig {
  * own `activate_mcp_connection` already refuses to persist one there, but
  * "not mounted" is a security property this function should hold on its
  * own, not one it should trust a single upstream check to have enforced.
+ *
+ * agent-mcp-equipment PRP 04: also intersects with
+ * `agent.directMcpToolGrants[slug]` via `effectiveToolsForAgent` — the
+ * same independent-recompute posture as the restricted filter above, so a
+ * per-agent narrowing is enforced here even if `effectiveAllowedTools`
+ * (registry.ts) somehow disagreed.
  */
 export function remoteServersForAgent(
-  agent: Pick<AgentProfile, 'effectiveMcpConnectionIds'>,
+  agent: Pick<AgentProfile, 'effectiveMcpConnectionIds' | 'directMcpToolGrants'>,
   connections: ReadonlyMap<string, RemoteMcpConnection>,
 ): Record<string, RemoteMcpServerConfig> {
   const servers: Record<string, RemoteMcpServerConfig> = {}
   for (const slug of agent.effectiveMcpConnectionIds) {
     const connection = connections.get(slug)
     if (!connection) continue
-    const mountable = connection.allowedTools.filter((name) => connection.toolPolicyMap[name] !== 'restricted')
+    const mountable = effectiveToolsForAgent(connection.allowedTools, connection.toolPolicyMap, agent.directMcpToolGrants[slug])
     servers[connection.serverName] = {
       type: 'http',
       url: connection.mcpUrl,
@@ -123,14 +130,19 @@ export function requiresApproval(policy: RemoteToolPolicy): boolean {
  * business-os or other local tool).
  */
 export function remoteToolIndex(
-  agent: Pick<AgentProfile, 'effectiveMcpConnectionIds'>,
+  agent: Pick<AgentProfile, 'effectiveMcpConnectionIds' | 'directMcpToolGrants'>,
   connections: ReadonlyMap<string, RemoteMcpConnection>,
 ): Map<string, RemoteToolMeta> {
   const index = new Map<string, RemoteToolMeta>()
   for (const slug of agent.effectiveMcpConnectionIds) {
     const connection = connections.get(slug)
     if (!connection) continue
-    for (const tool of connection.allowedTools) {
+    // agent-mcp-equipment PRP 04: indexed set matches exactly what
+    // remoteServersForAgent mounts — same effectiveToolsForAgent call, so
+    // the rate limiter/run log can never see a tool the agent wasn't
+    // actually narrowed to (or miss one it was).
+    const granted = effectiveToolsForAgent(connection.allowedTools, connection.toolPolicyMap, agent.directMcpToolGrants[slug])
+    for (const tool of granted) {
       const policy = connection.toolPolicyMap[tool]
       if (!policy || policy === 'restricted') continue
       index.set(`mcp__${connection.serverName}__${tool}`, {

@@ -56,6 +56,8 @@ export async function GET(request: Request) {
     skills: row.skills ?? undefined,
     customActionIds: row.custom_action_ids ?? null,
     mcpConnectionIds: row.mcp_connection_ids ?? null,
+    mcpToolGrants: row.mcp_tool_grants ?? null,
+    visibleToRoles: row.visible_to_roles ?? undefined,
     canDelegateTo: row.can_delegate_to ?? [],
     avatar: row.avatar ?? undefined,
     color: row.color ?? undefined,

@@ -178,6 +178,18 @@ test('parseFetchedFleet retains direct and Skill-derived Connected Action ids as
   assert.equal(agent.resolvedToolIds, undefined, 'unrestricted static tools remain a distinct axis')
 })
 
+test('parseFetchedFleet: directMcpToolGrants defaults to {} when mcpToolGrants is absent, and carries the map through unchanged when present', () => {
+  const [withoutGrants] = parseFetchedFleet([
+    { id: 'a', name: 'A', default: true, persona: 'Eres A.', mcpConnectionIds: ['dapta'] },
+  ], skillsDir, fallback)
+  assert.deepEqual(withoutGrants.directMcpToolGrants, {})
+
+  const [withGrants] = parseFetchedFleet([
+    { id: 'a', name: 'A', default: true, persona: 'Eres A.', mcpConnectionIds: ['dapta'], mcpToolGrants: { dapta: ['list_agents'] } },
+  ], skillsDir, fallback)
+  assert.deepEqual(withGrants.directMcpToolGrants, { dapta: ['list_agents'] })
+})
+
 test('parseFetchedFleet: filtra agentes inactivos (isActive: false)', () => {
   const rows = [
     { id: 'a', name: 'A', default: true, persona: 'Eres A.' },

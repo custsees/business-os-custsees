@@ -1,8 +1,57 @@
 # PRP 04 — Daemon: per-agent projection and delegation awareness
 
-> **Status:** Not started.
+> **Status:** ✅ Implemented 2026-08-14.
 > **Epic:** [`agent-mcp-equipment`](README.md). Implements decisions 2, 3.
 > **Depends on:** PRP 01. Independent of PRPs 02/03 (schema is the contract).
+
+## Ground truth from implementation
+
+**Decision 2 (per-agent narrowing) landed as written**: `daemon/src/agent/effective-tools.ts` is a deliberate line-for-line
+mirror of the app-side helper (both test files carry the identical
+ALLOWED/POLICIES fixture and assertions so a diff between them surfaces any
+drift), wired into both `registry.ts`'s `computeEffectiveAllowedTools`
+(drives the SDK's own `allowedTools`) and `remote-mcp.ts`'s
+`remoteServersForAgent`/`remoteToolIndex` (drives what's actually mounted
+and indexed) — the same independent-recompute posture the existing
+`restricted`-tool filter already used, now applied consistently. Also
+caught the same "new column omitted from the select/map list" bug this
+epic's PRP 01 already fixed once: `GET /api/openclaw/agents-config`'s own
+`agents.map()` output — a different spot than PRP 01's `agent-fleet-seed.ts`
+select list — didn't forward `mcp_tool_grants` to the daemon at all. Fixed.
+
+**Decision 3 (delegation awareness) needed a real design change, not just
+implementation.** The written decision said "reuses `src/lib/agent-access.ts`'s
+existing rules" — but a repo-wide grep found the daemon has **no concept
+of the current requester's role anywhere in its turn-handling path**; role
+gating happens entirely app-side before a turn ever reaches the daemon.
+Threading a new per-turn role field through the whole chat API contract
+just for this hint would have been a materially bigger change than the
+roster itself.
+
+Implemented instead: a teammate is listed only if its own `visibleToRoles`
+is a **superset** of the default agent's own `visibleToRoles`
+(`daemon/src/agent/delegation-roster.ts`). This is a static, per-refresh
+property — no per-request data needed — and gives the identical safety
+guarantee the decision asked for: whoever can legitimately reach the
+default agent right now can, by construction, also see every teammate the
+filter allows through. Getting the two `?? []` / `?? [owner, admin, member]`
+fallback defaults right required real care and is documented inline: an
+*unknown self* visibility must widen the assumed audience (stricter
+filter), an *unknown other* visibility must narrow it (never mention an
+agent of uncertain sensitivity) — swapping them would invert the safety
+property.
+
+That decision also required adding `visibleToRoles` to the daemon's agent
+schema/profile for the first time (it never existed there before this PRP)
+and to the app's `agents-config` payload — both small, additive changes,
+but neither was in this PRP's original file list.
+
+The roster is deliberately appended to `buildSystemPrompt`'s output
+*outside* its existing per-agent/locale/capability-fingerprint cache (never
+folded into the cached string) — decision 3 says "rebuilt per turn from
+the registry," and the persona cache's own header comment already
+documents exactly the staleness bug this would reintroduce if the roster
+were cached alongside it.
 
 ## Why
 

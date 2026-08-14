@@ -1,6 +1,7 @@
 import { SECURITY_PREAMBLE } from '../security-preamble.js'
 import { messages, type Locale } from '../i18n.js'
 import type { AgentProfile } from './registry.js'
+import { buildDelegationRoster } from './delegation-roster.js'
 
 // Cache keyed by `${agentId}:${locale}:${capabilityFingerprint}` — pequeño y
 // acotado (N agentes × 2 locales × un puñado de fingerprints), no un
@@ -40,26 +41,38 @@ const DAPTA_GUIDANCE_FRAGMENT = [
  * por turno en engine.ts — nunca undefined en este punto, así el modelo (ya
  * multilingüe de por sí) no tiene que adivinarlo del mensaje.
  */
-export function buildSystemPrompt(agent: AgentProfile, locale: Locale): string {
+/**
+ * `allAgents` is the full current fleet (registry.list()) — used ONLY to
+ * build the default agent's delegation roster (decision 3), which must be
+ * rebuilt fresh every call, never cached: a teammate's connections/
+ * visibility can change between refreshes underneath a long-lived process,
+ * the same staleness concern this file's own cache comment already flags
+ * for the persona portion. That's why the roster is appended AFTER the
+ * memoized `cache` lookup/write below rather than folded into the cached
+ * string itself.
+ */
+export function buildSystemPrompt(agent: AgentProfile, locale: Locale, allAgents: readonly AgentProfile[] = []): string {
   const key = `${agent.id}:${locale}:${capabilityFingerprint(agent)}`
-  const cached = cache.get(key)
-  if (cached) return cached
+  let prompt = cache.get(key)
+  if (!prompt) {
+    const parts: string[] = [
+      `Eres ${agent.name}, el agente operador de Business OS — un sistema operativo de negocio white-label.`,
+      'El humano mira las pantallas; tú haces el trabajo.',
+      'Sé directo y útil. Lidera con el resultado; el detalle de apoyo va después.',
+      'For an external action connection, direct the human to Capabilities > Integrations > Connected Actions; never request a provider webhook URL in chat.',
+      '',
+      messages(locale).localeDirective(locale),
+      '',
+      // Frontera real contra inyección indirecta (reglas explícitas, no una línea suelta) — nunca opcional, por agente que sea.
+      SECURITY_PREAMBLE,
+    ]
+    if (agent.effectiveMcpConnectionIds.includes('dapta')) parts.push('', DAPTA_GUIDANCE_FRAGMENT)
+    if (agent.personaFragment) parts.push('', agent.personaFragment)
 
-  const parts: string[] = [
-    `Eres ${agent.name}, el agente operador de Business OS — un sistema operativo de negocio white-label.`,
-    'El humano mira las pantallas; tú haces el trabajo.',
-    'Sé directo y útil. Lidera con el resultado; el detalle de apoyo va después.',
-    'For an external action connection, direct the human to Capabilities > Integrations > Connected Actions; never request a provider webhook URL in chat.',
-    '',
-    messages(locale).localeDirective(locale),
-    '',
-    // Frontera real contra inyección indirecta (reglas explícitas, no una línea suelta) — nunca opcional, por agente que sea.
-    SECURITY_PREAMBLE,
-  ]
-  if (agent.effectiveMcpConnectionIds.includes('dapta')) parts.push('', DAPTA_GUIDANCE_FRAGMENT)
-  if (agent.personaFragment) parts.push('', agent.personaFragment)
+    prompt = parts.join('\n')
+    cache.set(key, prompt)
+  }
 
-  const prompt = parts.join('\n')
-  cache.set(key, prompt)
-  return prompt
+  const roster = buildDelegationRoster(agent, allAgents)
+  return roster ? `${prompt}\n\n${roster}` : prompt
 }

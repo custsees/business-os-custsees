@@ -30,8 +30,12 @@ const agentSchema = z.object({
   tools: z.array(z.string()).optional(),
   customActionIds: z.array(z.string()).nullable().optional(),
   mcpConnectionIds: z.array(z.string()).nullable().optional(),
+  /** agent-mcp-equipment PRP 04: connection slug -> granted tool names, mirroring the app's agent_fleet_config.mcp_tool_grants. A slug absent from this map means every tool that connection currently has enabled — the same "absent means all" default PRP 01 established app-side. */
+  mcpToolGrants: z.record(z.string(), z.array(z.string())).nullable().optional(),
   skills: z.array(z.string()).optional(),
   canDelegateTo: z.array(z.string()).optional(),
+  /** agent-mcp-equipment PRP 04: who can even select/chat with this agent app-side (agent_fleet_config.visible_to_roles, DB not-null). The daemon has no other use for this today — it exists solely so delegation-roster.ts can decide which teammates are safe to mention to the default agent's audience without threading a new per-turn requester-role field through the whole chat API contract. */
+  visibleToRoles: z.array(z.string()).optional(),
   /** Visual identity for the /chat agent panel (PRP 22) — a short glyph/emoji + a CSS color. Both optional: absent ⇒ the client derives a fallback. */
   avatar: z.string().optional(),
   color: z.string().optional(),
@@ -57,6 +61,8 @@ export interface AgentProfile {
   /** Visual identity for the /chat agent panel (PRP 22) — undefined ⇒ client derives a fallback. */
   avatar?: string
   color?: string
+  /** agent-mcp-equipment PRP 04 — ver el comentario en agentSchema. */
+  visibleToRoles?: string[]
   /** Tal como se declararon en la fuente (introspección/GET /agents) — no usar para scoping, ver resolvedToolIds. */
   tools?: string[]
   skills?: string[]
@@ -73,6 +79,8 @@ export interface AgentProfile {
   directCustomActionIds: string[]
   /** mcp_connections ids (slugs) this agent is directly granted, any provider (mcp-app-connections decisión 6 — siempre explícito, nunca inferido de `tools: null`). */
   directMcpConnectionIds: string[]
+  /** agent-mcp-equipment PRP 04: connection slug -> granted tool names. Slug ausente ⇒ todas las tools que esa conexión tenga habilitadas hoy (el techo workspace-wide sigue siendo el límite — ver effective-tools.ts). */
+  directMcpToolGrants: Record<string, string[]>
   /** Slugs que aportan los skills equipados (decisión 8 — "equipar un skill, obtener sus conexiones"). */
   resolvedSkillConnectionIds: string[]
 }
@@ -152,9 +160,11 @@ function buildProfile(
     resolvedSkillToolIds: skillTools,
     directCustomActionIds: e.customActionIds ?? [],
     directMcpConnectionIds: e.mcpConnectionIds ?? [],
+    directMcpToolGrants: e.mcpToolGrants ?? {},
     resolvedSkillConnectionIds: skillConnections,
     avatar: e.avatar,
     color: e.color,
+    visibleToRoles: e.visibleToRoles,
   }
 }
 
@@ -281,6 +291,7 @@ export function synthesizeDefaultAgent(opts: {
     resolvedSkillToolIds: [],
     directCustomActionIds: [],
     directMcpConnectionIds: [],
+    directMcpToolGrants: {},
     resolvedSkillConnectionIds: [],
   }
 }
