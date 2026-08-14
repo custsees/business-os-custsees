@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getUserRole } from '@/lib/auth-utils'
 import { createServiceClient } from '@/lib/supabase/service'
 import { forwardToDaemon } from '@/lib/daemon-proxy'
-import { activateConnection, getSafeConnection } from '@/lib/mcp-connections/repository'
+import { activateConnection, clearConfigurationReviewRequired, getSafeConnection } from '@/lib/mcp-connections/repository'
 import type { ToolPolicy } from '@/lib/mcp-connections/types'
 import { getDaptaConnectionForConfiguration } from '@/lib/mcp-connections/providers/dapta/repository'
 import { listLiveDaptaTools } from '@/lib/mcp-connections/providers/dapta/discovery'
@@ -129,6 +129,12 @@ export async function PUT(request: NextRequest) {
       agentIds,
       memberExposureAcknowledged,
     })
+
+    // A fresh, successful save against a live-recomputed policy map (steps
+    // 1-4 above) is exactly the "owner/admin reviews and re-saves" PRP 05's
+    // drift rules require to clear a pending review flag — no separate ack
+    // action needed.
+    await clearConfigurationReviewRequired(supabase, 'dapta')
 
     // 11. Best-effort daemon reload — AGENTS_CONFIG_REFRESH_MS is the safety
     // net if the daemon happens to be unreachable right now.

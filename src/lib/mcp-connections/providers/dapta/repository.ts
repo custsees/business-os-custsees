@@ -2,6 +2,7 @@ import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { decryptConnectionSecret } from '@/lib/custom-actions/crypto'
 import type { EncryptedEnvelope } from '../../types'
+import { getConnectionUsage } from '../../runs'
 import { DAPTA_API_KEY_HEADER, DAPTA_PROVIDER_CONNECTION_KEY, DAPTA_PROVIDER_ID, DAPTA_SERVER_NAME } from './constants'
 import type { DaptaProviderMetadata, DaptaSafeConnection } from './types'
 
@@ -16,13 +17,17 @@ interface DaptaRow {
   last_error_code: string | null
   mcp_url_ciphertext: string | null
   provider_metadata: Partial<DaptaProviderMetadata> | null
+  consecutive_health_failures: number
+  last_health_check_at: string | null
+  last_health_ok: boolean | null
+  configuration_review_required: boolean
 }
 
 /** Null when no Dapta connection has ever been attempted — a legitimate, common state, not an error. */
 export async function getDaptaSafeConnection(supabase: SupabaseClient): Promise<DaptaSafeConnection | null> {
   const { data, error } = await supabase
     .from('mcp_connections')
-    .select('id, state, is_active, allowed_tools, last_error_code, mcp_url_ciphertext, provider_metadata')
+    .select('id, state, is_active, allowed_tools, last_error_code, mcp_url_ciphertext, provider_metadata, consecutive_health_failures, last_health_check_at, last_health_ok, configuration_review_required')
     .eq('id', DAPTA_SLUG)
     .maybeSingle()
   if (error) throw error
@@ -33,6 +38,8 @@ export async function getDaptaSafeConnection(supabase: SupabaseClient): Promise<
     .from('agent_fleet_config')
     .select('id', { count: 'exact', head: true })
     .contains('mcp_connection_ids', [DAPTA_SLUG])
+
+  const usage = await getConnectionUsage(supabase, DAPTA_SLUG)
 
   return {
     id: 'dapta',
@@ -45,6 +52,11 @@ export async function getDaptaSafeConnection(supabase: SupabaseClient): Promise<
     serverVersion: row.provider_metadata?.serverVersion ?? null,
     lastValidatedAt: row.provider_metadata?.lastValidatedAt ?? null,
     lastErrorCode: row.last_error_code,
+    consecutiveHealthFailures: row.consecutive_health_failures ?? 0,
+    lastHealthCheckAt: row.last_health_check_at,
+    lastHealthOk: row.last_health_ok,
+    configurationReviewRequired: row.configuration_review_required ?? false,
+    usage,
   }
 }
 

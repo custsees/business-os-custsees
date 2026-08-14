@@ -247,7 +247,18 @@
       "coverageBody": "{withUsage} runs with usage data, {withoutUsage} without — the total above is a FLOOR, not the real total.",
       "coverageErrored": "{n} of those runs errored.",
       "coverageErroredLink": "See in Logs",
-      "coverageTruncated": "This window has more rows than could be processed — the total is an even lower floor than usual."
+      "coverageTruncated": "This window has more rows than could be processed — the total is an even lower floor than usual.",
+      "mcpRunsTitle": "Remote MCP calls",
+      "mcpRunsSubtitle": "{count} calls across connected apps (Dapta, Composio, ...) — metadata only, no input/output.",
+      "mcpRunsByConnection": "By connection",
+      "mcpRunsByTool": "By tool",
+      "mcpRunsByStatus": "By status",
+      "mcpRunStatus": {
+        "pending": "In progress",
+        "ok": "Succeeded",
+        "error": "Failed",
+        "unknown": "Outcome not tracked"
+      }
     }
   },
   "capabilities": {
@@ -380,7 +391,13 @@
         "description": "Voice and text agents, Flow Studio automations, and WhatsApp — one workspace key, no OAuth.",
         "stateConnected": "Connected",
         "stateFailed": "Connection failed",
+        "stateExpired": "Credential expired",
+        "stateRateLimited": "Rate limited this hour",
+        "stateReviewRequired": "Review required",
+        "stateHealthDegraded": "Health check failing",
         "configuredHint": "{count, plural, one {# tool enabled} other {# tools enabled}}",
+        "usageHint": "{count}/{limit} calls this hour",
+        "reviewRequiredHint": "Dapta changed one of your selected tools. Open Configure tools to review before it's usable again.",
         "connect": "Connect",
         "rotateKey": "Rotate key",
         "disconnect": "Disconnect",
@@ -412,6 +429,11 @@
           "title": "Configure Dapta tools",
           "subtitle": "Choose which capability packs your agents can use, and who's granted.",
           "loadError": "Couldn't load Dapta's tools. Close and try again.",
+          "usageSummary": "{count}/{limit} calls this hour",
+          "lastHealthCheckOk": "Last health check: healthy ({when})",
+          "lastHealthCheckFailed": "Last health check: failed ({when})",
+          "lastHealthCheckNever": "No health check has run yet",
+          "reviewRequiredBanner": "Dapta changed one of your selected tools since the last save. It's excluded from what your agents can use until you review and save again.",
           "sensitivePackBadge": "Sensitive",
           "guidanceAutoIncludedNote": "Guidance and Dapta docs helpers are included automatically whenever any other pack is enabled. Saving also pulls in the matching preview tool for any commit action you select.",
           "advancedTools": "Advanced: individual tools",
@@ -2269,7 +2291,8 @@
         "local-events": "Local Events",
         "memory": "Memory & Search",
         "autonomy": "Autonomy",
-        "fleet-admin": "Fleet Administration"
+        "fleet-admin": "Fleet Administration",
+        "mcp-ops": "MCP Connection Operations"
       },
       "fieldAvatar": "Avatar",
       "fieldAvatarPlaceholder": "e.g. 🤖",

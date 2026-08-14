@@ -215,6 +215,19 @@ export function DaptaConfigModal({ onClose, onSaved }: { onClose: () => void; on
             <p className="text-xs text-red-400/80 text-center py-6">{t('loadError')}</p>
           ) : (
             <>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md border border-border-subtle bg-card/30 px-2.5 py-2 text-[11px] text-muted">
+                <span>{t('usageSummary', { count: connection.usage.count, limit: connection.usage.limit })}</span>
+                <span>
+                  {connection.lastHealthCheckAt
+                    ? t(connection.lastHealthOk === false ? 'lastHealthCheckFailed' : 'lastHealthCheckOk', { when: new Date(connection.lastHealthCheckAt).toLocaleString() })
+                    : t('lastHealthCheckNever')}
+                </span>
+              </div>
+              {connection.configurationReviewRequired && (
+                <p className="flex items-center gap-1.5 rounded-md border border-amber-400/25 bg-amber-400/5 px-2.5 py-2 text-[11px] text-amber-400/90">
+                  <AlertTriangle size={12} className="shrink-0" /> {t('reviewRequiredBanner')}
+                </p>
+              )}
               <div className="grid gap-2 sm:grid-cols-2">
                 {packs.map((pack) => {
                   const on = isPackOn(pack)

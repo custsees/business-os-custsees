@@ -270,6 +270,31 @@ Each connection also now carries a provider-configured per-tool-call
 timeout (Composio 30s, Dapta 60s — research/Flow operations can legitimately
 run longer), always capped well below the turn timeout.
 
+**Connections are now safe to leave running unattended** (`dapta-mcp-
+integration` epic PRP 05): a metadata-only run log (`mcp_connection_runs` —
+never a tool's input, output, preview token, or header), a per-connection
+hourly rate limit checked synchronously by the daemon before every remote
+call (with a materially tighter sub-limit on Dapta's `create_voice_agent`
+specifically, since it's billable and non-idempotent), a daily health check
+(Dapta's real workspace-scoped probe, Composio's connected-account status
+check) that deactivates a connection only after **three consecutive**
+credential failures — never for a timeout/429/5xx, and never by erasing its
+agent grants, so a repaired key can be reactivated without reconstructing
+who had access — and a daily Dapta tool-definition drift check that fails
+closed: a selected tool the live server no longer has, or reclassified
+restricted, is silently dropped from what agents can use; a selected tool
+whose input schema changed is excluded and the connection is flagged
+"review required" until an owner/admin reopens Configure tools and saves
+again (that save already re-discovers live, so it's the only place the flag
+clears). The Dapta card and its configuration modal surface all of this —
+credential-expired, rate-limited, review-required, and health-degraded
+warning states, plus current-hour usage/limit and the last health check's
+result — and Deck's Usage view adds a remote-call breakdown by connection,
+tool, and outcome. The `check_mcp_connections_health` daemon tool that
+drives the daily cron is a thin trigger only; every provider-specific probe
+and the drift discovery itself run app-side, in the same lib that already
+holds each provider's client code.
+
 **"Persist it immediately on open" (PRP 04's own design language) is scoped
 to the action defaults, not to activation.** A never-configured connection's
 action toggles come back from `GET /api/composio/connections/[slug]`

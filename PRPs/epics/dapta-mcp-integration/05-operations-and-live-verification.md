@@ -1,12 +1,96 @@
 # PRP 05: Provider Operations and Live Dapta Verification
 
 > **Epic:** Dapta MCP Integration (`dapta-mcp-integration`)
-> **Status:** Not started.
+> **Status:** The automatable half is implemented and verified 2026-08-14
+> (migration, run log, rate limiter, health check, drift detection, UI
+> warning states, Deck usage panel — all typecheck/test/build-verified). The
+> thirteen-step live Dapta acceptance run this PRP's own text says makes it
+> "not complete" is genuinely blocked: no owner-supplied Dapta workspace key
+> exists in this environment. See "Ground truth from implementation" below
+> for every real finding and deliberate scope decision made while building
+> the rest.
 > **Dependencies:** PRP 04.
 > **Branch:** `feat/mcp-provider-operations`, off `main` after PRP 04 merges.
 > **Supersedes:** `PRPs/epics/mcp-app-connections/06-operational-hardening.md`,
 > which is still marked not started. Implement this provider-neutral version,
 > not both.
+
+## Ground truth from implementation
+
+- **`finishMcpRun` always logs `status: 'unknown'`, never a real ok/error —
+  by design, not by omission.** Real investigation (reading
+  `translate.ts`'s actual message-stream handling, not assuming) confirmed
+  this daemon's SDK stream translator has no case for the `user`-role
+  messages that carry `tool_result` blocks — its `tool_start`/`tool_done`
+  events are about the ASSISTANT's tool_use content block finishing (the
+  model is done writing the call's input), not about the call actually
+  returning. This PRP's own text anticipates exactly this ("If the SDK does
+  not expose enough correlation to record a trustworthy final status, log a
+  single completed/unknown outcome rather than inventing success") — that
+  fallback is what shipped. A future pass adding real `tool_result`
+  correlation (a `case 'user':` handler keyed by `tool_use_id`, entirely
+  additive to `translate.ts`'s existing contract) can start passing a
+  genuine outcome to the same `finalizeMcpConnectionRun` this PRP already
+  built and tested.
+- **No new stored procedures for health or drift.** Both run once a day,
+  single-threaded, one row per connection — there is no concurrent-writer
+  race the way `activate_mcp_connection`'s grant write has, so plain
+  service-role reads/writes (mirroring `upsertDaptaConnection`'s own
+  pattern) were used instead of adding transactional ceremony with no real
+  correctness need.
+- **The daemon's `check_mcp_connections_health` tool is a thin trigger; all
+  real work runs app-side.** The daemon has no MCP client of its own outside
+  the Agent SDK's internal remote-HTTP-server handling, and no Supabase
+  credential — so rather than teach it either, the tool is a single `POST
+  /api/openclaw/mcp-connections/health-check`, and the actual probing
+  (Dapta's `validateDaptaKey`, Composio's connected-account status check)
+  and drift discovery run in the same app-side lib that already holds each
+  provider's client code (PRP 02/03).
+- **Three new pure-decision modules exist purely because of the
+  `server-only` package's transitive-import behavior**, the same class of
+  fix PRP02/03 already established: `drift-decision.ts`,
+  `health-decision.ts`, and `rate-limit-policy.ts` hold zero I/O and zero
+  imports from anything `server-only`-marked, so `computeDaptaDrift`,
+  `decideHealthUpdate`, and `directEffectSubLimit` stay directly
+  unit-testable; `drift.ts`/`health.ts`/`runs.ts` keep the marker and do the
+  actual Supabase/provider I/O, importing the pure decision from its
+  sibling file.
+- **Rate-limit gate ordering matches this PRP's own explicit rule
+  precisely**: for `commit`/`direct_effect`, the rate-limit check (and run
+  log write) happens strictly AFTER a human approves — a declined approval
+  consumes zero quota, because the provider was never called. For every
+  other policy (no human gate at all), it happens immediately. Both paths
+  reuse the same `remoteToolIndex()` (PRP 04's `remoteApprovalToolIndex`,
+  broadened here since the rate limiter and run log need metadata for
+  every granted tool, not only the approval-gated subset) and fail OPEN on
+  any network problem talking to the app — a logging outage must never be
+  why a real tool call gets blocked.
+- **Composio's health probe reuses `findLatestConnectedAccount`**
+  (mcp-app-connections epic, already shipped) rather than a new MCP client
+  call against the session endpoint — this PRP's own text explicitly
+  accepts "a provider-supported session-status check if it proves the same
+  credential path" as an alternative to a live tool call, and this already
+  asks Composio directly whether the connected account is still active
+  without touching any toolkit action.
+- **The Deck panel is a small addition to the existing Usage view, not a
+  new Deck section** — one new bearer-gated-by-session route
+  (`GET /api/deck/mcp-runs`), one hook, and one card appended to
+  `UsageView.tsx` — deliberately scoped down from a full new dashboard
+  given this PRP's already-large automatable surface; "remote calls by
+  provider/connection/tool/agent with counts and success/unknown/failure"
+  is satisfied without a new page.
+- **`.env.example` and `DEPLOY.md` were not touched** — no new environment
+  variable exists (the rate limits are hardcoded policy, not
+  env-configurable, matching this PRP's own "generous default plus optional
+  provider override" as a code-level override map, not a deployment
+  knob), and `DEPLOY.md` doesn't enumerate individual migrations or cron
+  jobs for anything else either, so there was nothing concrete to add
+  without inventing content that doesn't match the file's existing style.
+- **`configuration_review_required` is cleared by the existing PUT
+  configuration route (PRP 03), not a new "acknowledge drift" endpoint** —
+  that route already re-discovers live and recomputes `allowed_tools`
+  before persisting, which is exactly the "owner/admin reviews and
+  re-saves" this PRP's drift rules ask for.
 
 ---
 

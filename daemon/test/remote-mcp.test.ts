@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { remoteServersForAgent, remoteApprovalToolIndex } from '../src/agent/remote-mcp.js'
+import { remoteServersForAgent, remoteToolIndex, requiresApproval } from '../src/agent/remote-mcp.js'
 import type { RemoteMcpConnection } from '../src/agent/mcp-connections.js'
 import { config } from '../src/config.js'
 
@@ -86,34 +86,46 @@ test('remoteServersForAgent silently drops a grant pointing at an unknown or no-
   assert.deepEqual(withStaleGrant, withoutIt)
 })
 
-test('remoteApprovalToolIndex only indexes commit/direct_effect-policy tools of granted connections, keyed by the qualified tool name', () => {
-  const index = remoteApprovalToolIndex({ effectiveMcpConnectionIds: ['gmail'] }, connections)
-  assert.deepEqual([...index.keys()], ['mcp__gmail__GMAIL_SEND_EMAIL'])
+test('remoteToolIndex indexes every granted, non-restricted tool, keyed by the qualified tool name', () => {
+  const index = remoteToolIndex({ effectiveMcpConnectionIds: ['gmail'] }, connections)
+  assert.deepEqual([...index.keys()].sort(), ['mcp__gmail__GMAIL_LIST_DRAFTS', 'mcp__gmail__GMAIL_SEND_EMAIL'])
   assert.deepEqual(index.get('mcp__gmail__GMAIL_SEND_EMAIL'), {
     connectionId: 'gmail', provider: 'composio', serverName: 'gmail', displayName: 'Gmail', toolName: 'GMAIL_SEND_EMAIL', policy: 'direct_effect',
   })
-  assert.equal(index.has('mcp__gmail__GMAIL_LIST_DRAFTS'), false, 'una tool de solo lectura (safe_read) no debe requerir confirmación')
+  assert.deepEqual(index.get('mcp__gmail__GMAIL_LIST_DRAFTS'), {
+    connectionId: 'gmail', provider: 'composio', serverName: 'gmail', displayName: 'Gmail', toolName: 'GMAIL_LIST_DRAFTS', policy: 'safe_read',
+  })
 })
 
-test('remoteApprovalToolIndex indexes Dapta commit and direct_effect tools, but never safe_read, preview, or restricted', () => {
-  const index = remoteApprovalToolIndex({ effectiveMcpConnectionIds: ['dapta'] }, connections)
-  assert.deepEqual([...index.keys()].sort(), ['mcp__dapta__commit_update_voice_agent', 'mcp__dapta__create_voice_agent'])
+test('remoteToolIndex indexes every Dapta tool policy except restricted', () => {
+  const index = remoteToolIndex({ effectiveMcpConnectionIds: ['dapta'] }, connections)
+  assert.deepEqual([...index.keys()].sort(), [
+    'mcp__dapta__commit_update_voice_agent', 'mcp__dapta__create_voice_agent', 'mcp__dapta__list_agents', 'mcp__dapta__preview_update_voice_agent',
+  ])
   assert.equal(index.get('mcp__dapta__commit_update_voice_agent')?.policy, 'commit')
   assert.equal(index.get('mcp__dapta__create_voice_agent')?.policy, 'direct_effect')
-  assert.equal(index.has('mcp__dapta__list_agents'), false, 'safe_read never requires approval')
-  assert.equal(index.has('mcp__dapta__preview_update_voice_agent'), false, 'preview never requires approval — it has no side effect')
-  assert.equal(index.has('mcp__dapta__get_flow_webhook_url'), false, 'restricted tools never reach the approval index — they are never in allowed_tools at all')
+  assert.equal(index.get('mcp__dapta__list_agents')?.policy, 'safe_read')
+  assert.equal(index.get('mcp__dapta__preview_update_voice_agent')?.policy, 'preview')
+  assert.equal(index.has('mcp__dapta__get_flow_webhook_url'), false, 'restricted tools never reach the index — they are never in allowed_tools at all')
 })
 
-test('remoteApprovalToolIndex is empty for an ungranted agent', () => {
-  assert.equal(remoteApprovalToolIndex({ effectiveMcpConnectionIds: [] }, connections).size, 0)
+test('remoteToolIndex is empty for an ungranted agent', () => {
+  assert.equal(remoteToolIndex({ effectiveMcpConnectionIds: [] }, connections).size, 0)
 })
 
-test('a delegated turn never inherits the delegator\'s grants — remoteServersForAgent/remoteApprovalToolIndex are computed from the resolved TARGET agent only', () => {
+test('requiresApproval is true only for commit/direct_effect', () => {
+  assert.equal(requiresApproval('commit'), true)
+  assert.equal(requiresApproval('direct_effect'), true)
+  assert.equal(requiresApproval('safe_read'), false)
+  assert.equal(requiresApproval('sensitive_read'), false)
+  assert.equal(requiresApproval('preview'), false)
+})
+
+test('a delegated turn never inherits the delegator\'s grants — remoteServersForAgent/remoteToolIndex are computed from the resolved TARGET agent only', () => {
   const delegator = { effectiveMcpConnectionIds: ['gmail', 'dapta'] }
   const target = { effectiveMcpConnectionIds: [] as string[] }
   assert.deepEqual(remoteServersForAgent(target, connections), {}, 'the target agent has no grants of its own — the delegator\'s are irrelevant')
-  assert.equal(remoteApprovalToolIndex(target, connections).size, 0)
+  assert.equal(remoteToolIndex(target, connections).size, 0)
   // Sanity: the delegator itself really does have grants, proving this isn't
   // a trivially-empty-connections-map false negative.
   assert.notDeepEqual(remoteServersForAgent(delegator, connections), {})

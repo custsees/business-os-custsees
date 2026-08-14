@@ -424,24 +424,55 @@ nothing to proxy through.
   the exact "reload handler that refreshes one thing but forgets another"
   bug class `autonomy-family-mode` already found once with the cron
   scheduler.
-- **`remoteServersForAgent()`/`remoteApprovalToolIndex()`** (`remote-mcp.ts`,
-  pure, config.js-free, directly testable — `remoteApprovalToolIndex()` was
-  `remoteMutatingToolIndex()` before dapta-mcp-integration PRP 04 renamed it:
-  "mutating" stopped distinguishing anything once `preview`/`sensitive_read`
-  also touch real data without requiring a human) assemble the actual
-  per-turn `McpHttpServerConfig` entries and the approval-required-tool
-  lookup canUseTool needs — built fresh every turn in `engine.ts`, same
-  reasoning as the business-os server's PRP 29 per-turn construction, even
-  though these are plain data rather than a stateful `McpServer` instance.
-  `remoteApprovalToolIndex()` derives which tools need confirmation from
-  each connection's `toolPolicyMap` (only `commit`/`direct_effect` — a
-  `restricted` tool is never even in `allowedTools`, and
-  `remoteServersForAgent()` independently drops it from the mounted list a
-  second time as defence in depth, in case that ever stops being true).
+- **`remoteServersForAgent()`/`remoteToolIndex()`** (`remote-mcp.ts`, pure,
+  config.js-free, directly testable — `remoteToolIndex()` was
+  `remoteApprovalToolIndex()`/`remoteMutatingToolIndex()` before
+  dapta-mcp-integration PRP 05 broadened it: the rate limiter and run log
+  (below) need every granted remote tool's metadata, not only the
+  commit/direct_effect subset that needs a QuestionCard) assemble the actual
+  per-turn `McpHttpServerConfig` entries and the tool-metadata lookup
+  canUseTool needs — built fresh every turn in `engine.ts`, same reasoning
+  as the business-os server's PRP 29 per-turn construction, even though
+  these are plain data rather than a stateful `McpServer` instance.
+  `remoteToolIndex()` indexes every non-restricted tool from each
+  connection's `toolPolicyMap` (a `restricted` tool is never even in
+  `allowedTools`, and `remoteServersForAgent()` independently drops it from
+  the mounted list a second time as defence in depth, in case that ever
+  stops being true) — `requiresApproval(policy)` is the one-line check that
+  decides whether a given tool additionally needs the QuestionCard gate.
   Every connection also carries its own `timeoutMs` (PRP 04) — the
   registered provider's `remoteTimeoutMs` (Composio 30s, Dapta 60s for
   research/Flow operations that legitimately run longer), always capped
   below `AGENT_TIMEOUT_MS` regardless of what a provider declares.
+- **Every remote tool call is rate-limited and logged before it runs**
+  (`mcp-run-log.ts`, PRP 05) — not only the ones that ask a human. For
+  commit/direct_effect this happens strictly AFTER the human approves (a
+  declined approval consumes no provider quota, because the provider was
+  never called); for everything else, immediately, since there is no human
+  gate at all. `startMcpRun()` is a synchronous `POST
+  /api/openclaw/mcp-connections/runs/start` from inside `canUseTool` — the
+  app is the real source of truth (it counts actual rows in
+  `mcp_connection_runs`, the same way `src/lib/custom-actions/execute.ts`'s
+  `enforceRateLimit` already does for custom actions, never a daemon-side
+  mutable counter) — and fails OPEN on any network problem: a logging outage
+  must never be the reason a real tool call gets blocked, only a genuine 429
+  from the app is honored as the real rate-limit decision. `finishMcpRun()`
+  is fire-and-forget and always writes `status: 'unknown'` today — this
+  daemon's stream translator has no handling for the SDK's `user`-role
+  `tool_result` messages yet (only for the assistant's own tool_use block
+  finishing, which just means "the model is done writing this call's
+  input," not "the call finished"), so a genuine ok/error signal isn't
+  available without adding that correlation in a future pass; logging an
+  honest "unknown" beats inventing a success that wasn't observed.
+- **`check_mcp_connections_health`** (`tools/mcp-health.ts`, PRP 05) is a
+  zero-argument, thin-trigger tool — all the actual work (Dapta's
+  `validateDaptaKey`, Composio's connected-account status check, Dapta tool-
+  definition drift discovery) runs app-side, where the decrypted connection
+  material and each provider's client code already live. Registered in
+  `crons.example.json` as `mcp-connection-health` (daily, 6:30am, silent) —
+  copy the job into your own `crons.json` to enable it; it is not
+  auto-enabled for existing installations the way a schema migration would
+  be.
 - **Every mounted remote tool's SDK-layer policy is `always_ask`, not
   `always_allow`** (PRP 04 — this corrects the originally-shipped Composio
   implementation, whose reads ran without ever invoking the host callback

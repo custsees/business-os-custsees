@@ -1,10 +1,11 @@
 # EPIC: Dapta MCP Integration (`dapta-mcp-integration`)
 
-> **Status:** Scoped 2026-08-13. Six PRPs; PRP 01-04 implemented and
-> verified the same day — see each PRP's own status blockquote. Awaiting
-> review/merge before PRP 05 starts. No Dapta workspace key available yet in
-> this environment; the real workspace validation is PRP 05's blocking
-> acceptance item, not something any PRP so far has weakened around.
+> **Status:** Scoped 2026-08-13. Six PRPs; PRP 01-05's automatable half
+> implemented and verified 2026-08-14 — see each PRP's own status
+> blockquote. Awaiting review/merge before PRP 06 starts. No Dapta workspace
+> key available yet in this environment; PRP 05's own thirteen-step live
+> acceptance run remains genuinely blocked on that, exactly as its own text
+> requires for "complete" — not something weakened or waived around.
 > **Origin:** Follow-on to `mcp-app-connections`. The Composio-backed MCP
 > catalog now works end to end through PRP 05. This epic adds Dapta as the
 > first direct remote-MCP provider, removes the Composio-only assumptions from
@@ -203,7 +204,7 @@ browser models.
 | 2 | [Dapta direct-key connection](02-dapta-direct-key-connection.md) | Dapta appears beside Composio and can be connected, tested, rotated, or removed without exposing its key. |
 | 3 | [Dapta capability packs and tool policy](03-dapta-capability-packs-and-tool-policy.md) | Live Dapta tools are grouped, risk-classified, selected, validated, and granted to agents. **Shipped 2026-08-13.** |
 | 4 | [Daemon approvals and sensitive-output controls](04-daemon-approvals-and-sensitive-output-controls.md) | Granted agents can use Dapta reads/previews; commits/direct effects ask; crons and restricted tools fail closed. **Shipped 2026-08-13.** |
-| 5 | [Operations and live verification](05-operations-and-live-verification.md) | Generic run log/rate limit/health/drift controls land and a real Dapta workspace smoke test proves the contract. |
+| 5 | [Operations and live verification](05-operations-and-live-verification.md) | Generic run log/rate limit/health/drift controls land and a real Dapta workspace smoke test proves the contract. **Automatable half shipped 2026-08-14; live acceptance run blocked on an owner-supplied Dapta key.** |
 | 6 | [Autonomy and Blueprint equipment](06-autonomy-and-blueprint-equipment.md) | Blueprint readiness, hire-review equipment, Deck inventory, and explicit Dapta tool evidence reuse the connection. |
 
 Strict order: **01 -> 02 -> 03 -> 04 -> 05 -> 06**. Each PRP consumes the

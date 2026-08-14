@@ -27,6 +27,15 @@ export function DaptaCard() {
 
   const isConnected = connection?.state === 'connected'
   const isRevokedOrNone = !connection || connection.state === 'revoked'
+  // PRP 05 warning states — most severe first. A hard `expired` state (three
+  // consecutive auth failures) always wins; short of that, a connection
+  // stays `connected` but can still need attention: exhausted current-hour
+  // quota, a drift-flagged tool selection pending review, or a health check
+  // that failed once or twice without yet crossing the deactivation
+  // threshold.
+  const rateLimited = isConnected && connection.usage.count >= connection.usage.limit
+  const reviewRequired = isConnected && connection.configurationReviewRequired
+  const healthDegraded = isConnected && connection.consecutiveHealthFailures > 0 && connection.lastHealthOk === false
 
   const handleDisconnect = async () => {
     setDisconnecting(true)
@@ -51,7 +60,23 @@ export function DaptaCard() {
           <Sparkles size={16} className="text-primary" aria-hidden="true" />
         </span>
         <h3 className="text-sm font-semibold text-foreground/85 truncate flex-1 min-w-0">{t('name')}</h3>
-        {isConnected ? (
+        {connection?.state === 'expired' ? (
+          <span className="deck-chip deck-chip-warn shrink-0">
+            <AlertTriangle size={11} /> {t('stateExpired')}
+          </span>
+        ) : rateLimited ? (
+          <span className="deck-chip deck-chip-warn shrink-0">
+            <AlertTriangle size={11} /> {t('stateRateLimited')}
+          </span>
+        ) : reviewRequired ? (
+          <span className="deck-chip deck-chip-warn shrink-0">
+            <AlertTriangle size={11} /> {t('stateReviewRequired')}
+          </span>
+        ) : healthDegraded ? (
+          <span className="deck-chip deck-chip-warn shrink-0">
+            <AlertTriangle size={11} /> {t('stateHealthDegraded')}
+          </span>
+        ) : isConnected ? (
           <span className="deck-chip shrink-0" style={{ color: 'var(--success)' }}>
             <Check size={11} /> {t('stateConnected')}
           </span>
@@ -63,7 +88,14 @@ export function DaptaCard() {
       </div>
       <p className="text-xs text-muted line-clamp-2">{t('description')}</p>
       {isConnected && (
-        <p className="text-[11px] text-muted">{t('configuredHint', { count: connection.enabledToolCount })}</p>
+        <p className="text-[11px] text-muted">
+          {t('configuredHint', { count: connection.enabledToolCount })}
+          {' · '}
+          {t('usageHint', { count: connection.usage.count, limit: connection.usage.limit })}
+        </p>
+      )}
+      {reviewRequired && (
+        <p className="text-[11px] text-amber-400/90">{t('reviewRequiredHint')}</p>
       )}
 
       {isRevokedOrNone && !confirmingDisconnect && (

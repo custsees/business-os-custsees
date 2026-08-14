@@ -12,6 +12,12 @@ export interface DaptaSafeConnection {
   serverVersion: string | null
   lastValidatedAt: string | null
   lastErrorCode: string | null
+  /** PRP 05 health/drift/usage state — surfaced so the card/config modal can show a warning before a health failure escalates into a full deactivation. */
+  consecutiveHealthFailures: number
+  lastHealthCheckAt: string | null
+  lastHealthOk: boolean | null
+  configurationReviewRequired: boolean
+  usage: { count: number; limit: number; resetsInMs: number }
 }
 
 /** Non-secret discovery facts stored in mcp_connections.provider_metadata for the Dapta row — never a token, key, endpoint, or header. */

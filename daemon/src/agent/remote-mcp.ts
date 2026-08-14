@@ -90,51 +90,49 @@ export function remoteServersForAgent(
   return servers
 }
 
-/** commit/direct_effect only — restricted tools never reach here at all: `activate_mcp_connection` refuses to persist one in `allowed_tools`, so it never appears in `connection.allowedTools` in the first place. */
-export type RemoteApprovalPolicy = 'commit' | 'direct_effect'
+/** Never 'restricted' — a restricted tool never reaches `allowedTools` at all: `activate_mcp_connection` refuses to persist one there. */
+export type RemoteToolPolicy = 'safe_read' | 'sensitive_read' | 'preview' | 'commit' | 'direct_effect'
 
-export interface RemoteApprovalTool {
+export interface RemoteToolMeta {
   connectionId: string
   provider: string
   serverName: string
   displayName: string
-  /** Bare tool id (server prefix stripped) — for confirmation copy. */
+  /** Bare tool id (server prefix stripped) — for confirmation copy and run-log rows. */
   toolName: string
-  policy: RemoteApprovalPolicy
+  policy: RemoteToolPolicy
 }
 
-const APPROVAL_POLICIES = new Set<string>(['commit', 'direct_effect'] satisfies RemoteApprovalPolicy[])
+export const APPROVAL_POLICIES = new Set<RemoteToolPolicy>(['commit', 'direct_effect'])
 
-function isApprovalPolicy(policy: string): policy is RemoteApprovalPolicy {
+export function requiresApproval(policy: RemoteToolPolicy): boolean {
   return APPROVAL_POLICIES.has(policy)
 }
 
 /**
  * Qualified name (`mcp__<server>__<TOOL>`) → connection/tool metadata, for
- * every remote tool this agent is granted whose policy requires host
- * confirmation (commit/direct_effect — PRP 04, generalizing PRP 05's
- * Composio-only `RemoteMutatingTool`/`remoteMutatingToolIndex`, renamed
- * since "mutating" no longer distinguishes anything: preview and
- * sensitive_read also touch real data, they just don't require a human).
- * engine.ts's canUseTool reads this to decide which tool calls need
- * confirmation and which policy branch to take — never recomputes the
+ * EVERY remote tool this agent is granted — not only the commit/direct_effect
+ * subset PRP 04's `RemoteApprovalTool`/`remoteApprovalToolIndex` indexed
+ * (renamed and broadened here, PRP 05): the rate limiter and run log apply
+ * to every non-health remote call, not only the ones that ask a human.
+ * engine.ts's canUseTool uses `policy` to decide both whether a call needs
+ * confirmation and what to write to the run log — never recomputes the
  * classification itself (the app already did, this just carries it
- * through). Only granted+gated tools are indexed; a granted-but-safe tool
- * is absent, so a plain map lookup miss means "auto-allow," matching how
- * the existing AskUserQuestion branch is the only other manual gate in
- * canUseTool.
+ * through). Only granted tools are indexed; a lookup miss means "not a
+ * remote tool this agent has," which canUseTool treats as auto-allow (a
+ * business-os or other local tool).
  */
-export function remoteApprovalToolIndex(
+export function remoteToolIndex(
   agent: Pick<AgentProfile, 'effectiveMcpConnectionIds'>,
   connections: ReadonlyMap<string, RemoteMcpConnection>,
-): Map<string, RemoteApprovalTool> {
-  const index = new Map<string, RemoteApprovalTool>()
+): Map<string, RemoteToolMeta> {
+  const index = new Map<string, RemoteToolMeta>()
   for (const slug of agent.effectiveMcpConnectionIds) {
     const connection = connections.get(slug)
     if (!connection) continue
     for (const tool of connection.allowedTools) {
       const policy = connection.toolPolicyMap[tool]
-      if (!policy || !isApprovalPolicy(policy)) continue
+      if (!policy || policy === 'restricted') continue
       index.set(`mcp__${connection.serverName}__${tool}`, {
         connectionId: connection.slug,
         provider: connection.provider,

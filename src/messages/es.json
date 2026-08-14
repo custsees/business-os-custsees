@@ -247,7 +247,18 @@
       "coverageBody": "{withUsage} corridas con datos de consumo, {withoutUsage} sin ellos — el total de arriba es un PISO, no el total real.",
       "coverageErrored": "{n} de esas corridas fallaron.",
       "coverageErroredLink": "Ver en Logs",
-      "coverageTruncated": "Esta ventana tiene más filas de las que se pudieron procesar — el total es un piso aún más bajo de lo normal."
+      "coverageTruncated": "Esta ventana tiene más filas de las que se pudieron procesar — el total es un piso aún más bajo de lo normal.",
+      "mcpRunsTitle": "Llamadas remotas MCP",
+      "mcpRunsSubtitle": "{count} llamadas a apps conectadas (Dapta, Composio, ...) — solo metadata, sin input/output.",
+      "mcpRunsByConnection": "Por conexión",
+      "mcpRunsByTool": "Por herramienta",
+      "mcpRunsByStatus": "Por estado",
+      "mcpRunStatus": {
+        "pending": "En curso",
+        "ok": "Exitosa",
+        "error": "Falló",
+        "unknown": "Resultado no rastreado"
+      }
     }
   },
   "capabilities": {
@@ -380,7 +391,13 @@
         "description": "Agentes de voz y texto, automatizaciones de Flow Studio y WhatsApp — una sola llave de workspace, sin OAuth.",
         "stateConnected": "Conectado",
         "stateFailed": "Conexión fallida",
+        "stateExpired": "Credencial expirada",
+        "stateRateLimited": "Límite alcanzado esta hora",
+        "stateReviewRequired": "Requiere revisión",
+        "stateHealthDegraded": "Chequeo de salud fallando",
         "configuredHint": "{count, plural, one {# herramienta habilitada} other {# herramientas habilitadas}}",
+        "usageHint": "{count}/{limit} llamadas esta hora",
+        "reviewRequiredHint": "Dapta cambió una de tus herramientas seleccionadas. Abre Configurar herramientas para revisarla antes de que vuelva a estar disponible.",
         "connect": "Conectar",
         "rotateKey": "Rotar llave",
         "disconnect": "Desconectar",
@@ -412,6 +429,11 @@
           "title": "Configurar herramientas de Dapta",
           "subtitle": "Elige qué paquetes de capacidades pueden usar tus agentes, y quién tiene acceso.",
           "loadError": "No se pudieron cargar las herramientas de Dapta. Cierra e intenta de nuevo.",
+          "usageSummary": "{count}/{limit} llamadas esta hora",
+          "lastHealthCheckOk": "Último chequeo de salud: saludable ({when})",
+          "lastHealthCheckFailed": "Último chequeo de salud: falló ({when})",
+          "lastHealthCheckNever": "Aún no corre ningún chequeo de salud",
+          "reviewRequiredBanner": "Dapta cambió una de tus herramientas seleccionadas desde el último guardado. Está excluida de lo que tus agentes pueden usar hasta que revises y guardes de nuevo.",
           "sensitivePackBadge": "Sensible",
           "guidanceAutoIncludedNote": "Guía y los ayudantes de documentación de Dapta se incluyen automáticamente cuando cualquier otro paquete está habilitado. Guardar también agrega la herramienta de vista previa correspondiente a cualquier acción de confirmación que selecciones.",
           "advancedTools": "Avanzado: herramientas individuales",
@@ -2269,7 +2291,8 @@
         "local-events": "Eventos locales",
         "memory": "Memoria y búsqueda",
         "autonomy": "Autonomía",
-        "fleet-admin": "Administración de flota"
+        "fleet-admin": "Administración de flota",
+        "mcp-ops": "Operaciones de conexiones MCP"
       },
       "fieldAvatar": "Avatar",
       "fieldAvatarPlaceholder": "p.ej. 🤖",

@@ -43,6 +43,12 @@ export interface SafeMcpConnection {
   endpointConfigured: boolean
   lastErrorCode: string | null
   definitionVersion: number
+  /** Provider-neutral PRP 05 operations state — the same health/rate-limit machinery runs for every provider, not only Dapta. */
+  consecutiveHealthFailures: number
+  lastHealthCheckAt: string | null
+  lastHealthOk: boolean | null
+  configurationReviewRequired: boolean
+  usage: { count: number; limit: number; resetsInMs: number }
 }
 
 export interface EncryptedEnvelope {

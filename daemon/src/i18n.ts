@@ -44,6 +44,8 @@ interface DaemonMessages {
   remoteMutatingDeclined: (appName: string) => string
   /** dapta-mcp-integration PRP 04: confirmación de una acción remota direct_effect (sin preview del provider, ej. create_voice_agent) — `summary` son los campos normalizados, ya formateados, o null si no hay ninguno reconocible. */
   remoteDirectEffectConfirmQuestion: (appName: string, toolLabel: string, summary: string | null) => string
+  /** dapta-mcp-integration PRP 05: el límite por hora de la conexión se alcanzó — nunca se pregunta, se niega directamente y se le dice al modelo que no reintente en bucle. */
+  remoteRateLimited: (appName: string, retryAfterMinutes: number) => string
   confirmYes: string
   confirmNo: string
 }
@@ -85,6 +87,8 @@ const MESSAGES: Record<Locale, DaemonMessages> = {
     remoteMutatingDeclined: (appName) => `No se ejecutó la acción en ${appName} — no se confirmó a tiempo o se rechazó.`,
     remoteDirectEffectConfirmQuestion: (appName, toolLabel, summary) =>
       `¿Permitir ejecutar "${toolLabel}" en ${appName}?${summary ? ` (${summary})` : ''} Esto surte efecto de inmediato — no hay paso de vista previa, y reintentar puede crear un duplicado.`,
+    remoteRateLimited: (appName, retryAfterMinutes) =>
+      `${appName} alcanzó su límite de uso por hora. Vuelve a intentar en unos ${retryAfterMinutes} minuto(s) — no reintentes en bucle mientras tanto.`,
     confirmYes: 'Sí, permitir',
     confirmNo: 'No, cancelar',
   },
@@ -124,6 +128,8 @@ const MESSAGES: Record<Locale, DaemonMessages> = {
     remoteMutatingDeclined: (appName) => `The action on ${appName} did not run — it wasn't confirmed in time or was declined.`,
     remoteDirectEffectConfirmQuestion: (appName, toolLabel, summary) =>
       `Allow running "${toolLabel}" on ${appName}?${summary ? ` (${summary})` : ''} This takes effect immediately — there's no preview step, and retrying can create a duplicate.`,
+    remoteRateLimited: (appName, retryAfterMinutes) =>
+      `${appName} hit its hourly usage limit. Try again in about ${retryAfterMinutes} minute(s) — don't retry in a loop in the meantime.`,
     confirmYes: 'Yes, allow',
     confirmNo: 'No, cancel',
   },

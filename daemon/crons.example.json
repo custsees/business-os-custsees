@@ -8,6 +8,13 @@
       "silent": false
     },
     {
+      "id": "mcp-connection-health",
+      "label": "Salud de conexiones MCP (Dapta, Composio, ...)",
+      "schedule": "30 6 * * *",
+      "prompt": "Usa la herramienta check_mcp_connections_health para correr el chequeo diario de salud de las conexiones MCP activas. No necesita argumentos. Reporta en una línea cuántas conexiones se revisaron y si alguna se desactivó.",
+      "silent": true
+    },
+    {
       "id": "mirror-refresh",
       "label": "Refresco del espejo de calendario",
       "schedule": "0 */3 * * *",

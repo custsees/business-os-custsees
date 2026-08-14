@@ -15,6 +15,12 @@ export interface DaptaConnection {
   serverVersion: string | null
   lastValidatedAt: string | null
   lastErrorCode: string | null
+  /** PRP 05 operations state. */
+  consecutiveHealthFailures: number
+  lastHealthCheckAt: string | null
+  lastHealthOk: boolean | null
+  configurationReviewRequired: boolean
+  usage: { count: number; limit: number; resetsInMs: number }
 }
 
 interface DaptaConnectionResponse {

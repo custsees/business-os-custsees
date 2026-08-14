@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type {
   ActivateMcpConnectionParams, McpConnectionState, PublicMcpConnectionState, SafeMcpConnection, ToolPolicy,
 } from './types'
+import { getConnectionUsage } from './runs'
 
 /**
  * Reads/writes for `mcp_connections` (dapta-mcp-integration PRP 01 — was
@@ -210,6 +211,50 @@ export async function markConnectionRevoked(supabase: SupabaseClient, slug: stri
   if (error) throw error
 }
 
+// ── Health (PRP 05) ──────────────────────────────────────────────────────────
+
+export interface ConnectionHealthState {
+  state: McpConnectionState
+  consecutiveHealthFailures: number
+}
+
+/** Null for a connection that no longer exists (e.g. removed between the health cron listing active connections and probing this one) — callers should skip it, not throw. */
+export async function getConnectionHealthState(supabase: SupabaseClient, slug: string): Promise<ConnectionHealthState | null> {
+  const { data, error } = await supabase
+    .from('mcp_connections')
+    .select('state, consecutive_health_failures')
+    .eq('id', slug)
+    .maybeSingle()
+  if (error) throw error
+  if (!data) return null
+  return { state: data.state as McpConnectionState, consecutiveHealthFailures: data.consecutive_health_failures as number }
+}
+
+/** Pure write — health.ts owns the threshold/classification policy that decides `deactivate`. Grants (`agent_fleet_config.mcp_connection_ids`) are never touched here: PRP 05 requires a repaired credential to be reactivated by simply passing the next health check, without an owner having to reconstruct which agents had access. */
+export async function updateConnectionHealth(supabase: SupabaseClient, slug: string, params: {
+  ok: boolean
+  consecutiveHealthFailures: number
+  deactivate: boolean
+}): Promise<void> {
+  const update: Record<string, unknown> = {
+    last_health_check_at: new Date().toISOString(),
+    last_health_ok: params.ok,
+    consecutive_health_failures: params.consecutiveHealthFailures,
+  }
+  if (params.deactivate) {
+    update.state = 'expired'
+    update.is_active = false
+  }
+  const { error } = await supabase.from('mcp_connections').update(update).eq('id', slug)
+  if (error) throw error
+}
+
+/** A successful configuration save already recomputed `allowed_tools`/`tool_policy_map` from a fresh live discovery (PRP 03's own route) — that IS the "owner/admin reviews and re-saves" PRP 05's drift rules require to clear a pending review flag, so this is the only call site that ever un-sets it. */
+export async function clearConfigurationReviewRequired(supabase: SupabaseClient, slug: string): Promise<void> {
+  const { error } = await supabase.from('mcp_connections').update({ configuration_review_required: false }).eq('id', slug)
+  if (error) throw error
+}
+
 // ── Action selection + MCP minting ──────────────────────────────────────────
 
 interface SafeConnectionRow {
@@ -224,13 +269,17 @@ interface SafeConnectionRow {
   last_error_code: string | null
   definition_version: number
   mcp_url_ciphertext: string | null
+  consecutive_health_failures: number
+  last_health_check_at: string | null
+  last_health_ok: boolean | null
+  configuration_review_required: boolean
 }
 
 /** The action modal's read model — never the URL, never the headers, never any ciphertext. `agentIds` is a second query (mirrors src/lib/custom-actions/repository.ts's own agent-join pattern) since grants live on agent_fleet_config, not this row. */
 export async function getSafeConnection(supabase: SupabaseClient, slug: string): Promise<SafeMcpConnection | null> {
   const { data, error } = await supabase
     .from('mcp_connections')
-    .select('id, provider, display_name, state, is_active, allowed_tools, tool_policy_map, activated_at, last_error_code, definition_version, mcp_url_ciphertext')
+    .select('id, provider, display_name, state, is_active, allowed_tools, tool_policy_map, activated_at, last_error_code, definition_version, mcp_url_ciphertext, consecutive_health_failures, last_health_check_at, last_health_ok, configuration_review_required')
     .eq('id', slug)
     .maybeSingle()
   if (error) throw error
@@ -245,6 +294,8 @@ export async function getSafeConnection(supabase: SupabaseClient, slug: string):
     .filter((agent: { mcp_connection_ids: string[] | null }) => (agent.mcp_connection_ids ?? []).includes(slug))
     .map((agent: { id: string }) => agent.id)
 
+  const usage = await getConnectionUsage(supabase, slug)
+
   return {
     slug: row.id,
     provider: row.provider,
@@ -258,6 +309,11 @@ export async function getSafeConnection(supabase: SupabaseClient, slug: string):
     endpointConfigured: Boolean(row.mcp_url_ciphertext),
     lastErrorCode: row.last_error_code,
     definitionVersion: row.definition_version,
+    consecutiveHealthFailures: row.consecutive_health_failures ?? 0,
+    lastHealthCheckAt: row.last_health_check_at,
+    lastHealthOk: row.last_health_ok,
+    configurationReviewRequired: row.configuration_review_required ?? false,
+    usage,
   }
 }
 

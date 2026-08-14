@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { query, type Options, type CanUseTool } from '@anthropic-ai/claude-agent-sdk'
+import { query, type Options, type CanUseTool, type PermissionResult } from '@anthropic-ai/claude-agent-sdk'
 import { config } from '../config.js'
 import { log } from '../log.js'
 import { sessionStore } from '../sessions/store.js'
@@ -14,8 +14,9 @@ import { resolveLocale, messages } from '../i18n.js'
 import { registry, type AgentProfile } from './registry.js'
 import { withDelegatedActionContext, withDelegationHop } from './delegation-context.js'
 import type { ActionActor } from './custom-actions.js'
-import { remoteServersForAgent, remoteApprovalToolIndex, type RemoteApprovalTool } from './remote-mcp.js'
+import { remoteServersForAgent, remoteToolIndex, requiresApproval, type RemoteToolMeta } from './remote-mcp.js'
 import { describeDirectEffectInput } from './dapta-voice-agent-summary.js'
+import { startMcpRun, finishMcpRun, type McpRunContext, type McFetcher } from './mcp-run-log.js'
 import type { Locale } from '../i18n.js'
 
 export const AGENT_HOME = path.join(config.DATA_DIR, 'agent-home')
@@ -69,15 +70,22 @@ export interface TurnResult {
  * cambio futuro de UI pueda debilitar uno mientras edita el otro sin que un
  * test lo note. Un turno cron (sin humano al otro lado) se niega
  * directamente, con una razón legible — nunca se le pregunta a nadie, y
- * nunca se ejecuta en silencio. Reads/previews/sensitive_read nunca llegan
- * aquí: `remote.approvalIndex` solo indexa commit/direct_effect (ver
- * remote-mcp.ts), así que un tool remoto ausente del índice se auto-permite
- * sin pasar por ningún QuestionCard — ya pasó el allowlist del SDK y la
- * clasificación de policy en el momento en que la app lo activó.
+ * nunca se ejecuta en silencio.
+ *
+ * dapta-mcp-integration PRP 05 añade el rate limit + run log ANTES de dejar
+ * pasar cualquier tool remoto — no solo las que piden aprobación. Orden
+ * importa: para commit/direct_effect, el rate limit se chequea DESPUÉS de
+ * que el humano aprueba (una aprobación rechazada nunca consume cupo,
+ * porque el provider nunca fue llamado); para safe_read/sensitive_read/
+ * preview, que no tienen gate humano, se chequea inmediatamente. Un tool
+ * remoto ausente de `remote.toolIndex` se auto-permite sin pasar por
+ * ninguno de los dos gates — ya pasó el allowlist del SDK y la
+ * clasificación de policy en el momento en que la app lo activó (y no es
+ * remoto en absoluto si ni siquiera está en `remote.toolIndex`).
  */
 export function makeCanUseTool(
   emit: (e: AppSseEvent) => void,
-  remote: { approvalIndex: Map<string, RemoteApprovalTool>; isCronTurn: boolean; locale: Locale },
+  remote: { toolIndex: Map<string, RemoteToolMeta>; isCronTurn: boolean; locale: Locale; runContext: McpRunContext; mcFetcher?: McFetcher },
 ): CanUseTool {
   return async (toolName, input) => {
     if (toolName === 'AskUserQuestion') {
@@ -109,18 +117,37 @@ export function makeCanUseTool(
       return { behavior: 'allow', updatedInput: { ...input, __answers: answers } }
     }
 
-    const approval = remote.approvalIndex.get(toolName)
-    if (!approval) {
+    const tool = remote.toolIndex.get(toolName)
+    if (!tool) {
       return { behavior: 'allow', updatedInput: input }
     }
     const m = messages(remote.locale)
+
+    async function gateAndLog(): Promise<PermissionResult> {
+      const started = await startMcpRun(tool!, remote.runContext, remote.mcFetcher)
+      if (!started.allowed) {
+        return { behavior: 'deny', message: m.remoteRateLimited(tool!.displayName, Math.max(1, Math.ceil((started.retryAfterMs ?? 0) / 60_000))) }
+      }
+      // Fire-and-forget: never blocks the actual tool call on the run log's
+      // own network round-trip. Always 'unknown' today — see
+      // mcp-run-log.ts's own header for why a real ok/error signal isn't
+      // available yet.
+      finishMcpRun(started.invocationId, { status: 'unknown', ok: null }, remote.mcFetcher)
+      return { behavior: 'allow', updatedInput: input }
+    }
+
+    if (!requiresApproval(tool.policy)) {
+      return gateAndLog()
+    }
+
     if (remote.isCronTurn) {
       // No hay humano al otro lado de un turno cron — negar y decir por qué,
       // para que el agente reporte la verdad ("no puedo enviar correo desde
       // un job programado") en vez de narrar un éxito que no ocurrió. Cubre
       // tanto commit como direct_effect — ninguno tiene un humano a quien
-      // preguntarle en un turno cron.
-      return { behavior: 'deny', message: m.remoteMutatingDeniedCron(approval.displayName) }
+      // preguntarle en un turno cron. Nunca llega a gateAndLog(): un intento
+      // negado antes de preguntarle a nadie no consume cupo del provider.
+      return { behavior: 'deny', message: m.remoteMutatingDeniedCron(tool.displayName) }
     }
 
     // Commit: Dapta ya corrió el preview (sin pedir permiso, sin efecto
@@ -129,9 +156,9 @@ export function makeCanUseTool(
     // del flujo de la propia Dapta. Direct_effect (ej. create_voice_agent):
     // no hay preview del provider, así que la tarjeta incluye el resumen de
     // campos normalizado — nunca el input crudo completo.
-    const question = approval.policy === 'direct_effect'
-      ? m.remoteDirectEffectConfirmQuestion(approval.displayName, approval.toolName, describeDirectEffectInput(approval.toolName, input, remote.locale))
-      : m.remoteMutatingConfirmQuestion(approval.displayName, approval.toolName)
+    const question = tool.policy === 'direct_effect'
+      ? m.remoteDirectEffectConfirmQuestion(tool.displayName, tool.toolName, describeDirectEffectInput(tool.toolName, input, remote.locale))
+      : m.remoteMutatingConfirmQuestion(tool.displayName, tool.toolName)
 
     const { requestId, wait } = questions.create()
     emit({
@@ -147,12 +174,13 @@ export function makeCanUseTool(
     // significa que NADA ocurrió, no un reintento silencioso. Para
     // direct_effect en particular (ej. create_voice_agent, facturable y no
     // idempotente) esto es lo único que evita crear un recurso real sin
-    // aprobación humana.
+    // aprobación humana. Tampoco llega a gateAndLog(): una aprobación
+    // rechazada nunca consume cupo del provider, porque nunca se le llamó.
     const approved = answers?.[question] === m.confirmYes
     if (!approved) {
-      return { behavior: 'deny', message: m.remoteMutatingDeclined(approval.displayName) }
+      return { behavior: 'deny', message: m.remoteMutatingDeclined(tool.displayName) }
     }
-    return { behavior: 'allow', updatedInput: input }
+    return gateAndLog()
   }
 }
 
@@ -247,7 +275,18 @@ async function runTurnForAgent(p: TurnParams, agent: AgentProfile): Promise<Turn
   // se reconstruya nada más.
   const mcpConnections = registry.getMcpConnections()
   const remoteServers = remoteServersForAgent(agent, mcpConnections)
-  const approvalIndex = remoteApprovalToolIndex(agent, mcpConnections)
+  const toolIndex = remoteToolIndex(agent, mcpConnections)
+  // Same actor the business-os server's Custom Actions already require
+  // (actionDefinitionsForTurn above) — reused rather than re-derived so the
+  // run log's actor legality matches theirs exactly. Absent actionContext
+  // ⇒ null actor ⇒ startMcpRun() skips the rate-limit/log entirely for this
+  // turn rather than writing a row that can't satisfy the DB's actor check.
+  const mcpRunContext = {
+    agentId: agent.id,
+    chatSessionId: p.chatKey,
+    source: (p.actionContext?.source ?? 'agent') as 'agent' | 'cron',
+    actor: p.actionContext?.actor ?? null,
+  }
 
   const options: Options = {
     resume,
@@ -285,7 +324,7 @@ async function runTurnForAgent(p: TurnParams, agent: AgentProfile): Promise<Turn
     // salvo AskUserQuestion (interceptada para el QuestionCard) y una acción
     // remota commit/direct_effect (interceptada igual — decisión 12).
     permissionMode: 'default',
-    canUseTool: makeCanUseTool(p.onEvent, { approvalIndex, isCronTurn: p.actionContext?.source === 'cron', locale }),
+    canUseTool: makeCanUseTool(p.onEvent, { toolIndex, isCronTurn: p.actionContext?.source === 'cron', locale, runContext: mcpRunContext }),
     settingSources: [],
     persistSession: !p.ephemeral,
     cwd: AGENT_HOME,
