@@ -9,7 +9,7 @@ const connections: DeckMcpConnectionInfo[] = [
       { qualifiedName: 'mcp__dapta__get_guidance', bareName: 'get_guidance', policy: 'safe_read', invocations: 4, lastUsedAt: '2026-08-14T00:00:00Z' },
       { qualifiedName: 'mcp__dapta__docs_search', bareName: 'docs_search', policy: 'safe_read', invocations: 0, lastUsedAt: null },
     ],
-    directAgentIds: ['sales-agent'], usedBySkills: [],
+    directAgentIds: ['sales-agent'], usedBySkills: [], effectiveToolCountByAgentId: { 'sales-agent': 2 },
   },
 ]
 

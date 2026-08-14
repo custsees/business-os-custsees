@@ -39,7 +39,7 @@ describe('suggestLinks with remote MCP tools (dapta-mcp-integration PRP 06)', ()
           { qualifiedName: 'mcp__dapta__get_guidance', bareName: 'get_guidance', policy: 'safe_read', invocations: 0, lastUsedAt: null },
           { qualifiedName: 'mcp__dapta__list_agents', bareName: 'list_agents', policy: 'safe_read', invocations: 0, lastUsedAt: null },
         ],
-        directAgentIds: [], usedBySkills: [],
+        directAgentIds: [], usedBySkills: [], effectiveToolCountByAgentId: {},
       },
     ],
   } as DeckInventory

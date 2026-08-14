@@ -106,6 +106,18 @@ export interface DeckMcpConnectionInfo {
   allowedTools: DeckMcpToolInfo[]
   directAgentIds: string[]
   usedBySkills: string[]
+  /**
+   * agent-mcp-equipment PRP 05 — one entry per id in `directAgentIds`
+   * (same role-filtered set, never leaked beyond it), each agent's
+   * `effectiveToolsForAgent(...).length` for THIS connection: the
+   * workspace's `allowedTools` intersected with that agent's own
+   * `mcp_tool_grants` narrowing, if any. Never the raw
+   * `allowedTools.length` — that would overstate what an agent with a
+   * narrowed grant can actually call. The Deck map's agent→connection edge
+   * labels read from here so they can never claim a bigger number than
+   * PRP 01's own intersection would allow.
+   */
+  effectiveToolCountByAgentId: Record<string, number>
 }
 
 export interface DeckTranscriptEntry {

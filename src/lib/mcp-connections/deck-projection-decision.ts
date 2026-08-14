@@ -2,6 +2,7 @@ import type { DeckMcpConnectionInfo, DeckSkillInfo } from '@/features/deck/types
 import type { ToolPolicy } from './types'
 import type { ConnectionToolUsage } from './tool-usage'
 import { daptaConfiguredPackIds } from './providers/dapta/packs'
+import { effectiveToolsForAgent } from './effective-tools'
 
 /**
  * Pure projection logic for listSafeMcpConnectionsForDeck (dapta-mcp-
@@ -28,6 +29,8 @@ export interface AgentGrantForProjection {
   id: string
   mcpConnectionIds: string[]
   visibleToRoles: string[]
+  /** agent-mcp-equipment PRP 05: connection slug -> granted tool names, same shape/semantics as agent_fleet_config.mcp_tool_grants (absent slug ⇒ every workspace-enabled tool). */
+  mcpToolGrants: Record<string, string[]>
 }
 
 export interface ProjectMcpConnectionsOptions {
@@ -64,6 +67,14 @@ export function projectMcpConnectionsForDeck(
     const toolUsage = toolUsageByConnection.get(conn.id) ?? new Map<string, ConnectionToolUsage>()
     const packIds = conn.provider === 'dapta' ? daptaConfiguredPackIds(conn.allowedTools) : []
 
+    // Keyed by directAgentIds only — the same role-filtered set, so a
+    // member view never leaks an owner-only agent's grant size either.
+    const effectiveToolCountByAgentId: Record<string, number> = {}
+    for (const agentId of directAgentIds) {
+      const grant = grantedTo.find((a) => a.id === agentId)
+      effectiveToolCountByAgentId[agentId] = effectiveToolsForAgent(conn.allowedTools, conn.toolPolicyMap, grant?.mcpToolGrants[conn.id]).length
+    }
+
     const healthDegraded = conn.consecutiveHealthFailures > 0 && conn.lastHealthOk === false
     const rateLimited = conn.usage.count >= conn.usage.limit
     const state: 'active' | 'warning' = healthDegraded || conn.configurationReviewRequired || rateLimited ? 'warning' : 'active'
@@ -86,6 +97,7 @@ export function projectMcpConnectionsForDeck(
         }
       }),
       directAgentIds,
+      effectiveToolCountByAgentId,
       usedBySkills: Array.from(new Set(
         conn.allowedTools.flatMap((toolName) => skillsByQualifiedTool.get(`mcp__${conn.serverName}__${toolName}`) ?? []),
       )),

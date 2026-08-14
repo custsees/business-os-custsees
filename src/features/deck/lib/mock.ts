@@ -4,6 +4,7 @@ import type {
   DeckCronInfo,
   DeckCustomActionInfo,
   DeckInventory,
+  DeckMcpConnectionInfo,
   DeckOverview,
   DeckSessionInfo,
   DeckSkillInfo,
@@ -182,6 +183,45 @@ export function buildMockOverview(): DeckOverview {
     }
   })
 
+  // Mirror, not a source of truth — a demo fixture for the map, matching
+  // this file's own header comment. Two agents on 'dapta' with different
+  // effectiveToolCountByAgentId is the deliberate point: it's the one
+  // scenario per-connection-level tool grants (undefined ⇒ all vs. a real
+  // narrowing) can show that a connection-only view never could
+  // (agent-mcp-equipment PRP 05).
+  const mcpConnections: DeckMcpConnectionInfo[] = [
+    {
+      id: 'dapta', provider: 'dapta', displayName: 'Dapta', state: 'active', packIds: ['guidance', 'voice-overview'],
+      allowedTools: [
+        { qualifiedName: 'mcp__dapta__list_agents', bareName: 'list_agents', policy: 'safe_read', invocations: 12, lastUsedAt: isoDaysAgo(1) },
+        { qualifiedName: 'mcp__dapta__get_guidance', bareName: 'get_guidance', policy: 'safe_read', invocations: 4, lastUsedAt: isoDaysAgo(2) },
+        { qualifiedName: 'mcp__dapta__create_voice_agent', bareName: 'create_voice_agent', policy: 'direct_effect', invocations: 0, lastUsedAt: null },
+      ],
+      directAgentIds: ['operator', 'finance-analyst'],
+      usedBySkills: [],
+      effectiveToolCountByAgentId: { operator: 3, 'finance-analyst': 1 },
+    },
+    {
+      id: 'gmail', provider: 'composio', displayName: 'Gmail', state: 'active', packIds: [],
+      allowedTools: [
+        { qualifiedName: 'mcp__gmail__GMAIL_LIST_DRAFTS', bareName: 'GMAIL_LIST_DRAFTS', policy: 'safe_read', invocations: 6, lastUsedAt: isoDaysAgo(0) },
+        { qualifiedName: 'mcp__gmail__GMAIL_SEND_EMAIL', bareName: 'GMAIL_SEND_EMAIL', policy: 'direct_effect', invocations: 2, lastUsedAt: isoDaysAgo(3) },
+      ],
+      directAgentIds: ['content-writer'],
+      usedBySkills: ['social-poster'],
+      effectiveToolCountByAgentId: { 'content-writer': 2 },
+    },
+    // A connection nobody holds — dimmed, not absent, same treatment the
+    // real projection gives it.
+    {
+      id: 'notion', provider: 'composio', displayName: 'Notion', state: 'active', packIds: [],
+      allowedTools: [{ qualifiedName: 'mcp__notion__NOTION_SEARCH', bareName: 'NOTION_SEARCH', policy: 'safe_read', invocations: 0, lastUsedAt: null }],
+      directAgentIds: [],
+      usedBySkills: [],
+      effectiveToolCountByAgentId: {},
+    },
+  ]
+
   const inventory: DeckInventory = {
     scannedAt: new Date().toISOString(),
     transcriptsAvailable: true,
@@ -191,6 +231,7 @@ export function buildMockOverview(): DeckOverview {
     sessions,
     toolUsage,
     customActions,
+    mcpConnections,
   }
 
   const todayKey = dateKey(0)

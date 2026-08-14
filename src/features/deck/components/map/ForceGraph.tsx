@@ -39,6 +39,8 @@ export interface DeckGraphLink {
   target: string
   /** true ⇒ flecha + guiones animados (delegación). */
   directed?: boolean
+  /** Etiqueta corta en el punto medio del arco (p.ej. conteo de tools) — ya localizada, solo se dibuja cuando el arco está enfocado/con zoom suficiente, igual que las etiquetas de nodo. */
+  label?: string
 }
 
 interface SimNode extends DeckGraphNode {
@@ -54,6 +56,7 @@ interface SimLink {
   source: SimNode | string
   target: SimNode | string
   directed: boolean
+  label?: string
 }
 
 interface ForceGraphProps {
@@ -103,7 +106,7 @@ export function ForceGraph({ nodes, links, onNodeClick }: ForceGraphProps) {
     const ids = new Set(simNodes.map((n) => n.id))
     const simLinks: SimLink[] = links
       .filter((l) => ids.has(l.source) && ids.has(l.target))
-      .map((l) => ({ source: l.source, target: l.target, directed: l.directed ?? false }))
+      .map((l) => ({ source: l.source, target: l.target, directed: l.directed ?? false, label: l.label }))
 
     simNodesRef.current = simNodes
     simLinksRef.current = simLinks
@@ -263,6 +266,21 @@ export function ForceGraph({ nodes, links, onNodeClick }: ForceGraphProps) {
           ctx.closePath()
           ctx.fillStyle = touchesFocus ? colors.edgeFocus : colors.labelDim
           ctx.fill()
+        }
+
+        // Etiqueta en el punto medio — igual gating que las de nodo (foco o
+        // zoom suficiente) para no saturar el lienzo con cientos de arcos.
+        if (l.label && (touchesFocus || t.k > 1.6)) {
+          const mx = (p1.x + p2.x) / 2
+          const my = (p1.y + p2.y) / 2
+          ctx.font = '500 9.5px Montserrat, system-ui, sans-serif'
+          ctx.textAlign = 'center'
+          ctx.textBaseline = 'middle'
+          ctx.lineWidth = 3
+          ctx.strokeStyle = colors.halo
+          ctx.strokeText(l.label, mx, my)
+          ctx.fillStyle = touchesFocus ? colors.edgeFocus : colors.labelDim
+          ctx.fillText(l.label, mx, my)
         }
       }
 

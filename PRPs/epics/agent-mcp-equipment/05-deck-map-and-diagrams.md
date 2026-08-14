@@ -1,8 +1,48 @@
 # PRP 05 — Deck map and diagrams
 
-> **Status:** Not started.
+> **Status:** ✅ Implemented 2026-08-14.
 > **Epic:** [`agent-mcp-equipment`](README.md). Implements decision 7.
 > **Depends on:** PRP 02 (read model). Independent of PRPs 03/04.
+
+## Ground truth from implementation
+
+**Decision 7's "effective count" requirement forced real new plumbing.**
+`DeckMcpConnectionInfo` (the existing Deck projection) had no per-agent
+tool-grant data at all — its `AgentGrantForProjection` input only carried
+`mcpConnectionIds`, never `mcp_tool_grants`. Computing a true effective
+(workspace ∩ per-agent-grant) count per edge required extending that
+projection, not just reading what already existed: added
+`effectiveToolCountByAgentId: Record<string, number>` to
+`DeckMcpConnectionInfo` (additive, `directAgentIds`'s existing shape and
+every consumer of it untouched), added `mcpToolGrants` to
+`AgentGrantForProjection`, and reused PRP 01/04's own
+`effectiveToolsForAgent` — the third call site for that helper, after
+`registry.ts` and `remote-mcp.ts`. A workspace-tool-count fallback was
+considered and rejected: this codebase's whole history around Dapta
+equipment (`dapta-mcp-integration` PRP 06) is built on not letting a
+number claim more than it can prove, and a map edge is exactly that kind
+of claim.
+
+**A third instance of the "select list missing `mcp_tool_grants`" bug**
+(after PRP 01's `agent-fleet-seed.ts` and PRP 04's `agents-config` route
+mapping) — `deck-projection.ts`'s own `agent_fleet_config` select never
+included it either. Fixed.
+
+**The written "deep-link where the provider supports it" plan needed a
+correction, not just an implementation.** Only `DaptaCard.tsx` reads a
+`?provider=` search param at all — no Composio `AppCard.tsx` does.
+`mapNodeHref` initially passed `?provider=<slug>` for every connection
+node, which would silently do nothing for ~100 Composio apps. Fixed to
+only attach the param for `dapta` specifically; every other connection
+routes to the plain MCP tab — the intended "never a broken overlay"
+behavior, just gated correctly.
+
+Also confirmed no other file constructs a `DeckMcpConnectionInfo` object
+literal outside test fixtures (`/api/deck/overview/route.ts`'s own
+daemon-outage fallback only ever falls back to `[]`, never a hand-built
+row) — the additive field required updating three existing test fixtures
+(`LinkPicker.test.ts`, `mcp-evidence-drift.test.ts`,
+`suggest-links.test.ts`) and nothing else.
 
 ## Why
 

@@ -18,7 +18,7 @@ function connection(overrides: Partial<McpConnectionForProjection> = {}): McpCon
 }
 
 function agent(overrides: Partial<AgentGrantForProjection> = {}): AgentGrantForProjection {
-  return { id: 'sales-agent', mcpConnectionIds: ['dapta'], visibleToRoles: ['owner', 'admin'], ...overrides }
+  return { id: 'sales-agent', mcpConnectionIds: ['dapta'], visibleToRoles: ['owner', 'admin'], mcpToolGrants: {}, ...overrides }
 }
 
 describe('projectMcpConnectionsForDeck', () => {
@@ -107,5 +107,47 @@ describe('projectMcpConnectionsForDeck', () => {
       new Map(),
     )
     expect(out[0].allowedTools.every((t) => t.policy === 'safe_read')).toBe(true)
+  })
+
+  it('effectiveToolCountByAgentId is the full workspace count for an agent with no narrowing (undefined ⇒ all)', () => {
+    const out = projectMcpConnectionsForDeck([connection()], [agent({ id: 'a1' })], new Map())
+    expect(out[0].effectiveToolCountByAgentId).toEqual({ a1: 2 })
+  })
+
+  it('effectiveToolCountByAgentId reflects a narrowed per-agent grant, intersected with the workspace ceiling', () => {
+    const out = projectMcpConnectionsForDeck(
+      [connection()],
+      [agent({ id: 'a1', mcpToolGrants: { dapta: ['list_agents'] } })],
+      new Map(),
+    )
+    expect(out[0].effectiveToolCountByAgentId).toEqual({ a1: 1 })
+  })
+
+  it('effectiveToolCountByAgentId drops a grant naming a tool the workspace no longer enables, same intersection rule as everywhere else', () => {
+    const out = projectMcpConnectionsForDeck(
+      [connection()],
+      [agent({ id: 'a1', mcpToolGrants: { dapta: ['list_agents', 'some_retired_tool'] } })],
+      new Map(),
+    )
+    expect(out[0].effectiveToolCountByAgentId).toEqual({ a1: 1 })
+  })
+
+  it('effectiveToolCountByAgentId has one independent entry per granted agent', () => {
+    const out = projectMcpConnectionsForDeck(
+      [connection()],
+      [agent({ id: 'a1' }), agent({ id: 'a2', mcpToolGrants: { dapta: [] } })],
+      new Map(),
+    )
+    expect(out[0].effectiveToolCountByAgentId).toEqual({ a1: 2, a2: 0 })
+  })
+
+  it('effectiveToolCountByAgentId only carries entries for the same role-filtered set as directAgentIds — never leaks an owner-only agent\'s grant size to a member view', () => {
+    const out = projectMcpConnectionsForDeck(
+      [connection()],
+      [agent({ id: 'owner-only', visibleToRoles: ['owner', 'admin'] }), agent({ id: 'member-visible', visibleToRoles: ['owner', 'admin', 'member'] })],
+      new Map(),
+      { visibleToRole: 'member' },
+    )
+    expect(Object.keys(out[0].effectiveToolCountByAgentId)).toEqual(['member-visible'])
   })
 })

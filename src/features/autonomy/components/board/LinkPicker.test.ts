@@ -59,7 +59,7 @@ describe('LinkPicker remote MCP tools (dapta-mcp-integration PRP 06)', () => {
           {
             id: 'dapta', provider: 'dapta', displayName: 'Dapta', state: 'active', packIds: ['guidance'],
             allowedTools: [{ qualifiedName: 'mcp__dapta__get_guidance', bareName: 'get_guidance', policy: 'safe_read', invocations: 3, lastUsedAt: null }],
-            directAgentIds: [], usedBySkills: [],
+            directAgentIds: [], usedBySkills: [], effectiveToolCountByAgentId: {},
           },
         ],
       },

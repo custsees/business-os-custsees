@@ -49,6 +49,7 @@ interface AgentGrantRow {
   id: string
   mcp_connection_ids: string[] | null
   visible_to_roles: string[] | null
+  mcp_tool_grants: Record<string, string[]> | null
 }
 
 export async function listSafeMcpConnectionsForDeck(
@@ -65,12 +66,13 @@ export async function listSafeMcpConnectionsForDeck(
 
   const { data: agentRows, error: agentError } = await supabase
     .from('agent_fleet_config')
-    .select('id, mcp_connection_ids, visible_to_roles')
+    .select('id, mcp_connection_ids, visible_to_roles, mcp_tool_grants')
   if (agentError) throw agentError
   const agents: AgentGrantForProjection[] = ((agentRows ?? []) as AgentGrantRow[]).map((row) => ({
     id: row.id,
     mcpConnectionIds: row.mcp_connection_ids ?? [],
     visibleToRoles: row.visible_to_roles ?? [],
+    mcpToolGrants: row.mcp_tool_grants ?? {},
   }))
 
   const toolUsageByConnection = new Map<string, ReadonlyMap<string, ConnectionToolUsage>>()

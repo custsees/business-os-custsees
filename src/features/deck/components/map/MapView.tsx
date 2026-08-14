@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { Bot, FolderKanban, PlugZap } from 'lucide-react'
+import { Bot, FolderKanban, PlugZap, Cable } from 'lucide-react'
 import { useDeckParams } from '../../hooks/useDeckParams'
 import { buildAgentsGraph, buildProjectsGraph, mapNodeHref, skillCategoryColor, type MapProject, type MapTask } from '../../lib/graph-model'
 import { buildMockMapData } from '../../lib/mock'
@@ -62,6 +62,10 @@ export function MapView({ overview }: { overview: DeckOverview }) {
       actionOriginJob: (id) => t('tipActionOriginJob', { id }),
       actionGeneratedSkill: (id) => t('tipActionGeneratedSkill', { id }),
       actionGeneratedSchedule: (id) => t('tipActionGeneratedSchedule', { id }),
+      connectionGrantedTo: (count) => t('tipConnectionGrantedTo', { count }),
+      connectionUngranted: t('tipConnectionUngranted'),
+      connectionWarning: t('tipConnectionWarning'),
+      connectionToolCount: (count) => t('tipConnectionToolCount', { count }),
     })
   }, [overview, t])
 
@@ -140,6 +144,9 @@ export function MapView({ overview }: { overview: DeckOverview }) {
                 <span className="deck-legend" style={{ ['--legend' as string]: '#8B5CF6' }}>{t('legendAgent')}</span>
                 {(overview.inventory?.customActions.length ?? 0) > 0 && (
                   <span className="deck-legend" style={{ ['--legend' as string]: '#14b8a6' }}><PlugZap className="mr-1 inline size-3" aria-hidden="true" />{t('legendAction')}</span>
+                )}
+                {(overview.inventory?.mcpConnections?.length ?? 0) > 0 && (
+                  <span className="deck-legend" style={{ ['--legend' as string]: '#3B82F6' }}><Cable className="mr-1 inline size-3" aria-hidden="true" />{t('legendConnection')}</span>
                 )}
                 {categories.map((c) => (
                   <span key={c} className="deck-legend" style={{ ['--legend' as string]: skillCategoryColor(c) }}>{c}</span>
