@@ -388,6 +388,7 @@
         "confirmDisconnect": "Disconnect Dapta? Your agents lose access immediately. The key stays active in Dapta until you revoke it there.",
         "disconnectedToast": "Dapta disconnected.",
         "disconnectFailed": "Couldn't disconnect. Try again.",
+        "configureTools": "Configure tools",
         "modal": {
           "connectTitle": "Connect Dapta",
           "rotateTitle": "Rotate Dapta's key",
@@ -406,6 +407,107 @@
           "errorProtocolMismatch": "Dapta responded unexpectedly. Try again or contact support.",
           "errorRateLimited": "Too many attempts. Wait a moment before trying again.",
           "errorGeneric": "Couldn't complete the connection. Try again."
+        },
+        "configModal": {
+          "title": "Configure Dapta tools",
+          "subtitle": "Choose which capability packs your agents can use, and who's granted.",
+          "loadError": "Couldn't load Dapta's tools. Close and try again.",
+          "sensitivePackBadge": "Sensitive",
+          "guidanceAutoIncludedNote": "Guidance and Dapta docs helpers are included automatically whenever any other pack is enabled. Saving also pulls in the matching preview tool for any commit action you select.",
+          "advancedTools": "Advanced: individual tools",
+          "searchTools": "Search tools…",
+          "noToolsMatch": "No tools match your search.",
+          "restrictedExplanation": "This action can expose credential material and is unavailable in chat.",
+          "summaryRead": "{count, plural, one {# read} other {# reads}}",
+          "summarySensitive": "{count, plural, one {# sensitive} other {# sensitive}}",
+          "summaryPreview": "{count, plural, one {# preview} other {# previews}}",
+          "summaryApproval": "{count, plural, one {# approval required} other {# approval required}}",
+          "policyRead": "Read",
+          "policySensitive": "Sensitive",
+          "policyPreview": "Preview",
+          "policyApprovalRequired": "Approval required",
+          "policyUnavailable": "Unavailable",
+          "writeAckLabel": "Preview and commit tools stage a change in Dapta and ask you to confirm in chat before it takes effect. Scheduled automations can't run them at all.",
+          "directEffectAckLabel": "Creating a voice agent takes effect immediately and is billable — there's no preview step. Your agents will ask you in chat before running it, and scheduled automations can't run it at all.",
+          "sensitiveReadAckLabel": "Sensitive reads can return call recordings, conversation content, lead/contact details, or billing data. I understand granted agents can see this.",
+          "agentsTitle": "Which agents may use this connection",
+          "agentsHint": "Only agents you explicitly select here gain access — an unrestricted agent does not inherit it automatically.",
+          "noAgentsAvailable": "No active agents yet — add one in Capabilities → Agents first.",
+          "noEffectiveGrantHint": "Select at least one agent to activate this connection.",
+          "memberExposureAcknowledgement": "One or more selected agents are visible to every team member, not just owners/admins. I understand they will be able to use this connection.",
+          "close": "Close",
+          "save": "Save",
+          "saving": "Saving…",
+          "errorConnectionNotReady": "Dapta isn't ready yet — reconnect it first.",
+          "errorDefinitionConflict": "This connection changed elsewhere. Close and reopen to see the latest state.",
+          "errorWriteAck": "Acknowledge the preview/commit warning before saving.",
+          "errorDirectEffectAck": "Acknowledge the voice-agent-creation warning before saving.",
+          "errorSensitiveReadAck": "Acknowledge the sensitive-data warning before saving.",
+          "errorNoGrant": "Select at least one agent before saving.",
+          "errorMemberAck": "Acknowledge the member-visibility warning before saving.",
+          "errorGeneric": "Couldn't save. Try again."
+        },
+        "packs": {
+          "guidance": {
+            "name": "Guidance",
+            "description": "Step-by-step workflow guidance and Dapta's docs search — always included with any other pack."
+          },
+          "voice-overview": {
+            "name": "Voice agents: overview",
+            "description": "List and inspect voice agents, plus aggregate call-volume and satisfaction analytics. No individual call content."
+          },
+          "voice-records": {
+            "name": "Voice agents: call records",
+            "description": "Individual calls, qualified leads, feedback comments, and per-call variable values. No audio."
+          },
+          "voice-management": {
+            "name": "Voice agents: create & update",
+            "description": "Create a new voice agent, or preview and commit changes to an existing one."
+          },
+          "text-overview": {
+            "name": "Text & WhatsApp agents: overview",
+            "description": "List and inspect text agents, plus aggregate message stats. No conversation content."
+          },
+          "text-management": {
+            "name": "Text & WhatsApp agents: create & update",
+            "description": "Preview and commit a new text agent, or an instructions update to an existing one."
+          },
+          "flow-overview": {
+            "name": "Flow Studio: overview",
+            "description": "List flows and templates, inspect execution stats and input schemas, and validate flow structure."
+          },
+          "flow-management": {
+            "name": "Flow Studio: create & update",
+            "description": "Preview and commit creating, updating, or executing a flow or flow folder."
+          },
+          "conversation-content": {
+            "name": "Text agent conversations",
+            "description": "Conversation previews for a text agent, including recent message content."
+          },
+          "whatsapp-lines": {
+            "name": "WhatsApp line inventory",
+            "description": "Which WhatsApp business phone numbers are connected to this workspace."
+          },
+          "flow-content": {
+            "name": "Flow details & integrations",
+            "description": "A flow's full node definitions and the workspace's configured third-party integrations. Node bodies can carry live credentials — Dapta's own tool instructions forbid ever echoing them."
+          },
+          "call-audio": {
+            "name": "Call audio",
+            "description": "Calls that have an audio recording, with transcript previews."
+          },
+          "meetings": {
+            "name": "Meetings",
+            "description": "Scheduled and past meeting recordings, calendars, and workspace meeting statistics."
+          },
+          "billing": {
+            "name": "Billing & account",
+            "description": "Credit balance, usage, and subscription details for the workspace."
+          },
+          "research": {
+            "name": "Web research",
+            "description": "Web search, page extraction, and research-document generation — a second research path alongside Business OS's own."
+          }
         }
       }
     },

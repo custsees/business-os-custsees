@@ -215,9 +215,41 @@ swapping the envelope, leaving the old one untouched on failure; `Disconnect`
 means *remove from Business OS*, not revoke at Dapta — the card says so, and
 strips the connection from every agent's grants in one transaction, but the
 workspace key itself may remain active in Dapta until revoked there
-directly. **No Dapta tool is granted to an agent yet** — PRP 03 adds the
-capability-pack/tool-policy selection PRP 04 (Composio) already has an
-equivalent of.
+directly.
+
+**A connected workspace's tools are configured through "Configure tools"**
+(`dapta-mcp-integration` epic PRP 03): a separate modal from Composio's
+`AppActionsModal` — Dapta's UX (14 curated capability packs, a six-state
+policy vocabulary, a 77-tool Advanced disclosure) is structurally different
+enough that folding both into one component risked regressing Composio's
+working, untested UI for no shared benefit; what IS reused is the agent-grant
+picker layout, the optimistic-version save-error pattern, and the
+acknowledgement-gate structure `AppActionsModal` established. Every one of
+Dapta's 77 live tools is hand-classified in a code-owned, reviewed manifest
+(`src/lib/mcp-connections/providers/dapta/policy.ts`) against the six-state
+vocabulary (`safe_read`/`sensitive_read`/`preview`/`commit`/`direct_effect`/
+`restricted`) — Dapta ships zero standard risk annotations, so this can't be
+derived from tool names (`preview_create_flow` doesn't mutate,
+`commit_create_flow` does). A completeness test asserts the manifest covers
+every tool in a committed discovery fixture captured live on 2026-08-13
+(`__fixtures__/tool-discovery-2026-08-13.json`, itself pulled by connecting
+the real SDK client to `https://mcp.dapta.ai/mcp` with no key — `tools/list`
+answers unauthenticated, so this is a genuine live capture, not a guess); an
+unreviewed or newly-added tool defaults to `restricted`. 14 capability packs
+(`packs.ts`) group those tools into named presets — guidance and non-
+sensitive overview reads on by default, every write/sensitive pack off —
+`get_flow_webhook_url` (which embeds a per-flow API key in its response) is
+hard-restricted and never appears in any pack. `GET /api/mcp/providers/dapta/
+tools` always re-discovers live rather than trusting a cache, and `PUT /api/
+mcp/providers/dapta/configuration` recomputes the entire policy map and
+acknowledgement requirements server-side from that live read — never from
+the browser's claims — before calling the same `activate_mcp_connection` RPC
+Composio's save uses. Reuses the already-encrypted endpoint/header envelope
+from connect/rotate time; there is no per-save provider call the way
+Composio mints/updates a session, so PRP 03's SDK-layer allowlist (mounting
+only the selected subset of Dapta's fixed 77-tool server) is what actually
+narrows what a granted agent can call — PRP 04 is where a real agent turn
+exercises that.
 
 **"Persist it immediately on open" (PRP 04's own design language) is scoped
 to the action defaults, not to activation.** A never-configured connection's

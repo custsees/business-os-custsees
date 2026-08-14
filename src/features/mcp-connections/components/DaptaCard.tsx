@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import { useToast } from '@/shared/components/toast'
 import { useDaptaConnection } from '../hooks/useDaptaConnection'
 import { DaptaConnectModal } from './DaptaConnectModal'
+import { DaptaConfigModal } from './DaptaConfigModal'
 
 /**
  * Dapta's always-visible card (dapta-mcp-integration PRP 02) — independent
@@ -20,6 +21,7 @@ export function DaptaCard() {
   const toast = useToast()
   const { connection, loading, refresh, disconnect } = useDaptaConnection()
   const [showModal, setShowModal] = useState(false)
+  const [showConfigModal, setShowConfigModal] = useState(false)
   const [confirmingDisconnect, setConfirmingDisconnect] = useState(false)
   const [disconnecting, setDisconnecting] = useState(false)
 
@@ -75,21 +77,30 @@ export function DaptaCard() {
       )}
 
       {isConnected && !confirmingDisconnect && (
-        <div className="flex items-center gap-2">
+        <div className="space-y-2">
           <button
             type="button"
-            onClick={() => setShowModal(true)}
-            className="flex-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-card-hover text-foreground/80 border border-border hover:border-border-accent transition-colors"
+            onClick={() => setShowConfigModal(true)}
+            className="w-full px-3 py-1.5 rounded-lg text-xs font-medium bg-violet-500/90 hover:bg-violet-500 text-foreground transition-colors"
           >
-            {t('rotateKey')}
+            {t('configureTools')}
           </button>
-          <button
-            type="button"
-            onClick={() => setConfirmingDisconnect(true)}
-            className="flex-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-card-hover text-muted border border-border hover:bg-red-400/[0.08] hover:text-red-400/70 hover:border-red-400/20 transition-colors"
-          >
-            {t('disconnect')}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowModal(true)}
+              className="flex-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-card-hover text-foreground/80 border border-border hover:border-border-accent transition-colors"
+            >
+              {t('rotateKey')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmingDisconnect(true)}
+              className="flex-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-card-hover text-muted border border-border hover:bg-red-400/[0.08] hover:text-red-400/70 hover:border-red-400/20 transition-colors"
+            >
+              {t('disconnect')}
+            </button>
+          </div>
         </div>
       )}
 
@@ -120,6 +131,16 @@ export function DaptaCard() {
           onClose={() => setShowModal(false)}
           onSucceeded={() => {
             setShowModal(false)
+            refresh()
+          }}
+        />
+      )}
+
+      {showConfigModal && (
+        <DaptaConfigModal
+          onClose={() => setShowConfigModal(false)}
+          onSaved={() => {
+            setShowConfigModal(false)
             refresh()
           }}
         />

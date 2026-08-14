@@ -1,9 +1,66 @@
 # PRP 03: Dapta Capability Packs and Tool Policy
 
 > **Epic:** Dapta MCP Integration (`dapta-mcp-integration`)
-> **Status:** Not started.
+> **Status:** Implemented and verified against the live installation
+> 2026-08-13. See "Ground truth from implementation" below for real
+> deviations from this PRP's original text.
 > **Dependencies:** PRP 02.
 > **Branch:** `feat/dapta-tool-packs`, off `main` after PRP 02 merges.
+
+## Ground truth from implementation
+
+- **The policy manifest and discovery fixture are built from a genuine live
+  capture, not a guess.** `tools/list` answers `https://mcp.dapta.ai/mcp`
+  without workspace authentication (this epic's own README already
+  documented that), so a small discovery script connected the real
+  `@modelcontextprotocol/sdk` client to the real endpoint with no key and
+  captured all 77 tools' names, descriptions, and hashed input schemas —
+  committed as `__fixtures__/tool-discovery-2026-08-13.json` (name + hash
+  only, no descriptions, per this PRP's own "no workspace data" instruction).
+  All 77 classifications in `policy.ts` were made by reading each tool's own
+  live description (several of which self-document their write/read status,
+  e.g. `generate_text_agent_example_questions`'s "NOT in WRITE_TOOLS
+  frozenset"), not by pattern-matching names.
+- **`get_workspace_company_context` is deliberately not in any of the 14
+  packs.** It's a safe read, but no curated preset fits it cleanly — it's
+  reachable from the Advanced tool list only. `packs.test.ts` asserts this is
+  the one documented exception rather than a gap.
+- **`get_text_agent_conversations` was classified `sensitive_read` (the
+  `conversation-content` pack), not `safe_read` (`text-overview`).** Its
+  return shape includes `last_message_*` preview fields alongside metadata —
+  close enough to "conversation bodies" that the PRP's own read/sensitive
+  split should apply, even though the pack table's prose only explicitly
+  named a dedicated body-fetching tool that doesn't actually exist in the
+  live 77.
+- **The configuration route lives at
+  `/api/mcp/providers/dapta/configuration`, not
+  `/api/mcp/connections/dapta/configuration`** as this PRP's "Configuration
+  API" section originally sketched — kept next to its PRP 02 siblings
+  (`providers/dapta/connection`, `.../credential`) rather than introducing a
+  second top-level Dapta route family for one endpoint.
+- **`AppActionsModal` was not literally generalized into one provider-aware
+  component.** A separate `DaptaConfigModal` was built instead: Dapta's UX
+  (packs, six-state policy badges, a 77-tool Advanced disclosure) is
+  structurally different enough from Composio's flat read/write list that a
+  real merge risked regressing Composio's own working, zero-test-coverage
+  UI — forbidden by this epic's own acceptance criteria. What's genuinely
+  reused: the agent-grant picker layout, the optimistic-`definitionVersion`
+  save-error mapping pattern, and the three-tier acknowledgement-gate
+  structure `AppActionsModal` established (extended from one acknowledgement
+  to three: write, direct-effect, sensitive-read).
+- **No caching layer was built for live discovery.** Both the tools route
+  and the configuration route call `listLiveDaptaTools()` fresh on every
+  request — this PRP's own "generic run log/rate limit/health/drift
+  controls" belong to PRP 05, not this one; building a cache here would have
+  been scope creep with nothing yet to validate it against.
+- **The route handlers themselves are not unit-tested** — this repo's
+  vitest suite is deliberately scoped to pure-logic tests (see
+  `agent-blueprint-hiring-flow` epic's own README on why). `policy.ts`,
+  `packs.ts`, and `discovery.ts` all have full test coverage (28 + 10 tests);
+  the configuration route instead has a structural grep-based test
+  (`route.test.ts`) proving it recomputes policy server-side, mirroring this
+  repo's existing `agent-fleet-validation.test.ts` pattern for the same kind
+  of security-relevant-but-hard-to-mock assertion.
 
 ---
 

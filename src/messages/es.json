@@ -388,6 +388,7 @@
         "confirmDisconnect": "¿Desconectar Dapta? Tus agentes pierden acceso de inmediato. La llave sigue activa en Dapta hasta que la revoques ahí.",
         "disconnectedToast": "Dapta desconectado.",
         "disconnectFailed": "No se pudo desconectar. Intenta de nuevo.",
+        "configureTools": "Configurar herramientas",
         "modal": {
           "connectTitle": "Conectar Dapta",
           "rotateTitle": "Rotar la llave de Dapta",
@@ -406,6 +407,107 @@
           "errorProtocolMismatch": "Dapta respondió de forma inesperada. Intenta de nuevo o contacta soporte.",
           "errorRateLimited": "Demasiados intentos. Espera un momento antes de volver a intentar.",
           "errorGeneric": "No se pudo completar la conexión. Intenta de nuevo."
+        },
+        "configModal": {
+          "title": "Configurar herramientas de Dapta",
+          "subtitle": "Elige qué paquetes de capacidades pueden usar tus agentes, y quién tiene acceso.",
+          "loadError": "No se pudieron cargar las herramientas de Dapta. Cierra e intenta de nuevo.",
+          "sensitivePackBadge": "Sensible",
+          "guidanceAutoIncludedNote": "Guía y los ayudantes de documentación de Dapta se incluyen automáticamente cuando cualquier otro paquete está habilitado. Guardar también agrega la herramienta de vista previa correspondiente a cualquier acción de confirmación que selecciones.",
+          "advancedTools": "Avanzado: herramientas individuales",
+          "searchTools": "Buscar herramientas…",
+          "noToolsMatch": "Ninguna herramienta coincide con tu búsqueda.",
+          "restrictedExplanation": "Esta acción puede exponer material de credenciales y no está disponible en el chat.",
+          "summaryRead": "{count, plural, one {# lectura} other {# lecturas}}",
+          "summarySensitive": "{count, plural, one {# sensible} other {# sensibles}}",
+          "summaryPreview": "{count, plural, one {# vista previa} other {# vistas previas}}",
+          "summaryApproval": "{count, plural, one {# requiere aprobación} other {# requieren aprobación}}",
+          "policyRead": "Lectura",
+          "policySensitive": "Sensible",
+          "policyPreview": "Vista previa",
+          "policyApprovalRequired": "Requiere aprobación",
+          "policyUnavailable": "No disponible",
+          "writeAckLabel": "Las herramientas de vista previa y confirmación preparan un cambio en Dapta y te piden confirmar en el chat antes de que surta efecto. Las automatizaciones programadas no pueden ejecutarlas.",
+          "directEffectAckLabel": "Crear un agente de voz surte efecto de inmediato y es facturable — no hay paso de vista previa. Tus agentes te pedirán confirmación en el chat antes de ejecutarlo, y las automatizaciones programadas no pueden ejecutarlo.",
+          "sensitiveReadAckLabel": "Las lecturas sensibles pueden devolver grabaciones de llamadas, contenido de conversaciones, datos de contacto/leads o información de facturación. Entiendo que los agentes con acceso podrán ver esto.",
+          "agentsTitle": "Qué agentes pueden usar esta conexión",
+          "agentsHint": "Solo los agentes que selecciones explícitamente aquí obtienen acceso — un agente sin restricciones no lo hereda automáticamente.",
+          "noAgentsAvailable": "Aún no hay agentes activos — agrega uno en Capacidades → Agentes primero.",
+          "noEffectiveGrantHint": "Selecciona al menos un agente para activar esta conexión.",
+          "memberExposureAcknowledgement": "Uno o más agentes seleccionados son visibles para todo el equipo, no solo owners/admins. Entiendo que podrán usar esta conexión.",
+          "close": "Cerrar",
+          "save": "Guardar",
+          "saving": "Guardando…",
+          "errorConnectionNotReady": "Dapta aún no está listo — reconéctalo primero.",
+          "errorDefinitionConflict": "Esta conexión cambió en otro lugar. Cierra y vuelve a abrir para ver el estado más reciente.",
+          "errorWriteAck": "Confirma la advertencia de vista previa/confirmación antes de guardar.",
+          "errorDirectEffectAck": "Confirma la advertencia de creación de agente de voz antes de guardar.",
+          "errorSensitiveReadAck": "Confirma la advertencia de datos sensibles antes de guardar.",
+          "errorNoGrant": "Selecciona al menos un agente antes de guardar.",
+          "errorMemberAck": "Confirma la advertencia de visibilidad de miembros antes de guardar.",
+          "errorGeneric": "No se pudo guardar. Intenta de nuevo."
+        },
+        "packs": {
+          "guidance": {
+            "name": "Guía",
+            "description": "Guía de flujos de trabajo paso a paso y búsqueda en la documentación de Dapta — siempre incluida con cualquier otro paquete."
+          },
+          "voice-overview": {
+            "name": "Agentes de voz: resumen",
+            "description": "Lista e inspecciona agentes de voz, más analítica agregada de volumen de llamadas y satisfacción. Sin contenido de llamadas individuales."
+          },
+          "voice-records": {
+            "name": "Agentes de voz: registros de llamadas",
+            "description": "Llamadas individuales, leads calificados, comentarios de feedback y valores de variables por llamada. Sin audio."
+          },
+          "voice-management": {
+            "name": "Agentes de voz: crear y actualizar",
+            "description": "Crea un nuevo agente de voz, o previsualiza y confirma cambios en uno existente."
+          },
+          "text-overview": {
+            "name": "Agentes de texto y WhatsApp: resumen",
+            "description": "Lista e inspecciona agentes de texto, más estadísticas agregadas de mensajes. Sin contenido de conversaciones."
+          },
+          "text-management": {
+            "name": "Agentes de texto y WhatsApp: crear y actualizar",
+            "description": "Previsualiza y confirma un nuevo agente de texto, o una actualización de instrucciones en uno existente."
+          },
+          "flow-overview": {
+            "name": "Flow Studio: resumen",
+            "description": "Lista flujos y plantillas, inspecciona estadísticas de ejecución y esquemas de entrada, y valida la estructura de un flujo."
+          },
+          "flow-management": {
+            "name": "Flow Studio: crear y actualizar",
+            "description": "Previsualiza y confirma crear, actualizar o ejecutar un flujo o carpeta de flujos."
+          },
+          "conversation-content": {
+            "name": "Conversaciones de agentes de texto",
+            "description": "Vistas previas de conversaciones de un agente de texto, incluyendo contenido de mensajes recientes."
+          },
+          "whatsapp-lines": {
+            "name": "Inventario de líneas de WhatsApp",
+            "description": "Qué números de WhatsApp Business están conectados a este workspace."
+          },
+          "flow-content": {
+            "name": "Detalles de flujos e integraciones",
+            "description": "Las definiciones completas de nodos de un flujo y las integraciones de terceros configuradas en el workspace. Los nodos pueden contener credenciales reales — las propias instrucciones de la herramienta en Dapta prohíben mostrarlas."
+          },
+          "call-audio": {
+            "name": "Audio de llamadas",
+            "description": "Llamadas que tienen una grabación de audio, con vistas previas de la transcripción."
+          },
+          "meetings": {
+            "name": "Reuniones",
+            "description": "Grabaciones de reuniones programadas y pasadas, calendarios y estadísticas de reuniones del workspace."
+          },
+          "billing": {
+            "name": "Facturación y cuenta",
+            "description": "Saldo de crédito, uso y detalles de suscripción del workspace."
+          },
+          "research": {
+            "name": "Investigación web",
+            "description": "Búsqueda web, extracción de páginas y generación de documentos de investigación — un segundo camino de investigación además del propio de Business OS."
+          }
         }
       }
     },
