@@ -5,9 +5,11 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { ArrowLeft, Blocks, Briefcase, Loader2, Rocket, Trash2 } from 'lucide-react'
 import type { AgentDetail, AgentCapabilities, AgentOption, AgentPatch, MutationOutcome } from '../hooks/useAgentFleet'
+import type { SafeAgentEquipment } from '@/lib/mcp-connections/types'
+import type { computeEquipmentSave } from '../lib/agent-equipment-selection'
 import { AgentAvatar } from '@/shared/components/AgentAvatar'
 import { useToast } from '@/shared/components/toast'
-import { AgentReviewDaptaEquipment } from './AgentReviewDaptaEquipment'
+import { AgentReviewEquipment } from './AgentReviewEquipment'
 
 interface BlueprintContext {
   blueprint: { id: string; name: string; description: string; requires: string } | null
@@ -27,8 +29,9 @@ interface AgentReviewScreenProps {
   onUpdate: (id: string, patch: AgentPatch) => Promise<MutationOutcome>
   onActivate: (id: string) => Promise<MutationOutcome>
   onDiscard: (id: string) => Promise<MutationOutcome>
-  /** dapta-mcp-integration PRP 06 — the Equipment card's "Equip this agent" action. */
-  onEquipDapta: (agentId: string, definitionVersion: number, memberExposureAcknowledged: boolean) => Promise<MutationOutcome>
+  /** agent-mcp-equipment PRP 03 — the Equipment card's read/write actions, provider-neutral. */
+  onFetchEquipment: (agentId: string) => Promise<{ ok: true; equipment: SafeAgentEquipment } | { ok: false; error: string }>
+  onSaveEquipment: (agentId: string, save: ReturnType<typeof computeEquipmentSave>, memberExposureAcknowledged: boolean) => Promise<MutationOutcome>
   onDone: () => void
 }
 
@@ -48,7 +51,8 @@ export function AgentReviewScreen({
   onUpdate,
   onActivate,
   onDiscard,
-  onEquipDapta,
+  onFetchEquipment,
+  onSaveEquipment,
   onDone,
 }: AgentReviewScreenProps) {
   const t = useTranslations('settings.agents')
@@ -68,6 +72,17 @@ export function AgentReviewScreen({
     }
     void load()
     return () => { mounted = false }
+  }, [agent.id])
+
+  const [equipment, setEquipment] = useState<SafeAgentEquipment | null>(null)
+  useEffect(() => {
+    let mounted = true
+    void (async () => {
+      const result = await onFetchEquipment(agent.id)
+      if (mounted && result.ok) setEquipment(result.equipment)
+    })()
+    return () => { mounted = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [agent.id])
 
   const [form, setForm] = useState(() => ({
@@ -194,8 +209,13 @@ export function AgentReviewScreen({
         </section>
       )}
 
-      {context?.blueprint && (
-        <AgentReviewDaptaEquipment agent={agent} blueprintId={context.blueprint.id} onEquip={onEquipDapta} />
+      {equipment && (
+        <AgentReviewEquipment
+          agent={agent}
+          equipment={equipment}
+          blueprintId={context?.blueprint?.id ?? null}
+          onSave={onSaveEquipment}
+        />
       )}
 
       {error && <p className="text-xs text-red-400 bg-red-500/10 p-2.5 rounded-lg border border-red-500/20">{error}</p>}

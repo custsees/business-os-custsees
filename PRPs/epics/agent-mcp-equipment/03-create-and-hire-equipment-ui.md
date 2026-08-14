@@ -1,8 +1,44 @@
 # PRP 03 — Equipment picker in create and hire
 
-> **Status:** Not started.
+> **Status:** ✅ Implemented 2026-08-14.
 > **Epic:** [`agent-mcp-equipment`](README.md). Implements decisions 1, 4, 5.
 > **Depends on:** PRPs 01, 02.
+
+## Ground truth from implementation
+
+The create form has no agent id to key a per-agent equipment read on until
+after submit — added `GET /api/settings/agents/equipment-catalog` (owner/
+admin, no `[id]`) backed by a new `getEquipmentCatalog()` repository
+function that reuses PRP 02's `projectAgentEquipment` with an empty grant
+set, so every connection projects `isGranted: false` — exactly what a
+not-yet-created agent's equipment looks like, with zero new projection
+logic.
+
+A real correctness gap surfaced while wiring decision 5's blueprint
+pre-fill: the written spec ticked a blueprint's required-pack tools
+unconditionally, without checking whether the connection actually has them
+enabled workspace-wide. A recommended tool nobody turned on would be
+silently invisible in the picker (its tool list is built from
+`workspaceTools`, so an unticked-but-not-rendered checkbox has no way to
+surface) and would only fail as a `tool_not_enabled` rejection at save
+time. Fixed by intersecting the recommendation against the connection's
+real `workspaceTools` before ticking anything — `applyBlueprintRecommendation`
+and `isBlueprintRecommended` both take the Dapta connection's current tool
+list as a required argument now, not just the blueprint id.
+
+Also caught the same "add a `data-tour` anchor with no step" mistake
+`dapta-mcp-integration` PRP 06 made and flagged in this epic's own PRP 06 —
+added a speculative `data-tour="agents.equipment-tools"` on the picker's
+expanded tool list, broke `anchors.test.ts`'s both-directions integrity
+check immediately. Removed it; PRP 06 adds the anchor and its tour step
+together, as this epic's own PRP 06 doc already specifies.
+
+`AgentDetailModal.tsx` (editing an already-active agent) was deliberately
+left untouched — its own existing comment says MCP grants are "read-only
+here; managed from Capabilities → MCP's action modal, not from this
+editor," which was already the design before this epic and stays true:
+this PRP's scope is provisioning (create + hire), matching the epic's own
+goal statement ("when an agent is created or HIRED").
 
 ## Why
 

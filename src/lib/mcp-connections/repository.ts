@@ -445,6 +445,23 @@ interface AgentEquipmentConnectionSupabaseRow {
   definition_version: number
 }
 
+async function fetchActiveEquipmentConnections(supabase: SupabaseClient): Promise<AgentEquipmentConnectionRow[]> {
+  const { data: connectionRows, error: connectionError } = await supabase
+    .from('mcp_connections')
+    .select('id, provider, display_name, allowed_tools, tool_policy_map, definition_version')
+    .eq('is_active', true)
+  if (connectionError) throw connectionError
+
+  return ((connectionRows ?? []) as AgentEquipmentConnectionSupabaseRow[]).map((row) => ({
+    id: row.id,
+    provider: row.provider,
+    displayName: row.display_name,
+    allowedTools: row.allowed_tools ?? [],
+    toolPolicyMap: row.tool_policy_map ?? {},
+    definitionVersion: row.definition_version,
+  }))
+}
+
 /**
  * PRP 02 — the create/hire equipment picker's read model: one agent's
  * standing across every *active* connection, not only ones it already
@@ -461,22 +478,22 @@ export async function getAgentEquipment(supabase: SupabaseClient, agentId: strin
   if (!agentRow) return null
   const agent = agentRow as AgentEquipmentAgentRow
 
-  const { data: connectionRows, error: connectionError } = await supabase
-    .from('mcp_connections')
-    .select('id, provider, display_name, allowed_tools, tool_policy_map, definition_version')
-    .eq('is_active', true)
-  if (connectionError) throw connectionError
-
-  const connections: AgentEquipmentConnectionRow[] = ((connectionRows ?? []) as AgentEquipmentConnectionSupabaseRow[]).map((row) => ({
-    id: row.id,
-    provider: row.provider,
-    displayName: row.display_name,
-    allowedTools: row.allowed_tools ?? [],
-    toolPolicyMap: row.tool_policy_map ?? {},
-    definitionVersion: row.definition_version,
-  }))
-
+  const connections = await fetchActiveEquipmentConnections(supabase)
   return projectAgentEquipment(agent.id, agent.mcp_connection_ids ?? [], agent.mcp_tool_grants ?? {}, connections)
+}
+
+/**
+ * PRP 03 — the *create* form's picker has no agent id yet to key
+ * `getAgentEquipment` on (the row doesn't exist until the owner submits).
+ * Same connection query, projected through the same pure function with an
+ * empty grant set, so every connection reads `isGranted: false` — exactly
+ * what a not-yet-created agent's equipment looks like. The placeholder
+ * agentId in the result is discarded by callers; only `.connections` matters
+ * here.
+ */
+export async function getEquipmentCatalog(supabase: SupabaseClient): Promise<SafeAgentEquipment['connections']> {
+  const connections = await fetchActiveEquipmentConnections(supabase)
+  return projectAgentEquipment('', [], {}, connections).connections
 }
 
 export interface SetAgentEquipmentConnectionInput {

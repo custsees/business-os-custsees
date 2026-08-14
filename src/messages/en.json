@@ -2388,20 +2388,34 @@
         "discardConfirmYes": "Yes, delete",
         "toastActivated": "Agent activated",
         "toastDiscarded": "Draft discarded",
-        "backToList": "Back to agents",
-        "equipment": {
-          "title": "Dapta equipment",
-          "loading": "Checking the Dapta connection…",
-          "requiredPacks": "This blueprint needs: {packs}",
-          "connectCta": "Connect Dapta",
-          "configureCta": "Configure Dapta with the required packs",
-          "readyHint": "Dapta is configured with what this blueprint needs — ready to equip.",
-          "equipAction": "Equip this agent",
-          "alreadyEquipped": "Already equipped with Dapta",
-          "toastEquipped": "Agent equipped with Dapta",
-          "memberExposureAcknowledgement": "I understand this agent is visible to members and will be able to use these Dapta tools.",
-          "reviewRequiredHint": "The Dapta configuration needs review — an owner/admin must re-save it before this equipment can be trusted."
-        }
+        "backToList": "Back to agents"
+      },
+      "equipment": {
+        "title": "MCP equipment",
+        "hint": "Choose which connections this agent gets, and which of each connection's tools — not every tool the workspace has enabled.",
+        "searchConnections": "Search connections…",
+        "selectedCount": "{count, plural, =0 {none selected} one {# selected} other {# selected}}",
+        "noConnectionsMatch": "No connections match your search.",
+        "collapse": "Collapse",
+        "expand": "Expand",
+        "recommended": "Recommended for this blueprint",
+        "allTools": "All tools",
+        "toolCount": "{count, plural, one {# tool} other {# tools}}",
+        "grantAllTools": "Grant all tools",
+        "searchTools": "Search tools…",
+        "noToolsMatch": "No tools match your search.",
+        "notEnabled": "not enabled workspace-wide",
+        "inertToolHint": "This tool was granted before, but the workspace no longer has it enabled — it won't run until it's re-enabled from Capabilities → MCP.",
+        "policySafeRead": "Read",
+        "policySensitiveRead": "Sensitive",
+        "policyPreview": "Preview",
+        "policyCommit": "Confirm to run",
+        "policyDirectEffect": "Confirm to run",
+        "policyRestricted": "Unavailable",
+        "memberExposureAcknowledgement": "I understand this agent is visible to members and will be able to use these tools.",
+        "saveAction": "Save equipment",
+        "toastSaved": "Equipment saved",
+        "createdButEquipmentFailed": "Agent created, but its equipment wasn't saved — open its detail view and try again."
       }
     },
     "canvasShortcuts": {

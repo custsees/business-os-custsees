@@ -2388,20 +2388,34 @@
         "discardConfirmYes": "Sí, eliminar",
         "toastActivated": "Agente activado",
         "toastDiscarded": "Borrador eliminado",
-        "backToList": "Volver a agentes",
-        "equipment": {
-          "title": "Equipo Dapta",
-          "loading": "Revisando la conexión Dapta…",
-          "requiredPacks": "Este blueprint necesita: {packs}",
-          "connectCta": "Conectar Dapta",
-          "configureCta": "Configurar Dapta con los paquetes requeridos",
-          "readyHint": "Dapta está configurado con lo que este blueprint necesita — listo para equipar.",
-          "equipAction": "Equipar este agente",
-          "alreadyEquipped": "Ya equipado con Dapta",
-          "toastEquipped": "Agente equipado con Dapta",
-          "memberExposureAcknowledgement": "Entiendo que este agente es visible para miembros y podrá usar estas herramientas de Dapta.",
-          "reviewRequiredHint": "La configuración de Dapta necesita revisión — un owner/admin debe volver a guardarla antes de confiar en este equipo."
-        }
+        "backToList": "Volver a agentes"
+      },
+      "equipment": {
+        "title": "Equipo MCP",
+        "hint": "Elige qué conexiones recibe este agente, y cuáles de las herramientas de cada conexión — no todas las que el workspace tenga habilitadas.",
+        "searchConnections": "Buscar conexiones…",
+        "selectedCount": "{count, plural, =0 {ninguna seleccionada} one {# seleccionada} other {# seleccionadas}}",
+        "noConnectionsMatch": "Ninguna conexión coincide con tu búsqueda.",
+        "collapse": "Colapsar",
+        "expand": "Expandir",
+        "recommended": "Recomendado para este blueprint",
+        "allTools": "Todas las herramientas",
+        "toolCount": "{count, plural, one {# herramienta} other {# herramientas}}",
+        "grantAllTools": "Conceder todas las herramientas",
+        "searchTools": "Buscar herramientas…",
+        "noToolsMatch": "Ninguna herramienta coincide con tu búsqueda.",
+        "notEnabled": "no habilitada en el workspace",
+        "inertToolHint": "Esta herramienta se concedió antes, pero el workspace ya no la tiene habilitada — no funcionará hasta que se vuelva a habilitar desde Capabilities → MCP.",
+        "policySafeRead": "Lectura",
+        "policySensitiveRead": "Sensible",
+        "policyPreview": "Vista previa",
+        "policyCommit": "Confirmar para ejecutar",
+        "policyDirectEffect": "Confirmar para ejecutar",
+        "policyRestricted": "No disponible",
+        "memberExposureAcknowledgement": "Entiendo que este agente es visible para miembros y podrá usar estas herramientas.",
+        "saveAction": "Guardar equipo",
+        "toastSaved": "Equipo guardado",
+        "createdButEquipmentFailed": "Agente creado, pero su equipo no se pudo guardar — abre su vista de detalle e inténtalo de nuevo."
       }
     },
     "canvasShortcuts": {
