@@ -1,9 +1,37 @@
 # PRP 02 — Equipment API and repository (provider-neutral)
 
-> **Status:** Not started.
+> **Status:** ✅ Implemented 2026-08-14.
 > **Epic:** [`agent-mcp-equipment`](README.md). Implements decisions 1, 2, 4.
 > **Depends on:** PRP 01.
 > **Blocks:** PRPs 03, 05, 06.
+
+## Ground truth from implementation
+
+This PRP's own text ("Calls PRP 01's RPC per connection") only anticipated
+*granting*. Writing the PUT route surfaced a real gap: `equip_agent_mcp_connection`
+only ever **adds** a slug to `mcp_connection_ids` — there was no way to fully
+un-equip an agent from one connection without `activate_mcp_connection`'s
+heavier, whole-connection full-replace (which requires re-specifying every
+*other* agent's grant on that connection too, wrong tool for a one-agent
+picker). Added `revoke_agent_mcp_connection_grant` (new migration,
+`20260817000000_agent_mcp_equipment_revoke.sql`), the direct un-equip inverse
+of `equip_agent_mcp_connection`, with the same version-lock discipline.
+
+That forced the PUT wire contract to be more explicit than first written:
+`{ connections: [...], revoke: [...] }` rather than one array where absence
+implies removal. A "send the full desired state, diff against current rows"
+design was considered and rejected — it would make the kept-as-a-delegate
+`POST /api/mcp/providers/dapta/equip` (which only ever sends one connection)
+silently revoke every *other* connection the agent holds, since those
+wouldn't appear in its one-connection body. Explicit `connections`/`revoke`
+lists make that failure mode structurally impossible: an omitted slug is
+untouched, not implicitly removed.
+
+`getAgentEquipment`'s row→read-model mapping was extracted to a pure sibling
+module (`agent-equipment-projection.ts`, no `server-only` import) rather than
+living inline in `repository.ts`, continuing the split
+`dapta-mcp-integration` PRPs 05/06 established — `repository.ts` is a thin
+I/O shell over it.
 
 ## Why
 

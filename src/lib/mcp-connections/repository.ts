@@ -1,9 +1,10 @@
 import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type {
-  ActivateMcpConnectionParams, McpConnectionState, PublicMcpConnectionState, SafeMcpConnection, ToolPolicy,
+  ActivateMcpConnectionParams, McpConnectionState, PublicMcpConnectionState, SafeAgentEquipment, SafeMcpConnection, ToolPolicy,
 } from './types'
 import { getConnectionUsage } from './runs'
+import { projectAgentEquipment, type AgentEquipmentConnectionRow } from './agent-equipment-projection'
 
 /**
  * Reads/writes for `mcp_connections` (dapta-mcp-integration PRP 01 — was
@@ -402,4 +403,136 @@ export async function equipAgentConnection(supabase: SupabaseClient, params: Equ
     throw new Error(known ?? 'equip_failed')
   }
   return data as { slug: string; agentId: string; toolGrant: string[]; definitionVersion: number }
+}
+
+export interface RevokeAgentConnectionGrantParams {
+  agentId: string
+  slug: string
+  definitionVersion: number
+}
+
+/**
+ * Wraps `revoke_agent_mcp_connection_grant` (PRP 02) — the inverse of
+ * `equipAgentConnection`: removes `slug` from exactly one agent's
+ * `mcp_connection_ids` and clears that agent's `mcp_tool_grants[slug]`
+ * entry, touching no other agent's grant and no other connection.
+ */
+export async function revokeAgentConnectionGrant(supabase: SupabaseClient, params: RevokeAgentConnectionGrantParams): Promise<{ slug: string; agentId: string; definitionVersion: number }> {
+  const { data, error } = await supabase.rpc('revoke_agent_mcp_connection_grant', {
+    p_agent_id: params.agentId,
+    p_slug: params.slug,
+    p_definition_version: params.definitionVersion,
+  })
+  if (error) {
+    const known = /connection_not_found|definition_conflict|agent_not_found/.exec(error.message)?.[0]
+    throw new Error(known ?? 'revoke_failed')
+  }
+  return data as { slug: string; agentId: string; definitionVersion: number }
+}
+
+interface AgentEquipmentAgentRow {
+  id: string
+  mcp_connection_ids: string[] | null
+  mcp_tool_grants: Record<string, string[]> | null
+}
+
+interface AgentEquipmentConnectionSupabaseRow {
+  id: string
+  provider: string
+  display_name: string
+  allowed_tools: string[] | null
+  tool_policy_map: Record<string, ToolPolicy> | null
+  definition_version: number
+}
+
+/**
+ * PRP 02 — the create/hire equipment picker's read model: one agent's
+ * standing across every *active* connection, not only ones it already
+ * holds. Returns `null` when the agent id doesn't exist, mirroring
+ * `getSafeConnection`'s own not-found convention.
+ */
+export async function getAgentEquipment(supabase: SupabaseClient, agentId: string): Promise<SafeAgentEquipment | null> {
+  const { data: agentRow, error: agentError } = await supabase
+    .from('agent_fleet_config')
+    .select('id, mcp_connection_ids, mcp_tool_grants')
+    .eq('id', agentId)
+    .maybeSingle()
+  if (agentError) throw agentError
+  if (!agentRow) return null
+  const agent = agentRow as AgentEquipmentAgentRow
+
+  const { data: connectionRows, error: connectionError } = await supabase
+    .from('mcp_connections')
+    .select('id, provider, display_name, allowed_tools, tool_policy_map, definition_version')
+    .eq('is_active', true)
+  if (connectionError) throw connectionError
+
+  const connections: AgentEquipmentConnectionRow[] = ((connectionRows ?? []) as AgentEquipmentConnectionSupabaseRow[]).map((row) => ({
+    id: row.id,
+    provider: row.provider,
+    displayName: row.display_name,
+    allowedTools: row.allowed_tools ?? [],
+    toolPolicyMap: row.tool_policy_map ?? {},
+    definitionVersion: row.definition_version,
+  }))
+
+  return projectAgentEquipment(agent.id, agent.mcp_connection_ids ?? [], agent.mcp_tool_grants ?? {}, connections)
+}
+
+export interface SetAgentEquipmentConnectionInput {
+  slug: string
+  /** null ⇒ full grant (every workspace-enabled tool); array ⇒ narrow to exactly these. */
+  tools: string[] | null
+  definitionVersion: number
+}
+
+export interface RevokeAgentEquipmentConnectionInput {
+  slug: string
+  definitionVersion: number
+}
+
+export interface SetAgentEquipmentParams {
+  agentId: string
+  /** Connections to grant or re-narrow. Explicit — a connection this agent already holds that is simply absent from this list is left untouched, never implicitly revoked (see `revoke` for that). */
+  connections: SetAgentEquipmentConnectionInput[]
+  /** Connections to fully un-equip this agent from. */
+  revoke?: RevokeAgentEquipmentConnectionInput[]
+  memberExposureAcknowledged?: boolean
+}
+
+/**
+ * PRP 02 — the equipment picker's write path, replacing the Dapta-specific
+ * `POST /api/mcp/providers/dapta/equip` for every provider. Both `connections`
+ * and `revoke` are explicit lists, not a full-desired-state diff against
+ * current rows: a caller that only ever sends one connection (like the old
+ * Dapta route, kept as a thin delegate) must never risk un-equipping every
+ * other connection this agent holds just because it wasn't mentioned.
+ *
+ * Sequential, not a single transaction — each RPC call already carries its
+ * own row lock and `definition_version` check, and a partial failure midway
+ * leaves the agent equipped exactly as far as it got rather than rolling
+ * back grants a human already confirmed on-screen; the caller sees which
+ * connection failed from the thrown error.
+ */
+export async function setAgentEquipment(supabase: SupabaseClient, params: SetAgentEquipmentParams): Promise<SafeAgentEquipment> {
+  for (const input of params.connections) {
+    await equipAgentConnection(supabase, {
+      agentId: params.agentId,
+      slug: input.slug,
+      definitionVersion: input.definitionVersion,
+      memberExposureAcknowledged: params.memberExposureAcknowledged ?? false,
+      toolGrant: input.tools,
+    })
+  }
+  for (const input of params.revoke ?? []) {
+    await revokeAgentConnectionGrant(supabase, {
+      agentId: params.agentId,
+      slug: input.slug,
+      definitionVersion: input.definitionVersion,
+    })
+  }
+
+  const equipment = await getAgentEquipment(supabase, params.agentId)
+  if (!equipment) throw new Error('agent_not_found')
+  return equipment
 }

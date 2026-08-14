@@ -70,6 +70,43 @@ export interface ActivateMcpConnectionParams {
   memberExposureAcknowledged: boolean
 }
 
+/**
+ * agent-mcp-equipment PRP 02 — one agent's equipment view of one active
+ * connection, whether or not the agent currently holds it (the picker
+ * needs the full menu, not only what's already granted).
+ *
+ * `isGranted: false` ⇒ `grantedTools`/`effectiveTools`/`inertTools` are all
+ * `[]` regardless of what `mcp_tool_grants` might still record for this
+ * slug — an agent that doesn't hold a connection can call none of its
+ * tools no matter what a stale grant entry says.
+ *
+ * `grantedTools: undefined` (only possible when `isGranted` is `true`)
+ * means "no per-agent narrowing" — every workspace-enabled tool. This is
+ * the same undefined-vs-empty-array distinction `effectiveToolsForAgent`
+ * establishes; this type is just where it becomes API surface.
+ */
+export interface SafeAgentEquipmentConnection {
+  slug: string
+  provider: string
+  displayName: string
+  isGranted: boolean
+  /** The workspace ceiling — what this connection has enabled right now. */
+  workspaceTools: string[]
+  grantedTools: string[] | undefined
+  /** workspaceTools ∩ grantedTools (or all of workspaceTools if ungranted-narrowed), minus restricted. What actually runs. */
+  effectiveTools: string[]
+  /** Granted but no longer enabled workspace-wide — PRP 01's kept-not-pruned stale entries, rendered visibly inert rather than silently dropped. */
+  inertTools: string[]
+  toolPolicyMap: Record<string, ToolPolicy>
+  /** This connection's own optimistic-lock version — echoed back on PUT so a concurrent workspace-level edit fails definition_conflict instead of losing data. */
+  definitionVersion: number
+}
+
+export interface SafeAgentEquipment {
+  agentId: string
+  connections: SafeAgentEquipmentConnection[]
+}
+
 /** The daemon-facing projection of one active connection — GET /api/openclaw/mcp-connections' per-row shape. Decrypted server-side, in memory only; never written to disk by any caller. */
 export interface RuntimeMcpConnection {
   slug: string

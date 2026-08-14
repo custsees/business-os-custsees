@@ -5,8 +5,7 @@ const mocks = vi.hoisted(() => ({
   createClient: vi.fn(),
   getUserRole: vi.fn(),
   createServiceClient: vi.fn(),
-  equipAgentConnection: vi.fn(),
-  getSafeConnection: vi.fn(),
+  setAgentEquipment: vi.fn(),
   forwardToDaemon: vi.fn(),
 }))
 
@@ -15,8 +14,7 @@ vi.mock('@/lib/auth-utils', () => ({ getUserRole: mocks.getUserRole }))
 vi.mock('@/lib/supabase/service', () => ({ createServiceClient: mocks.createServiceClient }))
 vi.mock('@/lib/daemon-proxy', () => ({ forwardToDaemon: mocks.forwardToDaemon }))
 vi.mock('@/lib/mcp-connections/repository', () => ({
-  equipAgentConnection: mocks.equipAgentConnection,
-  getSafeConnection: mocks.getSafeConnection,
+  setAgentEquipment: mocks.setAgentEquipment,
 }))
 
 import { POST } from './route'
@@ -37,7 +35,6 @@ describe('POST /api/mcp/providers/dapta/equip', () => {
     vi.clearAllMocks()
     mocks.createServiceClient.mockReturnValue({})
     mocks.forwardToDaemon.mockResolvedValue({ ok: true })
-    mocks.getSafeConnection.mockResolvedValue({ slug: 'dapta' })
   })
 
   it('rejects a member session before touching the repository', async () => {
@@ -45,7 +42,7 @@ describe('POST /api/mcp/providers/dapta/equip', () => {
     mocks.getUserRole.mockResolvedValue('member')
     const response = await POST(req({ agentId: 'sales-agent', definitionVersion: 3 }))
     expect(response.status).toBe(403)
-    expect(mocks.equipAgentConnection).not.toHaveBeenCalled()
+    expect(mocks.setAgentEquipment).not.toHaveBeenCalled()
   })
 
   it('rejects an invalid body', async () => {
@@ -55,23 +52,25 @@ describe('POST /api/mcp/providers/dapta/equip', () => {
     expect(response.status).toBe(400)
   })
 
-  it('equips the agent and returns the refreshed safe connection', async () => {
+  it('delegates to setAgentEquipment with a full grant (tools: null) for exactly the dapta slug', async () => {
     mocks.createClient.mockResolvedValue(authedClient('owner-1'))
     mocks.getUserRole.mockResolvedValue('owner')
-    mocks.equipAgentConnection.mockResolvedValue({ slug: 'dapta', agentId: 'sales-agent', definitionVersion: 4 })
+    mocks.setAgentEquipment.mockResolvedValue({ agentId: 'sales-agent', connections: [] })
     const response = await POST(req({ agentId: 'sales-agent', definitionVersion: 3, memberExposureAcknowledged: false }))
     const body = await response.json()
     expect(response.status).toBe(200)
     expect(body.ok).toBe(true)
-    expect(mocks.equipAgentConnection).toHaveBeenCalledWith(expect.anything(), {
-      agentId: 'sales-agent', slug: 'dapta', definitionVersion: 3, memberExposureAcknowledged: false,
+    expect(mocks.setAgentEquipment).toHaveBeenCalledWith(expect.anything(), {
+      agentId: 'sales-agent',
+      connections: [{ slug: 'dapta', tools: null, definitionVersion: 3 }],
+      memberExposureAcknowledged: false,
     })
   })
 
   it('maps definition_conflict to 409', async () => {
     mocks.createClient.mockResolvedValue(authedClient('owner-1'))
     mocks.getUserRole.mockResolvedValue('owner')
-    mocks.equipAgentConnection.mockRejectedValue(new Error('definition_conflict'))
+    mocks.setAgentEquipment.mockRejectedValue(new Error('definition_conflict'))
     const response = await POST(req({ agentId: 'sales-agent', definitionVersion: 1 }))
     expect(response.status).toBe(409)
     const body = await response.json()
@@ -81,7 +80,7 @@ describe('POST /api/mcp/providers/dapta/equip', () => {
   it('maps member_exposure_ack_required to 400', async () => {
     mocks.createClient.mockResolvedValue(authedClient('owner-1'))
     mocks.getUserRole.mockResolvedValue('owner')
-    mocks.equipAgentConnection.mockRejectedValue(new Error('member_exposure_ack_required'))
+    mocks.setAgentEquipment.mockRejectedValue(new Error('member_exposure_ack_required'))
     const response = await POST(req({ agentId: 'member-facing-agent', definitionVersion: 1 }))
     expect(response.status).toBe(400)
   })
@@ -89,7 +88,7 @@ describe('POST /api/mcp/providers/dapta/equip', () => {
   it('maps agent_not_found to 404', async () => {
     mocks.createClient.mockResolvedValue(authedClient('owner-1'))
     mocks.getUserRole.mockResolvedValue('owner')
-    mocks.equipAgentConnection.mockRejectedValue(new Error('agent_not_found'))
+    mocks.setAgentEquipment.mockRejectedValue(new Error('agent_not_found'))
     const response = await POST(req({ agentId: 'ghost', definitionVersion: 1 }))
     expect(response.status).toBe(404)
   })
