@@ -555,6 +555,40 @@ closes the other.
   locales/themes, mobile width, keyboard/focus, a live agent chat turn
   actually calling a granted Dapta tool) never ran, the same standing gap
   every epic in this family has recorded since the first one.
+- **Per-agent MCP equipment epic (`PRPs/epics/agent-mcp-equipment/`) is
+  scoped, not started** — 6 PRPs, branch `feat/agent-mcp-equipment`, cut
+  from `main` after PRs #98/#99/#100 merged 2026-08-14. Closes a real
+  expressiveness gap, not a UI one: `mcp_connections.allowed_tools` is a
+  single workspace-wide list and `agent_fleet_config.mcp_connection_ids`
+  is an all-or-nothing slug grant, so **two agents cannot hold one
+  connection with different powers** — `daemon/src/agent/remote-mcp.ts`
+  flat-maps the whole `allowedTools` for every granted agent, and
+  `NewAgentForm.tsx` has zero MCP references (agent creation cannot grant
+  anything at all today). The epic adds
+  `agent_fleet_config.mcp_tool_grants jsonb` (nullable, no backfill,
+  absent-key-means-every-tool — same carry-over idiom as `mode` and
+  `blueprint_ids`), an equipment picker in both the create and hire flows,
+  and one provider-neutral write path replacing the Dapta-specific
+  `POST /api/mcp/providers/dapta/equip`. Eight owner decisions are recorded
+  in its README; the two most load-bearing are that **the workspace list is
+  always the ceiling and the intersection is silent** (narrowing a
+  connection workspace-wide instantly reduces every dependent agent, no
+  override, no review gate) and that **the default agent gets delegation
+  awareness, not tools** — it is told which teammate holds which connection
+  so it can hand off, and is never auto-granted anything, keeping the blast
+  radius of a new connection at zero until someone deliberately equips an
+  agent. Also deliberately declined, and consistent rather than an
+  oversight: **no operator-table row for the grant contract**, because this
+  file's own Connected Actions rule says agents may use an already-granted
+  connection but may never create, configure, or grant one — least of all
+  to themselves. Two pre-existing findings surfaced while scoping and are
+  folded in rather than left loose: `DeckInventory.mcpConnections` has
+  existed since PRP 06 but `buildAgentsGraph()` renders only
+  `agent`/`skill`/`action`/`hub`, so the Deck map has never drawn a single
+  MCP connection (PRP 05 fixes it), and the "keep or prune a grant whose
+  tool was since disabled workspace-wide" question is resolved explicitly
+  as **keep, and render it visibly inert**, because pruning silently
+  destroys owner intent on an unrelated edit with no undo.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
