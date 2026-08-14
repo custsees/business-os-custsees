@@ -207,48 +207,63 @@ export function UsageView() {
         {coverage.truncated && <p className="mt-1 text-[11px] text-amber-400/90">{t('coverageTruncated')}</p>}
       </div>
 
-      {/* 5. Conexiones MCP remotas (dapta-mcp-integration PRP 05) */}
-      {mcpRuns && mcpRuns.totalCalls > 0 && (
+      {/* 5. Conexiones MCP remotas (dapta-mcp-integration PRP 05) — shown as
+          soon as any connection is active, not gated behind its first call:
+          a fresh Dapta connection with zero traffic still deserves visible
+          confirmation that Deck sees it, not silence until the first tool
+          call happens to land. */}
+      {mcpRuns && (mcpRuns.totalCalls > 0 || mcpRuns.connections.length > 0) && (
         <div className="deck-card p-4">
           <h3 className="deck-card-title mb-2 flex items-center gap-1.5">
             <Plug className="size-3.5 text-primary" /> {t('mcpRunsTitle')}
           </h3>
           <p className="mb-2 text-[11px] text-muted">{t('mcpRunsSubtitle', { count: mcpRuns.totalCalls })}</p>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div>
-              <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted/70">{t('mcpRunsByConnection')}</p>
-              <ul className="flex flex-col gap-1 text-xs">
-                {mcpRuns.byConnection.slice(0, 8).map((c) => (
-                  <li key={`${c.provider}:${c.serverName}`} className="flex items-center justify-between gap-2">
-                    <span className="truncate text-foreground/85">{c.serverName}</span>
-                    <span className="shrink-0 text-muted">{compactNumber(c.count, locale)}</span>
-                  </li>
-                ))}
-              </ul>
+          {mcpRuns.totalCalls === 0 ? (
+            <ul className="flex flex-col gap-1 text-xs">
+              {mcpRuns.connections.map((c) => (
+                <li key={c.id} className="flex items-center justify-between gap-2">
+                  <span className="truncate text-foreground/85">{c.displayName}</span>
+                  <span className="shrink-0 text-muted">{t('mcpRunsNoCallsYet')}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div>
+                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted/70">{t('mcpRunsByConnection')}</p>
+                <ul className="flex flex-col gap-1 text-xs">
+                  {mcpRuns.byConnection.slice(0, 8).map((c) => (
+                    <li key={`${c.provider}:${c.serverName}`} className="flex items-center justify-between gap-2">
+                      <span className="truncate text-foreground/85">{c.serverName}</span>
+                      <span className="shrink-0 text-muted">{compactNumber(c.count, locale)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted/70">{t('mcpRunsByTool')}</p>
+                <ul className="flex flex-col gap-1 text-xs">
+                  {mcpRuns.byTool.slice(0, 8).map((tl) => (
+                    <li key={`${tl.serverName}:${tl.toolName}`} className="flex items-center justify-between gap-2">
+                      <span className="truncate text-foreground/85">{tl.toolName}</span>
+                      <span className="shrink-0 text-muted">{compactNumber(tl.count, locale)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted/70">{t('mcpRunsByStatus')}</p>
+                <ul className="flex flex-col gap-1 text-xs">
+                  {mcpRuns.byStatus.map((s) => (
+                    <li key={s.status} className="flex items-center justify-between gap-2">
+                      <span className="truncate text-foreground/85">{t.has(`mcpRunStatus.${s.status}`) ? t(`mcpRunStatus.${s.status}` as 'mcpRunStatus.ok') : s.status}</span>
+                      <span className="shrink-0 text-muted">{compactNumber(s.count, locale)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
-            <div>
-              <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted/70">{t('mcpRunsByTool')}</p>
-              <ul className="flex flex-col gap-1 text-xs">
-                {mcpRuns.byTool.slice(0, 8).map((tl) => (
-                  <li key={`${tl.serverName}:${tl.toolName}`} className="flex items-center justify-between gap-2">
-                    <span className="truncate text-foreground/85">{tl.toolName}</span>
-                    <span className="shrink-0 text-muted">{compactNumber(tl.count, locale)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted/70">{t('mcpRunsByStatus')}</p>
-              <ul className="flex flex-col gap-1 text-xs">
-                {mcpRuns.byStatus.map((s) => (
-                  <li key={s.status} className="flex items-center justify-between gap-2">
-                    <span className="truncate text-foreground/85">{t.has(`mcpRunStatus.${s.status}`) ? t(`mcpRunStatus.${s.status}` as 'mcpRunStatus.ok') : s.status}</span>
-                    <span className="shrink-0 text-muted">{compactNumber(s.count, locale)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          )}
           {mcpRuns.truncated && <p className="mt-2 text-[11px] text-amber-400/90">{t('coverageTruncated')}</p>}
         </div>
       )}

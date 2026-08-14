@@ -30,6 +30,15 @@ export interface DeckMcpRunsResponse {
   byTool: Array<{ toolName: string; provider: string; serverName: string; count: number }>
   byAgent: Array<{ agentId: string | null; count: number }>
   truncated: boolean
+  /**
+   * Every currently active connection (any provider), regardless of whether
+   * it has logged a call in the `days` window — so a fresh Dapta/Composio
+   * connection with zero traffic still shows up as "connected, no calls
+   * yet" instead of vanishing until the first tool call. Independent of the
+   * `byConnection` breakdown above, which is call-history-only and would
+   * otherwise be the only source of connection identity on this page.
+   */
+  connections: Array<{ id: string; provider: string; displayName: string }>
 }
 
 // GET /api/deck/mcp-runs?days=7 — remote MCP call counts by
@@ -47,6 +56,18 @@ export async function GET(request: NextRequest) {
   const since = new Date(Date.now() - days * 86_400_000).toISOString()
 
   const supabase = createServiceClient()
+
+  const { data: connectionRows, error: connectionsError } = await supabase
+    .from('mcp_connections')
+    .select('id, provider, display_name')
+    .eq('is_active', true)
+  if (connectionsError) return NextResponse.json({ error: 'query_failed' }, { status: 500 })
+  const connections = (connectionRows ?? []).map((row) => ({
+    id: row.id as string,
+    provider: row.provider as string,
+    displayName: row.display_name as string,
+  }))
+
   const rows: RunRow[] = []
   let truncated = false
   for (let offset = 0; offset < HARD_CAP_ROWS; offset += PAGE_SIZE) {
@@ -91,6 +112,7 @@ export async function GET(request: NextRequest) {
     byTool: [...byTool.values()].sort((a, b) => b.count - a.count).slice(0, 20),
     byAgent: [...byAgent.entries()].map(([agentId, count]) => ({ agentId: agentId === '(none)' ? null : agentId, count })).sort((a, b) => b.count - a.count),
     truncated,
+    connections,
   }
   return NextResponse.json(response)
 }

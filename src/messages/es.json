@@ -253,6 +253,7 @@
       "mcpRunsByConnection": "Por conexión",
       "mcpRunsByTool": "Por herramienta",
       "mcpRunsByStatus": "Por estado",
+      "mcpRunsNoCallsYet": "conectado, sin llamadas todavía",
       "mcpRunStatus": {
         "pending": "En curso",
         "ok": "Exitosa",
