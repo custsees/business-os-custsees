@@ -1,4 +1,5 @@
 export { AppCatalogGrid } from './components/AppCatalogGrid'
+export { McpServersSection } from './components/McpServersSection'
 export { AppCard } from './components/AppCard'
 export { ConnectAppModal } from './components/ConnectAppModal'
 export { AppActionsModal } from './components/AppActionsModal'
