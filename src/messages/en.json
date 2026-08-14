@@ -1681,6 +1681,7 @@
           "readyToEquipHint": "Ready to equip — no agent has it yet.",
           "equippedByNames": "Equipped by: {names}",
           "equippedByCount": "{count, plural, one {Equipped by # agent} other {Equipped by # agents}}",
+          "agentWithToolCount": "{name} ({count, plural, one {# tool} other {# tools}})",
           "needsPolicyReviewHint": "The Dapta server changed something about the saved configuration — an owner/admin needs to review and re-save it.",
           "connectOrConfigure": "Connect or configure Dapta"
         }
@@ -2420,7 +2421,8 @@
         "memberExposureAcknowledgement": "I understand this agent is visible to members and will be able to use these tools.",
         "saveAction": "Save equipment",
         "toastSaved": "Equipment saved",
-        "createdButEquipmentFailed": "Agent created, but its equipment wasn't saved — open its detail view and try again."
+        "createdButEquipmentFailed": "Agent created, but its equipment wasn't saved — open its detail view and try again.",
+        "noConnectionsConfigured": "No MCP connections are configured yet — connect one in Capabilities → MCP first."
       }
     },
     "canvasShortcuts": {
@@ -2541,6 +2543,7 @@
         "job_build": "triggers",
         "agent_blueprint": "executes",
         "agent_skill": "equips",
+        "agent_equipment": "holds",
         "skill_action": "grants",
         "connection_action": "backs",
         "build_project": "creates",
@@ -2588,6 +2591,13 @@
         "body": "A Skill tells an Agent how to approach a kind of work and may grant it an approved Connected Action. It does not create a destination or send anything by itself.",
         "example": "For example, a weekly-update Skill can give a manager Agent the approved Action for sending an update.",
         "notThis": "Not an Agent (the fleet member that does the work), and not an Action (the specific external outcome it is allowed to produce)."
+      },
+      "equipment": {
+        "name": "Agent Equipment",
+        "summary": "Which MCP connections, and which specific tools from each, one Agent is granted.",
+        "body": "An MCP connection (Gmail, Dapta, a Composio app, ...) is configured once for the whole workspace in Capabilities → MCP. Equipment is the narrower, per-Agent slice of that connection's tools an Agent actually gets — two Agents can hold the same connection with very different powers.",
+        "example": "For example, a finance Agent might get only Stripe's read tools, while a billing Agent also gets refunds — both equipped from the same Stripe connection.",
+        "notThis": "Not the Connection concept elsewhere in this diagram — that one is Connected Actions' single fixed destination, a different capability. MCP connections and their tools live in Capabilities → MCP, not Integrations."
       },
       "connection": {
         "name": "Connection",
@@ -2664,6 +2674,11 @@
         "name": "Read the map",
         "summary": "Explore the business's automation status, department by department.",
         "duration": "About 2 minutes"
+      },
+      "equip-an-agent": {
+        "name": "Equip an agent",
+        "summary": "Learn how to choose which MCP connections and tools one agent gets.",
+        "duration": "About 1 minute"
       }
     },
     "tour": {
@@ -2911,6 +2926,32 @@
         },
         "handoff": {
           "draft": "Which department has the most manual work left?"
+        }
+      },
+      "equip-an-agent": {
+        "name": "Equip an agent",
+        "summary": "Learn how to choose which MCP connections and tools one agent gets.",
+        "duration": "About 1 minute",
+        "steps": {
+          "intro": {
+            "title": "One agent, its own equipment",
+            "body": "Every agent can hold its own subset of tools from each MCP connection — two agents on the same connection can have very different powers. This tour only opens the create form; it never creates an agent."
+          },
+          "open": {
+            "title": "Start from a new agent",
+            "body": "Click New Agent to open the real create form. Nothing is saved until you fill it in and submit it yourself."
+          },
+          "picker": {
+            "title": "Choose connections and tools here",
+            "body": "Check a connection to grant it, then narrow it to specific tools if you don't want to give the whole thing. Every connection here is real, configured in Capabilities → MCP."
+          },
+          "handoff": {
+            "title": "Or ask for help deciding",
+            "body": "The agent can help you think through which tools a new agent actually needs. You still review and save the equipment yourself."
+          }
+        },
+        "handoff": {
+          "draft": "Help me decide which MCP tools a new agent should get."
         }
       }
     }

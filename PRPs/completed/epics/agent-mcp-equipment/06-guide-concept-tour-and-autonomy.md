@@ -1,8 +1,69 @@
 # PRP 06 — Guide concept, tour, and Autonomy equipment
 
-> **Status:** Not started.
+> **Status:** ✅ Implemented 2026-08-14 — final PRP of the epic.
 > **Epic:** [`agent-mcp-equipment`](README.md). Implements decision 8.
-> **Depends on:** PRPs 02, 03. Independent of PRP 05.
+> **Depends on:** PRPs 02, 03. Independent of PRP 05 (though it reuses PRP 05's
+> `effectiveToolCountByAgentId` where convenient — see below).
+
+## Ground truth from implementation
+
+**A real naming collision, not anticipated in the written plan.** `concepts.ts`
+already has a `connection` concept — but it means Connected Actions' single
+fixed destination (`mcp-app-connections` epic), a completely different
+system from MCP connections. The new concept is `equipment`, not
+`connection`-adjacent, and deliberately has **no edge** to the existing
+`connection` node — drawing one would visually claim the two systems are the
+same thing. `equipment`'s own `notThis` copy (matching every other capability
+concept's disambiguation pattern) calls out the collision explicitly instead.
+Positioned at column 3/row 1 (between `agent` and the pre-existing
+`connection`), which required shifting `connection`(3→4) and `action`(4→5)
+one column right — row 2 (`evidence`/`live`) was left alone; `action`'s
+existing edge down to `evidence` was never a straight vertical line anyway.
+
+**The tour needed a robustness fix in the picker itself, not just new
+copy.** `NewAgentForm.tsx`'s equipment section only rendered at all when
+`equipmentCatalog.length > 0` — an installation with zero MCP connections
+configured would never render the tour's `agents.equipment-picker` anchor,
+and the tour engine has no "skip if this element never mounts" fallback
+(checked `step-gating.ts`: only `requiresModule`/`requiresRole`/a single
+hardcoded `precondition` exist). Fixed by always rendering the section with
+an honest empty state ("no MCP connections configured yet") instead of
+hiding it — the same "visible even when empty" pattern this codebase uses
+elsewhere (dimmed nodes, `EmptyCatalog`), not a tour-only workaround.
+
+**The tour stops short of a real "Create" click, matching `connect-an-action`'s
+own established precedent** — a fresh agent needs a typed name and id the
+tour cannot fill in, so ending on a disabled/half-filled submit button would
+be a broken final step, not a legitimate one. `equip-an-agent` opens the
+real create form and spotlights the real picker, same as `connect-an-action`
+opens the real setup form and stops before submission.
+
+**`BlueprintEquipmentSection`'s "provider-neutral, tool-level" widening
+turned out to already be half-done by PRP 05, and half-impossible to do
+further.** The READ path (`GET /api/autonomy/mcp-equipment` →
+`listSafeMcpConnectionsForDeck` → `DeckMcpConnectionInfo`) was already
+fully provider-neutral before this PRP touched anything — confirmed the
+route itself needed **zero** code changes, since it just forwards whatever
+the projection returns and PRP 05 already added
+`effectiveToolCountByAgentId` there. What genuinely could not be widened:
+the pack-*requirement* mapping (`DAPTA_BLUEPRINT_EQUIPMENT`) is Dapta-only
+because no equivalent mapping data exists for any other provider — inventing
+one would be fabricated data, exactly what this codebase's honesty rules
+exist to prevent (decision 4's own note flags this as known, not a gap to
+close). What this PRP actually shipped at the "equipped" state: each named
+agent now carries its own effective tool count
+(`fromInventory.effectiveToolCountByAgentId`), not just a bare yes/no —
+real tool-level information, still never treated as fulfillment evidence,
+the same rule this section held before.
+
+**Two pre-existing documentation staleness bugs found and fixed while
+updating these exact sections**, unrelated to this epic's own scope but
+directly adjacent to what this PRP touched: `docs/GUIDE.md`'s tour-id table
+was missing `connect-an-action` entirely (present in `tours.ts` since the
+guided-tour epic, never added to this doc), and both
+`docs/AUTONOMY-MAP.md` and `docs/CAPABILITIES.md` still referenced
+`AgentReviewDaptaEquipment.tsx` by name — deleted in this epic's own PRP 03,
+replaced by `AgentReviewEquipment.tsx` + the shared `AgentEquipmentPicker`.
 
 ## Why
 

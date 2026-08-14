@@ -387,22 +387,26 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onFetchE
         </div>
       )}
 
-      {equipmentCatalog.length > 0 && (
-        <div className="mt-2 space-y-2">
-          <div className="flex items-center gap-1.5">
-            <Sparkles size={11} className="text-primary" />
-            <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{tEquip('title')}</label>
-          </div>
-          <p className="text-[10px] text-muted">{tEquip('hint')}</p>
-          <AgentEquipmentPicker connections={equipmentCatalog} selection={equipmentSelection} onChange={setEquipmentSelection} blueprintId={null} />
-          {requiresEquipmentAck && (
-            <label className="flex items-start gap-2 text-[10px] text-foreground/80">
-              <input type="checkbox" checked={equipmentAck} onChange={(e) => setEquipmentAck(e.target.checked)} className="mt-0.5" />
-              <span>{tEquip('memberExposureAcknowledgement')}</span>
-            </label>
-          )}
+      <div className="mt-2 space-y-2" data-tour="agents.equipment-picker">
+        <div className="flex items-center gap-1.5">
+          <Sparkles size={11} className="text-primary" />
+          <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{tEquip('title')}</label>
         </div>
-      )}
+        <p className="text-[10px] text-muted">{tEquip('hint')}</p>
+        {equipmentCatalog.length > 0 ? (
+          <>
+            <AgentEquipmentPicker connections={equipmentCatalog} selection={equipmentSelection} onChange={setEquipmentSelection} blueprintId={null} />
+            {requiresEquipmentAck && (
+              <label className="flex items-start gap-2 text-[10px] text-foreground/80">
+                <input type="checkbox" checked={equipmentAck} onChange={(e) => setEquipmentAck(e.target.checked)} className="mt-0.5" />
+                <span>{tEquip('memberExposureAcknowledgement')}</span>
+              </label>
+            )}
+          </>
+        ) : (
+          <p className="text-[10px] text-muted italic">{tEquip('noConnectionsConfigured')}</p>
+        )}
+      </div>
 
       {blueprintOptionsForMode(capabilities.blueprints, null).length > 0 && (
         <div>

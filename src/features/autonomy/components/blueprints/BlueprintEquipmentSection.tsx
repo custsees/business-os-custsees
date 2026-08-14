@@ -36,12 +36,22 @@ interface BlueprintEquipmentSectionProps {
 
 /**
  * Dapta equipment state for a mapped Blueprint (dapta-mcp-integration
- * PRP 06). Renders nothing for an unmapped blueprint — most of the catalog
- * has no Dapta use case, and an empty section would just be noise.
+ * PRP 06, widened at the "equipped" state to tool level by agent-mcp-
+ * equipment PRP 06). Renders nothing for an unmapped blueprint — most of
+ * the catalog has no Dapta use case, and an empty section would just be
+ * noise.
+ *
+ * The pack-requirement mapping this section reads (getDaptaEquipmentForBlueprint)
+ * stays Dapta-only — that data genuinely doesn't exist for any other
+ * provider (decision 4's own note), so "provider-neutral" here means the
+ * READ path (GET /api/autonomy/mcp-equipment, DeckMcpConnectionInfo) is
+ * already generic across every connection, not that this section can
+ * invent a Composio blueprint mapping that was never authored.
  *
  * Deliberately never touches BlueprintCoverageBadge or job/hiring status:
  * this is equipment readiness, not evidence a workflow runs autonomously
- * (the epic's own "honesty rules").
+ * (the epic's own "honesty rules") — a per-agent tool count is still just
+ * a fact about a grant, never fulfilment evidence.
  */
 export function BlueprintEquipmentSection({ blueprintId, canEdit, agentNames, onNavigateAway }: BlueprintEquipmentSectionProps) {
   const t = useTranslations('autonomy.blueprints.drawer.equipment')
@@ -107,7 +117,21 @@ export function BlueprintEquipmentSection({ blueprintId, canEdit, agentNames, on
             <p className="text-[11px] opacity-90 flex items-center gap-1.5">
               <UserCheck2 className="size-3 shrink-0" />
               {canNameEquipped
-                ? t('equippedByNames', { names: equippedNames.map((n, i) => n ?? evaluation.equippedAgentIds[i]).join(', ') })
+                ? t('equippedByNames', {
+                    // agent-mcp-equipment PRP 06 — tool-level, not just
+                    // connection-level: each name carries its own effective
+                    // tool count (PRP 05's effectiveToolCountByAgentId),
+                    // never just "equipped: yes/no". Still never treated as
+                    // fulfilment evidence — this label is a fact about a
+                    // grant, exactly the same honesty rule this section has
+                    // always held for the plain "equipped" state itself.
+                    names: equippedNames.map((n, i) => {
+                      const id = evaluation.equippedAgentIds[i]
+                      const label = n ?? id
+                      const count = fromInventory?.effectiveToolCountByAgentId[id]
+                      return count === undefined ? label : t('agentWithToolCount', { name: label, count })
+                    }).join(', '),
+                  })
                 : t('equippedByCount', { count: evaluation.equippedAgentIds.length })}
             </p>
           )}

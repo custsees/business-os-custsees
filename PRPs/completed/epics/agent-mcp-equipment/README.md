@@ -1,6 +1,19 @@
 # EPIC: Per-Agent MCP Equipment (`agent-mcp-equipment`)
 
-> **Status:** 📋 Scoped 2026-08-14, not started. Six PRPs, none implemented.
+> **Status:** ✅ Done 2026-08-14 — all six PRPs implemented and verified; see
+> each PRP's own status blockquote and "Ground truth from implementation"
+> section for what shipped exactly as scoped versus what turned out to need
+> real correction along the way (a role-plumbing redesign in PRP 04, three
+> separate instances of the recurring "select list missing a new column"
+> bug across PRPs 01/04/05, a real correctness bug in the blueprint
+> pre-fill caught before it shipped in PRP 03, and a genuine naming
+> collision resolved in PRP 06). No live Supabase project or browser was
+> reachable from this environment at any point — every migration is
+> verified by reading plus the app's own test suite, and every UI-bearing
+> PRP's browser click-through (both roles, both locales/themes, mobile
+> width, keyboard/focus, a real chat turn exercising per-agent tool
+> narrowing) remains unverified, the same standing gap this repo's autonomy/
+> capabilities epic family has recorded since the first one.
 > **Origin:** Direct owner request (2026-08-14): *"when creating agents we need
 > to be able to configure MCP actions available to that agent. right now we are
 > able to configure the MCP actions from the MCP configuration in capabilities.

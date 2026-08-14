@@ -306,18 +306,27 @@ session sees the same five states through a role-filtered read
 member can reach, trimmed to connections/tools reachable through an agent
 visible to their role) rather than the owner/admin-only `useDaptaConnection`
 signal the drawer also layers in when available; a member never sees Connect/
-Configure CTAs or raw Dapta internals.
+Configure CTAs or raw Dapta internals. **Equipped**'s agent names each carry
+their own effective tool count now (`agent-mcp-equipment` epic, PRP 06 —
+`DeckMcpConnectionInfo.effectiveToolCountByAgentId`, PRP 05's addition), not
+just a bare yes/no — still never treated as fulfilment evidence, the same
+honesty rule this section has always held for the state itself.
 
-The hire/review screen (`AgentReviewDaptaEquipment.tsx`) shows the same
-mapping for the blueprint a draft was hired from, with a Connect CTA, a
-Configure CTA that deep-links the required packs as a preselected — not
-saved — suggestion, or an explicit **Equip this agent** action once every
-required pack is already configured. Equip calls a dedicated add-one grant
-RPC (`equip_agent_mcp_connection`) that adds this agent's id to
-`mcp_connection_ids` without touching any other agent's grant or the
-connection's selected tools — never the full-replace path the configuration
-modal itself uses. Hiring never connects, configures, or activates Dapta on
-the owner's behalf; equip is the one explicit mutation this screen adds.
+The create and hire/review flows (`AgentEquipmentPicker.tsx`, shared by
+`NewAgentForm.tsx` and `AgentReviewEquipment.tsx` — replacing the
+Dapta-only `AgentReviewDaptaEquipment.tsx` as of the `agent-mcp-equipment`
+epic) show the same Dapta mapping for the blueprint a draft was hired from
+as a pre-ticked, not-yet-saved suggestion, alongside every other active MCP
+connection at real tool-level granularity — not just Dapta, and not just
+whole-connection grants. Saving calls `PUT /api/settings/agents/[id]/equipment`,
+itself built on the same add-one-grant RPC (`equip_agent_mcp_connection`,
+now tool-grant-aware) that adds a connection to this agent's
+`mcp_connection_ids` (optionally narrowed to specific tools via
+`mcp_tool_grants`) without touching any other agent's grant or the
+connection's own selected tools — never the full-replace path the
+configuration modal itself uses. Hiring never connects, configures, or
+activates a connection on the owner's behalf; saving equipment is the one
+explicit mutation this screen adds.
 
 `LinkPicker` gains a **Remote MCP Tools** section (any active, granted,
 non-restricted tool, by construction — a restricted tool is never mounted at

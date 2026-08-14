@@ -309,12 +309,15 @@ never writes anything.
 ## Dapta as reusable equipment, and the deep-link contract (dapta-mcp-integration PRP 06)
 
 Beyond this page, a working Dapta connection surfaces as **equipment** on
-`/autonomia`: which Blueprints benefit from it, an explicit **Equip this
-agent** action on the hire/review screen, and remote-tool evidence linking
-on the board — see `docs/AUTONOMY-MAP.md`'s own "Dapta equipment" section
-for the full five-state model. This page stays the only place that
-connects, configures, or grants Dapta; Autonomy only ever reads that state
-and adds one narrow mutation (equip one more agent).
+`/autonomia`: which Blueprints benefit from it, and remote-tool evidence
+linking on the board — see `docs/AUTONOMY-MAP.md`'s own "Dapta equipment"
+section for the full five-state model. This page stays the only place that
+connects or configures a connection workspace-wide; the create/hire agent
+screens only ever grant/narrow which of an already-configured connection's
+tools one agent gets (`agent-mcp-equipment` epic — a provider-neutral
+picker shared by `NewAgentForm.tsx` and the hire/review screen, not a
+Dapta-only "Equip this agent" button anymore), never mint or change a
+connection itself.
 
 The MCP tab honors deep-link query params on top of its existing `mq`
 (search) / `mcat` (category, Composio catalog only) pair, read by

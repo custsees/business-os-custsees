@@ -1681,6 +1681,7 @@
           "readyToEquipHint": "Listo para equipar — todavía ningún agente lo tiene asignado.",
           "equippedByNames": "Equipado por: {names}",
           "equippedByCount": "{count, plural, one {Equipado por # agente} other {Equipado por # agentes}}",
+          "agentWithToolCount": "{name} ({count, plural, one {# herramienta} other {# herramientas}})",
           "needsPolicyReviewHint": "El servidor Dapta cambió algo de lo configurado — un owner/admin debe revisar y volver a guardar la configuración.",
           "connectOrConfigure": "Conectar o configurar Dapta"
         }
@@ -2420,7 +2421,8 @@
         "memberExposureAcknowledgement": "Entiendo que este agente es visible para miembros y podrá usar estas herramientas.",
         "saveAction": "Guardar equipo",
         "toastSaved": "Equipo guardado",
-        "createdButEquipmentFailed": "Agente creado, pero su equipo no se pudo guardar — abre su vista de detalle e inténtalo de nuevo."
+        "createdButEquipmentFailed": "Agente creado, pero su equipo no se pudo guardar — abre su vista de detalle e inténtalo de nuevo.",
+        "noConnectionsConfigured": "Todavía no hay conexiones MCP configuradas — conecta una primero en Capabilities → MCP."
       }
     },
     "canvasShortcuts": {
@@ -2541,6 +2543,7 @@
         "job_build": "dispara",
         "agent_blueprint": "ejecuta",
         "agent_skill": "equipa",
+        "agent_equipment": "tiene",
         "skill_action": "otorga",
         "connection_action": "respalda",
         "build_project": "crea",
@@ -2588,6 +2591,13 @@
         "body": "Una Skill le indica a un Agente cómo abordar un tipo de trabajo y puede otorgarle una Acción conectada aprobada. No crea un destino ni envía nada por sí sola.",
         "example": "Por ejemplo, una Skill de resumen semanal puede otorgar a un Agente gerente la Acción aprobada para enviarlo.",
         "notThis": "No es un Agente (el miembro de la flota que realiza el trabajo) ni una Acción (el resultado externo específico que puede producir)."
+      },
+      "equipment": {
+        "name": "Equipo del agente",
+        "summary": "Qué conexiones MCP, y qué herramientas específicas de cada una, tiene concedidas un Agente.",
+        "body": "Una conexión MCP (Gmail, Dapta, una app de Composio, ...) se configura una vez para todo el workspace en Capabilities → MCP. El Equipo es el recorte más estrecho, por Agente, de las herramientas de esa conexión que un Agente realmente recibe — dos Agentes pueden tener la misma conexión con poderes muy distintos.",
+        "example": "Por ejemplo, un Agente de finanzas podría recibir solo las herramientas de lectura de Stripe, mientras que un Agente de facturación también recibe reembolsos — ambos equipados desde la misma conexión de Stripe.",
+        "notThis": "No es el concepto de Conexión que aparece en otra parte de este diagrama — ese es el destino único fijo de las Acciones conectadas, una capability distinta. Las conexiones MCP y sus herramientas viven en Capabilities → MCP, no en Integraciones."
       },
       "connection": {
         "name": "Conexión",
@@ -2664,6 +2674,11 @@
         "name": "Lee el mapa",
         "summary": "Explora el estado de automatización del negocio, departamento por departamento.",
         "duration": "Unos 2 minutos"
+      },
+      "equip-an-agent": {
+        "name": "Equipa un agente",
+        "summary": "Aprende a elegir qué conexiones MCP y qué herramientas recibe un agente.",
+        "duration": "Un minuto aprox."
       }
     },
     "tour": {
@@ -2911,6 +2926,32 @@
         },
         "handoff": {
           "draft": "¿Qué departamento tiene más trabajo manual pendiente?"
+        }
+      },
+      "equip-an-agent": {
+        "name": "Equipa un agente",
+        "summary": "Aprende a elegir qué conexiones MCP y qué herramientas recibe un agente.",
+        "duration": "Un minuto aprox.",
+        "steps": {
+          "intro": {
+            "title": "Cada agente, su propio equipo",
+            "body": "Cada agente puede tener su propio subconjunto de herramientas de cada conexión MCP — dos agentes con la misma conexión pueden tener poderes muy distintos. Este tour solo abre el formulario de creación; nunca crea un agente."
+          },
+          "open": {
+            "title": "Empieza desde un agente nuevo",
+            "body": "Haz clic en Nuevo agente para abrir el formulario real de creación. Nada se guarda hasta que lo completes y lo envíes tú mismo."
+          },
+          "picker": {
+            "title": "Elige conexiones y herramientas aquí",
+            "body": "Marca una conexión para concederla, y luego acótala a herramientas específicas si no quieres darla completa. Cada conexión aquí es real, configurada en Capabilities → MCP."
+          },
+          "handoff": {
+            "title": "O pide ayuda para decidir",
+            "body": "El agente puede ayudarte a pensar qué herramientas necesita realmente un agente nuevo. Tú sigues revisando y guardando el equipo."
+          }
+        },
+        "handoff": {
+          "draft": "Ayúdame a decidir qué herramientas MCP debería recibir un agente nuevo."
         }
       }
     }

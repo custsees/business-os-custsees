@@ -98,6 +98,7 @@ export function AgentsTab() {
         <p className="text-xs text-muted">{t('subtitle')}</p>
         <button
           type="button"
+          data-tour="agents.new-agent"
           onClick={() => setParams({ action: 'new' })}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm shrink-0"
         >

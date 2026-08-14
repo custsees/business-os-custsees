@@ -7,6 +7,7 @@ export type TourId =
   | 'connect-an-action'
   | 'hire-a-blueprint'
   | 'read-the-map'
+  | 'equip-an-agent'
 
 export interface TourStep {
   /** Stable id; also the i18n key suffix (`guide.tours.<tourId>.steps.<id>.*`). Unique within a tour. */

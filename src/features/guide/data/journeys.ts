@@ -7,6 +7,7 @@ export type JourneyId =
   | 'connect-an-action'
   | 'hire-a-blueprint'
   | 'read-the-map'
+  | 'equip-an-agent'
 
 export interface JourneyDef {
   id: JourneyId
@@ -24,4 +25,5 @@ export const JOURNEYS: readonly JourneyDef[] = [
   { id: 'connect-an-action', requiresModule: null, requiresRole: ['owner', 'admin'], available: true },
   { id: 'hire-a-blueprint', requiresModule: 'autonomy', requiresRole: ['owner', 'admin'], available: true },
   { id: 'read-the-map', requiresModule: 'autonomy', requiresRole: null, available: true },
+  { id: 'equip-an-agent', requiresModule: null, requiresRole: ['owner', 'admin'], available: true },
 ]
