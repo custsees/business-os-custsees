@@ -1,9 +1,73 @@
 # PRP 04: Daemon Approvals and Sensitive-Output Controls
 
 > **Epic:** Dapta MCP Integration (`dapta-mcp-integration`)
-> **Status:** Not started.
+> **Status:** Implemented and verified against the real makeCanUseTool
+> handler (not mocked) and the real SDK types 2026-08-13. See "Ground truth
+> from implementation" below. Live agent-turn verification against a real
+> Dapta workspace remains PRP 05's blocking item, per this PRP's own "Cannot
+> verify here" section.
 > **Dependencies:** PRP 03.
 > **Branch:** `feat/dapta-daemon-policy`, off `main` after PRP 03 merges.
+
+## Ground truth from implementation
+
+- **`permission_policy: 'always_ask'` is a real, documented SDK field**
+  (`node_modules/@anthropic-ai/claude-agent-sdk/sdk.d.ts`,
+  `McpServerToolPolicy`), confirming this PRP's own premise directly against
+  the SDK's types rather than assuming it: the previously-shipped
+  `always_allow` really did mean the SDK could skip invoking the host
+  `canUseTool` callback for those tools at all, which is exactly the gap
+  this PRP closes.
+- **A real, previously-latent cache-staleness bug was found and fixed
+  before it could ship**: `system-prompt.ts`'s cache was keyed only by
+  `${agentId}:${locale}`, which was safe before this PRP because nothing
+  cached there ever varied without an `agentId` change. Adding Dapta's
+  guidance fragment (conditioned on `agent.effectiveMcpConnectionIds`)
+  would have reintroduced the exact "reload that refreshes one thing but
+  forgets another" bug class `registry.ts`'s own `reload()` comment already
+  flags for `mcp-connections.ts`'s cache — a grant added after an agent's
+  first turn would never show the fragment for the life of the process.
+  Fixed by folding a small capability fingerprint into the cache key
+  instead of adding a new invalidation call site.
+- **`remoteServersForAgent()` now independently filters out `restricted`
+  tools**, not just `remoteApprovalToolIndex()`'s structural exclusion —
+  this PRP's own verification bullet ("`get_flow_webhook_url` is absent
+  even if malicious persisted data attempts to place it in `allowed_tools`")
+  requires a real second gate, not reliance on the app's
+  `activate_mcp_connection` RPC alone having already refused to persist one
+  there.
+- **`create_voice_agent`'s field-summary logic lives in its own file**
+  (`daemon/src/agent/dapta-voice-agent-summary.ts`), not inlined in
+  `engine.ts` as the "Files to create/modify" table's grouping suggested —
+  kept separate so `engine.ts`'s `makeCanUseTool` stays about policy
+  dispatch, not Dapta-specific field extraction, and so the summarizer
+  itself is unit-testable without constructing a full `canUseTool` call.
+  Its purpose/agent_name/language field-label words are deliberately NOT in
+  `i18n.ts`'s `DaemonMessages` — that file documents itself as intentionally
+  not a full i18n framework for general daemon copy, and this is one tool's
+  narrow input-summary vocabulary.
+- **`McpConnectionProvider` gained a required `remoteTimeoutMs` field**
+  (`src/lib/mcp-connections/provider.ts`, plus both adapters declaring it) —
+  beyond the "Files to create/modify" table's listed app-projection file,
+  but necessary: the per-connection `timeoutMs` this PRP's "Runtime
+  projection" section specifies has to come from somewhere provider-
+  specific, and the provider registry (PRP 01) is the only place that
+  already distinguishes Composio from Dapta on the app side.
+- **The "interactive commit ... timeout" verification case is covered by
+  the same test as the "No" case, not a separate one**: `questions.ts`'s
+  real registry timeout is 5 minutes and is not configurable per-call, so a
+  literal timeout test would either need to wait 5 real minutes or add a
+  test-only seam to production code for no other purpose. `questions.
+  resolve()` on timeout and on an explicit "No" both resolve `wait` with a
+  value that makes `answers?.[question] === m.confirmYes` false — the exact
+  same code branch — so the "No" test already proves the timeout behavior;
+  documented inline in `engine-remote-permission.test.ts` rather than
+  silently skipped.
+- **`docs/AGENT-SERVER.md` was not touched** — it documents the minimum
+  contract any daemon implementation must satisfy (`POST /chat/stream`,
+  the event bus), not this specific daemon's internal remote-MCP approval
+  mechanics, which belong in `daemon/README.md` instead (where they were
+  updated).
 
 ---
 

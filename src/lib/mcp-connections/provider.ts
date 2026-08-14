@@ -34,6 +34,14 @@ export interface PreparedMcpEndpoint {
 export interface McpConnectionProvider {
   readonly id: string
   readonly connectStrategy: McpConnectStrategy
+  /**
+   * Per-tool-call ceiling projected to the daemon (dapta-mcp-integration
+   * PRP 04) — a provider-configured bound, not a global flat constant, since
+   * a research/document or Flow operation can legitimately take longer than
+   * a simple Composio action. The daemon independently caps every provider's
+   * value below its own turn timeout regardless of what this declares.
+   */
+  readonly remoteTimeoutMs: number
   listCatalogEntries(): Promise<ProviderCatalogEntry[]>
   listTools(providerConnectionKey: string): Promise<McpDiscoveredTool[]>
   disconnect(providerConnectionKey: string, providerMetadata: Record<string, unknown>): Promise<void>

@@ -424,27 +424,44 @@ nothing to proxy through.
   the exact "reload handler that refreshes one thing but forgets another"
   bug class `autonomy-family-mode` already found once with the cron
   scheduler.
-- **`remoteServersForAgent()`/`remoteMutatingToolIndex()`** (`remote-mcp.ts`,
-  pure, config.js-free, directly testable) assemble the actual per-turn
-  `McpHttpServerConfig` entries and the confirmation-required-tool lookup
-  canUseTool needs — built fresh every turn in `engine.ts`, same reasoning as
-  the business-os server's PRP 29 per-turn construction, even though these
-  are plain data rather than a stateful `McpServer` instance.
-  `remoteMutatingToolIndex()` derives which tools need confirmation from each
-  connection's `toolPolicyMap` (`commit`/`direct_effect`/`restricted`), not a
-  separately-precomputed boolean.
-- **Mutating confirmation is a second manual gate in `makeCanUseTool`, not an
-  SDK-native `permission_policy`.** Every remote tool's server-config policy
-  is `always_allow` (defence in depth only: the app already filtered
-  `allowedTools` at mint time, this just makes the SDK enforce the same list
-  even if the provider's own server advertises more — see the three-gate
-  note in `engine.ts`). The real authorization decision reuses the exact
-  QuestionCard mechanism `AskUserQuestion` already drives (`questions.
-  create()` + `emit` + `questions.resolve()` via `/chat/answer`). A cron turn
+- **`remoteServersForAgent()`/`remoteApprovalToolIndex()`** (`remote-mcp.ts`,
+  pure, config.js-free, directly testable — `remoteApprovalToolIndex()` was
+  `remoteMutatingToolIndex()` before dapta-mcp-integration PRP 04 renamed it:
+  "mutating" stopped distinguishing anything once `preview`/`sensitive_read`
+  also touch real data without requiring a human) assemble the actual
+  per-turn `McpHttpServerConfig` entries and the approval-required-tool
+  lookup canUseTool needs — built fresh every turn in `engine.ts`, same
+  reasoning as the business-os server's PRP 29 per-turn construction, even
+  though these are plain data rather than a stateful `McpServer` instance.
+  `remoteApprovalToolIndex()` derives which tools need confirmation from
+  each connection's `toolPolicyMap` (only `commit`/`direct_effect` — a
+  `restricted` tool is never even in `allowedTools`, and
+  `remoteServersForAgent()` independently drops it from the mounted list a
+  second time as defence in depth, in case that ever stops being true).
+  Every connection also carries its own `timeoutMs` (PRP 04) — the
+  registered provider's `remoteTimeoutMs` (Composio 30s, Dapta 60s for
+  research/Flow operations that legitimately run longer), always capped
+  below `AGENT_TIMEOUT_MS` regardless of what a provider declares.
+- **Every mounted remote tool's SDK-layer policy is `always_ask`, not
+  `always_allow`** (PRP 04 — this corrects the originally-shipped Composio
+  implementation, whose reads ran without ever invoking the host callback
+  at all). This is what makes the host's own `canUseTool` the real
+  authorization decision for every remote call, not just the mutating ones:
+  reads/previews/sensitive_read are auto-allowed there with no visible
+  prompt, while commit/direct_effect park on a real QuestionCard — the same
+  mechanism `AskUserQuestion` already drives (`questions.create()` + `emit`
+  + `questions.resolve()` via `/chat/answer`), distinguished by a `purpose:
+  'tool_approval' | 'agent_question'` field on the emitted event so a future
+  UI change to one path can't silently weaken the other. A cron turn
   (`actionContext.source === 'cron'`) is denied outright with a legible
-  reason — there is no human to ask, so it never asks. Tool risk
-  classification is never recomputed daemon-side — carried through verbatim
-  as the `toolPolicyMap` the app computed and persisted at activation time.
+  reason for both commit and direct_effect — there is no human to ask, so it
+  never asks. Tool risk classification is never recomputed daemon-side —
+  carried through verbatim as the `toolPolicyMap` the app computed and
+  persisted at activation time. `direct_effect` tools with no provider-side
+  preview (e.g. Dapta's `create_voice_agent`, billable and non-idempotent)
+  get a normalized field-summary in their confirmation card
+  (`dapta-voice-agent-summary.ts`) — a fixed, reviewed allowlist of fields,
+  never the raw tool input.
 - **`skill.mcpServers[]`** (epic decision 8) is now genuinely wired for
   file-based skills (`skill.json`) — `resolveSkills()` aggregates it into
   `resolvedSkillConnectionIds` the same way it already aggregates `tools`.

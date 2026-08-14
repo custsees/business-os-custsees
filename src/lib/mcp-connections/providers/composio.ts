@@ -28,6 +28,9 @@ import type { McpConnectionProvider, McpDiscoveredTool, ProviderCatalogEntry } f
 const composioProvider: McpConnectionProvider = {
   id: 'composio',
   connectStrategy: 'oauth_redirect',
+  // Unchanged from the daemon's pre-PRP-04 flat constant — Composio actions
+  // are simple, fast calls; no evidence yet that they need more.
+  remoteTimeoutMs: 30_000,
 
   async listCatalogEntries(): Promise<ProviderCatalogEntry[]> {
     if (!isComposioConfigured()) return []

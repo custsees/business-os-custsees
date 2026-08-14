@@ -1,7 +1,12 @@
 import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { decryptConnectionSecret } from '@/lib/custom-actions/crypto'
+import { getMcpProvider } from './provider'
 import type { RuntimeMcpConnection, ToolPolicy } from './types'
+// Side-effect import: guarantees every adapter is registered before
+// timeoutMsForProvider() below ever looks one up, regardless of which route
+// (this one or /api/mcp/catalog) happens to run first in the process.
+import './providers'
 
 /**
  * The active, decrypted daemon-facing projection (dapta-mcp-integration
@@ -11,12 +16,26 @@ import type { RuntimeMcpConnection, ToolPolicy } from './types'
  * nothing here is ever written to disk on either side (memory-only on the
  * daemon's side of the fetch too — see daemon/src/agent/mcp-connections.ts).
  *
- * A per-connection timeout is deliberately NOT projected here: the daemon's
- * REMOTE_MCP_TOOL_TIMEOUT_MS stays a flat, already-bounded constant
- * (remote-mcp.ts) until a real second provider's latency profile is known —
- * introducing per-provider tuning against zero live Dapta data would be
- * speculative, not preservation.
+ * PRP 04 adds `timeoutMs`, read from the registered provider's own
+ * `remoteTimeoutMs` rather than PRP 01's deferred flat daemon-side constant
+ * — Dapta is now the real second provider with a genuinely different
+ * latency profile PRP 01 said this needed before it stopped being
+ * speculative.
  */
+
+const FALLBACK_TIMEOUT_MS = 30_000
+
+function timeoutMsForProvider(providerId: string): number {
+  try {
+    return getMcpProvider(providerId).remoteTimeoutMs
+  } catch {
+    // An unregistered provider id on an active row should not happen (only
+    // a registered adapter ever writes `provider`), but degrading to the
+    // historical flat default is safer than throwing and losing every other
+    // connection's projection over one bad row.
+    return FALLBACK_TIMEOUT_MS
+  }
+}
 
 interface ActiveConnectionRow {
   id: string
@@ -66,6 +85,7 @@ export async function listActiveRuntimeConnections(supabase: SupabaseClient, enc
         allowedTools: row.allowed_tools ?? [],
         toolPolicyMap: row.tool_policy_map ?? {},
         definitionVersion: row.definition_version,
+        timeoutMs: timeoutMsForProvider(row.provider),
       } satisfies RuntimeMcpConnection]
     } catch {
       // A single broken envelope (bad key, corrupted row) must not take down

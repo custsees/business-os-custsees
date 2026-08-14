@@ -14,7 +14,8 @@ import { resolveLocale, messages } from '../i18n.js'
 import { registry, type AgentProfile } from './registry.js'
 import { withDelegatedActionContext, withDelegationHop } from './delegation-context.js'
 import type { ActionActor } from './custom-actions.js'
-import { remoteServersForAgent, remoteMutatingToolIndex, type RemoteMutatingTool } from './remote-mcp.js'
+import { remoteServersForAgent, remoteApprovalToolIndex, type RemoteApprovalTool } from './remote-mcp.js'
+import { describeDirectEffectInput } from './dapta-voice-agent-summary.js'
 import type { Locale } from '../i18n.js'
 
 export const AGENT_HOME = path.join(config.DATA_DIR, 'agent-home')
@@ -58,17 +59,25 @@ export interface TurnResult {
  * (WP3+). La infraestructura queda lista aquí; verificar el round-trip en la
  * UI real (QuestionCard) es un criterio de aceptación de PRP-02.
  *
- * mcp-app-connections PRP 05 (decisión 12) añade un segundo gate manual, no
- * uno nativo del SDK: una llamada a un tool remoto MUTATING (marcado así por
- * la app en PRP 04, nunca reclasificado aquí — mismo motivo que
+ * mcp-app-connections PRP 05 (decisión 12), generalizado por
+ * dapta-mcp-integration PRP 04, añade un segundo gate manual, no uno nativo
+ * del SDK: una llamada a un tool remoto commit/direct_effect (clasificado
+ * así por la app, nunca reclasificado aquí — mismo motivo que
  * remote-mcp.ts documenta) reusa el MISMO mecanismo de QuestionCard que
- * AskUserQuestion, en vez de un tercer camino de confirmación. Un turno cron
- * (sin humano al otro lado) se niega directamente, con una razón legible —
- * nunca se le pregunta a nadie, y nunca se ejecuta en silencio.
+ * AskUserQuestion, en vez de un tercer camino de confirmación — pero con
+ * `purpose` distinto (`tool_approval` vs `agent_question`) para que ningún
+ * cambio futuro de UI pueda debilitar uno mientras edita el otro sin que un
+ * test lo note. Un turno cron (sin humano al otro lado) se niega
+ * directamente, con una razón legible — nunca se le pregunta a nadie, y
+ * nunca se ejecuta en silencio. Reads/previews/sensitive_read nunca llegan
+ * aquí: `remote.approvalIndex` solo indexa commit/direct_effect (ver
+ * remote-mcp.ts), así que un tool remoto ausente del índice se auto-permite
+ * sin pasar por ningún QuestionCard — ya pasó el allowlist del SDK y la
+ * clasificación de policy en el momento en que la app lo activó.
  */
 export function makeCanUseTool(
   emit: (e: AppSseEvent) => void,
-  remote: { mutatingIndex: Map<string, RemoteMutatingTool>; isCronTurn: boolean; locale: Locale },
+  remote: { approvalIndex: Map<string, RemoteApprovalTool>; isCronTurn: boolean; locale: Locale },
 ): CanUseTool {
   return async (toolName, input) => {
     if (toolName === 'AskUserQuestion') {
@@ -88,7 +97,7 @@ export function makeCanUseTool(
       })
 
       const { requestId, wait } = questions.create()
-      emit({ type: 'ask_user_question', requestId, questions: uiQuestions })
+      emit({ type: 'ask_user_question', requestId, questions: uiQuestions, purpose: 'agent_question' })
       const answers = await wait
       if (!answers) {
         emit({ type: 'question_resolved', requestId, outcome: 'timeout' })
@@ -100,33 +109,48 @@ export function makeCanUseTool(
       return { behavior: 'allow', updatedInput: { ...input, __answers: answers } }
     }
 
-    const mutating = remote.mutatingIndex.get(toolName)
-    if (!mutating) {
+    const approval = remote.approvalIndex.get(toolName)
+    if (!approval) {
       return { behavior: 'allow', updatedInput: input }
     }
     const m = messages(remote.locale)
     if (remote.isCronTurn) {
       // No hay humano al otro lado de un turno cron — negar y decir por qué,
       // para que el agente reporte la verdad ("no puedo enviar correo desde
-      // un job programado") en vez de narrar un éxito que no ocurrió.
-      return { behavior: 'deny', message: m.remoteMutatingDeniedCron(mutating.displayName) }
+      // un job programado") en vez de narrar un éxito que no ocurrió. Cubre
+      // tanto commit como direct_effect — ninguno tiene un humano a quien
+      // preguntarle en un turno cron.
+      return { behavior: 'deny', message: m.remoteMutatingDeniedCron(approval.displayName) }
     }
 
-    const question = m.remoteMutatingConfirmQuestion(mutating.displayName, mutating.toolLabel)
+    // Commit: Dapta ya corrió el preview (sin pedir permiso, sin efecto
+    // secundario) y le mostró el diff al humano en el chat — esta pregunta
+    // es el gate de aprobación adicional de Business OS, no un sustituto
+    // del flujo de la propia Dapta. Direct_effect (ej. create_voice_agent):
+    // no hay preview del provider, así que la tarjeta incluye el resumen de
+    // campos normalizado — nunca el input crudo completo.
+    const question = approval.policy === 'direct_effect'
+      ? m.remoteDirectEffectConfirmQuestion(approval.displayName, approval.toolName, describeDirectEffectInput(approval.toolName, input, remote.locale))
+      : m.remoteMutatingConfirmQuestion(approval.displayName, approval.toolName)
+
     const { requestId, wait } = questions.create()
     emit({
       type: 'ask_user_question',
       requestId,
       questions: [{ question, options: [{ label: m.confirmYes }, { label: m.confirmNo }], multiSelect: false }],
+      purpose: 'tool_approval',
     })
     const answers = await wait
     emit({ type: 'question_resolved', requestId, outcome: answers ? 'answered' : 'timeout' })
     // Sin respuesta (timeout) o "No" ⇒ negar. Nunca se auto-permite una
-    // acción mutating sin una confirmación explícita — declinar significa
-    // que NADA ocurrió, no un reintento silencioso.
+    // acción commit/direct_effect sin una confirmación explícita — declinar
+    // significa que NADA ocurrió, no un reintento silencioso. Para
+    // direct_effect en particular (ej. create_voice_agent, facturable y no
+    // idempotente) esto es lo único que evita crear un recurso real sin
+    // aprobación humana.
     const approved = answers?.[question] === m.confirmYes
     if (!approved) {
-      return { behavior: 'deny', message: m.remoteMutatingDeclined(mutating.displayName) }
+      return { behavior: 'deny', message: m.remoteMutatingDeclined(approval.displayName) }
     }
     return { behavior: 'allow', updatedInput: input }
   }
@@ -223,7 +247,7 @@ async function runTurnForAgent(p: TurnParams, agent: AgentProfile): Promise<Turn
   // se reconstruya nada más.
   const mcpConnections = registry.getMcpConnections()
   const remoteServers = remoteServersForAgent(agent, mcpConnections)
-  const mutatingIndex = remoteMutatingToolIndex(agent, mcpConnections)
+  const approvalIndex = remoteApprovalToolIndex(agent, mcpConnections)
 
   const options: Options = {
     resume,
@@ -259,9 +283,9 @@ async function runTurnForAgent(p: TurnParams, agent: AgentProfile): Promise<Turn
     disallowedTools: config.ALLOW_CODING_TOOLS ? [] : ['Bash', 'Edit', 'Write'],
     // 'default' + canUseTool: las herramientas corren sin prompt (auto-allow)
     // salvo AskUserQuestion (interceptada para el QuestionCard) y una acción
-    // remota MUTATING (interceptada igual — decisión 12).
+    // remota commit/direct_effect (interceptada igual — decisión 12).
     permissionMode: 'default',
-    canUseTool: makeCanUseTool(p.onEvent, { mutatingIndex, isCronTurn: p.actionContext?.source === 'cron', locale }),
+    canUseTool: makeCanUseTool(p.onEvent, { approvalIndex, isCronTurn: p.actionContext?.source === 'cron', locale }),
     settingSources: [],
     persistSession: !p.ephemeral,
     cwd: AGENT_HOME,

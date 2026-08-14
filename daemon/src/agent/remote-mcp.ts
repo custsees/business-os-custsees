@@ -14,15 +14,35 @@ import type { RemoteMcpConnection } from './mcp-connections.js'
  * last registry refresh.
  */
 
-// A bounded per-tool-call ceiling so a slow third party cannot hold a turn
-// open anywhere near AGENT_TIMEOUT_MS (600_000ms default). Flat across every
-// provider deliberately — per-provider tuning would be speculative with zero
-// live Dapta latency data; revisit once a real workspace exists to measure.
-const REMOTE_MCP_TOOL_TIMEOUT_MS = 30_000
+// Fallback when a connection carries no timeoutMs (old cached payload from
+// before PRP 04 shipped app-side — see mcp-connections.ts's schema comment).
+const DEFAULT_REMOTE_MCP_TOOL_TIMEOUT_MS = 30_000
+
+// Hard ceiling regardless of what a provider declares (PRP 04: "cap all
+// provider values below the turn timeout") — well under AGENT_TIMEOUT_MS
+// (600_000ms default) so a slow third party can never hold a turn open
+// anywhere near it. This file stays config.js-free by design (see header),
+// so this is a fixed constant rather than a fraction of the real turn
+// timeout; config.js's own AGENT_TIMEOUT_MS is checked against it in
+// remote-mcp.test.ts instead.
+const MAX_REMOTE_MCP_TOOL_TIMEOUT_MS = 120_000
+
+function boundedTimeoutMs(connection: Pick<RemoteMcpConnection, 'timeoutMs'>): number {
+  return Math.min(connection.timeoutMs ?? DEFAULT_REMOTE_MCP_TOOL_TIMEOUT_MS, MAX_REMOTE_MCP_TOOL_TIMEOUT_MS)
+}
 
 export interface RemoteMcpToolPolicy {
   name: string
-  permission_policy: 'always_allow'
+  /**
+   * Always `always_ask` (PRP 04) — never varies per generic policy. Every
+   * mounted tool must pass through the host `canUseTool` callback so reads/
+   * previews can be auto-allowed there (no visible prompt) while commit/
+   * direct_effect tools park on a real QuestionCard; this is also what makes
+   * PRP 05's per-call rate limit and lifecycle logging enforceable without
+   * an MCP proxy. Corrects the shipped Composio implementation's
+   * `always_allow`, which skipped the host round-trip for reads entirely.
+   */
+  permission_policy: 'always_ask'
 }
 
 export interface RemoteMcpServerConfig {
@@ -43,6 +63,12 @@ export interface RemoteMcpServerConfig {
  * same list even if the provider's own server advertises more. No
  * `alwaysLoad` — deferred discovery is the correct default for a catalog
  * that can reach hundreds of tools.
+ *
+ * A second, independent filter (PRP 04) drops any tool whose policy reads
+ * `restricted` even if it somehow made it into `allowedTools` — the app's
+ * own `activate_mcp_connection` already refuses to persist one there, but
+ * "not mounted" is a security property this function should hold on its
+ * own, not one it should trust a single upstream check to have enforced.
  */
 export function remoteServersForAgent(
   agent: Pick<AgentProfile, 'effectiveMcpConnectionIds'>,
@@ -52,53 +78,70 @@ export function remoteServersForAgent(
   for (const slug of agent.effectiveMcpConnectionIds) {
     const connection = connections.get(slug)
     if (!connection) continue
+    const mountable = connection.allowedTools.filter((name) => connection.toolPolicyMap[name] !== 'restricted')
     servers[connection.serverName] = {
       type: 'http',
       url: connection.mcpUrl,
       headers: connection.mcpHeaders,
-      tools: connection.allowedTools.map((name) => ({ name, permission_policy: 'always_allow' as const })),
-      timeout: REMOTE_MCP_TOOL_TIMEOUT_MS,
+      tools: mountable.map((name) => ({ name, permission_policy: 'always_ask' as const })),
+      timeout: boundedTimeoutMs(connection),
     }
   }
   return servers
 }
 
-export interface RemoteMutatingTool {
+/** commit/direct_effect only — restricted tools never reach here at all: `activate_mcp_connection` refuses to persist one in `allowed_tools`, so it never appears in `connection.allowedTools` in the first place. */
+export type RemoteApprovalPolicy = 'commit' | 'direct_effect'
+
+export interface RemoteApprovalTool {
+  connectionId: string
+  provider: string
   serverName: string
   displayName: string
   /** Bare tool id (server prefix stripped) — for confirmation copy. */
-  toolLabel: string
+  toolName: string
+  policy: RemoteApprovalPolicy
 }
 
-const MUTATING_POLICIES = new Set(['commit', 'direct_effect', 'restricted'])
+const APPROVAL_POLICIES = new Set<string>(['commit', 'direct_effect'] satisfies RemoteApprovalPolicy[])
+
+function isApprovalPolicy(policy: string): policy is RemoteApprovalPolicy {
+  return APPROVAL_POLICIES.has(policy)
+}
 
 /**
- * Qualified name (`mcp__<server>__<TOOL>`) → app/tool metadata, for every
- * remote tool this agent is granted whose policy requires confirmation
- * (commit/direct_effect — restricted included defensively, though
- * activate_mcp_connection already refuses to grant a restricted tool).
+ * Qualified name (`mcp__<server>__<TOOL>`) → connection/tool metadata, for
+ * every remote tool this agent is granted whose policy requires host
+ * confirmation (commit/direct_effect — PRP 04, generalizing PRP 05's
+ * Composio-only `RemoteMutatingTool`/`remoteMutatingToolIndex`, renamed
+ * since "mutating" no longer distinguishes anything: preview and
+ * sensitive_read also touch real data, they just don't require a human).
  * engine.ts's canUseTool reads this to decide which tool calls need
- * confirmation — never recomputes the classification itself (the app
- * already did, this just carries it through). Only granted+gated tools are
- * indexed; a granted-but-safe tool is absent, so a plain map lookup miss
- * means "auto-allow," matching how the existing AskUserQuestion branch is
- * the only other manual gate in canUseTool.
+ * confirmation and which policy branch to take — never recomputes the
+ * classification itself (the app already did, this just carries it
+ * through). Only granted+gated tools are indexed; a granted-but-safe tool
+ * is absent, so a plain map lookup miss means "auto-allow," matching how
+ * the existing AskUserQuestion branch is the only other manual gate in
+ * canUseTool.
  */
-export function remoteMutatingToolIndex(
+export function remoteApprovalToolIndex(
   agent: Pick<AgentProfile, 'effectiveMcpConnectionIds'>,
   connections: ReadonlyMap<string, RemoteMcpConnection>,
-): Map<string, RemoteMutatingTool> {
-  const index = new Map<string, RemoteMutatingTool>()
+): Map<string, RemoteApprovalTool> {
+  const index = new Map<string, RemoteApprovalTool>()
   for (const slug of agent.effectiveMcpConnectionIds) {
     const connection = connections.get(slug)
     if (!connection) continue
     for (const tool of connection.allowedTools) {
       const policy = connection.toolPolicyMap[tool]
-      if (!policy || !MUTATING_POLICIES.has(policy)) continue
+      if (!policy || !isApprovalPolicy(policy)) continue
       index.set(`mcp__${connection.serverName}__${tool}`, {
+        connectionId: connection.slug,
+        provider: connection.provider,
         serverName: connection.serverName,
         displayName: connection.displayName,
-        toolLabel: tool,
+        toolName: tool,
+        policy,
       })
     }
   }

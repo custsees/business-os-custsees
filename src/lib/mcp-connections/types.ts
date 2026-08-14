@@ -75,4 +75,6 @@ export interface RuntimeMcpConnection {
   allowedTools: string[]
   toolPolicyMap: Record<string, ToolPolicy>
   definitionVersion: number
+  /** Per-tool-call ceiling (PRP 04) — the registered provider's own `remoteTimeoutMs`, not a daemon-side flat constant. */
+  timeoutMs: number
 }

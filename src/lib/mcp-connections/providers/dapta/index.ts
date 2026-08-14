@@ -13,6 +13,9 @@ import { DAPTA_PROVIDER_CONNECTION_KEY, DAPTA_PROVIDER_ID } from './constants'
 const daptaProvider: McpConnectionProvider = {
   id: DAPTA_PROVIDER_ID,
   connectStrategy: 'api_key',
+  // Double Composio's flat 30s (PRP 04): research/document generation and
+  // Flow Studio create/update/execute calls can legitimately run longer.
+  remoteTimeoutMs: 60_000,
 
   async listCatalogEntries(): Promise<ProviderCatalogEntry[]> {
     return [{

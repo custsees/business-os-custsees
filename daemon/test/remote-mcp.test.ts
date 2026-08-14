@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { remoteServersForAgent, remoteMutatingToolIndex } from '../src/agent/remote-mcp.js'
+import { remoteServersForAgent, remoteApprovalToolIndex } from '../src/agent/remote-mcp.js'
 import type { RemoteMcpConnection } from '../src/agent/mcp-connections.js'
+import { config } from '../src/config.js'
 
 const gmailConnection: RemoteMcpConnection = {
   slug: 'gmail',
@@ -13,24 +14,70 @@ const gmailConnection: RemoteMcpConnection = {
   allowedTools: ['GMAIL_LIST_DRAFTS', 'GMAIL_SEND_EMAIL'],
   toolPolicyMap: { GMAIL_LIST_DRAFTS: 'safe_read', GMAIL_SEND_EMAIL: 'direct_effect' },
   definitionVersion: 1,
+  timeoutMs: 30_000,
 }
-const connections = new Map([['gmail', gmailConnection]])
+const daptaConnection: RemoteMcpConnection = {
+  slug: 'dapta',
+  provider: 'dapta',
+  serverName: 'dapta',
+  displayName: 'Dapta',
+  mcpUrl: 'https://mcp.dapta.ai/mcp',
+  mcpHeaders: { 'x-api-key': 'workspace-key' },
+  allowedTools: ['list_agents', 'preview_update_voice_agent', 'commit_update_voice_agent', 'create_voice_agent', 'get_flow_webhook_url'],
+  toolPolicyMap: {
+    list_agents: 'safe_read',
+    preview_update_voice_agent: 'preview',
+    commit_update_voice_agent: 'commit',
+    create_voice_agent: 'direct_effect',
+    get_flow_webhook_url: 'restricted',
+  },
+  definitionVersion: 1,
+  timeoutMs: 60_000,
+}
+const connections = new Map([['gmail', gmailConnection], ['dapta', daptaConnection]])
 
 test('remoteServersForAgent returns nothing for an ungranted agent, even one with an unrestricted internal tool scope', () => {
   assert.deepEqual(remoteServersForAgent({ effectiveMcpConnectionIds: [] }, connections), {})
 })
 
-test('remoteServersForAgent builds one http server per granted connection, url/headers verbatim, tools as defence-in-depth policy', () => {
+test('remoteServersForAgent builds one http server per granted connection, url/headers verbatim, every tool always_ask', () => {
   const servers = remoteServersForAgent({ effectiveMcpConnectionIds: ['gmail'] }, connections)
   assert.deepEqual(Object.keys(servers), ['gmail'])
   assert.equal(servers.gmail.type, 'http')
   assert.equal(servers.gmail.url, gmailConnection.mcpUrl)
   assert.deepEqual(servers.gmail.headers, gmailConnection.mcpHeaders)
   assert.deepEqual(servers.gmail.tools, [
-    { name: 'GMAIL_LIST_DRAFTS', permission_policy: 'always_allow' },
-    { name: 'GMAIL_SEND_EMAIL', permission_policy: 'always_allow' },
+    { name: 'GMAIL_LIST_DRAFTS', permission_policy: 'always_ask' },
+    { name: 'GMAIL_SEND_EMAIL', permission_policy: 'always_ask' },
   ])
   assert.ok(servers.gmail.timeout && servers.gmail.timeout > 0 && servers.gmail.timeout < 600_000, 'debe tener un timeout acotado, muy por debajo de AGENT_TIMEOUT_MS')
+})
+
+test('remoteServersForAgent uses the connection\'s own provider-configured timeout, not a flat constant', () => {
+  const servers = remoteServersForAgent({ effectiveMcpConnectionIds: ['gmail', 'dapta'] }, connections)
+  assert.equal(servers.gmail.timeout, 30_000)
+  assert.equal(servers.dapta.timeout, 60_000, 'Dapta declares a longer per-tool-call ceiling than Composio (research/Flow ops can legitimately take longer)')
+})
+
+test('remoteServersForAgent caps a connection timeout well below AGENT_TIMEOUT_MS, whatever the provider declares', () => {
+  const hugeTimeoutConnection: RemoteMcpConnection = { ...daptaConnection, slug: 'huge', serverName: 'huge', timeoutMs: 10_000_000 }
+  const servers = remoteServersForAgent({ effectiveMcpConnectionIds: ['huge'] }, new Map([['huge', hugeTimeoutConnection]]))
+  assert.ok(servers.huge.timeout < config.AGENT_TIMEOUT_MS, 'a runaway provider-declared timeout must never approach the turn timeout')
+})
+
+test('remoteServersForAgent falls back to a sane default when a cached connection carries no timeoutMs (pre-PRP-04 payload)', () => {
+  const { timeoutMs: _drop, ...withoutTimeout } = gmailConnection
+  const servers = remoteServersForAgent({ effectiveMcpConnectionIds: ['gmail'] }, new Map([['gmail', withoutTimeout as RemoteMcpConnection]]))
+  assert.equal(servers.gmail.timeout, 30_000)
+})
+
+test('remoteServersForAgent never mounts a restricted tool, even if malicious/corrupted persisted data placed it in allowedTools', () => {
+  const tampered: RemoteMcpConnection = {
+    ...daptaConnection,
+    allowedTools: [...daptaConnection.allowedTools, 'get_flow_webhook_url'],
+  }
+  const servers = remoteServersForAgent({ effectiveMcpConnectionIds: ['dapta'] }, new Map([['dapta', tampered]]))
+  assert.ok(!servers.dapta.tools.some((t) => t.name === 'get_flow_webhook_url'), 'get_flow_webhook_url must never be mounted regardless of what allowedTools claims')
 })
 
 test('remoteServersForAgent silently drops a grant pointing at an unknown or no-longer-active connection', () => {
@@ -39,13 +86,49 @@ test('remoteServersForAgent silently drops a grant pointing at an unknown or no-
   assert.deepEqual(withStaleGrant, withoutIt)
 })
 
-test('remoteMutatingToolIndex only indexes commit/direct_effect-policy tools of granted connections, keyed by the qualified tool name', () => {
-  const index = remoteMutatingToolIndex({ effectiveMcpConnectionIds: ['gmail'] }, connections)
+test('remoteApprovalToolIndex only indexes commit/direct_effect-policy tools of granted connections, keyed by the qualified tool name', () => {
+  const index = remoteApprovalToolIndex({ effectiveMcpConnectionIds: ['gmail'] }, connections)
   assert.deepEqual([...index.keys()], ['mcp__gmail__GMAIL_SEND_EMAIL'])
-  assert.deepEqual(index.get('mcp__gmail__GMAIL_SEND_EMAIL'), { serverName: 'gmail', displayName: 'Gmail', toolLabel: 'GMAIL_SEND_EMAIL' })
+  assert.deepEqual(index.get('mcp__gmail__GMAIL_SEND_EMAIL'), {
+    connectionId: 'gmail', provider: 'composio', serverName: 'gmail', displayName: 'Gmail', toolName: 'GMAIL_SEND_EMAIL', policy: 'direct_effect',
+  })
   assert.equal(index.has('mcp__gmail__GMAIL_LIST_DRAFTS'), false, 'una tool de solo lectura (safe_read) no debe requerir confirmación')
 })
 
-test('remoteMutatingToolIndex is empty for an ungranted agent', () => {
-  assert.equal(remoteMutatingToolIndex({ effectiveMcpConnectionIds: [] }, connections).size, 0)
+test('remoteApprovalToolIndex indexes Dapta commit and direct_effect tools, but never safe_read, preview, or restricted', () => {
+  const index = remoteApprovalToolIndex({ effectiveMcpConnectionIds: ['dapta'] }, connections)
+  assert.deepEqual([...index.keys()].sort(), ['mcp__dapta__commit_update_voice_agent', 'mcp__dapta__create_voice_agent'])
+  assert.equal(index.get('mcp__dapta__commit_update_voice_agent')?.policy, 'commit')
+  assert.equal(index.get('mcp__dapta__create_voice_agent')?.policy, 'direct_effect')
+  assert.equal(index.has('mcp__dapta__list_agents'), false, 'safe_read never requires approval')
+  assert.equal(index.has('mcp__dapta__preview_update_voice_agent'), false, 'preview never requires approval — it has no side effect')
+  assert.equal(index.has('mcp__dapta__get_flow_webhook_url'), false, 'restricted tools never reach the approval index — they are never in allowed_tools at all')
+})
+
+test('remoteApprovalToolIndex is empty for an ungranted agent', () => {
+  assert.equal(remoteApprovalToolIndex({ effectiveMcpConnectionIds: [] }, connections).size, 0)
+})
+
+test('a delegated turn never inherits the delegator\'s grants — remoteServersForAgent/remoteApprovalToolIndex are computed from the resolved TARGET agent only', () => {
+  const delegator = { effectiveMcpConnectionIds: ['gmail', 'dapta'] }
+  const target = { effectiveMcpConnectionIds: [] as string[] }
+  assert.deepEqual(remoteServersForAgent(target, connections), {}, 'the target agent has no grants of its own — the delegator\'s are irrelevant')
+  assert.equal(remoteApprovalToolIndex(target, connections).size, 0)
+  // Sanity: the delegator itself really does have grants, proving this isn't
+  // a trivially-empty-connections-map false negative.
+  assert.notDeepEqual(remoteServersForAgent(delegator, connections), {})
+})
+
+test('two concurrent calls with independently-scoped agents never share mutable state', () => {
+  const agentA = { effectiveMcpConnectionIds: ['gmail'] }
+  const agentB = { effectiveMcpConnectionIds: ['dapta'] }
+  const serversA = remoteServersForAgent(agentA, connections)
+  const serversB = remoteServersForAgent(agentB, connections)
+  assert.deepEqual(Object.keys(serversA), ['gmail'])
+  assert.deepEqual(Object.keys(serversB), ['dapta'])
+  // Mutating one turn's plain object must never leak into the other's.
+  ;(serversA.gmail as { tools: unknown[] }).tools = []
+  assert.notDeepEqual(serversA.gmail.tools, serversB.dapta.tools)
+  const serversAAgain = remoteServersForAgent(agentA, connections)
+  assert.notEqual(serversAAgain.gmail.tools.length, 0, 'a fresh call must rebuild from source, never reuse a mutated prior object')
 })

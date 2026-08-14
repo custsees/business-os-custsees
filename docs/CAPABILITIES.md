@@ -251,6 +251,25 @@ only the selected subset of Dapta's fixed 77-tool server) is what actually
 narrows what a granted agent can call — PRP 04 is where a real agent turn
 exercises that.
 
+**A granted agent can genuinely use Dapta's tools** (`dapta-mcp-integration`
+epic PRP 04): every mounted remote tool — Composio's included — now carries
+`always_ask` at the SDK layer instead of the originally-shipped
+`always_allow`, which corrects a real gap where a remote read's own
+confirmation callback was never actually invoked. Reads, previews, and
+sensitive reads are auto-allowed by the daemon's host callback with no
+visible prompt; `commit` and `direct_effect` tools park on the same
+QuestionCard mechanism `AskUserQuestion` already drives, tagged with a
+`purpose` field (`tool_approval` vs. `agent_question`) so a future chat-UI
+change to one path can never silently weaken the other. A cron turn is
+denied outright for both — there is no human to confirm with. Dapta's
+`create_voice_agent` (billable, no provider-side preview) gets a normalized
+field summary in its confirmation card (agent name, purpose, language only
+— never the raw tool input); every `commit` tool's confirmation stays
+generic, since Dapta's own preview step already showed the diff in chat.
+Each connection also now carries a provider-configured per-tool-call
+timeout (Composio 30s, Dapta 60s — research/Flow operations can legitimately
+run longer), always capped well below the turn timeout.
+
 **"Persist it immediately on open" (PRP 04's own design language) is scoped
 to the action defaults, not to activation.** A never-configured connection's
 action toggles come back from `GET /api/composio/connections/[slug]`

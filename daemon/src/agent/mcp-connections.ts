@@ -30,6 +30,11 @@ const remoteConnectionSchema = z.object({
   allowedTools: z.array(z.string()),
   toolPolicyMap: z.record(z.string(), toolPolicySchema),
   definitionVersion: z.number(),
+  // PRP 04: provider-configured per-tool-call ceiling. Optional so a daemon
+  // that has already fetched a payload from an app instance mid-deploy
+  // (before this field shipped app-side) degrades to remote-mcp.ts's own
+  // default instead of dropping the whole row as malformed.
+  timeoutMs: z.number().positive().optional(),
 })
 
 export type RemoteMcpConnection = z.infer<typeof remoteConnectionSchema>
