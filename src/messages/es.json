@@ -2521,6 +2521,61 @@
     "title": "Guía",
     "subtitle": "Qué significan las piezas del sistema y cómo se conectan entre sí.",
     "tabsLabel": "Secciones de la guía",
+    "tabs": {
+      "concepts": "Conceptos",
+      "glossary": "Glosario"
+    },
+    "glossary": {
+      "title": "Glosario",
+      "subtitle": "Términos, modelos, herramientas y jerga, con sus equivalencias. Tenlo a la mano para cuando un nombre te suene pero no recuerdes qué era.",
+      "stackIntro": "El stack (tu caja de herramientas) es el conjunto de herramientas y tecnologías con las que trabajas en un proyecto: tu arnés, el cerebro (modelo de IA), los enchufes (MCP), las recetas (skills) y los servicios donde publicas (donde realmente corre tu producto). Cuando alguien te pregunta por tu stack, te está preguntando con qué herramientas está construido tu sistema — un término que escucharás todo el tiempo en programación e IA agéntica.",
+      "coreIdeas": {
+        "title": "Las 10 ideas centrales",
+        "subtitle": "Léelas una vez al principio; cada una se apoya en la anterior. Vuelve a ellas cuando algo no te quede claro.",
+        "items": {
+          "ai-vs-agent": {
+            "title": "La IA responde, el agente HACE",
+            "body": "Una IA de chat te da una respuesta; un agente va más allá — ejecuta pasos, usa herramientas y produce un resultado concreto sin que hagas cada clic. La diferencia no es inteligencia, es cuánto puede actuar. Preguntarle a un amigo qué restaurante elegir es como hablar con una IA; pedirle a tu asistente que llame, reserve la mesa y te mande la confirmación es como trabajar con un agente."
+          },
+          "brain": {
+            "title": "El cerebro (LLM)",
+            "body": "El cerebro (técnicamente: LLM, modelo de lenguaje) es la parte que entiende lo que pides y genera la respuesta. Distintas empresas ofrecen distintos cerebros — Claude, los modelos de OpenAI, entre otros — y cada uno tiene su propio estilo. Tu agente siempre corre sobre un cerebro, aunque rara vez lo veas directamente. Es como elegir un chef para la cena: todos cocinan, pero cada uno tiene su toque."
+          },
+          "harness": {
+            "title": "El arnés",
+            "body": "El arnés es la aplicación donde vive tu agente y desde la que trabajas con él: Claude Code, Codex y programas similares son arneses. El arnés le da al agente manos y ojos sobre tu computadora — leer archivos, escribir código, ejecutar comandos — cosas que el cerebro solo no podría hacer. El mismo caballo necesita un arnés distinto según lo que esté tirando."
+          },
+          "plugs": {
+            "title": "Los enchufes (MCP)",
+            "body": "Los enchufes (técnicamente: MCP) son las conexiones que le dan a tu agente acceso a tus herramientas: tu correo, tu calendario, tu base de datos, una plataforma. Sin un enchufe, el agente solo puede hablar contigo; con uno, puede leer y escribir en esas herramientas. Es como una regleta: el aparato es el mismo, pero cada enchufe le da acceso a un electrodoméstico distinto."
+          },
+          "recipes": {
+            "title": "Las recetas (skills)",
+            "body": "Las recetas (técnicamente: skills) son paquetes de instrucciones que le enseñan a tu agente a hacer bien una tarea específica: redactar un contrato, generar una imagen con cierto estilo, seguir el proceso de tu negocio. Sin una receta, el agente improvisa; con una, sigue un método probado paso a paso. Dos personas cocinan el mismo platillo, pero quien sigue una receta clara obtiene un resultado consistente."
+          },
+          "request": {
+            "title": "Saber pedir (la solicitud)",
+            "body": "La solicitud (técnicamente: prompt) es lo que le escribes a tu agente para decirle qué quieres. Entre mejor pidas — con contexto, el resultado esperado y ejemplos — mejor funciona. Es la habilidad clave para trabajar con cualquier agente: no necesitas saber programar, necesitas saber pedir. Truco: si no sabes qué pedir, dile que te haga preguntas primero. \"Antes de empezar, pregúntame lo que necesites\" convierte al agente en quien te ayuda a construir la solicitud."
+          },
+          "memory": {
+            "title": "La memoria del agente",
+            "body": "Un agente recuerda de dos formas: dentro de una conversación (mientras dura, recuerda todo lo dicho) y entre distintas conversaciones, si la memoria se guarda en un archivo o base de datos que vuelve a leer. Sin memoria guardada, cada conversación nueva empieza de cero. Un mesero recuerda tu pedido durante la cena; reconocerte en tu próxima visita requiere que lo haya anotado en algún lado."
+          },
+          "publishing": {
+            "title": "Publicar en internet",
+            "body": "Publicar (técnicamente: deploy) es poner tu sitio en internet para que cualquiera con el link pueda entrar, en vez de que solo exista en tu computadora. Para eso necesitas el terreno (técnicamente: hosting), donde vive tu sitio una vez publicado, y un dominio, el nombre que la gente usa para encontrarlo. Mientras solo está en tu computadora es como el producto en la bodega; publicarlo es ponerlo en el aparador."
+          },
+          "always-on": {
+            "title": "El agente que responde (Telegram, correo, 24/7)",
+            "body": "Un agente puede responder por Telegram o correo automáticamente, contestando a cualquier hora sin que tú estés presente. Para eso necesita una máquina siempre encendida, esperando mensajes — si la apagas, deja de responder. Es como una recepcionista que nunca duerme; pero para que conteste de madrugada, la oficina tiene que dejar las luces prendidas."
+          },
+          "supervising": {
+            "title": "Supervisar al agente",
+            "body": "El agente propone, tú apruebas. Es la regla de oro para trabajar sin sorpresas: dejas que el agente investigue, redacte o construya el borrador, y antes de que algo salga al mundo real — un correo, un pago, una publicación — tú revisas y das el visto bueno. Un becario nuevo puede escribir el correo al cliente, pero antes de enviarlo, alguien con más experiencia lo revisa."
+          }
+        }
+      }
+    },
     "conceptMap": {
       "title": "El mapa de conceptos",
       "subtitle": "De un departamento a un proceso en vivo, paso por paso.",

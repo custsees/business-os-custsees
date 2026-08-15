@@ -2521,6 +2521,61 @@
     "title": "Guide",
     "subtitle": "What the system's pieces mean and how they connect.",
     "tabsLabel": "Guide sections",
+    "tabs": {
+      "concepts": "Concepts",
+      "glossary": "Glossary"
+    },
+    "glossary": {
+      "title": "Glossary",
+      "subtitle": "Terms, models, tools, and jargon, with their equivalences. Keep it handy for when a name rings a bell but you can't recall what it was.",
+      "stackIntro": "Stack (your toolbox) is the set of tools and technologies you work with on a project: your harness, the brain (AI model), the plugs (MCP), the recipes (skills), and the services where you publish (where your product actually runs). When someone asks about your stack, they're asking which tools your system is built with — a term you'll hear constantly in programming and agentic AI.",
+      "coreIdeas": {
+        "title": "The 10 core ideas",
+        "subtitle": "Read them once at the start; each builds on the previous one. Come back to them whenever something doesn't click.",
+        "items": {
+          "ai-vs-agent": {
+            "title": "AI answers, the agent DOES",
+            "body": "A chat AI gives you an answer; an agent goes further — it runs steps, uses tools, and produces a concrete result without you doing every click. The difference isn't intelligence, it's how much it can act. Asking a friend which restaurant to pick is like talking to an AI; asking your assistant to call, book the table, and send you the confirmation is like working with an agent."
+          },
+          "brain": {
+            "title": "The brain (LLM)",
+            "body": "The brain (technically: LLM, language model) is the part that understands what you ask and generates the answer. Different companies offer different brains — Claude, OpenAI's models, among others — and each has its own style. Your agent always runs on a brain, even if you rarely see it directly. It's like picking a chef for dinner: they all cook, but each has their own touch."
+          },
+          "harness": {
+            "title": "The harness",
+            "body": "The harness is the application where your agent lives and from which you work with it: Claude Code, Codex, and similar programs are harnesses. The harness gives the agent hands and eyes over your computer — reading files, writing code, running commands — things the brain alone couldn't do. The same horse needs a different harness depending on what it's pulling."
+          },
+          "plugs": {
+            "title": "The plugs (MCP)",
+            "body": "The plugs (technically: MCP) are the connections that give your agent access to your tools: your email, your calendar, your database, a platform. Without a plug, the agent can only talk to you; with one, it can read and write in those tools. It's like a power strip: the device is the same, but each plug gives it access to a different appliance."
+          },
+          "recipes": {
+            "title": "The recipes (skills)",
+            "body": "The recipes (technically: skills) are packages of instructions that teach your agent how to do a specific task well: draft a contract, generate an image in a certain style, follow your business's process. Without a recipe, the agent improvises; with one, it follows a proven step-by-step method. Two people cook the same dish, but the one following a clear recipe gets a consistent result."
+          },
+          "request": {
+            "title": "Knowing how to ask (the request)",
+            "body": "The request (technically: prompt) is what you write to your agent to tell it what you want. The better you ask — with context, the expected result, and examples — the better it works. It's the core skill for working with any agent: you don't need to know how to code, you need to know how to ask. Trick: if you don't know what to ask for, tell it to ask you questions first. \"Before starting, ask me whatever you need\" turns the agent into the one who helps you build the request."
+          },
+          "memory": {
+            "title": "The agent's memory",
+            "body": "An agent remembers in two ways: within a conversation (as long as it lasts, it remembers everything said) and across different conversations, if memory is saved to a file or database it reads again. Without saved memory, every new conversation starts from scratch. A waiter remembers your order during dinner; recognizing you next visit requires having written it down somewhere."
+          },
+          "publishing": {
+            "title": "Publishing to the internet",
+            "body": "Publishing (technically: deploy) is putting your website on the internet so anyone with the link can enter, instead of it only existing on your computer. For that you need the ground (technically: hosting), where your site lives once published, and a domain, the name people use to find it. While it's only on your computer it's like the product in the back room; publishing it is putting it in the shop window."
+          },
+          "always-on": {
+            "title": "The agent that responds (Telegram, email, 24/7)",
+            "body": "An agent can respond over Telegram or email automatically, answering at any hour without you being present. To do that it needs a machine that's always on, waiting for messages — if you turn it off, it stops answering. It's like a receptionist who never sleeps; but for her to answer at dawn, the office has to keep the lights on."
+          },
+          "supervising": {
+            "title": "Supervising the agent",
+            "body": "The agent proposes, you approve. It's the golden rule for working without surprises: you let the agent research, draft, or build the draft, and before anything goes out into the real world — an email, a payment, a post — you review and give the go-ahead. A new intern can write the email to the client, but before it goes out, someone more experienced reviews it."
+          }
+        }
+      }
+    },
     "conceptMap": {
       "title": "The concept map",
       "subtitle": "From a department to a live process, step by step.",

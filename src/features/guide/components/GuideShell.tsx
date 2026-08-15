@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { GUIDE_TABS, DEFAULT_GUIDE_TAB, type GuideTabId } from '../types'
 import { ConceptsView } from './ConceptsView'
+import { GlossaryView } from './GlossaryView'
 
 const TAB_SET = new Set<string>(GUIDE_TABS)
 
@@ -61,6 +62,7 @@ export function GuideShell() {
         )}
 
         {tab === 'concepts' && <ConceptsView />}
+        {tab === 'glossary' && <GlossaryView />}
       </div>
     </div>
   )
