@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getUserRole } from '@/lib/auth-utils'
 import { landingRouteFor } from '@/lib/permissions'
 import { getModuleState } from '@/lib/modules'
-import { GuidePage } from '@/features/guide'
+import { GuideShell } from '@/features/guide'
 
 export const metadata = { title: 'Guide' }
 
@@ -18,5 +18,5 @@ export default async function GuideRoute() {
     const role = user ? await getUserRole(user.id) : null
     redirect(role ? landingRouteFor(role) : '/chat')
   }
-  return <GuidePage />
+  return <GuideShell />
 }

@@ -2520,6 +2520,7 @@
   "guide": {
     "title": "Guía",
     "subtitle": "Qué significan las piezas del sistema y cómo se conectan entre sí.",
+    "tabsLabel": "Secciones de la guía",
     "conceptMap": {
       "title": "El mapa de conceptos",
       "subtitle": "De un departamento a un proceso en vivo, paso por paso.",

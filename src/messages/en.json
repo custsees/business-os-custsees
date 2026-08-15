@@ -2520,6 +2520,7 @@
   "guide": {
     "title": "Guide",
     "subtitle": "What the system's pieces mean and how they connect.",
+    "tabsLabel": "Guide sections",
     "conceptMap": {
       "title": "The concept map",
       "subtitle": "From a department to a live process, step by step.",
