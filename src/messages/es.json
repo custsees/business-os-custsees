@@ -12,6 +12,7 @@
   },
   "nav": {
     "chat": "Chat",
+    "missionControl": "Mission Control",
     "deck": "Deck",
     "board": "Board",
     "calendar": "Calendar",
@@ -3301,5 +3302,25 @@
       "body": "We've sent you a confirmation link. Please check your email to complete your registration.",
       "backToLogin": "Back to login"
     }
+  },
+  "missionControl": {
+    "title": "Mission Control",
+    "subtitle": "Todo lo que tienes pendiente hoy, en una sola pantalla.",
+    "fixtureNotice": "Esta página corre sobre un día de trabajo ficticio fijo (11/08/2026) — no la fecha real de hoy.",
+    "sections": {
+      "priorities": "Prioridades principales",
+      "needsResponse": "Necesita respuesta",
+      "schedule": "Agenda de hoy",
+      "waitingOn": "En espera de",
+      "deadlines": "Fechas límite"
+    },
+    "empty": {
+      "priorities": "Nada urgente por ahora.",
+      "needsResponse": "Estás al día — nada necesita respuesta.",
+      "schedule": "Nada en el calendario hoy.",
+      "waitingOn": "Nada bloqueado esperando a alguien más.",
+      "deadlines": "Sin fechas límite abiertas."
+    },
+    "waitingOnPerson": "En espera de {person}"
   }
 }

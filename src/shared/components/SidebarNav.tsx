@@ -20,6 +20,7 @@ import {
   Workflow,
   LifeBuoy,
   ChevronRight,
+  Compass,
   type LucideIcon,
 } from 'lucide-react'
 import { canAccessRoute } from '@/lib/permissions'
@@ -43,9 +44,14 @@ interface NavLink {
 // never told a new person which surfaces run the AI vs. which run the
 // business. Chat stays pinned above every group on its own — it's the
 // AI-first daily entry point (AGENTS.md: "the agent is the operator"), not
-// just another Command item.
+// just another Command item. Mission Control (mission-control epic, PRP 02)
+// joins it here for the same reason: it's a "start your day here" surface,
+// not something you navigate down to.
 // labelKey resolves against the 'nav' message namespace (see src/messages/*.json).
-const PINNED_LINK: NavLink = { href: '/chat', labelKey: 'chat', icon: Bot }
+const PINNED_LINKS: readonly NavLink[] = [
+  { href: '/chat', labelKey: 'chat', icon: Bot },
+  { href: '/mission-control', labelKey: 'missionControl', icon: Compass },
+]
 
 // Command: directing the AI workforce — what's automated, who's equipped to
 // automate it, what it knows.
@@ -125,7 +131,7 @@ export function SidebarNav({ collapsed = false }: SidebarNavProps) {
     )
   }
 
-  const pinnedVisible = isVisible(PINNED_LINK)
+  const pinnedLinks = PINNED_LINKS.filter(isVisible)
   const commandLinks = COMMAND_LINKS.filter(isVisible)
   const measureVisible = isVisible(MEASURE_LINK)
   const operateLinks = OPERATE_LINKS.filter(isVisible)
@@ -167,10 +173,11 @@ export function SidebarNav({ collapsed = false }: SidebarNavProps) {
 
       <div className={collapsed ? 'mx-3 w-10 border-t border-border-subtle' : 'mx-3 border-t border-border-subtle'} />
 
-      {/* Navigation: Chat pinned above three labeled clusters — Command
-          (direct the AI), Measure (watch it), Operate (the business itself). */}
+      {/* Navigation: Chat + Mission Control pinned above three labeled
+          clusters — Command (direct the AI), Measure (watch it), Operate
+          (the business itself). */}
       <div className={collapsed ? 'flex w-full flex-col items-center gap-1 px-2 pt-2 pb-2' : 'px-3 pt-2 pb-2 space-y-1'}>
-        {pinnedVisible && renderLink(PINNED_LINK)}
+        {pinnedLinks.map(renderLink)}
 
         {hasGroupedContent && (
           <div className={collapsed ? 'my-1 w-8 border-t border-border-subtle' : 'mx-1 my-1.5 border-t border-border-subtle'} />

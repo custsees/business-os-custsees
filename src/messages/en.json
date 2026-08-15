@@ -12,6 +12,7 @@
   },
   "nav": {
     "chat": "Chat",
+    "missionControl": "Mission Control",
     "deck": "Deck",
     "board": "Board",
     "calendar": "Calendar",
@@ -3301,5 +3302,25 @@
       "body": "We've sent you a confirmation link. Please check your email to complete your registration.",
       "backToLogin": "Back to login"
     }
+  },
+  "missionControl": {
+    "title": "Mission Control",
+    "subtitle": "Everything on your plate today, in one screen.",
+    "fixtureNotice": "This page runs on a fixed fictional workday (2026-08-11) — not today's real date.",
+    "sections": {
+      "priorities": "Top priorities",
+      "needsResponse": "Needs a response",
+      "schedule": "Today's schedule",
+      "waitingOn": "Waiting on",
+      "deadlines": "Deadlines"
+    },
+    "empty": {
+      "priorities": "Nothing urgent right now.",
+      "needsResponse": "You're caught up — nothing needs a reply.",
+      "schedule": "Nothing on the calendar today.",
+      "waitingOn": "Nothing blocked on someone else.",
+      "deadlines": "No open deadlines."
+    },
+    "waitingOnPerson": "Waiting on {person}"
   }
 }
