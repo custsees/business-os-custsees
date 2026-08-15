@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { GLOSSARY_CORE_IDEAS } from '../data/glossary'
+import { GlossaryTermsCatalog } from './GlossaryTermsCatalog'
 
 /** The Glossary tab (guide-glossary epic, PRP 02): intro + the 10 core
  * ideas as sequential, numbered cards. The searchable term catalog that
@@ -35,6 +36,8 @@ export function GlossaryView() {
       </section>
 
       <p className="text-xs leading-relaxed text-muted">{t('stackIntro')}</p>
+
+      <GlossaryTermsCatalog />
     </div>
   )
 }

@@ -2574,6 +2574,220 @@
             "body": "The agent proposes, you approve. It's the golden rule for working without surprises: you let the agent research, draft, or build the draft, and before anything goes out into the real world — an email, a payment, a post — you review and give the go-ahead. A new intern can write the email to the client, but before it goes out, someone more experienced reviews it."
           }
         }
+      },
+      "termsTitle": "Glossary terms",
+      "footer": "Missing a term? Ask your agent in Chat.",
+      "categories": {
+        "models": "Models and providers",
+        "tools": "Tools",
+        "platforms": "Platforms and infrastructure",
+        "jargon": "General jargon"
+      },
+      "terms": {
+        "llm": {
+          "name": "LLM (the brain)",
+          "body": "An artificial-intelligence model trained to understand and generate text: it's the \"brain\" underneath Claude, ChatGPT, or Gemini. Your agent always runs on one."
+        },
+        "provider": {
+          "name": "Provider",
+          "body": "The company that creates and operates a model. The big ones are Anthropic (Claude), OpenAI (GPT/ChatGPT), and Google (Gemini). A provider is to a model what a car brand is to its engines."
+        },
+        "model": {
+          "name": "Model",
+          "body": "The trained program that gives a brain its ability to understand and generate language. Each brain (Claude, OpenAI's, and others) has different model versions."
+        },
+        "claude": {
+          "name": "Claude",
+          "body": "Anthropic's family of models, also used through a harness like Claude Code. Claude (Anthropic) ≈ ChatGPT (OpenAI) ≈ Gemini (Google): rival assistants, each from a different company."
+        },
+        "gpt-chatgpt": {
+          "name": "GPT / ChatGPT",
+          "body": "OpenAI's models (GPT) and its consumer chat (ChatGPT), where you write and get answers. ChatGPT is to OpenAI what Claude is to Anthropic."
+        },
+        "gemini": {
+          "name": "Gemini",
+          "body": "Google's family of models, sometimes used together with Google's own tools (Drive, API)."
+        },
+        "opus-sonnet": {
+          "name": "Opus / Sonnet",
+          "body": "Claude's variants ranked by power and cost: Opus is the most capable and expensive; Sonnet is the balanced one for everyday work. Choosing Opus vs. Sonnet is like choosing a big engine vs. an efficient one depending on what you're doing."
+        },
+        "other-models": {
+          "name": "Other models (DeepSeek, Llama, Grok, Mistral)",
+          "body": "Models from other companies (DeepSeek, Meta with Llama, xAI with Grok, Mistral). They come up as alternatives; some (DeepSeek) are cited as a powerful, cheap option. They aren't the default choice here."
+        },
+        "ai": {
+          "name": "AI (artificial intelligence)",
+          "body": "The technology that lets a program understand language, generate text or images, and respond in a way similar to how a person would."
+        },
+        "claude-code": {
+          "name": "Claude Code",
+          "body": "The terminal tool (a harness) where Claude builds your project from start to finish — sometimes nicknamed \"the AI that builds.\""
+        },
+        "codex": {
+          "name": "Codex",
+          "body": "OpenAI's coding agent. It can act as an auditor — reviewing the plan and code Claude Code generates, like an outside firm giving an independent opinion — and also works as an alternative to Claude Code."
+        },
+        "terminal": {
+          "name": "Terminal",
+          "body": "The text window where you give the computer direct instructions by typing commands, with no buttons or menus. It's where tools like Claude Code live. Also: console, command line."
+        },
+        "github": {
+          "name": "GitHub",
+          "body": "The cloud platform where your code is stored and shared with Git; its CLI is run from the terminal. GitHub stores your code the way a hosting platform publishes your app."
+        },
+        "mcp": {
+          "name": "MCP (the plugs)",
+          "body": "A standard connector that gives the AI access to external tools: your email, your calendar, your database, a platform. Without a plug, the agent can only talk to you; with one, it can read and write in those tools. They're the agent's \"plugs.\" Also: \"the MCPs.\""
+        },
+        "skills": {
+          "name": "Skills (recipes)",
+          "body": "Packaged \"ways of doing things\" the AI can reuse: you teach it to do something once and it repeats it well every time. Some come ready-made and others you create. They're the agent's \"recipes.\""
+        },
+        "harness-tool": {
+          "name": "Harness",
+          "body": "The environment where the agent lives and works: it remembers things, works in loops, and connects to other apps and servers. If the model is the engine, the harness is the whole car around it. Claude Code and Codex are harnesses."
+        },
+        "web-search": {
+          "name": "Web search",
+          "body": "The tool that lets your agent go search for current information on the internet, instead of answering only with what it already knew."
+        },
+        "image-generator": {
+          "name": "Image generator",
+          "body": "An AI tool that creates images from a text description, instead of someone drawing or photographing them."
+        },
+        "bot": {
+          "name": "Bot",
+          "body": "A program that responds automatically, with simple rules or a brain behind it. An agent is usually a bot with more ability to act."
+        },
+        "web": {
+          "name": "Web / web page",
+          "body": "The site that exists on the internet and is entered from a browser. Responsive is that same web adapting to the screen size (phone or computer); a native app, by contrast, is installed on the phone."
+        },
+        "database": {
+          "name": "Database",
+          "body": "The orderly place where a system's information is stored — customers, sales, messages — so it can be queried and updated later."
+        },
+        "api": {
+          "name": "API",
+          "body": "The door through which two programs talk to each other; it's what the plugs use behind the scenes to connect your agent with your tools. An API is like the waiter carrying orders between you and the kitchen."
+        },
+        "repository": {
+          "name": "Repository",
+          "body": "The place where all of a project's code is stored and version-ordered, so you can see changes over time. Also: \"repo.\""
+        },
+        "deploy": {
+          "name": "Deploy (publish)",
+          "body": "Putting your website or app on the internet so anyone with the link can enter, instead of it only existing on your computer."
+        },
+        "domain": {
+          "name": "Domain",
+          "body": "The name people use to find your website on the internet (for example yourapp.com), like your business's name on a storefront."
+        },
+        "hosting": {
+          "name": "Hosting (the ground)",
+          "body": "Where your website lives once published — the \"ground\" it stands on so anyone can visit it."
+        },
+        "server": {
+          "name": "Server",
+          "body": "A computer, usually on all the time, that serves requests from other computers over the internet. It's what makes a website or agent always available."
+        },
+        "cloud": {
+          "name": "Cloud",
+          "body": "Where information and programs live when they aren't stored on your computer, but on servers reachable over the internet."
+        },
+        "url": {
+          "name": "URL",
+          "body": "The full address of a page on the internet, the one you see in the browser's bar."
+        },
+        "link": {
+          "name": "Link",
+          "body": "The address that, when clicked, takes you straight to a specific page, file, or resource on the internet."
+        },
+        "browser": {
+          "name": "Browser",
+          "body": "The program you use to enter web pages, like Chrome or Safari."
+        },
+        "desktop-app": {
+          "name": "Desktop app",
+          "body": "A program that installs and runs directly on your computer, unlike a page you open in the browser."
+        },
+        "folder-directory": {
+          "name": "Folder / directory",
+          "body": "The place inside a computer where related files are grouped, like a physical folder holding papers on the same topic."
+        },
+        "backup": {
+          "name": "Backup",
+          "body": "A safety copy of your information, kept separately, so you can recover it if something is lost or breaks."
+        },
+        "web-form": {
+          "name": "Web form",
+          "body": "The part of a page where you enter data — name, email, a message — to send it to whoever runs that site."
+        },
+        "dashboard-panel": {
+          "name": "Dashboard / panel",
+          "body": "The screen where you see a system's status at a glance — numbers, charts, lists — instead of having to look up each piece of data separately."
+        },
+        "prompt": {
+          "name": "Prompt (the request)",
+          "body": "The message or instruction you give the AI to tell it what you need. The clearer and more complete the request, the better the result."
+        },
+        "context-window": {
+          "name": "Context (window)",
+          "body": "Everything the AI \"has in mind\" at a given moment: your messages, the files it read, the instructions. The context window is its limit: past a certain point, the oldest starts to be lost."
+        },
+        "tokens": {
+          "name": "Usage balance (tokens)",
+          "body": "The unit in which the AI measures text (chunks of words); it's the brain's consumption each time you ask it something. Every request and every answer spend part of that balance."
+        },
+        "memory": {
+          "name": "Memory",
+          "body": "What an agent keeps from one conversation to the next — your preferences, prior data — so you don't have to repeat it each time."
+        },
+        "hallucination": {
+          "name": "Hallucination",
+          "body": "When the AI makes up something that sounds convincing but is false. That's why it gets audited, verified, and double-checked."
+        },
+        "iteration": {
+          "name": "Iteration",
+          "body": "Repeating a piece of work with small adjustments each round, reviewing the result and correcting, until you reach what you want."
+        },
+        "agent": {
+          "name": "Agent",
+          "body": "A program that, besides understanding what you ask, runs steps and uses tools to produce a result, without you doing each action by hand."
+        },
+        "automation-workflow": {
+          "name": "Automation / workflow",
+          "body": "A chain of steps that triggers itself (for example: a lead arrives via a form → the AI classifies it → an email and a message go out). Built with tools made for exactly that."
+        },
+        "interview-technique": {
+          "name": "The interview technique",
+          "body": "Asking your agent to ask you questions before starting a task, when you yourself aren't clear on what to ask for. The agent builds the request with you, instead of you having to arrive with everything figured out."
+        },
+        "chat": {
+          "name": "Chat",
+          "body": "The back-and-forth conversation, in text, between you and your agent or an AI."
+        },
+        "session": {
+          "name": "Session",
+          "body": "The period in which you're connected and working with a tool or agent, from when you enter until you leave."
+        },
+        "streaming": {
+          "name": "Streaming / live",
+          "body": "When an agent's answer or a broadcast appears in real time, bit by bit, instead of waiting for it all to finish at once."
+        },
+        "template": {
+          "name": "Template",
+          "body": "A document or design already built with the structure ready, so you only fill in your own data instead of starting from scratch."
+        },
+        "free-account": {
+          "name": "Free account",
+          "body": "The level of access to a service that requires no payment, usually with lower usage limits than the paid tiers."
+        },
+        "subscription": {
+          "name": "Subscription",
+          "body": "Continuous access to a service while it stays active, in contrast with a one-time purchase."
+        }
       }
     },
     "conceptMap": {
