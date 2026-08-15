@@ -2347,8 +2347,6 @@
         "directAccessHint": "Acceso extra configurado directamente en este agente, separado de sus skills.",
         "fieldConnectedActions": "Acciones conectadas",
         "fieldConnectedActionsHint": "Las acciones son permisos explícitos. Las acciones inactivas no se pueden equipar.",
-        "fieldConnections": "Conexiones",
-        "connectionsHint": "Apps de terceros (Gmail, Notion, ...) que este agente puede usar — un permiso explícito, nunca heredado de un alcance de tools sin restricción.",
       "fieldBlueprints": "Construido a partir de (blueprints)",
       "fieldDelegation": "Puede delegar a",
       "fieldVisibleToRoles": "Visible para",
@@ -2371,8 +2369,6 @@
         "noDirectTools": "No hay capacidades extra directas",
         "noSkillsGranted": "No hay skills seleccionadas",
         "noConnectedActionsGranted": "No hay acciones conectadas asignadas",
-        "noConnectionsGranted": "No hay conexiones de apps asignadas",
-        "manageConnections": "Gestionar en Capacidades → MCP",
       "noBlueprintsGranted": "No declarado — la cobertura en /autonomia sigue siendo una sugerencia",
       "noDelegation": "No delega a otros agentes",
       "fieldModelNotInCatalog": "{id} (no está en el catálogo)",
@@ -2422,7 +2418,8 @@
         "saveAction": "Guardar equipo",
         "toastSaved": "Equipo guardado",
         "createdButEquipmentFailed": "Agente creado, pero su equipo no se pudo guardar — abre su vista de detalle e inténtalo de nuevo.",
-        "noConnectionsConfigured": "Todavía no hay conexiones MCP configuradas — conecta una primero en Capabilities → MCP."
+        "noConnectionsConfigured": "Todavía no hay conexiones MCP configuradas — conecta una primero en Capabilities → MCP.",
+        "noneGranted": "No hay conexiones asignadas"
       }
     },
     "canvasShortcuts": {

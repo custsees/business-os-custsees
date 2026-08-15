@@ -2347,8 +2347,6 @@
         "directAccessHint": "Extra access set directly on this agent, separate from its skills.",
         "fieldConnectedActions": "Connected Actions",
         "fieldConnectedActionsHint": "Actions are explicit grants. Inactive actions cannot be equipped.",
-        "fieldConnections": "Connections",
-        "connectionsHint": "Third-party apps (Gmail, Notion, ...) this agent may use — an explicit grant, never inherited from an unrestricted tool scope.",
       "fieldBlueprints": "Built from (blueprints)",
       "fieldDelegation": "Can delegate to",
       "fieldVisibleToRoles": "Visible to",
@@ -2371,8 +2369,6 @@
         "noDirectTools": "No extra direct capabilities",
         "noSkillsGranted": "No skills selected",
         "noConnectedActionsGranted": "No connected actions granted",
-        "noConnectionsGranted": "No app connections granted",
-        "manageConnections": "Manage in Capabilities → MCP",
       "noBlueprintsGranted": "Not declared — coverage on /autonomia stays a suggestion",
       "noDelegation": "Does not delegate to other agents",
       "fieldModelNotInCatalog": "{id} (not in the catalog)",
@@ -2422,7 +2418,8 @@
         "saveAction": "Save equipment",
         "toastSaved": "Equipment saved",
         "createdButEquipmentFailed": "Agent created, but its equipment wasn't saved — open its detail view and try again.",
-        "noConnectionsConfigured": "No MCP connections are configured yet — connect one in Capabilities → MCP first."
+        "noConnectionsConfigured": "No MCP connections are configured yet — connect one in Capabilities → MCP first.",
+        "noneGranted": "No connections granted"
       }
     },
     "canvasShortcuts": {

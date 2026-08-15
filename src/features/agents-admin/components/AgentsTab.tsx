@@ -216,6 +216,8 @@ export function AgentsTab() {
           onUpdate={updateAgent}
           onDisable={disableAgent}
           onDelete={discardDraft}
+          onFetchEquipment={fetchAgentEquipment}
+          onSaveEquipment={saveAgentEquipment}
         />
       )}
 
