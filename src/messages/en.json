@@ -2228,6 +2228,13 @@
       "acrylic": "Acrylic",
       "chartreuse": "Chartreuse"
     },
+    "missionControlSkin": {
+      "title": "Mission Control style",
+      "subtitle": "Choose how your daily dashboard looks and feels.",
+      "paper": "Paper",
+      "widgets": "Widgets",
+      "hud": "HUD"
+    },
     "language": {
       "title": "Language",
       "subtitle": "Language for the app and your agent"

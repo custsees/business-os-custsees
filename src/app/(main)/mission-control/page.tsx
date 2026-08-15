@@ -19,16 +19,18 @@ export const metadata = { title: 'Mission Control' }
 // from a Server Component; the default already SSRs while still splitting
 // each skin into its own chunk.
 const HudShell = dynamic(() => import('@/features/mission-control/skins/hud').then((m) => m.MissionControlShell))
+const PaperShell = dynamic(() => import('@/features/mission-control/skins/paper').then((m) => m.MissionControlShell))
 
 /**
  * Only skins with a built tree get an entry here. A cookie naming a skin
  * that's declared in the registry but not built yet (or an unrecognized
  * value, already normalized by `resolveMissionControlSkin`) falls back to
  * `DEFAULT_MISSION_CONTROL_SKIN` below — extend this map, not the fallback,
- * when a new skin's tree lands (PRP 02: `paper`, PRP 03: `widgets`).
+ * when a new skin's tree lands (PRP 03: `widgets`).
  */
 const SKIN_SHELLS: Partial<Record<MissionControlSkinId, typeof HudShell>> = {
   hud: HudShell,
+  paper: PaperShell,
 }
 
 export default async function MissionControlPage() {
@@ -49,7 +51,7 @@ export default async function MissionControlPage() {
   return (
     <>
       <SkinAttribute skin={renderedSkin} />
-      <Shell />
+      <Shell skin={renderedSkin} />
     </>
   )
 }

@@ -12,11 +12,15 @@ import { SourceFilterChips } from './SourceFilterChips'
 import { RefreshResetControls } from './RefreshResetControls'
 import { useMissionControlStore } from '../../stores/mission-control-store'
 import { useSourceFilter } from '../../hooks/useSourceFilter'
+import type { MissionControlSkinId } from '../registry'
 
 /** `/mission-control`'s top-level shell (mission-control epic, PRP 02-03).
  * PRP 04 appends the real in-progress board tasks section after the board
- * below. */
-export function MissionControlShell() {
+ * below, and restyles this skin — the `skin` prop is accepted now (every
+ * `SKIN_SHELLS` entry in `page.tsx` must share one prop signature) but
+ * unused for rendering until then; it only stamps `data-skin` on the root
+ * for now (mission-control-skins epic, PRP 02). */
+export function MissionControlShell({ skin }: { skin: MissionControlSkinId }) {
   const t = useTranslations('missionControl')
   const tasks = useMissionControlStore((s) => s.tasks)
   const hasHydrated = useMissionControlStore((s) => s.hasHydrated)
@@ -36,7 +40,7 @@ export function MissionControlShell() {
   const selectedTask = workingTasks.find((task) => task.id === selectedTaskId) ?? null
 
   return (
-    <div className="h-full overflow-y-auto scrollbar-thin scrollbar-thumb-border/80 scrollbar-track-transparent">
+    <div data-skin={skin} className="h-full overflow-y-auto scrollbar-thin scrollbar-thumb-border/80 scrollbar-track-transparent">
       <div className="mx-auto max-w-6xl px-4 py-6 md:px-6 md:py-8">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div>
