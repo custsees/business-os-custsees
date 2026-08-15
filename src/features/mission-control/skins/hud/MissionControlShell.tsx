@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
-import { Plus } from 'lucide-react'
+import { Plus, Palette } from 'lucide-react'
 import { DayAtAGlance } from './DayAtAGlance'
 import { TaskBoard } from './TaskBoard'
 import { RealBoardTasks } from './RealBoardTasks'
@@ -39,6 +39,7 @@ import './skin.css'
  */
 export function MissionControlShell({ skin }: { skin: MissionControlSkinId }) {
   const t = useTranslations('missionControl')
+  const tSkin = useTranslations('settings.missionControlSkin')
   const locale = useLocale()
   const tasks = useMissionControlStore((s) => s.tasks)
   const hasHydrated = useMissionControlStore((s) => s.hasHydrated)
@@ -81,6 +82,13 @@ export function MissionControlShell({ skin }: { skin: MissionControlSkinId }) {
               <p className="mc-subline">{t('fixtureNotice')}</p>
             </div>
             <div className="mc-clock">
+              <div className="mc-skin-corner">
+                <span className="mc-skin-hint" tabIndex={0} aria-label={tSkin('subtitle')}>
+                  <Palette aria-hidden="true" />
+                  <span className="mc-skin-tooltip" role="tooltip">{tSkin('subtitle')}</span>
+                </span>
+                <SkinSwitch skin={skin} />
+              </div>
               <div className="mc-clock-time mc-num">
                 {now ? now.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' }) : '—:—'}
               </div>
@@ -96,10 +104,6 @@ export function MissionControlShell({ skin }: { skin: MissionControlSkinId }) {
             <span className="mc-stat-chip" style={{ '--mc-chip-rgb': 'var(--mc-calendar-rgb)' } as CSSProperties}><span className="mc-dot" /><b>{schedule}</b> {t('sections.schedule').toLowerCase()}</span>
             <span className="mc-stat-chip" style={{ '--mc-chip-rgb': 'var(--mc-warning-rgb)' } as CSSProperties}><span className="mc-dot" /><b>{blocked}</b> {t('sections.waitingOn').toLowerCase()}</span>
             <span className="mc-stat-chip" style={{ '--mc-chip-rgb': 'var(--gold-rgb)' } as CSSProperties}><span className="mc-dot" /><b>{deadlines}</b> {t('sections.deadlines').toLowerCase()}</span>
-          </div>
-
-          <div className="mc-hero-actions">
-            <SkinSwitch skin={skin} />
           </div>
 
           <RefreshResetControls />

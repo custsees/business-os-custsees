@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
-import { Plus } from 'lucide-react'
+import { Plus, Palette } from 'lucide-react'
 import { DayAtAGlance } from './DayAtAGlance'
 import { TaskBoard } from './TaskBoard'
 import { RealBoardTasks } from './RealBoardTasks'
@@ -32,6 +32,7 @@ import './skin.css'
  */
 export function MissionControlShell({ skin }: { skin: MissionControlSkinId }) {
   const t = useTranslations('missionControl')
+  const tSkin = useTranslations('settings.missionControlSkin')
   const locale = useLocale()
   const tasks = useMissionControlStore((s) => s.tasks)
   const hasHydrated = useMissionControlStore((s) => s.hasHydrated)
@@ -66,6 +67,13 @@ export function MissionControlShell({ skin }: { skin: MissionControlSkinId }) {
             <p className="mc-standfirst">{t('fixtureNotice')}</p>
           </div>
           <div className="mc-stamp">
+            <div className="mc-skin-corner">
+              <span className="mc-skin-hint" tabIndex={0} aria-label={tSkin('subtitle')}>
+                <Palette aria-hidden="true" />
+                <span className="mc-skin-tooltip" role="tooltip">{tSkin('subtitle')}</span>
+              </span>
+              <SkinSwitch skin={skin} />
+            </div>
             <div className="mc-stamp-time mc-num">
               {now ? now.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' }) : '—:—'}
             </div>
@@ -79,7 +87,6 @@ export function MissionControlShell({ skin }: { skin: MissionControlSkinId }) {
 
         <div className="mc-head-tools mc-settle" style={{ '--mc-d': '120ms' } as CSSProperties}>
           <RefreshResetControls />
-          <SkinSwitch skin={skin} />
         </div>
 
         <DayAtAGlance tasks={workingTasks} source={source} />

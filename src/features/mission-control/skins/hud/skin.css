@@ -126,9 +126,31 @@
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 [data-mc-skin='hud'] .mc-subline { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
-[data-mc-skin='hud'] .mc-clock { text-align: right; }
-[data-mc-skin='hud'] .mc-clock-time { font-family: var(--font-mono); font-size: 22px; font-weight: 600; letter-spacing: 0.02em; }
+[data-mc-skin='hud'] .mc-clock { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+[data-mc-skin='hud'] .mc-clock-time { font-family: var(--font-mono); font-size: 22px; font-weight: 600; letter-spacing: 0.02em; margin-top: 8px; }
 [data-mc-skin='hud'] .mc-clock-date { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+
+/* ===== on-page skin switcher — pinned top-right, above the clock ============ */
+[data-mc-skin='hud'] .mc-skin-corner { display: flex; align-items: center; gap: 7px; }
+[data-mc-skin='hud'] .mc-skin-hint {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 9px; color: var(--muted); cursor: default;
+  background: var(--card); border: 1px solid var(--border);
+}
+[data-mc-skin='hud'] .mc-skin-hint svg { width: 13px; height: 13px; }
+[data-mc-skin='hud'] .mc-skin-tooltip {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 10;
+  width: max-content; max-width: 200px; padding: 7px 10px; border-radius: 10px;
+  background: var(--card); color: var(--foreground); font-size: 11px; line-height: 1.35; font-weight: 500;
+  text-align: left; border: 1px solid var(--border); box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.4);
+  opacity: 0; visibility: hidden; transform: translateY(-3px);
+  transition: opacity 0.15s var(--mc-ease), transform 0.15s var(--mc-ease), visibility 0.15s;
+  pointer-events: none;
+}
+[data-mc-skin='hud'] .mc-skin-hint:hover .mc-skin-tooltip,
+[data-mc-skin='hud'] .mc-skin-hint:focus-visible .mc-skin-tooltip {
+  opacity: 1; visibility: visible; transform: translateY(0);
+}
 
 [data-mc-skin='hud'] .mc-hero-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 [data-mc-skin='hud'] .mc-stat-chip {
@@ -272,6 +294,7 @@
 [data-mc-skin='hud'] .mc-row:focus-visible,
 [data-mc-skin='hud'] .mc-hud-btn:focus-visible,
 [data-mc-skin='hud'] .mc-skin-switch-btn:focus-visible,
+[data-mc-skin='hud'] .mc-skin-hint:focus-visible,
 [data-mc-skin='hud'] .mc-link-row:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
