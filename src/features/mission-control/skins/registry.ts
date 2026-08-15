@@ -13,9 +13,12 @@ export type MissionControlSkinId = 'paper' | 'widgets' | 'hud'
 
 export const MISSION_CONTROL_SKINS: readonly MissionControlSkinId[] = ['paper', 'widgets', 'hud']
 
-/** Stays 'hud' until PRP 04 flips it to 'paper' (epic decision 3) — deliberately
- * last, so every PRP before that leaves the page looking like it does today. */
-export const DEFAULT_MISSION_CONTROL_SKIN: MissionControlSkinId = 'hud'
+/** 'paper' per epic decision 3 — the only one of the three that answers the
+ * original brief's art direction, and the most distinctive. Flipped here in
+ * PRP 04, deliberately last, so every earlier PRP left the page looking
+ * like it did before this epic (see PRP 04's own hazard 10: this is the
+ * one user-visible behavior change in this PRP, not a footnote). */
+export const DEFAULT_MISSION_CONTROL_SKIN: MissionControlSkinId = 'paper'
 
 export const MC_SKIN_COOKIE = 'business-os-mc-skin'
 

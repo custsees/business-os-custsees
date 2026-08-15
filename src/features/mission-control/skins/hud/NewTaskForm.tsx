@@ -43,42 +43,23 @@ export function NewTaskForm({
   }
 
   return (
-    <Modal open={open} onClose={handleClose} title={t('title')}>
+    <Modal open={open} onClose={handleClose} title={t('title')} backdropClassName="mc-modal-backdrop" panelClassName="mc-modal-panel">
       <form onSubmit={handleSubmit} className="space-y-3">
         <div>
-          <label htmlFor="mc-new-title" className="text-[11px] text-muted">{t('titleLabel')}</label>
-          <input
-            id="mc-new-title"
-            type="text"
-            required
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className="mt-0.5 w-full rounded-lg border border-border-subtle bg-card px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-border-accent"
-          />
+          <label htmlFor="mc-h-new-title" className="mc-field-label">{t('titleLabel')}</label>
+          <input id="mc-h-new-title" type="text" required value={title} onChange={(e) => setTitle(e.target.value)} className="mc-field" />
         </div>
         <div>
-          <label htmlFor="mc-new-description" className="text-[11px] text-muted">{t('descriptionLabel')}</label>
-          <textarea
-            id="mc-new-description"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            rows={3}
-            className="mt-0.5 w-full rounded-lg border border-border-subtle bg-card px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-border-accent"
-          />
+          <label htmlFor="mc-h-new-description" className="mc-field-label">{t('descriptionLabel')}</label>
+          <textarea id="mc-h-new-description" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} className="mc-field" />
         </div>
         <div>
-          <label htmlFor="mc-new-due" className="text-[11px] text-muted">{t('dueLabel')}</label>
-          <input
-            id="mc-new-due"
-            type="datetime-local"
-            value={dueAt}
-            onChange={(e) => setDueAt(e.target.value)}
-            className="mt-0.5 w-full rounded-lg border border-border-subtle bg-card px-2.5 py-1.5 text-xs text-foreground outline-none focus:border-border-accent"
-          />
+          <label htmlFor="mc-h-new-due" className="mc-field-label">{t('dueLabel')}</label>
+          <input id="mc-h-new-due" type="datetime-local" value={dueAt} onChange={(e) => setDueAt(e.target.value)} className="mc-field" />
         </div>
         <div className="flex items-center justify-end gap-2 pt-1">
-          <button type="button" onClick={handleClose} className="nav-item text-xs">{t('cancel')}</button>
-          <button type="submit" className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary-hover">
+          <button type="button" onClick={handleClose} className="mc-hud-btn">{t('cancel')}</button>
+          <button type="submit" className="mc-hud-btn" style={{ background: 'var(--primary)', color: '#fff', borderColor: 'transparent' }}>
             {t('submit')}
           </button>
         </div>

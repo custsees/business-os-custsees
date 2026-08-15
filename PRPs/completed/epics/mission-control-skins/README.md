@@ -1,9 +1,54 @@
 # EPIC: Mission Control Skins (`mission-control-skins`)
 
-> **Status:** Not started. Scoped 2026-08-15 from three owner-approved design
-> concepts, with all four open decisions confirmed via AskUserQuestion (see
-> Fixed decisions). Follows the `mission-control` epic, which shipped the page
-> itself and the app-wide palette axis.
+> **Status: done.** Scoped and shipped 2026-08-15, all 4 PRPs, each
+> independently merged to `main` (PRs #120–#123). Follows the
+> `mission-control` epic, which shipped the page itself and the app-wide
+> palette axis.
+>
+> All three skins are live and switchable; the default is `paper`. The three
+> shared-core suites (`merge.test.ts`, `selectors.test.ts`,
+> `board-handoff.test.ts`) pass **unchanged** through all four PRPs — the
+> boundary hazard 1 named held. `momentum.test.ts` (PRP 03, 6 tests) is new,
+> covering the epic's one real data derivation.
+>
+> **A finding beyond the epic's own written scope, caught during PRP 04's
+> accessibility pass:** the two colors this README had flagged for a
+> contrast check ("Paper's chartreuse-on-cream and Widgets' yellow-on-glass")
+> turned out to be an undercount — computing WCAG relative luminance by hand
+> for every accent-colored *text* usage (not border/background/dot/icon
+> usages, which are held to a looser 3:1 non-text threshold) found **real,
+> quantified failures** in small colored text across all three skins: Paper's
+> `.mc-task-src`/`.mc-task-wait`/`.mc-warn-text` (chartreuse ~1.7:1, butter
+> ~1.3:1, coral ~3.1:1 — all under the 4.5:1 minimum), Widgets'
+> `.mc-lane-title`/`.mc-w-count`/`.mc-eyebrow`/`.mc-warn` (Apple's own system
+> blue/orange measure ~3.6:1/~2:1 as small text, calibrated for icon fills
+> and large text, not this), and HUD's `.mc-lane-head h4`/`.mc-count-badge`/
+> `.mc-src-pill`/`.mc-warn-line` (the app's own `--warning` amber measures
+> ~1.9:1 here). Fixed by a consistent rule applied everywhere: an accent
+> color that fails as small text moves to the skin's neutral ink/foreground,
+> keeping the color signal on the border/dot/edge/background tint that
+> already carried it — and for the few spots that are genuinely about
+> severity (warning/error copy), a properly-darkened, WCAG-checked "ink"
+> variant of that same hue (`--mc-error-ink`, `--mc-warning-ink`,
+> `--mc-orange-ink`, `--mc-blue-ink`), never the app's own semantic
+> `--warning`/`--error` tokens touched directly. **One genuine edge case
+> left as a documented, out-of-scope finding rather than "fixed":** HUD's
+> `.mc-eyebrow` deliberately reads the app's own `--primary` token (the
+> whole point of that skin per its own design), and the `chartreuse` app
+> palette's `--primary` (#5f8a00) measures ~3.7:1 as small text — below
+> 4.5:1. Reworking the `chartreuse` palette's own primary color is an
+> app-wide change well outside this epic's remit (it would affect every
+> `text-primary` usage across the app under that palette, not just Mission
+> Control), so it's recorded here rather than silently patched around.
+>
+> **What a live session could not verify** — the standing gap every UI epic
+> in this repo has recorded, unchanged by this one: the full browser
+> click-through. Three skins × two themes × two locales × desktop and 390px
+> is twelve renderings nobody in this session looked at; the contrast fixes
+> above were verified by computing WCAG luminance ratios by hand against the
+> literal color values in each `skin.css`, not by looking at rendered
+> pixels. The owner should do a real pass before trusting this fully,
+> exactly as PRP 04 itself says.
 
 ## Goal
 

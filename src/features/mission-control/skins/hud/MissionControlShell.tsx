@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { useTranslations } from 'next-intl'
+import { useEffect, useState, type CSSProperties } from 'react'
+import { useTranslations, useLocale } from 'next-intl'
 import { Plus } from 'lucide-react'
 import { DayAtAGlance } from './DayAtAGlance'
 import { TaskBoard } from './TaskBoard'
@@ -10,18 +10,36 @@ import { TaskDetailPanel } from './TaskDetailPanel'
 import { NewTaskForm } from './NewTaskForm'
 import { SourceFilterChips } from './SourceFilterChips'
 import { RefreshResetControls } from './RefreshResetControls'
+import { SkinSwitch } from './SkinSwitch'
 import { useMissionControlStore } from '../../stores/mission-control-store'
 import { useSourceFilter } from '../../hooks/useSourceFilter'
 import type { MissionControlSkinId } from '../registry'
+import {
+  topPriorities,
+  needsResponse,
+  todaysSchedule,
+  waitingOn,
+  upcomingDeadlines,
+} from '../../lib/selectors'
+import { FIXTURE_SLACK_MESSAGES, FIXTURE_GMAIL_MESSAGES, FIXTURE_CALENDAR_EVENTS } from '../../data'
 
-/** `/mission-control`'s top-level shell (mission-control epic, PRP 02-03).
- * PRP 04 appends the real in-progress board tasks section after the board
- * below, and restyles this skin — the `skin` prop is accepted now (every
- * `SKIN_SHELLS` entry in `page.tsx` must share one prop signature) but
- * unused for rendering until then; it only stamps `data-skin` on the root
- * for now (mission-control-skins epic, PRP 02). */
+import './skin.css'
+
+/**
+ * HUD skin's shell (mission-control-skins epic, PRP 04) — the pure
+ * command-centre read, closest to the app's own existing visual language
+ * (see `skin.css`'s header comment for the `.cc-*` lineage). Same data
+ * path, same store, same selectors as every other skin; only the hero,
+ * materials, and glow accents are unique here.
+ *
+ * The live clock starts `null` and fills in inside a mount effect, same
+ * reasoning as the other two skins — the server has no reliable "now" for
+ * a client's local clock, so a real value during SSR risks a hydration
+ * mismatch.
+ */
 export function MissionControlShell({ skin }: { skin: MissionControlSkinId }) {
   const t = useTranslations('missionControl')
+  const locale = useLocale()
   const tasks = useMissionControlStore((s) => s.tasks)
   const hasHydrated = useMissionControlStore((s) => s.hasHydrated)
   const addTask = useMissionControlStore((s) => s.addTask)
@@ -30,53 +48,76 @@ export function MissionControlShell({ skin }: { skin: MissionControlSkinId }) {
 
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null)
   const [newTaskOpen, setNewTaskOpen] = useState(false)
+  const [now, setNow] = useState<Date | null>(null)
 
-  // Server and the FIRST client render both show the deterministic fixture
-  // seed (see mission-control-store.ts's hasHydrated comment) — only after
-  // that do we know whether localStorage held something different, so the
-  // board waits for hasHydrated rather than risking a flash of stale data.
+  useEffect(() => {
+    setNow(new Date())
+    const id = setInterval(() => setNow(new Date()), 30_000)
+    return () => clearInterval(id)
+  }, [])
+
   const workingTasks = hasHydrated ? tasks : []
   const filteredTasks = source ? workingTasks.filter((task) => task.source === source) : workingTasks
   const selectedTask = workingTasks.find((task) => task.id === selectedTaskId) ?? null
 
+  const priorities = topPriorities(workingTasks).length
+  const responses = needsResponse(FIXTURE_SLACK_MESSAGES, FIXTURE_GMAIL_MESSAGES).length
+  const schedule = todaysSchedule(FIXTURE_CALENDAR_EVENTS).length
+  const blocked = waitingOn(workingTasks).length
+  const deadlines = upcomingDeadlines(workingTasks).length
+
   return (
-    <div data-skin={skin} className="h-full overflow-y-auto scrollbar-thin scrollbar-thumb-border/80 scrollbar-track-transparent">
-      <div className="mx-auto max-w-6xl px-4 py-6 md:px-6 md:py-8">
-        <header className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-lg font-semibold tracking-[-0.01em] text-foreground">{t('title')}</h1>
-            <p className="mt-1 text-sm text-muted">{t('subtitle')}</p>
-            <p className="mt-1 text-[11px] text-muted/70">{t('fixtureNotice')}</p>
+    <div className="mc-scene h-full overflow-y-auto scrollbar-thin scrollbar-thumb-border/80 scrollbar-track-transparent">
+      <div className="mc-wrap">
+        <div className="mc-hero mc-in" style={{ '--mc-d': '0ms' } as CSSProperties}>
+          <div className="mc-sweep" aria-hidden="true" />
+          <div className="mc-hero-top">
+            <div>
+              <div className="mc-eyebrow" style={{ textTransform: 'uppercase' }}>
+                <span className="mc-live-dot" aria-hidden="true" />
+                {t('title')}
+              </div>
+              <h1 className="mc-greeting">{t('subtitle')}</h1>
+              <p className="mc-subline">{t('fixtureNotice')}</p>
+            </div>
+            <div className="mc-clock">
+              <div className="mc-clock-time mc-num">
+                {now ? now.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' }) : '—:—'}
+              </div>
+              <div className="mc-clock-date">
+                {now ? now.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' }) : ''}
+              </div>
+            </div>
           </div>
+
+          <div className="mc-hero-stats">
+            <span className="mc-stat-chip" style={{ '--mc-chip-rgb': 'var(--mc-error-rgb)' } as CSSProperties}><span className="mc-dot" /><b>{priorities}</b> {t('sections.priorities').toLowerCase()}</span>
+            <span className="mc-stat-chip" style={{ '--mc-chip-rgb': 'var(--primary-rgb)' } as CSSProperties}><span className="mc-dot" /><b>{responses}</b> {t('sections.needsResponse').toLowerCase()}</span>
+            <span className="mc-stat-chip" style={{ '--mc-chip-rgb': 'var(--mc-calendar-rgb)' } as CSSProperties}><span className="mc-dot" /><b>{schedule}</b> {t('sections.schedule').toLowerCase()}</span>
+            <span className="mc-stat-chip" style={{ '--mc-chip-rgb': 'var(--mc-warning-rgb)' } as CSSProperties}><span className="mc-dot" /><b>{blocked}</b> {t('sections.waitingOn').toLowerCase()}</span>
+            <span className="mc-stat-chip" style={{ '--mc-chip-rgb': 'var(--gold-rgb)' } as CSSProperties}><span className="mc-dot" /><b>{deadlines}</b> {t('sections.deadlines').toLowerCase()}</span>
+          </div>
+
+          <div className="mc-hero-actions">
+            <SkinSwitch skin={skin} />
+          </div>
+
           <RefreshResetControls />
-        </header>
-
-        <div className="mt-6">
-          <DayAtAGlance tasks={workingTasks} source={source} />
         </div>
 
-        <div className="mt-8">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-foreground">{t('board.title')}</h2>
-            <button
-              type="button"
-              onClick={() => setNewTaskOpen(true)}
-              className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:bg-primary-hover"
-            >
-              <Plus className="size-3.5" /> {t('new.button')}
-            </button>
-          </div>
-          <div className="mt-2">
-            <SourceFilterChips />
-          </div>
-          <div className="mt-3">
-            <TaskBoard tasks={filteredTasks} onSelectTask={setSelectedTaskId} />
-          </div>
+        <DayAtAGlance tasks={workingTasks} source={source} />
+
+        <div className="mc-section-head mc-in" style={{ '--mc-d': '300ms' } as CSSProperties}>
+          <div className="mc-section-title"><h2>{t('board.title')}</h2></div>
+          <button type="button" onClick={() => setNewTaskOpen(true)} className="mc-hud-btn" style={{ background: 'var(--primary)', color: '#fff', borderColor: 'transparent' }}>
+            <Plus className="size-3.5" /> {t('new.button')}
+          </button>
         </div>
 
-        <div className="mt-8">
-          <RealBoardTasks />
-        </div>
+        <SourceFilterChips />
+        <TaskBoard tasks={filteredTasks} onSelectTask={setSelectedTaskId} />
+
+        <RealBoardTasks />
       </div>
 
       <TaskDetailPanel task={selectedTask} onClose={() => setSelectedTaskId(null)} onStatusChange={updateStatus} />

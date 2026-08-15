@@ -43,6 +43,14 @@
   --mc-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 28px rgba(0, 0, 0, 0.06);
   --mc-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --mc-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+  /* Text-safe "ink" variants — Apple's system blue/orange are calibrated
+     for icon fills and large text, not small 10-12px labels on a
+     near-white surface; both measure well under WCAG AA's 4.5:1 as text
+     here (blue ~3.6:1, orange ~2:1), verified by hand via the WCAG
+     relative-luminance formula. Darkened to clear ~5.5-5.9:1. */
+  --mc-blue-ink: 0, 90, 196;
+  --mc-orange-ink: 153, 84, 0;
 }
 
 .dark[data-mc-skin='widgets'] {
@@ -62,6 +70,11 @@
   --mc-indigo: 94, 92, 230;
   --mc-teal: 100, 210, 255;
   --mc-neutral: 142, 142, 147;
+
+  /* Dark mode's blue/orange are already bright enough against near-black
+     to read fine as text — no need to darken further here. */
+  --mc-blue-ink: 10, 132, 255;
+  --mc-orange-ink: 255, 159, 10;
 }
 
 /* ===== scene / ambient backdrop ============================================ */
@@ -103,7 +116,7 @@
 /* ===== header =============================================================== */
 [data-mc-skin='widgets'] .mc-eyebrow {
   font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
-  color: rgb(var(--mc-blue)); opacity: 0.9; display: flex; align-items: center; gap: 8px;
+  color: rgb(var(--mc-blue-ink)); opacity: 0.9; display: flex; align-items: center; gap: 8px;
 }
 [data-mc-skin='widgets'] .mc-live-dot {
   width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--mc-green));
@@ -173,7 +186,10 @@
 [data-mc-skin='widgets'] .mc-w-head { display: flex; align-items: center; gap: 10px; }
 [data-mc-skin='widgets'] .mc-w-title { font-size: 14.5px; font-weight: 650; }
 [data-mc-skin='widgets'] .mc-w-count {
-  margin-left: auto; font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: rgb(var(--mc-w-rgb, var(--mc-neutral)));
+  /* Neutral text on a colored tint, not colored text — the raw accent hues
+     fail WCAG AA as small text against --mc-card; the tinted pill already
+     carries the color signal. */
+  margin-left: auto; font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--mc-text);
   background: rgba(var(--mc-w-rgb, var(--mc-neutral)), 0.14); padding: 1px 8px; border-radius: 999px;
 }
 [data-mc-skin='widgets'] .mc-w-subtitle { margin-top: 2px; font-size: 13px; font-weight: 650; }
@@ -221,7 +237,9 @@
 }
 [data-mc-skin='widgets'] .mc-lane-head { display: flex; align-items: center; gap: 7px; padding: 12px 13px 10px; border-bottom: 1px solid rgba(var(--mc-ln-rgb, var(--mc-neutral)), 0.18); }
 [data-mc-skin='widgets'] .mc-lane-dot { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--mc-ln-rgb, var(--mc-neutral))); box-shadow: 0 0 8px rgba(var(--mc-ln-rgb, var(--mc-neutral)), 0.7); }
-[data-mc-skin='widgets'] .mc-lane-title { margin: 0; font-size: 11.5px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: rgb(var(--mc-ln-rgb, var(--mc-neutral))); }
+/* Neutral text — the lane's colored top border and dot already carry the
+   status color; Apple's own system hues fail WCAG AA as small text here. */
+[data-mc-skin='widgets'] .mc-lane-title { margin: 0; font-size: 11.5px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: var(--mc-text); }
 [data-mc-skin='widgets'] .mc-lane-count { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--mc-text-2); font-weight: 600; }
 [data-mc-skin='widgets'] .mc-task-row { padding: 9px 13px; border-top: 1px solid var(--mc-hairline); transition: background 0.15s; cursor: pointer; width: 100%; text-align: left; background: transparent; }
 [data-mc-skin='widgets'] .mc-task-row:first-of-type { border-top: none; }
@@ -229,7 +247,7 @@
 [data-mc-skin='widgets'] .mc-task-title { margin: 0; font-size: 12px; font-weight: 550; line-height: 1.3; }
 [data-mc-skin='widgets'] .mc-task-meta { margin-top: 4px; display: flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--mc-text-2); flex-wrap: wrap; }
 [data-mc-skin='widgets'] .mc-src-badge { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-[data-mc-skin='widgets'] .mc-warn { color: rgb(var(--mc-orange)); }
+[data-mc-skin='widgets'] .mc-warn { color: rgb(var(--mc-orange-ink)); }
 [data-mc-skin='widgets'] .mc-lane-done .mc-task-title { color: var(--mc-text-2); text-decoration: line-through; text-decoration-color: var(--mc-text-3); }
 
 /* ===== section headers ========================================================== */
@@ -260,7 +278,7 @@
 [data-mc-skin='widgets'] .mc-field-label { font-size: 11px; color: var(--mc-text-2); }
 [data-mc-skin='widgets'] .mc-detail-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mc-text-3); }
 [data-mc-skin='widgets'] .mc-detail-value { margin-top: 2px; font-size: 12.5px; color: var(--mc-text); }
-[data-mc-skin='widgets'] .mc-warn-text { font-size: 11px; color: rgb(var(--mc-orange)); }
+[data-mc-skin='widgets'] .mc-warn-text { font-size: 11px; color: rgb(var(--mc-orange-ink)); }
 
 /* ===== responsive ================================================================== */
 @media (max-width: 980px) {

@@ -50,6 +50,13 @@
   --mc-contact: 36, 31, 46;
   --mc-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --mc-settle: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  /* Text-safe "ink" variant of coral, for the one place this skin colors
+     actual small text (warning/failure copy) rather than a border, dot, or
+     background tint. The raw --mc-coral (244,72,60) measures ~3.1:1 against
+     --mc-paper — fails WCAG AA (4.5:1) for text this size. Darkened to
+     clear ~5.7:1, verified by computing WCAG relative luminance by hand. */
+  --mc-error-ink: 178, 38, 28;
 }
 
 .dark[data-mc-skin='paper'] {
@@ -73,6 +80,10 @@
   --mc-neutral: 150, 143, 163;
 
   --mc-contact: 0, 0, 0;
+
+  /* Dark mode's coral is already bright enough against near-black to read
+     fine as text — no need to darken further here. */
+  --mc-error-ink: 255, 106, 94;
 }
 
 /* ===== scene / ground ===================================================== */
@@ -177,7 +188,6 @@
   margin: 8px 0 0; font-size: clamp(26px, 4vw, 40px); font-weight: 760;
   letter-spacing: -0.03em; line-height: 1.05; text-wrap: balance;
 }
-[data-mc-skin='paper'] .mc-display em { font-style: normal; color: rgb(var(--mc-violet)); }
 [data-mc-skin='paper'] .mc-standfirst { margin: 9px 0 0; font-size: 14px; color: var(--mc-ink-2); max-width: 44ch; }
 [data-mc-skin='paper'] .mc-stamp { text-align: right; }
 [data-mc-skin='paper'] .mc-stamp-time { font-family: var(--font-mono); font-size: 23px; font-weight: 600; letter-spacing: -0.01em; }
@@ -331,8 +341,15 @@
 [data-mc-skin='paper'] .mc-task:hover { transform: translateY(-2px); border-color: rgba(var(--mc-src), 0.42); box-shadow: 0 8px 16px -8px rgba(var(--mc-contact), 0.3); }
 [data-mc-skin='paper'] .mc-task-title { margin: 0; font-size: 11.5px; font-weight: 570; line-height: 1.32; }
 [data-mc-skin='paper'] .mc-task-meta { margin: 5px 0 0; font-size: 10.5px; color: var(--mc-ink-2); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-[data-mc-skin='paper'] .mc-task-src { font-weight: 650; color: rgb(var(--mc-src)); }
-[data-mc-skin='paper'] .mc-task-wait { margin: 5px 0 0; font-size: 10.5px; font-weight: 600; color: rgb(var(--mc-butter)); filter: saturate(1.3) brightness(0.75); }
+/* Both read the source/status off the colored edge bar next to them, not
+   their own text color — the raw accent hues (chartreuse, butter) measure
+   well under WCAG AA (4.5:1) as small text on --mc-paper; verified by hand
+   via the WCAG relative-luminance formula. Neutral ink also matches
+   Paper's own stated rule (skin.css's header comment): status is carried
+   by FORM, not color — coloring "waiting on" text was inconsistent with
+   that rule even before the contrast problem. */
+[data-mc-skin='paper'] .mc-task-src { font-weight: 650; color: var(--mc-ink-2); }
+[data-mc-skin='paper'] .mc-task-wait { margin: 5px 0 0; font-size: 10.5px; font-weight: 600; font-style: italic; color: var(--mc-ink-2); }
 
 [data-mc-skin='paper'] .mc-lane-done .mc-task {
   background: var(--mc-paper-sunk); border-color: transparent;
@@ -407,7 +424,7 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 4px 0 -1px rgba(var(--mc-violet), 0.5), 0 8px 14px -8px rgba(var(--mc-contact), 0.3);
 }
 [data-mc-skin='paper'] .mc-source-source { font-size: 11px; font-weight: 650; }
-[data-mc-skin='paper'] .mc-warn-text { font-size: 11px; color: rgb(var(--mc-coral)); }
+[data-mc-skin='paper'] .mc-warn-text { font-size: 11px; color: rgb(var(--mc-error-ink)); }
 
 /* ===== responsive ============================================================= */
 @media (max-width: 1000px) {

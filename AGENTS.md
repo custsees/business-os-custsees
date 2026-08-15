@@ -600,6 +600,48 @@ closes the other.
   row for the grant contract**, since this file's own Connected Actions
   rule says agents may use an already-granted connection but never create,
   configure, or grant one, least of all to themselves.
+- **Mission Control skins epic** (`PRPs/completed/epics/mission-control-skins/`)
+  is done — three complete, switchable visual designs for `/mission-control`,
+  the way palettes already work for the rest of the app: **Paper** (the
+  moodboard read literally — acrylic slabs with a visible colored edge on
+  warm cream paper, color encodes source identity only, never status),
+  **Widgets** (Apple Health/Widgets content — activity rings, app-icon
+  badges — rendered with a futuristic glass-and-glow form, the owner's own
+  synthesis of two earlier concepts), and **HUD** (the pure command-centre
+  read, built from the app's own palette-owned tokens — the one skin the
+  active app-wide palette visibly influences). 4 PRPs, each independently
+  merged (PRs #120–#123). The load-bearing architectural call: a skin
+  chooses which React component tree renders, which a client-only store
+  (the mechanism theme/palette already use) can't do without a hydration
+  mismatch — so the skin persists in a **cookie**, resolved server-side in
+  `page.tsx`, a deliberate divergence from how theme and palette persist.
+  Only `skins/` triples per skin; `data/`, `types/`, `stores/`, `lib/`, and
+  `hooks/` stayed singular and shared throughout, proven by the three
+  pre-existing core test suites passing **unchanged** across all four PRPs.
+  The epic's one new data derivation, `lib/momentum.ts` (Widgets' three
+  "today's momentum" rings), resolved a real modeling gap explicitly rather
+  than faking it: `MissionTask` carries no history, so ring 1 reads "started
+  urgent" from the immutable fixture seed and "is it done now" from the live
+  list, matched by id, documented inline as a deliberate trade-off. PRP 04's
+  accessibility pass found more than its own written scope anticipated:
+  computing WCAG contrast by hand for every accent-colored *text* usage
+  (as opposed to border/dot/background usages, held to a looser threshold)
+  turned up real, quantified failures across all three skins — Paper's
+  chartreuse/butter/coral, Widgets' Apple-system blue/orange, and HUD's own
+  `--warning` amber all measured well under the 4.5:1 minimum as small
+  text. Fixed with one consistent rule (accent color moves to neutral ink
+  for text, stays on the border/dot/edge that already carried the signal;
+  a few genuine severity spots got a properly-darkened, WCAG-checked "ink"
+  token instead of touching the app's shared `--warning`/`--error`
+  tokens) — except one edge case left as a documented finding, not a fix:
+  HUD's eyebrow text deliberately reads the app's own `--primary` token,
+  and the `chartreuse` palette's primary measures under 4.5:1 there, which
+  is an app-wide palette characteristic outside this epic's remit to
+  rework. What a live session could not verify: the standing gap every UI
+  epic here has recorded — the full browser click-through (three skins ×
+  two themes × two locales × desktop and 390px, twelve renderings nobody
+  looked at); the contrast fixes above came from computing luminance
+  ratios against literal CSS color values, not from rendered pixels.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
