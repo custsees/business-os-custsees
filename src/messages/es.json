@@ -3384,6 +3384,13 @@
       "noProject": "Sin proyecto",
       "empty": "No hay nada en progreso en el tablero por ahora."
     },
+    "momentum": {
+      "title": "Impulso de hoy",
+      "urgentHandled": "Urgentes resueltos",
+      "repliesSent": "Respuestas enviadas",
+      "meetingsDone": "Reuniones cumplidas",
+      "noData": "Aún sin datos"
+    },
     "send": {
       "button": "Enviar al tablero",
       "statusNotCarried": "Urgente y Bloqueada no son estados del tablero — esto llega como Por hacer.",

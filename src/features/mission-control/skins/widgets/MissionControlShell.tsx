@@ -1,0 +1,101 @@
+'use client'
+
+import { useEffect, useState, type CSSProperties } from 'react'
+import { useTranslations, useLocale } from 'next-intl'
+import { Plus } from 'lucide-react'
+import { DayAtAGlance } from './DayAtAGlance'
+import { TaskBoard } from './TaskBoard'
+import { RealBoardTasks } from './RealBoardTasks'
+import { TaskDetailPanel } from './TaskDetailPanel'
+import { NewTaskForm } from './NewTaskForm'
+import { SourceFilterChips } from './SourceFilterChips'
+import { RefreshResetControls } from './RefreshResetControls'
+import { SkinSwitch } from './SkinSwitch'
+import { useMissionControlStore } from '../../stores/mission-control-store'
+import { useSourceFilter } from '../../hooks/useSourceFilter'
+import type { MissionControlSkinId } from '../registry'
+
+import './skin.css'
+
+/**
+ * Widgets skin's shell (mission-control-skins epic, PRP 03) — the owner's
+ * own synthesis: Apple widget content rendered with the HUD's glowing
+ * glass form. Same data path, same store, same selectors as every other
+ * skin; only the masthead, materials, and widget grid are unique here.
+ *
+ * The live clock starts `null` and fills in inside a mount effect, same
+ * reasoning as the Paper skin's shell — the server has no reliable "now"
+ * for a client's local clock, so a real value during SSR risks a
+ * hydration mismatch.
+ */
+export function MissionControlShell({ skin }: { skin: MissionControlSkinId }) {
+  const t = useTranslations('missionControl')
+  const locale = useLocale()
+  const tasks = useMissionControlStore((s) => s.tasks)
+  const hasHydrated = useMissionControlStore((s) => s.hasHydrated)
+  const addTask = useMissionControlStore((s) => s.addTask)
+  const updateStatus = useMissionControlStore((s) => s.updateStatus)
+  const { source } = useSourceFilter()
+
+  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null)
+  const [newTaskOpen, setNewTaskOpen] = useState(false)
+  const [now, setNow] = useState<Date | null>(null)
+
+  useEffect(() => {
+    setNow(new Date())
+    const id = setInterval(() => setNow(new Date()), 30_000)
+    return () => clearInterval(id)
+  }, [])
+
+  const workingTasks = hasHydrated ? tasks : []
+  const filteredTasks = source ? workingTasks.filter((task) => task.source === source) : workingTasks
+  const selectedTask = workingTasks.find((task) => task.id === selectedTaskId) ?? null
+
+  return (
+    <div className="mc-scene h-full overflow-y-auto scrollbar-thin scrollbar-thumb-border/80 scrollbar-track-transparent">
+      <div className="mc-wrap">
+        <div className="mc-head-row mc-in" style={{ '--mc-d': '0ms' } as CSSProperties}>
+          <div className="mc-sweep" aria-hidden="true" />
+          <div>
+            <div className="mc-eyebrow" style={{ textTransform: 'uppercase' }}>
+              <span className="mc-live-dot" aria-hidden="true" />
+              {t('title')}
+            </div>
+            <h1 className="mc-title">{t('subtitle')}</h1>
+            <p className="mc-standfirst">{t('fixtureNotice')}</p>
+          </div>
+          <div className="mc-clock">
+            <div className="mc-clock-time mc-num">
+              {now ? now.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' }) : '—:—'}
+            </div>
+            <div className="mc-clock-date">
+              {now ? now.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' }) : ''}
+            </div>
+          </div>
+        </div>
+
+        <div className="mc-head-actions mc-in" style={{ '--mc-d': '60ms' } as CSSProperties}>
+          <RefreshResetControls />
+          <SkinSwitch skin={skin} />
+        </div>
+
+        <DayAtAGlance tasks={workingTasks} source={source} />
+
+        <div className="mc-sec mc-in" style={{ '--mc-d': '300ms' } as CSSProperties}>
+          <h2 className="mc-sec-title">{t('board.title')}</h2>
+          <button type="button" onClick={() => setNewTaskOpen(true)} className="mc-pill-btn">
+            <Plus className="size-3.5" /> {t('new.button')}
+          </button>
+        </div>
+
+        <SourceFilterChips />
+        <TaskBoard tasks={filteredTasks} onSelectTask={setSelectedTaskId} />
+
+        <RealBoardTasks />
+      </div>
+
+      <TaskDetailPanel task={selectedTask} onClose={() => setSelectedTaskId(null)} onStatusChange={updateStatus} />
+      <NewTaskForm open={newTaskOpen} onClose={() => setNewTaskOpen(false)} onCreate={addTask} />
+    </div>
+  )
+}

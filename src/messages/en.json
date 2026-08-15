@@ -3384,6 +3384,13 @@
       "noProject": "No project",
       "empty": "Nothing in progress on the board right now."
     },
+    "momentum": {
+      "title": "Today's momentum",
+      "urgentHandled": "Urgent handled",
+      "repliesSent": "Replies sent",
+      "meetingsDone": "Meetings done",
+      "noData": "No data yet"
+    },
     "send": {
       "button": "Send to board",
       "statusNotCarried": "Urgent and Blocked aren't board statuses — this arrives as To do.",
