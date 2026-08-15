@@ -129,7 +129,11 @@
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 [data-mc-skin='widgets'] .mc-standfirst { margin: 6px 0 0; font-size: 12.5px; color: var(--mc-text-2); max-width: 52ch; }
-[data-mc-skin='widgets'] .mc-head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; position: relative; }
+/* flex-start, not flex-end: the right column now stacks the skin switcher
+   above the clock, so it needs to align to the TOP of the taller title
+   block on the left — matching the HUD skin's .mc-hero-top — or the
+   switcher lands mid-header instead of at the true top-right. */
+[data-mc-skin='widgets'] .mc-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; position: relative; }
 [data-mc-skin='widgets'] .mc-clock { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
 [data-mc-skin='widgets'] .mc-clock-time { font-family: var(--font-mono); font-size: 21px; font-weight: 650; margin-top: 8px; }
 [data-mc-skin='widgets'] .mc-clock-date { font-family: var(--font-mono); font-size: 10.5px; color: var(--mc-text-2); margin-top: 2px; letter-spacing: 0.06em; text-transform: uppercase; }

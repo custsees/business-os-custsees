@@ -173,7 +173,11 @@
 
 /* ===== masthead ============================================================= */
 [data-mc-skin='paper'] .mc-masthead {
-  display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  /* flex-start, not flex-end: the right column now stacks the skin switcher
+     above the clock, so it needs to align to the TOP of the taller title
+     block on the left — matching the HUD skin's .mc-hero-top — or the
+     switcher lands mid-header instead of at the true top-right. */
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap;
 }
 [data-mc-skin='paper'] .mc-kicker {
   font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.26em; text-transform: uppercase;
