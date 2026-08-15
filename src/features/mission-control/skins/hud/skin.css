@@ -217,6 +217,17 @@
 [data-mc-skin='hud'] .mc-src-dot { width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--mc-sd-rgb)); flex-shrink: 0; }
 [data-mc-skin='hud'] .mc-empty { font-size: 11.5px; color: var(--muted); font-style: italic; }
 
+/* ===== demo mode off (demo-mode epic, PRP 02) =================================== */
+[data-mc-skin='hud'] .mc-demo-off {
+  margin: 8px 0 4px;
+  padding: 18px;
+  border-radius: 14px;
+  border: 1px dashed var(--border);
+  background: var(--card);
+}
+[data-mc-skin='hud'] .mc-demo-off .mc-subline { margin-top: 6px; max-width: 60ch; }
+[data-mc-skin='hud'] .mc-demo-off .mc-subline:last-child { margin-top: 10px; font-size: 12px; }
+
 /* ===== filter chips ============================================================= */
 [data-mc-skin='hud'] .mc-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
 [data-mc-skin='hud'] .mc-chip {

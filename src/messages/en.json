@@ -6,7 +6,8 @@
     "dismiss": "Dismiss",
     "demo": {
       "badge": "Demo",
-      "hint": "Showing demo data — fictional and browser-only. Turn it off in Settings → Demo mode."
+      "hint": "Showing demo data — fictional and browser-only. Turn it off in Settings → Demo mode.",
+      "emptyHint": "Turn on demo mode in <link>Settings</link> to see this page filled with example data."
     },
     "toast": {
       "saved": "Change saved",
@@ -3326,7 +3327,11 @@
   "missionControl": {
     "title": "Mission Control",
     "subtitle": "Everything on your plate today, in one screen.",
-    "fixtureNotice": "This page runs on a fixed fictional workday (2026-08-11) — not today's real date.",
+    "fixtureNotice": "A fixed fictional workday — 2026-08-11, not today's real date.",
+    "demoOff": {
+      "title": "Today's real work",
+      "body": "Mission Control shows what's really on your plate. Right now, that's your in-progress board tasks below."
+    },
     "sections": {
       "priorities": "Top priorities",
       "needsResponse": "Needs a response",
@@ -3393,7 +3398,7 @@
     },
     "boardTasks": {
       "title": "In progress on the board",
-      "subtitle": "Real tasks, grouped by project — separate from the fictional data above.",
+      "subtitle": "Real tasks, grouped by project.",
       "noProject": "No project",
       "empty": "Nothing in progress on the board right now."
     },

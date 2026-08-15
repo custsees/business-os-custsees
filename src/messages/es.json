@@ -6,7 +6,8 @@
     "dismiss": "Descartar",
     "demo": {
       "badge": "Demo",
-      "hint": "Mostrando datos de demo — ficticios y solo en tu navegador. Apágalo en Ajustes → Modo demo."
+      "hint": "Mostrando datos de demo — ficticios y solo en tu navegador. Apágalo en Ajustes → Modo demo.",
+      "emptyHint": "Activa el modo demo en <link>Ajustes</link> para ver esta página llena de datos de ejemplo."
     },
     "toast": {
       "saved": "Cambio guardado",
@@ -3326,7 +3327,11 @@
   "missionControl": {
     "title": "Mission Control",
     "subtitle": "Todo lo que tienes pendiente hoy, en una sola pantalla.",
-    "fixtureNotice": "Esta página corre sobre un día de trabajo ficticio fijo (11/08/2026) — no la fecha real de hoy.",
+    "fixtureNotice": "Un día de trabajo ficticio fijo — 11/08/2026, no la fecha real de hoy.",
+    "demoOff": {
+      "title": "Tu trabajo real de hoy",
+      "body": "Mission Control muestra lo que de verdad tienes pendiente. Ahora mismo, eso son tus tareas en progreso del tablero, abajo."
+    },
     "sections": {
       "priorities": "Prioridades principales",
       "needsResponse": "Necesita respuesta",
@@ -3393,7 +3398,7 @@
     },
     "boardTasks": {
       "title": "En progreso en el tablero",
-      "subtitle": "Tareas reales, agrupadas por proyecto — separadas de los datos ficticios de arriba.",
+      "subtitle": "Tareas reales, agrupadas por proyecto.",
       "noProject": "Sin proyecto",
       "empty": "No hay nada en progreso en el tablero por ahora."
     },

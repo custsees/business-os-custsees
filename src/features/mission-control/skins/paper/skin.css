@@ -311,6 +311,17 @@
 
 [data-mc-skin='paper'] .mc-empty { font-size: 12px; color: var(--mc-ink-3); font-style: italic; padding: 2px 0; }
 
+/* ===== demo mode off (demo-mode epic, PRP 02) ================================ */
+[data-mc-skin='paper'] .mc-demo-off {
+  margin: 6px 0 30px;
+  padding: 22px;
+  border-radius: 18px;
+  border: 1.5px dashed var(--mc-hairline);
+  background: var(--mc-paper-sunk);
+}
+[data-mc-skin='paper'] .mc-demo-off .mc-standfirst { margin-top: 8px; }
+[data-mc-skin='paper'] .mc-demo-off .mc-standfirst:last-child { margin-top: 14px; font-size: 12.5px; }
+
 /* ===== halftone divider ====================================================== */
 [data-mc-skin='paper'] .mc-halftone {
   height: 42px; margin: 34px 0 6px; border-radius: 12px; overflow: hidden;

@@ -15,6 +15,13 @@ import { refreshTasks, resetTasks, buildUserTask } from '../lib/merge'
  * Refresh/Reset/create logic itself lives in `../lib/merge.ts` as pure,
  * independently-tested functions — this store only ever calls them, never
  * reimplements the merge semantics inline.
+ *
+ * Demo mode (demo-mode epic, PRP 02) gates this store's contents at the
+ * SHELL, not here — the store keeps unconditionally seeding/persisting the
+ * fixtures exactly as it always has, so an existing user's persisted state
+ * is untouched and turning demo mode back on restores it. Each skin's
+ * `MissionControlShell` computes `workingTasks` as `hasHydrated && demo ?
+ * tasks : []` and simply doesn't render the fixture UI when demo is off.
  */
 const STORAGE_KEY = 'business-os-mission-control'
 

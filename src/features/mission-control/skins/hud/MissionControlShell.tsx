@@ -22,6 +22,9 @@ import {
   upcomingDeadlines,
 } from '../../lib/selectors'
 import { FIXTURE_SLACK_MESSAGES, FIXTURE_GMAIL_MESSAGES, FIXTURE_CALENDAR_EVENTS } from '../../data'
+import { useDemoMode } from '@/shared/hooks/useDemoMode'
+import { DemoBadge } from '@/shared/components/DemoBadge'
+import { DemoModeHint } from '@/shared/components/DemoModeHint'
 
 import './skin.css'
 
@@ -36,11 +39,21 @@ import './skin.css'
  * reasoning as the other two skins — the server has no reliable "now" for
  * a client's local clock, so a real value during SSR risks a hydration
  * mismatch.
+ *
+ * Demo mode (demo-mode epic, PRP 02): the fixture-derived stat chips,
+ * refresh/reset, day-at-a-glance, filters and task board only render while
+ * `demo` is on — off is this app's new default. The stat row is gated
+ * along with everything else specifically because `responses`/`schedule`
+ * read straight off the FIXTURE_* constants (not `workingTasks`), so
+ * without this they'd keep showing full fixture counts even with demo off.
+ * `RealBoardTasks` always renders; with demo off it becomes the page's
+ * only real content.
  */
 export function MissionControlShell({ skin }: { skin: MissionControlSkinId }) {
   const t = useTranslations('missionControl')
   const tSkin = useTranslations('settings.missionControlSkin')
   const locale = useLocale()
+  const { demo } = useDemoMode()
   const tasks = useMissionControlStore((s) => s.tasks)
   const hasHydrated = useMissionControlStore((s) => s.hasHydrated)
   const addTask = useMissionControlStore((s) => s.addTask)
@@ -57,7 +70,7 @@ export function MissionControlShell({ skin }: { skin: MissionControlSkinId }) {
     return () => clearInterval(id)
   }, [])
 
-  const workingTasks = hasHydrated ? tasks : []
+  const workingTasks = hasHydrated && demo ? tasks : []
   const filteredTasks = source ? workingTasks.filter((task) => task.source === source) : workingTasks
   const selectedTask = workingTasks.find((task) => task.id === selectedTaskId) ?? null
 
@@ -79,7 +92,12 @@ export function MissionControlShell({ skin }: { skin: MissionControlSkinId }) {
                 {t('title')}
               </div>
               <h1 className="mc-greeting">{t('subtitle')}</h1>
-              <p className="mc-subline">{t('fixtureNotice')}</p>
+              {demo && (
+                <p className="mc-subline flex flex-wrap items-center gap-2">
+                  {t('fixtureNotice')}
+                  <DemoBadge />
+                </p>
+              )}
             </div>
             <div className="mc-clock">
               <div className="mc-skin-corner">
@@ -98,28 +116,42 @@ export function MissionControlShell({ skin }: { skin: MissionControlSkinId }) {
             </div>
           </div>
 
-          <div className="mc-hero-stats">
-            <span className="mc-stat-chip" style={{ '--mc-chip-rgb': 'var(--mc-error-rgb)' } as CSSProperties}><span className="mc-dot" /><b>{priorities}</b> {t('sections.priorities').toLowerCase()}</span>
-            <span className="mc-stat-chip" style={{ '--mc-chip-rgb': 'var(--primary-rgb)' } as CSSProperties}><span className="mc-dot" /><b>{responses}</b> {t('sections.needsResponse').toLowerCase()}</span>
-            <span className="mc-stat-chip" style={{ '--mc-chip-rgb': 'var(--mc-calendar-rgb)' } as CSSProperties}><span className="mc-dot" /><b>{schedule}</b> {t('sections.schedule').toLowerCase()}</span>
-            <span className="mc-stat-chip" style={{ '--mc-chip-rgb': 'var(--mc-warning-rgb)' } as CSSProperties}><span className="mc-dot" /><b>{blocked}</b> {t('sections.waitingOn').toLowerCase()}</span>
-            <span className="mc-stat-chip" style={{ '--mc-chip-rgb': 'var(--gold-rgb)' } as CSSProperties}><span className="mc-dot" /><b>{deadlines}</b> {t('sections.deadlines').toLowerCase()}</span>
+          {demo && (
+            <>
+              <div className="mc-hero-stats">
+                <span className="mc-stat-chip" style={{ '--mc-chip-rgb': 'var(--mc-error-rgb)' } as CSSProperties}><span className="mc-dot" /><b>{priorities}</b> {t('sections.priorities').toLowerCase()}</span>
+                <span className="mc-stat-chip" style={{ '--mc-chip-rgb': 'var(--primary-rgb)' } as CSSProperties}><span className="mc-dot" /><b>{responses}</b> {t('sections.needsResponse').toLowerCase()}</span>
+                <span className="mc-stat-chip" style={{ '--mc-chip-rgb': 'var(--mc-calendar-rgb)' } as CSSProperties}><span className="mc-dot" /><b>{schedule}</b> {t('sections.schedule').toLowerCase()}</span>
+                <span className="mc-stat-chip" style={{ '--mc-chip-rgb': 'var(--mc-warning-rgb)' } as CSSProperties}><span className="mc-dot" /><b>{blocked}</b> {t('sections.waitingOn').toLowerCase()}</span>
+                <span className="mc-stat-chip" style={{ '--mc-chip-rgb': 'var(--gold-rgb)' } as CSSProperties}><span className="mc-dot" /><b>{deadlines}</b> {t('sections.deadlines').toLowerCase()}</span>
+              </div>
+
+              <RefreshResetControls />
+            </>
+          )}
+        </div>
+
+        {demo ? (
+          <>
+            <DayAtAGlance tasks={workingTasks} source={source} />
+
+            <div className="mc-section-head mc-in" style={{ '--mc-d': '300ms' } as CSSProperties}>
+              <div className="mc-section-title"><h2>{t('board.title')}</h2></div>
+              <button type="button" onClick={() => setNewTaskOpen(true)} className="mc-hud-btn" style={{ background: 'var(--primary)', color: '#fff', borderColor: 'transparent' }}>
+                <Plus className="size-3.5" /> {t('new.button')}
+              </button>
+            </div>
+
+            <SourceFilterChips />
+            <TaskBoard tasks={filteredTasks} onSelectTask={setSelectedTaskId} />
+          </>
+        ) : (
+          <div className="mc-demo-off mc-in" style={{ '--mc-d': '80ms' } as CSSProperties}>
+            <div className="mc-section-title"><h2>{t('demoOff.title')}</h2></div>
+            <p className="mc-subline">{t('demoOff.body')}</p>
+            <DemoModeHint className="mc-subline" />
           </div>
-
-          <RefreshResetControls />
-        </div>
-
-        <DayAtAGlance tasks={workingTasks} source={source} />
-
-        <div className="mc-section-head mc-in" style={{ '--mc-d': '300ms' } as CSSProperties}>
-          <div className="mc-section-title"><h2>{t('board.title')}</h2></div>
-          <button type="button" onClick={() => setNewTaskOpen(true)} className="mc-hud-btn" style={{ background: 'var(--primary)', color: '#fff', borderColor: 'transparent' }}>
-            <Plus className="size-3.5" /> {t('new.button')}
-          </button>
-        </div>
-
-        <SourceFilterChips />
-        <TaskBoard tasks={filteredTasks} onSelectTask={setSelectedTaskId} />
+        )}
 
         <RealBoardTasks />
       </div>

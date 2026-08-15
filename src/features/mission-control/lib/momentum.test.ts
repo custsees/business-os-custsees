@@ -63,6 +63,12 @@ describe('computeMomentum', () => {
   })
 
   it('on a genuinely empty task list, degrades rings 2 and 3 but not ring 1', () => {
+    // This is also the exact scenario demo mode off (demo-mode epic, PRP 02)
+    // would hit if the rings were ever rendered with `workingTasks = []` —
+    // in practice they aren't: the widgets skin's shell doesn't mount
+    // `DayAtAGlance`/`MomentumRings` at all while demo is off (the
+    // recommended "hide, don't fake" resolution), so this case documents
+    // the degenerate values rather than exercising a live code path.
     const rings = computeMomentum([])
 
     // Ring 1's denominator comes from the fixture SEED, independent of
