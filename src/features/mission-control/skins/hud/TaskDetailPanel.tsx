@@ -4,10 +4,10 @@ import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { ExternalLink, Send } from 'lucide-react'
 import { Modal } from '@/shared/components/Modal'
-import type { MissionTask, FixtureTaskStatus } from '../types'
-import { resolveSourceRecord } from '../lib/resolve-source'
-import { mapStatusToBoard } from '../lib/board-handoff'
-import { useSendToBoard } from '../hooks/useSendToBoard'
+import type { MissionTask, FixtureTaskStatus } from '../../types'
+import { resolveSourceRecord } from '../../lib/resolve-source'
+import { mapStatusToBoard } from '../../lib/board-handoff'
+import { useSendToBoard } from '../../hooks/useSendToBoard'
 
 const STATUSES: readonly FixtureTaskStatus[] = ['urgent', 'todo', 'blocked', 'backlog', 'done']
 

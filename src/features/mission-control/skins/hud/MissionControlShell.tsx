@@ -10,8 +10,8 @@ import { TaskDetailPanel } from './TaskDetailPanel'
 import { NewTaskForm } from './NewTaskForm'
 import { SourceFilterChips } from './SourceFilterChips'
 import { RefreshResetControls } from './RefreshResetControls'
-import { useMissionControlStore } from '../stores/mission-control-store'
-import { useSourceFilter } from '../hooks/useSourceFilter'
+import { useMissionControlStore } from '../../stores/mission-control-store'
+import { useSourceFilter } from '../../hooks/useSourceFilter'
 
 /** `/mission-control`'s top-level shell (mission-control epic, PRP 02-03).
  * PRP 04 appends the real in-progress board tasks section after the board

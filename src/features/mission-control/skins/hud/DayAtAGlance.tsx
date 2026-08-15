@@ -9,9 +9,9 @@ import {
   todaysSchedule,
   waitingOn,
   upcomingDeadlines,
-} from '../lib/selectors'
-import { FIXTURE_SLACK_MESSAGES, FIXTURE_GMAIL_MESSAGES, FIXTURE_CALENDAR_EVENTS } from '../data'
-import type { FixtureSource, MissionTask } from '../types'
+} from '../../lib/selectors'
+import { FIXTURE_SLACK_MESSAGES, FIXTURE_GMAIL_MESSAGES, FIXTURE_CALENDAR_EVENTS } from '../../data'
+import type { FixtureSource, MissionTask } from '../../types'
 
 function formatTime(iso: string | undefined): string | null {
   if (!iso) return null

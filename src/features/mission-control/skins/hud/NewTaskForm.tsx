@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Modal } from '@/shared/components/Modal'
-import type { NewTaskInput } from '../types'
+import type { NewTaskInput } from '../../types'
 
 export function NewTaskForm({
   open,

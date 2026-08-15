@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import type { MissionTask } from '../types'
+import type { MissionTask } from '../../types'
 
 function formatDue(iso: string | undefined): string | null {
   if (!iso) return null

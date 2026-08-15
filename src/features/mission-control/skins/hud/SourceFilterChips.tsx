@@ -1,8 +1,8 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import type { FixtureSource } from '../types'
-import { useSourceFilter } from '../hooks/useSourceFilter'
+import type { FixtureSource } from '../../types'
+import { useSourceFilter } from '../../hooks/useSourceFilter'
 
 const SOURCES: readonly FixtureSource[] = ['slack', 'gmail', 'calendar', 'manual']
 

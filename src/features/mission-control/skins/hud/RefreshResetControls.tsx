@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { RefreshCw, RotateCcw } from 'lucide-react'
 import { Modal } from '@/shared/components/Modal'
-import { useMissionControlStore } from '../stores/mission-control-store'
+import { useMissionControlStore } from '../../stores/mission-control-store'
 
 /** Refresh is additive and needs no confirmation. Reset is destructive to
  * local work, so it confirms first and names what it discards

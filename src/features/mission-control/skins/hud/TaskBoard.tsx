@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import type { MissionTask, FixtureTaskStatus } from '../types'
+import type { MissionTask, FixtureTaskStatus } from '../../types'
 import { TaskCard } from './TaskCard'
 import { EmptyCatalog } from '@/features/deck/components/library/EmptyCatalog'
 
