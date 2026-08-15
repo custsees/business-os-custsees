@@ -3370,6 +3370,19 @@
       "confirm": "Reset",
       "cancel": "Cancel",
       "done": "Reset to the original fictional data."
+    },
+    "boardTasks": {
+      "title": "In progress on the board",
+      "subtitle": "Real tasks, grouped by project — separate from the fictional data above.",
+      "noProject": "No project",
+      "empty": "Nothing in progress on the board right now."
+    },
+    "send": {
+      "button": "Send to board",
+      "statusNotCarried": "Urgent and Blocked aren't board statuses — this arrives as To do.",
+      "viewOnBoard": "View on board",
+      "failedRole": "Your role can't create board tasks.",
+      "failedUnknown": "Couldn't send this task — try again."
     }
   }
 }

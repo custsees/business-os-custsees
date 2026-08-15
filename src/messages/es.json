@@ -3370,6 +3370,19 @@
       "confirm": "Restablecer",
       "cancel": "Cancelar",
       "done": "Se restableció a los datos ficticios originales."
+    },
+    "boardTasks": {
+      "title": "En progreso en el tablero",
+      "subtitle": "Tareas reales, agrupadas por proyecto — separadas de los datos ficticios de arriba.",
+      "noProject": "Sin proyecto",
+      "empty": "No hay nada en progreso en el tablero por ahora."
+    },
+    "send": {
+      "button": "Enviar al tablero",
+      "statusNotCarried": "Urgente y Bloqueada no son estados del tablero — esto llega como Por hacer.",
+      "viewOnBoard": "Ver en el tablero",
+      "failedRole": "Tu rol no puede crear tareas en el tablero.",
+      "failedUnknown": "No se pudo enviar esta tarea — intenta de nuevo."
     }
   }
 }

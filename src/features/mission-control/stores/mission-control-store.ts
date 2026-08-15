@@ -32,6 +32,10 @@ interface MissionControlStore {
   reset: () => void
   addTask: (input: NewTaskInput) => void
   updateStatus: (id: string, status: FixtureTaskStatus) => void
+  /** Records the real board row a task was copied to (PRP 04) — the task
+   * stays in Mission Control (a copy, not a move), this just marks it as
+   * already sent so it can't be sent twice. */
+  setBoardTaskId: (id: string, boardTaskId: string) => void
 }
 
 export const useMissionControlStore = create<MissionControlStore>()(
@@ -47,6 +51,10 @@ export const useMissionControlStore = create<MissionControlStore>()(
       updateStatus: (id, status) =>
         set((state) => ({
           tasks: state.tasks.map((t) => (t.id === id ? { ...t, status } : t)),
+        })),
+      setBoardTaskId: (id, boardTaskId) =>
+        set((state) => ({
+          tasks: state.tasks.map((t) => (t.id === id ? { ...t, boardTaskId } : t)),
         })),
     }),
     {

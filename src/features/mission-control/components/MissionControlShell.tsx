@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { Plus } from 'lucide-react'
 import { DayAtAGlance } from './DayAtAGlance'
 import { TaskBoard } from './TaskBoard'
+import { RealBoardTasks } from './RealBoardTasks'
 import { TaskDetailPanel } from './TaskDetailPanel'
 import { NewTaskForm } from './NewTaskForm'
 import { SourceFilterChips } from './SourceFilterChips'
@@ -67,6 +68,10 @@ export function MissionControlShell() {
           <div className="mt-3">
             <TaskBoard tasks={filteredTasks} onSelectTask={setSelectedTaskId} />
           </div>
+        </div>
+
+        <div className="mt-8">
+          <RealBoardTasks />
         </div>
       </div>
 

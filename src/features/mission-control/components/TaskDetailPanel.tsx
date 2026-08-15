@@ -1,12 +1,51 @@
 'use client'
 
+import { useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { ExternalLink } from 'lucide-react'
+import { ExternalLink, Send } from 'lucide-react'
 import { Modal } from '@/shared/components/Modal'
 import type { MissionTask, FixtureTaskStatus } from '../types'
 import { resolveSourceRecord } from '../lib/resolve-source'
+import { mapStatusToBoard } from '../lib/board-handoff'
+import { useSendToBoard } from '../hooks/useSendToBoard'
 
 const STATUSES: readonly FixtureTaskStatus[] = ['urgent', 'todo', 'blocked', 'backlog', 'done']
+
+function SendToBoardSection({ task }: { task: MissionTask }) {
+  const t = useTranslations('missionControl.send')
+  const { send, sending } = useSendToBoard()
+  const [error, setError] = useState<'role' | 'unknown' | null>(null)
+
+  if (task.boardTaskId) {
+    return (
+      <a href="/board" className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline">
+        <ExternalLink className="size-3.5" /> {t('viewOnBoard')}
+      </a>
+    )
+  }
+
+  const { statusNotCarried } = mapStatusToBoard(task.status)
+
+  return (
+    <div className="space-y-1.5">
+      {statusNotCarried && <p className="text-[11px] text-warning">{t('statusNotCarried')}</p>}
+      <button
+        type="button"
+        disabled={sending}
+        onClick={async () => {
+          setError(null)
+          const result = await send(task)
+          if (!result.ok) setError(result.error)
+        }}
+        className="flex items-center gap-1.5 rounded-lg border border-border-subtle px-2.5 py-1.5 text-xs font-medium text-foreground hover:border-border-accent disabled:opacity-60"
+      >
+        <Send className="size-3.5" /> {t('button')}
+      </button>
+      {error === 'role' && <p className="text-[11px] text-error">{t('failedRole')}</p>}
+      {error === 'unknown' && <p className="text-[11px] text-error">{t('failedUnknown')}</p>}
+    </div>
+  )
+}
 
 export function TaskDetailPanel({
   task,
@@ -82,6 +121,10 @@ export function TaskDetailPanel({
               <ExternalLink className="size-3.5" /> {t('detail.openLink')}
             </a>
           )}
+
+          <div className="border-t border-border-subtle pt-3">
+            <SendToBoardSection task={task} />
+          </div>
         </div>
       )}
     </Modal>
