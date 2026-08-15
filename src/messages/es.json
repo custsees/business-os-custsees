@@ -38,9 +38,6 @@
   },
   "deck": {
     "title": "Command Deck",
-    "demoBadge": "Demo",
-    "demoToggle": "Demo",
-    "demoHint": "Alterna datos de demostración (todos los widgets poblados) para revisar el diseño",
     "daemonOffline": "Daemon fuera de línea",
     "daemonOfflineHint": "No se pudo alcanzar el daemon: se muestran solo los datos de Supabase",
     "scannedAgo": "Escaneado {ago}",

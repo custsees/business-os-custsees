@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 
 vi.hoisted(() => {
   process.env.OPENCLAW_GATEWAY_TOKEN = 'deck-test-token'
@@ -50,7 +50,7 @@ describe('GET /api/deck/overview', () => {
 
   it('rejects an unauthenticated request before any Deck or Action data is read', async () => {
     mocks.requireDeckUser.mockResolvedValue({ user: null, error: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) })
-    const response = await GET(new NextRequest('http://app.test/api/deck/overview'))
+    const response = await GET()
     expect(response.status).toBe(401)
     expect(mocks.createServiceClient).not.toHaveBeenCalled()
     expect(mocks.listSafeActions).not.toHaveBeenCalled()
@@ -58,13 +58,13 @@ describe('GET /api/deck/overview', () => {
 
   it('does not let the daemon bearer token bypass the owner/admin session gate', async () => {
     mocks.requireDeckUser.mockResolvedValue({ user: null, error: NextResponse.json({ error: 'Forbidden' }, { status: 403 }) })
-    const response = await GET(new NextRequest('http://app.test/api/deck/overview', { headers: { authorization: 'Bearer deck-test-token' } }))
+    const response = await GET()
     expect(response.status).toBe(403)
   })
 
   it('projects only safe Action data for an authorized Deck viewer', async () => {
     mocks.requireDeckUser.mockResolvedValue({ user: { id: 'owner' }, error: null })
-    const response = await GET(new NextRequest('http://app.test/api/deck/overview'))
+    const response = await GET()
     const payload = await response.json()
     expect(response.status).toBe(200)
     expect(payload.inventory.customActions[0]).toEqual(expect.objectContaining({ id: 'send_update', invocations: 4, provider: 'slack' }))
@@ -76,7 +76,7 @@ describe('GET /api/deck/overview', () => {
     mocks.listSafeMcpConnectionsForDeck.mockResolvedValue([
       { id: 'dapta', provider: 'dapta', displayName: 'Dapta', state: 'active', packIds: ['guidance'], allowedTools: [], directAgentIds: ['sales-agent'], usedBySkills: [] },
     ])
-    const response = await GET(new NextRequest('http://app.test/api/deck/overview'))
+    const response = await GET()
     const payload = await response.json()
     expect(payload.inventory.mcpConnections).toEqual([
       { id: 'dapta', provider: 'dapta', displayName: 'Dapta', state: 'active', packIds: ['guidance'], allowedTools: [], directAgentIds: ['sales-agent'], usedBySkills: [] },
@@ -90,7 +90,7 @@ describe('GET /api/deck/overview', () => {
       { id: 'dapta', provider: 'dapta', displayName: 'Dapta', state: 'active', packIds: [], allowedTools: [], directAgentIds: [], usedBySkills: [] },
     ])
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('daemon unreachable')))
-    const response = await GET(new NextRequest('http://app.test/api/deck/overview'))
+    const response = await GET()
     const payload = await response.json()
     expect(payload.inventory).not.toBeNull()
     expect(payload.inventory.mcpConnections).toHaveLength(1)

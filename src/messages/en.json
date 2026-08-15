@@ -38,9 +38,6 @@
   },
   "deck": {
     "title": "Command Deck",
-    "demoBadge": "Demo",
-    "demoToggle": "Demo",
-    "demoHint": "Toggle demo data (every widget populated) to review the design",
     "daemonOffline": "Daemon offline",
     "daemonOfflineHint": "Could not reach the daemon: showing Supabase data only",
     "scannedAgo": "Scanned {ago}",

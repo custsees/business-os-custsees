@@ -11,12 +11,41 @@ import type {
   DeckToolUsage,
 } from '../types'
 import { computeStreak } from './stats'
+import type { Locale } from '@/i18n/config'
+import mockContentEn from '../data/mock-content.en.json'
+import mockContentEs from '../data/mock-content.es.json'
+
+interface MockContent {
+  agentPersonas: Record<string, string>
+  skills: Record<string, { description: string; category: string }>
+  skillPromptTemplate: string
+  crons: Record<string, { label: string }>
+  cronPromptTemplate: string
+  cronResultError: string
+  cronResultOkTemplate: string
+  sessionPrompts: string[]
+  map: { projects: Array<{ id: string; name: string }>; taskTitles: string[] }
+}
+
+const MOCK_CONTENT: Record<Locale, MockContent> = { en: mockContentEn, es: mockContentEs }
+
+function fillTemplate(template: string, values: Record<string, string | number>): string {
+  return Object.entries(values).reduce((acc, [key, value]) => acc.replaceAll(`{${key}}`, String(value)), template)
+}
 
 /**
- * Datos de demostración del Command Deck (?mock=1) — para revisar el diseño
- * con todos los widgets poblados aunque la instalación sea nueva o el daemon
- * esté apagado. Determinista (semilla fija): cada recarga muestra lo mismo.
- * Nunca se sirve sin sesión owner/admin; el payload se marca `mock: true`.
+ * Demo data for the Command Deck (demo-mode epic, PRP 03) — every widget
+ * populated so the design can be reviewed even on a fresh installation or
+ * with the daemon offline. Deterministic (fixed seed): every reload shows
+ * the same thing. Called ONLY from the client (`useDeckOverview`) — this
+ * file must never be imported from an API route, per the epic's central
+ * rule that demo data is constructed in the browser, never on the server.
+ *
+ * Prose content is bilingual (`../data/mock-content.{en,es}.json`, the same
+ * per-id-object precedent `src/features/autonomy/data/copy.*.json`
+ * established) — `buildMockOverview(locale)` reads from it rather than
+ * hardcoding one language, since this payload used to be Spanish-only
+ * regardless of the viewer's locale.
  */
 
 function mulberry32(seed: number): () => number {
@@ -50,25 +79,26 @@ const MOCK_AGENTS: Array<Pick<DeckAgentInfo, 'id' | 'name' | 'model' | 'effort' 
   { id: 'ops-sentinel', name: 'Ops Sentinel', model: 'claude-haiku-4-5-20251001', effort: 'low', isDefault: false, skills: ['weekly-review', 'inbox-triage'], canDelegateTo: ['operator'] },
 ]
 
-const MOCK_SKILLS: Array<{ name: string; description: string; category: string; tools: string[]; source: 'shipped' | 'custom' }> = [
-  { name: 'finance-analyst', description: 'Análisis financiero: burn, runway, categorización de movimientos.', category: 'finance', tools: ['query_finanzas', 'add_movement'], source: 'shipped' },
-  { name: 'local-events-scout', description: 'Rastreo diario de eventos familiares cercanos.', category: 'family', tools: ['query_local_event_sources', 'store_local_events', 'WebFetch'], source: 'shipped' },
-  { name: 'deal-hunter', description: 'Caza de ofertas y seguimiento de precios.', category: 'growth', tools: ['WebFetch', 'WebSearch', 'create_task'], source: 'custom' },
-  { name: 'social-poster', description: 'Borradores de posts y calendario editorial.', category: 'growth', tools: ['create_task', 'query_tasks'], source: 'custom' },
-  { name: 'weekly-review', description: 'Revisión semanal: tablero, finanzas y calendario en un resumen.', category: 'ops', tools: ['query_tasks', 'query_finanzas', 'query_events'], source: 'custom' },
-  { name: 'inbox-triage', description: 'Triage de pendientes hacia el tablero.', category: 'ops', tools: ['create_task', 'update_task'], source: 'custom' },
+const MOCK_SKILLS: Array<{ name: string; tools: string[]; source: 'shipped' | 'custom' }> = [
+  { name: 'finance-analyst', tools: ['query_finanzas', 'add_movement'], source: 'shipped' },
+  { name: 'local-events-scout', tools: ['query_local_event_sources', 'store_local_events', 'WebFetch'], source: 'shipped' },
+  { name: 'deal-hunter', tools: ['WebFetch', 'WebSearch', 'create_task'], source: 'custom' },
+  { name: 'social-poster', tools: ['create_task', 'query_tasks'], source: 'custom' },
+  { name: 'weekly-review', tools: ['query_tasks', 'query_finanzas', 'query_events'], source: 'custom' },
+  { name: 'inbox-triage', tools: ['create_task', 'update_task'], source: 'custom' },
 ]
 
-const MOCK_CRONS: Array<Pick<DeckCronInfo, 'id' | 'label' | 'schedule' | 'agentId'>> = [
-  { id: 'daily-briefing', label: 'Briefing diario', schedule: '0 7 * * *', agentId: 'operator' },
-  { id: 'local-events-daily', label: 'Eventos locales', schedule: '0 6 * * *', agentId: 'events-scout' },
-  { id: 'finance-weekly', label: 'Cierre financiero semanal', schedule: '0 8 * * 1', agentId: 'finance-analyst' },
-  { id: 'content-calendar', label: 'Calendario editorial', schedule: '0 9 * * 2,4', agentId: 'content-writer' },
-  { id: 'weekly-review', label: 'Revisión semanal', schedule: '0 17 * * 5', agentId: 'ops-sentinel' },
-  { id: 'mirror-refresh', label: 'Refresh del espejo', schedule: '*/30 * * * *', agentId: 'operator' },
+const MOCK_CRONS: Array<Pick<DeckCronInfo, 'id' | 'schedule' | 'agentId'>> = [
+  { id: 'daily-briefing', schedule: '0 7 * * *', agentId: 'operator' },
+  { id: 'local-events-daily', schedule: '0 6 * * *', agentId: 'events-scout' },
+  { id: 'finance-weekly', schedule: '0 8 * * 1', agentId: 'finance-analyst' },
+  { id: 'content-calendar', schedule: '0 9 * * 2,4', agentId: 'content-writer' },
+  { id: 'weekly-review', schedule: '0 17 * * 5', agentId: 'ops-sentinel' },
+  { id: 'mirror-refresh', schedule: '*/30 * * * *', agentId: 'operator' },
 ]
 
-export function buildMockOverview(): DeckOverview {
+export function buildMockOverview(locale: Locale): DeckOverview {
+  const content = MOCK_CONTENT[locale]
   const rand = mulberry32(20260725)
   const days = 90
 
@@ -107,16 +137,7 @@ export function buildMockOverview(): DeckOverview {
   }).sort((a, b) => b.count - a.count)
 
   const sessions: DeckSessionInfo[] = []
-  const prompts = [
-    'Prepara el briefing del lunes con foco en finanzas',
-    '¿Cómo cerramos el mes? Dame burn y runway',
-    'Agrega los eventos del festival al calendario',
-    'Crea un proyecto para la remodelación y sus tareas',
-    'Resume las conversaciones de esta semana',
-    'Publica el post del jueves y agenda el siguiente',
-    '¿Qué pendientes tengo vencidos?',
-    'Organiza el tablero: cierra lo terminado',
-  ]
+  const prompts = content.sessionPrompts
   for (let i = 0; i < 42; i++) {
     const agent = MOCK_AGENTS[Math.floor(rand() * MOCK_AGENTS.length)]
     const ago = Math.floor(rand() * days * 0.9)
@@ -138,19 +159,24 @@ export function buildMockOverview(): DeckOverview {
   const agents: DeckAgentInfo[] = MOCK_AGENTS.map((a) => ({
     ...a,
     description: undefined,
-    personaExcerpt: `Eres ${a.name}, parte de la flota de esta instalación. Operas con foco, reportas con claridad y nunca inventas datos. (Persona de demostración.)`,
+    personaExcerpt: content.agentPersonas[a.id],
     tools: toolPool.filter(() => rand() > 0.3),
     sessions: sessions.filter((s) => s.agentId === a.id).length,
     lastActiveAt: isoDaysAgo(Math.floor(rand() * 5)),
   }))
 
-  const skills: DeckSkillInfo[] = MOCK_SKILLS.map((s, i) => ({
-    ...s,
-    prompt: `# ${s.name}\n\n${s.description}\n\n- Cuándo usarlo: cuando la conversación toca ${s.category}.\n- Cómo: usa las tools otorgadas y reporta en el idioma del humano.\n\n(Guía de demostración.)`,
-    usedByAgents: MOCK_AGENTS.filter((a) => a.skills.includes(s.name)).map((a) => a.id),
-    invocations: Math.floor(rand() * 90) + 10 - i * 4,
-    lastInvokedAt: isoDaysAgo(Math.floor(rand() * 7)),
-  })).sort((a, b) => b.invocations - a.invocations)
+  const skills: DeckSkillInfo[] = MOCK_SKILLS.map((s, i) => {
+    const { description, category } = content.skills[s.name]
+    return {
+      ...s,
+      description,
+      category,
+      prompt: fillTemplate(content.skillPromptTemplate, { name: s.name, description, category }),
+      usedByAgents: MOCK_AGENTS.filter((a) => a.skills.includes(s.name)).map((a) => a.id),
+      invocations: Math.floor(rand() * 90) + 10 - i * 4,
+      lastInvokedAt: isoDaysAgo(Math.floor(rand() * 7)),
+    }
+  }).sort((a, b) => b.invocations - a.invocations)
 
   const customActions: DeckCustomActionInfo[] = [
     {
@@ -168,13 +194,15 @@ export function buildMockOverview(): DeckOverview {
   ]
 
   const crons: DeckCronInfo[] = MOCK_CRONS.map((c, i) => {
+    const label = content.crons[c.id].label
     const lastResult = i === 3
-      ? 'Error: el borrador excede el límite de la plataforma; se requiere revisión manual.\n\nDetalle: el post programado del jueves supera los 3000 caracteres permitidos. Sugerencia: dividirlo en un hilo de 2 partes.'
-      : `Completado sin novedades — resumen entregado a Telegram.\n\n1. Revisión de fuentes: OK\n2. Elementos nuevos: ${Math.floor(rand() * 5)}\n3. Notificaciones enviadas: 1\n\n(Resultado de demostración.)`
+      ? content.cronResultError
+      : fillTemplate(content.cronResultOkTemplate, { count: Math.floor(rand() * 5) })
     return {
       ...c,
+      label,
       status: i === 5 ? 'paused' as const : 'active' as const,
-      prompt: `Ejecuta "${c.label}" siguiendo el flujo documentado: revisa las fuentes, arma el resumen y entrégalo por Telegram. No inventes datos.`,
+      prompt: fillTemplate(content.cronPromptTemplate, { label }),
       nextRun: isoDaysAgo(-1, 6 + i),
       lastRun: isoDaysAgo(i === 4 ? 3 : 0, 6 + i),
       lastStatus: i === 3 ? 'error' as const : 'ok' as const,
@@ -250,19 +278,17 @@ export function buildMockOverview(): DeckOverview {
   }
 }
 
-/** Proyectos + tareas de demostración para el modo Proyectos del Mapa. */
-export function buildMockMapData(): {
+const MAP_PROJECT_COLORS = ['#f59e0b', '#38bdf8', '#10b981', '#f472b6']
+
+/** Demo projects + tasks for the Map's Projects mode. */
+export function buildMockMapData(locale: Locale): {
   projects: Array<{ id: string; name: string; color: string; status: string }>
   tasks: Array<{ id: string; title: string; status: string; project_id: string | null }>
 } {
+  const content = MOCK_CONTENT[locale]
   const rand = mulberry32(20260726)
-  const projects = [
-    { id: 'p1', name: 'Remodelación casa', color: '#f59e0b', status: 'active' },
-    { id: 'p2', name: 'Lanzamiento tienda', color: '#38bdf8', status: 'active' },
-    { id: 'p3', name: 'Finanzas Q3', color: '#10b981', status: 'active' },
-    { id: 'p4', name: 'Verano familia', color: '#f472b6', status: 'active' },
-  ]
-  const titles = ['Cotizar materiales', 'Llamar proveedor', 'Preparar fotos', 'Revisar presupuesto', 'Agendar visita', 'Publicar anuncio', 'Pagar servicios', 'Plan de fin de semana', 'Comprar boletos', 'Documentar acuerdo']
+  const projects = content.map.projects.map((p, i) => ({ ...p, color: MAP_PROJECT_COLORS[i], status: 'active' }))
+  const titles = content.map.taskTitles
   const tasks = Array.from({ length: 26 }, (_, i) => ({
     id: `t${i}`,
     title: `${titles[i % titles.length]} ${i + 1}`,

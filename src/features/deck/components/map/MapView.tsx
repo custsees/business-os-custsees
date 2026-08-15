@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
+import { useTranslations, useLocale } from 'next-intl'
+import type { Locale } from '@/i18n/config'
 import { Bot, FolderKanban, PlugZap, Cable } from 'lucide-react'
 import { useDeckParams } from '../../hooks/useDeckParams'
 import { buildAgentsGraph, buildProjectsGraph, mapNodeHref, skillCategoryColor, type MapProject, type MapTask } from '../../lib/graph-model'
@@ -20,6 +21,7 @@ interface BoardData {
 
 export function MapView({ overview }: { overview: DeckOverview }) {
   const t = useTranslations('deck.map')
+  const locale = useLocale() as Locale
   const router = useRouter()
   const { params, setParams } = useDeckParams()
   const mode: MapMode = params.get('mode') === 'projects' ? 'projects' : 'agents'
@@ -30,7 +32,7 @@ export function MapView({ overview }: { overview: DeckOverview }) {
   useEffect(() => {
     if (mode !== 'projects') return
     if (demo) {
-      setBoard(buildMockMapData())
+      setBoard(buildMockMapData(locale))
       return
     }
     let cancelled = false
@@ -45,7 +47,7 @@ export function MapView({ overview }: { overview: DeckOverview }) {
     return () => {
       cancelled = true
     }
-  }, [mode, demo])
+  }, [mode, demo, locale])
 
   const agentsGraph = useMemo(() => {
     if (!overview.inventory) return null

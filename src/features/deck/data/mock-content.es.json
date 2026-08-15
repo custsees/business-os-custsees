@@ -1,0 +1,59 @@
+{
+  "agentPersonas": {
+    "operator": "Eres Operator, parte de la flota de esta instalación. Operas con foco, reportas con claridad y nunca inventas datos. (Persona de demostración.)",
+    "finance-analyst": "Eres Finance Analyst, parte de la flota de esta instalación. Operas con foco, reportas con claridad y nunca inventas datos. (Persona de demostración.)",
+    "events-scout": "Eres Events Scout, parte de la flota de esta instalación. Operas con foco, reportas con claridad y nunca inventas datos. (Persona de demostración.)",
+    "content-writer": "Eres Content Writer, parte de la flota de esta instalación. Operas con foco, reportas con claridad y nunca inventas datos. (Persona de demostración.)",
+    "ops-sentinel": "Eres Ops Sentinel, parte de la flota de esta instalación. Operas con foco, reportas con claridad y nunca inventas datos. (Persona de demostración.)"
+  },
+  "skills": {
+    "finance-analyst": { "description": "Análisis financiero: burn, runway, categorización de movimientos.", "category": "finance" },
+    "local-events-scout": { "description": "Rastreo diario de eventos familiares cercanos.", "category": "family" },
+    "deal-hunter": { "description": "Caza de ofertas y seguimiento de precios.", "category": "growth" },
+    "social-poster": { "description": "Borradores de posts y calendario editorial.", "category": "growth" },
+    "weekly-review": { "description": "Revisión semanal: tablero, finanzas y calendario en un resumen.", "category": "ops" },
+    "inbox-triage": { "description": "Triage de pendientes hacia el tablero.", "category": "ops" }
+  },
+  "skillPromptTemplate": "# {name}\n\n{description}\n\n- Cuándo usarlo: cuando la conversación toca {category}.\n- Cómo: usa las tools otorgadas y reporta en el idioma del humano.\n\n(Guía de demostración.)",
+  "crons": {
+    "daily-briefing": { "label": "Briefing diario" },
+    "local-events-daily": { "label": "Eventos locales" },
+    "finance-weekly": { "label": "Cierre financiero semanal" },
+    "content-calendar": { "label": "Calendario editorial" },
+    "weekly-review": { "label": "Revisión semanal" },
+    "mirror-refresh": { "label": "Refresh del espejo" }
+  },
+  "cronPromptTemplate": "Ejecuta \"{label}\" siguiendo el flujo documentado: revisa las fuentes, arma el resumen y entrégalo por Telegram. No inventes datos.",
+  "cronResultError": "Error: el borrador excede el límite de la plataforma; se requiere revisión manual.\n\nDetalle: el post programado del jueves supera los 3000 caracteres permitidos. Sugerencia: dividirlo en un hilo de 2 partes.",
+  "cronResultOkTemplate": "Completado sin novedades — resumen entregado a Telegram.\n\n1. Revisión de fuentes: OK\n2. Elementos nuevos: {count}\n3. Notificaciones enviadas: 1\n\n(Resultado de demostración.)",
+  "sessionPrompts": [
+    "Prepara el briefing del lunes con foco en finanzas",
+    "¿Cómo cerramos el mes? Dame burn y runway",
+    "Agrega los eventos del festival al calendario",
+    "Crea un proyecto para la remodelación y sus tareas",
+    "Resume las conversaciones de esta semana",
+    "Publica el post del jueves y agenda el siguiente",
+    "¿Qué pendientes tengo vencidos?",
+    "Organiza el tablero: cierra lo terminado"
+  ],
+  "map": {
+    "projects": [
+      { "id": "p1", "name": "Remodelación casa" },
+      { "id": "p2", "name": "Lanzamiento tienda" },
+      { "id": "p3", "name": "Finanzas Q3" },
+      { "id": "p4", "name": "Verano familia" }
+    ],
+    "taskTitles": [
+      "Cotizar materiales",
+      "Llamar proveedor",
+      "Preparar fotos",
+      "Revisar presupuesto",
+      "Agendar visita",
+      "Publicar anuncio",
+      "Pagar servicios",
+      "Plan de fin de semana",
+      "Comprar boletos",
+      "Documentar acuerdo"
+    ]
+  }
+}

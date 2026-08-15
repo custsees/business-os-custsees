@@ -1,8 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { requireDeckUser } from '@/lib/deck-auth'
 import { createServiceClient } from '@/lib/supabase/service'
 import { buildActivitySeries, computeStreak, countBySource, dayKeyInTz } from '@/features/deck/lib/stats'
-import { buildMockOverview } from '@/features/deck/lib/mock'
 import type { DeckInventory, DeckOverview } from '@/features/deck/types'
 import { listSafeActions } from '@/lib/custom-actions/repository'
 import { mergeSafeActionsIntoDeck } from '@/features/deck/lib/overview-actions'
@@ -32,15 +31,16 @@ async function fetchInventory(): Promise<DeckInventory | null> {
   }
 }
 
-export async function GET(req: NextRequest) {
+// Demo mode (demo-mode epic, PRP 03) intentionally has NO branch in this
+// route. The epic's central safety property is that demo data is
+// constructed in the browser only, never on the server — `buildMockOverview()`
+// moved to `useDeckOverview()` (client-side), and this route lost its old
+// `?mock=1` branch for good. Do not reintroduce a demo-data branch here: it
+// would put demo data one refactor away from a bearer-authenticated response
+// an agent could receive, which is exactly what this rule exists to prevent.
+export async function GET() {
   const access = await requireDeckUser()
   if (access.error) return access.error
-
-  // Modo demostración: todos los widgets poblados sin depender de datos reales
-  // (para revisar el diseño). Sigue detrás del gate owner/admin.
-  if (req.nextUrl.searchParams.get('mock') === '1') {
-    return NextResponse.json(buildMockOverview())
-  }
 
   const supabase = createServiceClient()
   const sinceIso = new Date(Date.now() - ACTIVITY_DAYS * 86_400_000).toISOString()
