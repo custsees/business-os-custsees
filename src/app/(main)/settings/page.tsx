@@ -14,6 +14,7 @@ import {
   XCircle,
   Save,
   Palette,
+  SwatchBook,
   Camera,
   Mail,
   Shield,
@@ -29,6 +30,7 @@ import { ModulesSection } from '@/features/modules-admin/components/ModulesSecti
 import { GuideSettingsSection } from '@/features/guide/components/GuideSettingsSection'
 import { useToast } from '@/shared/components/toast'
 import { ThemeToggle } from '@/shared/components/ThemeToggle'
+import { PaletteToggle } from '@/shared/components/PaletteToggle'
 import { LanguageSwitcher } from '@/shared/components/LanguageSwitcher'
 import { CANVAS_SHORTCUTS, shortcutsByCategory } from '@/features/draw3/shortcuts/registry'
 
@@ -245,6 +247,19 @@ function SettingsContent() {
           <div className="w-36">
             <ThemeToggle />
           </div>
+        </div>
+      </section>
+
+      <section className="solid-card overflow-hidden p-5">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <SwatchBook size={16} className="text-muted" />
+              <h2 className="text-sm font-semibold text-foreground/85">{t('palette.title')}</h2>
+            </div>
+            <p className="text-xs text-muted/80 mt-1">{t('palette.subtitle')}</p>
+          </div>
+          <PaletteToggle />
         </div>
       </section>
 

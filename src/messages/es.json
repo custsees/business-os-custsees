@@ -2220,6 +2220,13 @@
       "title": "Theme",
       "subtitle": "Dark, light, or system mode"
     },
+    "palette": {
+      "title": "Palette",
+      "subtitle": "Pick an accent identity — works with both light and dark",
+      "tissue": "Tissue",
+      "acrylic": "Acrylic",
+      "chartreuse": "Chartreuse"
+    },
     "language": {
       "title": "Language",
       "subtitle": "Language for the app and your agent"

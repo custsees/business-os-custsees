@@ -45,10 +45,18 @@ const themeInitScript = `
     document.documentElement.classList.toggle('dark', resolved === 'dark');
     document.documentElement.dataset.theme = resolved;
     document.documentElement.style.colorScheme = resolved;
+
+    // Palette is a NEW axis (mission-control epic, PRP 01), applied in the
+    // SAME blocking pass as mode above — skipping this would flash the
+    // default palette on every cold load for anyone who picked another one.
+    const storedPalette = window.localStorage.getItem('business-os-palette');
+    const palette = storedPalette === 'tissue' || storedPalette === 'acrylic' || storedPalette === 'chartreuse' ? storedPalette : 'tissue';
+    document.documentElement.dataset.palette = palette;
   } catch {
     document.documentElement.classList.add('dark');
     document.documentElement.dataset.theme = 'dark';
     document.documentElement.style.colorScheme = 'dark';
+    document.documentElement.dataset.palette = 'tissue';
   }
 })();
 `
