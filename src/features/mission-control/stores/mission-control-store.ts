@@ -1,15 +1,20 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { MissionTask } from '../types'
+import type { MissionTask, NewTaskInput, FixtureTaskStatus } from '../types'
 import { fixtureTasksAsMissionTasks } from '../data'
+import { refreshTasks, resetTasks, buildUserTask } from '../lib/merge'
 
 /**
- * Mission Control's persisted local state (mission-control epic, PRP 02),
+ * Mission Control's persisted local state (mission-control epic, PRP 02-03),
  * modeled on `src/features/draw/stores/draw-store.ts` — the one existing
  * `persist` precedent in this app.
  *
  * NOT `mc:*` — `src/shared/stores/tasks-store.ts` already owns
  * `mc:showBacklog` (an older, app-wide use of "mc" unrelated to this page).
+ *
+ * Refresh/Reset/create logic itself lives in `../lib/merge.ts` as pure,
+ * independently-tested functions — this store only ever calls them, never
+ * reimplements the merge semantics inline.
  */
 const STORAGE_KEY = 'business-os-mission-control'
 
@@ -23,6 +28,10 @@ interface MissionControlStore {
   hasHydrated: boolean
   setHasHydrated: (value: boolean) => void
   setTasks: (tasks: MissionTask[]) => void
+  refresh: () => void
+  reset: () => void
+  addTask: (input: NewTaskInput) => void
+  updateStatus: (id: string, status: FixtureTaskStatus) => void
 }
 
 export const useMissionControlStore = create<MissionControlStore>()(
@@ -32,6 +41,13 @@ export const useMissionControlStore = create<MissionControlStore>()(
       hasHydrated: false,
       setHasHydrated: (value) => set({ hasHydrated: value }),
       setTasks: (tasks) => set({ tasks }),
+      refresh: () => set((state) => ({ tasks: refreshTasks(state.tasks, fixtureTasksAsMissionTasks()) })),
+      reset: () => set({ tasks: resetTasks(fixtureTasksAsMissionTasks()) }),
+      addTask: (input) => set((state) => ({ tasks: [...state.tasks, buildUserTask(input)] })),
+      updateStatus: (id, status) =>
+        set((state) => ({
+          tasks: state.tasks.map((t) => (t.id === id ? { ...t, status } : t)),
+        })),
     }),
     {
       name: STORAGE_KEY,

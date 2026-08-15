@@ -3319,8 +3319,57 @@
       "needsResponse": "You're caught up — nothing needs a reply.",
       "schedule": "Nothing on the calendar today.",
       "waitingOn": "Nothing blocked on someone else.",
-      "deadlines": "No open deadlines."
+      "deadlines": "No open deadlines.",
+      "filtered": "Nothing matches this filter."
     },
-    "waitingOnPerson": "Waiting on {person}"
+    "waitingOnPerson": "Waiting on {person}",
+    "board": {
+      "title": "Task board",
+      "status": {
+        "urgent": "Urgent",
+        "todo": "To do",
+        "blocked": "Blocked",
+        "backlog": "Backlog",
+        "done": "Done"
+      }
+    },
+    "filters": {
+      "label": "Filter by source",
+      "all": "All",
+      "slack": "Slack",
+      "gmail": "Gmail",
+      "calendar": "Calendar",
+      "manual": "Manual"
+    },
+    "detail": {
+      "status": "Status",
+      "person": "Person",
+      "source": "Source",
+      "due": "Due",
+      "waitingOn": "Waiting on",
+      "openLink": "Open source"
+    },
+    "new": {
+      "button": "New task",
+      "title": "New task",
+      "titleLabel": "Title",
+      "descriptionLabel": "Description",
+      "dueLabel": "Due",
+      "submit": "Create task",
+      "cancel": "Cancel"
+    },
+    "refresh": {
+      "button": "Refresh",
+      "added": "{count, plural, one {Added # task} other {Added # tasks}} from the fixtures.",
+      "noneAdded": "Already up to date — nothing to add."
+    },
+    "reset": {
+      "button": "Reset",
+      "confirmTitle": "Reset to fixtures?",
+      "confirmBody": "{count, plural, =0 {This restores every fixture task's original status. You have no tasks of your own to lose.} one {This removes # task you created and restores every fixture task's original status.} other {This removes # tasks you created and restores every fixture task's original status.}}",
+      "confirm": "Reset",
+      "cancel": "Cancel",
+      "done": "Reset to the original fictional data."
+    }
   }
 }

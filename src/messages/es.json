@@ -3319,8 +3319,57 @@
       "needsResponse": "Estás al día — nada necesita respuesta.",
       "schedule": "Nada en el calendario hoy.",
       "waitingOn": "Nada bloqueado esperando a alguien más.",
-      "deadlines": "Sin fechas límite abiertas."
+      "deadlines": "Sin fechas límite abiertas.",
+      "filtered": "Nada coincide con este filtro."
     },
-    "waitingOnPerson": "En espera de {person}"
+    "waitingOnPerson": "En espera de {person}",
+    "board": {
+      "title": "Tablero de tareas",
+      "status": {
+        "urgent": "Urgente",
+        "todo": "Por hacer",
+        "blocked": "Bloqueada",
+        "backlog": "Pendiente",
+        "done": "Hecha"
+      }
+    },
+    "filters": {
+      "label": "Filtrar por origen",
+      "all": "Todas",
+      "slack": "Slack",
+      "gmail": "Gmail",
+      "calendar": "Calendario",
+      "manual": "Manual"
+    },
+    "detail": {
+      "status": "Estado",
+      "person": "Persona",
+      "source": "Origen",
+      "due": "Vence",
+      "waitingOn": "En espera de",
+      "openLink": "Abrir origen"
+    },
+    "new": {
+      "button": "Nueva tarea",
+      "title": "Nueva tarea",
+      "titleLabel": "Título",
+      "descriptionLabel": "Descripción",
+      "dueLabel": "Vence",
+      "submit": "Crear tarea",
+      "cancel": "Cancelar"
+    },
+    "refresh": {
+      "button": "Actualizar",
+      "added": "{count, plural, one {Se agregó # tarea} other {Se agregaron # tareas}} de los datos originales.",
+      "noneAdded": "Ya está al día — nada que agregar."
+    },
+    "reset": {
+      "button": "Restablecer",
+      "confirmTitle": "¿Restablecer a los datos originales?",
+      "confirmBody": "{count, plural, =0 {Esto restaura el estado original de cada tarea ficticia. No tienes tareas propias que perder.} one {Esto elimina # tarea que creaste y restaura el estado original de cada tarea ficticia.} other {Esto elimina # tareas que creaste y restaura el estado original de cada tarea ficticia.}}",
+      "confirm": "Restablecer",
+      "cancel": "Cancelar",
+      "done": "Se restableció a los datos ficticios originales."
+    }
   }
 }

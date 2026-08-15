@@ -11,8 +11,12 @@ import { FIXTURE_REFERENCE_DATE } from '../data'
  * time zone (server in one zone, browser in another).
  */
 
-function byIsoField<T>(field: (item: T) => string): (list: readonly T[]) => T[] {
-  return (list) => [...list].sort((a, b) => field(a).localeCompare(field(b)))
+// A user-created task's dueAt is optional (NewTaskInput's due date is
+// optional) — sorted last, via the highest possible codepoint, rather than
+// `.localeCompare` throwing on `undefined` or an absent due date sorting
+// first as if it were most urgent.
+function byIsoField<T>(field: (item: T) => string | undefined): (list: readonly T[]) => T[] {
+  return (list) => [...list].sort((a, b) => (field(a) ?? '￿').localeCompare(field(b) ?? '￿'))
 }
 
 export function topPriorities(tasks: readonly MissionTask[]): MissionTask[] {

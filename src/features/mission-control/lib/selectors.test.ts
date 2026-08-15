@@ -26,7 +26,7 @@ describe('mission control selectors (real fixture data)', () => {
     expect(result.length).toBeGreaterThan(0)
     expect(result.every((t) => t.status === 'urgent')).toBe(true)
     for (let i = 1; i < result.length; i++) {
-      expect(result[i - 1].dueAt.localeCompare(result[i].dueAt)).toBeLessThanOrEqual(0)
+      expect((result[i - 1].dueAt ?? '').localeCompare(result[i].dueAt ?? '')).toBeLessThanOrEqual(0)
     }
   })
 
@@ -41,7 +41,7 @@ describe('mission control selectors (real fixture data)', () => {
     const result = upcomingDeadlines(tasks)
     expect(result.every((t) => t.status !== 'done')).toBe(true)
     for (let i = 1; i < result.length; i++) {
-      expect(result[i - 1].dueAt.localeCompare(result[i].dueAt)).toBeLessThanOrEqual(0)
+      expect((result[i - 1].dueAt ?? '').localeCompare(result[i].dueAt ?? '')).toBeLessThanOrEqual(0)
     }
     // done tasks exist in the fixture; confirm they were genuinely filtered, not just absent
     expect(tasks.some((t) => t.status === 'done')).toBe(true)

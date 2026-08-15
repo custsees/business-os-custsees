@@ -3,7 +3,6 @@
 import { useTranslations } from 'next-intl'
 import { AlertCircle, MessageCircle, CalendarClock, Hourglass, Flag } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useMissionControlStore } from '../stores/mission-control-store'
 import {
   topPriorities,
   needsResponse,
@@ -12,8 +11,10 @@ import {
   upcomingDeadlines,
 } from '../lib/selectors'
 import { FIXTURE_SLACK_MESSAGES, FIXTURE_GMAIL_MESSAGES, FIXTURE_CALENDAR_EVENTS } from '../data'
+import type { FixtureSource, MissionTask } from '../types'
 
-function formatTime(iso: string): string {
+function formatTime(iso: string | undefined): string | null {
+  if (!iso) return null
   return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' })
 }
 
@@ -48,16 +49,24 @@ function EmptyRow({ message }: { message: string }) {
  * unequal tile sizes so the layout reads as a bento rather than a uniform
  * card grid. "Top priorities" is the visual anchor (largest, strongest
  * accent); everything else stays quiet. Collapses to one column at 390px
- * via the grid's own responsive classes, no separate mobile layout. */
-export function DayAtAGlance() {
+ * via the grid's own responsive classes, no separate mobile layout.
+ *
+ * `tasks` is passed down from the shell (PRP 03) rather than read
+ * independently from the store, so this section and the task board share
+ * ONE hydration-gated source instead of each subscribing separately and
+ * risking an inconsistent flash between the two. */
+export function DayAtAGlance({ tasks, source }: { tasks: readonly MissionTask[]; source: FixtureSource | null }) {
   const t = useTranslations('missionControl')
-  const tasks = useMissionControlStore((s) => s.tasks)
+  const tasksFiltered = source ? tasks.filter((task) => task.source === source) : tasks
 
-  const priorities = topPriorities(tasks)
-  const responses = needsResponse(FIXTURE_SLACK_MESSAGES, FIXTURE_GMAIL_MESSAGES)
-  const schedule = todaysSchedule(FIXTURE_CALENDAR_EVENTS)
-  const blocked = waitingOn(tasks)
-  const deadlines = upcomingDeadlines(tasks)
+  const priorities = topPriorities(tasksFiltered)
+  const responses = needsResponse(
+    !source || source === 'slack' ? FIXTURE_SLACK_MESSAGES : [],
+    !source || source === 'gmail' ? FIXTURE_GMAIL_MESSAGES : [],
+  )
+  const schedule = !source || source === 'calendar' ? todaysSchedule(FIXTURE_CALENDAR_EVENTS) : []
+  const blocked = waitingOn(tasksFiltered)
+  const deadlines = upcomingDeadlines(tasksFiltered)
 
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -73,7 +82,7 @@ export function DayAtAGlance() {
           priorities.map((task) => (
             <div key={task.id} className="rounded-lg border border-border-subtle bg-card/60 p-2.5">
               <p className="font-medium text-foreground">{task.title}</p>
-              <p className="mt-0.5 text-muted">{task.person} · {formatTime(task.dueAt)}</p>
+              <p className="mt-0.5 text-muted">{[task.person, formatTime(task.dueAt)].filter(Boolean).join(' · ')}</p>
             </div>
           ))
         )}
@@ -125,7 +134,7 @@ export function DayAtAGlance() {
           deadlines.map((task) => (
             <div key={task.id} className="rounded-lg border border-border-subtle bg-card/60 p-2">
               <p className="font-medium text-foreground">{task.title}</p>
-              <p className="mt-0.5 text-muted">{formatTime(task.dueAt)}</p>
+              {formatTime(task.dueAt) && <p className="mt-0.5 text-muted">{formatTime(task.dueAt)}</p>}
             </div>
           ))
         )}
