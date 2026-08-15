@@ -4,6 +4,10 @@
     "cancel": "Cancelar",
     "close": "Cerrar",
     "dismiss": "Descartar",
+    "demo": {
+      "badge": "Demo",
+      "hint": "Mostrando datos de demo — ficticios y solo en tu navegador. Apágalo en Ajustes → Modo demo."
+    },
     "toast": {
       "saved": "Cambio guardado",
       "saveFailed": "No se pudo guardar",
@@ -2234,6 +2238,15 @@
       "paper": "Paper",
       "widgets": "Widgets",
       "hud": "HUD"
+    },
+    "demoMode": {
+      "title": "Modo demo",
+      "subtitle": "Llena cada página con datos de ejemplo, ficticios y deterministas — apagado por defecto, encendido hasta que lo apagues.",
+      "agentNotice": "Solo en tu navegador: tu agente nunca ve los datos de demo, y nada relacionado con la demo se guarda en tu cuenta real.",
+      "enable": "Activar",
+      "enabled": "Activado",
+      "reset": "Reiniciar datos de demo",
+      "resetDone": "Datos de demo reiniciados"
     },
     "language": {
       "title": "Language",

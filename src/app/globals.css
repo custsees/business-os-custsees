@@ -2199,6 +2199,46 @@ nextjs-portal,
   background: rgba(var(--primary-rgb), 0.10);
 }
 
+/* Demo Mode — shared disclosure badge (demo-mode epic, PRP 01). Every
+   participating surface renders one of these while demo is on; nothing else
+   in the app should invent its own "Demo" chip. The chip variant mirrors the
+   Deck's pre-existing .deck-chip-demo look (PRP 03 repoints the Deck at this
+   shared class instead of its own copy); the block variant is the stronger,
+   can't-miss-it disclosure Finanzas uses (PRP 06) so a KPI card
+   screenshotted on its own still carries a demo marker. */
+.demo-badge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-accent);
+  background: rgba(var(--primary-rgb), 0.10);
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.demo-badge-block {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-accent);
+  background: rgba(var(--primary-rgb), 0.10);
+  color: var(--foreground);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.demo-badge-block strong {
+  color: var(--primary);
+  font-weight: 700;
+}
+
 .deck-stat-icon {
   display: grid;
   place-items: center;

@@ -24,6 +24,7 @@ import {
   Keyboard,
   Languages,
   LayoutGrid,
+  FlaskConical,
 } from 'lucide-react'
 import type { Label } from '@/types/database'
 import { ModulesSection } from '@/features/modules-admin/components/ModulesSection'
@@ -32,6 +33,7 @@ import { useToast } from '@/shared/components/toast'
 import { ThemeToggle } from '@/shared/components/ThemeToggle'
 import { PaletteToggle } from '@/shared/components/PaletteToggle'
 import { MissionControlSkinToggle } from '@/shared/components/MissionControlSkinToggle'
+import { DemoModeToggle } from '@/shared/components/DemoModeToggle'
 import { LanguageSwitcher } from '@/shared/components/LanguageSwitcher'
 import { CANVAS_SHORTCUTS, shortcutsByCategory } from '@/features/draw3/shortcuts/registry'
 
@@ -274,6 +276,20 @@ function SettingsContent() {
             <p className="text-xs text-muted/80 mt-1">{t('missionControlSkin.subtitle')}</p>
           </div>
           <MissionControlSkinToggle />
+        </div>
+      </section>
+
+      <section className="solid-card overflow-hidden p-5">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <FlaskConical size={16} className="text-muted" />
+              <h2 className="text-sm font-semibold text-foreground/85">{t('demoMode.title')}</h2>
+            </div>
+            <p className="text-xs text-muted/80 mt-1">{t('demoMode.subtitle')}</p>
+            <p className="text-[11px] text-muted/60 mt-1">{t('demoMode.agentNotice')}</p>
+          </div>
+          <DemoModeToggle />
         </div>
       </section>
 

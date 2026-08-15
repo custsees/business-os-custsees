@@ -4,6 +4,10 @@
     "cancel": "Cancel",
     "close": "Close",
     "dismiss": "Dismiss",
+    "demo": {
+      "badge": "Demo",
+      "hint": "Showing demo data — fictional and browser-only. Turn it off in Settings → Demo mode."
+    },
     "toast": {
       "saved": "Change saved",
       "saveFailed": "Could not save",
@@ -2234,6 +2238,15 @@
       "paper": "Paper",
       "widgets": "Widgets",
       "hud": "HUD"
+    },
+    "demoMode": {
+      "title": "Demo mode",
+      "subtitle": "Fill every page with fictional, deterministic sample data — off by default, on until you turn it off.",
+      "agentNotice": "Browser-only: your agent never sees demo data, and nothing demo-related is ever saved to your real account.",
+      "enable": "Enable",
+      "enabled": "Enabled",
+      "reset": "Reset demo data",
+      "resetDone": "Demo data reset"
     },
     "language": {
       "title": "Language",
