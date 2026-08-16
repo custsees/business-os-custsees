@@ -1884,6 +1884,9 @@
   },
   "cerebro": {
     "title": "Artificial Brain",
+    "demo": {
+      "synthesisDisabled": "La síntesis está deshabilitada en modo demo — gastaría un turno real del modelo en notas inventadas."
+    },
     "rooms": {
       "neuronas": {
         "label": "Neuronas",

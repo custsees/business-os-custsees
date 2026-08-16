@@ -8,6 +8,7 @@ import { CoverageView } from './CoverageView'
 import { BoardView } from './board/BoardView'
 import { MapView } from './map/MapView'
 import { BlueprintsView } from './blueprints/BlueprintsView'
+import { DemoBadge } from '@/shared/components/DemoBadge'
 
 /**
  * Rail shell for /autonomia (PRP 01). Copies the DeckShell/FinancesShell
@@ -50,6 +51,7 @@ export function AutonomyShell() {
     <div className="flex h-full min-h-0 flex-col">
       <header className="flex items-center gap-2 border-b border-border-subtle px-4 py-2.5">
         <h1 className="text-sm font-semibold tracking-[0.18em] uppercase text-foreground">{t('title')}</h1>
+        <DemoBadge />
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">

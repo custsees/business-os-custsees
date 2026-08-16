@@ -3,7 +3,7 @@
 // backlinks/outlinks como interfaz de navegación (patrón Andy Matuschak) y
 // acciones hacia la síntesis. Los links .md dentro del markdown navegan el grafo.
 import { useEffect, useState } from 'react'
-import { useTranslations } from 'next-intl'
+import { useTranslations, useLocale } from 'next-intl'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import {
@@ -18,6 +18,8 @@ import {
 } from 'lucide-react'
 import type { CerebroNodeDetail, CerebroNodeType } from '../types'
 import { TYPE_META } from '../types'
+import { demoCerebroNodeDetail } from '../demo/data'
+import type { Locale } from '@/i18n/config'
 
 // Reads type.label directly for 'user' (the owner's real name), else resolves
 // the cerebro.types.* key — mirrors CerebroPage.tsx's typeLabel().
@@ -34,6 +36,9 @@ interface NodePanelProps {
   onAddToSlice: (id: string) => void
   onSynthesizeNeighborhood: (id: string) => void
   inSlice: boolean
+  /** Demo mode (demo-mode epic, PRP 07): skips the fetch entirely and reads
+   * from the constructed demo graph's own node-detail lookup instead. */
+  demo?: boolean
 }
 
 export function NodePanel({
@@ -45,13 +50,21 @@ export function NodePanel({
   onAddToSlice,
   onSynthesizeNeighborhood,
   inSlice,
+  demo = false,
 }: NodePanelProps) {
   const t = useTranslations('cerebro')
+  const locale = useLocale() as Locale
   const [detail, setDetail] = useState<CerebroNodeDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    if (demo) {
+      setLoading(false)
+      setError(null)
+      setDetail(demoCerebroNodeDetail(nodeId, locale))
+      return
+    }
     let cancelled = false
     setLoading(true)
     setError(null)
@@ -69,7 +82,7 @@ export function NodePanel({
     return () => {
       cancelled = true
     }
-  }, [nodeId])
+  }, [nodeId, demo, locale])
 
   const meta = detail ? TYPE_META[detail.type] : null
 
