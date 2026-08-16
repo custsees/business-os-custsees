@@ -34,7 +34,7 @@ export function MomentumRings({ tasks }: { tasks: readonly MissionTask[] }) {
 
   return (
     <div className="mc-rings-widget">
-      <svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true">
+      <svg className="mc-rings-svg" viewBox="0 0 132 132" aria-hidden="true">
         <g transform="translate(66,66) rotate(-90)">
           {RINGS.map(({ key, radius }) => (
             <circle key={`track-${key}`} r={radius} fill="none" stroke="rgba(120,120,128,0.14)" strokeWidth="12" />

@@ -194,6 +194,14 @@
   backdrop-filter: blur(var(--mc-glass-blur)) saturate(150%); -webkit-backdrop-filter: blur(var(--mc-glass-blur)) saturate(150%);
   box-shadow: var(--mc-shadow-1), 0 0 0 1px rgba(var(--mc-w-rgb, var(--mc-neutral)), 0.05), 0 10px 30px rgba(var(--mc-w-rgb, var(--mc-neutral)), 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   padding: 18px; transition: transform 0.2s var(--mc-spring), box-shadow 0.25s var(--mc-ease), border-color 0.25s var(--mc-ease);
+  /* Grid items default to `min-width: auto`, which refuses to shrink below
+     the content's intrinsic width (a long email address, an unbroken task
+     title) — with four `1fr` columns that fights the grid's own sizing and
+     pushes the whole `.mc-grid` wider than `.mc-wrap`'s max-width, clipping
+     the rightmost column off-screen at ordinary zoom levels. `min-width: 0`
+     lets the track actually shrink to the column's fair share so the
+     existing `.mc-row-title` ellipsis rule (line ~227) can do its job. */
+  min-width: 0;
 }
 [data-mc-skin='widgets'] .mc-w::before { content: ''; position: absolute; top: 0; left: 12%; right: 12%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.30), transparent); pointer-events: none; }
 [data-mc-skin='widgets'] .mc-w:hover { transform: translateY(-2px); border-color: rgba(var(--mc-w-rgb, var(--mc-neutral)), 0.4); box-shadow: var(--mc-shadow-1), 0 0 28px rgba(var(--mc-w-rgb, var(--mc-neutral)), 0.20); }
@@ -242,8 +250,14 @@
 [data-mc-skin='widgets'] .mc-demo-off .mc-standfirst:last-child { margin-top: 14px; font-size: 12px; }
 
 /* ===== rings widget =========================================================== */
-[data-mc-skin='widgets'] .mc-rings-widget { display: flex; align-items: center; gap: 20px; height: 100%; flex-wrap: wrap; }
-[data-mc-skin='widgets'] .mc-ring-legend { display: flex; flex-direction: column; gap: 10px; }
+/* Column, not row: the SVG used to render at a fixed 132px regardless of
+   how much room the (2x2-span, genuinely large) card actually had, leaving
+   most of the widget empty. Centering the ring stack vertically and
+   scaling it via CSS (see .mc-rings-svg) lets it actually fill the card;
+   the legend moves below as a wrapping row instead of a narrow side column. */
+[data-mc-skin='widgets'] .mc-rings-widget { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; height: 100%; padding: 4px 0; }
+[data-mc-skin='widgets'] .mc-rings-svg { width: min(72%, 260px); height: auto; aspect-ratio: 1; max-height: 100%; }
+[data-mc-skin='widgets'] .mc-ring-legend { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px 22px; }
 [data-mc-skin='widgets'] .mc-leg-item { display: flex; align-items: center; gap: 8px; }
 [data-mc-skin='widgets'] .mc-leg-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
 [data-mc-skin='widgets'] .mc-leg-value { font-family: var(--font-mono); font-size: 15px; font-weight: 700; }
