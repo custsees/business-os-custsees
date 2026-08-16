@@ -9,9 +9,11 @@ import {
   type Layout as RglLayout,
   type ResponsiveLayouts,
 } from 'react-grid-layout'
+import { absoluteStrategy } from 'react-grid-layout/core'
 import 'react-grid-layout/css/styles.css'
 import type { MissionControlSkinId } from '../skins/registry'
 import {
+  isDefaultArrangement,
   moveWidgetInLayout,
   reconcileLayout,
   resizeWidgetInLayout,
@@ -123,8 +125,11 @@ export function GlanceGrid({ skin, defaultLayout, widgets, cols, breakpoints }: 
   // covers the same-instance case defensively.
   useEffect(() => {
     const persisted = readPersistedLayout(skin)
-    setLayout(persisted ? reconcileLayout(persisted, defaultLayout) : defaultLayout)
-    setHasPersisted(persisted !== null)
+    const next = persisted ? reconcileLayout(persisted, defaultLayout) : defaultLayout
+    setLayout(next)
+    // Same rule the write path uses: a stored arrangement that IS the default
+    // is not a customization, so it doesn't earn a Reset button.
+    setHasPersisted(persisted !== null && !isDefaultArrangement(next, defaultLayout))
     // defaultLayout is a per-render-stable module constant at every call site.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [skin])
@@ -146,22 +151,32 @@ export function GlanceGrid({ skin, defaultLayout, widgets, cols, breakpoints }: 
   const breakpoint = getBreakpointFromWidth(resolvedBreakpoints, width) as GlanceBreakpoint
   const activeCols = resolvedCols[breakpoint]
 
-  function commit(nextForBreakpoint: GlanceLayoutItem[]) {
-    const next: GlanceLayout = { ...layout, [breakpoint]: nextForBreakpoint }
+  /** Stores an arrangement, or CLEARS the key when the arrangement is just
+   * the default again — see `isDefaultArrangement`'s own note: without this,
+   * "Reset layout" cleared localStorage and then `onLayoutChange` (which
+   * fires for the reset's own programmatic layout change too) re-wrote a copy
+   * of the default a tick later, so the Reset button never went away. */
+  function persist(next: GlanceLayout) {
     setLayout(next)
-    setHasPersisted(true)
-    writePersistedLayout(skin, next)
+    if (isDefaultArrangement(next, defaultLayout)) {
+      setHasPersisted(false)
+      resetPersistedLayout(skin)
+    } else {
+      setHasPersisted(true)
+      writePersistedLayout(skin, next)
+    }
+  }
+
+  function commit(nextForBreakpoint: GlanceLayoutItem[]) {
+    persist({ ...layout, [breakpoint]: nextForBreakpoint })
   }
 
   function handleLayoutChange(_current: RglLayout, all: ResponsiveLayouts<GlanceBreakpoint>) {
-    const next: GlanceLayout = {
+    persist({
       lg: (all.lg as GlanceLayoutItem[] | undefined) ?? layout.lg,
       sm: (all.sm as GlanceLayoutItem[] | undefined) ?? layout.sm,
       xs: (all.xs as GlanceLayoutItem[] | undefined) ?? layout.xs,
-    }
-    setLayout(next)
-    setHasPersisted(true)
-    writePersistedLayout(skin, next)
+    })
   }
 
   function handleReset() {
@@ -196,6 +211,20 @@ export function GlanceGrid({ skin, defaultLayout, widgets, cols, breakpoints }: 
             rowHeight={170}
             margin={[14, 14]}
             containerPadding={[0, 0]}
+            /* top/left, NOT react-grid-layout's default `transform` strategy
+             * (mc-custom-layout epic — found live in a browser, PRP 06). Every
+             * skin runs an entrance animation (`.mc-in`/`.mc-settle`) on the
+             * very element react-grid-layout positions, and per the CSS
+             * cascade an animation-origin declaration outranks the inline
+             * `style` attribute — with `animation-fill-mode: both` the last
+             * keyframe's `transform` then pins the tile FOREVER. The default
+             * strategy's `transform: translate(x, y)` was being silently
+             * overwritten, stacking all six tiles at the container origin
+             * (width/height still landed, which is why they rendered as
+             * differently-sized cards piled on one spot). `absoluteStrategy`
+             * positions via `top`/`left` instead, leaving `transform` free
+             * for each skin's own entrance/hover/drag-lift motion. */
+            positionStrategy={absoluteStrategy}
             dragConfig={{ handle: '.mc-gw-drag' }}
             resizeConfig={{ handles: ['se'] }}
             onLayoutChange={handleLayoutChange}

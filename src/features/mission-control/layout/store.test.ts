@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  isDefaultArrangement,
   isSaneLayout,
   mcLayoutKey,
   moveWidgetInLayout,
@@ -295,5 +296,74 @@ describe('resizeWidgetInLayout', () => {
   it('is a no-op for an id the layout does not contain', () => {
     const result = resizeWidgetInLayout(sideBySide, 'deadlines', 'grow', cols)
     expect(result).toBe(sideBySide)
+  })
+})
+
+describe('isDefaultArrangement', () => {
+  const defaults: GlanceLayout = {
+    lg: [
+      { i: 'momentum', x: 0, y: 0, w: 2, h: 2 },
+      { i: 'priorities', x: 2, y: 0, w: 2, h: 1 },
+    ],
+    sm: [{ i: 'momentum', x: 0, y: 0, w: 2, h: 1 }],
+    xs: [{ i: 'momentum', x: 0, y: 0, w: 1, h: 2 }],
+  }
+
+  it('reports an identical arrangement as the default', () => {
+    expect(isDefaultArrangement(structuredClone(defaults), defaults)).toBe(true)
+  })
+
+  it('ignores the moved/static bookkeeping react-grid-layout adds to touched items', () => {
+    // This is the whole reason a plain deep-equal will not do: RGL hands back
+    // items carrying these two extra fields, which describe nothing about the
+    // arrangement itself.
+    const fromRgl = {
+      ...structuredClone(defaults),
+      lg: defaults.lg.map((item) => ({ ...item, moved: false, static: false })),
+    } as unknown as GlanceLayout
+    expect(isDefaultArrangement(fromRgl, defaults)).toBe(true)
+  })
+
+  it('is order-insensitive — the same items listed differently are the same arrangement', () => {
+    const reordered: GlanceLayout = { ...structuredClone(defaults), lg: [...defaults.lg].reverse() }
+    expect(isDefaultArrangement(reordered, defaults)).toBe(true)
+  })
+
+  it('reports a moved tile as a customization', () => {
+    const moved: GlanceLayout = {
+      ...structuredClone(defaults),
+      lg: [
+        { i: 'momentum', x: 0, y: 0, w: 2, h: 2 },
+        { i: 'priorities', x: 2, y: 1, w: 2, h: 1 },
+      ],
+    }
+    expect(isDefaultArrangement(moved, defaults)).toBe(false)
+  })
+
+  it('reports a resized tile as a customization', () => {
+    const resized: GlanceLayout = {
+      ...structuredClone(defaults),
+      lg: [
+        { i: 'momentum', x: 0, y: 0, w: 2, h: 3 },
+        { i: 'priorities', x: 2, y: 0, w: 2, h: 1 },
+      ],
+    }
+    expect(isDefaultArrangement(resized, defaults)).toBe(false)
+  })
+
+  it('notices a change at a breakpoint other than the one on screen', () => {
+    const xsChanged: GlanceLayout = {
+      ...structuredClone(defaults),
+      xs: [{ i: 'momentum', x: 0, y: 1, w: 1, h: 2 }],
+    }
+    expect(isDefaultArrangement(xsChanged, defaults)).toBe(false)
+  })
+
+  it('reports a differing item count as a customization', () => {
+    const extra: GlanceLayout = {
+      ...structuredClone(defaults),
+      lg: [...defaults.lg, { i: 'deadlines', x: 0, y: 2, w: 1, h: 1 }],
+    }
+    expect(isDefaultArrangement(extra, defaults)).toBe(false)
   })
 })

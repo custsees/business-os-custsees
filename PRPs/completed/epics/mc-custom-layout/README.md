@@ -1,6 +1,21 @@
 # EPIC: Mission Control Custom Layout (`mc-custom-layout`)
 
-> **Status:** Done (2026-08-15). Scoped 2026-08-16 from direct owner feedback
+> **Status:** Done (2026-08-16, after two post-ship repair rounds — see
+> [PRP 05](05-live-browser-fixes.md) and
+> [PRP 06](06-transform-cascade-collision.md)). PRPs 01–04 shipped a feature
+> that passed every offline gate and **did not work at all**: the tiles
+> could not be dragged or resized and rendered stacked on top of each other.
+> Four defects were behind that — an i18n namespace crash, an unvalidated
+> persisted layout, tile components that swallowed react-grid-layout's
+> cloned `ref`/`className`/`style`, and finally the first-order one, a skin
+> entrance animation whose `transform` outranked react-grid-layout's inline
+> position in the CSS cascade and pinned every tile to the origin forever.
+> All four are fixed and the feature is now verified working in a real
+> browser (dev and production build) across all three skins, every
+> breakpoint, and every interaction. Read PRP 06's closing section before
+> writing the verification plan for the next UI epic in this repo.
+>
+> Scoped 2026-08-16 from direct owner feedback
 > on a screenshot of the Widgets skin ("i sdhoulb be able to resize the
 > diffrenet rectanfles on each view and move to different places as needed"),
 > with three load-bearing decisions confirmed via AskUserQuestion (see
@@ -215,8 +230,24 @@ Named now so no PRP has to rediscover them.
 ## Verification
 
 Every PRP: `npx tsc --noEmit`, `npm run test -- --run`, `npm run i18n:lint`,
-`npm run build`. No live browser click-through is available in this
-environment (the standing gap every UI epic in this repo has recorded) —
-drag/resize interaction itself cannot be verified by a live session here;
-say so plainly in each PRP's status block rather than claiming it was
-confirmed working.
+`npm run build`.
+
+> **Corrected 2026-08-16 (PRP 06).** This section used to say "No live
+> browser click-through is available in this environment (the standing gap
+> every UI epic in this repo has recorded)". **That was wrong**, and
+> believing it is the direct cause of PRPs 01–04 shipping a feature that did
+> not work at all. All four passed every gate above; the tiles never moved.
+>
+> A headless browser IS reachable from here — drive Chromium over the
+> DevTools Protocol from plain Node (`Runtime.evaluate`, `Page.navigate`,
+> `Page.captureScreenshot`, `Input.dispatchMouseEvent`; the `browse` skill
+> itself will not start in this sandbox, which is what made the gap look
+> environmental). Authenticate by minting a Supabase session server-side
+> (`admin.generateLink` → `verifyOtp({token_hash})` on the anon client) and
+> writing it into the `sb-<ref>-auth-token` cookie in the `base64-`-prefixed
+> base64url JSON shape `@supabase/ssr` expects. See PRP 05 for the full
+> recipe, PRP 06 for what only a browser could have caught.
+>
+> For anything whose acceptance criterion is "the user can drag it", a green
+> build is not evidence. Check `getComputedStyle`, not just the `style`
+> attribute — the entire PRP 06 bug lives in the gap between those two.

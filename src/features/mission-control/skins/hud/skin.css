@@ -85,7 +85,12 @@
 }
 @keyframes mcGridDrift { from { background-position: 0 0; } to { background-position: 0 44px; } }
 
-@keyframes mcRise { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } to { opacity: 1; transform: translateY(0); filter: blur(0); } }
+/* Individual `translate`, not the `transform` shorthand — see the identical
+   note on the Widgets skin's own `mcRise` (mc-custom-layout epic, PRP 06):
+   `.mc-in` rides the element react-grid-layout positions, and a `transform`
+   held by `animation-fill-mode: both` outranks every later `transform` rule
+   permanently. */
+@keyframes mcRise { from { opacity: 0; translate: 0 10px; filter: blur(4px); } to { opacity: 1; translate: 0 0; filter: blur(0); } }
 [data-mc-skin='hud'] .mc-in { animation: mcRise 0.6s var(--mc-spring) both; animation-delay: var(--mc-d, 0ms); }
 @media (prefers-reduced-motion: reduce) {
   [data-mc-skin='hud'] .mc-in,

@@ -113,6 +113,39 @@ export function resetPersistedLayout(skin: MissionControlSkinId): void {
   window.localStorage.removeItem(mcLayoutKey(skin))
 }
 
+/** True when `layout` describes the same arrangement as `defaultLayout`.
+ *
+ * Compares only the five fields that ARE the arrangement — react-grid-layout
+ * hands back items carrying extra `moved`/`static` bookkeeping on anything
+ * it has touched, so a plain deep-equal against a default would report a
+ * difference that isn't one (mc-custom-layout epic, PRP 06).
+ *
+ * This is what makes "Reset layout" actually reset: `onLayoutChange` fires
+ * for ANY change to the layouts prop, including the programmatic one the
+ * reset itself causes, so a reset used to clear localStorage and then
+ * immediately re-persist a copy of the default a tick later — leaving the
+ * Reset button on screen forever and the key never truly cleared. Treating
+ * "identical to the default" as "not a customization" fixes that
+ * declaratively, and also clears the key when an owner drags a tile back to
+ * exactly where it started. */
+export function isDefaultArrangement(layout: GlanceLayout, defaultLayout: GlanceLayout): boolean {
+  return BREAKPOINT_IDS.every((bp) => {
+    const items = layout[bp]
+    const defaults = defaultLayout[bp]
+    if (items.length !== defaults.length) return false
+    return defaults.every((expected) => {
+      const actual = items.find((item) => item.i === expected.i)
+      return (
+        actual !== undefined &&
+        actual.x === expected.x &&
+        actual.y === expected.y &&
+        actual.w === expected.w &&
+        actual.h === expected.h
+      )
+    })
+  })
+}
+
 export type GlanceMoveDirection = 'up' | 'down' | 'left' | 'right'
 export type GlanceResizeDirection = 'grow' | 'shrink'
 

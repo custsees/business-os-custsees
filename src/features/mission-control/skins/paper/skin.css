@@ -121,9 +121,14 @@
 }
 
 /* ===== settle-in entrance ================================================== */
+/* Individual `translate`/`scale`, not the `transform` shorthand — see the
+   identical note on the Widgets skin's own `mcRise` (mc-custom-layout epic,
+   PRP 06): `.mc-settle` rides the element react-grid-layout positions, and a
+   `transform` held by `animation-fill-mode: both` outranks every later
+   `transform` rule permanently (here, `.mc-slab:hover`'s lift). */
 @keyframes mcSettle {
-  from { opacity: 0; transform: translateY(16px) scale(0.975); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; translate: 0 16px; scale: 0.975; }
+  to   { opacity: 1; translate: 0 0; scale: 1; }
 }
 [data-mc-skin='paper'] .mc-settle {
   animation: mcSettle 0.62s var(--mc-settle) both;
