@@ -1,7 +1,31 @@
 # PRP 01: Grid core + Widgets skin integration
 
 > **Epic:** Mission Control Custom Layout (`mc-custom-layout`)
-> **Status:** Not started.
+> **Status:** Done (2026-08-15). `react-grid-layout` ^2.2.4 installed; it
+> turned out to ship a v1-compatible `legacy` entry point but the package's
+> OWN recommended modern API is hook-based (`useContainerWidth`,
+> `ResponsiveGridLayout`) — used that instead of the `WidthProvider` HOC
+> this PRP's own draft assumed, since the package's own docs call
+> `WidthProvider` the thing this hook "replaces." `store.ts`,
+> `GlanceGrid.tsx`, and the Widgets skin integration shipped as written.
+> Real ground-truth finding baked into `WIDGETS_DEFAULT_LAYOUT`: reading the
+> pre-existing CSS grid's own auto-placement rules (span values × 4-column
+> auto-flow) gave exact x/y/w/h coordinates to reproduce, at all three
+> breakpoints — not a guess. One disclosed, unavoidable trade-off: the old
+> `.mc-grid` sized each row to its tallest content (CSS auto rows);
+> react-grid-layout requires a fixed `rowHeight` per grid unit, so a tile
+> with more list content than its current height allows now scrolls inside
+> its own rounded frame (`overflow-y: auto` on `.mc-w`) rather than growing
+> — "renders identically on first load" holds for position/proportions, not
+> literal per-tile pixel height. Verified: `npx tsc --noEmit`, `npx vitest
+> run` (874/874, incl. 13 new `store.test.ts` cases), `npm run i18n:lint`,
+> `npm run build` all clean; confirmed via `.next/static/chunks` that
+> `react-grid-layout`'s code lands in exactly one JS + one CSS chunk (not
+> scattered into shared/other-route chunks), matching the source-level fact
+> that `GlanceGrid` has exactly one importer (Widgets' `DayAtAGlance.tsx`).
+> Not verified in this environment — the same standing gap as every PRP
+> below: the actual drag/resize feel, hover states, and the restyled chrome
+> in a real browser.
 > **Dependencies:** none.
 > **Branch:** `feat/mc-layout-core-widgets`, from current `main`.
 > **Ships:** the `react-grid-layout` dependency, the shared persistence

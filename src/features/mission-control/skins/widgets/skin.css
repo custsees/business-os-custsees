@@ -186,28 +186,43 @@
 [data-mc-skin='widgets'] .mc-skin-switch-btn { padding: 7px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 600; color: var(--mc-text-2); cursor: pointer; }
 [data-mc-skin='widgets'] .mc-skin-switch-btn.mc-active { background: var(--mc-card-solid); color: var(--mc-text); box-shadow: var(--mc-shadow-1), 0 0 12px rgba(var(--mc-blue), 0.20); }
 
-/* ===== widget grid =========================================================== */
-[data-mc-skin='widgets'] .mc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 22px; }
+/* ===== widget grid (mc-custom-layout epic, PRP 01) ============================ */
+/* `.mc-glance-grid` wraps react-grid-layout's own `.react-grid-layout`
+   container (GlanceGrid.tsx); the library positions each `.mc-w` directly
+   via an inline style (left/top/width/height or a transform), no wrapper
+   div per item and no CSS grid-column/grid-row spans anymore. */
+[data-mc-skin='widgets'] .mc-glance-grid { margin-top: 22px; }
 [data-mc-skin='widgets'] .mc-w {
   position: relative; border-radius: 26px; background: var(--mc-card);
   border: 1px solid rgba(var(--mc-w-rgb, var(--mc-neutral)), 0.22);
   backdrop-filter: blur(var(--mc-glass-blur)) saturate(150%); -webkit-backdrop-filter: blur(var(--mc-glass-blur)) saturate(150%);
   box-shadow: var(--mc-shadow-1), 0 0 0 1px rgba(var(--mc-w-rgb, var(--mc-neutral)), 0.05), 0 10px 30px rgba(var(--mc-w-rgb, var(--mc-neutral)), 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   padding: 18px; transition: transform 0.2s var(--mc-spring), box-shadow 0.25s var(--mc-ease), border-color 0.25s var(--mc-ease);
-  /* Grid items default to `min-width: auto`, which refuses to shrink below
-     the content's intrinsic width (a long email address, an unbroken task
-     title) — with four `1fr` columns that fights the grid's own sizing and
-     pushes the whole `.mc-grid` wider than `.mc-wrap`'s max-width, clipping
-     the rightmost column off-screen at ordinary zoom levels. `min-width: 0`
-     lets the track actually shrink to the column's fair share so the
-     existing `.mc-row-title` ellipsis rule (line ~227) can do its job. */
+  /* react-grid-layout gives every item a fixed pixel height (rowHeight ×
+     h), replacing the old CSS grid's content-driven auto rows — a tile
+     with more list content than its current height allows scrolls inside
+     its own rounded frame instead of overflowing it. */
+  overflow-y: auto;
   min-width: 0;
 }
 [data-mc-skin='widgets'] .mc-w::before { content: ''; position: absolute; top: 0; left: 12%; right: 12%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.30), transparent); pointer-events: none; }
 [data-mc-skin='widgets'] .mc-w:hover { transform: translateY(-2px); border-color: rgba(var(--mc-w-rgb, var(--mc-neutral)), 0.4); box-shadow: var(--mc-shadow-1), 0 0 28px rgba(var(--mc-w-rgb, var(--mc-neutral)), 0.20); }
-[data-mc-skin='widgets'] .mc-w-lg { grid-column: span 2; grid-row: span 2; }
-[data-mc-skin='widgets'] .mc-w-md { grid-column: span 2; }
-[data-mc-skin='widgets'] .mc-w-sm { grid-column: span 1; }
+/* react-grid-layout adds these classes directly onto `.mc-w` (it IS the
+   grid item — GlanceGrid clones react-grid-layout's props straight onto
+   each widget's own root element, no extra wrapper). */
+[data-mc-skin='widgets'] .mc-w.react-draggable-dragging { transform: translateY(-2px) scale(1.015); box-shadow: var(--mc-shadow-1), 0 0 34px rgba(var(--mc-w-rgb, var(--mc-neutral)), 0.30); cursor: grabbing; }
+[data-mc-skin='widgets'] .mc-w.resizing { border-color: rgba(var(--mc-w-rgb, var(--mc-neutral)), 0.5); }
+[data-mc-skin='widgets'] .react-grid-placeholder { background: rgba(var(--mc-blue), 0.14) !important; border-radius: 26px; }
+[data-mc-skin='widgets'] .mc-w > .react-resizable-handle::after { border-color: rgba(var(--mc-w-rgb, var(--mc-neutral)), 0.55); width: 7px; height: 7px; }
+
+[data-mc-skin='widgets'] .mc-gw-drag {
+  margin-left: auto; display: flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 7px; color: var(--mc-text-3); cursor: grab;
+  opacity: 0; transition: opacity 0.15s var(--mc-ease), background 0.15s var(--mc-ease), color 0.15s var(--mc-ease);
+}
+[data-mc-skin='widgets'] .mc-w:hover .mc-gw-drag { opacity: 1; }
+[data-mc-skin='widgets'] .mc-gw-drag:hover { background: rgba(var(--mc-w-rgb, var(--mc-neutral)), 0.12); color: var(--mc-text); }
+[data-mc-skin='widgets'] .mc-w.react-draggable-dragging .mc-gw-drag { opacity: 1; cursor: grabbing; }
 
 [data-mc-skin='widgets'] .mc-icon-tile {
   width: 40px; height: 40px; border-radius: 11px; display: flex; align-items: center; justify-content: center;
@@ -222,8 +237,10 @@
 [data-mc-skin='widgets'] .mc-w-count {
   /* Neutral text on a colored tint, not colored text — the raw accent hues
      fail WCAG AA as small text against --mc-card; the tinted pill already
-     carries the color signal. */
-  margin-left: auto; font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--mc-text);
+     carries the color signal. `margin-left: auto` moved to `.mc-gw-drag`
+     (mc-custom-layout epic, PRP 01) — it's now the rightmost header child,
+     count sits immediately before it either way. */
+  margin-left: 8px; font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--mc-text);
   background: rgba(var(--mc-w-rgb, var(--mc-neutral)), 0.14); padding: 1px 8px; border-radius: 999px;
 }
 [data-mc-skin='widgets'] .mc-w-subtitle { margin-top: 2px; font-size: 13px; font-weight: 650; }
@@ -335,14 +352,10 @@
 
 /* ===== responsive ================================================================== */
 @media (max-width: 980px) {
-  [data-mc-skin='widgets'] .mc-grid { grid-template-columns: repeat(2, 1fr); }
-  [data-mc-skin='widgets'] .mc-w-lg { grid-column: span 2; grid-row: span 1; }
   [data-mc-skin='widgets'] .mc-board { grid-template-columns: repeat(2, 1fr); }
   [data-mc-skin='widgets'] .mc-proj-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
-  [data-mc-skin='widgets'] .mc-grid { grid-template-columns: 1fr; }
-  [data-mc-skin='widgets'] .mc-w-lg, [data-mc-skin='widgets'] .mc-w-md { grid-column: span 1; }
   [data-mc-skin='widgets'] .mc-board { grid-template-columns: 1fr; }
   [data-mc-skin='widgets'] .mc-rings-widget { flex-direction: column; align-items: flex-start; }
   [data-mc-skin='widgets'] .mc-head-row { flex-direction: column; align-items: flex-start; }
