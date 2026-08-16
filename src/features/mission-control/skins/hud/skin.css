@@ -180,21 +180,34 @@
 [data-mc-skin='hud'] .mc-section-title h2 { margin: 0; font-size: 14px; font-weight: 650; }
 [data-mc-skin='hud'] .mc-section-title .mc-tag { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
 
-/* ===== bento ==================================================================== */
-[data-mc-skin='hud'] .mc-bento { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+/* ===== bento (mc-custom-layout epic, PRP 03) ==================================== */
+/* `.mc-glance-grid` (GlanceGrid.tsx) wraps react-grid-layout's own
+   `.react-grid-layout` container; the library positions each `.mc-tile`
+   directly via an inline style, no wrapper div per item and no
+   grid-column/grid-row spans anymore. No margin override needed here —
+   the old `.mc-bento` had none either, spacing comes from the shell's own
+   stack layout. */
 [data-mc-skin='hud'] .mc-tile {
   position: relative; border-radius: 16px; padding: 16px;
   background: var(--glass-bg); backdrop-filter: blur(var(--glass-blur)) saturate(160%); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
   border: 1px solid var(--glass-border); box-shadow: 0 6px 20px rgba(var(--primary-rgb), 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   transition: transform 0.2s var(--mc-ease), box-shadow 0.2s var(--mc-ease);
+  /* react-grid-layout gives every tile a fixed pixel height, replacing the
+     old CSS grid's content-driven auto rows — overflow content scrolls
+     inside the tile's own frame instead of spilling out. */
+  overflow-y: auto;
+  min-width: 0;
 }
 [data-mc-skin='hud'] .mc-tile:hover { transform: translateY(-2px); }
+/* Now purely the visual glow ring — grid-column/grid-row span moved to
+   `HUD_DEFAULT_LAYOUT` (`<GlanceGrid>` owns sizing). */
 [data-mc-skin='hud'] .mc-tile--anchor {
-  grid-column: span 2; grid-row: span 2; border-color: rgba(var(--mc-error-rgb), 0.30);
+  border-color: rgba(var(--mc-error-rgb), 0.30);
   box-shadow: 0 0 0 1px rgba(var(--mc-error-rgb), 0.12), 0 10px 34px rgba(var(--mc-error-rgb), 0.12);
 }
 [data-mc-skin='hud'] .mc-tile-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 [data-mc-skin='hud'] .mc-tile-title-row { display: flex; align-items: center; gap: 8px; }
+[data-mc-skin='hud'] .mc-tile-trailing { display: flex; align-items: center; gap: 6px; }
 [data-mc-skin='hud'] .mc-icon-badge {
   width: 26px; height: 26px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
   background: rgba(var(--mc-ic-rgb), 0.14); color: rgb(var(--mc-ic-rgb)); box-shadow: 0 0 0 1px rgba(var(--mc-ic-rgb), 0.18); flex-shrink: 0;
@@ -205,6 +218,24 @@
    skin's accent hues (warning amber, gold) fail WCAG AA as small text; the
    tinted pill (and the tile's own icon badge) already carry the color. */
 [data-mc-skin='hud'] .mc-count-badge { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: var(--foreground); background: rgba(var(--mc-ic-rgb), 0.12); border-radius: 999px; padding: 1px 7px; }
+
+/* Resize/drag chrome, restyled in HUD's own glass language
+   (mc-custom-layout epic, PRP 03 hazard 1). react-grid-layout adds these
+   classes directly onto `.mc-tile` — it IS the grid item, GlanceGrid
+   clones react-grid-layout's props straight onto each tile's own root. */
+[data-mc-skin='hud'] .mc-tile.react-draggable-dragging { transform: translateY(-2px) scale(1.015); box-shadow: 0 0 0 1px rgba(var(--primary-rgb), 0.25), 0 10px 30px rgba(var(--primary-rgb), 0.22); cursor: grabbing; }
+[data-mc-skin='hud'] .mc-tile.resizing { border-color: rgba(var(--primary-rgb), 0.4); }
+[data-mc-skin='hud'] .react-grid-placeholder { background: rgba(var(--primary-rgb), 0.14) !important; border-radius: 16px; }
+[data-mc-skin='hud'] .mc-tile > .react-resizable-handle::after { border-color: rgba(var(--primary-rgb), 0.55); width: 7px; height: 7px; }
+
+[data-mc-skin='hud'] .mc-gw-drag {
+  display: flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 6px; color: var(--muted); cursor: grab;
+  opacity: 0; transition: opacity 0.15s var(--mc-ease), background 0.15s var(--mc-ease), color 0.15s var(--mc-ease);
+}
+[data-mc-skin='hud'] .mc-tile:hover .mc-gw-drag { opacity: 1; }
+[data-mc-skin='hud'] .mc-gw-drag:hover { background: rgba(var(--primary-rgb), 0.14); color: var(--foreground); }
+[data-mc-skin='hud'] .mc-tile.react-draggable-dragging .mc-gw-drag { opacity: 1; cursor: grabbing; }
 
 [data-mc-skin='hud'] .mc-row {
   border-radius: 11px; padding: 9px 10px; background: rgba(var(--primary-rgb), 0.035); border: 1px solid var(--border-subtle); margin-bottom: 6px;
@@ -286,14 +317,10 @@
 
 /* ===== responsive ================================================================== */
 @media (max-width: 980px) {
-  [data-mc-skin='hud'] .mc-bento { grid-template-columns: repeat(2, 1fr); }
-  [data-mc-skin='hud'] .mc-tile--anchor { grid-column: span 2; grid-row: span 1; }
   [data-mc-skin='hud'] .mc-board { grid-template-columns: repeat(2, 1fr); }
   [data-mc-skin='hud'] .mc-proj-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
-  [data-mc-skin='hud'] .mc-bento { grid-template-columns: 1fr; }
-  [data-mc-skin='hud'] .mc-tile--anchor { grid-column: span 1; }
   [data-mc-skin='hud'] .mc-board { grid-template-columns: 1fr; }
   [data-mc-skin='hud'] .mc-hero-top { flex-direction: column; }
   [data-mc-skin='hud'] .mc-clock { text-align: left; }

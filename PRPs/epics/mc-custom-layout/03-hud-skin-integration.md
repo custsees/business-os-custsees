@@ -1,7 +1,24 @@
 # PRP 03: HUD skin integration
 
 > **Epic:** Mission Control Custom Layout (`mc-custom-layout`)
-> **Status:** Not started.
+> **Status:** Done (2026-08-15). Shipped as written. Confirmed (didn't
+> assume) that `.mc-tile--anchor` was doing two unrelated jobs at once —
+> `grid-column: span 2; grid-row: span 2` (layout) plus a red glow
+> border/box-shadow (purely visual) — so the layout half moved into
+> `HUD_DEFAULT_LAYOUT`'s `x/y/w/h` and the `anchor` prop now drives only the
+> glow. HUD's own breakpoints (980px/480px) and column counts (4/2/1)
+> already matched `<GlanceGrid>`'s defaults exactly, so this skin passes
+> neither `breakpoints` nor `cols` — unlike Paper (PRP 02), which needed
+> both. `.mc-tile-head` used `justify-content: space-between` across
+> exactly two children (title, count-badge); adding the drag grip as a
+> third child would have broken that into an uneven three-way split, so
+> count-badge and the grip are now grouped under one `.mc-tile-trailing`
+> wrapper instead, preserving the original two-ended layout. Verified:
+> `npx tsc --noEmit`, `npx vitest run` (874/874), `npm run i18n:lint`,
+> `npm run build` all clean; grepped for leftover `mc-bento`/`mc-tile-anchor`
+> span references — none outside a doc comment. Not verified here: the
+> actual drag/resize feel and restyled chrome in a real browser, same
+> standing gap as PRP 01/02.
 > **Dependencies:** PRP 01 (`<GlanceGrid>`, the persistence contract).
 > **Branch:** `feat/mc-layout-hud`, from `main` after PRP 01. Independent of
 > PRP 02 — either order is fine.
