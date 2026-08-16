@@ -12,13 +12,14 @@ import {
 } from '../../lib/selectors'
 import { FIXTURE_SLACK_MESSAGES, FIXTURE_GMAIL_MESSAGES, FIXTURE_CALENDAR_EVENTS } from '../../data'
 import type { FixtureSource, MissionTask } from '../../types'
-import type { GlanceLayout } from '../../layout/store'
+import type { GlanceLayout, GlanceWidgetId } from '../../layout/store'
 import { PAPER_SOURCE_EDGE } from './colors'
 
 // react-grid-layout measures its container via ResizeObserver — client-only,
 // dynamically imported (mc-custom-layout epic, PRP 01 hazard 6) so it never
 // runs server-side and never ships in a route other than this one's.
 const GlanceGrid = dynamic(() => import('../../layout/GlanceGrid').then((mod) => mod.GlanceGrid), { ssr: false })
+const GlanceWidgetControls = dynamic(() => import('../../layout/GlanceGrid').then((mod) => mod.GlanceWidgetControls), { ssr: false })
 
 /** Paper's own breakpoints (`skin.css`'s `@media` cutoffs, 1000px/560px —
  * distinct from Widgets' 980px/480px) so this tile grid reflows in step
@@ -75,6 +76,7 @@ function formatTime(iso: string | undefined): string | null {
 }
 
 interface TileProps {
+  id: GlanceWidgetId
   edge: string
   icon: ReactNode
   title: string
@@ -87,7 +89,7 @@ interface TileProps {
   children: ReactNode
 }
 
-function Tile({ edge, icon, title, count, delay, emphasis, children }: TileProps) {
+function Tile({ id, edge, icon, title, count, delay, emphasis, children }: TileProps) {
   return (
     <section
       className={`mc-slab mc-tile mc-settle${emphasis ? ' mc-tile--emphasis' : ''}`}
@@ -99,6 +101,7 @@ function Tile({ edge, icon, title, count, delay, emphasis, children }: TileProps
         <span className="mc-tally mc-num">{count}</span>
         <DragGrip />
       </div>
+      <GlanceWidgetControls id={id} />
       {children}
     </section>
   )
@@ -139,6 +142,7 @@ export function DayAtAGlance({ tasks, source }: { tasks: readonly MissionTask[];
           id: 'priorities',
           node: (
             <Tile
+              id="priorities"
               edge="var(--mc-magenta)"
               icon={<svg viewBox="0 0 24 24" fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6l1 1 2-2" /><path d="M4 12l1 1 2-2" /><path d="M4 18l1 1 2-2" /></svg>}
               title={t('sections.priorities')}
@@ -163,6 +167,7 @@ export function DayAtAGlance({ tasks, source }: { tasks: readonly MissionTask[];
           id: 'needsResponse',
           node: (
             <Tile
+              id="needsResponse"
               edge="var(--mc-violet)"
               icon={<svg viewBox="0 0 24 24" fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z" /></svg>}
               title={t('sections.needsResponse')}
@@ -193,6 +198,7 @@ export function DayAtAGlance({ tasks, source }: { tasks: readonly MissionTask[];
           id: 'schedule',
           node: (
             <Tile
+              id="schedule"
               edge="var(--mc-cobalt)"
               icon={<svg viewBox="0 0 24 24" fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="3" /><path d="M3 10h18M8 2v4M16 2v4" /></svg>}
               title={t('sections.schedule')}
@@ -216,6 +222,7 @@ export function DayAtAGlance({ tasks, source }: { tasks: readonly MissionTask[];
           id: 'waitingOn',
           node: (
             <Tile
+              id="waitingOn"
               edge="var(--mc-butter)"
               icon={<svg viewBox="0 0 24 24" fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M6 2h12M6 22h12M6 2c0 5 12 5 12 10s-12 5-12 10M18 2c0 5-12 5-12 10s12 5 12 10" /></svg>}
               title={t('sections.waitingOn')}
@@ -239,6 +246,7 @@ export function DayAtAGlance({ tasks, source }: { tasks: readonly MissionTask[];
           id: 'deadlines',
           node: (
             <Tile
+              id="deadlines"
               edge="var(--mc-chartreuse)"
               icon={<svg viewBox="0 0 24 24" fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 22V4a1 1 0 0 1 1-1h13.5a.5.5 0 0 1 .4.8L15 9l3.9 5.2a.5.5 0 0 1-.4.8H5" /></svg>}
               title={t('sections.deadlines')}

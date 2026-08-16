@@ -3434,6 +3434,16 @@
       "meetingsDone": "Reuniones cumplidas",
       "noData": "Aún sin datos"
     },
+    "layout": {
+      "reset": "Restablecer diseño",
+      "controlsLabel": "Reorganizar este bloque",
+      "moveUp": "Mover bloque arriba",
+      "moveDown": "Mover bloque abajo",
+      "moveLeft": "Mover bloque a la izquierda",
+      "moveRight": "Mover bloque a la derecha",
+      "grow": "Agrandar bloque",
+      "shrink": "Achicar bloque"
+    },
     "send": {
       "button": "Enviar al tablero",
       "statusNotCarried": "Urgente y Bloqueada no son estados del tablero — esto llega como Por hacer.",

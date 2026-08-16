@@ -12,7 +12,7 @@ import {
 } from '../../lib/selectors'
 import { FIXTURE_SLACK_MESSAGES, FIXTURE_GMAIL_MESSAGES, FIXTURE_CALENDAR_EVENTS } from '../../data'
 import type { FixtureSource, MissionTask } from '../../types'
-import type { GlanceLayout } from '../../layout/store'
+import type { GlanceLayout, GlanceWidgetId } from '../../layout/store'
 import { WIDGETS_SOURCE_HUE } from './colors'
 import { MomentumRings } from './MomentumRings'
 
@@ -20,6 +20,7 @@ import { MomentumRings } from './MomentumRings'
 // and dynamically imported (mc-custom-layout epic, PRP 01 hazard 6) so it
 // never runs server-side and never ships in a route other than this one's.
 const GlanceGrid = dynamic(() => import('../../layout/GlanceGrid').then((mod) => mod.GlanceGrid), { ssr: false })
+const GlanceWidgetControls = dynamic(() => import('../../layout/GlanceGrid').then((mod) => mod.GlanceWidgetControls), { ssr: false })
 
 /** Reproduces this skin's pre-PRP-01 CSS-grid auto-placement exactly (4
  * cols desktop / 2 tablet / 1 mobile — see the now-removed `.mc-grid`/
@@ -73,6 +74,7 @@ function formatTime(iso: string | undefined): string | null {
 }
 
 interface WidgetProps {
+  id: GlanceWidgetId
   glow: string
   icon: ReactNode
   /** The calendar widget's live day-number icon is white/bordered, like the
@@ -85,7 +87,7 @@ interface WidgetProps {
   children: ReactNode
 }
 
-function Widget({ glow, icon, plainIcon, title, count, delay, children }: WidgetProps) {
+function Widget({ id, glow, icon, plainIcon, title, count, delay, children }: WidgetProps) {
   const iconTileStyle: CSSProperties = plainIcon
     ? { background: '#fff', border: '1px solid var(--mc-hairline)', boxShadow: 'none' }
     : ({ background: `linear-gradient(160deg, rgb(${glow}), rgba(${glow}, 0.72))`, '--mc-halo-rgb': glow } as CSSProperties)
@@ -103,6 +105,7 @@ function Widget({ glow, icon, plainIcon, title, count, delay, children }: Widget
         {count !== undefined && <span className="mc-w-count mc-num">{count}</span>}
         <DragGrip />
       </div>
+      <GlanceWidgetControls id={id} />
       {children}
     </section>
   )
@@ -143,6 +146,7 @@ export function DayAtAGlance({ tasks, source }: { tasks: readonly MissionTask[];
           node: (
             <section className="mc-w mc-in" style={{ '--mc-w-rgb': 'var(--mc-blue)', '--mc-d': '100ms' } as CSSProperties}>
               <div className="mc-w-head"><span className="mc-w-title">{t('momentum.title')}</span><DragGrip /></div>
+              <GlanceWidgetControls id="momentum" />
               <MomentumRings tasks={tasks} />
             </section>
           ),
@@ -151,6 +155,7 @@ export function DayAtAGlance({ tasks, source }: { tasks: readonly MissionTask[];
           id: 'priorities',
           node: (
             <Widget
+              id="priorities"
               glow="var(--mc-red)"
               icon={<svg viewBox="0 0 24 24" fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6l1 1 2-2" /><path d="M4 12l1 1 2-2" /><path d="M4 18l1 1 2-2" /></svg>}
               title={t('sections.priorities')}
@@ -177,6 +182,7 @@ export function DayAtAGlance({ tasks, source }: { tasks: readonly MissionTask[];
           id: 'needsResponse',
           node: (
             <Widget
+              id="needsResponse"
               glow="var(--mc-green)"
               icon={<svg viewBox="0 0 24 24" fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z" /></svg>}
               count={responses.length}
@@ -202,6 +208,7 @@ export function DayAtAGlance({ tasks, source }: { tasks: readonly MissionTask[];
           id: 'schedule',
           node: (
             <Widget
+              id="schedule"
               glow="var(--mc-red)"
               plainIcon
               icon={<span className="mc-num-day" aria-hidden="true">{today}</span>}
@@ -228,6 +235,7 @@ export function DayAtAGlance({ tasks, source }: { tasks: readonly MissionTask[];
           id: 'waitingOn',
           node: (
             <Widget
+              id="waitingOn"
               glow="var(--mc-purple)"
               icon={<svg viewBox="0 0 24 24" fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M6 2h12M6 22h12M6 2c0 5 12 5 12 10s-12 5-12 10M18 2c0 5-12 5-12 10s12 5 12 10" /></svg>}
               count={blocked.length}
@@ -253,6 +261,7 @@ export function DayAtAGlance({ tasks, source }: { tasks: readonly MissionTask[];
           id: 'deadlines',
           node: (
             <Widget
+              id="deadlines"
               glow="var(--mc-orange)"
               icon={<svg viewBox="0 0 24 24" fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 22V4a1 1 0 0 1 1-1h13.5a.5.5 0 0 1 .4.8L15 9l3.9 5.2a.5.5 0 0 1-.4.8H5" /></svg>}
               count={deadlines.length}

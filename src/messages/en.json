@@ -3434,6 +3434,16 @@
       "meetingsDone": "Meetings done",
       "noData": "No data yet"
     },
+    "layout": {
+      "reset": "Reset layout",
+      "controlsLabel": "Rearrange this tile",
+      "moveUp": "Move tile up",
+      "moveDown": "Move tile down",
+      "moveLeft": "Move tile left",
+      "moveRight": "Move tile right",
+      "grow": "Make tile bigger",
+      "shrink": "Make tile smaller"
+    },
     "send": {
       "button": "Send to board",
       "statusNotCarried": "Urgent and Blocked aren't board statuses — this arrives as To do.",

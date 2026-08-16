@@ -1,3 +1,4 @@
+import { moveElement, cloneLayout, verticalCompactor } from 'react-grid-layout'
 import type { MissionControlSkinId } from '../skins/registry'
 
 /**
@@ -76,6 +77,55 @@ export function writePersistedLayout(skin: MissionControlSkinId, layout: GlanceL
 export function resetPersistedLayout(skin: MissionControlSkinId): void {
   if (typeof window === 'undefined') return
   window.localStorage.removeItem(mcLayoutKey(skin))
+}
+
+export type GlanceMoveDirection = 'up' | 'down' | 'left' | 'right'
+export type GlanceResizeDirection = 'grow' | 'shrink'
+
+/** Keyboard-operable fallback for one widget's position (mc-custom-layout
+ * epic, PRP 04's accessibility pass) — react-grid-layout's own drag is
+ * pointer-only (verified against react-draggable's source: no keydown
+ * handler, no ARIA attribute anywhere in it). Uses the SAME collision-
+ * resolving primitive (`moveElement`) react-grid-layout's own mouse drag
+ * calls internally, so a keyboard nudge settles exactly where a drag to
+ * the same spot would — not a simplified approximation of it. A no-op
+ * (returns `items` unchanged) if `id` isn't present.
+ */
+export function moveWidgetInLayout(items: GlanceLayoutItem[], id: GlanceWidgetId, direction: GlanceMoveDirection, cols: number): GlanceLayoutItem[] {
+  const cloned = cloneLayout(items) as GlanceLayoutItem[]
+  const item = cloned.find((it) => it.i === id)
+  if (!item) return items
+  let { x, y } = item
+  if (direction === 'up') y = Math.max(0, y - 1)
+  if (direction === 'down') y = y + 1
+  if (direction === 'left') x = Math.max(0, x - 1)
+  if (direction === 'right') x = Math.min(cols - item.w, x + 1)
+  const moved = moveElement(cloned, item, x, y, true, false, 'vertical', cols) as GlanceLayoutItem[]
+  return verticalCompactor.compact(moved, cols) as GlanceLayoutItem[]
+}
+
+/** Keyboard-operable fallback for one widget's size — same accessibility
+ * gap and rationale as `moveWidgetInLayout`. Grows/shrinks both dimensions
+ * together by one grid unit (clamped to `[1, cols - x]` for width, `[1,
+ * ∞)` for height), then re-runs the same vertical compactor react-grid-
+ * layout's own mouse resize triggers on stop, so the result never leaves
+ * an overlap the mouse path wouldn't also resolve. A no-op if `id` isn't
+ * present. */
+export function resizeWidgetInLayout(items: GlanceLayoutItem[], id: GlanceWidgetId, direction: GlanceResizeDirection, cols: number): GlanceLayoutItem[] {
+  const cloned = cloneLayout(items) as GlanceLayoutItem[]
+  const idx = cloned.findIndex((it) => it.i === id)
+  if (idx === -1) return items
+  const item = cloned[idx]
+  let { w, h } = item
+  if (direction === 'grow') {
+    w = Math.min(cols - item.x, w + 1)
+    h = h + 1
+  } else {
+    w = Math.max(1, w - 1)
+    h = Math.max(1, h - 1)
+  }
+  cloned[idx] = { ...item, w, h }
+  return verticalCompactor.compact(cloned, cols) as GlanceLayoutItem[]
 }
 
 /** Fills in any widget id `defaultLayout` knows about that `persisted`

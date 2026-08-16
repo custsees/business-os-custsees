@@ -89,6 +89,81 @@ additive props, `backdropClassName`/`panelClassName`, for exactly this:
 every other caller (cron/agent edit flows) is unaffected by their default of
 `''`.
 
+## Custom Day-at-a-Glance layout (`mc-custom-layout` epic)
+
+The five Day-at-a-Glance tiles — Top priorities, Needs a response, Today's
+schedule, Waiting on, Deadlines (plus Widgets' own sixth tile, the momentum
+rings) — are freely drag-resizable and repositionable, per skin, in all
+three skins. This is the ONE piece of Mission Control that isn't purely
+presentational per-skin CSS: it's real interactive state, backed by
+`react-grid-layout`.
+
+**Scope**: only the Day-at-a-Glance grid. The Task board and the real
+in-progress board-tasks list are unrelated layouts (Kanban / a plain list)
+where "resize and reposition" doesn't map onto a sensible interaction, and
+were never part of this epic.
+
+**Demo-mode boundary**: these tiles only render while demo mode is on (see
+above and `docs/DEMO-MODE.md`) — this feature customizes the ARRANGEMENT of
+demo content, same as every other Day-at-a-Glance interaction. It has
+nothing to say about the page with demo off.
+
+**Persistence**: `localStorage`, one key per skin —
+`business-os-mc-layout:<skin>` (`src/features/mission-control/layout/
+store.ts`) — deliberately its own namespace, separate from the `mc-skin`
+cookie above and from demo-mode's own `business-os-demo:*` keys. A layout
+preference is real user data, not demo content and not the skin axis, and
+persists across a demo-mode toggle or a browser reload the same way any
+other `localStorage` preference would. There is no server-side copy and no
+per-installation sync — it's purely a per-browser preference, like theme.
+
+**Architecture**:
+
+```
+src/features/mission-control/layout/
+  store.ts       GlanceLayout persistence (read/write/reset/reconcile) +
+                 moveWidgetInLayout/resizeWidgetInLayout — the keyboard
+                 fallback's pure layout math, unit-tested here since
+                 GlanceGrid.tsx itself has no component test harness
+  GlanceGrid.tsx <GlanceGrid> (the react-grid-layout wrapper) and
+                 <GlanceWidgetControls> (the accessible move/resize UI),
+                 both dynamically imported (`next/dynamic(..., {ssr:false})`)
+                 from every skin's DayAtAGlance.tsx — react-grid-layout
+                 measures its container via ResizeObserver, which doesn't
+                 exist server-side, and this keeps the whole dependency out
+                 of every OTHER route's bundle
+```
+
+Each skin's own `DayAtAGlance.tsx` owns a `<SKIN>_DEFAULT_LAYOUT` constant
+(the arrangement a first-ever visitor sees, reproducing that skin's
+pre-epic bento exactly) and passes its own `cols`/`breakpoints` to
+`<GlanceGrid>` only when they differ from the defaults (Widgets' own
+980px/480px, 4/2/1 columns) — Paper needed both (1000px/560px, 6/2/1
+columns), HUD needed neither.
+
+**Accessibility**: react-grid-layout's drag/resize is mouse/touch-pointer
+only — confirmed by reading `react-draggable`'s and `react-resizable`'s own
+source, neither wires a single keydown handler or ARIA attribute anywhere.
+Every tile also renders `<GlanceWidgetControls>`, a small button cluster
+(move up/down/left/right, grow, shrink) revealed on hover OR `:focus-within`
+(so Tab reaches it, not just a mouse hover), calling the exact same
+collision-resolving primitives (`moveElement`, `verticalCompactor`) react-
+grid-layout's own mouse drag uses internally — a keyboard nudge settles
+exactly where an equivalent drag would, not a simplified approximation.
+
+**Reset**: a small "Reset layout" button appears in the corner of the grid
+once a layout has actually been customized (`GlanceGrid` tracks this via
+`readPersistedLayout` on mount) — calls `resetPersistedLayout(skin)` and
+restores that skin's own default arrangement.
+
+**Adding a new glance widget id** (e.g. a 7th tile): add the id to
+`GlanceWidgetId` in `store.ts`, add a matching entry to all three skins'
+`<SKIN>_DEFAULT_LAYOUT` constants (all three breakpoints each) and to the
+`widgets` array each `DayAtAGlance.tsx` builds. A persisted layout that
+predates the new id is NOT broken — `reconcileLayout` appends any default
+id a stored layout doesn't yet know about, letting the vertical compactor
+settle its position, rather than throwing or silently dropping the tile.
+
 ## Adding a fourth skin (hypothetically)
 
 1. Register the id in `skins/registry.ts`'s `MissionControlSkinId` union and

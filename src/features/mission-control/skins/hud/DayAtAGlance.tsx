@@ -13,13 +13,14 @@ import {
 } from '../../lib/selectors'
 import { FIXTURE_SLACK_MESSAGES, FIXTURE_GMAIL_MESSAGES, FIXTURE_CALENDAR_EVENTS } from '../../data'
 import type { FixtureSource, MissionTask } from '../../types'
-import type { GlanceLayout } from '../../layout/store'
+import type { GlanceLayout, GlanceWidgetId } from '../../layout/store'
 import { HUD_SOURCE_HUE } from './colors'
 
 // react-grid-layout measures its container via ResizeObserver — client-only,
 // dynamically imported (mc-custom-layout epic, PRP 01 hazard 6) so it never
 // runs server-side and never ships in a route other than this one's.
 const GlanceGrid = dynamic(() => import('../../layout/GlanceGrid').then((mod) => mod.GlanceGrid), { ssr: false })
+const GlanceWidgetControls = dynamic(() => import('../../layout/GlanceGrid').then((mod) => mod.GlanceWidgetControls), { ssr: false })
 
 /** Reproduces the pre-PRP-03 bento's auto-placement exactly (4 cols
  * desktop / 2 tablet / 1 mobile — see the now-removed `.mc-tile--anchor`
@@ -72,6 +73,7 @@ function formatTime(iso: string | undefined): string | null {
 }
 
 interface TileProps {
+  id: GlanceWidgetId
   icon: ReactNode
   iconRgb: string
   title: string
@@ -86,7 +88,7 @@ interface TileProps {
   children: ReactNode
 }
 
-function Tile({ icon, iconRgb, title, count, anchor, delay, children }: TileProps) {
+function Tile({ id, icon, iconRgb, title, count, anchor, delay, children }: TileProps) {
   return (
     <section
       className={`mc-tile mc-in ${anchor ? 'mc-tile--anchor' : ''}`}
@@ -102,6 +104,7 @@ function Tile({ icon, iconRgb, title, count, anchor, delay, children }: TileProp
           <DragGrip />
         </div>
       </div>
+      <GlanceWidgetControls id={id} />
       {children}
     </section>
   )
@@ -138,7 +141,7 @@ export function DayAtAGlance({ tasks, source }: { tasks: readonly MissionTask[];
         {
           id: 'priorities',
           node: (
-            <Tile icon={<AlertCircle />} iconRgb="var(--mc-error-rgb)" title={t('sections.priorities')} count={priorities.length} anchor delay="120ms">
+            <Tile id="priorities" icon={<AlertCircle />} iconRgb="var(--mc-error-rgb)" title={t('sections.priorities')} count={priorities.length} anchor delay="120ms">
               {priorities.length === 0 ? (
                 <EmptyRow message={t('empty.priorities')} />
               ) : (
@@ -158,7 +161,7 @@ export function DayAtAGlance({ tasks, source }: { tasks: readonly MissionTask[];
         {
           id: 'needsResponse',
           node: (
-            <Tile icon={<MessageCircle />} iconRgb="var(--primary-rgb)" title={t('sections.needsResponse')} count={responses.length} delay="170ms">
+            <Tile id="needsResponse" icon={<MessageCircle />} iconRgb="var(--primary-rgb)" title={t('sections.needsResponse')} count={responses.length} delay="170ms">
               {responses.length === 0 ? (
                 <EmptyRow message={t('empty.needsResponse')} />
               ) : (
@@ -178,7 +181,7 @@ export function DayAtAGlance({ tasks, source }: { tasks: readonly MissionTask[];
         {
           id: 'schedule',
           node: (
-            <Tile icon={<CalendarClock />} iconRgb="var(--mc-calendar-rgb)" title={t('sections.schedule')} count={schedule.length} delay="220ms">
+            <Tile id="schedule" icon={<CalendarClock />} iconRgb="var(--mc-calendar-rgb)" title={t('sections.schedule')} count={schedule.length} delay="220ms">
               {schedule.length === 0 ? (
                 <EmptyRow message={t('empty.schedule')} />
               ) : (
@@ -195,7 +198,7 @@ export function DayAtAGlance({ tasks, source }: { tasks: readonly MissionTask[];
         {
           id: 'waitingOn',
           node: (
-            <Tile icon={<Hourglass />} iconRgb="var(--mc-warning-rgb)" title={t('sections.waitingOn')} count={blocked.length} delay="270ms">
+            <Tile id="waitingOn" icon={<Hourglass />} iconRgb="var(--mc-warning-rgb)" title={t('sections.waitingOn')} count={blocked.length} delay="270ms">
               {blocked.length === 0 ? (
                 <EmptyRow message={t('empty.waitingOn')} />
               ) : (
@@ -215,7 +218,7 @@ export function DayAtAGlance({ tasks, source }: { tasks: readonly MissionTask[];
         {
           id: 'deadlines',
           node: (
-            <Tile icon={<Flag />} iconRgb="var(--gold-rgb)" title={t('sections.deadlines')} count={deadlines.length} delay="320ms">
+            <Tile id="deadlines" icon={<Flag />} iconRgb="var(--gold-rgb)" title={t('sections.deadlines')} count={deadlines.length} delay="320ms">
               {deadlines.length === 0 ? (
                 <EmptyRow message={t('empty.deadlines')} />
               ) : (

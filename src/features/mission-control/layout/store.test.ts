@@ -1,11 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   mcLayoutKey,
+  moveWidgetInLayout,
   readPersistedLayout,
   reconcileLayout,
   resetPersistedLayout,
+  resizeWidgetInLayout,
   writePersistedLayout,
   type GlanceLayout,
+  type GlanceLayoutItem,
 } from './store'
 
 const LAYOUT: GlanceLayout = {
@@ -126,5 +129,102 @@ describe('reconcileLayout', () => {
   it('does not duplicate a widget id the persisted layout already has', () => {
     const result = reconcileLayout(defaultLayout, defaultLayout)
     expect(result.lg).toHaveLength(2)
+  })
+})
+
+function overlaps(a: GlanceLayoutItem, b: GlanceLayoutItem): boolean {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y
+}
+
+function hasNoOverlaps(items: GlanceLayoutItem[]): boolean {
+  for (let i = 0; i < items.length; i++) {
+    for (let j = i + 1; j < items.length; j++) {
+      if (overlaps(items[i], items[j])) return false
+    }
+  }
+  return true
+}
+
+describe('moveWidgetInLayout', () => {
+  const cols = 4
+  const twoUpTop: GlanceLayoutItem[] = [
+    { i: 'momentum', x: 0, y: 0, w: 2, h: 2 },
+    { i: 'priorities', x: 2, y: 0, w: 2, h: 1 },
+  ]
+
+  it('moving right into an occupied cell pushes the occupant away instead of overlapping it', () => {
+    const result = moveWidgetInLayout(twoUpTop, 'momentum', 'right', cols)
+    expect(hasNoOverlaps(result)).toBe(true)
+    const moved = result.find((it) => it.i === 'momentum')
+    expect(moved?.x).toBe(1)
+  })
+
+  it('clamps "up" so an item never moves to a negative y', () => {
+    const result = moveWidgetInLayout(twoUpTop, 'momentum', 'up', cols)
+    const moved = result.find((it) => it.i === 'momentum')
+    expect(moved?.y).toBe(0)
+  })
+
+  it('clamps "left" so an item never moves to a negative x', () => {
+    const result = moveWidgetInLayout(twoUpTop, 'momentum', 'left', cols)
+    const moved = result.find((it) => it.i === 'momentum')
+    expect(moved?.x).toBe(0)
+  })
+
+  it('clamps "right" so an item never moves past the grid\'s own column count', () => {
+    const result = moveWidgetInLayout(twoUpTop, 'priorities', 'right', cols)
+    const moved = result.find((it) => it.i === 'priorities')
+    // priorities is w:2 in a 4-col grid — rightmost legal x is 2 (2+2=4)
+    expect(moved && moved.x + moved.w).toBeLessThanOrEqual(cols)
+  })
+
+  it('is a no-op for an id the layout does not contain', () => {
+    const result = moveWidgetInLayout(twoUpTop, 'deadlines', 'right', cols)
+    expect(result).toBe(twoUpTop)
+  })
+
+  it('moving down never leaves an overlap behind', () => {
+    const result = moveWidgetInLayout(twoUpTop, 'momentum', 'down', cols)
+    expect(hasNoOverlaps(result)).toBe(true)
+  })
+})
+
+describe('resizeWidgetInLayout', () => {
+  const cols = 4
+  const sideBySide: GlanceLayoutItem[] = [
+    { i: 'momentum', x: 0, y: 0, w: 2, h: 2 },
+    { i: 'priorities', x: 2, y: 0, w: 2, h: 1 },
+  ]
+
+  it('growing increases both width and height by one grid unit', () => {
+    const result = resizeWidgetInLayout(sideBySide, 'momentum', 'grow', cols)
+    const grown = result.find((it) => it.i === 'momentum')
+    expect(grown?.w).toBe(3)
+    expect(grown?.h).toBe(3)
+  })
+
+  it('growing clamps width so the item never exceeds the grid\'s own column count', () => {
+    // priorities starts at x:2, w:2 in a 4-col grid — width cannot grow past 2
+    const result = resizeWidgetInLayout(sideBySide, 'priorities', 'grow', cols)
+    const grown = result.find((it) => it.i === 'priorities')
+    expect(grown && grown.x + grown.w).toBeLessThanOrEqual(cols)
+  })
+
+  it('shrinking decreases both width and height by one grid unit, floored at 1', () => {
+    const oneByOne: GlanceLayoutItem[] = [{ i: 'momentum', x: 0, y: 0, w: 1, h: 1 }]
+    const result = resizeWidgetInLayout(oneByOne, 'momentum', 'shrink', cols)
+    const shrunk = result.find((it) => it.i === 'momentum')
+    expect(shrunk?.w).toBe(1)
+    expect(shrunk?.h).toBe(1)
+  })
+
+  it('growing one item never leaves an overlap behind — the neighbor is pushed, not covered', () => {
+    const result = resizeWidgetInLayout(sideBySide, 'momentum', 'grow', cols)
+    expect(hasNoOverlaps(result)).toBe(true)
+  })
+
+  it('is a no-op for an id the layout does not contain', () => {
+    const result = resizeWidgetInLayout(sideBySide, 'deadlines', 'grow', cols)
+    expect(result).toBe(sideBySide)
   })
 })

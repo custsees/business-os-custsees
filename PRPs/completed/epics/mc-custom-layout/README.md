@@ -1,10 +1,67 @@
 # EPIC: Mission Control Custom Layout (`mc-custom-layout`)
 
-> **Status:** Scoped 2026-08-16 from direct owner feedback on a screenshot of
-> the Widgets skin ("i sdhoulb be able to resize the diffrenet rectanfles on
-> each view and move to different places as needed"), with three load-bearing
-> decisions confirmed via AskUserQuestion (see [Fixed decisions](#fixed-decisions)).
-> Not started.
+> **Status:** Done (2026-08-15). Scoped 2026-08-16 from direct owner feedback
+> on a screenshot of the Widgets skin ("i sdhoulb be able to resize the
+> diffrenet rectanfles on each view and move to different places as needed"),
+> with three load-bearing decisions confirmed via AskUserQuestion (see
+> [Fixed decisions](#fixed-decisions)). All 4 PRPs shipped, each independently
+> merged to `main` the same day scoping finished (PRs #138-#141).
+>
+> `react-grid-layout` ^2.2.4's OWN recommended API turned out to be
+> hook-based (`useContainerWidth`, `ResponsiveGridLayout`) rather than the
+> `Responsive` + `WidthProvider` HOC pairing hazard 1/2 and PRP 01's own
+> draft assumed — the package still ships that pairing under a `legacy`
+> entry point for v1 compatibility, but its own docs call `useContainerWidth`
+> the thing that "replaces the `WidthProvider` HOC," so `GlanceGrid` uses
+> that instead. Same outcome (a measured container width feeding a
+> responsive grid), not the deprecated path.
+>
+> Each skin surfaced a real, skin-specific ground-truth gap PRP 01's own
+> `<GlanceGrid>` had to absorb rather than special-case: Paper's `skin.css`
+> reflows at 1000px/560px on a 6-column grid, not Widgets' 980px/480px on 4
+> columns, so `GlanceGrid` gained `breakpoints`/`cols` props (PRP 02); HUD's
+> `.mc-tile--anchor` was doing two unrelated jobs (grid-column/row span AND
+> a glow ring) that had to be split so the visual half survived losing the
+> layout half (PRP 03); Paper also had a typographic rule
+> (`.mc-tile-priorities .mc-chip-row-title`) piggybacking on the same class
+> grid placement used, which would have silently disappeared if `areaClass`
+> had simply been dropped — decoupled into its own `emphasis` prop instead.
+>
+> Hazard 5 (accessibility) resolved to a confirmed, not assumed, finding:
+> read `react-draggable`'s and `react-resizable`'s own source directly (both
+> npm packages this library's drag/resize is built on) — zero keydown
+> handlers, zero ARIA attributes, anywhere. PRP 04 built a real keyboard
+> fallback, not a documentation-only acknowledgment: every tile renders
+> `<GlanceWidgetControls>` (move up/down/left/right, grow, shrink), revealed
+> on `:focus-within` as well as `:hover` so Tab actually reaches it, calling
+> `store.ts`'s `moveWidgetInLayout`/`resizeWidgetInLayout` — pure functions
+> using the SAME collision-resolving primitives (`moveElement`,
+> `verticalCompactor`) react-grid-layout's own mouse drag calls internally,
+> confirmed importable and correct via a plain Node script before being
+> trusted, then unit-tested for real (24 tests in `store.test.ts`, covering
+> collision-push, every clamp, and the "unknown id is a no-op" case) — this
+> repo's usual "pure-logic unit tests only" scope, extended to genuinely new
+> interactive logic rather than left as an unverified closure inside a
+> component with no test harness.
+>
+> Hazard 3 (breakpoint-scoped persistence) resolved cleanly by construction:
+> `GlanceLayout` has always stored a full `{lg, sm, xs}` object, and reading
+> `findOrGenerateResponsiveLayout`'s own source confirmed it always takes the
+> "use the explicit layout for this breakpoint" fast path rather than
+> stretching a different breakpoint's saved arrangement — so a user who has
+> only ever customized desktop and later opens on mobile sees THAT skin's
+> own default mobile layout, not a scaled desktop one. Verified by reading
+> the library's source, not by driving an actual viewport resize (no
+> browser here).
+>
+> What every PRP in this epic could not verify, stated plainly rather than
+> assumed: the actual drag/resize feel, hover states, and restyled chrome in
+> a real browser — the same standing gap every UI epic in this repo has
+> recorded. `npx tsc --noEmit`, `npx vitest run` (885/885 by the end, up
+> from 861 before this epic), `npm run i18n:lint`, and `npm run build` were
+> clean after every one of the 4 PRPs; `.next/static/chunks` was inspected
+> after PRP 01 to confirm `react-grid-layout`'s code lands in exactly one JS
+> + one CSS chunk, not scattered into other routes' bundles.
 
 ## Goal
 

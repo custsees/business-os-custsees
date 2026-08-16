@@ -1,7 +1,56 @@
 # PRP 04: Responsive layouts, reset UI, accessibility, docs
 
 > **Epic:** Mission Control Custom Layout (`mc-custom-layout`)
-> **Status:** Not started.
+> **Status:** Done (2026-08-15) — the epic's closing PRP.
+>
+> **Responsive verification** resolved by reading `react-grid-layout`'s own
+> `findOrGenerateResponsiveLayout` source rather than assuming: since
+> `GlanceLayout` always carries a fully-populated `{lg, sm, xs}` (every
+> skin's default layout defines all three, and `reconcileLayout` guarantees
+> a persisted-but-partial one gets filled in), that function's own
+> "existingLayout = layouts[breakpoint]; if present, use it" fast path is
+> always taken — a desktop-only customization can never leak into or
+> distort the mobile default. No live viewport-resize test was possible
+> here (no browser), so this is a source-verified guarantee, stated as
+> such, not an observed one.
+>
+> **Reset layout**: one small control per skin (`GlanceGrid`'s own
+> `.mc-gw-reset` button, shared across skins, each restyled via its own
+> `skin.css`), shown only once `readPersistedLayout` confirms a
+> customization actually exists — calls `resetPersistedLayout` +
+> `setLayout(defaultLayout)`. Confirmed BEFORE writing it, by reading
+> `useResponsiveLayout`'s own source, that `ResponsiveGridLayout`'s
+> `layouts` prop is genuinely re-synced on every deep change (a
+> `useEffect` + `deepEqual` check), not merely consumed once at mount —
+> otherwise a reset click would update this component's state without the
+> library ever re-rendering to match.
+>
+> **Accessibility**: confirmed (not assumed) react-grid-layout's drag/resize
+> is mouse/touch-pointer only, by reading `react-draggable`'s and
+> `react-resizable`'s own source — zero keydown handlers, zero ARIA
+> attributes. Built the real fallback the PRP's own text offered as an
+> option: `<GlanceWidgetControls>`, a small per-tile button cluster (move
+> ×4, grow, shrink) revealed on `:focus-within` as well as `:hover`,
+> wired via a `GlanceGridActionsContext` so each skin's own Tile component
+> can render it without `GlanceGrid` needing to know that skin's markup.
+> The actual move/resize math (`moveWidgetInLayout`/`resizeWidgetInLayout`)
+> was extracted into `store.ts` as pure functions — verified importable and
+> correct via a plain Node script BEFORE being wired into the component,
+> then unit-tested for real (24 tests: collision-push on move, every
+> direction's clamp, grow/shrink bounds, the "unknown id is a no-op" case)
+> — this repo's usual "pure logic only, no component harness" test scope,
+> extended here because this is genuinely new interactive logic, not just
+> visual chrome.
+>
+> **Docs**: `docs/MISSION-CONTROL.md` gained a "Custom Day-at-a-Glance
+> layout" section covering scope, the demo-mode boundary, the persistence
+> key, the architecture, and how to add a future glance widget id.
+>
+> Verified: `npx tsc --noEmit`, `npx vitest run` (885/885), `npm run
+> i18n:lint`, `npm run build` all clean. Not verified here: the actual
+> drag/resize feel, hover/focus reveal, and keyboard-control interaction in
+> a real browser — the same standing gap every PRP in this epic has
+> recorded.
 > **Dependencies:** PRPs 01-03 (all three skins must be converted before this
 > closes the epic).
 > **Branch:** `feat/mc-layout-polish`, from `main` after PRP 03.

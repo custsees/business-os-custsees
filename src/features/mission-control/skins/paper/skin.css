@@ -268,7 +268,12 @@
    container (GlanceGrid.tsx); the library positions each `.mc-tile`
    directly via an inline style, no wrapper div per item and no
    `grid-template-areas`/`grid-area` shape anymore. */
-[data-mc-skin='paper'] .mc-glance-grid { margin-top: 28px; }
+[data-mc-skin='paper'] .mc-glance-grid { position: relative; margin-top: 28px; }
+[data-mc-skin='paper'] .mc-gw-reset {
+  position: absolute; top: -30px; right: 0; font-size: 11.5px; font-weight: 600;
+  color: var(--mc-ink-2); padding: 3px 8px; border-radius: 999px; transition: background 0.15s var(--mc-ease), color 0.15s var(--mc-ease);
+}
+[data-mc-skin='paper'] .mc-gw-reset:hover { background: rgba(var(--mc-edge), 0.14); color: var(--mc-ink); }
 [data-mc-skin='paper'] .mc-tile {
   padding: 18px; display: flex; flex-direction: column;
   /* react-grid-layout gives every tile a fixed pixel height, replacing the
@@ -308,9 +313,29 @@
   width: 22px; height: 22px; border-radius: 7px; color: var(--mc-ink-3); cursor: grab;
   opacity: 0; transition: opacity 0.15s var(--mc-ease), background 0.15s var(--mc-ease), color 0.15s var(--mc-ease);
 }
-[data-mc-skin='paper'] .mc-tile:hover .mc-gw-drag { opacity: 1; }
+/* `:focus-within` (not just `:hover`) so a keyboard user tabbing into the
+   accessible move/resize controls below actually reveals them (mc-custom-
+   layout epic, PRP 04). */
+[data-mc-skin='paper'] .mc-tile:hover .mc-gw-drag,
+[data-mc-skin='paper'] .mc-tile:focus-within .mc-gw-drag { opacity: 1; }
 [data-mc-skin='paper'] .mc-gw-drag:hover { background: rgba(var(--mc-edge), 0.18); color: var(--mc-ink); }
 [data-mc-skin='paper'] .mc-tile.react-draggable-dragging .mc-gw-drag { opacity: 1; cursor: grabbing; }
+
+/* Keyboard-operable move/resize fallback (mc-custom-layout epic, PRP 04) —
+   react-grid-layout's own drag/resize is pointer-only. */
+[data-mc-skin='paper'] .mc-gw-controls {
+  display: flex; gap: 4px; margin: 8px 0 0;
+  max-height: 0; overflow: hidden; opacity: 0;
+  transition: opacity 0.15s var(--mc-ease), max-height 0.15s var(--mc-ease), margin 0.15s var(--mc-ease);
+}
+[data-mc-skin='paper'] .mc-tile:hover .mc-gw-controls,
+[data-mc-skin='paper'] .mc-tile:focus-within .mc-gw-controls { max-height: 30px; opacity: 1; margin: 8px 0 4px; }
+[data-mc-skin='paper'] .mc-gw-btn {
+  width: 22px; height: 22px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+  font-size: 12px; line-height: 1; color: var(--mc-ink-2); background: rgba(var(--mc-edge), 0.08);
+  border: 1px solid rgba(var(--mc-edge), 0.20); transition: background 0.15s var(--mc-ease), color 0.15s var(--mc-ease);
+}
+[data-mc-skin='paper'] .mc-gw-btn:hover { background: rgba(var(--mc-edge), 0.20); color: var(--mc-ink); }
 
 [data-mc-skin='paper'] .mc-chip-row {
   position: relative; padding: 10px 12px 10px 16px; border-radius: 12px; margin-bottom: 7px;
@@ -496,7 +521,9 @@
 [data-mc-skin='paper'] .mc-press:focus-visible,
 [data-mc-skin='paper'] .mc-skin-switch-btn:focus-visible,
 [data-mc-skin='paper'] .mc-skin-hint:focus-visible,
-[data-mc-skin='paper'] .mc-proj-link:focus-visible {
+[data-mc-skin='paper'] .mc-proj-link:focus-visible,
+[data-mc-skin='paper'] .mc-gw-btn:focus-visible,
+[data-mc-skin='paper'] .mc-gw-reset:focus-visible {
   outline: 2px solid rgb(var(--mc-violet));
   outline-offset: 2px;
 }
