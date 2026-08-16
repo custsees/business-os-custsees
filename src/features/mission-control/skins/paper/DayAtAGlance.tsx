@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import type { CSSProperties, ReactNode } from 'react'
+import { forwardRef, type ComponentPropsWithoutRef, type CSSProperties, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import {
   topPriorities,
@@ -75,7 +75,7 @@ function formatTime(iso: string | undefined): string | null {
   return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' })
 }
 
-interface TileProps {
+interface TileProps extends ComponentPropsWithoutRef<'section'> {
   id: GlanceWidgetId
   edge: string
   icon: ReactNode
@@ -89,11 +89,23 @@ interface TileProps {
   children: ReactNode
 }
 
-function Tile({ id, edge, icon, title, count, delay, emphasis, children }: TileProps) {
+/** `forwardRef` + merged `className`/`style`/`...rest` is load-bearing, not
+ * cosmetic (mc-custom-layout epic — found live, PRP 05): react-grid-layout's
+ * `<GridItem>` positions a tile by `cloneElement`-ing it with `ref`,
+ * `className`, and `style` (the actual `left/top/width/height`). Those only
+ * land on a real DOM node — a plain function component that doesn't forward
+ * them silently drops react-grid-layout's positioning entirely, which is
+ * exactly what made every Paper tile render unstyled and immovable. */
+const Tile = forwardRef<HTMLElement, TileProps>(function Tile(
+  { id, edge, icon, title, count, delay, emphasis, children, className, style, ...rest },
+  ref,
+) {
   return (
     <section
-      className={`mc-slab mc-tile mc-settle${emphasis ? ' mc-tile--emphasis' : ''}`}
-      style={{ '--mc-edge': edge, '--mc-d': delay } as CSSProperties}
+      ref={ref}
+      className={['mc-slab', 'mc-tile', 'mc-settle', emphasis ? 'mc-tile--emphasis' : null, className].filter(Boolean).join(' ')}
+      style={{ '--mc-edge': edge, '--mc-d': delay, ...style } as CSSProperties}
+      {...rest}
     >
       <div className="mc-tile-head">
         <span className="mc-pillow">{icon}</span>
@@ -105,7 +117,7 @@ function Tile({ id, edge, icon, title, count, delay, emphasis, children }: TileP
       {children}
     </section>
   )
-}
+})
 
 function EmptyRow({ message }: { message: string }) {
   return <p className="mc-empty">{message}</p>

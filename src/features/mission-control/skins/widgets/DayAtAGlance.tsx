@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import type { CSSProperties, ReactNode } from 'react'
+import { forwardRef, type ComponentPropsWithoutRef, type CSSProperties, type ReactNode } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import {
   topPriorities,
@@ -73,7 +73,7 @@ function formatTime(iso: string | undefined): string | null {
   return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' })
 }
 
-interface WidgetProps {
+interface WidgetProps extends ComponentPropsWithoutRef<'section'> {
   id: GlanceWidgetId
   glow: string
   icon: ReactNode
@@ -87,15 +87,28 @@ interface WidgetProps {
   children: ReactNode
 }
 
-function Widget({ id, glow, icon, plainIcon, title, count, delay, children }: WidgetProps) {
+/** `forwardRef` + merged `className`/`style`/`...rest` is load-bearing, not
+ * cosmetic (mc-custom-layout epic — found live, PRP 05): react-grid-layout's
+ * `<GridItem>` positions a widget by `cloneElement`-ing it with `ref`,
+ * `className`, and `style` (the actual `left/top/width/height`). Those only
+ * land on a real DOM node — a function component that doesn't forward them
+ * silently drops react-grid-layout's positioning AND the ref its drag/resize
+ * handlers need, which is exactly why every widget except the one raw
+ * `<section>` (momentum, in this same file) rendered unstyled and immovable. */
+const Widget = forwardRef<HTMLElement, WidgetProps>(function Widget(
+  { id, glow, icon, plainIcon, title, count, delay, children, className, style, ...rest },
+  ref,
+) {
   const iconTileStyle: CSSProperties = plainIcon
     ? { background: '#fff', border: '1px solid var(--mc-hairline)', boxShadow: 'none' }
     : ({ background: `linear-gradient(160deg, rgb(${glow}), rgba(${glow}, 0.72))`, '--mc-halo-rgb': glow } as CSSProperties)
 
   return (
     <section
-      className="mc-w mc-in"
-      style={{ '--mc-w-rgb': glow, '--mc-d': delay } as CSSProperties}
+      ref={ref}
+      className={['mc-w', 'mc-in', className].filter(Boolean).join(' ')}
+      style={{ '--mc-w-rgb': glow, '--mc-d': delay, ...style } as CSSProperties}
+      {...rest}
     >
       <div className="mc-w-head">
         <span className="mc-icon-tile" style={iconTileStyle}>
@@ -109,7 +122,7 @@ function Widget({ id, glow, icon, plainIcon, title, count, delay, children }: Wi
       {children}
     </section>
   )
-}
+})
 
 function EmptyRow({ message }: { message: string }) {
   return <p className="mc-empty">{message}</p>

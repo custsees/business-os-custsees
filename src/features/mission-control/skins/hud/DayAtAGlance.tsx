@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import type { CSSProperties, ReactNode } from 'react'
+import { forwardRef, type ComponentPropsWithoutRef, type CSSProperties, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { AlertCircle, MessageCircle, CalendarClock, Hourglass, Flag } from 'lucide-react'
 import {
@@ -72,7 +72,7 @@ function formatTime(iso: string | undefined): string | null {
   return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' })
 }
 
-interface TileProps {
+interface TileProps extends ComponentPropsWithoutRef<'section'> {
   id: GlanceWidgetId
   icon: ReactNode
   iconRgb: string
@@ -88,11 +88,23 @@ interface TileProps {
   children: ReactNode
 }
 
-function Tile({ id, icon, iconRgb, title, count, anchor, delay, children }: TileProps) {
+/** `forwardRef` + merged `className`/`style`/`...rest` is load-bearing, not
+ * cosmetic (mc-custom-layout epic — found live, PRP 05): react-grid-layout's
+ * `<GridItem>` positions a tile by `cloneElement`-ing it with `ref`,
+ * `className`, and `style` (the actual `left/top/width/height`). Those only
+ * land on a real DOM node — a plain function component that doesn't forward
+ * them silently drops react-grid-layout's positioning entirely, which is
+ * exactly what made every HUD tile render unstyled and immovable. */
+const Tile = forwardRef<HTMLElement, TileProps>(function Tile(
+  { id, icon, iconRgb, title, count, anchor, delay, children, className, style, ...rest },
+  ref,
+) {
   return (
     <section
-      className={`mc-tile mc-in ${anchor ? 'mc-tile--anchor' : ''}`}
-      style={{ '--mc-d': delay } as CSSProperties}
+      ref={ref}
+      className={['mc-tile', 'mc-in', anchor ? 'mc-tile--anchor' : null, className].filter(Boolean).join(' ')}
+      style={{ '--mc-d': delay, ...style } as CSSProperties}
+      {...rest}
     >
       <div className="mc-tile-head">
         <div className="mc-tile-title-row">
@@ -108,7 +120,7 @@ function Tile({ id, icon, iconRgb, title, count, anchor, delay, children }: Tile
       {children}
     </section>
   )
-}
+})
 
 function EmptyRow({ message }: { message: string }) {
   return <p className="mc-empty">{message}</p>
