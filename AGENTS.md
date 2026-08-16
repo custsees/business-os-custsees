@@ -137,6 +137,7 @@ All server-to-server calls authenticate with `Authorization: Bearer $OPENCLAW_GA
 | Turn a statement PDF into ledger rows | Upload to `POST /api/finanzas/documents`, then work it with the `statement-ingestion` skill: claim + fetch, transcribe to markdown, `update_document`, `import_movements` (ALL of a document's rows in ONE call — the dedup ordinal is scoped to the call). Honest counts come back; report them verbatim — `docs/FINANCES.md` |
 | Remember something past this conversation | `POST /api/cerebro/memory` with `{name, description, type, content, links?}`. Same `name` overwrites, so re-processing refreshes a node instead of duplicating it. `MEMORY_ROOT` unset → 503: say memory was skipped and carry on — `docs/ARTIFICIAL-BRAIN.md` |
 | Check whether a module is even part of this installation | `GET /api/modules`. A disabled module answers **404, not 403**, everywhere — it should look absent, not forbidden |
+| — | **Demo mode is browser-only** (`docs/DEMO-MODE.md`) — a Settings switch that fills 8 surfaces with fictional data for review purposes. No API route can ever branch on it (enforced by a CI regression test scanning every route file), so you never see it and never need to account for it: every action/query tool you call always reads and writes the real installation, regardless of what a human's browser is currently showing them |
 | Point someone at a guided tour | Link `/guide?tour=<id>` — works from any route. Ids in `docs/GUIDE.md`. Gating (module/role) is enforced client-side and live; an ineligible or unknown link degrades to the plain page, never a broken overlay — `docs/GUIDE.md` |
 | Draw/edit on the canvas | `POST /api/draw3/<pageId>/ops` with an ops batch (create/update/delete shapes, connectors) using optimistic concurrency via `agent_version` — `docs/CANVAS.md` |
 | Read/store local family events | `POST /api/local-events/agent` with `{action: "query_config" \| "store_events", ...}` — the daily `events-scout` cron/agent uses this; config (URLs, interests, location, kid ages) is set from Capabilities → Integrations — `docs/LOCAL-EVENTS.md` |
@@ -642,6 +643,57 @@ closes the other.
   two themes × two locales × desktop and 390px, twelve renderings nobody
   looked at); the contrast fixes above came from computing luminance
   ratios against literal CSS color values, not from rendered pixels.
+- **Demo Mode epic** (`PRPs/completed/epics/demo-mode/`, `docs/DEMO-MODE.md`)
+  is done — one Settings switch filling all 8 data-bearing surfaces
+  (Mission Control, Deck, Board, Calendar, Finanzas, Cerebro, Autonomía,
+  Chat) with fictional, deterministic, bilingual data, replacing two
+  unrelated mechanisms that predated it: Mission Control's always-on
+  fixtures (had no off switch at all) and the Deck's own Spanish-only,
+  in-memory `?mock=1` toggle. The scoping pass itself was the deliverable
+  for the brief's own "revisa todos los lugares" ask: only two surfaces had
+  demo data going in, `/activity`/`/ops`/`/conversations` turned out to be
+  pure redirects into `/deck` (so their demo is the Deck's for free — 8
+  real surfaces, not the 11 the nav implies), and Board's `useTasks` write
+  path turned out to be scattered `supabase.from('tasks')` calls across
+  four components with no API route in between — the finding that forced
+  the epic's central rule: **demo data is constructed in the browser,
+  never on the server**, enforced by `src/lib/demo-mode-seal.test.ts`
+  scanning every route under `src/app/api/` for a demo-mode import, not
+  merely documented as a convention. Chose one of two architectures per
+  surface rather than a single template: a fully separate tree with its
+  own persisted store (Board/Calendar/Finanzas/Chat) wherever the real
+  write path was scattered and unsafe to reuse, or the real components
+  plus a `demo` prop/internal branch (Mission Control/Cerebro/Autonomía)
+  wherever the real data shape was simple, client-owned, and safe to
+  share — Finanzas' `FinanceSummary` specifically was NOT reused even
+  though it's the same "just data" shape Autonomía's overlay is, because
+  it's computed server-side across 1600+ lines and hand-fabricating that
+  precision for a demo would have been the exact "invented number that
+  looks real" failure mode this epic's own hazard about Finanzas warns
+  against — so Finanzas got a narrower, read-only, honestly-simpler
+  summary instead. Every write-capable demo surface's `seal.test.ts` was
+  verified to actually catch a deliberately injected leak (Supabase
+  import, real hook import, real API fetch) before being trusted, not
+  just written and assumed correct — and that verification pass itself
+  caught a real, exploitable gap in the first two such tests (Board's and
+  Calendar's, both already merged): every forbidden-import pattern
+  required the FULL absolute path, which a relative import
+  (`../hooks/useTasks` instead of `features/tasks/hooks/useTasks`) would
+  have silently slipped past. Fixed retroactively in all three (plus the
+  new one written alongside the fix) by anchoring patterns on a
+  quote/backtick boundary instead of requiring the `@/` alias. Mission
+  Control's fixtures going from always-on to off-by-default is a real,
+  deliberate, user-visible regression — the epic's own README calls it
+  out by name rather than letting it read as an oversight, and the page's
+  first load now shows only real in-progress board tasks (often itself
+  empty) with a signpost toward `Settings → Demo mode`. What a live
+  session could not verify: the standing gap every UI epic in this repo
+  has recorded — the full click-through across 8 surfaces × demo on/off ×
+  two themes × two locales × mobile width, plus a live Supabase
+  round-trip confirming no demo row was ever actually written (no
+  Supabase project reachable from this environment) and a real agent chat
+  turn confirming it reads real data while a browser alongside it shows
+  demo (no live daemon in this environment either).
 
 <!-- BEGIN:nextjs-agent-rules -->
 

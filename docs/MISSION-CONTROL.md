@@ -6,6 +6,9 @@
    screen — top priorities, messages awaiting a reply, today's schedule,
    what's blocked on someone else, what's due — over fictional, deterministic
    fixture data, alongside a separate section of real in-progress board tasks.
+   The fictional fixture data only renders while **demo mode**
+   (`Settings → Demo mode`, see `docs/DEMO-MODE.md`) is on — off by default,
+   the page's first load shows only real board tasks.
 2. It's the same feature rendered three completely different ways. Pick a
    **skin** — Paper, Widgets, or HUD — and every screen underneath (bento,
    task board, filters, both modals) redraws in that skin's own materials.

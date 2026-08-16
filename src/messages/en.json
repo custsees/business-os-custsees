@@ -683,6 +683,9 @@
     }
   },
   "chat": {
+    "demo": {
+      "sendDisabled": "Sending is disabled in demo mode — these are fictional transcripts, not a live model turn."
+    },
     "tabs": {
       "liveTitle": "Command Center · Live",
       "live": "Live",

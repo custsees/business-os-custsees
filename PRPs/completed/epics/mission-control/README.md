@@ -1,8 +1,14 @@
 # EPIC: Mission Control (`mission-control`)
 
-> **Status:** Not started. Scoped 2026-08-15 from an owner-supplied brief plus
-> source materials in a separate repo (`C:\repos\master-dev-workshop\`), with
-> all eight open decisions confirmed via AskUserQuestion (see Fixed decisions).
+> **Status: done.** Scoped 2026-08-15 from an owner-supplied brief plus source
+> materials in a separate repo (`C:\repos\master-dev-workshop\`), with all
+> eight open decisions confirmed via AskUserQuestion (see Fixed decisions).
+> Shipped in PRs #115-#118. This status block and the folder's location
+> (moved from `PRPs/epics/` to `PRPs/completed/epics/` here) were stale until
+> the `demo-mode` epic's scoping pass caught it 2026-08-16 — see that epic's
+> own README for the finding and `docs/DEMO-MODE.md` for what Mission
+> Control's fixtures look like now that they're demo-mode-gated (PRP 02 of
+> that epic) rather than always-on.
 
 ## Goal
 

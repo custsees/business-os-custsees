@@ -683,6 +683,9 @@
     }
   },
   "chat": {
+    "demo": {
+      "sendDisabled": "Enviar está deshabilitado en modo demo — estas son transcripciones ficticias, no un turno real del modelo."
+    },
     "tabs": {
       "liveTitle": "Command Center · Live",
       "live": "Live",

@@ -1,8 +1,67 @@
 # EPIC: Demo Mode (`demo-mode`)
 
-> **Status:** Scoped 2026-08-15 from an owner brief ("agrega un botón demo …
-> revisa todos los lugares"), with four load-bearing decisions confirmed via
-> AskUserQuestion (see [Fixed decisions](#fixed-decisions)). Not started.
+> **Status: done.** Scoped 2026-08-15 from an owner brief ("agrega un botón
+> demo … revisa todos los lugares"), with four load-bearing decisions
+> confirmed via AskUserQuestion (see [Fixed decisions](#fixed-decisions)).
+> All 8 PRPs shipped and merged to `main` 2026-08-15/16 (PRs #127-#134), each
+> independently, in the order written — 01 first (everything else depends on
+> it), 02-08 each self-contained.
+>
+> **The scoping pass itself was the deliverable the brief actually asked
+> for.** Verified against the code rather than assumed: only two surfaces
+> had demo data going in (Mission Control's always-on fixtures, the Deck's
+> own `?mock=1`), sharing no mechanism between them; `/activity`,
+> `/ops`, and `/conversations` turned out to be pure redirects into `/deck`,
+> so their demo is the Deck's for free — 8 real surfaces, not the 11 the nav
+> implies; and Board's `useTasks` write path turned out to be
+> `supabase.from('tasks')` calls scattered across four components with no
+> API route in between, which is the finding that forced the epic's central
+> rule.
+>
+> **The rule: demo data is constructed in the browser, never on the
+> server.** Not merely documented — `src/lib/demo-mode-seal.test.ts` scans
+> every route file under `src/app/api/` for a demo-mode import and fails the
+> build if one appears, so the guarantee is CI-enforced, not remembered.
+> Every write-capable surface's own `seal.test.ts` was verified to actually
+> catch a deliberately injected leak (not just written and trusted) —  and
+> that verification pass caught a real, exploitable gap in the first two
+> such tests (PRP 04's and PRP 05's, both already merged): every pattern
+> required the FULL absolute import path, which a relative import
+> (`../hooks/useTasks`) would have silently slipped past. Fixed
+> retroactively in both, plus the two written afterward, by anchoring on a
+> quote/backtick boundary instead of the `@/` alias.
+>
+> **Two architectures, chosen per surface, not one template.** A fully
+> separate tree with its own persisted store (Board, Calendar, Finanzas,
+> Chat) wherever the real write path was scattered and unsafe to reuse; the
+> real components plus a `demo` flag (Mission Control, Cerebro, Autonomía)
+> wherever the real data shape was simple, client-owned, and safe to share.
+> Finanzas is the clearest case for why this was a judgment call, not a
+> reflex: its `FinanceSummary` is computed server-side across 1600+ lines
+> and isn't an importable pure function, so reusing the real page would have
+> meant reimplementing that computation — risking exactly the "invented
+> number that looks real" failure this epic's own hazard about Finanzas
+> named. Got a narrower, deliberately read-only, honestly-simpler summary
+> instead.
+>
+> **One real, deliberate regression, named rather than hidden:** Mission
+> Control's fixtures flip from always-on to off-by-default (PRP 02) — the
+> page's first load now shows only real in-progress board tasks (often
+> itself empty), with a signpost toward `Settings → Demo mode`. The owner
+> chose this knowingly (epic decision 2); it is the one user-visible
+> behavior change every session working near Mission Control from here on
+> should expect, not be surprised by.
+>
+> Full architecture, the write-sealing/reset contracts, and how to add a
+> ninth surface: `docs/DEMO-MODE.md`.
+>
+> **What a live session could not verify** — the standing gap every epic in
+> this repo has recorded: the full browser click-through across 8 surfaces
+> × demo on/off × two themes × two locales × mobile width; a live Supabase
+> round-trip confirming no demo row was ever actually written (no Supabase
+> project reachable from this environment); and a real agent chat turn
+> confirming it reads real data while a browser alongside it shows demo (no
+> live daemon in this environment either).
 
 ## Goal
 

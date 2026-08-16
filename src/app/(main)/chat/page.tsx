@@ -10,6 +10,8 @@ import { useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
 import { Bot, AudioLines, Loader2 } from 'lucide-react'
 import { ChatPanel } from '@/features/chat/components/ChatPanel'
+import { useDemoMode } from '@/shared/hooks/useDemoMode'
+import { DemoChat } from '@/features/chat/demo/DemoChat'
 
 const CommandCenterLive = dynamic(
   () => import('@/features/command-center/components/CommandCenterLive').then(m => m.CommandCenterLive),
@@ -19,6 +21,7 @@ const CommandCenterLive = dynamic(
 function ChatTabs() {
   const t = useTranslations('chat.tabs')
   const searchParams = useSearchParams()
+  const { demo } = useDemoMode()
   const [tab, setTab] = useState<'chat' | 'live'>(searchParams.get('tab') === 'live' ? 'live' : 'chat')
 
   // En móvil el toggle Live vive en el Header global (no en el header del panel,
@@ -58,7 +61,7 @@ function ChatTabs() {
     <div className="h-full flex flex-col overflow-hidden">
       <div className="flex-1 min-h-0">
         {tab === 'chat'
-          ? <ChatPanel headerAction={liveToggle} />
+          ? (demo ? <DemoChat headerAction={liveToggle} /> : <ChatPanel headerAction={liveToggle} />)
           : <CommandCenterLive headerAction={chatToggle} />}
       </div>
     </div>
