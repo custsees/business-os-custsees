@@ -53,9 +53,38 @@ function isGlanceLayout(value: unknown): value is GlanceLayout {
   return BREAKPOINT_IDS.every((bp) => Array.isArray(record[bp]) && (record[bp] as unknown[]).every(isGlanceLayoutItem))
 }
 
+function itemsOverlap(a: GlanceLayoutItem, b: GlanceLayoutItem): boolean {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y
+}
+
+/** A layout is sane only if every item has a positive, in-bounds size and
+ * no two items at the same breakpoint overlap. `isGlanceLayout` alone only
+ * checks that each field has the right TYPE, not that the coordinates make
+ * sense together — a value written by an earlier, buggier build (or hand-
+ * edited in devtools) can pass that check while still describing tiles
+ * that visually stack on top of each other. Treated the same as malformed
+ * JSON: thrown away in favor of the skin's own default, never rendered
+ * as-is. */
+export function isSaneLayout(layout: GlanceLayout): boolean {
+  return BREAKPOINT_IDS.every((bp) => {
+    const items = layout[bp]
+    if (items.some((item) => item.w < 1 || item.h < 1 || item.x < 0 || item.y < 0)) return false
+    for (let i = 0; i < items.length; i++) {
+      for (let j = i + 1; j < items.length; j++) {
+        if (itemsOverlap(items[i], items[j])) return false
+      }
+    }
+    return true
+  })
+}
+
 /** Reads back a skin's saved layout. `null` for empty storage, malformed
- * JSON, or a shape that doesn't match `GlanceLayout` — every caller treats
- * `null` as "fall back to the default," never as an error. */
+ * JSON, a shape that doesn't match `GlanceLayout`, or a shape that matches
+ * but describes an impossible arrangement (overlapping tiles, negative
+ * coordinates) — every caller treats `null` as "fall back to the default,"
+ * never as an error. A rejected value is also removed from storage, so a
+ * corrupted layout self-heals on its very next read instead of failing the
+ * same way forever. */
 export function readPersistedLayout(skin: MissionControlSkinId): GlanceLayout | null {
   if (typeof window === 'undefined') return null
   const raw = window.localStorage.getItem(mcLayoutKey(skin))
@@ -64,9 +93,14 @@ export function readPersistedLayout(skin: MissionControlSkinId): GlanceLayout | 
   try {
     parsed = JSON.parse(raw)
   } catch {
+    window.localStorage.removeItem(mcLayoutKey(skin))
     return null
   }
-  return isGlanceLayout(parsed) ? parsed : null
+  if (!isGlanceLayout(parsed) || !isSaneLayout(parsed)) {
+    window.localStorage.removeItem(mcLayoutKey(skin))
+    return null
+  }
+  return parsed
 }
 
 export function writePersistedLayout(skin: MissionControlSkinId, layout: GlanceLayout): void {

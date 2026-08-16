@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  isSaneLayout,
   mcLayoutKey,
   moveWidgetInLayout,
   readPersistedLayout,
@@ -42,13 +43,13 @@ describe('readPersistedLayout', () => {
   })
 
   it('returns null for malformed JSON rather than throwing', () => {
-    vi.stubGlobal('window', { localStorage: { getItem: () => '{not json' } })
+    vi.stubGlobal('window', { localStorage: { getItem: () => '{not json', removeItem: vi.fn() } })
     expect(() => readPersistedLayout('widgets')).not.toThrow()
     expect(readPersistedLayout('widgets')).toBeNull()
   })
 
   it('returns null for well-formed JSON that is not a GlanceLayout', () => {
-    vi.stubGlobal('window', { localStorage: { getItem: () => JSON.stringify({ lg: [], sm: [] }) } })
+    vi.stubGlobal('window', { localStorage: { getItem: () => JSON.stringify({ lg: [], sm: [] }), removeItem: vi.fn() } })
     expect(readPersistedLayout('widgets')).toBeNull()
   })
 
@@ -59,6 +60,74 @@ describe('readPersistedLayout', () => {
   it('returns a well-formed persisted layout', () => {
     vi.stubGlobal('window', { localStorage: { getItem: () => JSON.stringify(LAYOUT) } })
     expect(readPersistedLayout('widgets')).toEqual(LAYOUT)
+  })
+
+  it('rejects a shape-valid layout whose tiles overlap, and removes it from storage', () => {
+    const overlapping: GlanceLayout = {
+      lg: [
+        { i: 'momentum', x: 0, y: 0, w: 2, h: 2 },
+        { i: 'priorities', x: 1, y: 0, w: 2, h: 1 }, // overlaps momentum
+      ],
+      sm: LAYOUT.sm,
+      xs: LAYOUT.xs,
+    }
+    const removeItem = vi.fn()
+    vi.stubGlobal('window', { localStorage: { getItem: () => JSON.stringify(overlapping), removeItem } })
+
+    expect(readPersistedLayout('widgets')).toBeNull()
+    expect(removeItem).toHaveBeenCalledWith('business-os-mc-layout:widgets')
+  })
+
+  it('rejects a layout with a negative coordinate, and removes it from storage', () => {
+    const negative: GlanceLayout = {
+      lg: [{ i: 'momentum', x: -1, y: 0, w: 2, h: 2 }],
+      sm: LAYOUT.sm,
+      xs: LAYOUT.xs,
+    }
+    const removeItem = vi.fn()
+    vi.stubGlobal('window', { localStorage: { getItem: () => JSON.stringify(negative), removeItem } })
+
+    expect(readPersistedLayout('widgets')).toBeNull()
+    expect(removeItem).toHaveBeenCalledWith('business-os-mc-layout:widgets')
+  })
+})
+
+describe('isSaneLayout', () => {
+  it('accepts a layout whose tiles do not overlap at any breakpoint', () => {
+    expect(isSaneLayout(LAYOUT)).toBe(true)
+  })
+
+  it('rejects overlapping tiles at any single breakpoint, even if the others are fine', () => {
+    const badXs: GlanceLayout = {
+      lg: LAYOUT.lg,
+      sm: LAYOUT.sm,
+      xs: [
+        { i: 'momentum', x: 0, y: 0, w: 1, h: 1 },
+        { i: 'priorities', x: 0, y: 0, w: 1, h: 1 }, // same cell
+      ],
+    }
+    expect(isSaneLayout(badXs)).toBe(false)
+  })
+
+  it('rejects a zero or negative width/height', () => {
+    expect(isSaneLayout({ lg: [{ i: 'momentum', x: 0, y: 0, w: 0, h: 2 }], sm: LAYOUT.sm, xs: LAYOUT.xs })).toBe(false)
+    expect(isSaneLayout({ lg: [{ i: 'momentum', x: 0, y: 0, w: 2, h: -1 }], sm: LAYOUT.sm, xs: LAYOUT.xs })).toBe(false)
+  })
+
+  it('rejects a negative x or y', () => {
+    expect(isSaneLayout({ lg: [{ i: 'momentum', x: 0, y: -1, w: 2, h: 2 }], sm: LAYOUT.sm, xs: LAYOUT.xs })).toBe(false)
+  })
+
+  it('accepts adjacent (touching but not overlapping) tiles', () => {
+    const adjacent: GlanceLayout = {
+      lg: [
+        { i: 'momentum', x: 0, y: 0, w: 2, h: 2 },
+        { i: 'priorities', x: 2, y: 0, w: 2, h: 2 },
+      ],
+      sm: LAYOUT.sm,
+      xs: LAYOUT.xs,
+    }
+    expect(isSaneLayout(adjacent)).toBe(true)
   })
 })
 
