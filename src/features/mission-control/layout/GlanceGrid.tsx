@@ -82,26 +82,26 @@ export function useGlanceGridActions(): GlanceGridActions | null {
  * `<GlanceGrid>` tree. */
 export function GlanceWidgetControls({ id }: { id: GlanceWidgetId }) {
   const actions = useGlanceGridActions()
-  const t = useTranslations('missionControl.layout')
+  const t = useTranslations('missionControl')
   if (!actions) return null
   return (
-    <div className="mc-gw-controls" role="group" aria-label={t('controlsLabel')}>
-      <button type="button" className="mc-gw-btn" onClick={() => actions.moveWidget(id, 'left')} aria-label={t('moveLeft')}>
+    <div className="mc-gw-controls" role="group" aria-label={t('layout.controlsLabel')}>
+      <button type="button" className="mc-gw-btn" onClick={() => actions.moveWidget(id, 'left')} aria-label={t('layout.moveLeft')}>
         <span aria-hidden="true">←</span>
       </button>
-      <button type="button" className="mc-gw-btn" onClick={() => actions.moveWidget(id, 'right')} aria-label={t('moveRight')}>
+      <button type="button" className="mc-gw-btn" onClick={() => actions.moveWidget(id, 'right')} aria-label={t('layout.moveRight')}>
         <span aria-hidden="true">→</span>
       </button>
-      <button type="button" className="mc-gw-btn" onClick={() => actions.moveWidget(id, 'up')} aria-label={t('moveUp')}>
+      <button type="button" className="mc-gw-btn" onClick={() => actions.moveWidget(id, 'up')} aria-label={t('layout.moveUp')}>
         <span aria-hidden="true">↑</span>
       </button>
-      <button type="button" className="mc-gw-btn" onClick={() => actions.moveWidget(id, 'down')} aria-label={t('moveDown')}>
+      <button type="button" className="mc-gw-btn" onClick={() => actions.moveWidget(id, 'down')} aria-label={t('layout.moveDown')}>
         <span aria-hidden="true">↓</span>
       </button>
-      <button type="button" className="mc-gw-btn" onClick={() => actions.resizeWidget(id, 'shrink')} aria-label={t('shrink')}>
+      <button type="button" className="mc-gw-btn" onClick={() => actions.resizeWidget(id, 'shrink')} aria-label={t('layout.shrink')}>
         <span aria-hidden="true">−</span>
       </button>
-      <button type="button" className="mc-gw-btn" onClick={() => actions.resizeWidget(id, 'grow')} aria-label={t('grow')}>
+      <button type="button" className="mc-gw-btn" onClick={() => actions.resizeWidget(id, 'grow')} aria-label={t('layout.grow')}>
         <span aria-hidden="true">+</span>
       </button>
     </div>
@@ -116,7 +116,7 @@ export function GlanceGrid({ skin, defaultLayout, widgets, cols, breakpoints }: 
   const { width, containerRef, mounted } = useContainerWidth({ measureBeforeMount: true })
   const [layout, setLayout] = useState<GlanceLayout>(defaultLayout)
   const [hasPersisted, setHasPersisted] = useState(false)
-  const t = useTranslations('missionControl.layout')
+  const t = useTranslations('missionControl')
 
   // Re-reads on skin change too — each skin's GlanceGrid instance is keyed
   // by a different `skin` value at the call site, but this effect also
@@ -184,7 +184,7 @@ export function GlanceGrid({ skin, defaultLayout, widgets, cols, breakpoints }: 
       <div ref={containerRef} className="mc-glance-grid">
         {hasPersisted && (
           <button type="button" className="mc-gw-reset" onClick={handleReset}>
-            {t('reset')}
+            {t('layout.reset')}
           </button>
         )}
         {mounted && (
