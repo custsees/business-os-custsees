@@ -69,7 +69,7 @@ function SettingsContent() {
   const t = useTranslations('settings')
   const tCommon = useTranslations('common')
   const locale = useLocale() as Locale
-  const { isOwner, profile } = useAuth()
+  const { isOwner, profile, refreshProfile } = useAuth()
   const toast = useToast()
   const searchParams = useSearchParams()
   const viewParam = searchParams.get('view') as SettingsTab | null
@@ -114,6 +114,9 @@ function SettingsContent() {
     } else {
       toast.success(t('profile.avatarUpdated'))
       if (result.avatar_url) setAvatarPreview(result.avatar_url)
+      // avatarPreview sólo arregla ESTE recuadro; el resto de la app lee
+      // useAuth().profile, que sigue cacheado hasta que lo releamos.
+      await refreshProfile()
     }
   }
 
@@ -128,6 +131,11 @@ function SettingsContent() {
       setProfileMsg({ type: 'error', text: result.error })
     } else {
       toast.success(t('profile.nameUpdated'))
+      // Sin esto el saludo de Mission Control ("Hola" a secas), las
+      // iniciales del header y el saludo del chat se quedan con el nombre
+      // viejo hasta una recarga completa — ver `refreshProfile` en
+      // `auth-context.tsx`.
+      await refreshProfile()
     }
   }
   const [editingLabel, setEditingLabel] = useState<string | null>(null)

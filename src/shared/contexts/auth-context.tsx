@@ -5,7 +5,7 @@
  * + su propio fetch de `profiles` (11 fetches en cada apertura). Ahora: 1 suscripción,
  * 1 fetch, compartido por contexto.
  */
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { LOCAL_DESKTOP_EMAIL, LOCAL_DESKTOP_USER_ID } from '@/lib/desktop-auth'
 import { isDesktopRuntime } from '@/lib/local-first'
@@ -30,10 +30,24 @@ export interface AuthState {
   loading: boolean
   isOwner: boolean
   role: UserRole
+  /** Re-lee el profile del usuario actual y lo publica al contexto.
+   *
+   * Necesario porque este provider cachea el profile a propósito
+   * (`loadedIdRef` corta cualquier refetch) y `onAuthStateChange` NO se
+   * dispara cuando cambia una fila de `profiles` — así que después de
+   * guardar el nombre o el avatar en Ajustes, todo consumidor de
+   * `useAuth().profile` (el saludo de Mission Control, las iniciales del
+   * header, el saludo del chat) seguía mostrando el valor viejo hasta una
+   * recarga completa. `revalidatePath` no lo arregla: sólo revalida
+   * server components, y este provider es cliente.
+   *
+   * Quien MUTA el profile es quien debe llamar a esto. */
+  refreshProfile: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthState>({
   user: null, profile: null, loading: true, isOwner: false, role: 'member',
+  refreshProfile: async () => {},
 })
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -122,11 +136,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  // No toca loadedIdRef/fetchingIdRef: esos protegen la carga INICIAL contra
+  // eventos duplicados de auth. Esto es una relectura explícita y puntual
+  // pedida por quien acaba de escribir la fila, así que no compite con esa
+  // máquina de estados ni puede dejar loading colgado.
+  const refreshProfile = useCallback(async () => {
+    if (isDesktopRuntime()) return
+    if (!user) return
+    const supabase = createClient()
+    const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single()
+    // Un fetch fallido deja el profile anterior en pie a propósito: mejor un
+    // nombre desactualizado que perder el role y expulsar al owner de sus
+    // rutas (el mismo razonamiento que el reintento de loadProfile).
+    if (data) setProfile(data)
+  }, [user])
+
   const isOwner = profile?.role === 'owner'
   const role: UserRole = profile?.role ?? 'member'
 
   return (
-    <AuthContext.Provider value={{ user, profile, loading, isOwner, role }}>
+    <AuthContext.Provider value={{ user, profile, loading, isOwner, role, refreshProfile }}>
       {children}
     </AuthContext.Provider>
   )

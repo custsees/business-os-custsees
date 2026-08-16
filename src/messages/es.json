@@ -2240,19 +2240,19 @@
     }
   },
   "settings": {
-    "title": "Settings",
-    "subtitle": "profile · labels · notifications",
+    "title": "Ajustes",
+    "subtitle": "perfil · etiquetas · notificaciones",
     "tabs": {
       "general": "General",
       "workspace": "Espacio de trabajo"
     },
     "theme": {
-      "title": "Theme",
-      "subtitle": "Dark, light, or system mode"
+      "title": "Tema",
+      "subtitle": "Modo oscuro, claro o del sistema"
     },
     "palette": {
-      "title": "Palette",
-      "subtitle": "Pick an accent identity — works with both light and dark",
+      "title": "Paleta",
+      "subtitle": "Elige una identidad de color — funciona en claro y en oscuro",
       "tissue": "Tissue",
       "acrylic": "Acrylic",
       "chartreuse": "Chartreuse"
@@ -2274,42 +2274,42 @@
       "resetDone": "Datos de demo reiniciados"
     },
     "language": {
-      "title": "Language",
-      "subtitle": "Language for the app and your agent"
+      "title": "Idioma",
+      "subtitle": "Idioma de la app y de tu agente"
     },
     "profile": {
-      "title": "Profile",
-      "subtitle": "Your display name, avatar, and account info",
-      "avatarUpdated": "Avatar updated",
-      "nameUpdated": "Name updated",
+      "title": "Perfil",
+      "subtitle": "Tu nombre visible, tu avatar y los datos de tu cuenta",
+      "avatarUpdated": "Avatar actualizado",
+      "nameUpdated": "Nombre actualizado",
       "avatarAlt": "Avatar",
-      "displayName": "Display Name",
-      "namePlaceholder": "Your name",
-      "saving": "Saving...",
-      "save": "Save",
-      "roleOwner": "Owner",
-      "roleMember": "Member",
-      "since": "Since {date}"
+      "displayName": "Nombre visible",
+      "namePlaceholder": "Tu nombre",
+      "saving": "Guardando...",
+      "save": "Guardar",
+      "roleOwner": "Dueño",
+      "roleMember": "Miembro",
+      "since": "Desde {date}"
     },
     "labels": {
-      "title": "Labels",
-      "subtitle": "Organize tasks with color-coded labels",
-      "newLabelPlaceholder": "New label name...",
-      "add": "Add",
-      "noneYet": "No labels created yet"
+      "title": "Etiquetas",
+      "subtitle": "Organiza tareas con etiquetas de color",
+      "newLabelPlaceholder": "Nombre de la nueva etiqueta...",
+      "add": "Añadir",
+      "noneYet": "Todavía no has creado etiquetas"
     },
     "push": {
-      "title": "Push Notifications",
-      "subtitle": "Receive alerts even when the app is closed",
-      "unsupported": "Push notifications not supported in this browser",
-      "denied": "Notifications blocked — enable them in your browser settings",
-      "active": "Push notifications active",
-      "off": "Push notifications off",
-      "activeBody": "You will receive alerts for agent activity",
-      "offBody": "Enable to get alerts when agents are active",
-      "disable": "Disable",
-      "enable": "Enable",
-      "checking": "Checking notification status..."
+      "title": "Notificaciones push",
+      "subtitle": "Recibe avisos aunque la app esté cerrada",
+      "unsupported": "Este navegador no admite notificaciones push",
+      "denied": "Notificaciones bloqueadas — actívalas en los ajustes de tu navegador",
+      "active": "Notificaciones push activas",
+      "off": "Notificaciones push desactivadas",
+      "activeBody": "Recibirás avisos de la actividad de los agentes",
+      "offBody": "Actívalas para recibir avisos cuando los agentes estén trabajando",
+      "disable": "Desactivar",
+      "enable": "Activar",
+      "checking": "Comprobando el estado de las notificaciones..."
     },
     "googleCalendar": {
       "title": "Google Calendar",
