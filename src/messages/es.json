@@ -950,6 +950,17 @@
         "month": "Mes"
       }
     },
+    "demo": {
+      "newTask": "Nueva tarea",
+      "titleLabel": "Título",
+      "projectLabel": "Proyecto",
+      "noProject": "Sin proyecto",
+      "create": "Crear",
+      "delete": "Eliminar tarea",
+      "statusLabel": "Estado",
+      "dueLabel": "Vence",
+      "overdue": "Vencida"
+    },
     "projects": {
       "all": "Todas",
       "newProject": "Proyecto",

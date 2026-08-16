@@ -11,6 +11,12 @@ import { useProjects } from '@/features/projects/hooks/useProjects'
  * (mission-control-skins epic, PRP 04). Same data path as every other skin
  * (`useTasks`/`useProjects`), kept visually distinct from the fixture
  * board above it.
+ *
+ * Deliberately NOT demo-mode-aware (demo-mode epic, PRP 04, hazard 6):
+ * `useTasks`/`useProjects` were left untouched when `/board` grew its own
+ * demo tree, so this section shows real board data unconditionally,
+ * regardless of whether Mission Control's own fixtures are on or off — the
+ * one section on this page that never goes fictional.
  */
 export function RealBoardTasks() {
   const t = useTranslations('missionControl.boardTasks')

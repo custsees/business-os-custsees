@@ -11,6 +11,11 @@ import { useProjects } from '@/features/projects/hooks/useProjects'
  * version (`useTasks`/`useProjects`, the app's own hooks — never a second
  * fetch), kept visually distinct from the fixture board above it, same as
  * every skin must (mission-control epic, decision 1 / hazard 3).
+ *
+ * Deliberately NOT demo-mode-aware (demo-mode epic, PRP 04, hazard 6):
+ * `useTasks`/`useProjects` stayed untouched when `/board` grew its own demo
+ * tree, so this section shows real board data unconditionally, regardless
+ * of whether Mission Control's own fixtures are on or off.
  */
 export function RealBoardTasks() {
   const t = useTranslations('missionControl.boardTasks')

@@ -1,0 +1,30 @@
+{
+  "projects": [
+    { "id": "demo-proj-website", "name": "Rediseño del sitio web", "color": "#6366F1" },
+    { "id": "demo-proj-marketing", "name": "Campaña de marketing Q3", "color": "#F59E0B" },
+    { "id": "demo-proj-onboarding", "name": "Onboarding de clientes", "color": "#10B981" },
+    { "id": "demo-proj-tooling", "name": "Herramientas internas", "color": "#EC4899" }
+  ],
+  "tasks": [
+    { "id": "demo-task-001", "title": "Borrador del roadmap Q4", "description": "Esbozar las prioridades del próximo trimestre para revisión con el equipo.", "status": "backlog", "projectId": null, "dueOffsetDays": null },
+    { "id": "demo-task-002", "title": "Evaluar nuevo proveedor de analítica", "description": "Comparar precio y funciones frente al proveedor actual.", "status": "backlog", "projectId": "demo-proj-tooling", "dueOffsetDays": null },
+    { "id": "demo-task-003", "title": "Auditar feature flags sin uso", "description": "Eliminar flags de funciones ya lanzadas por completo.", "status": "backlog", "projectId": "demo-proj-tooling", "dueOffsetDays": null },
+    { "id": "demo-task-004", "title": "Entrevistar candidatos para soporte", "description": "Tres primeras entrevistas agendadas este ciclo.", "status": "backlog", "projectId": null, "dueOffsetDays": 12 },
+    { "id": "demo-task-005", "title": "Explorar diseño de modo oscuro", "description": "Exploración temprana, aún sin asignar a un proyecto.", "status": "backlog", "projectId": "demo-proj-website", "dueOffsetDays": null },
+    { "id": "demo-task-006", "title": "Escribir secuencia de emails de bienvenida", "description": "Cinco emails de goteo para nuevos registros, borradores por revisar.", "status": "todo", "projectId": "demo-proj-onboarding", "dueOffsetDays": 4 },
+    { "id": "demo-task-007", "title": "Arreglar overflow del menú móvil", "description": "Los ítems del menú se rompen por debajo de 380px de ancho.", "status": "todo", "projectId": "demo-proj-website", "dueOffsetDays": -2 },
+    { "id": "demo-task-008", "title": "Preparar deck para inversionistas", "description": "Cargar las métricas más recientes en la plantilla habitual.", "status": "todo", "projectId": null, "dueOffsetDays": 7 },
+    { "id": "demo-task-009", "title": "Configurar ambiente de staging", "description": "Replicar la configuración de producción para el nuevo proyecto de herramientas.", "status": "todo", "projectId": "demo-proj-tooling", "dueOffsetDays": null },
+    { "id": "demo-task-010", "title": "Revisar renovación de contrato con proveedor", "description": "Los términos de renovación necesitan aprobación antes de fin de mes.", "status": "todo", "projectId": "demo-proj-marketing", "dueOffsetDays": 15 },
+    { "id": "demo-task-011", "title": "Migrar facturación a nuevo proveedor", "description": "El corte está agendado; se están reconciliando transacciones de prueba.", "status": "in_progress", "projectId": "demo-proj-tooling", "dueOffsetDays": 3 },
+    { "id": "demo-task-012", "title": "Rediseñar página de precios", "description": "El nuevo layout de planes está en revisión con diseño.", "status": "in_progress", "projectId": "demo-proj-website", "dueOffsetDays": 9 },
+    { "id": "demo-task-013", "title": "Construir exportación CSV de reportes", "description": "El endpoint está listo; falta conectar el botón de descarga.", "status": "in_progress", "projectId": "demo-proj-tooling", "dueOffsetDays": -1 },
+    { "id": "demo-task-014", "title": "Localizar la app al portugués", "description": "La traducción va aproximadamente al 60%.", "status": "in_progress", "projectId": "demo-proj-onboarding", "dueOffsetDays": null },
+    { "id": "demo-task-015", "title": "Refactorizar middleware de autenticación", "description": "Consolidando tres validaciones de sesión superpuestas en una sola.", "status": "in_progress", "projectId": null, "dueOffsetDays": null },
+    { "id": "demo-task-016", "title": "Lanzar programa de referidos", "description": "Lanzado la semana pasada; los primeros registros lucen prometedores.", "status": "done", "projectId": "demo-proj-marketing", "dueOffsetDays": -6 },
+    { "id": "demo-task-017", "title": "Lanzar el toggle de modo oscuro", "description": "Desplegado al 100% de usuarios sin incidentes.", "status": "done", "projectId": "demo-proj-website", "dueOffsetDays": -10 },
+    { "id": "demo-task-018", "title": "Cerrar libros contables de Q2", "description": "Conciliación final aprobada por finanzas.", "status": "done", "projectId": null, "dueOffsetDays": -20 },
+    { "id": "demo-task-019", "title": "Publicar changelog de la API", "description": "Documentados los últimos tres cambios incompatibles.", "status": "done", "projectId": "demo-proj-tooling", "dueOffsetDays": -4 },
+    { "id": "demo-task-020", "title": "Retirar endpoint de webhook heredado", "description": "Migradas las últimas dos integraciones fuera de la URL antigua.", "status": "done", "projectId": "demo-proj-onboarding", "dueOffsetDays": -14 }
+  ]
+}

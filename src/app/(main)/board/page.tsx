@@ -10,6 +10,8 @@ import { useFiltersStore, type DueHorizon } from '@/shared/stores/filters-store'
 import { useTasksStore } from '@/shared/stores/tasks-store'
 import { useAuth } from '@/hooks/useAuth'
 import { LayoutGrid, List } from 'lucide-react'
+import { useDemoMode } from '@/shared/hooks/useDemoMode'
+import { DemoBoard } from '@/features/tasks/demo/DemoBoard'
 
 // `label` holds a suffix into tasks.board.horizons.* (not literal text).
 const HORIZONS: { key: string; h: DueHorizon; label: string }[] = [
@@ -18,7 +20,20 @@ const HORIZONS: { key: string; h: DueHorizon; label: string }[] = [
   { key: 'm', h: 'month', label: 'month' },
 ]
 
+// Demo mode (demo-mode epic, PRP 04): a bare top-level branch, not a check
+// inside `RealBoardShell`. `useTasks()` and every other real-board hook
+// below (query-param task/project selection, realtime subscriptions) is
+// specific to real data and must never even MOUNT while demo is on — this
+// is what keeps `DemoBoard` (its own tree, its own store) structurally
+// unable to touch the real database, rather than merely guarded call by
+// call. See `features/tasks/demo/store.ts`'s header comment for the rest
+// of this PRP's safety argument.
 export default function BoardPage() {
+  const { demo } = useDemoMode()
+  return demo ? <DemoBoard /> : <RealBoardShell />
+}
+
+function RealBoardShell() {
   const t = useTranslations('tasks.board')
   const searchParams = useSearchParams()
   useTasks()

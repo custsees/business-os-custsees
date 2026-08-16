@@ -950,6 +950,17 @@
         "month": "Month"
       }
     },
+    "demo": {
+      "newTask": "New task",
+      "titleLabel": "Title",
+      "projectLabel": "Project",
+      "noProject": "No project",
+      "create": "Create",
+      "delete": "Delete task",
+      "statusLabel": "Status",
+      "dueLabel": "Due",
+      "overdue": "Overdue"
+    },
     "projects": {
       "all": "All",
       "newProject": "Project",

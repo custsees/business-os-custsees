@@ -1,0 +1,30 @@
+{
+  "projects": [
+    { "id": "demo-proj-website", "name": "Website Redesign", "color": "#6366F1" },
+    { "id": "demo-proj-marketing", "name": "Q3 Marketing Push", "color": "#F59E0B" },
+    { "id": "demo-proj-onboarding", "name": "Customer Onboarding", "color": "#10B981" },
+    { "id": "demo-proj-tooling", "name": "Internal Tooling", "color": "#EC4899" }
+  ],
+  "tasks": [
+    { "id": "demo-task-001", "title": "Draft Q4 roadmap", "description": "Sketch the next quarter's priorities for review with the team.", "status": "backlog", "projectId": null, "dueOffsetDays": null },
+    { "id": "demo-task-002", "title": "Evaluate new analytics vendor", "description": "Compare pricing and feature parity against the current provider.", "status": "backlog", "projectId": "demo-proj-tooling", "dueOffsetDays": null },
+    { "id": "demo-task-003", "title": "Audit unused feature flags", "description": "Remove flags for features that have been fully rolled out.", "status": "backlog", "projectId": "demo-proj-tooling", "dueOffsetDays": null },
+    { "id": "demo-task-004", "title": "Interview candidates for support role", "description": "Three first-round interviews scheduled this cycle.", "status": "backlog", "projectId": null, "dueOffsetDays": 12 },
+    { "id": "demo-task-005", "title": "Explore dark mode design", "description": "Early exploration, not yet scoped into a project.", "status": "backlog", "projectId": "demo-proj-website", "dueOffsetDays": null },
+    { "id": "demo-task-006", "title": "Write onboarding email sequence", "description": "Five-email drip for new signups, drafts due for review.", "status": "todo", "projectId": "demo-proj-onboarding", "dueOffsetDays": 4 },
+    { "id": "demo-task-007", "title": "Fix mobile nav overflow bug", "description": "Nav items wrap incorrectly below 380px width.", "status": "todo", "projectId": "demo-proj-website", "dueOffsetDays": -2 },
+    { "id": "demo-task-008", "title": "Prepare investor update deck", "description": "Pull the latest metrics into the standing template.", "status": "todo", "projectId": null, "dueOffsetDays": 7 },
+    { "id": "demo-task-009", "title": "Set up staging environment", "description": "Mirror production config for the new tooling project.", "status": "todo", "projectId": "demo-proj-tooling", "dueOffsetDays": null },
+    { "id": "demo-task-010", "title": "Review vendor contract renewal", "description": "Renewal terms need sign-off before the end of the month.", "status": "todo", "projectId": "demo-proj-marketing", "dueOffsetDays": 15 },
+    { "id": "demo-task-011", "title": "Migrate billing to new provider", "description": "Cutover is scheduled; reconciling test transactions now.", "status": "in_progress", "projectId": "demo-proj-tooling", "dueOffsetDays": 3 },
+    { "id": "demo-task-012", "title": "Redesign pricing page", "description": "New tier layout is in review with design.", "status": "in_progress", "projectId": "demo-proj-website", "dueOffsetDays": 9 },
+    { "id": "demo-task-013", "title": "Build CSV export for reports", "description": "Backend endpoint done; wiring up the download button.", "status": "in_progress", "projectId": "demo-proj-tooling", "dueOffsetDays": -1 },
+    { "id": "demo-task-014", "title": "Localize app into Portuguese", "description": "Translation pass is about 60% complete.", "status": "in_progress", "projectId": "demo-proj-onboarding", "dueOffsetDays": null },
+    { "id": "demo-task-015", "title": "Refactor auth middleware", "description": "Consolidating three overlapping session checks into one.", "status": "in_progress", "projectId": null, "dueOffsetDays": null },
+    { "id": "demo-task-016", "title": "Launch referral program", "description": "Shipped last week; early signups look promising.", "status": "done", "projectId": "demo-proj-marketing", "dueOffsetDays": -6 },
+    { "id": "demo-task-017", "title": "Ship dark mode toggle", "description": "Rolled out to 100% of users without issues.", "status": "done", "projectId": "demo-proj-website", "dueOffsetDays": -10 },
+    { "id": "demo-task-018", "title": "Close Q2 books", "description": "Final reconciliation signed off by finance.", "status": "done", "projectId": null, "dueOffsetDays": -20 },
+    { "id": "demo-task-019", "title": "Publish API changelog", "description": "Documented the last three breaking changes.", "status": "done", "projectId": "demo-proj-tooling", "dueOffsetDays": -4 },
+    { "id": "demo-task-020", "title": "Retire legacy webhook endpoint", "description": "Migrated the last two integrations off the old URL.", "status": "done", "projectId": "demo-proj-onboarding", "dueOffsetDays": -14 }
+  ]
+}
