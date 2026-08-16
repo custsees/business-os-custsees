@@ -1095,6 +1095,10 @@
     "today": "Today",
     "next": "Next",
     "newEvent": "New Event",
+    "noEvents": "No events this week",
+    "demo": {
+      "titleLabel": "Title"
+    },
     "view": {
       "day": "Day",
       "fourDay": "4 Day",
