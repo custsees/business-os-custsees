@@ -14,9 +14,10 @@ import {
   type GlanceWidgetId,
 } from './store'
 
-/** This app's own existing skin breakpoints (see each skin's `skin.css`),
- * not react-grid-layout's stock `lg/md/sm/xs/xxs` set. */
-const BREAKPOINTS: Record<GlanceBreakpoint, number> = { lg: 980, sm: 480, xs: 0 }
+/** Widgets' own existing breakpoints (`skin.css`'s `@media` cutoffs) —
+ * the default, but not universal: Paper's own cutoffs are 1000px/560px,
+ * so it passes its own `breakpoints` rather than use these. */
+const DEFAULT_BREAKPOINTS: Record<GlanceBreakpoint, number> = { lg: 980, sm: 480, xs: 0 }
 const BREAKPOINT_IDS: readonly GlanceBreakpoint[] = ['lg', 'sm', 'xs']
 const DEFAULT_COLS: Record<GlanceBreakpoint, number> = { lg: 4, sm: 2, xs: 1 }
 
@@ -37,13 +38,18 @@ interface GlanceGridProps {
    * own grid). A skin whose bento shape needs a different column count
    * (Paper's 6-wide named-area grid) passes its own. */
   cols?: Partial<Record<GlanceBreakpoint, number>>
+  /** Pixel breakpoint cutoffs — defaults to Widgets' own 980px/480px.
+   * A skin whose `skin.css` uses different cutoffs (Paper's 1000px/560px)
+   * passes its own, so the tile grid reflows in step with the rest of
+   * that skin's page, not react-grid-layout's stock breakpoint set. */
+  breakpoints?: Partial<Record<GlanceBreakpoint, number>>
 }
 
 /** Skin-agnostic, persisted, drag/resize grid for Mission Control's
  * Day-at-a-Glance tiles (mc-custom-layout epic, PRP 01). Wraps
  * react-grid-layout's `ResponsiveGridLayout` + `useContainerWidth` (this
  * package's own v2 replacement for the old `WidthProvider` HOC). */
-export function GlanceGrid({ skin, defaultLayout, widgets, cols }: GlanceGridProps) {
+export function GlanceGrid({ skin, defaultLayout, widgets, cols, breakpoints }: GlanceGridProps) {
   const { width, containerRef, mounted } = useContainerWidth({ measureBeforeMount: true })
   const [layout, setLayout] = useState<GlanceLayout>(defaultLayout)
 
@@ -70,6 +76,7 @@ export function GlanceGrid({ skin, defaultLayout, widgets, cols }: GlanceGridPro
   }, [layout, widgetIds])
 
   const resolvedCols = { ...DEFAULT_COLS, ...cols }
+  const resolvedBreakpoints = { ...DEFAULT_BREAKPOINTS, ...breakpoints }
 
   function handleLayoutChange(_current: RglLayout, all: ResponsiveLayouts<GlanceBreakpoint>) {
     const next: GlanceLayout = {
@@ -86,7 +93,7 @@ export function GlanceGrid({ skin, defaultLayout, widgets, cols }: GlanceGridPro
       {mounted && (
         <ResponsiveGridLayout
           width={width}
-          breakpoints={BREAKPOINTS}
+          breakpoints={resolvedBreakpoints}
           cols={resolvedCols}
           layouts={layouts}
           rowHeight={170}

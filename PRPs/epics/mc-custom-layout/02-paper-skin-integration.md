@@ -1,7 +1,24 @@
 # PRP 02: Paper skin integration
 
 > **Epic:** Mission Control Custom Layout (`mc-custom-layout`)
-> **Status:** Not started.
+> **Status:** Done (2026-08-15). Shipped as written, plus two real findings
+> PRP 01's own `<GlanceGrid>` had to absorb: (1) Paper's `skin.css` uses
+> **1000px/560px** breakpoints, not Widgets' 980px/480px — `GlanceGrid`
+> gained `breakpoints`/`cols` props (both already had the right shape for
+> this, `cols` existed from PRP 01) rather than hardcoding one skin's
+> cutoffs for all three. (2) `.mc-tile-priorities .mc-chip-row-title`
+> bumped the priorities tile's font size off the same `areaClass` that grid
+> placement used — removing that class for grid purposes would have
+> silently killed a real, deliberate typographic distinction. Decoupled it
+> into its own `emphasis` prop / `.mc-tile--emphasis` modifier, unrelated to
+> layout. `PAPER_DEFAULT_LAYOUT` reproduces the old `grid-template-areas`
+> shape exactly at all 3 breakpoints (6-col desktop / 2-col tablet / 1-col
+> mobile), read from the actual CSS, not guessed. Verified: `npx tsc
+> --noEmit`, `npx vitest run` (874/874), `npm run i18n:lint`, `npm run
+> build` all clean; grepped `skin.css` for any leftover `mc-tile-priorities`/
+> `mc-tile-reply`/`mc-bento` reference — none outside a doc comment. Not
+> verified here: the actual drag/resize feel and restyled chrome in a real
+> browser, the same standing gap as PRP 01.
 > **Dependencies:** PRP 01 (`<GlanceGrid>`, the persistence contract).
 > **Branch:** `feat/mc-layout-paper`, from `main` after PRP 01.
 > **Ships:** Paper's Day-at-a-Glance bento converted from a hardcoded
