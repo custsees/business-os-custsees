@@ -3350,6 +3350,7 @@
   },
   "missionControl": {
     "title": "Mission Control",
+    "greeting": "Hola{name}",
     "subtitle": "Todo lo que tienes pendiente hoy, en una sola pantalla.",
     "fixtureNotice": "Un día de trabajo ficticio fijo — 11/08/2026, no la fecha real de hoy.",
     "demoOff": {

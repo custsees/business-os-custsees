@@ -3350,6 +3350,7 @@
   },
   "missionControl": {
     "title": "Mission Control",
+    "greeting": "Hi{name}",
     "subtitle": "Everything on your plate today, in one screen.",
     "fixtureNotice": "A fixed fictional workday — 2026-08-11, not today's real date.",
     "demoOff": {

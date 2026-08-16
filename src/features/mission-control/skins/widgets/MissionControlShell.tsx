@@ -17,6 +17,8 @@ import type { MissionControlSkinId } from '../registry'
 import { useDemoMode } from '@/shared/hooks/useDemoMode'
 import { DemoBadge } from '@/shared/components/DemoBadge'
 import { DemoModeHint } from '@/shared/components/DemoModeHint'
+import { useAuth } from '@/hooks/useAuth'
+import { useTasks } from '@/features/tasks/hooks/useTasks'
 
 import './skin.css'
 
@@ -36,13 +38,23 @@ import './skin.css'
  * new default, and the store itself is untouched (still seeds/persists the
  * fixtures exactly as before) so turning demo back on restores whatever the
  * user had, per the epic's reset contract. `RealBoardTasks` always renders;
- * with demo off it becomes the page's only real content.
+ * with demo off it becomes the page's only real content. The `demoOff`
+ * explainer block (title + body + demo hint) only renders when there's
+ * genuinely nothing below it — with real in-progress tasks to show, that
+ * block would just be redundant preamble sitting above real content, so it
+ * collapses to a single discreet `DemoModeHint` line instead (still
+ * pointing at Settings → Demo, just not announcing an "empty" page that
+ * isn't actually empty).
  */
 export function MissionControlShell({ skin }: { skin: MissionControlSkinId }) {
   const t = useTranslations('missionControl')
   const tSkin = useTranslations('settings.missionControlSkin')
   const locale = useLocale()
   const { demo } = useDemoMode()
+  const { profile } = useAuth()
+  const firstName = profile?.full_name ? ` ${profile.full_name.split(' ')[0]}` : ''
+  const { tasks: realTasks } = useTasks()
+  const hasRealTasks = realTasks.some((task) => task.status === 'in_progress')
   const tasks = useMissionControlStore((s) => s.tasks)
   const hasHydrated = useMissionControlStore((s) => s.hasHydrated)
   const addTask = useMissionControlStore((s) => s.addTask)
@@ -73,7 +85,8 @@ export function MissionControlShell({ skin }: { skin: MissionControlSkinId }) {
               <span className="mc-live-dot" aria-hidden="true" />
               {t('title')}
             </div>
-            <h1 className="mc-title">{t('subtitle')}</h1>
+            <h1 className="mc-title">{t('greeting', { name: firstName })}</h1>
+            <p className="mc-standfirst">{t('subtitle')}</p>
             {demo && (
               <p className="mc-standfirst flex flex-wrap items-center gap-2">
                 {t('fixtureNotice')}
@@ -116,6 +129,8 @@ export function MissionControlShell({ skin }: { skin: MissionControlSkinId }) {
             <SourceFilterChips />
             <TaskBoard tasks={filteredTasks} onSelectTask={setSelectedTaskId} />
           </>
+        ) : hasRealTasks ? (
+          <DemoModeHint className="mc-standfirst mc-in" />
         ) : (
           <div className="mc-demo-off mc-in" style={{ '--mc-d': '60ms' } as CSSProperties}>
             <h2 className="mc-sec-title">{t('demoOff.title')}</h2>
