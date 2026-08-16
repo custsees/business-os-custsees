@@ -21,13 +21,19 @@ import { join } from 'node:path'
  */
 
 const DEMO_DIR = join(__dirname)
+// Every pattern ends on a quote/backtick boundary and drops the `@/` alias
+// requirement so it matches a RELATIVE import too (e.g. `../hooks/useTasks`
+// from a file inside this same feature) — an absolute-only pattern like
+// `@/features/tasks/hooks/useTasks` would silently miss that (found while
+// writing PRP 06's equivalent test for Finanzas; fixed here retroactively
+// after confirming the same gap existed in this file).
 const FORBIDDEN_PATTERNS: Array<{ label: string; pattern: RegExp }> = [
-  { label: 'Supabase client import', pattern: /@\/lib\/supabase\/(client|server|service)/ },
-  { label: 'local-first import (upsertLocalTask queues to the real sync endpoint)', pattern: /@\/lib\/local-first/ },
-  { label: 'real tasks store', pattern: /@\/shared\/stores\/tasks-store/ },
-  { label: 'real tasks hook', pattern: /features\/tasks\/hooks\/useTasks/ },
-  { label: 'real projects store', pattern: /@\/shared\/stores\/projects-store/ },
-  { label: 'real projects hook', pattern: /features\/projects\/hooks\/useProjects/ },
+  { label: 'Supabase client import', pattern: /lib\/supabase\/(client|server|service)['"`]/ },
+  { label: 'local-first import (upsertLocalTask queues to the real sync endpoint)', pattern: /lib\/local-first['"`]/ },
+  { label: 'real tasks store', pattern: /stores\/tasks-store['"`]/ },
+  { label: 'real tasks hook', pattern: /hooks\/useTasks['"`]/ },
+  { label: 'real projects store', pattern: /stores\/projects-store['"`]/ },
+  { label: 'real projects hook', pattern: /hooks\/useProjects['"`]/ },
   { label: "fetch('/api/tasks'", pattern: /fetch\(['"`]\/api\/tasks/ },
   { label: "fetch('/api/projects'", pattern: /fetch\(['"`]\/api\/projects/ },
 ]

@@ -16,10 +16,16 @@ import { join } from 'node:path'
  */
 
 const DEMO_DIR = join(__dirname)
+// Every pattern ends on a quote/backtick boundary and drops the `@/` alias
+// requirement so it matches a RELATIVE import too (e.g. `../hooks/
+// useCalendarCommandCenter` from a file inside this same feature) — an
+// absolute-only pattern would silently miss that (the same gap found and
+// fixed retroactively in `features/tasks/demo/seal.test.ts` while writing
+// PRP 06's equivalent test for Finanzas).
 const FORBIDDEN_PATTERNS: Array<{ label: string; pattern: RegExp }> = [
-  { label: 'Supabase client import', pattern: /@\/lib\/supabase\/(client|server|service)/ },
-  { label: 'local-first import (upsertLocalEvent queues to the real sync endpoint)', pattern: /@\/lib\/local-first/ },
-  { label: 'real calendar hook', pattern: /features\/calendar\/hooks\/(useCalendarCommandCenter|useCronCalendarLayer|useGoogleCalendarConnections)/ },
+  { label: 'Supabase client import', pattern: /lib\/supabase\/(client|server|service)['"`]/ },
+  { label: 'local-first import (upsertLocalEvent queues to the real sync endpoint)', pattern: /lib\/local-first['"`]/ },
+  { label: 'real calendar hook', pattern: /hooks\/(useCalendarCommandCenter|useCronCalendarLayer|useGoogleCalendarConnections)['"`]/ },
   { label: "fetch('/api/calendar'", pattern: /fetch\(['"`]\/api\/calendar/ },
 ]
 

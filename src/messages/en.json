@@ -1331,6 +1331,12 @@
   },
   "finances": {
     "title": "Finances",
+    "demo": {
+      "net": "Net",
+      "exportDisabled": "Export is disabled in demo mode.",
+      "uploadStatement": "Upload statement",
+      "uploadDisabled": "Statement upload is disabled in demo mode."
+    },
     "whatDoesItMean": "What does this mean",
     "loadingError": "Error loading finances",
     "loadFailed": "Could not load finances{error}",

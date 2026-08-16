@@ -1331,6 +1331,12 @@
   },
   "finances": {
     "title": "Finanzas",
+    "demo": {
+      "net": "Neto",
+      "exportDisabled": "La exportación está deshabilitada en modo demo.",
+      "uploadStatement": "Subir estado de cuenta",
+      "uploadDisabled": "La carga de estados de cuenta está deshabilitada en modo demo."
+    },
     "whatDoesItMean": "Qué significa",
     "loadingError": "Error cargando finanzas",
     "loadFailed": "No se pudieron cargar las finanzas{error}",
