@@ -51,7 +51,12 @@ export type AppSseEvent =
   | { type: 'suggestion'; suggestion: string }
   | { type: 'fast_changed'; enabled: boolean }
   | { type: 'ultracode_changed'; enabled: boolean }
-  | { type: 'ask_user_question'; requestId: string; questions: UserQuestion[] }
+  // `purpose` (dapta-mcp-integration PRP 04): distinguishes a model-authored
+  // AskUserQuestion from Business OS's own remote-tool-approval gate. Same
+  // rendered QuestionCard, same /chat/answer round-trip — kept as a distinct
+  // typed field (not inferred from question text) so a future UI change to
+  // one path can't silently weaken the other without a test catching it.
+  | { type: 'ask_user_question'; requestId: string; questions: UserQuestion[]; purpose: 'agent_question' | 'tool_approval' }
   | { type: 'question_resolved'; requestId: string; outcome: 'answered' | 'skipped' | 'timeout' }
   | { type: 'resume_meta'; turnId: string | null; userMessage: string; audioUrl?: string | null; imageUrl?: string | null; startedAt?: number }
 

@@ -14,11 +14,11 @@ import {
   Gauge,
   Telescope,
   RefreshCw,
-  FlaskConical,
   WifiOff,
   type LucideIcon,
 } from 'lucide-react'
 import { ThemeToggle } from '@/shared/components/ThemeToggle'
+import { DemoBadge } from '@/shared/components/DemoBadge'
 import { useToast } from '@/shared/components/toast'
 import { SessionsMonitor } from '@/features/activity/components'
 import { AgentLogs } from '@/features/ops/components'
@@ -65,7 +65,7 @@ export function DeckShell() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const toast = useToast()
-  const { overview, loading, scanning, error, demo, refresh, rescan, toggleDemo } = useDeckOverview()
+  const { overview, loading, scanning, error, demo, refresh, rescan } = useDeckOverview()
 
   const rawView = searchParams.get('view') ?? 'home'
   const view: DeckViewId = ALL_VIEWS.has(rawView) ? (rawView as DeckViewId) : 'home'
@@ -108,11 +108,7 @@ export function DeckShell() {
       <header className="flex flex-wrap items-center gap-2 border-b border-border-subtle px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-2">
           <h1 className="deck-title text-sm font-semibold tracking-[0.18em] uppercase">{t('title')}</h1>
-          {demo && (
-            <span className="deck-chip deck-chip-demo" title={t('demoHint')}>
-              {t('demoBadge')}
-            </span>
-          )}
+          <DemoBadge />
           {overview?.daemonOffline && !demo && (
             <span className="deck-chip deck-chip-warn" title={t('daemonOfflineHint')}>
               <WifiOff className="size-3" />
@@ -126,15 +122,6 @@ export function DeckShell() {
               {t('scannedAgo', { ago: scannedAgo })}
             </span>
           )}
-          <button
-            type="button"
-            onClick={toggleDemo}
-            className={`deck-chip-btn ${demo ? 'deck-chip-btn-active' : ''}`}
-            title={t('demoHint')}
-          >
-            <FlaskConical className="size-3.5" />
-            <span className="hidden sm:inline">{t('demoToggle')}</span>
-          </button>
           <button
             type="button"
             onClick={handleRescan}

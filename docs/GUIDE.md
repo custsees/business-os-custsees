@@ -40,7 +40,7 @@ param.
 
 | You want to | Do this |
 |---|---|
-| Point someone at a guided tour | Link `/guide?tour=<id>` — works from **any** route, not just `/guide`, since the tour engine is mounted app-wide. Valid ids: `automate-a-job`, `talk-to-your-agent`, `hire-a-blueprint` (owner/admin only, needs the `autonomy` module), `read-the-map` (needs the `autonomy` module). |
+| Point someone at a guided tour | Link `/guide?tour=<id>` — works from **any** route, not just `/guide`, since the tour engine is mounted app-wide. Valid ids: `automate-a-job`, `talk-to-your-agent`, `connect-an-action` (owner/admin only), `hire-a-blueprint` (owner/admin only, needs the `autonomy` module), `read-the-map` (needs the `autonomy` module), `equip-an-agent` (owner/admin only, agent-mcp-equipment epic). |
 | Know if a link will actually do anything | Gating is enforced **client-side**, live, at the moment the param is read — an unknown id is ignored silently, and an id whose journey needs a module that's off or a role the signed-in user doesn't have degrades to the plain page underneath. Neither case throws or shows a broken overlay. |
 | Send someone a tour who already turned tours off | Send it anyway — an explicit `?tour=` link is honored even when the per-user "show guided tours" toggle (above) is off. Off means "stop interrupting me," not "never again." |
 

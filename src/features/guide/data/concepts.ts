@@ -13,6 +13,7 @@ export type ConceptId =
   | 'automation'
   | 'agent'
   | 'skill'
+  | 'equipment'
   | 'connection'
   | 'action'
   | 'build'
@@ -45,15 +46,25 @@ export interface ConceptEdgeDef {
 }
 
 // Layout:
-//   col0        col1              col2                col3        col4
+//   col0        col1              col2                col3         col4        col5
 //   department  job ─────────────► blueprint
 //                │                    ▲ (declares, dashed)
 //                ▼                    │
-//               automation         agent
+//               automation         agent ──► equipment ──► connection ──► action
 //               build
 //                │
 //                ▼
-//               project ──► task ──► evidence ──► live
+//               project ──► task ────────────────────────► evidence ──► live
+//
+// `equipment` (agent-mcp-equipment PRP 06) sits between `agent` and
+// `connection` — deliberately NOT wired to `connection` with an edge:
+// `connection` here is the pre-existing Connected-Actions concept (one
+// provider address backing one Action), a different system from the MCP
+// connections `equipment` draws from. Drawing that edge would visually
+// claim the two are the same thing; `equipment`'s own `notThis` copy
+// disambiguates instead. `connection`/`action` shifted one column right
+// (3→4, 4→5) to make room; row 2 stays put — `action`'s existing edge
+// down to `evidence` was never a straight vertical line to begin with.
 export const CONCEPT_NODES: readonly ConceptNodeDef[] = [
   { id: 'department', category: 'catalog', column: 0, row: 0, route: '/autonomia', requiresModule: 'autonomy' },
   { id: 'job', category: 'catalog', column: 1, row: 0, route: '/autonomia', requiresModule: 'autonomy' },
@@ -62,8 +73,9 @@ export const CONCEPT_NODES: readonly ConceptNodeDef[] = [
   { id: 'automation', category: 'harness', column: 1, row: 1, route: '/capabilities?tab=automations', requiresModule: null },
   { id: 'build', category: 'execution', column: 0, row: 1, route: null, requiresModule: null },
   { id: 'agent', category: 'fleet', column: 2, row: 1, route: '/capabilities?tab=agents', requiresModule: null },
-  { id: 'connection', category: 'capability', column: 3, row: 1, route: '/capabilities?tab=integrations', requiresModule: null },
-  { id: 'action', category: 'capability', column: 4, row: 1, route: '/capabilities?tab=integrations', requiresModule: null },
+  { id: 'equipment', category: 'capability', column: 3, row: 1, route: '/capabilities?tab=agents', requiresModule: null },
+  { id: 'connection', category: 'capability', column: 4, row: 1, route: '/capabilities?tab=integrations', requiresModule: null },
+  { id: 'action', category: 'capability', column: 5, row: 1, route: '/capabilities?tab=integrations', requiresModule: null },
   { id: 'project', category: 'execution', column: 1, row: 2, route: '/board', requiresModule: null },
   { id: 'task', category: 'execution', column: 2, row: 2, route: '/board', requiresModule: null },
   { id: 'evidence', category: 'status', column: 4, row: 2, route: null, requiresModule: null },
@@ -75,6 +87,7 @@ export const CONCEPT_EDGES: readonly ConceptEdgeDef[] = [
   { from: 'job', to: 'blueprint', labelKey: 'job_blueprint', kind: 'flow' },
   { from: 'automation', to: 'agent', labelKey: 'automation_agent', kind: 'flow' },
   { from: 'agent', to: 'skill', labelKey: 'agent_skill', kind: 'flow' },
+  { from: 'agent', to: 'equipment', labelKey: 'agent_equipment', kind: 'flow' },
   { from: 'skill', to: 'action', labelKey: 'skill_action', kind: 'flow' },
   { from: 'connection', to: 'action', labelKey: 'connection_action', kind: 'flow' },
   { from: 'job', to: 'build', labelKey: 'job_build', kind: 'flow' },

@@ -1,0 +1,28 @@
+{
+  "calendars": [
+    { "id": "demo-cal-work", "name": "Work", "color": "#3B82F6" },
+    { "id": "demo-cal-personal", "name": "Personal", "color": "#10B981" },
+    { "id": "demo-cal-family", "name": "Family", "color": "#F59E0B" }
+  ],
+  "events": [
+    { "id": "demo-evt-001", "calendarId": "demo-cal-work", "title": "Standup", "description": "Daily team sync.", "location": null, "dayOffset": 0, "startHour": 9, "endHour": 9.25, "allDay": false, "attendees": null },
+    { "id": "demo-evt-002", "calendarId": "demo-cal-work", "title": "Design review", "description": "Walk through the new pricing page mockups.", "location": "Room 4B", "dayOffset": 0, "startHour": 10, "endHour": 11, "allDay": false, "attendees": ["Priya Shah", "Marco Diaz"] },
+    { "id": "demo-evt-003", "calendarId": "demo-cal-work", "title": "Focus block", "description": "Protected time — no meetings.", "location": null, "dayOffset": 0, "startHour": 14, "endHour": 16, "allDay": false, "attendees": null },
+    { "id": "demo-evt-004", "calendarId": "demo-cal-work", "title": "Standup", "description": "Daily team sync.", "location": null, "dayOffset": 1, "startHour": 9, "endHour": 9.25, "allDay": false, "attendees": null },
+    { "id": "demo-evt-005", "calendarId": "demo-cal-work", "title": "1:1 with manager", "description": "Weekly check-in.", "location": null, "dayOffset": 1, "startHour": 9.5, "endHour": 10, "allDay": false, "attendees": null },
+    { "id": "demo-evt-006", "calendarId": "demo-cal-work", "title": "Client call", "description": "Quarterly review with the Nordwind account.", "location": null, "dayOffset": 1, "startHour": 13, "endHour": 14, "allDay": false, "attendees": null },
+    { "id": "demo-evt-007", "calendarId": "demo-cal-personal", "title": "Dentist appointment", "description": null, "location": "Riverside Dental", "dayOffset": 1, "startHour": 16.5, "endHour": 17.5, "allDay": false, "attendees": null },
+    { "id": "demo-evt-008", "calendarId": "demo-cal-work", "title": "Standup", "description": "Daily team sync.", "location": null, "dayOffset": 2, "startHour": 9, "endHour": 9.25, "allDay": false, "attendees": null },
+    { "id": "demo-evt-009", "calendarId": "demo-cal-work", "title": "Sprint planning", "description": "Scope next sprint's board columns.", "location": null, "dayOffset": 2, "startHour": 11, "endHour": 12.5, "allDay": false, "attendees": null },
+    { "id": "demo-evt-010", "calendarId": "demo-cal-personal", "title": "Lunch with Sam", "description": null, "location": "Cafe Lumen", "dayOffset": 2, "startHour": 12.5, "endHour": 13.5, "allDay": false, "attendees": null },
+    { "id": "demo-evt-011", "calendarId": "demo-cal-work", "title": "Offsite: Austin", "description": "Team offsite — travel Wednesday, sessions Thursday.", "location": "Austin, TX", "dayOffset": 2, "endDayOffset": 3, "startHour": null, "endHour": null, "allDay": true, "attendees": null },
+    { "id": "demo-evt-012", "calendarId": "demo-cal-work", "title": "Standup", "description": "Daily team sync.", "location": null, "dayOffset": 3, "startHour": 9, "endHour": 9.25, "allDay": false, "attendees": null },
+    { "id": "demo-evt-013", "calendarId": "demo-cal-work", "title": "Product demo", "description": "Show the CSV export to the wider team.", "location": null, "dayOffset": 3, "startHour": 15, "endHour": 16, "allDay": false, "attendees": null },
+    { "id": "demo-evt-014", "calendarId": "demo-cal-personal", "title": "Grocery run", "description": null, "location": null, "dayOffset": 3, "startHour": 18, "endHour": 18.5, "allDay": false, "attendees": null },
+    { "id": "demo-evt-015", "calendarId": "demo-cal-work", "title": "Standup", "description": "Daily team sync.", "location": null, "dayOffset": 4, "startHour": 9, "endHour": 9.25, "allDay": false, "attendees": null },
+    { "id": "demo-evt-016", "calendarId": "demo-cal-work", "title": "Team retro", "description": "What went well, what didn't, this sprint.", "location": null, "dayOffset": 4, "startHour": 14, "endHour": 15, "allDay": false, "attendees": null },
+    { "id": "demo-evt-017", "calendarId": "demo-cal-family", "title": "Company holiday", "description": null, "location": null, "dayOffset": 4, "startHour": null, "endHour": null, "allDay": true, "attendees": null },
+    { "id": "demo-evt-018", "calendarId": "demo-cal-family", "title": "Family hike", "description": "Trailhead parking fills up early.", "location": "Cedar Ridge Trailhead", "dayOffset": 5, "startHour": 10, "endHour": 13, "allDay": false, "attendees": null },
+    { "id": "demo-evt-019", "calendarId": "demo-cal-family", "title": "Meal prep", "description": null, "location": null, "dayOffset": 6, "startHour": 17, "endHour": 18, "allDay": false, "attendees": null }
+  ]
+}

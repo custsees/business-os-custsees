@@ -1,13 +1,16 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Loader2, Search } from 'lucide-react'
+import { Loader2, Search, Sparkles } from 'lucide-react'
 import type { AgentCapabilities, AgentOption, AgentCreatePayload, MutationOutcome } from '../hooks/useAgentFleet'
 import { blueprintOptionsForMode } from '../hooks/useAgentFleet'
 import { Modal } from '@/shared/components/Modal'
 import { useToast } from '@/shared/components/toast'
 import { AgentAvatar } from '@/shared/components/AgentAvatar'
 import { ConnectedActionsPicker } from '@/features/custom-actions/components'
+import type { SafeAgentEquipmentConnection } from '@/lib/mcp-connections/types'
+import { AgentEquipmentPicker } from './AgentEquipmentPicker'
+import { computeEquipmentSave, type AgentEquipmentSelectionMap } from '../lib/agent-equipment-selection'
 
 type Role = 'owner' | 'admin' | 'member'
 
@@ -16,6 +19,9 @@ interface NewAgentFormProps {
   models: AgentOption[]
   efforts: AgentOption[]
   onCreate: (payload: AgentCreatePayload) => Promise<MutationOutcome>
+  /** agent-mcp-equipment PRP 03 — the picker's connection menu; there's no agent id to key a per-agent read on yet. */
+  onFetchEquipmentCatalog: () => Promise<{ ok: true; connections: SafeAgentEquipmentConnection[] } | { ok: false; error: string }>
+  onSaveEquipment: (agentId: string, save: ReturnType<typeof computeEquipmentSave>, memberExposureAcknowledged: boolean) => Promise<MutationOutcome>
   onDone: () => void
 }
 
@@ -44,8 +50,9 @@ const emptyForm = (defaultModel: string, defaultEffort: string) => ({
   color: '',
 })
 
-export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }: NewAgentFormProps) {
+export function NewAgentForm({ capabilities, models, efforts, onCreate, onFetchEquipmentCatalog, onSaveEquipment, onDone }: NewAgentFormProps) {
   const t = useTranslations('settings.agents')
+  const tEquip = useTranslations('settings.agents.equipment')
   const toast = useToast()
   const [form, setForm] = useState(() => emptyForm(models[0]?.value ?? '', efforts[0]?.value ?? ''))
   const [toolQuery, setToolQuery] = useState('')
@@ -53,8 +60,22 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const [equipmentCatalog, setEquipmentCatalog] = useState<SafeAgentEquipmentConnection[]>([])
+  const [equipmentSelection, setEquipmentSelection] = useState<AgentEquipmentSelectionMap>({})
+  const [equipmentAck, setEquipmentAck] = useState(false)
+  useEffect(() => {
+    let mounted = true
+    void (async () => {
+      const result = await onFetchEquipmentCatalog()
+      if (mounted && result.ok) setEquipmentCatalog(result.connections)
+    })()
+    return () => { mounted = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const idValid = /^[a-z0-9-]+$/.test(form.id)
   const catalogUnavailable = models.length === 0
+  const requiresEquipmentAck = form.visibleToRoles.includes('member') && Object.keys(equipmentSelection).length > 0
 
   const handleCreate = async () => {
     setSaving(true)
@@ -76,11 +97,32 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
       avatar: form.avatar.trim() || undefined,
       color: form.color.trim() || undefined,
     })
-    setSaving(false)
     if (!result.ok) {
+      setSaving(false)
       setError(result.error)
       return
     }
+
+    // Two-write flow: the agent id must exist before equipment can target it
+    // (equip_agent_mcp_connection needs a real row to lock). A fresh agent
+    // starts with nothing granted, so every catalog entry projects as
+    // isGranted: false — computeEquipmentSave against that baseline turns
+    // every checked connection into a grant and never a revoke.
+    const save = computeEquipmentSave(
+      equipmentSelection,
+      equipmentCatalog.map((c) => ({ slug: c.slug, isGranted: false, definitionVersion: c.definitionVersion })),
+    )
+    if (save.connections.length > 0) {
+      const equipResult = await onSaveEquipment(form.id, save, equipmentAck)
+      if (!equipResult.ok) {
+        setSaving(false)
+        toast.error(tEquip('createdButEquipmentFailed'))
+        onDone()
+        return
+      }
+    }
+
+    setSaving(false)
     toast.success(t('toastSaved'))
     if (result.reloadPending) toast.error(t('toastReloadPending'))
     onDone()
@@ -110,7 +152,7 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
         <div className="flex items-center gap-2">
           <button
             onClick={handleCreate}
-            disabled={saving || !form.name.trim() || !idValid || catalogUnavailable}
+            disabled={saving || !form.name.trim() || !idValid || catalogUnavailable || (requiresEquipmentAck && !equipmentAck)}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium bg-primary/15 text-primary hover:bg-primary/20 transition-colors disabled:opacity-50 disabled:pointer-events-none"
           >
             {saving && <Loader2 size={12} className="animate-spin" />}
@@ -344,6 +386,27 @@ export function NewAgentForm({ capabilities, models, efforts, onCreate, onDone }
           <ConnectedActionsPicker actions={capabilities.actions ?? []} selectedIds={form.customActionIds} onChange={(customActionIds) => setForm((current) => ({ ...current, customActionIds }))} />
         </div>
       )}
+
+      <div className="mt-2 space-y-2" data-tour="agents.equipment-picker">
+        <div className="flex items-center gap-1.5">
+          <Sparkles size={11} className="text-primary" />
+          <label className="text-[10px] text-blue-400/50 font-medium uppercase tracking-wider">{tEquip('title')}</label>
+        </div>
+        <p className="text-[10px] text-muted">{tEquip('hint')}</p>
+        {equipmentCatalog.length > 0 ? (
+          <>
+            <AgentEquipmentPicker connections={equipmentCatalog} selection={equipmentSelection} onChange={setEquipmentSelection} blueprintId={null} />
+            {requiresEquipmentAck && (
+              <label className="flex items-start gap-2 text-[10px] text-foreground/80">
+                <input type="checkbox" checked={equipmentAck} onChange={(e) => setEquipmentAck(e.target.checked)} className="mt-0.5" />
+                <span>{tEquip('memberExposureAcknowledgement')}</span>
+              </label>
+            )}
+          </>
+        ) : (
+          <p className="text-[10px] text-muted italic">{tEquip('noConnectionsConfigured')}</p>
+        )}
+      </div>
 
       {blueprintOptionsForMode(capabilities.blueprints, null).length > 0 && (
         <div>

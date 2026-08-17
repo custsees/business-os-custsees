@@ -1,6 +1,8 @@
 'use client'
 import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import type { SafeAgentEquipment, SafeAgentEquipmentConnection } from '@/lib/mcp-connections/types'
+import type { ComputedEquipmentSave } from '../lib/agent-equipment-selection'
 
 export interface AgentOption {
   value: string
@@ -41,8 +43,8 @@ export interface AgentDetail {
    * falls back to a fuzzy suggestion instead of derived fact. */
   blueprintIds: string[] | null
   customActionIds: string[] | null
-  /** composio_connections slugs (mcp-app-connections PRP 05) this agent is explicitly granted — read-only here; managed from Capabilities → MCP's action modal (PRP 04), not from this editor. */
-  composioConnectionIds: string[] | null
+  /** mcp_connections slugs (any provider, dapta-mcp-integration PRP 01 — was mcp-app-connections PRP 05) this agent is explicitly granted — read-only here; managed from Capabilities → MCP's action modal, not from this editor. */
+  mcpConnectionIds: string[] | null
 }
 
 export interface BlueprintOption {
@@ -270,5 +272,57 @@ export function useAgentFleet() {
     }
   }, [refresh])
 
-  return { loading, agents, capabilities, models, efforts, discovery, refreshingModels, refresh, refreshModels, updateAgent, createAgent, disableAgent, activateAgent, discardDraft }
+  // agent-mcp-equipment PRP 03 — the create form's picker (no agent id yet)
+  // reads the plain connection catalog; the hire/review screen and the
+  // detail editor read one agent's actual standing via fetchAgentEquipment.
+  // Deliberately NOT routed through updateAgent/PATCH: that endpoint has no
+  // field that can add-one/narrow/revoke mcp_connection_ids without
+  // replacing it wholesale, and the real per-connection semantics
+  // (concurrency-safe against the configuration modal's own full-replace
+  // save) live server side (src/lib/mcp-connections/repository.ts).
+  const fetchEquipmentCatalog = useCallback(async (): Promise<{ ok: true; connections: SafeAgentEquipmentConnection[] } | { ok: false; error: string }> => {
+    try {
+      const res = await authedFetch('/api/settings/agents/equipment-catalog')
+      const body = await res.json().catch(() => null)
+      if (!res.ok) return { ok: false, error: body?.error ?? 'No se pudo cargar el catálogo de conexiones' }
+      return { ok: true, connections: body.connections as SafeAgentEquipmentConnection[] }
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err) }
+    }
+  }, [])
+
+  const fetchAgentEquipment = useCallback(async (agentId: string): Promise<{ ok: true; equipment: SafeAgentEquipment } | { ok: false; error: string }> => {
+    try {
+      const res = await authedFetch(`/api/settings/agents/${agentId}/equipment`)
+      const body = await res.json().catch(() => null)
+      if (!res.ok) return { ok: false, error: body?.error ?? 'No se pudo cargar el equipo del agente' }
+      return { ok: true, equipment: body as SafeAgentEquipment }
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err) }
+    }
+  }, [])
+
+  const saveAgentEquipment = useCallback(async (agentId: string, save: ComputedEquipmentSave, memberExposureAcknowledged: boolean): Promise<MutationOutcome> => {
+    if (save.connections.length === 0 && save.revoke.length === 0) return { ok: true }
+    try {
+      const res = await authedFetch(`/api/settings/agents/${agentId}/equipment`, {
+        method: 'PUT',
+        body: JSON.stringify({ ...save, memberExposureAcknowledged }),
+      })
+      if (!res.ok) {
+        const body = await res.json().catch(() => null)
+        return { ok: false, error: body?.error ?? 'No se pudo guardar el equipo del agente' }
+      }
+      await refresh()
+      return { ok: true }
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err) }
+    }
+  }, [refresh])
+
+  return {
+    loading, agents, capabilities, models, efforts, discovery, refreshingModels, refresh, refreshModels,
+    updateAgent, createAgent, disableAgent, activateAgent, discardDraft,
+    fetchEquipmentCatalog, fetchAgentEquipment, saveAgentEquipment,
+  }
 }

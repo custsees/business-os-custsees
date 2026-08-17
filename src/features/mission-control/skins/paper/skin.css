@@ -1,0 +1,534 @@
+/**
+ * Paper skin (mission-control-skins epic, PRP 02) — the approved moodboard
+ * concept: acrylic slabs with a visible colored edge, laid on warm cream
+ * paper, halftone screens, checkerboard weave, soft pillow icon forms, an
+ * irregular bento.
+ *
+ * CONTRACT (epic hazard 3): every rule here is `[data-mc-skin='paper'] .mc-…`.
+ * `data-mc-skin` lives on `<html>` (SkinAttribute.tsx), so this reaches
+ * Modal's portalled dialogs (document.body) without ever leaking onto any
+ * other page — grep this file for a selector that breaks the pattern.
+ *
+ * Dark mode keys off the app's own `.dark` class (theme-context.tsx), NOT a
+ * `prefers-color-scheme` media query — the moodboard mockup this was built
+ * from used the media-query form, which would silently ignore the app's
+ * light/dark toggle. Two calls made while designing this skin, both
+ * deliberate (see PRP 02):
+ *
+ * 1. COLOR ENCODES SOURCE, NOT STATUS. Every hue is an object identity
+ *    (which feed a task came from), never a scale. Status is carried by
+ *    form instead — edge weight, label, and a pressed-into-the-paper
+ *    treatment with a struck-through title for Done. Only `urgent` gets a
+ *    hue of its own (magenta), which no source uses.
+ * 2. DARK MODE IS A TRANSLATION, NOT AN INVERSION. Colored acrylic on a dark
+ *    surface reads as lit from within, so slabs gain saturation and edge
+ *    glow rather than flipping to gray. The paper grain stays, switching
+ *    blend mode from multiply to screen.
+ */
+
+[data-mc-skin='paper'] {
+  --mc-paper: #F2EFE9;
+  --mc-paper-sunk: #E8E3D9;
+  --mc-slab-face: 255, 255, 255;
+  --mc-slab-alpha: 0.78;
+  --mc-rim: rgba(255, 255, 255, 0.92);
+  --mc-hairline: rgba(36, 31, 46, 0.10);
+
+  --mc-ink: #241F2E;
+  --mc-ink-2: #6B6478;
+  --mc-ink-3: #A8A1B4;
+
+  --mc-coral: 244, 72, 60;
+  --mc-cobalt: 27, 63, 216;
+  --mc-violet: 91, 47, 224;
+  --mc-lilac: 191, 174, 242;
+  --mc-chartreuse: 168, 201, 15;
+  --mc-magenta: 244, 71, 158;
+  --mc-butter: 245, 210, 78;
+  --mc-neutral: 140, 133, 152;
+
+  --mc-contact: 36, 31, 46;
+  --mc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --mc-settle: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  /* Text-safe "ink" variant of coral, for the one place this skin colors
+     actual small text (warning/failure copy) rather than a border, dot, or
+     background tint. The raw --mc-coral (244,72,60) measures ~3.1:1 against
+     --mc-paper — fails WCAG AA (4.5:1) for text this size. Darkened to
+     clear ~5.7:1, verified by computing WCAG relative luminance by hand. */
+  --mc-error-ink: 178, 38, 28;
+}
+
+.dark[data-mc-skin='paper'] {
+  --mc-paper: #17141C;
+  --mc-paper-sunk: #100E15;
+  --mc-slab-alpha: 0.055;
+  --mc-rim: rgba(255, 255, 255, 0.14);
+  --mc-hairline: rgba(255, 255, 255, 0.09);
+
+  --mc-ink: #F4F1F7;
+  --mc-ink-2: #A49CB2;
+  --mc-ink-3: #6C6579;
+
+  --mc-coral: 255, 106, 94;
+  --mc-cobalt: 92, 128, 255;
+  --mc-violet: 150, 112, 255;
+  --mc-lilac: 206, 191, 250;
+  --mc-chartreuse: 196, 226, 62;
+  --mc-magenta: 255, 108, 182;
+  --mc-butter: 250, 222, 118;
+  --mc-neutral: 150, 143, 163;
+
+  --mc-contact: 0, 0, 0;
+
+  /* Dark mode's coral is already bright enough against near-black to read
+     fine as text — no need to darken further here. */
+  --mc-error-ink: 255, 106, 94;
+}
+
+/* ===== scene / ground ===================================================== */
+[data-mc-skin='paper'] .mc-scene {
+  position: relative;
+  background: var(--mc-paper);
+  color: var(--mc-ink);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+[data-mc-skin='paper'] .mc-scene::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.55;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.42'/%3E%3C/svg%3E");
+}
+.dark[data-mc-skin='paper'] .mc-scene::before {
+  mix-blend-mode: screen;
+  opacity: 0.28;
+}
+[data-mc-skin='paper'] .mc-wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 28px 20px 64px;
+}
+[data-mc-skin='paper'] .mc-num {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+}
+
+/* ===== settle-in entrance ================================================== */
+/* Individual `translate`/`scale`, not the `transform` shorthand — see the
+   identical note on the Widgets skin's own `mcRise` (mc-custom-layout epic,
+   PRP 06): `.mc-settle` rides the element react-grid-layout positions, and a
+   `transform` held by `animation-fill-mode: both` outranks every later
+   `transform` rule permanently (here, `.mc-slab:hover`'s lift). */
+@keyframes mcSettle {
+  from { opacity: 0; translate: 0 16px; scale: 0.975; }
+  to   { opacity: 1; translate: 0 0; scale: 1; }
+}
+[data-mc-skin='paper'] .mc-settle {
+  animation: mcSettle 0.62s var(--mc-settle) both;
+  animation-delay: var(--mc-d, 0ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-mc-skin='paper'] .mc-settle,
+  [data-mc-skin='paper'] .mc-halftone,
+  [data-mc-skin='paper'] .mc-orb {
+    animation: none !important;
+  }
+}
+
+/* ===== the slab — the moodboard's acrylic block ============================ */
+[data-mc-skin='paper'] .mc-slab {
+  position: relative;
+  border-radius: 22px;
+  background:
+    linear-gradient(168deg, rgba(var(--mc-edge), 0.13), rgba(var(--mc-edge), 0.03) 52%, rgba(var(--mc-edge), 0.07)),
+    rgba(var(--mc-slab-face), var(--mc-slab-alpha));
+  border: 1px solid var(--mc-rim);
+  box-shadow:
+    inset 0 1px 0 var(--mc-rim),
+    inset 0 -18px 26px -22px rgba(var(--mc-edge), 0.75),
+    0 5px 0 -1px rgba(var(--mc-edge), 0.30),
+    0 9px 0 -2px rgba(var(--mc-edge), 0.17),
+    0 18px 30px -12px rgba(var(--mc-contact), 0.20);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  transition: transform 0.28s var(--mc-ease), box-shadow 0.28s var(--mc-ease);
+}
+[data-mc-skin='paper'] .mc-slab:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 1px 0 var(--mc-rim),
+    inset 0 -18px 26px -22px rgba(var(--mc-edge), 0.85),
+    0 7px 0 -1px rgba(var(--mc-edge), 0.36),
+    0 13px 0 -2px rgba(var(--mc-edge), 0.20),
+    0 26px 40px -14px rgba(var(--mc-contact), 0.26);
+}
+[data-mc-skin='paper'] .mc-slab::before {
+  content: '';
+  position: absolute; top: 0; left: 14%; right: 14%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+  pointer-events: none;
+}
+
+/* ===== masthead ============================================================= */
+[data-mc-skin='paper'] .mc-masthead {
+  /* flex-start, not flex-end: the right column now stacks the skin switcher
+     above the clock, so it needs to align to the TOP of the taller title
+     block on the left — matching the HUD skin's .mc-hero-top — or the
+     switcher lands mid-header instead of at the true top-right. */
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+}
+[data-mc-skin='paper'] .mc-kicker {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.26em; text-transform: uppercase;
+  color: var(--mc-ink-2); display: flex; align-items: center; gap: 9px;
+}
+[data-mc-skin='paper'] .mc-orb {
+  width: 13px; height: 13px; border-radius: 50%; flex-shrink: 0;
+  background: radial-gradient(circle at 32% 26%, #fff 0%, #e6e6ea 18%, #9d9dab 45%, #5c5c6b 68%, #cfcfd8 88%, #7a7a88 100%);
+  box-shadow: 0 1px 3px rgba(var(--mc-contact), 0.4), inset 0 -1px 2px rgba(0, 0, 0, 0.3);
+}
+[data-mc-skin='paper'] .mc-display {
+  margin: 8px 0 0; font-size: clamp(26px, 4vw, 40px); font-weight: 760;
+  letter-spacing: -0.03em; line-height: 1.05; text-wrap: balance;
+}
+[data-mc-skin='paper'] .mc-standfirst { margin: 9px 0 0; font-size: 14px; color: var(--mc-ink-2); max-width: 44ch; }
+[data-mc-skin='paper'] .mc-stamp { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+[data-mc-skin='paper'] .mc-stamp-time { font-family: var(--font-mono); font-size: 23px; font-weight: 600; letter-spacing: -0.01em; margin-top: 8px; }
+[data-mc-skin='paper'] .mc-stamp-date { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mc-ink-2); margin-top: 3px; }
+
+/* ===== on-page skin switcher — pinned top-right, above the clock ============ */
+[data-mc-skin='paper'] .mc-skin-corner { display: flex; align-items: center; gap: 7px; }
+[data-mc-skin='paper'] .mc-skin-hint {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 9px; color: var(--mc-ink-2); cursor: default;
+  background: rgba(var(--mc-slab-face), 0.5); border: 1px solid var(--mc-hairline);
+}
+[data-mc-skin='paper'] .mc-skin-hint svg { width: 13px; height: 13px; }
+[data-mc-skin='paper'] .mc-skin-tooltip {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 10;
+  width: max-content; max-width: 200px; padding: 7px 10px; border-radius: 10px;
+  background: var(--mc-ink); color: var(--mc-paper); font-size: 11px; line-height: 1.35; font-weight: 500;
+  text-align: left; box-shadow: 0 8px 20px -8px rgba(var(--mc-contact), 0.4);
+  opacity: 0; visibility: hidden; transform: translateY(-3px);
+  transition: opacity 0.15s var(--mc-ease), transform 0.15s var(--mc-ease), visibility 0.15s;
+  pointer-events: none;
+}
+[data-mc-skin='paper'] .mc-skin-hint:hover .mc-skin-tooltip,
+[data-mc-skin='paper'] .mc-skin-hint:focus-visible .mc-skin-tooltip {
+  opacity: 1; visibility: visible; transform: translateY(0);
+}
+[data-mc-skin='paper'] .mc-skin-switch {
+  display: inline-flex; gap: 4px; padding: 4px; border-radius: 13px;
+  background: rgba(var(--mc-slab-face), 0.5); border: 1px solid var(--mc-hairline);
+}
+[data-mc-skin='paper'] .mc-skin-switch-btn {
+  padding: 6px 12px; border-radius: 9px; font-size: 11.5px; font-weight: 600; color: var(--mc-ink-2);
+  cursor: pointer; transition: all 0.15s var(--mc-ease);
+}
+[data-mc-skin='paper'] .mc-skin-switch-btn:hover { color: var(--mc-ink); }
+[data-mc-skin='paper'] .mc-skin-switch-btn.mc-active {
+  color: var(--mc-ink); background: rgba(var(--mc-violet), 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 0 -1px rgba(var(--mc-violet), 0.4);
+}
+
+/* ===== stacked acrylic chips (summary rail) ================================= */
+[data-mc-skin='paper'] .mc-chip-rail { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+[data-mc-skin='paper'] .mc-acrylic-chip {
+  display: inline-flex; align-items: baseline; gap: 8px;
+  padding: 10px 16px 11px; border-radius: 14px;
+  background: linear-gradient(165deg, rgba(var(--mc-edge), 0.34), rgba(var(--mc-edge), 0.16));
+  border: 1px solid rgba(var(--mc-edge), 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 4px 0 -1px rgba(var(--mc-edge), 0.52),
+    0 8px 0 -2px rgba(var(--mc-edge), 0.30),
+    0 14px 20px -10px rgba(var(--mc-contact), 0.24);
+  transition: transform 0.18s var(--mc-settle);
+}
+[data-mc-skin='paper'] .mc-acrylic-chip:hover { transform: translateY(-2px); }
+[data-mc-skin='paper'] .mc-acrylic-chip-value { font-family: var(--font-mono); font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+[data-mc-skin='paper'] .mc-acrylic-chip-label { font-size: 11.5px; font-weight: 550; color: var(--mc-ink); opacity: 0.72; text-transform: lowercase; }
+
+/* ===== buttons ============================================================== */
+[data-mc-skin='paper'] .mc-head-tools { display: flex; gap: 9px; margin-top: 22px; flex-wrap: wrap; }
+[data-mc-skin='paper'] .mc-press {
+  display: inline-flex; align-items: center; gap: 7px; padding: 8px 15px;
+  border-radius: 12px; font-size: 12.5px; font-weight: 600; color: var(--mc-ink);
+  background: rgba(var(--mc-slab-face), var(--mc-slab-alpha)); border: 1px solid var(--mc-rim);
+  box-shadow: inset 0 1px 0 var(--mc-rim), 0 3px 0 -1px rgba(var(--mc-neutral), 0.30), 0 8px 14px -8px rgba(var(--mc-contact), 0.28);
+  cursor: pointer; transition: transform 0.14s var(--mc-ease), box-shadow 0.14s var(--mc-ease);
+}
+[data-mc-skin='paper'] .mc-press:hover { transform: translateY(-1px); }
+[data-mc-skin='paper'] .mc-press:active { transform: translateY(2px); box-shadow: inset 0 1px 0 var(--mc-rim), 0 1px 0 -1px rgba(var(--mc-neutral), 0.3); }
+[data-mc-skin='paper'] .mc-press svg { width: 14px; height: 14px; }
+
+/* ===== glance grid (mc-custom-layout epic, PRP 02) ============================ */
+/* `.mc-glance-grid` wraps react-grid-layout's own `.react-grid-layout`
+   container (GlanceGrid.tsx); the library positions each `.mc-tile`
+   directly via an inline style, no wrapper div per item and no
+   `grid-template-areas`/`grid-area` shape anymore. */
+[data-mc-skin='paper'] .mc-glance-grid { position: relative; margin-top: 28px; }
+[data-mc-skin='paper'] .mc-gw-reset {
+  position: absolute; top: -30px; right: 0; font-size: 11.5px; font-weight: 600;
+  color: var(--mc-ink-2); padding: 3px 8px; border-radius: 999px; transition: background 0.15s var(--mc-ease), color 0.15s var(--mc-ease);
+}
+[data-mc-skin='paper'] .mc-gw-reset:hover { background: rgba(var(--mc-edge), 0.14); color: var(--mc-ink); }
+[data-mc-skin='paper'] .mc-tile {
+  padding: 18px; display: flex; flex-direction: column;
+  /* react-grid-layout gives every tile a fixed pixel height, replacing the
+     old CSS grid's named-area content-driven rows — overflow content
+     scrolls inside the slab's own rounded frame instead of spilling out. */
+  overflow-y: auto;
+  min-width: 0;
+}
+[data-mc-skin='paper'] .mc-tile-head { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; }
+[data-mc-skin='paper'] .mc-pillow {
+  width: 36px; height: 36px; flex-shrink: 0;
+  border-radius: 58% 42% 47% 53% / 51% 55% 45% 49%;
+  background: linear-gradient(150deg, rgba(var(--mc-edge), 1), rgba(var(--mc-edge), 0.72));
+  box-shadow: inset 0 3px 6px rgba(255, 255, 255, 0.55), inset 0 -5px 9px rgba(var(--mc-contact), 0.22), 0 4px 10px -3px rgba(var(--mc-edge), 0.55);
+  display: flex; align-items: center; justify-content: center;
+}
+[data-mc-skin='paper'] .mc-pillow svg { width: 17px; height: 17px; stroke: #fff; }
+[data-mc-skin='paper'] .mc-pillow-day { font-family: var(--font-mono); font-size: 14px; font-weight: 750; color: #fff; }
+[data-mc-skin='paper'] .mc-tile-title { margin: 0; font-size: 14.5px; font-weight: 680; letter-spacing: -0.01em; }
+[data-mc-skin='paper'] .mc-tally {
+  margin-left: 8px; font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+  color: var(--mc-ink); padding: 3px 9px; border-radius: 999px;
+  background: rgba(var(--mc-edge), 0.22); border: 1px solid rgba(var(--mc-edge), 0.34);
+}
+
+/* Resize/drag chrome, restyled in Paper's own acrylic-slab language
+   (mc-custom-layout epic, PRP 02 hazard 1). react-grid-layout adds these
+   classes directly onto `.mc-tile` — it IS the grid item, GlanceGrid
+   clones react-grid-layout's props straight onto each tile's own root. */
+[data-mc-skin='paper'] .mc-tile.react-draggable-dragging { transform: translateY(-1px) scale(1.01); box-shadow: inset 0 1px 0 var(--mc-rim), 0 10px 22px -8px rgba(var(--mc-contact), 0.4); cursor: grabbing; }
+[data-mc-skin='paper'] .mc-tile.resizing { border-color: rgba(var(--mc-edge), 0.5); }
+[data-mc-skin='paper'] .react-grid-placeholder { background: rgba(var(--mc-edge), 0.16) !important; border-radius: 18px; }
+[data-mc-skin='paper'] .mc-tile > .react-resizable-handle::after { border-color: rgba(var(--mc-edge), 0.6); width: 7px; height: 7px; }
+
+[data-mc-skin='paper'] .mc-gw-drag {
+  margin-left: auto; display: flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 7px; color: var(--mc-ink-3); cursor: grab;
+  opacity: 0; transition: opacity 0.15s var(--mc-ease), background 0.15s var(--mc-ease), color 0.15s var(--mc-ease);
+}
+/* `:focus-within` (not just `:hover`) so a keyboard user tabbing into the
+   accessible move/resize controls below actually reveals them (mc-custom-
+   layout epic, PRP 04). */
+[data-mc-skin='paper'] .mc-tile:hover .mc-gw-drag,
+[data-mc-skin='paper'] .mc-tile:focus-within .mc-gw-drag { opacity: 1; }
+[data-mc-skin='paper'] .mc-gw-drag:hover { background: rgba(var(--mc-edge), 0.18); color: var(--mc-ink); }
+[data-mc-skin='paper'] .mc-tile.react-draggable-dragging .mc-gw-drag { opacity: 1; cursor: grabbing; }
+
+/* Keyboard-operable move/resize fallback (mc-custom-layout epic, PRP 04) —
+   react-grid-layout's own drag/resize is pointer-only. */
+[data-mc-skin='paper'] .mc-gw-controls {
+  display: flex; gap: 4px; margin: 8px 0 0;
+  max-height: 0; overflow: hidden; opacity: 0;
+  transition: opacity 0.15s var(--mc-ease), max-height 0.15s var(--mc-ease), margin 0.15s var(--mc-ease);
+}
+[data-mc-skin='paper'] .mc-tile:hover .mc-gw-controls,
+[data-mc-skin='paper'] .mc-tile:focus-within .mc-gw-controls { max-height: 30px; opacity: 1; margin: 8px 0 4px; }
+[data-mc-skin='paper'] .mc-gw-btn {
+  width: 22px; height: 22px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+  font-size: 12px; line-height: 1; color: var(--mc-ink-2); background: rgba(var(--mc-edge), 0.08);
+  border: 1px solid rgba(var(--mc-edge), 0.20); transition: background 0.15s var(--mc-ease), color 0.15s var(--mc-ease);
+}
+[data-mc-skin='paper'] .mc-gw-btn:hover { background: rgba(var(--mc-edge), 0.20); color: var(--mc-ink); }
+
+[data-mc-skin='paper'] .mc-chip-row {
+  position: relative; padding: 10px 12px 10px 16px; border-radius: 12px; margin-bottom: 7px;
+  background: rgba(var(--mc-slab-face), 0.55); border: 1px solid var(--mc-hairline);
+  overflow: hidden; cursor: pointer;
+  transition: transform 0.16s var(--mc-ease), border-color 0.16s var(--mc-ease);
+}
+[data-mc-skin='paper'] .mc-chip-row:last-child { margin-bottom: 0; }
+[data-mc-skin='paper'] .mc-chip-row::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: rgb(var(--mc-src)); }
+[data-mc-skin='paper'] .mc-chip-row:hover { transform: translateX(2px); border-color: rgba(var(--mc-src), 0.45); }
+[data-mc-skin='paper'] .mc-chip-row-title { margin: 0; font-size: 12.5px; font-weight: 570; line-height: 1.3; }
+[data-mc-skin='paper'] .mc-chip-row-meta { margin: 3px 0 0; font-size: 11px; color: var(--mc-ink-2); }
+[data-mc-skin='paper'] .mc-tile--emphasis .mc-chip-row-title { font-size: 14px; }
+
+[data-mc-skin='paper'] .mc-empty { font-size: 12px; color: var(--mc-ink-3); font-style: italic; padding: 2px 0; }
+
+/* ===== demo mode off (demo-mode epic, PRP 02) ================================ */
+[data-mc-skin='paper'] .mc-demo-off {
+  margin: 6px 0 30px;
+  padding: 22px;
+  border-radius: 18px;
+  border: 1.5px dashed var(--mc-hairline);
+  background: var(--mc-paper-sunk);
+}
+[data-mc-skin='paper'] .mc-demo-off .mc-standfirst { margin-top: 8px; }
+[data-mc-skin='paper'] .mc-demo-off .mc-standfirst:last-child { margin-top: 14px; font-size: 12.5px; }
+
+/* ===== halftone divider ====================================================== */
+[data-mc-skin='paper'] .mc-halftone {
+  height: 42px; margin: 34px 0 6px; border-radius: 12px; overflow: hidden;
+  background-image: radial-gradient(circle, rgb(var(--mc-violet)) 30%, transparent 31%);
+  background-size: 8px 8px;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.12) 46%, transparent 72%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.12) 46%, transparent 72%);
+  animation: mcDrift 26s linear infinite;
+}
+@keyframes mcDrift { to { background-position: 80px 0; } }
+
+/* ===== section headers ======================================================= */
+[data-mc-skin='paper'] .mc-sec { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 4px 0 15px; }
+[data-mc-skin='paper'] .mc-sec-title { margin: 0; font-size: 21px; font-weight: 720; letter-spacing: -0.026em; }
+[data-mc-skin='paper'] .mc-sec-note { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mc-ink-2); }
+
+/* ===== filters =============================================================== */
+[data-mc-skin='paper'] .mc-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+[data-mc-skin='paper'] .mc-fchip {
+  display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px;
+  border-radius: 12px; font-size: 12px; font-weight: 600; color: var(--mc-ink-2);
+  background: rgba(var(--mc-slab-face), 0.5); border: 1px solid var(--mc-hairline);
+  box-shadow: 0 3px 0 -1px rgba(var(--mc-neutral), 0.22), 0 7px 12px -8px rgba(var(--mc-contact), 0.25);
+  cursor: pointer; transition: all 0.16s var(--mc-ease);
+}
+[data-mc-skin='paper'] .mc-fchip-swatch { width: 9px; height: 9px; border-radius: 3px; background: rgb(var(--mc-edge)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+[data-mc-skin='paper'] .mc-fchip:hover { transform: translateY(-1px); color: var(--mc-ink); }
+[data-mc-skin='paper'] .mc-fchip.mc-active {
+  color: var(--mc-ink);
+  background: linear-gradient(165deg, rgba(var(--mc-edge), 0.30), rgba(var(--mc-edge), 0.14));
+  border-color: rgba(var(--mc-edge), 0.46);
+  box-shadow: inset 0 2px 5px rgba(var(--mc-edge), 0.32), 0 1px 0 -1px rgba(var(--mc-edge), 0.4);
+  transform: translateY(2px);
+}
+
+/* ===== board: lanes as thin slabs ============================================ */
+[data-mc-skin='paper'] .mc-board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+[data-mc-skin='paper'] .mc-lane { border-radius: 18px; padding: 13px 12px 12px; }
+[data-mc-skin='paper'] .mc-lane-head { display: flex; align-items: center; gap: 8px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid rgba(var(--mc-edge), 0.28); }
+[data-mc-skin='paper'] .mc-bead { width: 10px; height: 10px; border-radius: 4px; background: rgb(var(--mc-edge)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 4px -1px rgba(var(--mc-edge), 0.6); flex-shrink: 0; }
+[data-mc-skin='paper'] .mc-lane-title { margin: 0; font-size: 11px; font-weight: 720; letter-spacing: 0.06em; text-transform: uppercase; }
+[data-mc-skin='paper'] .mc-lane-count { margin-left: auto; font-family: var(--font-mono); font-size: 10.5px; color: var(--mc-ink-2); font-weight: 600; }
+
+[data-mc-skin='paper'] .mc-task {
+  position: relative; padding: 10px 10px 10px 14px; border-radius: 11px; margin-bottom: 7px;
+  background: rgba(var(--mc-slab-face), 0.62); border: 1px solid var(--mc-hairline);
+  overflow: hidden; cursor: pointer; text-align: left; width: 100%;
+  transition: transform 0.16s var(--mc-ease), box-shadow 0.16s var(--mc-ease), border-color 0.16s var(--mc-ease);
+}
+[data-mc-skin='paper'] .mc-task:last-child { margin-bottom: 0; }
+[data-mc-skin='paper'] .mc-task::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: rgb(var(--mc-src)); }
+[data-mc-skin='paper'] .mc-task:hover { transform: translateY(-2px); border-color: rgba(var(--mc-src), 0.42); box-shadow: 0 8px 16px -8px rgba(var(--mc-contact), 0.3); }
+[data-mc-skin='paper'] .mc-task-title { margin: 0; font-size: 11.5px; font-weight: 570; line-height: 1.32; }
+[data-mc-skin='paper'] .mc-task-meta { margin: 5px 0 0; font-size: 10.5px; color: var(--mc-ink-2); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+/* Both read the source/status off the colored edge bar next to them, not
+   their own text color — the raw accent hues (chartreuse, butter) measure
+   well under WCAG AA (4.5:1) as small text on --mc-paper; verified by hand
+   via the WCAG relative-luminance formula. Neutral ink also matches
+   Paper's own stated rule (skin.css's header comment): status is carried
+   by FORM, not color — coloring "waiting on" text was inconsistent with
+   that rule even before the contrast problem. */
+[data-mc-skin='paper'] .mc-task-src { font-weight: 650; color: var(--mc-ink-2); }
+[data-mc-skin='paper'] .mc-task-wait { margin: 5px 0 0; font-size: 10.5px; font-weight: 600; font-style: italic; color: var(--mc-ink-2); }
+
+[data-mc-skin='paper'] .mc-lane-done .mc-task {
+  background: var(--mc-paper-sunk); border-color: transparent;
+  box-shadow: inset 0 2px 4px rgba(var(--mc-contact), 0.12);
+}
+[data-mc-skin='paper'] .mc-lane-done .mc-task-title { color: var(--mc-ink-2); text-decoration: line-through; text-decoration-color: var(--mc-ink-3); text-decoration-thickness: 1.5px; }
+[data-mc-skin='paper'] .mc-lane-done .mc-task:hover { transform: none; box-shadow: inset 0 2px 4px rgba(var(--mc-contact), 0.12); }
+[data-mc-skin='paper'] .mc-lane-backlog .mc-bead {
+  background-image:
+    linear-gradient(45deg, rgba(var(--mc-lilac), 1) 25%, transparent 25%, transparent 75%, rgba(var(--mc-lilac), 1) 75%),
+    linear-gradient(45deg, rgba(var(--mc-lilac), 1) 25%, transparent 25%, transparent 75%, rgba(var(--mc-lilac), 1) 75%);
+  background-size: 5px 5px; background-position: 0 0, 2.5px 2.5px;
+  background-color: rgba(var(--mc-chartreuse), 0.9);
+}
+
+/* ===== live board section ===================================================== */
+[data-mc-skin='paper'] .mc-pip {
+  width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--mc-chartreuse));
+  filter: saturate(1.4) brightness(0.8); animation: mcPulse 2s ease-in-out infinite;
+}
+@keyframes mcPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-mc-skin='paper'] .mc-pip { animation: none !important; }
+}
+
+[data-mc-skin='paper'] .mc-projects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+[data-mc-skin='paper'] .mc-proj { padding: 16px; }
+[data-mc-skin='paper'] .mc-proj-head { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; }
+[data-mc-skin='paper'] .mc-blob {
+  width: 28px; height: 28px; flex-shrink: 0;
+  border-radius: 62% 38% 44% 56% / 48% 58% 42% 52%;
+  background: rgb(var(--mc-edge));
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.45), 0 3px 7px -2px rgba(var(--mc-edge), 0.6);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 12px; font-weight: 750;
+}
+[data-mc-skin='paper'] .mc-proj-title { margin: 0; font-size: 13px; font-weight: 680; }
+[data-mc-skin='paper'] .mc-proj-link {
+  display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--mc-ink);
+  font-size: 12px; padding: 8px 10px; border-radius: 10px; margin-bottom: 6px;
+  background: rgba(var(--mc-slab-face), 0.5); border: 1px solid var(--mc-hairline);
+  transition: transform 0.16s var(--mc-ease), border-color 0.16s var(--mc-ease);
+}
+[data-mc-skin='paper'] .mc-proj-link:last-child { margin-bottom: 0; }
+[data-mc-skin='paper'] .mc-proj-link:hover { transform: translateX(2px); border-color: rgba(var(--mc-edge), 0.45); }
+[data-mc-skin='paper'] .mc-proj-link-arrow { margin-left: auto; color: var(--mc-ink-3); }
+
+/* ===== modal chrome (Modal.tsx's backdropClassName / panelClassName) ========= */
+[data-mc-skin='paper'] .mc-modal-backdrop { background: rgba(var(--mc-contact), 0.55); }
+[data-mc-skin='paper'] .mc-modal-panel {
+  background: var(--mc-paper);
+  border-color: var(--mc-hairline);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 var(--mc-rim), 0 22px 48px -14px rgba(var(--mc-contact), 0.35);
+}
+[data-mc-skin='paper'] .mc-field {
+  width: 100%; margin-top: 4px; padding: 9px 11px; border-radius: 11px;
+  background: rgba(var(--mc-slab-face), 0.6); border: 1px solid var(--mc-hairline);
+  color: var(--mc-ink); font-size: 12.5px; outline: none;
+  transition: border-color 0.15s var(--mc-ease);
+}
+[data-mc-skin='paper'] .mc-field:focus { border-color: rgba(var(--mc-violet), 0.5); }
+[data-mc-skin='paper'] .mc-field-label { font-size: 11px; color: var(--mc-ink-2); }
+[data-mc-skin='paper'] .mc-detail-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mc-ink-3); }
+[data-mc-skin='paper'] .mc-detail-value { margin-top: 2px; font-size: 12.5px; color: var(--mc-ink); }
+[data-mc-skin='paper'] .mc-press-danger {
+  background: rgba(var(--mc-coral), 0.85); color: #fff; border-color: transparent;
+}
+[data-mc-skin='paper'] .mc-press-primary {
+  background: linear-gradient(165deg, rgba(var(--mc-violet), 0.9), rgba(var(--mc-violet), 0.72));
+  color: #fff; border-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 4px 0 -1px rgba(var(--mc-violet), 0.5), 0 8px 14px -8px rgba(var(--mc-contact), 0.3);
+}
+[data-mc-skin='paper'] .mc-source-source { font-size: 11px; font-weight: 650; }
+[data-mc-skin='paper'] .mc-warn-text { font-size: 11px; color: rgb(var(--mc-error-ink)); }
+
+/* ===== responsive ============================================================= */
+@media (max-width: 1000px) {
+  [data-mc-skin='paper'] .mc-board { grid-template-columns: repeat(2, 1fr); }
+  [data-mc-skin='paper'] .mc-projects { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  [data-mc-skin='paper'] .mc-wrap { padding: 22px 14px 52px; }
+  [data-mc-skin='paper'] .mc-board { grid-template-columns: 1fr; }
+  [data-mc-skin='paper'] .mc-masthead { flex-direction: column; align-items: flex-start; }
+  [data-mc-skin='paper'] .mc-stamp { text-align: left; }
+}
+
+/* ===== focus visibility (epic hazard 9) ======================================= */
+[data-mc-skin='paper'] .mc-chip-row:focus-visible,
+[data-mc-skin='paper'] .mc-task:focus-visible,
+[data-mc-skin='paper'] .mc-fchip:focus-visible,
+[data-mc-skin='paper'] .mc-press:focus-visible,
+[data-mc-skin='paper'] .mc-skin-switch-btn:focus-visible,
+[data-mc-skin='paper'] .mc-skin-hint:focus-visible,
+[data-mc-skin='paper'] .mc-proj-link:focus-visible,
+[data-mc-skin='paper'] .mc-gw-btn:focus-visible,
+[data-mc-skin='paper'] .mc-gw-reset:focus-visible {
+  outline: 2px solid rgb(var(--mc-violet));
+  outline-offset: 2px;
+}

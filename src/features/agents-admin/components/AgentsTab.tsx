@@ -15,7 +15,11 @@ import { useCapabilitiesParams } from '@/features/capabilities/hooks/useCapabili
 export function AgentsTab() {
   const t = useTranslations('settings.agents')
   const tLib = useTranslations('deck.library')
-  const { loading, agents, capabilities, models, efforts, discovery, refreshingModels, refreshModels, updateAgent, createAgent, disableAgent, activateAgent, discardDraft } = useAgentFleet()
+  const {
+    loading, agents, capabilities, models, efforts, discovery, refreshingModels, refreshModels,
+    updateAgent, createAgent, disableAgent, activateAgent, discardDraft,
+    fetchEquipmentCatalog, fetchAgentEquipment, saveAgentEquipment,
+  } = useAgentFleet()
   const { params, setParams } = useCapabilitiesParams('agents')
 
   const q = params.get('q') ?? ''
@@ -81,6 +85,8 @@ export function AgentsTab() {
         onUpdate={updateAgent}
         onActivate={activateAgent}
         onDiscard={discardDraft}
+        onFetchEquipment={fetchAgentEquipment}
+        onSaveEquipment={saveAgentEquipment}
         onDone={() => setParams({ item: null, review: null })}
       />
     )
@@ -92,6 +98,7 @@ export function AgentsTab() {
         <p className="text-xs text-muted">{t('subtitle')}</p>
         <button
           type="button"
+          data-tour="agents.new-agent"
           onClick={() => setParams({ action: 'new' })}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm shrink-0"
         >
@@ -209,6 +216,8 @@ export function AgentsTab() {
           onUpdate={updateAgent}
           onDisable={disableAgent}
           onDelete={discardDraft}
+          onFetchEquipment={fetchAgentEquipment}
+          onSaveEquipment={saveAgentEquipment}
         />
       )}
 
@@ -218,6 +227,8 @@ export function AgentsTab() {
           models={models}
           efforts={efforts}
           onCreate={createAgent}
+          onFetchEquipmentCatalog={fetchEquipmentCatalog}
+          onSaveEquipment={saveAgentEquipment}
           onDone={() => setParams({ action: null })}
         />
       )}

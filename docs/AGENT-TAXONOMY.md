@@ -507,3 +507,10 @@ These names stay deliberately separate:
 - **Agent Blueprint** — a catalogued role that may be hired into a real Agent;
   it is unrelated to an Action grant and must not be used as a synonym for an
   Agent, Skill, or Kanban board teammate.
+- **Equipment** (`dapta-mcp-integration` PRP 06) — a small, code-owned mapping
+  from an Agent Blueprint to the remote MCP capability packs (Dapta today)
+  that role benefits from. Distinct from all five states above: Connected,
+  Configured, and Equipped are facts about a Connection/grant, never
+  evidence that a Blueprint is "Filled" — that stays `BlueprintCoverageBadge`
+  and the hiring report's job, untouched by equipment state. See
+  `docs/AUTONOMY-MAP.md`'s "Dapta equipment" section.

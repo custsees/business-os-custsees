@@ -147,12 +147,16 @@ its own the next time you load Home (or Sessions/Timeline).
 
 ## Demo mode
 
-The header's **Demo** toggle swaps in a deterministic, fully-populated fake
-dataset (`src/features/deck/lib/mock.ts`) — every widget, every view, no real
-data required. It's there to review the design on a fresh installation with
-no history yet, or to see what the deck looks like "full." It's clearly
-labeled (a "Demo" chip in the header) and still requires the owner/admin
-gate — it's a rendering aid, not a public demo mode.
+The Deck no longer has its own toggle — since the `demo-mode` epic
+(2026-08-16), it shares the single app-wide switch at
+`Settings → Demo mode` (see `docs/DEMO-MODE.md`). With it on, a
+deterministic, fully-populated fake dataset (`src/features/deck/lib/mock.ts`,
+bilingual as of that epic) swaps in — every widget, every view, no real data
+required, no request to `/api/deck/overview` at all. It's there to review the
+design on a fresh installation with no history yet, or to see what the deck
+looks like "full." It's clearly labeled (the shared `<DemoBadge />` in the
+header) and still requires the owner/admin gate — it's a rendering aid, not a
+public demo mode.
 
 ## Keep it running
 

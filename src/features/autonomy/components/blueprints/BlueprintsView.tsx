@@ -69,6 +69,12 @@ export function BlueprintsView() {
   // app-side coverage concern. Same owner/admin-only gate and local-fetch-
   // behind-canEdit pattern as the inventory fetch above.
   const [agentBlueprintIds, setAgentBlueprintIds] = useState<Map<string, { name: string; blueprintIds: string[]; isActive: boolean }> | null>(null)
+  // Every agent's id -> name, not just ones with blueprintIds — the
+  // Equipment section's "equipped by" list (dapta-mcp-integration PRP 06)
+  // needs to name ANY granted agent, regardless of whether it declares a
+  // blueprint. Built from this same owner/admin-only fetch rather than a
+  // second request.
+  const [agentNames, setAgentNames] = useState<Map<string, string> | null>(null)
   useEffect(() => {
     if (!canEdit) return
     let mounted = true
@@ -78,12 +84,15 @@ export function BlueprintsView() {
         if (res.ok && mounted) {
           const data = await res.json()
           const map = new Map<string, { name: string; blueprintIds: string[]; isActive: boolean }>()
+          const names = new Map<string, string>()
           for (const agent of data.agents ?? []) {
+            names.set(agent.id, agent.name)
             if (agent.blueprintIds && agent.blueprintIds.length > 0) {
               map.set(agent.id, { name: agent.name, blueprintIds: agent.blueprintIds, isActive: agent.isActive })
             }
           }
           setAgentBlueprintIds(map)
+          setAgentNames(names)
         }
       } catch {
         // Coverage degrades to job-derived + fuzzy-suggested only; not fatal.
@@ -422,6 +431,7 @@ export function BlueprintsView() {
           blueprint={selectedBlueprint}
           coverage={coverageMap.get(selectedBlueprint.id)}
           hasInventory={hasInventory}
+          agentNames={agentNames}
           onClose={() => setParams({ blueprint: null })}
         />
       )}

@@ -164,6 +164,24 @@ export const TOURS: readonly TourDef[] = [
       { id: 'handoff', anchor: null, placement: 'center' },
     ],
   },
+  {
+    // Journey 5 (agent-mcp-equipment PRP 06): the create-agent flow's
+    // equipment picker — which MCP connections and which specific tools
+    // one agent gets. Read-only orientation like connect-an-action: opens
+    // the real create form and spotlights the real picker, but never
+    // clicks "Create" — that needs a name/id the tour cannot fill in for
+    // the human, and a disabled button is not a legitimate final step.
+    // Owner/admin only: agent creation lives entirely behind that gate.
+    id: 'equip-an-agent',
+    handoff: true,
+    requiresRole: ['owner', 'admin'],
+    steps: [
+      { id: 'intro', anchor: null, placement: 'center', route: '/capabilities?tab=agents' },
+      { id: 'open', anchor: 'agents.new-agent', placement: 'left', advanceOn: 'click' },
+      { id: 'picker', anchor: 'agents.equipment-picker', placement: 'top' },
+      { id: 'handoff', anchor: null, placement: 'center' },
+    ],
+  },
 ]
 
 export function getTour(id: TourId): TourDef | undefined {
@@ -189,4 +207,5 @@ export const HANDOFF_DRAFT_KEYS: Partial<Record<TourId, readonly string[]>> = {
   'connect-an-action': ['draft'],
   'hire-a-blueprint': ['draft'],
   'read-the-map': ['draft'],
+  'equip-an-agent': ['draft'],
 }

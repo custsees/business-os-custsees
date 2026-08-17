@@ -1,5 +1,12 @@
 /**
- * Browser-safe types for the App Connections catalog and connection state.
+ * Browser-safe types for the App Connections catalog — the catalog/grid
+ * shape (PublicToolkit/PublicToolkitTool/ComposioCatalogResponse) stays
+ * Composio-specific here since the curated shortlist and its categories are
+ * Composio's own data (dapta-mcp-integration PRP 01 — this may change once a
+ * second provider needs a catalog grid of its own). Connection *state*
+ * (McpConnectionState/SafeMcpConnection) is provider-neutral and lives in
+ * src/lib/mcp-connections/types.ts — re-exported here under their old names
+ * for every existing Composio-specific call site.
  *
  * Secret-bearing material (the Composio session's `mcp.url`/`mcp.headers`,
  * their encrypted envelopes, and Composio's own connected-account/session
@@ -9,14 +16,11 @@
  * SafeComposioConnection shapes ever reach a route response.
  */
 
-export type ComposioConnectionState = 'pending' | 'connected' | 'failed' | 'expired' | 'revoked'
+import type { McpConnectionState, PublicMcpConnectionState, SafeMcpConnection } from '@/lib/mcp-connections/types'
 
-export interface PublicToolkitConnection {
-  state: ComposioConnectionState
-  isActive: boolean
-  enabledActionCount: number
-  lastErrorCode: string | null
-}
+export type ComposioConnectionState = McpConnectionState
+export type PublicToolkitConnection = PublicMcpConnectionState
+export type SafeComposioConnection = SafeMcpConnection
 
 export interface PublicToolkit {
   slug: string
@@ -38,18 +42,4 @@ export interface ComposioCatalogResponse {
   configured: boolean
   categories: string[]
   toolkits: PublicToolkit[]
-}
-
-/** The action-modal / connection-detail read model. Never the URL, never the headers, never any ciphertext. */
-export interface SafeComposioConnection {
-  slug: string
-  displayName: string
-  state: ComposioConnectionState
-  isActive: boolean
-  allowedTools: string[]
-  agentIds: string[]
-  activatedAt: string | null
-  endpointConfigured: boolean
-  lastErrorCode: string | null
-  definitionVersion: number
 }

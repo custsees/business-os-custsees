@@ -4,6 +4,11 @@
     "cancel": "Cancel",
     "close": "Close",
     "dismiss": "Dismiss",
+    "demo": {
+      "badge": "Demo",
+      "hint": "Showing demo data — fictional and browser-only. Turn it off in Settings → Demo mode.",
+      "emptyHint": "Turn on demo mode in <link>Settings</link> to see this page filled with example data."
+    },
     "toast": {
       "saved": "Change saved",
       "saveFailed": "Could not save",
@@ -12,6 +17,7 @@
   },
   "nav": {
     "chat": "Chat",
+    "missionControl": "Mission Control",
     "deck": "Deck",
     "board": "Board",
     "calendar": "Calendar",
@@ -20,6 +26,9 @@
     "finances": "Finances",
     "autonomy": "Autonomy",
     "guide": "Guide",
+    "groupCommand": "Command",
+    "groupMeasure": "Measure",
+    "groupOperate": "Operate",
     "ops": "Ops",
     "capabilities": "Capabilities",
     "search": "Search",
@@ -29,9 +38,6 @@
   },
   "deck": {
     "title": "Command Deck",
-    "demoBadge": "Demo",
-    "demoToggle": "Demo",
-    "demoHint": "Toggle demo data (every widget populated) to review the design",
     "daemonOffline": "Daemon offline",
     "daemonOfflineHint": "Could not reach the daemon: showing Supabase data only",
     "scannedAgo": "Scanned {ago}",
@@ -50,6 +56,7 @@
       "hint": "Drag nodes · wheel to zoom · double-click refits · click opens the card",
       "legendAgent": "Agent",
       "legendAction": "Connected Action",
+      "legendConnection": "MCP connection",
       "legendProject": "Project",
       "legendTask": "Task",
       "legendDelegation": "dashed line = delegation",
@@ -66,6 +73,10 @@
       "tipActionOriginJob": "From job: {id}",
       "tipActionGeneratedSkill": "Generated Skill: {id}",
       "tipActionGeneratedSchedule": "Generated schedule: {id}",
+      "tipConnectionGrantedTo": "{count, plural, one {Granted to # agent} other {Granted to # agents}}",
+      "tipConnectionUngranted": "No agent holds this connection yet",
+      "tipConnectionWarning": "Needs attention (health, review, or rate limit)",
+      "tipConnectionToolCount": "{count, plural, one {# tool} other {# tools}}",
       "tipOpenTasks": "Open tasks",
       "tipDone": "Done",
       "emptyAgents": "No fleet configured — create agents in Settings → Agents.",
@@ -247,7 +258,19 @@
       "coverageBody": "{withUsage} runs with usage data, {withoutUsage} without — the total above is a FLOOR, not the real total.",
       "coverageErrored": "{n} of those runs errored.",
       "coverageErroredLink": "See in Logs",
-      "coverageTruncated": "This window has more rows than could be processed — the total is an even lower floor than usual."
+      "coverageTruncated": "This window has more rows than could be processed — the total is an even lower floor than usual.",
+      "mcpRunsTitle": "Remote MCP calls",
+      "mcpRunsSubtitle": "{count} calls across connected apps (Dapta, Composio, ...) — metadata only, no input/output.",
+      "mcpRunsByConnection": "By connection",
+      "mcpRunsByTool": "By tool",
+      "mcpRunsByStatus": "By status",
+      "mcpRunsNoCallsYet": "connected, no calls yet",
+      "mcpRunStatus": {
+        "pending": "In progress",
+        "ok": "Succeeded",
+        "error": "Failed",
+        "unknown": "Outcome not tracked"
+      }
     }
   },
   "capabilities": {
@@ -311,6 +334,13 @@
     "mcp": {
       "connectedActionNote": "Connected Actions are application-managed outbound outcomes inside this installation's internal capability server, not external MCP servers.",
       "internalNote": "This installation does run an internal MCP server ({name}, {count} tools) — that's how the agent operates the board, calendar and finances.",
+      "viewSwitcherLabel": "MCP view",
+      "viewCatalog": "App Catalog",
+      "viewServers": "MCP Servers",
+      "prevPage": "Previous",
+      "nextPage": "Next",
+      "pageIndicator": "Page {page} of {total}",
+      "filterConnectedOnly": "Connected",
       "unconfiguredTitle": "Connect other apps",
       "unconfiguredBody": "Connecting to Gmail, Slack, Notion, and other apps needs a Composio API key this installation doesn't have yet.",
       "goToCredentials": "Go to Credentials",
@@ -372,6 +402,152 @@
         "errorStateMismatch": "That connection attempt expired. Try connecting again.",
         "errorAccessDenied": "Authorization was denied or cancelled.",
         "errorGeneric": "Couldn't complete the connection. Try again."
+      },
+      "dapta": {
+        "name": "Dapta",
+        "description": "Voice and text agents, Flow Studio automations, and WhatsApp — one workspace key, no OAuth.",
+        "stateConnected": "Connected",
+        "stateFailed": "Connection failed",
+        "stateExpired": "Credential expired",
+        "stateRateLimited": "Rate limited this hour",
+        "stateReviewRequired": "Review required",
+        "stateHealthDegraded": "Health check failing",
+        "configuredHint": "{count, plural, one {# tool enabled} other {# tools enabled}}",
+        "usageHint": "{count}/{limit} calls this hour",
+        "reviewRequiredHint": "Dapta changed one of your selected tools. Open Configure tools to review before it's usable again.",
+        "connect": "Connect",
+        "rotateKey": "Rotate key",
+        "disconnect": "Disconnect",
+        "cancel": "Cancel",
+        "confirmDisconnect": "Disconnect Dapta? Your agents lose access immediately. The key stays active in Dapta until you revoke it there.",
+        "disconnectedToast": "Dapta disconnected.",
+        "disconnectFailed": "Couldn't disconnect. Try again.",
+        "configureTools": "Configure tools",
+        "modal": {
+          "connectTitle": "Connect Dapta",
+          "rotateTitle": "Rotate Dapta's key",
+          "connectExplanation": "Paste your Dapta workspace API key. We verify it against your real workspace before saving anything.",
+          "rotateExplanation": "Paste the new key. We test it first — if it fails, your current key keeps working unchanged.",
+          "keyLabel": "Dapta API key",
+          "keyPlaceholder": "Paste your key here",
+          "mintKeyLink": "Don't have a key? Mint one in Dapta",
+          "shownOnceHint": "Dapta allows only one active key per workspace and shows it once when minted — keep it somewhere safe.",
+          "cancel": "Cancel",
+          "submit": "Connect",
+          "connecting": "Connecting…",
+          "checkingWorkspace": "Checking workspace…",
+          "errorInvalidKey": "That key is invalid or was revoked in Dapta.",
+          "errorUnavailable": "Couldn't reach Dapta. Try again in a moment.",
+          "errorProtocolMismatch": "Dapta responded unexpectedly. Try again or contact support.",
+          "errorRateLimited": "Too many attempts. Wait a moment before trying again.",
+          "errorGeneric": "Couldn't complete the connection. Try again."
+        },
+        "configModal": {
+          "title": "Configure Dapta tools",
+          "subtitle": "Choose which capability packs your agents can use, and who's granted.",
+          "loadError": "Couldn't load Dapta's tools. Close and try again.",
+          "usageSummary": "{count}/{limit} calls this hour",
+          "lastHealthCheckOk": "Last health check: healthy ({when})",
+          "lastHealthCheckFailed": "Last health check: failed ({when})",
+          "lastHealthCheckNever": "No health check has run yet",
+          "reviewRequiredBanner": "Dapta changed one of your selected tools since the last save. It's excluded from what your agents can use until you review and save again.",
+          "sensitivePackBadge": "Sensitive",
+          "guidanceAutoIncludedNote": "Guidance and Dapta docs helpers are included automatically whenever any other pack is enabled. Saving also pulls in the matching preview tool for any commit action you select.",
+          "advancedTools": "Advanced: individual tools",
+          "searchTools": "Search tools…",
+          "noToolsMatch": "No tools match your search.",
+          "restrictedExplanation": "This action can expose credential material and is unavailable in chat.",
+          "summaryRead": "{count, plural, one {# read} other {# reads}}",
+          "summarySensitive": "{count, plural, one {# sensitive} other {# sensitive}}",
+          "summaryPreview": "{count, plural, one {# preview} other {# previews}}",
+          "summaryApproval": "{count, plural, one {# approval required} other {# approval required}}",
+          "policyRead": "Read",
+          "policySensitive": "Sensitive",
+          "policyPreview": "Preview",
+          "policyApprovalRequired": "Approval required",
+          "policyUnavailable": "Unavailable",
+          "writeAckLabel": "Preview and commit tools stage a change in Dapta and ask you to confirm in chat before it takes effect. Scheduled automations can't run them at all.",
+          "directEffectAckLabel": "Creating a voice agent takes effect immediately and is billable — there's no preview step. Your agents will ask you in chat before running it, and scheduled automations can't run it at all.",
+          "sensitiveReadAckLabel": "Sensitive reads can return call recordings, conversation content, lead/contact details, or billing data. I understand granted agents can see this.",
+          "agentsTitle": "Which agents may use this connection",
+          "agentsHint": "Only agents you explicitly select here gain access — an unrestricted agent does not inherit it automatically.",
+          "noAgentsAvailable": "No active agents yet — add one in Capabilities → Agents first.",
+          "noEffectiveGrantHint": "Select at least one agent to activate this connection.",
+          "memberExposureAcknowledgement": "One or more selected agents are visible to every team member, not just owners/admins. I understand they will be able to use this connection.",
+          "close": "Close",
+          "save": "Save",
+          "saving": "Saving…",
+          "errorConnectionNotReady": "Dapta isn't ready yet — reconnect it first.",
+          "errorDefinitionConflict": "This connection changed elsewhere. Close and reopen to see the latest state.",
+          "errorWriteAck": "Acknowledge the preview/commit warning before saving.",
+          "errorDirectEffectAck": "Acknowledge the voice-agent-creation warning before saving.",
+          "errorSensitiveReadAck": "Acknowledge the sensitive-data warning before saving.",
+          "errorNoGrant": "Select at least one agent before saving.",
+          "errorMemberAck": "Acknowledge the member-visibility warning before saving.",
+          "errorGeneric": "Couldn't save. Try again."
+        },
+        "packs": {
+          "guidance": {
+            "name": "Guidance",
+            "description": "Step-by-step workflow guidance and Dapta's docs search — always included with any other pack."
+          },
+          "voice-overview": {
+            "name": "Voice agents: overview",
+            "description": "List and inspect voice agents, plus aggregate call-volume and satisfaction analytics. No individual call content."
+          },
+          "voice-records": {
+            "name": "Voice agents: call records",
+            "description": "Individual calls, qualified leads, feedback comments, and per-call variable values. No audio."
+          },
+          "voice-management": {
+            "name": "Voice agents: create & update",
+            "description": "Create a new voice agent, or preview and commit changes to an existing one."
+          },
+          "text-overview": {
+            "name": "Text & WhatsApp agents: overview",
+            "description": "List and inspect text agents, plus aggregate message stats. No conversation content."
+          },
+          "text-management": {
+            "name": "Text & WhatsApp agents: create & update",
+            "description": "Preview and commit a new text agent, or an instructions update to an existing one."
+          },
+          "flow-overview": {
+            "name": "Flow Studio: overview",
+            "description": "List flows and templates, inspect execution stats and input schemas, and validate flow structure."
+          },
+          "flow-management": {
+            "name": "Flow Studio: create & update",
+            "description": "Preview and commit creating, updating, or executing a flow or flow folder."
+          },
+          "conversation-content": {
+            "name": "Text agent conversations",
+            "description": "Conversation previews for a text agent, including recent message content."
+          },
+          "whatsapp-lines": {
+            "name": "WhatsApp line inventory",
+            "description": "Which WhatsApp business phone numbers are connected to this workspace."
+          },
+          "flow-content": {
+            "name": "Flow details & integrations",
+            "description": "A flow's full node definitions and the workspace's configured third-party integrations. Node bodies can carry live credentials — Dapta's own tool instructions forbid ever echoing them."
+          },
+          "call-audio": {
+            "name": "Call audio",
+            "description": "Calls that have an audio recording, with transcript previews."
+          },
+          "meetings": {
+            "name": "Meetings",
+            "description": "Scheduled and past meeting recordings, calendars, and workspace meeting statistics."
+          },
+          "billing": {
+            "name": "Billing & account",
+            "description": "Credit balance, usage, and subscription details for the workspace."
+          },
+          "research": {
+            "name": "Web research",
+            "description": "Web search, page extraction, and research-document generation — a second research path alongside Business OS's own."
+          }
+        }
       }
     },
     "credentials": {
@@ -507,6 +683,9 @@
     }
   },
   "chat": {
+    "demo": {
+      "sendDisabled": "Sending is disabled in demo mode — these are fictional transcripts, not a live model turn."
+    },
     "tabs": {
       "liveTitle": "Command Center · Live",
       "live": "Live",
@@ -774,6 +953,17 @@
         "month": "Month"
       }
     },
+    "demo": {
+      "newTask": "New task",
+      "titleLabel": "Title",
+      "projectLabel": "Project",
+      "noProject": "No project",
+      "create": "Create",
+      "delete": "Delete task",
+      "statusLabel": "Status",
+      "dueLabel": "Due",
+      "overdue": "Overdue"
+    },
     "projects": {
       "all": "All",
       "newProject": "Project",
@@ -908,6 +1098,10 @@
     "today": "Today",
     "next": "Next",
     "newEvent": "New Event",
+    "noEvents": "No events this week",
+    "demo": {
+      "titleLabel": "Title"
+    },
     "view": {
       "day": "Day",
       "fourDay": "4 Day",
@@ -1140,6 +1334,12 @@
   },
   "finances": {
     "title": "Finances",
+    "demo": {
+      "net": "Net",
+      "exportDisabled": "Export is disabled in demo mode.",
+      "uploadStatement": "Upload statement",
+      "uploadDisabled": "Statement upload is disabled in demo mode."
+    },
     "whatDoesItMean": "What does this mean",
     "loadingError": "Error loading finances",
     "loadFailed": "Could not load finances{error}",
@@ -1497,7 +1697,24 @@
         "viewOnMap": "View on Map",
         "closeLabel": "Close detail panel",
         "hire": "Hire this blueprint",
-        "jobsLiveHint": "Staffing this position doesn't mark its jobs live automatically — link evidence per job as it's proven to run without a human."
+        "jobsLiveHint": "Staffing this position doesn't mark its jobs live automatically — link evidence per job as it's proven to run without a human.",
+        "equipment": {
+          "title": "Dapta equipment",
+          "state": {
+            "not_connected": "Not connected",
+            "connected_needs_configure": "Connected — needs configuration",
+            "configured_not_granted": "Configured — not granted",
+            "equipped": "Equipped",
+            "needs_policy_review": "Needs policy review"
+          },
+          "requiredPacks": "Requires: {packs}",
+          "readyToEquipHint": "Ready to equip — no agent has it yet.",
+          "equippedByNames": "Equipped by: {names}",
+          "equippedByCount": "{count, plural, one {Equipped by # agent} other {Equipped by # agents}}",
+          "agentWithToolCount": "{name} ({count, plural, one {# tool} other {# tools}})",
+          "needsPolicyReviewHint": "The Dapta server changed something about the saved configuration — an owner/admin needs to review and re-save it.",
+          "connectOrConfigure": "Connect or configure Dapta"
+        }
       }
     },
     "coverage": {
@@ -1521,7 +1738,9 @@
       "unevidencedTitle": "{count} live with no evidence",
       "unevidencedHint": "Marked live with no linked skill, agent, or cron — a self-report, not a verified fact.",
       "driftedTitle": "{count} live but drifted",
-      "driftedHint": "A live job whose linked cron errored or linked skill has 0 invocations."
+      "driftedHint": "A live job whose linked cron errored, linked skill has 0 invocations, or linked remote (MCP) tool is no longer available or no longer granted.",
+      "notObservedTitle": "{count} with MCP evidence not yet observed",
+      "notObservedHint": "The linked remote (MCP) tool is still configured and available, just never invoked yet — not drift, just evidence with no recorded activity so far."
     },
     "link": {
       "pickerTitle": "Link an artifact",
@@ -1537,6 +1756,7 @@
         "agent": "Agents",
         "cron": "Crons",
         "action": "Connected Actions",
+        "mcpTool": "Remote MCP tools",
         "tool": "Tool",
         "api": "API route"
       },
@@ -1667,6 +1887,9 @@
   },
   "cerebro": {
     "title": "Artificial Brain",
+    "demo": {
+      "synthesisDisabled": "Synthesis is disabled in demo mode — it would spend a real model turn on invented notes."
+    },
     "rooms": {
       "neuronas": {
         "label": "Neuronas",
@@ -2027,6 +2250,29 @@
       "title": "Theme",
       "subtitle": "Dark, light, or system mode"
     },
+    "palette": {
+      "title": "Palette",
+      "subtitle": "Pick an accent identity — works with both light and dark",
+      "tissue": "Tissue",
+      "acrylic": "Acrylic",
+      "chartreuse": "Chartreuse"
+    },
+    "missionControlSkin": {
+      "title": "Mission Control style",
+      "subtitle": "Choose how your daily dashboard looks and feels.",
+      "paper": "Paper",
+      "widgets": "Widgets",
+      "hud": "HUD"
+    },
+    "demoMode": {
+      "title": "Demo mode",
+      "subtitle": "Fill every page with fictional, deterministic sample data — off by default, on until you turn it off.",
+      "agentNotice": "Browser-only: your agent never sees demo data, and nothing demo-related is ever saved to your real account.",
+      "enable": "Enable",
+      "enabled": "Enabled",
+      "reset": "Reset demo data",
+      "resetDone": "Demo data reset"
+    },
     "language": {
       "title": "Language",
       "subtitle": "Language for the app and your agent"
@@ -2132,7 +2378,8 @@
         "local-events": "Local Events",
         "memory": "Memory & Search",
         "autonomy": "Autonomy",
-        "fleet-admin": "Fleet Administration"
+        "fleet-admin": "Fleet Administration",
+        "mcp-ops": "MCP Connection Operations"
       },
       "fieldAvatar": "Avatar",
       "fieldAvatarPlaceholder": "e.g. 🤖",
@@ -2156,8 +2403,6 @@
         "directAccessHint": "Extra access set directly on this agent, separate from its skills.",
         "fieldConnectedActions": "Connected Actions",
         "fieldConnectedActionsHint": "Actions are explicit grants. Inactive actions cannot be equipped.",
-        "fieldConnections": "Connections",
-        "connectionsHint": "Third-party apps (Gmail, Notion, ...) this agent may use — an explicit grant, never inherited from an unrestricted tool scope.",
       "fieldBlueprints": "Built from (blueprints)",
       "fieldDelegation": "Can delegate to",
       "fieldVisibleToRoles": "Visible to",
@@ -2180,8 +2425,6 @@
         "noDirectTools": "No extra direct capabilities",
         "noSkillsGranted": "No skills selected",
         "noConnectedActionsGranted": "No connected actions granted",
-        "noConnectionsGranted": "No app connections granted",
-        "manageConnections": "Manage in Capabilities → MCP",
       "noBlueprintsGranted": "Not declared — coverage on /autonomia stays a suggestion",
       "noDelegation": "Does not delegate to other agents",
       "fieldModelNotInCatalog": "{id} (not in the catalog)",
@@ -2204,6 +2447,35 @@
         "toastActivated": "Agent activated",
         "toastDiscarded": "Draft discarded",
         "backToList": "Back to agents"
+      },
+      "equipment": {
+        "title": "MCP equipment",
+        "hint": "Choose which connections this agent gets, and which of each connection's tools — not every tool the workspace has enabled.",
+        "searchConnections": "Search connections…",
+        "selectedCount": "{count, plural, =0 {none selected} one {# selected} other {# selected}}",
+        "noConnectionsMatch": "No connections match your search.",
+        "collapse": "Collapse",
+        "expand": "Expand",
+        "recommended": "Recommended for this blueprint",
+        "allTools": "All tools",
+        "toolCount": "{count, plural, one {# tool} other {# tools}}",
+        "grantAllTools": "Grant all tools",
+        "searchTools": "Search tools…",
+        "noToolsMatch": "No tools match your search.",
+        "notEnabled": "not enabled workspace-wide",
+        "inertToolHint": "This tool was granted before, but the workspace no longer has it enabled — it won't run until it's re-enabled from Capabilities → MCP.",
+        "policySafeRead": "Read",
+        "policySensitiveRead": "Sensitive",
+        "policyPreview": "Preview",
+        "policyCommit": "Confirm to run",
+        "policyDirectEffect": "Confirm to run",
+        "policyRestricted": "Unavailable",
+        "memberExposureAcknowledgement": "I understand this agent is visible to members and will be able to use these tools.",
+        "saveAction": "Save equipment",
+        "toastSaved": "Equipment saved",
+        "createdButEquipmentFailed": "Agent created, but its equipment wasn't saved — open its detail view and try again.",
+        "noConnectionsConfigured": "No MCP connections are configured yet — connect one in Capabilities → MCP first.",
+        "noneGranted": "No connections granted"
       }
     },
     "canvasShortcuts": {
@@ -2301,6 +2573,276 @@
   "guide": {
     "title": "Guide",
     "subtitle": "What the system's pieces mean and how they connect.",
+    "tabsLabel": "Guide sections",
+    "tabs": {
+      "concepts": "Concepts",
+      "glossary": "Glossary"
+    },
+    "glossary": {
+      "title": "Glossary",
+      "subtitle": "Terms, models, tools, and jargon, with their equivalences. Keep it handy for when a name rings a bell but you can't recall what it was.",
+      "stackIntro": "Stack (your toolbox) is the set of tools and technologies you work with on a project: your harness, the brain (AI model), the plugs (MCP), the recipes (skills), and the services where you publish (where your product actually runs). When someone asks about your stack, they're asking which tools your system is built with — a term you'll hear constantly in programming and agentic AI.",
+      "coreIdeas": {
+        "title": "The 10 core ideas",
+        "subtitle": "Read them once at the start; each builds on the previous one. Come back to them whenever something doesn't click.",
+        "items": {
+          "ai-vs-agent": {
+            "title": "AI answers, the agent DOES",
+            "body": "A chat AI gives you an answer; an agent goes further — it runs steps, uses tools, and produces a concrete result without you doing every click. The difference isn't intelligence, it's how much it can act. Asking a friend which restaurant to pick is like talking to an AI; asking your assistant to call, book the table, and send you the confirmation is like working with an agent."
+          },
+          "brain": {
+            "title": "The brain (LLM)",
+            "body": "The brain (technically: LLM, language model) is the part that understands what you ask and generates the answer. Different companies offer different brains — Claude, OpenAI's models, among others — and each has its own style. Your agent always runs on a brain, even if you rarely see it directly. It's like picking a chef for dinner: they all cook, but each has their own touch."
+          },
+          "harness": {
+            "title": "The harness",
+            "body": "The harness is the application where your agent lives and from which you work with it: Claude Code, Codex, and similar programs are harnesses. The harness gives the agent hands and eyes over your computer — reading files, writing code, running commands — things the brain alone couldn't do. The same horse needs a different harness depending on what it's pulling."
+          },
+          "plugs": {
+            "title": "The plugs (MCP)",
+            "body": "The plugs (technically: MCP) are the connections that give your agent access to your tools: your email, your calendar, your database, a platform. Without a plug, the agent can only talk to you; with one, it can read and write in those tools. It's like a power strip: the device is the same, but each plug gives it access to a different appliance."
+          },
+          "recipes": {
+            "title": "The recipes (skills)",
+            "body": "The recipes (technically: skills) are packages of instructions that teach your agent how to do a specific task well: draft a contract, generate an image in a certain style, follow your business's process. Without a recipe, the agent improvises; with one, it follows a proven step-by-step method. Two people cook the same dish, but the one following a clear recipe gets a consistent result."
+          },
+          "request": {
+            "title": "Knowing how to ask (the request)",
+            "body": "The request (technically: prompt) is what you write to your agent to tell it what you want. The better you ask — with context, the expected result, and examples — the better it works. It's the core skill for working with any agent: you don't need to know how to code, you need to know how to ask. Trick: if you don't know what to ask for, tell it to ask you questions first. \"Before starting, ask me whatever you need\" turns the agent into the one who helps you build the request."
+          },
+          "memory": {
+            "title": "The agent's memory",
+            "body": "An agent remembers in two ways: within a conversation (as long as it lasts, it remembers everything said) and across different conversations, if memory is saved to a file or database it reads again. Without saved memory, every new conversation starts from scratch. A waiter remembers your order during dinner; recognizing you next visit requires having written it down somewhere."
+          },
+          "publishing": {
+            "title": "Publishing to the internet",
+            "body": "Publishing (technically: deploy) is putting your website on the internet so anyone with the link can enter, instead of it only existing on your computer. For that you need the ground (technically: hosting), where your site lives once published, and a domain, the name people use to find it. While it's only on your computer it's like the product in the back room; publishing it is putting it in the shop window."
+          },
+          "always-on": {
+            "title": "The agent that responds (Telegram, email, 24/7)",
+            "body": "An agent can respond over Telegram or email automatically, answering at any hour without you being present. To do that it needs a machine that's always on, waiting for messages — if you turn it off, it stops answering. It's like a receptionist who never sleeps; but for her to answer at dawn, the office has to keep the lights on."
+          },
+          "supervising": {
+            "title": "Supervising the agent",
+            "body": "The agent proposes, you approve. It's the golden rule for working without surprises: you let the agent research, draft, or build the draft, and before anything goes out into the real world — an email, a payment, a post — you review and give the go-ahead. A new intern can write the email to the client, but before it goes out, someone more experienced reviews it."
+          }
+        }
+      },
+      "termsTitle": "Glossary terms",
+      "footer": "Missing a term? Ask your agent in Chat.",
+      "categories": {
+        "models": "Models and providers",
+        "tools": "Tools",
+        "platforms": "Platforms and infrastructure",
+        "jargon": "General jargon"
+      },
+      "terms": {
+        "llm": {
+          "name": "LLM (the brain)",
+          "body": "An artificial-intelligence model trained to understand and generate text: it's the \"brain\" underneath Claude, ChatGPT, or Gemini. Your agent always runs on one."
+        },
+        "provider": {
+          "name": "Provider",
+          "body": "The company that creates and operates a model. The big ones are Anthropic (Claude), OpenAI (GPT/ChatGPT), and Google (Gemini). A provider is to a model what a car brand is to its engines."
+        },
+        "model": {
+          "name": "Model",
+          "body": "The trained program that gives a brain its ability to understand and generate language. Each brain (Claude, OpenAI's, and others) has different model versions."
+        },
+        "claude": {
+          "name": "Claude",
+          "body": "Anthropic's family of models, also used through a harness like Claude Code. Claude (Anthropic) ≈ ChatGPT (OpenAI) ≈ Gemini (Google): rival assistants, each from a different company."
+        },
+        "gpt-chatgpt": {
+          "name": "GPT / ChatGPT",
+          "body": "OpenAI's models (GPT) and its consumer chat (ChatGPT), where you write and get answers. ChatGPT is to OpenAI what Claude is to Anthropic."
+        },
+        "gemini": {
+          "name": "Gemini",
+          "body": "Google's family of models, sometimes used together with Google's own tools (Drive, API)."
+        },
+        "opus-sonnet": {
+          "name": "Opus / Sonnet",
+          "body": "Claude's variants ranked by power and cost: Opus is the most capable and expensive; Sonnet is the balanced one for everyday work. Choosing Opus vs. Sonnet is like choosing a big engine vs. an efficient one depending on what you're doing."
+        },
+        "other-models": {
+          "name": "Other models (DeepSeek, Llama, Grok, Mistral)",
+          "body": "Models from other companies (DeepSeek, Meta with Llama, xAI with Grok, Mistral). They come up as alternatives; some (DeepSeek) are cited as a powerful, cheap option. They aren't the default choice here."
+        },
+        "ai": {
+          "name": "AI (artificial intelligence)",
+          "body": "The technology that lets a program understand language, generate text or images, and respond in a way similar to how a person would."
+        },
+        "claude-code": {
+          "name": "Claude Code",
+          "body": "The terminal tool (a harness) where Claude builds your project from start to finish — sometimes nicknamed \"the AI that builds.\""
+        },
+        "codex": {
+          "name": "Codex",
+          "body": "OpenAI's coding agent. It can act as an auditor — reviewing the plan and code Claude Code generates, like an outside firm giving an independent opinion — and also works as an alternative to Claude Code."
+        },
+        "terminal": {
+          "name": "Terminal",
+          "body": "The text window where you give the computer direct instructions by typing commands, with no buttons or menus. It's where tools like Claude Code live. Also: console, command line."
+        },
+        "github": {
+          "name": "GitHub",
+          "body": "The cloud platform where your code is stored and shared with Git; its CLI is run from the terminal. GitHub stores your code the way a hosting platform publishes your app."
+        },
+        "mcp": {
+          "name": "MCP (the plugs)",
+          "body": "A standard connector that gives the AI access to external tools: your email, your calendar, your database, a platform. Without a plug, the agent can only talk to you; with one, it can read and write in those tools. They're the agent's \"plugs.\" Also: \"the MCPs.\""
+        },
+        "skills": {
+          "name": "Skills (recipes)",
+          "body": "Packaged \"ways of doing things\" the AI can reuse: you teach it to do something once and it repeats it well every time. Some come ready-made and others you create. They're the agent's \"recipes.\""
+        },
+        "harness-tool": {
+          "name": "Harness",
+          "body": "The environment where the agent lives and works: it remembers things, works in loops, and connects to other apps and servers. If the model is the engine, the harness is the whole car around it. Claude Code and Codex are harnesses."
+        },
+        "web-search": {
+          "name": "Web search",
+          "body": "The tool that lets your agent go search for current information on the internet, instead of answering only with what it already knew."
+        },
+        "image-generator": {
+          "name": "Image generator",
+          "body": "An AI tool that creates images from a text description, instead of someone drawing or photographing them."
+        },
+        "bot": {
+          "name": "Bot",
+          "body": "A program that responds automatically, with simple rules or a brain behind it. An agent is usually a bot with more ability to act."
+        },
+        "web": {
+          "name": "Web / web page",
+          "body": "The site that exists on the internet and is entered from a browser. Responsive is that same web adapting to the screen size (phone or computer); a native app, by contrast, is installed on the phone."
+        },
+        "database": {
+          "name": "Database",
+          "body": "The orderly place where a system's information is stored — customers, sales, messages — so it can be queried and updated later."
+        },
+        "api": {
+          "name": "API",
+          "body": "The door through which two programs talk to each other; it's what the plugs use behind the scenes to connect your agent with your tools. An API is like the waiter carrying orders between you and the kitchen."
+        },
+        "repository": {
+          "name": "Repository",
+          "body": "The place where all of a project's code is stored and version-ordered, so you can see changes over time. Also: \"repo.\""
+        },
+        "deploy": {
+          "name": "Deploy (publish)",
+          "body": "Putting your website or app on the internet so anyone with the link can enter, instead of it only existing on your computer."
+        },
+        "domain": {
+          "name": "Domain",
+          "body": "The name people use to find your website on the internet (for example yourapp.com), like your business's name on a storefront."
+        },
+        "hosting": {
+          "name": "Hosting (the ground)",
+          "body": "Where your website lives once published — the \"ground\" it stands on so anyone can visit it."
+        },
+        "server": {
+          "name": "Server",
+          "body": "A computer, usually on all the time, that serves requests from other computers over the internet. It's what makes a website or agent always available."
+        },
+        "cloud": {
+          "name": "Cloud",
+          "body": "Where information and programs live when they aren't stored on your computer, but on servers reachable over the internet."
+        },
+        "url": {
+          "name": "URL",
+          "body": "The full address of a page on the internet, the one you see in the browser's bar."
+        },
+        "link": {
+          "name": "Link",
+          "body": "The address that, when clicked, takes you straight to a specific page, file, or resource on the internet."
+        },
+        "browser": {
+          "name": "Browser",
+          "body": "The program you use to enter web pages, like Chrome or Safari."
+        },
+        "desktop-app": {
+          "name": "Desktop app",
+          "body": "A program that installs and runs directly on your computer, unlike a page you open in the browser."
+        },
+        "folder-directory": {
+          "name": "Folder / directory",
+          "body": "The place inside a computer where related files are grouped, like a physical folder holding papers on the same topic."
+        },
+        "backup": {
+          "name": "Backup",
+          "body": "A safety copy of your information, kept separately, so you can recover it if something is lost or breaks."
+        },
+        "web-form": {
+          "name": "Web form",
+          "body": "The part of a page where you enter data — name, email, a message — to send it to whoever runs that site."
+        },
+        "dashboard-panel": {
+          "name": "Dashboard / panel",
+          "body": "The screen where you see a system's status at a glance — numbers, charts, lists — instead of having to look up each piece of data separately."
+        },
+        "prompt": {
+          "name": "Prompt (the request)",
+          "body": "The message or instruction you give the AI to tell it what you need. The clearer and more complete the request, the better the result."
+        },
+        "context-window": {
+          "name": "Context (window)",
+          "body": "Everything the AI \"has in mind\" at a given moment: your messages, the files it read, the instructions. The context window is its limit: past a certain point, the oldest starts to be lost."
+        },
+        "tokens": {
+          "name": "Usage balance (tokens)",
+          "body": "The unit in which the AI measures text (chunks of words); it's the brain's consumption each time you ask it something. Every request and every answer spend part of that balance."
+        },
+        "memory": {
+          "name": "Memory",
+          "body": "What an agent keeps from one conversation to the next — your preferences, prior data — so you don't have to repeat it each time."
+        },
+        "hallucination": {
+          "name": "Hallucination",
+          "body": "When the AI makes up something that sounds convincing but is false. That's why it gets audited, verified, and double-checked."
+        },
+        "iteration": {
+          "name": "Iteration",
+          "body": "Repeating a piece of work with small adjustments each round, reviewing the result and correcting, until you reach what you want."
+        },
+        "agent": {
+          "name": "Agent",
+          "body": "A program that, besides understanding what you ask, runs steps and uses tools to produce a result, without you doing each action by hand."
+        },
+        "automation-workflow": {
+          "name": "Automation / workflow",
+          "body": "A chain of steps that triggers itself (for example: a lead arrives via a form → the AI classifies it → an email and a message go out). Built with tools made for exactly that."
+        },
+        "interview-technique": {
+          "name": "The interview technique",
+          "body": "Asking your agent to ask you questions before starting a task, when you yourself aren't clear on what to ask for. The agent builds the request with you, instead of you having to arrive with everything figured out."
+        },
+        "chat": {
+          "name": "Chat",
+          "body": "The back-and-forth conversation, in text, between you and your agent or an AI."
+        },
+        "session": {
+          "name": "Session",
+          "body": "The period in which you're connected and working with a tool or agent, from when you enter until you leave."
+        },
+        "streaming": {
+          "name": "Streaming / live",
+          "body": "When an agent's answer or a broadcast appears in real time, bit by bit, instead of waiting for it all to finish at once."
+        },
+        "template": {
+          "name": "Template",
+          "body": "A document or design already built with the structure ready, so you only fill in your own data instead of starting from scratch."
+        },
+        "free-account": {
+          "name": "Free account",
+          "body": "The level of access to a service that requires no payment, usually with lower usage limits than the paid tiers."
+        },
+        "subscription": {
+          "name": "Subscription",
+          "body": "Continuous access to a service while it stays active, in contrast with a one-time purchase."
+        }
+      }
+    },
     "conceptMap": {
       "title": "The concept map",
       "subtitle": "From a department to a live process, step by step.",
@@ -2324,6 +2866,7 @@
         "job_build": "triggers",
         "agent_blueprint": "executes",
         "agent_skill": "equips",
+        "agent_equipment": "holds",
         "skill_action": "grants",
         "connection_action": "backs",
         "build_project": "creates",
@@ -2371,6 +2914,13 @@
         "body": "A Skill tells an Agent how to approach a kind of work and may grant it an approved Connected Action. It does not create a destination or send anything by itself.",
         "example": "For example, a weekly-update Skill can give a manager Agent the approved Action for sending an update.",
         "notThis": "Not an Agent (the fleet member that does the work), and not an Action (the specific external outcome it is allowed to produce)."
+      },
+      "equipment": {
+        "name": "Agent Equipment",
+        "summary": "Which MCP connections, and which specific tools from each, one Agent is granted.",
+        "body": "An MCP connection (Gmail, Dapta, a Composio app, ...) is configured once for the whole workspace in Capabilities → MCP. Equipment is the narrower, per-Agent slice of that connection's tools an Agent actually gets — two Agents can hold the same connection with very different powers.",
+        "example": "For example, a finance Agent might get only Stripe's read tools, while a billing Agent also gets refunds — both equipped from the same Stripe connection.",
+        "notThis": "Not the Connection concept elsewhere in this diagram — that one is Connected Actions' single fixed destination, a different capability. MCP connections and their tools live in Capabilities → MCP, not Integrations."
       },
       "connection": {
         "name": "Connection",
@@ -2447,6 +2997,11 @@
         "name": "Read the map",
         "summary": "Explore the business's automation status, department by department.",
         "duration": "About 2 minutes"
+      },
+      "equip-an-agent": {
+        "name": "Equip an agent",
+        "summary": "Learn how to choose which MCP connections and tools one agent gets.",
+        "duration": "About 1 minute"
       }
     },
     "tour": {
@@ -2695,6 +3250,32 @@
         "handoff": {
           "draft": "Which department has the most manual work left?"
         }
+      },
+      "equip-an-agent": {
+        "name": "Equip an agent",
+        "summary": "Learn how to choose which MCP connections and tools one agent gets.",
+        "duration": "About 1 minute",
+        "steps": {
+          "intro": {
+            "title": "One agent, its own equipment",
+            "body": "Every agent can hold its own subset of tools from each MCP connection — two agents on the same connection can have very different powers. This tour only opens the create form; it never creates an agent."
+          },
+          "open": {
+            "title": "Start from a new agent",
+            "body": "Click New Agent to open the real create form. Nothing is saved until you fill it in and submit it yourself."
+          },
+          "picker": {
+            "title": "Choose connections and tools here",
+            "body": "Check a connection to grant it, then narrow it to specific tools if you don't want to give the whole thing. Every connection here is real, configured in Capabilities → MCP."
+          },
+          "handoff": {
+            "title": "Or ask for help deciding",
+            "body": "The agent can help you think through which tools a new agent actually needs. You still review and save the equipment yourself."
+          }
+        },
+        "handoff": {
+          "draft": "Help me decide which MCP tools a new agent should get."
+        }
       }
     }
   },
@@ -2765,6 +3346,110 @@
       "title": "Check your email",
       "body": "We've sent you a confirmation link. Please check your email to complete your registration.",
       "backToLogin": "Back to login"
+    }
+  },
+  "missionControl": {
+    "title": "Mission Control",
+    "greeting": "Hi{name}",
+    "subtitle": "Everything on your plate today, in one screen.",
+    "fixtureNotice": "A fixed fictional workday — 2026-08-11, not today's real date.",
+    "demoOff": {
+      "title": "Today's real work",
+      "body": "Mission Control shows what's really on your plate. Right now, that's your in-progress board tasks below."
+    },
+    "sections": {
+      "priorities": "Top priorities",
+      "needsResponse": "Needs a response",
+      "schedule": "Today's schedule",
+      "waitingOn": "Waiting on",
+      "deadlines": "Deadlines"
+    },
+    "empty": {
+      "priorities": "Nothing urgent right now.",
+      "needsResponse": "You're caught up — nothing needs a reply.",
+      "schedule": "Nothing on the calendar today.",
+      "waitingOn": "Nothing blocked on someone else.",
+      "deadlines": "No open deadlines.",
+      "filtered": "Nothing matches this filter."
+    },
+    "waitingOnPerson": "Waiting on {person}",
+    "board": {
+      "title": "Task board",
+      "status": {
+        "urgent": "Urgent",
+        "todo": "To do",
+        "blocked": "Blocked",
+        "backlog": "Backlog",
+        "done": "Done"
+      }
+    },
+    "filters": {
+      "label": "Filter by source",
+      "all": "All",
+      "slack": "Slack",
+      "gmail": "Gmail",
+      "calendar": "Calendar",
+      "manual": "Manual"
+    },
+    "detail": {
+      "status": "Status",
+      "person": "Person",
+      "source": "Source",
+      "due": "Due",
+      "waitingOn": "Waiting on",
+      "openLink": "Open source"
+    },
+    "new": {
+      "button": "New task",
+      "title": "New task",
+      "titleLabel": "Title",
+      "descriptionLabel": "Description",
+      "dueLabel": "Due",
+      "submit": "Create task",
+      "cancel": "Cancel"
+    },
+    "refresh": {
+      "button": "Refresh",
+      "added": "{count, plural, one {Added # task} other {Added # tasks}} from the fixtures.",
+      "noneAdded": "Already up to date — nothing to add."
+    },
+    "reset": {
+      "button": "Reset",
+      "confirmTitle": "Reset to fixtures?",
+      "confirmBody": "{count, plural, =0 {This restores every fixture task's original status. You have no tasks of your own to lose.} one {This removes # task you created and restores every fixture task's original status.} other {This removes # tasks you created and restores every fixture task's original status.}}",
+      "confirm": "Reset",
+      "cancel": "Cancel",
+      "done": "Reset to the original fictional data."
+    },
+    "boardTasks": {
+      "title": "In progress on the board",
+      "subtitle": "Real tasks, grouped by project.",
+      "noProject": "No project",
+      "empty": "Nothing in progress on the board right now."
+    },
+    "momentum": {
+      "title": "Today's momentum",
+      "urgentHandled": "Urgent handled",
+      "repliesSent": "Replies sent",
+      "meetingsDone": "Meetings done",
+      "noData": "No data yet"
+    },
+    "layout": {
+      "reset": "Reset layout",
+      "controlsLabel": "Rearrange this tile",
+      "moveUp": "Move tile up",
+      "moveDown": "Move tile down",
+      "moveLeft": "Move tile left",
+      "moveRight": "Move tile right",
+      "grow": "Make tile bigger",
+      "shrink": "Make tile smaller"
+    },
+    "send": {
+      "button": "Send to board",
+      "statusNotCarried": "Urgent and Blocked aren't board statuses — this arrives as To do.",
+      "viewOnBoard": "View on board",
+      "failedRole": "Your role can't create board tasks.",
+      "failedUnknown": "Couldn't send this task — try again."
     }
   }
 }

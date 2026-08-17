@@ -6,6 +6,7 @@ import type { DeckOverview } from '@/features/deck/types'
 import { useCatalog } from '../data/CatalogProvider'
 import { unevidencedLiveJobs } from '../lib/progress'
 import { useAutonomyState } from '../hooks/useAutonomyState'
+import { isMcpToolEvidenceNotObserved, isMcpToolLinkDrifted } from '../lib/mcp-evidence-drift'
 
 function ProgressBar({ value, total, className = '' }: { value: number; total: number; className?: string }) {
   const pct = total > 0 ? Math.round((100 * value) / total) : 0
@@ -48,6 +49,10 @@ export function CoverageView() {
   const unevidenced = unevidencedLiveJobs(allJobs, stateByJobId)
   const liveTotal = progress.live.evidenced + progress.live.selfReported
 
+  // A 'tool' link is overloaded between a Connected Action id (short slug)
+  // and a remote MCP qualified tool name (mcp__<server>__<tool>,
+  // dapta-mcp-integration PRP 06 — reuses the existing kind, no new one).
+  // The mcp__ prefix is what distinguishes which drift check applies.
   const drifted = overview?.inventory ? Array.from(stateByJobId.values()).filter(state => {
     if (state.status !== 'live' || !state.linkedRef) return false
     if (state.linkedKind === 'skill') {
@@ -59,10 +64,25 @@ export function CoverageView() {
       return c && c.lastStatus === 'error'
     }
     if (state.linkedKind === 'tool') {
+      if (state.linkedRef.startsWith('mcp__')) {
+        return isMcpToolLinkDrifted(overview.inventory!.mcpConnections, state.linkedRef)
+      }
       const action = overview.inventory!.customActions?.find(x => x.id === state.linkedRef)
       return action !== undefined && !action.isActive
     }
     return false
+  }).map(s => {
+    const job = allJobs.find(j => j.id === s.jobId)
+    return job ? { job, state: s } : null
+  }).filter((x): x is { job: typeof allJobs[0], state: typeof stateByJobId extends Map<string, infer T> ? T : never } => x !== null) : []
+
+  // "A Dapta tool with zero invocations may still be valid configured
+  // evidence, but the UI labels it 'not observed yet' rather than claiming
+  // runtime proof" (PRP 06) — deliberately NOT folded into `drifted` above:
+  // the tool/connection is still genuinely there, just never called yet.
+  const notObservedMcp = overview?.inventory ? Array.from(stateByJobId.values()).filter(state => {
+    if (state.status !== 'live' || !state.linkedRef || state.linkedKind !== 'tool' || !state.linkedRef.startsWith('mcp__')) return false
+    return isMcpToolEvidenceNotObserved(overview.inventory!.mcpConnections, state.linkedRef)
   }).map(s => {
     const job = allJobs.find(j => j.id === s.jobId)
     return job ? { job, state: s } : null
@@ -157,6 +177,23 @@ export function CoverageView() {
           <p className="text-xs text-muted/70 mb-3">{t('driftedHint')}</p>
           <ul className="space-y-1.5">
             {drifted.map(({ job }) => (
+              <li key={job.id} className="text-sm text-foreground/85 flex items-center justify-between">
+                <span>{job.name}</span>
+                <span className="text-[11px] text-muted/60">{job.department}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {notObservedMcp.length > 0 && (
+        <section className="solid-card p-5">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted/70 mb-2">
+            {t('notObservedTitle', { count: notObservedMcp.length })}
+          </h3>
+          <p className="text-xs text-muted/70 mb-3">{t('notObservedHint')}</p>
+          <ul className="space-y-1.5">
+            {notObservedMcp.map(({ job }) => (
               <li key={job.id} className="text-sm text-foreground/85 flex items-center justify-between">
                 <span>{job.name}</span>
                 <span className="text-[11px] text-muted/60">{job.department}</span>

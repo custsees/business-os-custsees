@@ -40,10 +40,10 @@ export interface Skill {
   promptFragment: string
   tools: string[]
   /**
-   * composio_connections slugs este skill contribuye al agente que lo
-   * equipa (mcp-app-connections epic decisión 8 — "equipar un skill, obtener
-   * sus conexiones", igual que `tools` ya funciona). Solo skills de archivo
-   * (`skill.json`'s `mcpServers`) pueden declarar esto hoy: `daemon_skills`
+   * mcp_connections slugs (cualquier provider) este skill contribuye al
+   * agente que lo equipa (mcp-app-connections epic decisión 8 — "equipar un
+   * skill, obtener sus conexiones", igual que `tools` ya funciona). Solo
+   * skills de archivo (`skill.json`'s `mcpServers`) pueden declarar esto hoy: `daemon_skills`
    * (skills custom vía base de datos) todavía no tiene una columna
    * equivalente, así que remoteSkillSchema no la expone y esto siempre es
    * `[]` para un skill remoto — un límite de alcance real y documentado, no

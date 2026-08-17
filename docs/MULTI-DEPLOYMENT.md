@@ -28,22 +28,34 @@ The key encrypts that installation's fixed Connection destinations, while the
 daemon cache remains public-metadata-only. Losing it requires each Connection
 to be entered again, so treat backup/restore as part of installation handoff.
 
-### App Connections (Composio) isolation
+### App Connections (MCP providers) isolation
 
-Same custody rules, one more key: `COMPOSIO_API_KEY`, per-installation,
-never shared between customers, never committed. It powers Capabilities →
-MCP's app catalog (Gmail, Slack, Notion, and the rest of the curated
-shortlist — `PRPs/epics/mcp-app-connections/`). Unlike
-`CUSTOM_ACTIONS_ENCRYPTION_KEY`, this key is a real credential against a
-third-party vendor, not just an encryption key for data this app already
-owns — treat it accordingly in whatever secrets manager the deployment
-uses. An absent key disables that tab's catalog outright (an honest empty
-state, never a fake list of connectable apps); losing it after connections
-exist breaks the fleet's access to those apps until a new key is issued and
-each connection is re-authorized. The daemon holds **no Composio credential
-of its own** — only the app talks to Composio, and the daemon receives
-already-resolved, encrypted-at-rest session endpoints over the existing
-bearer-token app↔daemon channel.
+Same custody rules, one more key per provider — though not always in the
+same *place*. `COMPOSIO_API_KEY` (env var, per-installation, never shared
+between customers, never committed) powers Capabilities → MCP's app catalog
+(Gmail, Slack, Notion, and the rest of the curated shortlist —
+`PRPs/epics/mcp-app-connections/`). **Dapta's workspace key is different**
+(`PRPs/completed/epics/dapta-mcp-integration/` PRP 02): there is no `DAPTA_API_KEY`
+env var at all — the owner pastes it once through the Dapta card's own
+in-app modal, and it is validated against the real workspace, encrypted with
+`CUSTOM_ACTIONS_ENCRYPTION_KEY` (the same envelope Connected Actions and
+Composio sessions use), and stored as one row in `mcp_connections`. That
+means Dapta's key rides the *database* backup/restore story, not the env-var
+one — losing `CUSTOM_ACTIONS_ENCRYPTION_KEY` breaks it exactly like it
+breaks every other encrypted connection, but there is no separate secrets-
+manager entry to provision for it the way `COMPOSIO_API_KEY` needs one.
+Either way, a provider key (env var or in-app) is a real credential against
+a third-party vendor, not just an encryption key for data this app already
+owns — treat it accordingly. An absent/never-entered key disables that
+provider's card outright (an honest empty state, never a fake list of
+connectable apps) without affecting any other provider's card; losing
+access to a provider (revoked API key, revoked workspace key) breaks the
+fleet's access to those apps until a new one is issued and re-entered. The
+daemon holds **no provider credential of its own for any provider** — only
+the app talks to Composio/Dapta/etc, and the daemon receives already-
+resolved, encrypted-at-rest connection endpoints
+over the existing bearer-token app↔daemon channel
+(`GET /api/openclaw/mcp-connections`).
 
 **Agent fleet (PRP 13): now Supabase, not a file.** The primary way to declare
 a fleet is Capabilities → Agents → "+ Nuevo agente" in the running app, or any

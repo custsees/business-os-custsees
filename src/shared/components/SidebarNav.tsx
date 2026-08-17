@@ -19,6 +19,9 @@ import {
   Settings2,
   Workflow,
   LifeBuoy,
+  ChevronRight,
+  Compass,
+  type LucideIcon,
 } from 'lucide-react'
 import { canAccessRoute } from '@/lib/permissions'
 import { useModules } from '@/shared/hooks/useModules'
@@ -30,40 +33,58 @@ import { NotificationBell } from '@/features/notifications/components/Notificati
 import { signout } from '@/actions/auth'
 import type { Profile } from '@/types/database'
 
-const NAV_LINKS = [
-  // Nucleo del producto: el chat con tu agente primero (AI-first), luego las
-  // superficies-espejo (board, canvas). Calendario, Capabilities y Ajustes
-  // viven en el bloque inferior (PRP 25) — no son superficies de trabajo
-  // diario, son "a donde vas a configurar/consultar algo puntual". Ops se
-  // pliega dentro de /deck en el mismo PRP, así que ya no tiene entrada aquí.
-  // labelKey resolves against the 'nav' message namespace (see src/messages/*.json).
-  // `module` (optional) gates the entry on installation_modules — a surface
-  // this installation doesn't run is hidden entirely (PRP 01). Entries with no
-  // `module` are always present.
+interface NavLink {
+  href: string
+  labelKey: string
+  icon: LucideIcon
+  module?: ModuleId
+}
+
+// Nav regroup: the old flat list (split only by frequency, top vs. bottom)
+// never told a new person which surfaces run the AI vs. which run the
+// business. Chat stays pinned above every group on its own — it's the
+// AI-first daily entry point (AGENTS.md: "the agent is the operator"), not
+// just another Command item. Mission Control (mission-control epic, PRP 02)
+// joins it here for the same reason: it's a "start your day here" surface,
+// not something you navigate down to.
+// labelKey resolves against the 'nav' message namespace (see src/messages/*.json).
+const PINNED_LINKS: readonly NavLink[] = [
   { href: '/chat', labelKey: 'chat', icon: Bot },
-  { href: '/deck', labelKey: 'deck', icon: Radar },
+  { href: '/mission-control', labelKey: 'missionControl', icon: Compass },
+]
+
+// Command: directing the AI workforce — what's automated, who's equipped to
+// automate it, what it knows.
+const COMMAND_LINKS: readonly NavLink[] = [
+  { href: '/autonomia', labelKey: 'autonomy', icon: Workflow, module: 'autonomy' },
+  { href: '/capabilities', labelKey: 'capabilities', icon: Settings2 },
+  { href: '/segundo-cerebro', labelKey: 'brain', icon: Brain },
+]
+
+// Measure: the observatory. A group of one doesn't need a disclosure
+// triangle, so Deck renders as a plain labeled row, not an accordion.
+const MEASURE_LINK: NavLink = { href: '/deck', labelKey: 'deck', icon: Radar }
+
+// Operate: the business itself, mirrored — daily-use surfaces the AI acts
+// on for you.
+const OPERATE_LINKS: readonly NavLink[] = [
   { href: '/board', labelKey: 'board', icon: LayoutGrid },
   { href: '/draw3', labelKey: 'canvas', icon: Sparkles },
-  { href: '/segundo-cerebro', labelKey: 'brain', icon: Brain },
   { href: '/finanzas', labelKey: 'finances', icon: Wallet, module: 'finances' },
-  // Autonomy-map epic (PRP 01): off by default (installation_modules), so
-  // this entry is invisible on every installation until an owner opts in.
-  { href: '/autonomia', labelKey: 'autonomy', icon: Workflow, module: 'autonomy' },
-] as const satisfies readonly { href: string; labelKey: string; icon: unknown; module?: ModuleId }[]
+]
 
 /**
  * Bloque inferior fijo (PRP 25): configuración/consulta puntual, no trabajo
- * diario. `canAccessRoute` sigue aplicando por fila — un `member` ve solo
- * Calendario y Ajustes, sin un hueco donde iría Capabilities. `module`
- * (guided-tour epic PRP 01) hides an entry when its module is off, same
- * filter NAV_LINKS already applies — this block had no such key before.
+ * diario. Capabilities se movió a Command (nav regroup) — este bloque ya no
+ * lo necesita. `canAccessRoute` sigue aplicando por fila — un `member` ve
+ * solo Calendario y Ajustes. `module` (guided-tour epic PRP 01) hides an
+ * entry when its module is off.
  */
-const BOTTOM_LINKS = [
+const BOTTOM_LINKS: readonly NavLink[] = [
   { href: '/guide', labelKey: 'guide', icon: LifeBuoy, module: 'guide' },
-  { href: '/capabilities', labelKey: 'capabilities', icon: Settings2 },
   { href: '/calendar', labelKey: 'calendar', icon: CalendarDays },
   { href: '/settings', labelKey: 'settings', icon: Settings },
-] as const satisfies readonly { href: string; labelKey: string; icon: unknown; module?: ModuleId }[]
+]
 
 interface SidebarNavProps {
   members?: Profile[]
@@ -88,6 +109,34 @@ export function SidebarNav({ collapsed = false }: SidebarNavProps) {
   const handleNavigate = useCallback(() => {
     if (isMobile) closeLeftSidebar()
   }, [isMobile, closeLeftSidebar])
+
+  const isVisible = useCallback(
+    (link: NavLink) => canAccessRoute(link.href, role) && (!link.module || isModuleEnabled(link.module)),
+    [role, isModuleEnabled]
+  )
+
+  const renderLink = (link: NavLink) => {
+    const rawHref = link.href
+    const href = rawHref === '/draw3' && lastPageId ? `${rawHref}/${lastPageId}` : rawHref
+    const isActive = pathname === rawHref || pathname.startsWith(`${rawHref}/`)
+    const label = t(link.labelKey)
+    const className = `${collapsed ? 'nav-item h-10 w-10 justify-center p-0' : 'nav-item text-sm md:text-xs'} ${isActive ? 'nav-item-active' : ''}`
+    const Icon = link.icon
+
+    return (
+      <Link key={rawHref} href={href} onClick={handleNavigate} className={className} title={label} aria-label={label}>
+        <Icon className="size-6 md:size-[15px]" />
+        {!collapsed && label}
+      </Link>
+    )
+  }
+
+  const pinnedLinks = PINNED_LINKS.filter(isVisible)
+  const commandLinks = COMMAND_LINKS.filter(isVisible)
+  const measureVisible = isVisible(MEASURE_LINK)
+  const operateLinks = OPERATE_LINKS.filter(isVisible)
+  const bottomLinks = BOTTOM_LINKS.filter(isVisible)
+  const hasGroupedContent = commandLinks.length > 0 || measureVisible || operateLinks.length > 0
 
   return (
     <div className={`flex h-full min-h-0 flex-col overflow-hidden ${collapsed ? 'items-center' : ''}`}>
@@ -124,68 +173,67 @@ export function SidebarNav({ collapsed = false }: SidebarNavProps) {
 
       <div className={collapsed ? 'mx-3 w-10 border-t border-border-subtle' : 'mx-3 border-t border-border-subtle'} />
 
-      {/* Navigation Links (grouped by section) */}
-      <div className={collapsed ? 'flex w-full flex-col items-center gap-1 px-2 pt-2 pb-2' : 'px-3 pt-2 pb-2 space-y-2'}>
-        {NAV_LINKS
-          .filter(({ href }) => canAccessRoute(href, role))
-          .filter((link) => !('module' in link) || isModuleEnabled(link.module))
-          .map(({ href: rawHref, labelKey, icon: Icon }) => {
-          const href =
-            rawHref === '/draw3' && lastPageId ? `${rawHref}/${lastPageId}` : rawHref
-          const isActive = pathname === rawHref || pathname.startsWith(`${rawHref}/`)
-          const label = t(labelKey)
-          const className = `${collapsed ? 'nav-item h-10 w-10 justify-center p-0' : 'nav-item text-sm md:text-xs'} ${isActive ? 'nav-item-active' : ''}`
+      {/* Navigation: Chat + Mission Control pinned above three labeled
+          clusters — Command (direct the AI), Measure (watch it), Operate
+          (the business itself). */}
+      <div className={collapsed ? 'flex w-full flex-col items-center gap-1 px-2 pt-2 pb-2' : 'px-3 pt-2 pb-2 space-y-1'}>
+        {pinnedLinks.map(renderLink)}
 
-          return (
-            <Link
-              key={rawHref}
-              href={href}
-              onClick={handleNavigate}
-              className={className}
-              title={label}
-              aria-label={label}
-            >
-              <Icon className="size-6 md:size-[15px]" />
-              {!collapsed && label}
-            </Link>
-          )
-        })}
+        {hasGroupedContent && (
+          <div className={collapsed ? 'my-1 w-8 border-t border-border-subtle' : 'mx-1 my-1.5 border-t border-border-subtle'} />
+        )}
+
+        {collapsed ? (
+          <>
+            {commandLinks.map(renderLink)}
+            {measureVisible && renderLink(MEASURE_LINK)}
+            {operateLinks.map(renderLink)}
+          </>
+        ) : (
+          <>
+            {commandLinks.length > 0 && (
+              <details open className="group">
+                <summary className="flex cursor-pointer select-none items-center gap-1.5 rounded-md px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted [&::-webkit-details-marker]:hidden [&::marker]:hidden">
+                  {t('groupCommand')}
+                  <ChevronRight className="ml-auto size-3 shrink-0 transition-transform group-open:rotate-90" />
+                </summary>
+                <div className="flex flex-col gap-0.5 pb-1 pt-0.5">{commandLinks.map(renderLink)}</div>
+              </details>
+            )}
+
+            {measureVisible && (
+              <div>
+                <div className="px-2.5 pt-1 pb-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">
+                  {t('groupMeasure')}
+                </div>
+                {renderLink(MEASURE_LINK)}
+              </div>
+            )}
+
+            {operateLinks.length > 0 && (
+              <details open className="group">
+                <summary className="flex cursor-pointer select-none items-center gap-1.5 rounded-md px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted [&::-webkit-details-marker]:hidden [&::marker]:hidden">
+                  {t('groupOperate')}
+                  <ChevronRight className="ml-auto size-3 shrink-0 transition-transform group-open:rotate-90" />
+                </summary>
+                <div className="flex flex-col gap-0.5 pb-1 pt-0.5">{operateLinks.map(renderLink)}</div>
+              </details>
+            )}
+          </>
+        )}
       </div>
 
       </div>{/* end scrollable content */}
 
-      {/* Bottom section — Capabilities/Calendar/Settings (PRP 25), Notifications, Sign Out */}
+      {/* Bottom section — Guide/Calendar/Settings (PRP 25 + nav regroup), Notifications, Sign Out */}
       <div
         className={`${collapsed ? 'flex w-full shrink-0 flex-col items-center gap-2 overflow-y-auto overscroll-contain px-2' : 'shrink-0 overflow-y-auto overscroll-contain px-3'} max-h-[min(46vh,22rem)] border-t border-border-subtle bg-surface/95`}
         style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
       >
         {/* Configuración/consulta puntual, no trabajo diario — de ahí que vivan
-            aparte de NAV_LINKS. Mismas filas etiquetadas que arriba, no iconos
-            sueltos: Capabilities y Calendario ganaron el mismo tratamiento que
-            Ajustes ya tenía antes de este PRP. */}
+            aparte de la navegación agrupada de arriba. */}
         <div className={collapsed ? 'flex w-full flex-col items-center gap-1 py-1' : 'py-1.5 space-y-1'}>
-          {BOTTOM_LINKS
-            .filter(({ href }) => canAccessRoute(href, role))
-            .filter((link) => !('module' in link) || isModuleEnabled(link.module))
-            .map(({ href, labelKey, icon: Icon }) => {
-              const isActive = pathname === href || pathname.startsWith(`${href}/`)
-              const label = t(labelKey)
-              const className = `${collapsed ? 'nav-item h-10 w-10 justify-center p-0' : 'nav-item text-sm md:text-xs'} ${isActive ? 'nav-item-active' : ''}`
-
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  onClick={handleNavigate}
-                  className={className}
-                  title={label}
-                  aria-label={label}
-                >
-                  <Icon className="size-6 md:size-[15px]" />
-                  {!collapsed && label}
-                </Link>
-              )
-            })}
+          {bottomLinks.map(renderLink)}
         </div>
 
         {/* Fila de iconos (2 jul 2026): notificaciones + sign out. Settings

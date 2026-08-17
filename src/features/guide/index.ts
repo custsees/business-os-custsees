@@ -1,3 +1,3 @@
-export { GuidePage } from './components/GuidePage'
+export { GuideShell } from './components/GuideShell'
 
 export type * from './types'

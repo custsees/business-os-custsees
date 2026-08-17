@@ -14,6 +14,7 @@ import {
   XCircle,
   Save,
   Palette,
+  SwatchBook,
   Camera,
   Mail,
   Shield,
@@ -23,12 +24,16 @@ import {
   Keyboard,
   Languages,
   LayoutGrid,
+  FlaskConical,
 } from 'lucide-react'
 import type { Label } from '@/types/database'
 import { ModulesSection } from '@/features/modules-admin/components/ModulesSection'
 import { GuideSettingsSection } from '@/features/guide/components/GuideSettingsSection'
 import { useToast } from '@/shared/components/toast'
 import { ThemeToggle } from '@/shared/components/ThemeToggle'
+import { PaletteToggle } from '@/shared/components/PaletteToggle'
+import { MissionControlSkinToggle } from '@/shared/components/MissionControlSkinToggle'
+import { DemoModeToggle } from '@/shared/components/DemoModeToggle'
 import { LanguageSwitcher } from '@/shared/components/LanguageSwitcher'
 import { CANVAS_SHORTCUTS, shortcutsByCategory } from '@/features/draw3/shortcuts/registry'
 
@@ -64,7 +69,7 @@ function SettingsContent() {
   const t = useTranslations('settings')
   const tCommon = useTranslations('common')
   const locale = useLocale() as Locale
-  const { isOwner, profile } = useAuth()
+  const { isOwner, profile, refreshProfile } = useAuth()
   const toast = useToast()
   const searchParams = useSearchParams()
   const viewParam = searchParams.get('view') as SettingsTab | null
@@ -109,6 +114,9 @@ function SettingsContent() {
     } else {
       toast.success(t('profile.avatarUpdated'))
       if (result.avatar_url) setAvatarPreview(result.avatar_url)
+      // avatarPreview sólo arregla ESTE recuadro; el resto de la app lee
+      // useAuth().profile, que sigue cacheado hasta que lo releamos.
+      await refreshProfile()
     }
   }
 
@@ -123,6 +131,11 @@ function SettingsContent() {
       setProfileMsg({ type: 'error', text: result.error })
     } else {
       toast.success(t('profile.nameUpdated'))
+      // Sin esto el saludo de Mission Control ("Hola" a secas), las
+      // iniciales del header y el saludo del chat se quedan con el nombre
+      // viejo hasta una recarga completa — ver `refreshProfile` en
+      // `auth-context.tsx`.
+      await refreshProfile()
     }
   }
   const [editingLabel, setEditingLabel] = useState<string | null>(null)
@@ -245,6 +258,46 @@ function SettingsContent() {
           <div className="w-36">
             <ThemeToggle />
           </div>
+        </div>
+      </section>
+
+      <section className="solid-card overflow-hidden p-5">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <SwatchBook size={16} className="text-muted" />
+              <h2 className="text-sm font-semibold text-foreground/85">{t('palette.title')}</h2>
+            </div>
+            <p className="text-xs text-muted/80 mt-1">{t('palette.subtitle')}</p>
+          </div>
+          <PaletteToggle />
+        </div>
+      </section>
+
+      <section className="solid-card overflow-hidden p-5">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <LayoutGrid size={16} className="text-muted" />
+              <h2 className="text-sm font-semibold text-foreground/85">{t('missionControlSkin.title')}</h2>
+            </div>
+            <p className="text-xs text-muted/80 mt-1">{t('missionControlSkin.subtitle')}</p>
+          </div>
+          <MissionControlSkinToggle />
+        </div>
+      </section>
+
+      <section className="solid-card overflow-hidden p-5">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <FlaskConical size={16} className="text-muted" />
+              <h2 className="text-sm font-semibold text-foreground/85">{t('demoMode.title')}</h2>
+            </div>
+            <p className="text-xs text-muted/80 mt-1">{t('demoMode.subtitle')}</p>
+            <p className="text-[11px] text-muted/60 mt-1">{t('demoMode.agentNotice')}</p>
+          </div>
+          <DemoModeToggle />
         </div>
       </section>
 

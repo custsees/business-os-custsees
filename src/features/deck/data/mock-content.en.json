@@ -1,0 +1,59 @@
+{
+  "agentPersonas": {
+    "operator": "You are Operator, part of this installation's fleet. You work with focus, report clearly, and never invent data. (Demo persona.)",
+    "finance-analyst": "You are Finance Analyst, part of this installation's fleet. You work with focus, report clearly, and never invent data. (Demo persona.)",
+    "events-scout": "You are Events Scout, part of this installation's fleet. You work with focus, report clearly, and never invent data. (Demo persona.)",
+    "content-writer": "You are Content Writer, part of this installation's fleet. You work with focus, report clearly, and never invent data. (Demo persona.)",
+    "ops-sentinel": "You are Ops Sentinel, part of this installation's fleet. You work with focus, report clearly, and never invent data. (Demo persona.)"
+  },
+  "skills": {
+    "finance-analyst": { "description": "Financial analysis: burn, runway, movement categorization.", "category": "finance" },
+    "local-events-scout": { "description": "Daily scan of nearby family events.", "category": "family" },
+    "deal-hunter": { "description": "Deal hunting and price tracking.", "category": "growth" },
+    "social-poster": { "description": "Post drafts and editorial calendar.", "category": "growth" },
+    "weekly-review": { "description": "Weekly review: board, finances, and calendar in one summary.", "category": "ops" },
+    "inbox-triage": { "description": "Triage of pending items onto the board.", "category": "ops" }
+  },
+  "skillPromptTemplate": "# {name}\n\n{description}\n\n- When to use it: when the conversation touches {category}.\n- How: use the granted tools and report in the human's language.\n\n(Demo guide.)",
+  "crons": {
+    "daily-briefing": { "label": "Daily briefing" },
+    "local-events-daily": { "label": "Local events" },
+    "finance-weekly": { "label": "Weekly financial close" },
+    "content-calendar": { "label": "Editorial calendar" },
+    "weekly-review": { "label": "Weekly review" },
+    "mirror-refresh": { "label": "Mirror refresh" }
+  },
+  "cronPromptTemplate": "Run \"{label}\" following the documented flow: review the sources, assemble the summary, and deliver it via Telegram. Don't invent data.",
+  "cronResultError": "Error: the draft exceeds the platform's limit; manual review required.\n\nDetail: Thursday's scheduled post exceeds the allowed 3000 characters. Suggestion: split it into a 2-part thread.",
+  "cronResultOkTemplate": "Completed with no issues — summary delivered to Telegram.\n\n1. Source review: OK\n2. New items: {count}\n3. Notifications sent: 1\n\n(Demo result.)",
+  "sessionPrompts": [
+    "Prepare Monday's briefing with a focus on finances",
+    "How are we closing the month? Give me burn and runway",
+    "Add the festival events to the calendar",
+    "Create a project for the remodel and its tasks",
+    "Summarize this week's conversations",
+    "Publish Thursday's post and schedule the next one",
+    "What do I have overdue?",
+    "Organize the board: close what's done"
+  ],
+  "map": {
+    "projects": [
+      { "id": "p1", "name": "Home remodel" },
+      { "id": "p2", "name": "Store launch" },
+      { "id": "p3", "name": "Q3 finances" },
+      { "id": "p4", "name": "Family summer" }
+    ],
+    "taskTitles": [
+      "Quote materials",
+      "Call supplier",
+      "Prepare photos",
+      "Review budget",
+      "Schedule visit",
+      "Post listing",
+      "Pay utilities",
+      "Weekend plan",
+      "Buy tickets",
+      "Document agreement"
+    ]
+  }
+}

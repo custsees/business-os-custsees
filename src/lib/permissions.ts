@@ -41,6 +41,11 @@ const ROUTE_PERMISSIONS: Record<string, UserRole[]> = {
   // contains no installation data — only authored explanation. Individual
   // tour STEPS are role-gated separately (PRP 03's `requiresRole`).
   '/guide': ['owner', 'admin', 'member'],
+  // Mission Control (mission-control epic, PRP 02): reads real board tasks
+  // via /api/tasks in PRP 04, which is itself owner/admin-only — matching
+  // that gate here means a member never sees a half-broken page. Same
+  // posture as /deck and /capabilities.
+  '/mission-control': ['owner', 'admin'],
 }
 
 export function canAccessRoute(pathname: string, role: UserRole): boolean {

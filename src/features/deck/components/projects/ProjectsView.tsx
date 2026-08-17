@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { useTranslations } from 'next-intl'
+import { useTranslations, useLocale } from 'next-intl'
 import { FolderKanban, ExternalLink, CheckCircle2 } from 'lucide-react'
 import type { MapProject, MapTask } from '../../lib/graph-model'
 import { buildMockMapData } from '../../lib/mock'
 import { EmptyCatalog } from '../library/EmptyCatalog'
+import type { Locale } from '@/i18n/config'
 
 interface BoardData {
   projects: MapProject[]
@@ -50,12 +51,13 @@ function ProjectCard({ project, tasks, delay }: { project: MapProject; tasks: Ma
 
 export function ProjectsView({ demo }: { demo: boolean }) {
   const t = useTranslations('deck.projects')
+  const locale = useLocale() as Locale
   const [board, setBoard] = useState<BoardData | null>(null)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     if (demo) {
-      setBoard(buildMockMapData())
+      setBoard(buildMockMapData(locale))
       return
     }
     let cancelled = false
@@ -70,7 +72,7 @@ export function ProjectsView({ demo }: { demo: boolean }) {
     return () => {
       cancelled = true
     }
-  }, [demo])
+  }, [demo, locale])
 
   if (failed) return <EmptyCatalog message={t('loadFailed')} />
   if (board === null) {

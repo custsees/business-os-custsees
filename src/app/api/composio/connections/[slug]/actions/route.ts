@@ -8,7 +8,8 @@ import { listToolkitTools, ToolkitNotCuratedError } from '@/lib/composio/catalog
 import { isMutating } from '@/lib/composio/mutating'
 import { encryptConnectionSecret } from '@/lib/custom-actions/crypto'
 import { createConnectionSession, updateConnectionSession } from '@/lib/composio/sessions'
-import { activateConnection, getConnectionForActivation, getInstallationUserId, getSafeConnection } from '@/lib/composio/connections'
+import { activateConnection, getComposioInstallationUserId, getConnectionForActivation, getSafeConnection } from '@/lib/mcp-connections/repository'
+import type { ToolPolicy } from '@/lib/mcp-connections/types'
 
 export const runtime = 'nodejs'
 
@@ -82,11 +83,15 @@ export async function PUT(request: NextRequest, { params }: Params) {
 
     // 2. Recompute isMutating server-side — this classification decides
     // PRP 05's confirmation gate, so it is never taken from the client.
-    const isMutatingMap: Record<string, boolean> = {}
+    // Translated into the generic six-state vocabulary (dapta-mcp-integration
+    // PRP 01, decision 9) losslessly: Composio's actions are always either
+    // reads or direct writes, so false -> safe_read / true -> direct_effect
+    // carries exactly the same information the boolean did.
+    const toolPolicyMap: Record<string, ToolPolicy> = {}
     let anyMutating = false
     for (const tool of allowedTools) {
       const mutating = isMutating(tool)
-      isMutatingMap[tool] = mutating
+      toolPolicyMap[tool] = mutating ? 'direct_effect' : 'safe_read'
       if (mutating) anyMutating = true
     }
     if (anyMutating && !mutatingAcknowledged) {
@@ -96,7 +101,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
     // 3-4. First activation mints a session; every later save updates the
     // same one in place (session.mcp.url/.headers stay valid across an
     // update — see src/lib/composio/sessions.ts's own ground-truth note).
-    const installationUserId = await getInstallationUserId(supabase)
+    const installationUserId = await getComposioInstallationUserId(supabase)
     const minted = connection.sessionId
       ? await updateConnectionSession({ sessionId: connection.sessionId, toolkitSlug: slug, allowedTools })
       : await createConnectionSession({
@@ -118,7 +123,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
       slug,
       definitionVersion,
       allowedTools,
-      isMutatingMap,
+      toolPolicyMap,
       sessionId: minted.sessionId,
       mcpUrlEnvelope,
       mcpHeadersEnvelope,

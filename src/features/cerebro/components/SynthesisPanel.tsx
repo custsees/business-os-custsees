@@ -35,6 +35,11 @@ interface SynthesisPanelProps {
   onRemoveFromSlice: (id: string) => void
   onClearSlice: () => void
   onClose: () => void
+  /** Demo mode (demo-mode epic, PRP 07): a real turn against the daemon is
+   * wasted effort synthesizing invented notes, and the result would read
+   * as a genuine insight about the business — so this disables the
+   * generate action rather than faking a streamed response. */
+  demo?: boolean
 }
 
 const HISTORY_KEY = 'cerebro-artifacts-v1' // gitleaks:allow (localStorage key, no secreto)
@@ -45,6 +50,7 @@ export function SynthesisPanel({
   onRemoveFromSlice,
   onClearSlice,
   onClose,
+  demo = false,
 }: SynthesisPanelProps) {
   const t = useTranslations('cerebro')
   const locale = useLocale() as Locale
@@ -89,7 +95,7 @@ export function SynthesisPanel({
   }
 
   const run = async () => {
-    if (running) return
+    if (running || demo) return
     if (slice.length === 0 && !question.trim()) {
       setError(t('selectNodesOrQuestion'))
       return
@@ -318,7 +324,9 @@ export function SynthesisPanel({
             <div className="mt-2 flex gap-2">
               <button
                 onClick={running ? stop : run}
-                className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition-colors ${
+                disabled={demo}
+                title={demo ? t('demo.synthesisDisabled') : undefined}
+                className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                   running
                     ? 'bg-error/15 text-error hover:bg-error/25'
                     : 'bg-gold text-black hover:bg-gold-bright'
@@ -335,6 +343,10 @@ export function SynthesisPanel({
                 )}
               </button>
             </div>
+
+            {demo && (
+              <p className="mt-2 text-[11px] text-muted">{t('demo.synthesisDisabled')}</p>
+            )}
 
             {status && (
               <div className="mt-2 flex items-center gap-2 text-[11px] text-muted">

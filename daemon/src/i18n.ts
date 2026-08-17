@@ -36,12 +36,16 @@ interface DaemonMessages {
   localeDirective: (locale: Locale) => string
   modelDescriptions: Record<string, string>
   effortDescriptions: Record<string, string>
-  /** mcp-app-connections PRP 05, decisión 12: confirmación de una acción remota mutating en un turno interactivo. */
+  /** mcp-app-connections PRP 05, decisión 12: confirmación de una acción remota "commit" en un turno interactivo — la preview correspondiente ya corrió sin pedir permiso y le mostró el diff al humano en el chat. */
   remoteMutatingConfirmQuestion: (appName: string, toolLabel: string) => string
-  /** Mismo turno, pero cron (sin humano al otro lado) — se niega, nunca se pregunta. */
+  /** Mismo turno, pero cron (sin humano al otro lado) — se niega, nunca se pregunta. Cubre tanto commit como direct_effect. */
   remoteMutatingDeniedCron: (appName: string) => string
-  /** El humano respondió "No" (o no respondió a tiempo). */
+  /** El humano respondió "No" (o no respondió a tiempo). Cubre tanto commit como direct_effect. */
   remoteMutatingDeclined: (appName: string) => string
+  /** dapta-mcp-integration PRP 04: confirmación de una acción remota direct_effect (sin preview del provider, ej. create_voice_agent) — `summary` son los campos normalizados, ya formateados, o null si no hay ninguno reconocible. */
+  remoteDirectEffectConfirmQuestion: (appName: string, toolLabel: string, summary: string | null) => string
+  /** dapta-mcp-integration PRP 05: el límite por hora de la conexión se alcanzó — nunca se pregunta, se niega directamente y se le dice al modelo que no reintente en bucle. */
+  remoteRateLimited: (appName: string, retryAfterMinutes: number) => string
   confirmYes: string
   confirmNo: string
 }
@@ -81,6 +85,10 @@ const MESSAGES: Record<Locale, DaemonMessages> = {
     remoteMutatingConfirmQuestion: (appName, toolLabel) => `¿Permitir que ejecute "${toolLabel}" en ${appName}? Esta acción puede enviar, borrar o cambiar datos ahí.`,
     remoteMutatingDeniedCron: (appName) => `No puedo ejecutar esa acción en ${appName} desde un job programado — cambia datos reales y no hay nadie que la confirme. Un owner/admin puede ejecutarla desde el chat.`,
     remoteMutatingDeclined: (appName) => `No se ejecutó la acción en ${appName} — no se confirmó a tiempo o se rechazó.`,
+    remoteDirectEffectConfirmQuestion: (appName, toolLabel, summary) =>
+      `¿Permitir ejecutar "${toolLabel}" en ${appName}?${summary ? ` (${summary})` : ''} Esto surte efecto de inmediato — no hay paso de vista previa, y reintentar puede crear un duplicado.`,
+    remoteRateLimited: (appName, retryAfterMinutes) =>
+      `${appName} alcanzó su límite de uso por hora. Vuelve a intentar en unos ${retryAfterMinutes} minuto(s) — no reintentes en bucle mientras tanto.`,
     confirmYes: 'Sí, permitir',
     confirmNo: 'No, cancelar',
   },
@@ -118,6 +126,10 @@ const MESSAGES: Record<Locale, DaemonMessages> = {
     remoteMutatingConfirmQuestion: (appName, toolLabel) => `Allow running "${toolLabel}" on ${appName}? This action can send, delete, or change data there.`,
     remoteMutatingDeniedCron: (appName) => `I can't run that action on ${appName} from a scheduled job — it changes real data and there's no one to confirm it. An owner/admin can run it from chat.`,
     remoteMutatingDeclined: (appName) => `The action on ${appName} did not run — it wasn't confirmed in time or was declined.`,
+    remoteDirectEffectConfirmQuestion: (appName, toolLabel, summary) =>
+      `Allow running "${toolLabel}" on ${appName}?${summary ? ` (${summary})` : ''} This takes effect immediately — there's no preview step, and retrying can create a duplicate.`,
+    remoteRateLimited: (appName, retryAfterMinutes) =>
+      `${appName} hit its hourly usage limit. Try again in about ${retryAfterMinutes} minute(s) — don't retry in a loop in the meantime.`,
     confirmYes: 'Yes, allow',
     confirmNo: 'No, cancel',
   },

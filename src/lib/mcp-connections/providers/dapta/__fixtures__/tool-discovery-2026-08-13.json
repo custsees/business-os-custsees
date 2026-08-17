@@ -1,0 +1,316 @@
+{
+  "capturedAt": "2026-08-13T00:00:00.000Z",
+  "serverName": "Dapta",
+  "serverVersion": "3.4.6",
+  "toolCount": 77,
+  "tools": [
+    {
+      "name": "aggregate_variable_results",
+      "inputSchemaHash": "769f2cb85c21cfb5f791ee7511b46d8858534657d8a13e558647315676c97587"
+    },
+    {
+      "name": "analyze_variable_usage",
+      "inputSchemaHash": "1614c8222700db78ea9d3502ff45d93ec9daf0701bde117533b18e7e0374ad16"
+    },
+    {
+      "name": "commit_create_flow",
+      "inputSchemaHash": "def7be10b50bd89f30622748f3c3fd25dd7a5dda636e3d1e075430a70d247e52"
+    },
+    {
+      "name": "commit_create_flow_folder",
+      "inputSchemaHash": "def7be10b50bd89f30622748f3c3fd25dd7a5dda636e3d1e075430a70d247e52"
+    },
+    {
+      "name": "commit_create_text_agent",
+      "inputSchemaHash": "def7be10b50bd89f30622748f3c3fd25dd7a5dda636e3d1e075430a70d247e52"
+    },
+    {
+      "name": "commit_execute_flow",
+      "inputSchemaHash": "def7be10b50bd89f30622748f3c3fd25dd7a5dda636e3d1e075430a70d247e52"
+    },
+    {
+      "name": "commit_update_flow",
+      "inputSchemaHash": "def7be10b50bd89f30622748f3c3fd25dd7a5dda636e3d1e075430a70d247e52"
+    },
+    {
+      "name": "commit_update_text_agent",
+      "inputSchemaHash": "def7be10b50bd89f30622748f3c3fd25dd7a5dda636e3d1e075430a70d247e52"
+    },
+    {
+      "name": "commit_update_voice_agent",
+      "inputSchemaHash": "def7be10b50bd89f30622748f3c3fd25dd7a5dda636e3d1e075430a70d247e52"
+    },
+    {
+      "name": "create_voice_agent",
+      "inputSchemaHash": "8452657ffcd892ce768162981d9346c0fc496ad8424568d890694a1431cf0c29"
+    },
+    {
+      "name": "discover_agent_qualification_schema",
+      "inputSchemaHash": "62cfcb83bf770333b45f854b6bd9f51576d97a61f5ae6c7754d1e230f69ef8ae"
+    },
+    {
+      "name": "discover_variables_from_calls",
+      "inputSchemaHash": "487d07acda1ba930c9ddd2ed5cb8d2fde076d2ff645f6ee3faa5b3c42206d5e5"
+    },
+    {
+      "name": "docs_get_page",
+      "inputSchemaHash": "39b714704935190561ed407980480b9a4a0b346b97346e0bff71fb9ace820194"
+    },
+    {
+      "name": "docs_get_section_pages",
+      "inputSchemaHash": "71d2266fc1d51312b5722618a5c754bae388fe4b936b8f6a3be8b09c995300bd"
+    },
+    {
+      "name": "docs_list_sections",
+      "inputSchemaHash": "99334726611ccf58a148b0814696bfa6fe08c1b2d027e946beccf5a74331c9aa"
+    },
+    {
+      "name": "docs_search",
+      "inputSchemaHash": "ac6c854ea64d4b75c7f0efcd4f579a3a9533dbebae9ef929d4ecccc518a113b5"
+    },
+    {
+      "name": "docs_search_code",
+      "inputSchemaHash": "56438419d88598548e2a2aedaeb240abe116143b772714465824d04c9aa557d3"
+    },
+    {
+      "name": "find_input_variables",
+      "inputSchemaHash": "ef021fb0626cc983d41a5fe17b98dbdf91aa424d18570b6239d3fd9473abc5b9"
+    },
+    {
+      "name": "find_qualified_leads",
+      "inputSchemaHash": "77eb4c70fe487634a9311265eda91cf14ae329c419bb953bba465a43f4d2bd2d"
+    },
+    {
+      "name": "generate_research_document",
+      "inputSchemaHash": "a84ab1a676d7e1c87c1ea27780398ae9cf0fdcc22eac14a139db804c39015be8"
+    },
+    {
+      "name": "generate_text_agent_example_questions",
+      "inputSchemaHash": "ef021fb0626cc983d41a5fe17b98dbdf91aa424d18570b6239d3fd9473abc5b9"
+    },
+    {
+      "name": "get_agent",
+      "inputSchemaHash": "1320d5900bf1a8a03e96848a3e228c6d3dae0f7cde3886b5174906b37a761a28"
+    },
+    {
+      "name": "get_agent_call_volume_check",
+      "inputSchemaHash": "b515e5850af8c211e3aae3abda8b57578ceafd431d37425dd9d5594a0d3c1e2f"
+    },
+    {
+      "name": "get_agent_post_call_schema",
+      "inputSchemaHash": "ef021fb0626cc983d41a5fe17b98dbdf91aa424d18570b6239d3fd9473abc5b9"
+    },
+    {
+      "name": "get_call_analytics",
+      "inputSchemaHash": "da10170274088a2deec1b1ee33b84da499e4c524e4b93df4b129c8e69c786313"
+    },
+    {
+      "name": "get_comment_sentiment",
+      "inputSchemaHash": "99334726611ccf58a148b0814696bfa6fe08c1b2d027e946beccf5a74331c9aa"
+    },
+    {
+      "name": "get_current_workspace_meetings",
+      "inputSchemaHash": "b7cf5b37099a98fa2a848c5bc41dbd36fbabf538692dc86254502475022667a3"
+    },
+    {
+      "name": "get_feedback_summary",
+      "inputSchemaHash": "99334726611ccf58a148b0814696bfa6fe08c1b2d027e946beccf5a74331c9aa"
+    },
+    {
+      "name": "get_feedback_trends",
+      "inputSchemaHash": "ef021fb0626cc983d41a5fe17b98dbdf91aa424d18570b6239d3fd9473abc5b9"
+    },
+    {
+      "name": "get_flow_details",
+      "inputSchemaHash": "a1eda5e1b0d895002086298112bf61ee28e14160f81999b02f49315a4f530705"
+    },
+    {
+      "name": "get_flow_execution_stats",
+      "inputSchemaHash": "2df33433bb04b4b35944dc594a5f374d07850df34e192bd969fd2b1c1f9789a9"
+    },
+    {
+      "name": "get_flow_input_schema",
+      "inputSchemaHash": "b558d7546ca9ce1c3d966a803adc462cfae3a9ad5130795dff935de6fba65748"
+    },
+    {
+      "name": "get_flow_template_by_id",
+      "inputSchemaHash": "a6811e88387c6ebfaf34aa7d2d070934dcacb2b3ac8227d526f621d00fd1d3ee"
+    },
+    {
+      "name": "get_flow_versions",
+      "inputSchemaHash": "c3dee2ec09e45b73cc023a38dd0c3d8197a292dac49a474715c06e7b72ed098b"
+    },
+    {
+      "name": "get_flow_webhook_url",
+      "inputSchemaHash": "b558d7546ca9ce1c3d966a803adc462cfae3a9ad5130795dff935de6fba65748"
+    },
+    {
+      "name": "get_guidance",
+      "inputSchemaHash": "ebf5c5929103d146f58935423426c8ef3217ee8caf973f1e297d5f8bfddb9310"
+    },
+    {
+      "name": "get_hourly_call_distribution",
+      "inputSchemaHash": "f3460737d9f45687200187a7a1e6357e3021c4dae6d7534550e392c2e3bb02df"
+    },
+    {
+      "name": "get_meeting_by_bot_id",
+      "inputSchemaHash": "6d4fff30bf806934331c7ac51e9f30b93997034ccd5d22d6271a1775bd8cfd87"
+    },
+    {
+      "name": "get_meeting_statistics",
+      "inputSchemaHash": "99334726611ccf58a148b0814696bfa6fe08c1b2d027e946beccf5a74331c9aa"
+    },
+    {
+      "name": "get_my_balance",
+      "inputSchemaHash": "fe93158c368f4a63414caedeea0d7f885fbaad75f1d5766a349d8582424d61bf"
+    },
+    {
+      "name": "get_my_subscription",
+      "inputSchemaHash": "af14cfd11ed47b0164d58007de658a92ecc05134d82fc8289ecaa5ca672dffb2"
+    },
+    {
+      "name": "get_my_usage",
+      "inputSchemaHash": "47d83d59a0173167d0e59601f7ab0d2fe9aa75535f3202743a4ceb0a623fdf3b"
+    },
+    {
+      "name": "get_node_template_by_id",
+      "inputSchemaHash": "a6811e88387c6ebfaf34aa7d2d070934dcacb2b3ac8227d526f621d00fd1d3ee"
+    },
+    {
+      "name": "get_organization_calendars",
+      "inputSchemaHash": "6cd360ce47c2774c7e793b792f887c365a51894b523ea944277a0671907e8c52"
+    },
+    {
+      "name": "get_organization_meetings",
+      "inputSchemaHash": "1bb9ffbc083e201c9d4b565450b3a1c07157980b69799294ad7102b0eaee0eb2"
+    },
+    {
+      "name": "get_scheduled_bots",
+      "inputSchemaHash": "c8b99a5ab3f5aa3dbeda86471c8b6b327b42d2558a61275c5ae6a58b8cda7145"
+    },
+    {
+      "name": "get_text_agent_conversations",
+      "inputSchemaHash": "9c0d26fa0b0fdc8cda5fd4be7bab6bf3beca945e973d5fdb1f402ae92d08dcbf"
+    },
+    {
+      "name": "get_text_agent_details",
+      "inputSchemaHash": "95b1c78c40d330ee731ee560232e6f10b516a49683ea1e87116a5faa03548522"
+    },
+    {
+      "name": "get_weekday_call_distribution",
+      "inputSchemaHash": "ffdadcf6b5651f72073d40031c42227c07dc5062c4b1241c7d6f2ca6216f2977"
+    },
+    {
+      "name": "get_workspace_company_context",
+      "inputSchemaHash": "99334726611ccf58a148b0814696bfa6fe08c1b2d027e946beccf5a74331c9aa"
+    },
+    {
+      "name": "get_workspace_flows",
+      "inputSchemaHash": "4502017c3387a9824900b45b157a2bd17cb3d44b81fb745ed3f285e42962af56"
+    },
+    {
+      "name": "get_workspace_integrations",
+      "inputSchemaHash": "99334726611ccf58a148b0814696bfa6fe08c1b2d027e946beccf5a74331c9aa"
+    },
+    {
+      "name": "get_workspace_whatsapp_lines",
+      "inputSchemaHash": "99334726611ccf58a148b0814696bfa6fe08c1b2d027e946beccf5a74331c9aa"
+    },
+    {
+      "name": "list_agents",
+      "inputSchemaHash": "21641794517e52cd49c4ee85edbd62e0e61fb5c4aedc4379a012b5538dfdbede"
+    },
+    {
+      "name": "list_all_text_agents",
+      "inputSchemaHash": "4502017c3387a9824900b45b157a2bd17cb3d44b81fb745ed3f285e42962af56"
+    },
+    {
+      "name": "list_call_examples_by_category",
+      "inputSchemaHash": "c6aa84e7a22928ca7e8970c604dd21a332cfebf9852102051da5d2db1058ca21"
+    },
+    {
+      "name": "list_calls",
+      "inputSchemaHash": "da4537c7cbfe3403e6c2672378b7ef6ed69296405c02c8272fef6a6677a89129"
+    },
+    {
+      "name": "list_calls_with_audio",
+      "inputSchemaHash": "175e68dc077db542582e75ad0c86154a5c694cca74c520058cfa32573bedfe07"
+    },
+    {
+      "name": "list_negative_feedback",
+      "inputSchemaHash": "9c0d26fa0b0fdc8cda5fd4be7bab6bf3beca945e973d5fdb1f402ae92d08dcbf"
+    },
+    {
+      "name": "preview_create_flow",
+      "inputSchemaHash": "65872043088a87e4c93e1cc5fe895acfbf8d7f250daeeb73274c4bf57a5f3b0c"
+    },
+    {
+      "name": "preview_create_flow_folder",
+      "inputSchemaHash": "ce42030b9f2bba4a04ed1c8359de4e72c0e3cbd47d2a95d4e50eb2a3fe7081c8"
+    },
+    {
+      "name": "preview_create_text_agent",
+      "inputSchemaHash": "975817bf809ae17c5b51211a6bb48869d40b57be6332b7c2ae6c16397b25508e"
+    },
+    {
+      "name": "preview_execute_flow",
+      "inputSchemaHash": "bf790c58c23b7d99da7b23d7dd763ad770988c9f3f707c01a678a451512eb418"
+    },
+    {
+      "name": "preview_update_flow",
+      "inputSchemaHash": "547eab816ac671aa47689614f75b87e9be837cbd39944845193146707ba75761"
+    },
+    {
+      "name": "preview_update_text_agent",
+      "inputSchemaHash": "fa0366cec52cdc7bb72878f785e0996465ad8a3a7bc6ce242a37a920eba7b565"
+    },
+    {
+      "name": "preview_update_voice_agent",
+      "inputSchemaHash": "fba1c2b65175eda54e63611763c90ab3be39e81ed90b9e6822424381a9a84ded"
+    },
+    {
+      "name": "search_calls_by_phone",
+      "inputSchemaHash": "084634f41fc2bb80853250fa35aa0f1f3d62e79a4e036bfed57f0395ff7e9547"
+    },
+    {
+      "name": "search_flow_templates",
+      "inputSchemaHash": "22d219ea1c89aff772647aeb79d798edc1778e0c1a359d9b05317ba094c1ccb5"
+    },
+    {
+      "name": "search_meetings_by_title",
+      "inputSchemaHash": "6a8a74dd6f39a65ce31d95a15b8b1261d47ff8b08aed39422faf8d5d982ab574"
+    },
+    {
+      "name": "search_node_templates",
+      "inputSchemaHash": "5eb6d5eba3f85912ab174dfe1b63af45f18109f85a255f197ea0f4793f73b4c2"
+    },
+    {
+      "name": "search_text_agent",
+      "inputSchemaHash": "b678fc72569634cb6738ab0bb357a57bd7a2aa542b3ad2c604bf3843f67a8031"
+    },
+    {
+      "name": "temporal_heatmap",
+      "inputSchemaHash": "505b323f1a8bcde232e7688cb8d4205c59deedbd84d9d6c1c0f1608bee448b31"
+    },
+    {
+      "name": "temporal_hourly_by_org",
+      "inputSchemaHash": "eb1d9a12dc09c8c52895014fee5a404d3fbfc2785b6549534d81389381967afd"
+    },
+    {
+      "name": "top_agents_by_messages",
+      "inputSchemaHash": "a4d89d7e53105bb282949bdc03978997fb5275ee4678c6a57c94ac46beb3022a"
+    },
+    {
+      "name": "validate_flow_structure",
+      "inputSchemaHash": "2f2181a9884425c48d9db21bd3ef1e9b340a00ccdf245e896e56cd995f248461"
+    },
+    {
+      "name": "web_extract",
+      "inputSchemaHash": "c807e278839347163f82216a64325b705b844c764c42df19ef312acc4ed7aae2"
+    },
+    {
+      "name": "web_search",
+      "inputSchemaHash": "40b7904aed6a293a0157758eeaad5f77ac3d666fe83cdfcc32145c700eac32c6"
+    }
+  ]
+}

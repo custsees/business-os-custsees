@@ -19,7 +19,9 @@ export interface AgentFleetRow {
   mode: 'business' | 'family' | null
   blueprint_ids: string[] | null
   custom_action_ids: string[] | null
-  composio_connection_ids: string[] | null
+  mcp_connection_ids: string[] | null
+  /** agent-mcp-equipment PRP 01: connection slug -> granted tool names. Absent/null slug or column ⇒ every tool the connection has enabled. */
+  mcp_tool_grants: Record<string, string[]> | null
 }
 
 export const DEFAULT_SEED_AGENTS: AgentFleetRow[] = [
@@ -42,7 +44,8 @@ export const DEFAULT_SEED_AGENTS: AgentFleetRow[] = [
     mode: null,
     blueprint_ids: null,
     custom_action_ids: null,
-    composio_connection_ids: null,
+    mcp_connection_ids: null,
+    mcp_tool_grants: null,
   },
   {
     id: 'assistant',
@@ -63,7 +66,8 @@ export const DEFAULT_SEED_AGENTS: AgentFleetRow[] = [
     mode: null,
     blueprint_ids: null,
     custom_action_ids: null,
-    composio_connection_ids: null,
+    mcp_connection_ids: null,
+    mcp_tool_grants: null,
   },
   {
     id: 'finance',
@@ -84,7 +88,8 @@ export const DEFAULT_SEED_AGENTS: AgentFleetRow[] = [
     mode: null,
     blueprint_ids: null,
     custom_action_ids: null,
-    composio_connection_ids: null,
+    mcp_connection_ids: null,
+    mcp_tool_grants: null,
   },
   {
     id: 'events-scout',
@@ -105,7 +110,8 @@ export const DEFAULT_SEED_AGENTS: AgentFleetRow[] = [
     mode: 'family',
     blueprint_ids: null,
     custom_action_ids: null,
-    composio_connection_ids: null,
+    mcp_connection_ids: null,
+    mcp_tool_grants: null,
   },
   {
     id: 'dev-lead',
@@ -126,7 +132,8 @@ export const DEFAULT_SEED_AGENTS: AgentFleetRow[] = [
     mode: 'business',
     blueprint_ids: ['schema-architect', 'code-reviewer', 'ci-cd-architect'],
     custom_action_ids: null,
-    composio_connection_ids: null,
+    mcp_connection_ids: null,
+    mcp_tool_grants: null,
   },
   {
     id: 'code-agent',
@@ -147,7 +154,8 @@ export const DEFAULT_SEED_AGENTS: AgentFleetRow[] = [
     mode: 'business',
     blueprint_ids: ['feature-builder', 'ui-component-engineer', 'db-migrator', 'api-contract-builder', 'repo-scaffolder'],
     custom_action_ids: null,
-    composio_connection_ids: null,
+    mcp_connection_ids: null,
+    mcp_tool_grants: null,
   },
   {
     id: 'qa-agent',
@@ -168,14 +176,15 @@ export const DEFAULT_SEED_AGENTS: AgentFleetRow[] = [
     mode: 'business',
     blueprint_ids: ['test-automator', 'vulnerability-scanner', 'runtime-sentinel', 'deployment-manager'],
     custom_action_ids: null,
-    composio_connection_ids: null,
+    mcp_connection_ids: null,
+    mcp_tool_grants: null,
   },
 ]
 
 export async function ensureDefaultFleetSeeded(supabase: SupabaseClient): Promise<AgentFleetRow[]> {
   const { data: existing } = await supabase
     .from('agent_fleet_config')
-    .select('id, name, description, persona, model, effort, category, is_default, is_active, tools, skills, can_delegate_to, visible_to_roles, avatar, color, mode, blueprint_ids, custom_action_ids, composio_connection_ids')
+    .select('id, name, description, persona, model, effort, category, is_default, is_active, tools, skills, can_delegate_to, visible_to_roles, avatar, color, mode, blueprint_ids, custom_action_ids, mcp_connection_ids, mcp_tool_grants')
     .order('created_at', { ascending: true })
 
   if (existing && existing.length > 0) {
@@ -191,7 +200,7 @@ export async function ensureDefaultFleetSeeded(supabase: SupabaseClient): Promis
 
   const { data: fresh } = await supabase
     .from('agent_fleet_config')
-    .select('id, name, description, persona, model, effort, category, is_default, is_active, tools, skills, can_delegate_to, visible_to_roles, avatar, color, mode, blueprint_ids, custom_action_ids, composio_connection_ids')
+    .select('id, name, description, persona, model, effort, category, is_default, is_active, tools, skills, can_delegate_to, visible_to_roles, avatar, color, mode, blueprint_ids, custom_action_ids, mcp_connection_ids, mcp_tool_grants')
     .order('created_at', { ascending: true })
 
   return (fresh ?? DEFAULT_SEED_AGENTS) as AgentFleetRow[]

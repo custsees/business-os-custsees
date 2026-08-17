@@ -8,7 +8,7 @@ import { CatalogToolbar } from '@/features/deck/components/library/CatalogToolba
 import { EmptyCatalog } from '@/features/deck/components/library/EmptyCatalog'
 import { useToast } from '@/shared/components/toast'
 import { useCapabilitiesParams } from '@/features/capabilities/hooks/useCapabilitiesParams'
-import { useComposioCatalog } from '../hooks/useComposioCatalog'
+import { useMcpCatalog } from '../hooks/useMcpCatalog'
 import { AppCard } from './AppCard'
 
 const CONNECT_ERROR_I18N_KEY = {
@@ -18,9 +18,19 @@ const CONNECT_ERROR_I18N_KEY = {
   generic: 'errorGeneric',
 } as const satisfies Record<string, string>
 
+// Composio's real catalog is ~1200 toolkits; the curated shortlist alone
+// (src/lib/composio/curated.ts) is now ~100 — too many for one unpaginated
+// grid. Paged client-side (the whole curated list is already in memory from
+// one `/api/mcp/catalog` call), same page size on every screen width.
+const PAGE_SIZE = 24
+
 /**
- * The searchable, category-filtered app grid (PRP 02). Real but inert: every
- * app shows its true state, nothing is connectable yet — that's PRP 03.
+ * The searchable, category-filtered Composio app grid — the MCP tab's
+ * "App Catalog" sub-tab (`McpTab.tsx`). Real but inert only insofar as
+ * `+ Connect` fully works (PRP 03); Dapta and other direct-connection
+ * providers live in the sibling "MCP Servers" sub-tab
+ * (`McpServersSection.tsx`), not here — Composio's catalog-entry shape
+ * doesn't fit a single-workspace, direct-key connection like Dapta's.
  */
 export function AppCatalogGrid() {
   const t = useTranslations('capabilities.mcp')
@@ -29,12 +39,15 @@ export function AppCatalogGrid() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const toast = useToast()
-  const { configured, toolkits, categories, loading, error, refresh } = useComposioCatalog()
+  const { configured, toolkits, categories, loading, error, refresh } = useMcpCatalog()
   const { params, setParams } = useCapabilitiesParams('mcp')
   const [autoOpenActionsSlug, setAutoOpenActionsSlug] = useState<string | null>(null)
 
   const q = params.get('mq') ?? ''
   const cat = params.get('mcat')
+  const connFilter = params.get('mconn')
+  const pageParam = Number(params.get('mpage') ?? '1')
+  const page = Number.isFinite(pageParam) && pageParam >= 1 ? Math.floor(pageParam) : 1
 
   // Return round-trip from PRP 03's connect flow
   // (POST /connections → hosted auth → GET .../callback → back here with
@@ -65,23 +78,31 @@ export function AppCatalogGrid() {
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase()
     return toolkits.filter((tk) => {
+      if (connFilter === 'connected' && tk.connection?.state !== 'connected') return false
       if (cat && !tk.categories.includes(cat)) return false
       if (!needle) return true
       return `${tk.name} ${tk.description}`.toLowerCase().includes(needle)
     })
-  }, [toolkits, q, cat])
+  }, [toolkits, q, cat, connFilter])
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const clampedPage = Math.min(page, totalPages)
+  const paged = useMemo(
+    () => filtered.slice((clampedPage - 1) * PAGE_SIZE, clampedPage * PAGE_SIZE),
+    [filtered, clampedPage],
+  )
+  const goToPage = (next: number) => setParams({ mpage: next <= 1 ? null : String(next) })
+
+  let composioSection: React.ReactNode
   if (loading) {
-    return (
+    composioSection = (
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {[0, 1, 2, 3].map((i) => <div key={i} className="deck-card deck-skeleton h-[120px]" />)}
+        {[0, 1, 2].map((i) => <div key={i} className="deck-card deck-skeleton h-[120px]" />)}
       </div>
     )
-  }
-
-  if (!configured) {
-    return (
-      <div className="deck-fade-in flex h-full min-h-[300px] items-center justify-center">
+  } else if (!configured) {
+    composioSection = (
+      <div className="deck-fade-in flex min-h-[240px] items-center justify-center">
         <div className="deck-card flex max-w-md flex-col items-center gap-3 px-8 py-10 text-center">
           <Construction className="size-8 text-primary" aria-hidden="true" />
           <h2 className="text-sm font-semibold">{t('unconfiguredTitle')}</h2>
@@ -96,10 +117,8 @@ export function AppCatalogGrid() {
         </div>
       </div>
     )
-  }
-
-  if (error) {
-    return (
+  } else if (error) {
+    composioSection = (
       <div className="deck-fade-in flex min-h-[240px] items-center justify-center">
         <div className="deck-card flex max-w-md flex-col items-center gap-3 px-8 py-10 text-center">
           <AlertTriangle className="size-7 text-warning" aria-hidden="true" />
@@ -114,38 +133,69 @@ export function AppCatalogGrid() {
         </div>
       </div>
     )
+  } else {
+    composioSection = (
+      <div className="space-y-3">
+        <CatalogToolbar
+          search={q}
+          onSearch={(v) => setParams({ mq: v || null, mpage: null })}
+          count={filtered.length}
+          groups={[
+            {
+              id: 'mconn',
+              options: [{ id: 'connected', label: t('filterConnectedOnly') }],
+              value: connFilter,
+              onChange: (v) => setParams({ mconn: v, mpage: null }),
+            },
+            ...(categories.length > 0 ? [{
+              id: 'mcat',
+              options: categories.map((c) => ({ id: c, label: c })),
+              value: cat,
+              onChange: (v: string | null) => setParams({ mcat: v, mpage: null }),
+            }] : []),
+          ]}
+        />
+        {filtered.length === 0 ? (
+          <EmptyCatalog message={tLib('noResults')} />
+        ) : (
+          <>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {paged.map((toolkit) => (
+                <AppCard
+                  key={toolkit.slug}
+                  toolkit={toolkit}
+                  onChanged={refresh}
+                  autoOpenActions={toolkit.slug === autoOpenActionsSlug}
+                  onAutoOpenHandled={() => setAutoOpenActionsSlug(null)}
+                />
+              ))}
+            </div>
+            {totalPages > 1 && (
+              <div className="flex items-center justify-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => goToPage(clampedPage - 1)}
+                  disabled={clampedPage <= 1}
+                  className="px-3 py-1.5 rounded-lg text-xs font-medium bg-card-hover text-muted border border-border hover:border-border-accent transition-colors disabled:opacity-40 disabled:pointer-events-none"
+                >
+                  {t('prevPage')}
+                </button>
+                <span className="text-[11px] text-muted">{t('pageIndicator', { page: clampedPage, total: totalPages })}</span>
+                <button
+                  type="button"
+                  onClick={() => goToPage(clampedPage + 1)}
+                  disabled={clampedPage >= totalPages}
+                  className="px-3 py-1.5 rounded-lg text-xs font-medium bg-card-hover text-muted border border-border hover:border-border-accent transition-colors disabled:opacity-40 disabled:pointer-events-none"
+                >
+                  {t('nextPage')}
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    )
   }
 
-  return (
-    <div className="space-y-3">
-      <CatalogToolbar
-        search={q}
-        onSearch={(v) => setParams({ mq: v || null })}
-        count={filtered.length}
-        groups={categories.length > 0 ? [
-          {
-            id: 'mcat',
-            options: categories.map((c) => ({ id: c, label: c })),
-            value: cat,
-            onChange: (v) => setParams({ mcat: v }),
-          },
-        ] : []}
-      />
-      {filtered.length === 0 ? (
-        <EmptyCatalog message={tLib('noResults')} />
-      ) : (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((toolkit) => (
-            <AppCard
-              key={toolkit.slug}
-              toolkit={toolkit}
-              onChanged={refresh}
-              autoOpenActions={toolkit.slug === autoOpenActionsSlug}
-              onAutoOpenHandled={() => setAutoOpenActionsSlug(null)}
-            />
-          ))}
-        </div>
-      )}
-    </div>
-  )
+  return composioSection
 }

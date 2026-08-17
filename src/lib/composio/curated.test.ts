@@ -7,7 +7,7 @@ describe('CURATED_TOOLKITS', () => {
     const slugs = CURATED_TOOLKITS.map((t) => t.slug)
     expect(new Set(slugs).size).toBe(slugs.length)
     for (const slug of slugs) {
-      expect(slug).toMatch(/^[a-z][a-z0-9]*$/)
+      expect(slug).toMatch(/^[a-z][a-z0-9_]*$/)
     }
   })
 })

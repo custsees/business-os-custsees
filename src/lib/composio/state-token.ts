@@ -1,12 +1,13 @@
 import { randomBytes } from 'node:crypto'
 
 /**
- * Single-use, expiring token validated against the composio_connections row
- * itself (PRP 01's state_token/state_token_expires_at columns) rather than
- * an httpOnly cookie like the calendar OAuth flow's precedent — see
- * connections.ts's header comment for why. No `server-only` marker: these
- * are pure functions with no Supabase/Composio access, kept directly
- * unit-testable the same way mutating.ts/curated.ts are.
+ * Single-use, expiring token validated against the mcp_connections row
+ * itself (state_token/state_token_expires_at columns) rather than an
+ * httpOnly cookie like the calendar OAuth flow's precedent — see
+ * src/lib/mcp-connections/repository.ts's header comment for why. No
+ * `server-only` marker: these are pure functions with no Supabase/Composio
+ * access, kept directly unit-testable the same way mutating.ts/curated.ts
+ * are.
  */
 
 const STATE_TOKEN_TTL_MS = 10 * 60_000 // matches the calendar flow's 600s cookie maxAge

@@ -11,7 +11,7 @@
 // docs/ARTIFICIAL-BRAIN.md. White-label: Neuronas reads MEMORY_ROOT (empty by
 // default); Acciones reads your daemon's cron runs via /api/openclaw/event.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useTranslations } from 'next-intl'
+import { useTranslations, useLocale } from 'next-intl'
 import { Loader2, RefreshCw, Search, Sparkles, X } from 'lucide-react'
 import type { CerebroGraph, CerebroNodeType } from '../types'
 import { TYPE_META } from '../types'
@@ -19,6 +19,10 @@ import { GraphCanvas } from './GraphCanvas'
 import { NodePanel } from './NodePanel'
 import { SynthesisPanel } from './SynthesisPanel'
 import { AccionesRoom } from './AccionesRoom'
+import { useDemoMode } from '@/shared/hooks/useDemoMode'
+import { DemoBadge } from '@/shared/components/DemoBadge'
+import { demoCerebroGraph } from '../demo/data'
+import type { Locale } from '@/i18n/config'
 
 const ALL_TYPES = Object.keys(TYPE_META) as CerebroNodeType[]
 
@@ -40,6 +44,8 @@ const SALAS: Array<{ id: SalaId; label: string; hint: string }> = [
 
 export function CerebroPage() {
   const t = useTranslations('cerebro')
+  const locale = useLocale() as Locale
+  const { demo } = useDemoMode()
   const [sala, setSala] = useState<SalaId>('neuronas')
   const [graph, setGraph] = useState<CerebroGraph | null>(null)
   const [loading, setLoading] = useState(true)
@@ -65,6 +71,17 @@ export function CerebroPage() {
   }
 
   const load = useCallback(async (refresh = false) => {
+    // Demo mode (demo-mode epic, PRP 07): constructed client-side, never
+    // fetched — `graph.ts`'s real parser reads `MEMORY_ROOT` off disk
+    // server-side, so there is no "point at a different folder" swap the
+    // way other surfaces have; building the object directly is the only
+    // client-side option. See `../demo/data.ts`'s header comment.
+    if (demo) {
+      setLoading(false)
+      setError(null)
+      setGraph(demoCerebroGraph(locale))
+      return
+    }
     setLoading(true)
     setError(null)
     try {
@@ -77,15 +94,19 @@ export function CerebroPage() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [demo, locale])
 
-  // The graph loads lazily: only when Neuronas is (or becomes) on screen.
-  const hasLoadedGraph = useRef(false)
+  // The graph loads lazily: only when Neuronas is (or becomes) on screen,
+  // and reloads if `demo` changed since the last load — so toggling the
+  // switch while already on this room swaps the graph immediately, but
+  // switching rooms and back doesn't re-fetch for no reason.
+  const lastLoadedDemo = useRef<boolean | null>(null)
   useEffect(() => {
-    if (sala !== 'neuronas' || hasLoadedGraph.current) return
-    hasLoadedGraph.current = true
+    if (sala !== 'neuronas' || lastLoadedDemo.current === demo) return
+    lastLoadedDemo.current = demo
     load()
-  }, [sala, load])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sala, demo])
 
   const nodesById = useMemo(
     () => new Map((graph?.nodes ?? []).map((n) => [n.id, n])),
@@ -165,6 +186,7 @@ export function CerebroPage() {
           <h1 className="text-sm font-extrabold tracking-tight text-foreground">
             {t('title')}
           </h1>
+          <DemoBadge />
           {/* Room switcher */}
           <div className="flex overflow-hidden rounded-lg border border-border text-[10px] font-bold">
             {SALAS.map((s) => (
@@ -344,6 +366,7 @@ export function CerebroPage() {
                   onAddToSlice={handleAddToSlice}
                   onSynthesizeNeighborhood={handleSynthesizeNeighborhood}
                   inSlice={selectedId ? slice.includes(selectedId) : false}
+                  demo={demo}
                 />
               </div>
             )}
@@ -354,6 +377,7 @@ export function CerebroPage() {
                 onRemoveFromSlice={handleAddToSlice}
                 onClearSlice={() => setSlice([])}
                 onClose={() => setPanel(null)}
+                demo={demo}
               />
             </div>
           </aside>

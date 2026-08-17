@@ -20,6 +20,7 @@ import { storeMemoryTool } from './memory.js'
 import { queryJobsTool, updateJobStatusTool, linkJobTool, queryBlueprintsTool } from './autonomy.js'
 import { createSkillTool } from './skills-admin.js'
 import { createCronTool } from './cron-admin.js'
+import { checkMcpConnectionsHealthTool } from './mcp-health.js'
 import { createCustomActionTools, type ActionActor } from '../custom-actions.js'
 import type { PublicCustomAction } from '../custom-actions-config.js'
 
@@ -76,6 +77,7 @@ export function createBusinessOsServer(context?: { agentId: string; source: 'age
       queryBlueprintsTool,
       createSkillTool,
       createCronTool,
+      checkMcpConnectionsHealthTool,
       ...(context ? createCustomActionTools({ agentId: context.agentId, source: context.source, actor: context.actor, actions: context.actionDefinitions }) : []),
     ],
   })
@@ -96,6 +98,7 @@ export const BUSINESS_OS_TOOL_IDS = [
   'store_memory',
   'query_jobs', 'update_job_status', 'link_job', 'query_blueprints',
   'create_skill', 'create_cron',
+  'check_mcp_connections_health',
 ]
 
 export interface ToolCategory {
@@ -113,6 +116,7 @@ export const TOOL_CATEGORIES: ToolCategory[] = [
   { id: 'memory', label: 'memory', tools: ['search_history', 'store_memory'] },
   { id: 'autonomy', label: 'autonomy', tools: ['query_jobs', 'update_job_status', 'link_job', 'query_blueprints'] },
   { id: 'fleet-admin', label: 'fleetAdmin', tools: ['create_skill', 'create_cron'] },
+  { id: 'mcp-ops', label: 'mcpOps', tools: ['check_mcp_connections_health'] },
 ]
 
 // Nombres MCP totalmente cualificados para la allowlist (mcp__<server>__<tool>).

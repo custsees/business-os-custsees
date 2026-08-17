@@ -11,17 +11,28 @@ export interface GraphModel {
   links: DeckGraphLink[]
 }
 
-/** Read-only map destinations. Configuration remains in Integrations. */
+/**
+ * Read-only map destinations. Configuration remains in Integrations.
+ * `connection:<slug>` — only Dapta's card (`DaptaCard.tsx`) reads a
+ * `?provider=` deep-link param at all today (its own established contract
+ * from `dapta-mcp-integration` PRP 06); no Composio app card
+ * (`AppCard.tsx`) does. Passing `?provider=<slug>` for anything but Dapta
+ * would be a query param nothing on the page reacts to — this degrades to
+ * the plain MCP tab instead, the same "never a broken overlay" rule the
+ * Guide's own deep links follow for an unsupported target.
+ */
 export function mapNodeHref(id: string): string | null {
   if (id.startsWith('agent:')) return '/capabilities?tab=agents'
   if (id.startsWith('skill:')) return `/capabilities?tab=skills&item=${encodeURIComponent(id.slice(6))}`
   if (id.startsWith('action:')) return '/capabilities?tab=integrations'
+  if (id.startsWith('connection:')) return id.slice(11) === 'dapta' ? '/capabilities?tab=mcp&provider=dapta' : '/capabilities?tab=mcp'
   if (id.startsWith('project:') || id.startsWith('task:')) return '/board'
   return null
 }
 
 const AGENT_COLOR = '#8B5CF6'
 const ACTION_COLOR = '#14b8a6'
+const CONNECTION_COLOR = '#3B82F6'
 const HUB_COLOR = '#64748b'
 const TASK_COLOR = '#94a3b8'
 
@@ -56,6 +67,11 @@ export interface AgentsGraphLabels {
   actionOriginJob: (id: string) => string
   actionGeneratedSkill: (id: string) => string
   actionGeneratedSchedule: (id: string) => string
+  /** agent-mcp-equipment PRP 05 */
+  connectionGrantedTo: (count: number) => string
+  connectionUngranted: string
+  connectionWarning: string
+  connectionToolCount: (count: number) => string
 }
 
 /** Modo Agentes: la flota (delegación dirigida) + sus skills agrupados; huérfanos a un hub "sin asignar". */
@@ -129,6 +145,41 @@ export function buildAgentsGraph(inventory: DeckInventory, labels: AgentsGraphLa
     if (directAgents.length === 0 && skills.length === 0) hasOrphans = true
     for (const agentId of directAgents) links.push({ source: `agent:${agentId}`, target: `action:${action.id}` })
     for (const skillName of skills) links.push({ source: `skill:${skillName}`, target: `action:${action.id}` })
+  }
+
+  // agent-mcp-equipment PRP 05 — MCP connections finally rendered
+  // (DeckInventory.mcpConnections has existed since dapta-mcp-integration
+  // PRP 06, but nothing drew it until now). Edge label is the EFFECTIVE
+  // (workspace ∩ per-agent-grant) tool count from
+  // effectiveToolCountByAgentId, never the raw workspace count — a map that
+  // claims an agent has more tools than a narrowed grant actually allows
+  // is worse than no map. Deliberately connection-level nodes, not one
+  // node per tool: ~100 curated Composio apps × their tools would swamp a
+  // graph already carrying agents, skills, and actions — drill-down is the
+  // agent's own equipment picker (PRP 03), which already lists tools.
+  for (const connection of inventory.mcpConnections ?? []) {
+    const grantedAgentIds = connection.directAgentIds.filter((id) => agentIds.has(id))
+    nodes.push({
+      id: `connection:${connection.id}`,
+      label: connection.displayName,
+      color: CONNECTION_COLOR,
+      r: 9 + Math.min(grantedAgentIds.length * 2, 8),
+      kind: 'connection',
+      dimmed: grantedAgentIds.length === 0,
+      tooltip: [
+        connection.provider,
+        grantedAgentIds.length > 0 ? labels.connectionGrantedTo(grantedAgentIds.length) : labels.connectionUngranted,
+        ...(connection.state === 'warning' ? [labels.connectionWarning] : []),
+      ],
+    })
+    for (const agentId of grantedAgentIds) {
+      const count = connection.effectiveToolCountByAgentId[agentId] ?? connection.allowedTools.length
+      links.push({
+        source: `agent:${agentId}`,
+        target: `connection:${connection.id}`,
+        label: labels.connectionToolCount(count),
+      })
+    }
   }
 
   // Skills que ningún agente equipa: cluster explícito — honestidad sobre drift.

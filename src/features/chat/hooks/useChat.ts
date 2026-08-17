@@ -87,6 +87,7 @@ export interface QuestionPrompt {
   questions: UserQuestion[]
   status: 'pending' | 'answered' | 'skipped' | 'timeout'
   answers?: Record<string, string>
+  purpose?: 'agent_question' | 'tool_approval'
 }
 
 // Metadata persistida junto al mensaje en Supabase (jsonb). Los extras del
@@ -167,7 +168,11 @@ type SSEEvent =
   | { type: 'suggestion'; suggestion: string }
   | { type: 'fast_changed'; enabled: boolean }
   | { type: 'ultracode_changed'; enabled: boolean }
-  | { type: 'ask_user_question'; requestId: string; questions: UserQuestion[] }
+  // `purpose` (dapta-mcp-integration PRP 04): a model-authored AskUserQuestion
+  // vs. Business OS's own remote-tool-approval gate. Same rendered
+  // QuestionCard today — kept typed here as the daemon-side literal copy
+  // rule requires, not yet used to change rendering.
+  | { type: 'ask_user_question'; requestId: string; questions: UserQuestion[]; purpose?: 'agent_question' | 'tool_approval' }
   | { type: 'question_resolved'; requestId: string; outcome: 'answered' | 'skipped' | 'timeout' }
   // Primer evento de /api/chat/live: meta del turno en vuelo (resume).
   | { type: 'resume_meta'; turnId: string | null; userMessage: string; audioUrl?: string | null; imageUrl?: string | null; startedAt?: number }
@@ -548,7 +553,7 @@ export function useChat({ sessionId, onSave, onRestoreInput, isSessionActive }: 
           case 'ask_user_question':
             questionPrompts = [
               ...questionPrompts.filter((q) => q.requestId !== event.requestId),
-              { requestId: event.requestId, questions: Array.isArray(event.questions) ? event.questions : [], status: 'pending' },
+              { requestId: event.requestId, questions: Array.isArray(event.questions) ? event.questions : [], status: 'pending', purpose: event.purpose },
             ]
             setMessages((prev) =>
               prev.map((m) => (m.id === assistantId ? { ...m, questionPrompts: withQuestionOverrides(questionPrompts) } : m))

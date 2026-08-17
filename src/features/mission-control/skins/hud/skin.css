@@ -1,0 +1,373 @@
+/**
+ * HUD skin (mission-control-skins epic, PRP 04) — the pure command-centre
+ * read: ambient dot-grid + radial glow, glass bento tiles, source-coloured
+ * card edges, coloured lane rules, mono status labels, a live clock, a
+ * one-time load sweep. Approved concept:
+ * https://claude.ai/code/artifact/2665021c-1455-44e8-bbd3-8e10b3cc7516
+ *
+ * This is the smallest of the three visual builds, because it's the one
+ * closest to what the app already has — the concept deliberately borrows
+ * from globals.css's existing `.cc-*` system (the Live voice tab, ~lines
+ * 505-660: ambient grid drift, glass bezel panels, mono uppercase labels,
+ * a corner seal dot, a load sweep). That system is hardcoded dark-only
+ * (`--cc-panel-bg: rgba(9,10,16,.58)`), which is fine for an immersive
+ * voice call but wrong for a page people open in daylight — so this skin
+ * REBUILDS those ideas theme-aware rather than importing `.cc-*` classes
+ * directly. Never import `.cc-*` here and never "fix" it to be theme-aware
+ * — `/chat?tab=live` depends on it staying dark-only.
+ *
+ * CONTRACT (epic hazard 3): every rule here is `[data-mc-skin='hud'] .mc-…`.
+ *
+ * Colour is deliberately the one place this skin differs from Paper and
+ * Widgets: it reads the APP'S OWN palette-owned tokens (`--primary-rgb`,
+ * `--gold-rgb`), so switching the app-wide palette (Settings → Palette)
+ * visibly changes this skin's accent — the epic's own decision 2 ("the
+ * skin owns its colours inside Mission Control") still holds; this skin's
+ * colour system just happens to BE the app's. `--mc-error-rgb` /
+ * `--mc-warning-rgb` / `--mc-success-rgb` below are static local triplets
+ * matching globals.css's own STATIC token classification (mission-control
+ * epic, PRP 01) — `--error`/`--warning`/`--success` never change per
+ * palette or theme, so hardcoding their RGB form here is safe, not a
+ * duplicate source of truth that can drift.
+ */
+
+[data-mc-skin='hud'] {
+  --mc-error-rgb: 239, 68, 68;
+  --mc-warning-rgb: 245, 158, 11;
+  --mc-success-rgb: 16, 185, 129;
+
+  /* source identity — distinct from the app's own primary/gold accents */
+  --mc-slack-rgb: 217, 70, 168;
+  --mc-gmail-rgb: 251, 113, 84;
+  --mc-calendar-rgb: 14, 165, 233;
+
+  /* Text-safe "ink" variant of the app's own --warning amber, for the one
+     place this skin colors actual small text rather than a border, dot, or
+     background tint. The raw amber (245,158,11) measures ~1.9:1 against
+     the glass hero/tile surface in light mode — badly fails WCAG AA
+     (4.5:1). Darkened to clear ~5.5:1, verified by hand via the WCAG
+     relative-luminance formula. This does NOT touch the app-wide
+     `--warning` token itself — only this skin's own local text color. */
+  --mc-warning-ink: 153, 84, 0;
+  /* Same reasoning, for the app's --error token: (239,68,68) measures well
+     under 4.5:1 as small text on the light glass hero/tile/modal surface. */
+  --mc-error-ink: 178, 38, 28;
+
+  --mc-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --mc-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+.dark[data-mc-skin='hud'] {
+  /* Dark mode's amber/red are already bright enough against near-black to
+     read fine as text — no need to darken further here. */
+  --mc-warning-ink: 245, 158, 11;
+  --mc-error-ink: 239, 68, 68;
+}
+
+/* ===== ambient backdrop ===================================================== */
+[data-mc-skin='hud'] .mc-scene { position: relative; isolation: isolate; }
+[data-mc-skin='hud'] .mc-wrap { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 28px 24px 64px; }
+[data-mc-skin='hud'] .mc-num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+[data-mc-skin='hud'] .mc-scene::before {
+  content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 45% at 18% -8%, rgba(var(--primary-rgb), 0.14), transparent 60%),
+    radial-gradient(ellipse 55% 40% at 100% 8%, rgba(var(--gold-rgb), 0.09), transparent 65%);
+}
+[data-mc-skin='hud'] .mc-scene::after {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(var(--primary-rgb), 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--primary-rgb), 0.07) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, black 0%, transparent 72%);
+  mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, black 0%, transparent 72%);
+  animation: mcGridDrift 40s linear infinite;
+}
+@keyframes mcGridDrift { from { background-position: 0 0; } to { background-position: 0 44px; } }
+
+/* Individual `translate`, not the `transform` shorthand — see the identical
+   note on the Widgets skin's own `mcRise` (mc-custom-layout epic, PRP 06):
+   `.mc-in` rides the element react-grid-layout positions, and a `transform`
+   held by `animation-fill-mode: both` outranks every later `transform` rule
+   permanently. */
+@keyframes mcRise { from { opacity: 0; translate: 0 10px; filter: blur(4px); } to { opacity: 1; translate: 0 0; filter: blur(0); } }
+[data-mc-skin='hud'] .mc-in { animation: mcRise 0.6s var(--mc-spring) both; animation-delay: var(--mc-d, 0ms); }
+@media (prefers-reduced-motion: reduce) {
+  [data-mc-skin='hud'] .mc-in,
+  [data-mc-skin='hud'] .mc-scene::after,
+  [data-mc-skin='hud'] .mc-live-dot,
+  [data-mc-skin='hud'] .mc-sweep {
+    animation: none !important;
+  }
+}
+
+/* ===== hero =================================================================== */
+[data-mc-skin='hud'] .mc-hero {
+  position: relative; overflow: hidden; border-radius: 20px; padding: 22px 26px;
+  background: var(--glass-bg); backdrop-filter: blur(var(--glass-blur)) saturate(180%); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 8px 32px rgba(var(--primary-rgb), 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+[data-mc-skin='hud'] .mc-sweep {
+  position: absolute; top: 0; bottom: 0; width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.10), transparent);
+  transform: translateX(-140%) skewX(-18deg); animation: mcSweepMove 1.6s 0.3s var(--mc-ease) both; pointer-events: none;
+}
+@keyframes mcSweepMove { to { transform: translateX(260%) skewX(-18deg); } }
+
+[data-mc-skin='hud'] .mc-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+[data-mc-skin='hud'] .mc-eyebrow {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--primary); opacity: 0.85; display: flex; align-items: center; gap: 8px;
+}
+[data-mc-skin='hud'] .mc-live-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--success);
+  box-shadow: 0 0 8px rgba(var(--mc-success-rgb), 0.9); animation: mcPulse 2s ease-in-out infinite;
+}
+@keyframes mcPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+[data-mc-skin='hud'] .mc-greeting {
+  margin: 6px 0 0; font-size: 26px; font-weight: 650; letter-spacing: -0.02em;
+  background: linear-gradient(135deg, var(--foreground) 40%, var(--primary) 130%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+[data-mc-skin='hud'] .mc-subline { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+[data-mc-skin='hud'] .mc-clock { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+[data-mc-skin='hud'] .mc-clock-time { font-family: var(--font-mono); font-size: 22px; font-weight: 600; letter-spacing: 0.02em; margin-top: 8px; }
+[data-mc-skin='hud'] .mc-clock-date { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+
+/* ===== on-page skin switcher — pinned top-right, above the clock ============ */
+[data-mc-skin='hud'] .mc-skin-corner { display: flex; align-items: center; gap: 7px; }
+[data-mc-skin='hud'] .mc-skin-hint {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 9px; color: var(--muted); cursor: default;
+  background: var(--card); border: 1px solid var(--border);
+}
+[data-mc-skin='hud'] .mc-skin-hint svg { width: 13px; height: 13px; }
+[data-mc-skin='hud'] .mc-skin-tooltip {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 10;
+  width: max-content; max-width: 200px; padding: 7px 10px; border-radius: 10px;
+  background: var(--card); color: var(--foreground); font-size: 11px; line-height: 1.35; font-weight: 500;
+  text-align: left; border: 1px solid var(--border); box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.4);
+  opacity: 0; visibility: hidden; transform: translateY(-3px);
+  transition: opacity 0.15s var(--mc-ease), transform 0.15s var(--mc-ease), visibility 0.15s;
+  pointer-events: none;
+}
+[data-mc-skin='hud'] .mc-skin-hint:hover .mc-skin-tooltip,
+[data-mc-skin='hud'] .mc-skin-hint:focus-visible .mc-skin-tooltip {
+  opacity: 1; visibility: visible; transform: translateY(0);
+}
+
+[data-mc-skin='hud'] .mc-hero-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+[data-mc-skin='hud'] .mc-stat-chip {
+  display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 500;
+  background: rgba(var(--mc-chip-rgb), 0.10); border: 1px solid rgba(var(--mc-chip-rgb), 0.28); color: var(--foreground);
+}
+[data-mc-skin='hud'] .mc-stat-chip .mc-dot { width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--mc-chip-rgb)); box-shadow: 0 0 6px rgba(var(--mc-chip-rgb), 0.8); }
+[data-mc-skin='hud'] .mc-stat-chip b { font-family: var(--font-mono); font-weight: 700; }
+
+[data-mc-skin='hud'] .mc-hero-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+[data-mc-skin='hud'] .mc-hud-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 10px; font-size: 12px; font-weight: 500;
+  background: var(--card); border: 1px solid var(--border); color: var(--foreground); cursor: pointer; transition: all 0.15s var(--mc-ease);
+}
+[data-mc-skin='hud'] .mc-hud-btn:hover { border-color: rgba(var(--primary-rgb), 0.4); box-shadow: 0 0 0 1px rgba(var(--primary-rgb), 0.15); transform: translateY(-1px); }
+[data-mc-skin='hud'] .mc-hud-btn svg { width: 13px; height: 13px; }
+
+/* ===== on-page skin switcher ================================================== */
+[data-mc-skin='hud'] .mc-skin-switch { display: inline-flex; gap: 4px; padding: 4px; border-radius: 11px; background: var(--card); border: 1px solid var(--border); }
+[data-mc-skin='hud'] .mc-skin-switch-btn { padding: 6px 12px; border-radius: 8px; font-size: 11.5px; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.15s var(--mc-ease); }
+[data-mc-skin='hud'] .mc-skin-switch-btn:hover { color: var(--foreground); }
+[data-mc-skin='hud'] .mc-skin-switch-btn.mc-active { color: var(--foreground); background: rgba(var(--primary-rgb), 0.14); box-shadow: 0 0 0 1px rgba(var(--primary-rgb), 0.3); }
+
+/* ===== section headers ========================================================= */
+[data-mc-skin='hud'] .mc-section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 30px 0 12px; flex-wrap: wrap; }
+[data-mc-skin='hud'] .mc-section-title { display: flex; align-items: center; gap: 9px; }
+[data-mc-skin='hud'] .mc-section-title h2 { margin: 0; font-size: 14px; font-weight: 650; }
+[data-mc-skin='hud'] .mc-section-title .mc-tag { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+
+/* ===== bento (mc-custom-layout epic, PRP 03) ==================================== */
+/* `.mc-glance-grid` (GlanceGrid.tsx) wraps react-grid-layout's own
+   `.react-grid-layout` container; the library positions each `.mc-tile`
+   directly via an inline style, no wrapper div per item and no
+   grid-column/grid-row spans anymore. No margin override needed here —
+   the old `.mc-bento` had none either, spacing comes from the shell's own
+   stack layout — `position: relative` only, so the Reset control (PRP 04)
+   can anchor to this corner. */
+[data-mc-skin='hud'] .mc-glance-grid { position: relative; }
+[data-mc-skin='hud'] .mc-gw-reset {
+  position: absolute; top: -28px; right: 0; font-size: 11px; font-weight: 600;
+  color: var(--muted); padding: 3px 8px; border-radius: 999px; transition: background 0.15s var(--mc-ease), color 0.15s var(--mc-ease);
+}
+[data-mc-skin='hud'] .mc-gw-reset:hover { background: rgba(var(--primary-rgb), 0.12); color: var(--foreground); }
+[data-mc-skin='hud'] .mc-tile {
+  position: relative; border-radius: 16px; padding: 16px;
+  background: var(--glass-bg); backdrop-filter: blur(var(--glass-blur)) saturate(160%); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  border: 1px solid var(--glass-border); box-shadow: 0 6px 20px rgba(var(--primary-rgb), 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: transform 0.2s var(--mc-ease), box-shadow 0.2s var(--mc-ease);
+  /* react-grid-layout gives every tile a fixed pixel height, replacing the
+     old CSS grid's content-driven auto rows — overflow content scrolls
+     inside the tile's own frame instead of spilling out. */
+  overflow-y: auto;
+  min-width: 0;
+}
+[data-mc-skin='hud'] .mc-tile:hover { transform: translateY(-2px); }
+/* Now purely the visual glow ring — grid-column/grid-row span moved to
+   `HUD_DEFAULT_LAYOUT` (`<GlanceGrid>` owns sizing). */
+[data-mc-skin='hud'] .mc-tile--anchor {
+  border-color: rgba(var(--mc-error-rgb), 0.30);
+  box-shadow: 0 0 0 1px rgba(var(--mc-error-rgb), 0.12), 0 10px 34px rgba(var(--mc-error-rgb), 0.12);
+}
+[data-mc-skin='hud'] .mc-tile-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+[data-mc-skin='hud'] .mc-tile-title-row { display: flex; align-items: center; gap: 8px; }
+[data-mc-skin='hud'] .mc-tile-trailing { display: flex; align-items: center; gap: 6px; }
+[data-mc-skin='hud'] .mc-icon-badge {
+  width: 26px; height: 26px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+  background: rgba(var(--mc-ic-rgb), 0.14); color: rgb(var(--mc-ic-rgb)); box-shadow: 0 0 0 1px rgba(var(--mc-ic-rgb), 0.18); flex-shrink: 0;
+}
+[data-mc-skin='hud'] .mc-icon-badge svg { width: 14px; height: 14px; }
+[data-mc-skin='hud'] .mc-tile-title-row h3 { margin: 0; font-size: 12.5px; font-weight: 650; }
+/* Neutral text on a colored tint, not colored text — several of this
+   skin's accent hues (warning amber, gold) fail WCAG AA as small text; the
+   tinted pill (and the tile's own icon badge) already carry the color. */
+[data-mc-skin='hud'] .mc-count-badge { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: var(--foreground); background: rgba(var(--mc-ic-rgb), 0.12); border-radius: 999px; padding: 1px 7px; }
+
+/* Resize/drag chrome, restyled in HUD's own glass language
+   (mc-custom-layout epic, PRP 03 hazard 1). react-grid-layout adds these
+   classes directly onto `.mc-tile` — it IS the grid item, GlanceGrid
+   clones react-grid-layout's props straight onto each tile's own root. */
+[data-mc-skin='hud'] .mc-tile.react-draggable-dragging { transform: translateY(-2px) scale(1.015); box-shadow: 0 0 0 1px rgba(var(--primary-rgb), 0.25), 0 10px 30px rgba(var(--primary-rgb), 0.22); cursor: grabbing; }
+[data-mc-skin='hud'] .mc-tile.resizing { border-color: rgba(var(--primary-rgb), 0.4); }
+[data-mc-skin='hud'] .react-grid-placeholder { background: rgba(var(--primary-rgb), 0.14) !important; border-radius: 16px; }
+[data-mc-skin='hud'] .mc-tile > .react-resizable-handle::after { border-color: rgba(var(--primary-rgb), 0.55); width: 7px; height: 7px; }
+
+[data-mc-skin='hud'] .mc-gw-drag {
+  display: flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 6px; color: var(--muted); cursor: grab;
+  opacity: 0; transition: opacity 0.15s var(--mc-ease), background 0.15s var(--mc-ease), color 0.15s var(--mc-ease);
+}
+/* `:focus-within` (not just `:hover`) so a keyboard user tabbing into the
+   accessible move/resize controls below actually reveals them (mc-custom-
+   layout epic, PRP 04). */
+[data-mc-skin='hud'] .mc-tile:hover .mc-gw-drag,
+[data-mc-skin='hud'] .mc-tile:focus-within .mc-gw-drag { opacity: 1; }
+[data-mc-skin='hud'] .mc-gw-drag:hover { background: rgba(var(--primary-rgb), 0.14); color: var(--foreground); }
+[data-mc-skin='hud'] .mc-tile.react-draggable-dragging .mc-gw-drag { opacity: 1; cursor: grabbing; }
+
+/* Keyboard-operable move/resize fallback (mc-custom-layout epic, PRP 04) —
+   react-grid-layout's own drag/resize is pointer-only. */
+[data-mc-skin='hud'] .mc-gw-controls {
+  display: flex; gap: 4px; margin-top: 0;
+  max-height: 0; overflow: hidden; opacity: 0;
+  transition: opacity 0.15s var(--mc-ease), max-height 0.15s var(--mc-ease), margin-top 0.15s var(--mc-ease);
+}
+[data-mc-skin='hud'] .mc-tile:hover .mc-gw-controls,
+[data-mc-skin='hud'] .mc-tile:focus-within .mc-gw-controls { max-height: 28px; opacity: 1; margin-top: 8px; }
+[data-mc-skin='hud'] .mc-gw-btn {
+  width: 20px; height: 20px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+  font-size: 11.5px; line-height: 1; color: var(--muted); background: rgba(var(--primary-rgb), 0.06);
+  border: 1px solid var(--border-subtle); transition: background 0.15s var(--mc-ease), color 0.15s var(--mc-ease);
+}
+[data-mc-skin='hud'] .mc-gw-btn:hover { background: rgba(var(--primary-rgb), 0.16); color: var(--foreground); }
+
+[data-mc-skin='hud'] .mc-row {
+  border-radius: 11px; padding: 9px 10px; background: rgba(var(--primary-rgb), 0.035); border: 1px solid var(--border-subtle); margin-bottom: 6px;
+  transition: border-color 0.15s; text-decoration: none; color: inherit; display: block;
+}
+[data-mc-skin='hud'] .mc-row:last-child { margin-bottom: 0; }
+[data-mc-skin='hud'] .mc-row:hover { border-color: rgba(var(--primary-rgb), 0.25); }
+[data-mc-skin='hud'] .mc-row-t { margin: 0; font-size: 12px; font-weight: 550; }
+[data-mc-skin='hud'] .mc-row-m { margin: 3px 0 0; font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+[data-mc-skin='hud'] .mc-src-dot { width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--mc-sd-rgb)); flex-shrink: 0; }
+[data-mc-skin='hud'] .mc-empty { font-size: 11.5px; color: var(--muted); font-style: italic; }
+
+/* ===== demo mode off (demo-mode epic, PRP 02) =================================== */
+[data-mc-skin='hud'] .mc-demo-off {
+  margin: 8px 0 4px;
+  padding: 18px;
+  border-radius: 14px;
+  border: 1px dashed var(--border);
+  background: var(--card);
+}
+[data-mc-skin='hud'] .mc-demo-off .mc-subline { margin-top: 6px; max-width: 60ch; }
+[data-mc-skin='hud'] .mc-demo-off .mc-subline:last-child { margin-top: 10px; font-size: 12px; }
+
+/* ===== filter chips ============================================================= */
+[data-mc-skin='hud'] .mc-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+[data-mc-skin='hud'] .mc-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 500;
+  background: var(--card); border: 1px solid var(--border); color: var(--muted); cursor: pointer; transition: all 0.15s var(--mc-ease);
+}
+[data-mc-skin='hud'] .mc-chip .mc-dot { width: 6px; height: 6px; border-radius: 50%; }
+[data-mc-skin='hud'] .mc-chip:hover { color: var(--foreground); }
+[data-mc-skin='hud'] .mc-chip.mc-active { color: var(--foreground); background: rgba(var(--mc-chip-rgb), 0.12); border-color: rgba(var(--mc-chip-rgb), 0.4); box-shadow: 0 0 12px rgba(var(--mc-chip-rgb), 0.15); }
+
+/* ===== board ===================================================================== */
+[data-mc-skin='hud'] .mc-board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 11px; }
+[data-mc-skin='hud'] .mc-lane-head { display: flex; align-items: center; justify-content: space-between; padding: 0 2px 8px; border-bottom: 2px solid rgb(var(--mc-ln-rgb)); margin-bottom: 8px; }
+/* Neutral text — the lane's own colored bottom rule already carries the
+   status color; several of this skin's status hues fail WCAG AA as text. */
+[data-mc-skin='hud'] .mc-lane-head h4 { margin: 0; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--foreground); }
+[data-mc-skin='hud'] .mc-lane-count { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+[data-mc-skin='hud'] .mc-card {
+  position: relative; border-radius: 12px; padding: 10px 10px 10px 12px; margin-bottom: 8px; width: 100%; text-align: left;
+  background: var(--card); border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  cursor: pointer; transition: all 0.15s var(--mc-ease); overflow: hidden;
+}
+[data-mc-skin='hud'] .mc-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: rgb(var(--mc-sd-rgb)); }
+[data-mc-skin='hud'] .mc-card:hover { transform: translateY(-2px); border-color: rgba(var(--mc-sd-rgb), 0.4); box-shadow: 0 6px 18px rgba(var(--mc-sd-rgb), 0.14); }
+[data-mc-skin='hud'] .mc-card p.mc-t { margin: 0; font-size: 11.5px; font-weight: 550; line-height: 1.35; }
+[data-mc-skin='hud'] .mc-card .mc-meta { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 10px; color: var(--muted); }
+[data-mc-skin='hud'] .mc-src-pill { padding: 1px 6px; border-radius: 999px; background: rgba(var(--mc-sd-rgb), 0.14); color: var(--foreground); font-weight: 600; }
+/* Local --mc-warning-ink, not the app-wide --warning token — see this
+   file's :root block for why the raw amber isn't safe as small text here. */
+[data-mc-skin='hud'] .mc-warn-line { margin-top: 5px; font-size: 10px; color: rgb(var(--mc-warning-ink)); }
+[data-mc-skin='hud'] .mc-card.mc-done p.mc-t { opacity: 0.65; text-decoration: line-through; }
+
+/* ===== real board section ========================================================= */
+[data-mc-skin='hud'] .mc-proj-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+[data-mc-skin='hud'] .mc-proj-card { border-radius: 14px; padding: 13px; background: var(--card); border: 1px solid var(--border); }
+[data-mc-skin='hud'] .mc-proj-head { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
+[data-mc-skin='hud'] .mc-proj-head h3 { margin: 0; font-size: 12px; font-weight: 650; }
+[data-mc-skin='hud'] .mc-link-row { display: block; font-size: 11.5px; padding: 7px 9px; border-radius: 9px; border: 1px solid var(--border-subtle); color: var(--foreground); text-decoration: none; margin-bottom: 6px; }
+[data-mc-skin='hud'] .mc-link-row:hover { border-color: rgba(var(--primary-rgb), 0.3); background: rgba(var(--primary-rgb), 0.04); }
+[data-mc-skin='hud'] .mc-link-row:last-child { margin-bottom: 0; }
+
+/* ===== modal chrome (Modal.tsx's backdropClassName / panelClassName) ============= */
+[data-mc-skin='hud'] .mc-modal-backdrop { background: rgba(0, 0, 0, 0.6); }
+[data-mc-skin='hud'] .mc-modal-panel {
+  background: var(--glass-bg-strong); backdrop-filter: blur(var(--glass-blur-strong)) saturate(180%); -webkit-backdrop-filter: blur(var(--glass-blur-strong)) saturate(180%);
+  border-color: var(--glass-border-strong); box-shadow: 0 12px 48px rgba(var(--primary-rgb), 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+[data-mc-skin='hud'] .mc-field {
+  width: 100%; margin-top: 4px; padding: 7px 10px; border-radius: 8px; background: var(--card); border: 1px solid var(--border);
+  color: var(--foreground); font-size: 12px; outline: none; transition: border-color 0.15s;
+}
+[data-mc-skin='hud'] .mc-field:focus { border-color: var(--border-accent); }
+[data-mc-skin='hud'] .mc-field-label { font-size: 11px; color: var(--muted); }
+[data-mc-skin='hud'] .mc-detail-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: rgba(var(--foreground-rgb), 0.5); }
+[data-mc-skin='hud'] .mc-detail-value { margin-top: 2px; font-size: 12px; color: var(--foreground); }
+
+/* ===== responsive ================================================================== */
+@media (max-width: 980px) {
+  [data-mc-skin='hud'] .mc-board { grid-template-columns: repeat(2, 1fr); }
+  [data-mc-skin='hud'] .mc-proj-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  [data-mc-skin='hud'] .mc-board { grid-template-columns: 1fr; }
+  [data-mc-skin='hud'] .mc-hero-top { flex-direction: column; }
+  [data-mc-skin='hud'] .mc-clock { text-align: left; }
+}
+
+/* ===== focus visibility (epic hazard 9) ============================================= */
+[data-mc-skin='hud'] .mc-chip:focus-visible,
+[data-mc-skin='hud'] .mc-card:focus-visible,
+[data-mc-skin='hud'] .mc-row:focus-visible,
+[data-mc-skin='hud'] .mc-hud-btn:focus-visible,
+[data-mc-skin='hud'] .mc-skin-switch-btn:focus-visible,
+[data-mc-skin='hud'] .mc-skin-hint:focus-visible,
+[data-mc-skin='hud'] .mc-link-row:focus-visible,
+[data-mc-skin='hud'] .mc-gw-btn:focus-visible,
+[data-mc-skin='hud'] .mc-gw-reset:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}

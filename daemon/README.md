@@ -210,20 +210,22 @@ to this agent's `mode` if it has one). Not proxied through the daemon at all
 — `GET /api/settings/agents` reads and writes it straight against this app's
 own Supabase project, same as every other column here.
 
-`composio_connection_ids` (`text[]`, `mcp-app-connections` PRP 01/04) is the
-explicit per-agent grant onto `composio_connections` — the third column of
+`mcp_connection_ids` (`text[]`, `mcp-app-connections` PRP 01/04, renamed from
+`composio_connection_ids` by `dapta-mcp-integration` PRP 01 when the
+underlying table itself was generalized to `mcp_connections`) is the explicit
+per-agent grant onto `mcp_connections`, any provider — the third column of
 this exact shape (nullable, no backfill, "explicit grant, never inherited
 from `tools: null`"), and the third time this table has needed the "every
 full-row `.select(` must carry the new column" fix
 `blueprint_ids`/`mode` already needed once each. `agent-fleet-seed.ts`'s two
 selects, `GET /api/openclaw/agents-config`, and `GET /api/settings/agents`
-all carry it as of PRP 05 — `src/lib/agent-fleet-validation.test.ts` now
-greps for `custom_action_ids` alongside `composio_connection_ids` in those
-same files specifically so a fourth column of this shape doesn't repeat the
-mistake silently. Edited from **Capabilities → MCP**'s per-connection action
-modal (PRP 04), not from Settings → Agents — the agent detail view shows it
-read-only with a link there, the same "grants are edited in one place" rule
-Connected Actions already follows.
+all carry it — `src/lib/agent-fleet-validation.test.ts` now greps for
+`custom_action_ids` alongside `mcp_connection_ids` in those same files
+specifically so a fourth column of this shape doesn't repeat the mistake
+silently. Edited from **Capabilities → MCP**'s per-connection action modal,
+not from Settings → Agents — the agent detail view shows it read-only with a
+link there, the same "grants are edited in one place" rule Connected Actions
+already follows.
 
 ### How the daemon loads it (`registry.ts`, `agents-config.ts`)
 
@@ -386,58 +388,111 @@ permissions and Action state before any request. Dynamic Actions are excluded
 from synthesis/Recall MCP turns and cannot be used to create or receive a
 Connection through chat.
 
-### Composio App Connections (`mcp-app-connections` epic PRP 05)
+### Remote MCP App Connections (`mcp-app-connections` PRP 05, generalized by `dapta-mcp-integration` PRP 01)
 
 A structurally different shape from Connected Actions, on purpose: this
-daemon does receive decrypted bearer-grade material (the Composio session's
-MCP `url`/`headers`), because the SDK connects to that URL **directly** as a
-remote `http` MCP server (`daemon/src/agent/remote-mcp.ts`'s
-`RemoteMcpServerConfig`) — there is no app-side execution proxy the way
-Connected Actions has one, so there is nothing to proxy through.
+daemon does receive decrypted bearer-grade material (each active
+connection's MCP `url`/`headers`, whichever provider minted it), because the
+SDK connects to that URL **directly** as a remote `http` MCP server
+(`daemon/src/agent/remote-mcp.ts`'s `RemoteMcpServerConfig`) — there is no
+app-side execution proxy the way Connected Actions has one, so there is
+nothing to proxy through.
 
-- **The daemon holds no Composio credential of its own and needs none.**
-  Only the app talks to Composio (mints/updates the session, encrypts,
-  decrypts). `GET /api/openclaw/composio-connections` (bearer
-  `OPENCLAW_GATEWAY_TOKEN`) hands back only **active** connections with
-  their url/headers already decrypted at request time. `COMPOSIO_API_KEY`
-  does not belong in `daemon/.env.example` and never will.
-- **Memory only, never disk.** `composio-connections.ts` fetches with its
-  own ≈60s in-memory TTL and never calls `fs` — every other config axis this
-  daemon caches (fleet, skills, actions) has a JSON fallback file for when
-  the app is unreachable; connections deliberately don't, because a cached
-  MCP url/headers pair would outlive the app's ability to revoke it. An
-  unreachable app just means every agent degrades to its internal tools for
-  that turn — the same honest degradation an unset `MEMORY_ROOT` already
-  produces elsewhere.
+- **The daemon holds no provider credential of its own and needs none.**
+  Only the app talks to Composio/Dapta/etc (mints/updates the session or key,
+  encrypts, decrypts). `GET /api/openclaw/mcp-connections` (bearer
+  `OPENCLAW_GATEWAY_TOKEN`, renamed from `/composio-connections` by
+  `dapta-mcp-integration` PRP 01) hands back only **active** connections,
+  any provider, with their url/headers already decrypted at request time.
+  Neither `COMPOSIO_API_KEY` nor a future `DAPTA_API_KEY` belongs in
+  `daemon/.env.example`, and never will.
+- **Memory only, never disk.** `mcp-connections.ts` (renamed from
+  `composio-connections.ts`) fetches with its own ≈60s in-memory TTL and
+  never calls `fs` — every other config axis this daemon caches (fleet,
+  skills, actions) has a JSON fallback file for when the app is unreachable;
+  connections deliberately don't, because a cached MCP url/headers pair
+  would outlive the app's ability to revoke it. An unreachable app just
+  means every agent degrades to its internal tools for that turn — the same
+  honest degradation an unset `MEMORY_ROOT` already produces elsewhere.
 - **`registry.ts` owns the current snapshot** (`activeConnections`, refreshed
   on the same cadence as skills/actions/fleet), exposed as
-  `registry.getComposioConnections()`. `computeEffectiveAllowedTools()`
-  appends `mcp__<serverName>__<TOOL>` for each granted connection's enabled
-  tools — structurally identical to how it already handles
-  `custom_action_ids`. `reload()` invalidates the connections TTL cache
-  **before** refreshing, so a PRP 04 save is reflected on the very next
-  turn, not up to 60s later — the exact "reload handler that refreshes one
-  thing but forgets another" bug class `autonomy-family-mode` already found
-  once with the cron scheduler.
-- **`remoteServersForAgent()`/`remoteMutatingToolIndex()`** (`remote-mcp.ts`,
-  pure, config.js-free, directly testable) assemble the actual per-turn
-  `McpHttpServerConfig` entries and the mutating-tool lookup canUseTool
-  needs — built fresh every turn in `engine.ts`, same reasoning as the
-  business-os server's PRP 29 per-turn construction, even though these are
-  plain data rather than a stateful `McpServer` instance.
-- **Decision 12 — mutating confirmation is a second manual gate in
-  `makeCanUseTool`, not an SDK-native `permission_policy`.** Every remote
-  tool's server-config policy is `always_allow` (defence in depth only: the
-  app already filtered `allowedTools` at mint time, this just makes the SDK
-  enforce the same list even if Composio's server advertises more — see the
-  three-gate note in `engine.ts`). The real authorization decision reuses
-  the exact QuestionCard mechanism `AskUserQuestion` already drives
-  (`questions.create()` + `emit` + `questions.resolve()` via
-  `/chat/answer`). A cron turn (`actionContext.source === 'cron'`) is denied
-  outright with a legible reason — there is no human to ask, so it never
-  asks. Which tools are mutating is never recomputed daemon-side — carried
-  through verbatim from what the app classified (`src/lib/composio/
-  mutating.ts`) and PRP 04 persisted.
+  `registry.getMcpConnections()`. `computeEffectiveAllowedTools()` appends
+  `mcp__<serverName>__<TOOL>` for each granted connection's enabled tools —
+  structurally identical to how it already handles `custom_action_ids`.
+  `reload()` invalidates the connections TTL cache **before** refreshing, so
+  an actions save is reflected on the very next turn, not up to 60s later —
+  the exact "reload handler that refreshes one thing but forgets another"
+  bug class `autonomy-family-mode` already found once with the cron
+  scheduler.
+- **`remoteServersForAgent()`/`remoteToolIndex()`** (`remote-mcp.ts`, pure,
+  config.js-free, directly testable — `remoteToolIndex()` was
+  `remoteApprovalToolIndex()`/`remoteMutatingToolIndex()` before
+  dapta-mcp-integration PRP 05 broadened it: the rate limiter and run log
+  (below) need every granted remote tool's metadata, not only the
+  commit/direct_effect subset that needs a QuestionCard) assemble the actual
+  per-turn `McpHttpServerConfig` entries and the tool-metadata lookup
+  canUseTool needs — built fresh every turn in `engine.ts`, same reasoning
+  as the business-os server's PRP 29 per-turn construction, even though
+  these are plain data rather than a stateful `McpServer` instance.
+  `remoteToolIndex()` indexes every non-restricted tool from each
+  connection's `toolPolicyMap` (a `restricted` tool is never even in
+  `allowedTools`, and `remoteServersForAgent()` independently drops it from
+  the mounted list a second time as defence in depth, in case that ever
+  stops being true) — `requiresApproval(policy)` is the one-line check that
+  decides whether a given tool additionally needs the QuestionCard gate.
+  Every connection also carries its own `timeoutMs` (PRP 04) — the
+  registered provider's `remoteTimeoutMs` (Composio 30s, Dapta 60s for
+  research/Flow operations that legitimately run longer), always capped
+  below `AGENT_TIMEOUT_MS` regardless of what a provider declares.
+- **Every remote tool call is rate-limited and logged before it runs**
+  (`mcp-run-log.ts`, PRP 05) — not only the ones that ask a human. For
+  commit/direct_effect this happens strictly AFTER the human approves (a
+  declined approval consumes no provider quota, because the provider was
+  never called); for everything else, immediately, since there is no human
+  gate at all. `startMcpRun()` is a synchronous `POST
+  /api/openclaw/mcp-connections/runs/start` from inside `canUseTool` — the
+  app is the real source of truth (it counts actual rows in
+  `mcp_connection_runs`, the same way `src/lib/custom-actions/execute.ts`'s
+  `enforceRateLimit` already does for custom actions, never a daemon-side
+  mutable counter) — and fails OPEN on any network problem: a logging outage
+  must never be the reason a real tool call gets blocked, only a genuine 429
+  from the app is honored as the real rate-limit decision. `finishMcpRun()`
+  is fire-and-forget and always writes `status: 'unknown'` today — this
+  daemon's stream translator has no handling for the SDK's `user`-role
+  `tool_result` messages yet (only for the assistant's own tool_use block
+  finishing, which just means "the model is done writing this call's
+  input," not "the call finished"), so a genuine ok/error signal isn't
+  available without adding that correlation in a future pass; logging an
+  honest "unknown" beats inventing a success that wasn't observed.
+- **`check_mcp_connections_health`** (`tools/mcp-health.ts`, PRP 05) is a
+  zero-argument, thin-trigger tool — all the actual work (Dapta's
+  `validateDaptaKey`, Composio's connected-account status check, Dapta tool-
+  definition drift discovery) runs app-side, where the decrypted connection
+  material and each provider's client code already live. Registered in
+  `crons.example.json` as `mcp-connection-health` (daily, 6:30am, silent) —
+  copy the job into your own `crons.json` to enable it; it is not
+  auto-enabled for existing installations the way a schema migration would
+  be.
+- **Every mounted remote tool's SDK-layer policy is `always_ask`, not
+  `always_allow`** (PRP 04 — this corrects the originally-shipped Composio
+  implementation, whose reads ran without ever invoking the host callback
+  at all). This is what makes the host's own `canUseTool` the real
+  authorization decision for every remote call, not just the mutating ones:
+  reads/previews/sensitive_read are auto-allowed there with no visible
+  prompt, while commit/direct_effect park on a real QuestionCard — the same
+  mechanism `AskUserQuestion` already drives (`questions.create()` + `emit`
+  + `questions.resolve()` via `/chat/answer`), distinguished by a `purpose:
+  'tool_approval' | 'agent_question'` field on the emitted event so a future
+  UI change to one path can't silently weaken the other. A cron turn
+  (`actionContext.source === 'cron'`) is denied outright with a legible
+  reason for both commit and direct_effect — there is no human to ask, so it
+  never asks. Tool risk classification is never recomputed daemon-side —
+  carried through verbatim as the `toolPolicyMap` the app computed and
+  persisted at activation time. `direct_effect` tools with no provider-side
+  preview (e.g. Dapta's `create_voice_agent`, billable and non-idempotent)
+  get a normalized field-summary in their confirmation card
+  (`dapta-voice-agent-summary.ts`) — a fixed, reviewed allowlist of fields,
+  never the raw tool input.
 - **`skill.mcpServers[]`** (epic decision 8) is now genuinely wired for
   file-based skills (`skill.json`) — `resolveSkills()` aggregates it into
   `resolvedSkillConnectionIds` the same way it already aggregates `tools`.

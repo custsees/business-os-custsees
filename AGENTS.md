@@ -137,6 +137,7 @@ All server-to-server calls authenticate with `Authorization: Bearer $OPENCLAW_GA
 | Turn a statement PDF into ledger rows | Upload to `POST /api/finanzas/documents`, then work it with the `statement-ingestion` skill: claim + fetch, transcribe to markdown, `update_document`, `import_movements` (ALL of a document's rows in ONE call — the dedup ordinal is scoped to the call). Honest counts come back; report them verbatim — `docs/FINANCES.md` |
 | Remember something past this conversation | `POST /api/cerebro/memory` with `{name, description, type, content, links?}`. Same `name` overwrites, so re-processing refreshes a node instead of duplicating it. `MEMORY_ROOT` unset → 503: say memory was skipped and carry on — `docs/ARTIFICIAL-BRAIN.md` |
 | Check whether a module is even part of this installation | `GET /api/modules`. A disabled module answers **404, not 403**, everywhere — it should look absent, not forbidden |
+| — | **Demo mode is browser-only** (`docs/DEMO-MODE.md`) — a Settings switch that fills 8 surfaces with fictional data for review purposes. No API route can ever branch on it (enforced by a CI regression test scanning every route file), so you never see it and never need to account for it: every action/query tool you call always reads and writes the real installation, regardless of what a human's browser is currently showing them |
 | Point someone at a guided tour | Link `/guide?tour=<id>` — works from any route. Ids in `docs/GUIDE.md`. Gating (module/role) is enforced client-side and live; an ineligible or unknown link degrades to the plain page, never a broken overlay — `docs/GUIDE.md` |
 | Draw/edit on the canvas | `POST /api/draw3/<pageId>/ops` with an ops batch (create/update/delete shapes, connectors) using optimistic concurrency via `agent_version` — `docs/CANVAS.md` |
 | Read/store local family events | `POST /api/local-events/agent` with `{action: "query_config" \| "store_events", ...}` — the daily `events-scout` cron/agent uses this; config (URLs, interests, location, kid ages) is set from Capabilities → Integrations — `docs/LOCAL-EVENTS.md` |
@@ -510,6 +511,189 @@ closes the other.
   has flagged) and the usual browser click-through (the 8-spoke radial map,
   DepartmentTabs, a live agent chat turn actually exercising one of the 3
   new personas).
+- **Dapta MCP Integration epic** (`PRPs/completed/epics/dapta-mcp-integration/`)
+  is done: generalized the Composio-only connection core into a
+  provider-neutral one (`mcp_connections`, a six-state tool-risk vocabulary,
+  a generic `activate_mcp_connection` RPC) and added Dapta as the first
+  direct-key remote-MCP provider — a real, live-discovered 77-tool server
+  classified into 14 curated capability packs, a daemon `canUseTool` gate
+  that's now the real authorization boundary for every remote tool call
+  (not only mutating ones), a metadata-only run log/rate limiter/health
+  check/tool-drift detector, and — this epic's final PRP — Dapta surfaced as
+  reusable Agent Blueprint equipment: a code-owned mapping from 12 real
+  business Blueprints to the packs they need, a five-state honesty model
+  (Not connected / Connected-needs-configure / Configured-not-granted /
+  Equipped / Needs-policy-review) on the Blueprint drawer and the hire/
+  review screen's explicit "Equip this agent" action, remote MCP tools as
+  first-class `LinkPicker` evidence (reusing the existing `'tool'`
+  `linkedKind`, no new one, no migration), and a Capabilities deep-link
+  contract (`provider=`, `configure=`, repeated `pack=`, `agent=`,
+  `return=blueprint:<id>`) tying it all together. Found and fixed one real
+  latent bug along the way: `CoverageView.tsx`'s drift check for
+  `linkedKind === 'tool'` only ever understood Connected Action ids, so an
+  MCP-qualified ref would have silently read as "not drifted" no matter
+  what — impossible to hit before this epic added MCP-tool evidence to link
+  in the first place, fixed as part of wiring the new evidence kind in.
+  Also discovered that `LinkPicker` was already owner/admin-only in
+  practice (`JobDrawer.tsx` only ever renders it behind `canEdit`, even
+  though `/autonomia` itself is member-visible), which narrowed the final
+  PRP's own "member role-filtering" requirement down to the one surface
+  that genuinely needed it — the Blueprint drawer's Equipment section — via
+  a new `GET /api/autonomy/mcp-equipment` route rather than loosening
+  `/api/deck/overview`'s owner/admin gate. The add-one equip grant RPC
+  (`equip_agent_mcp_connection`) bumps the connection's `definition_version`
+  even though it never touches `allowed_tools`/`tool_policy_map`, deliberately
+  making that version check a real optimistic lock across BOTH the equip
+  path and the configuration modal's own full-replace save, not just within
+  each one separately. Six PRPs, decided/shipped 2026-08-13 through
+  2026-08-15. What a live session could not verify, on top of the standing
+  gaps every migration-bearing PRP in this repo has flagged (a live
+  Supabase round-trip, RLS against real rows): no Dapta workspace API key
+  was ever available in this environment, so the operations PRP's own
+  thirteen-step live acceptance run against a real Dapta workspace remains
+  genuinely blocked on an owner supplying one — not weakened or waived
+  around; and the usual full browser click-through (both roles, both
+  locales/themes, mobile width, keyboard/focus, a live agent chat turn
+  actually calling a granted Dapta tool) never ran, the same standing gap
+  every epic in this family has recorded since the first one.
+- **Per-agent MCP equipment epic
+  (`PRPs/completed/epics/agent-mcp-equipment/`) is done** — 6 PRPs, each
+  independently merged to `main`, cut after #98/#99/#100 merged
+  2026-08-14. Closed a
+  real expressiveness gap, not a UI one: `mcp_connections.allowed_tools` was
+  a single workspace-wide list and `agent_fleet_config.mcp_connection_ids`
+  an all-or-nothing slug grant, so two agents could never hold one
+  connection with different powers — `daemon/src/agent/remote-mcp.ts` used
+  to flat-map the whole `allowedTools` for every granted agent, and
+  `NewAgentForm.tsx` had zero MCP references at all. Added
+  `agent_fleet_config.mcp_tool_grants jsonb` (nullable, no backfill,
+  absent-key-means-every-tool — same carry-over idiom as `mode` and
+  `blueprint_ids`), a provider-neutral tool-level equipment picker
+  (`AgentEquipmentPicker.tsx`) shared by the create and hire flows, and
+  daemon-side narrowing at every mount/allow site via a deliberately
+  duplicated (not shared-package) `effective-tools.ts`, mirroring
+  `connection-grants.ts`'s own established precedent. The two most
+  load-bearing of its eight owner decisions: **the workspace list is always
+  the ceiling and the intersection is silent** (narrowing a connection
+  workspace-wide instantly reduces every dependent agent, no override, no
+  review gate), and **the default agent gets delegation awareness, not
+  tools** — told which teammate holds which connection so it can hand off,
+  never auto-granted anything itself. That second decision needed a real
+  design change mid-implementation: the daemon turned out to have **no
+  concept of the current chat requester's role anywhere** in its
+  turn-handling path (role gating is entirely app-side), so instead of
+  threading a new field through the whole chat API contract, a teammate is
+  only mentioned if its own `visibleToRoles` is a superset of the default
+  agent's — a static property with the identical safety guarantee and zero
+  new API surface. The same "column added but omitted from a downstream
+  select/map list" bug this file already knew from `mode` and
+  `blueprint_ids` recurred **three separate times** across this one epic
+  (`agent-fleet-seed.ts`'s select, the `agents-config` route's response
+  map, `deck-projection.ts`'s own select) — worth remembering as a class of
+  bug this codebase keeps re-discovering, not three unrelated incidents.
+  `DeckInventory.mcpConnections` had existed since `dapta-mcp-integration`
+  PRP 06 but `buildAgentsGraph()` rendered only
+  `agent`/`skill`/`action`/`hub` — the Deck map had never drawn a single
+  MCP connection until this epic's PRP 05, whose edges are labelled with
+  the real per-agent *effective* tool count, not the workspace count (a
+  new `effectiveToolCountByAgentId` field the Deck's own MCP projection
+  had no equivalent of before). Deliberately declined: **no operator-table
+  row for the grant contract**, since this file's own Connected Actions
+  rule says agents may use an already-granted connection but never create,
+  configure, or grant one, least of all to themselves.
+- **Mission Control skins epic** (`PRPs/completed/epics/mission-control-skins/`)
+  is done — three complete, switchable visual designs for `/mission-control`,
+  the way palettes already work for the rest of the app: **Paper** (the
+  moodboard read literally — acrylic slabs with a visible colored edge on
+  warm cream paper, color encodes source identity only, never status),
+  **Widgets** (Apple Health/Widgets content — activity rings, app-icon
+  badges — rendered with a futuristic glass-and-glow form, the owner's own
+  synthesis of two earlier concepts), and **HUD** (the pure command-centre
+  read, built from the app's own palette-owned tokens — the one skin the
+  active app-wide palette visibly influences). 4 PRPs, each independently
+  merged (PRs #120–#123). The load-bearing architectural call: a skin
+  chooses which React component tree renders, which a client-only store
+  (the mechanism theme/palette already use) can't do without a hydration
+  mismatch — so the skin persists in a **cookie**, resolved server-side in
+  `page.tsx`, a deliberate divergence from how theme and palette persist.
+  Only `skins/` triples per skin; `data/`, `types/`, `stores/`, `lib/`, and
+  `hooks/` stayed singular and shared throughout, proven by the three
+  pre-existing core test suites passing **unchanged** across all four PRPs.
+  The epic's one new data derivation, `lib/momentum.ts` (Widgets' three
+  "today's momentum" rings), resolved a real modeling gap explicitly rather
+  than faking it: `MissionTask` carries no history, so ring 1 reads "started
+  urgent" from the immutable fixture seed and "is it done now" from the live
+  list, matched by id, documented inline as a deliberate trade-off. PRP 04's
+  accessibility pass found more than its own written scope anticipated:
+  computing WCAG contrast by hand for every accent-colored *text* usage
+  (as opposed to border/dot/background usages, held to a looser threshold)
+  turned up real, quantified failures across all three skins — Paper's
+  chartreuse/butter/coral, Widgets' Apple-system blue/orange, and HUD's own
+  `--warning` amber all measured well under the 4.5:1 minimum as small
+  text. Fixed with one consistent rule (accent color moves to neutral ink
+  for text, stays on the border/dot/edge that already carried the signal;
+  a few genuine severity spots got a properly-darkened, WCAG-checked "ink"
+  token instead of touching the app's shared `--warning`/`--error`
+  tokens) — except one edge case left as a documented finding, not a fix:
+  HUD's eyebrow text deliberately reads the app's own `--primary` token,
+  and the `chartreuse` palette's primary measures under 4.5:1 there, which
+  is an app-wide palette characteristic outside this epic's remit to
+  rework. What a live session could not verify: the standing gap every UI
+  epic here has recorded — the full browser click-through (three skins ×
+  two themes × two locales × desktop and 390px, twelve renderings nobody
+  looked at); the contrast fixes above came from computing luminance
+  ratios against literal CSS color values, not from rendered pixels.
+- **Demo Mode epic** (`PRPs/completed/epics/demo-mode/`, `docs/DEMO-MODE.md`)
+  is done — one Settings switch filling all 8 data-bearing surfaces
+  (Mission Control, Deck, Board, Calendar, Finanzas, Cerebro, Autonomía,
+  Chat) with fictional, deterministic, bilingual data, replacing two
+  unrelated mechanisms that predated it: Mission Control's always-on
+  fixtures (had no off switch at all) and the Deck's own Spanish-only,
+  in-memory `?mock=1` toggle. The scoping pass itself was the deliverable
+  for the brief's own "revisa todos los lugares" ask: only two surfaces had
+  demo data going in, `/activity`/`/ops`/`/conversations` turned out to be
+  pure redirects into `/deck` (so their demo is the Deck's for free — 8
+  real surfaces, not the 11 the nav implies), and Board's `useTasks` write
+  path turned out to be scattered `supabase.from('tasks')` calls across
+  four components with no API route in between — the finding that forced
+  the epic's central rule: **demo data is constructed in the browser,
+  never on the server**, enforced by `src/lib/demo-mode-seal.test.ts`
+  scanning every route under `src/app/api/` for a demo-mode import, not
+  merely documented as a convention. Chose one of two architectures per
+  surface rather than a single template: a fully separate tree with its
+  own persisted store (Board/Calendar/Finanzas/Chat) wherever the real
+  write path was scattered and unsafe to reuse, or the real components
+  plus a `demo` prop/internal branch (Mission Control/Cerebro/Autonomía)
+  wherever the real data shape was simple, client-owned, and safe to
+  share — Finanzas' `FinanceSummary` specifically was NOT reused even
+  though it's the same "just data" shape Autonomía's overlay is, because
+  it's computed server-side across 1600+ lines and hand-fabricating that
+  precision for a demo would have been the exact "invented number that
+  looks real" failure mode this epic's own hazard about Finanzas warns
+  against — so Finanzas got a narrower, read-only, honestly-simpler
+  summary instead. Every write-capable demo surface's `seal.test.ts` was
+  verified to actually catch a deliberately injected leak (Supabase
+  import, real hook import, real API fetch) before being trusted, not
+  just written and assumed correct — and that verification pass itself
+  caught a real, exploitable gap in the first two such tests (Board's and
+  Calendar's, both already merged): every forbidden-import pattern
+  required the FULL absolute path, which a relative import
+  (`../hooks/useTasks` instead of `features/tasks/hooks/useTasks`) would
+  have silently slipped past. Fixed retroactively in all three (plus the
+  new one written alongside the fix) by anchoring patterns on a
+  quote/backtick boundary instead of requiring the `@/` alias. Mission
+  Control's fixtures going from always-on to off-by-default is a real,
+  deliberate, user-visible regression — the epic's own README calls it
+  out by name rather than letting it read as an oversight, and the page's
+  first load now shows only real in-progress board tasks (often itself
+  empty) with a signpost toward `Settings → Demo mode`. What a live
+  session could not verify: the standing gap every UI epic in this repo
+  has recorded — the full click-through across 8 surfaces × demo on/off ×
+  two themes × two locales × mobile width, plus a live Supabase
+  round-trip confirming no demo row was ever actually written (no
+  Supabase project reachable from this environment) and a real agent chat
+  turn confirming it reads real data while a browser alongside it shows
+  demo (no live daemon in this environment either).
 
 <!-- BEGIN:nextjs-agent-rules -->
 
@@ -529,14 +713,18 @@ never ask for it in chat, put it in a Skill/Agent prompt, log it, or return it
 from an API. Agents may invoke an already active Action within its current
 grant; they may not create, connect, test, or activate one for the human.
 
-The same rule extends to **Composio App Connections** (`Capabilities → MCP`,
-`mcp-app-connections` epic decision 9): connecting a third-party app,
-choosing which of its actions are enabled, and granting it to specific
-agents are all owner/admin browser actions involving a real OAuth consent
-screen a human must read. Agents may use an already-granted connection's
-tools within their current grant; they may not create, authorize, configure,
-or grant one to themselves or another agent. The generated Composio session
-URL/headers are exactly as protected as a Connected Action's provider URL —
-never ask for them, log them, or return them from an API; the daemon only
-ever receives them decrypted over the bearer channel it already trusts, in
-memory, never on disk.
+The same rule extends to **MCP App Connections** (`Capabilities → MCP`,
+`mcp-app-connections` epic decision 9, generalized across providers by
+`dapta-mcp-integration` epic PRP 01, `PRPs/completed/epics/dapta-mcp-integration/`):
+connecting a third-party app —
+whether via Composio's hosted OAuth or a direct provider like Dapta's pasted
+workspace key — choosing which of its actions/tools are enabled, and
+granting it to specific agents are all owner/admin browser actions. Agents
+may use an already-granted connection's tools within their current grant;
+they may not create, authorize, configure, rotate, or grant one to
+themselves or another agent, regardless of provider or connect strategy. The
+generated MCP session/endpoint URL and headers (any provider) are exactly as
+protected as a Connected Action's provider URL — never ask for them, log
+them, or return them from an API; the daemon only ever receives them
+decrypted over the bearer channel it already trusts (`GET /api/openclaw/
+mcp-connections`), in memory, never on disk.

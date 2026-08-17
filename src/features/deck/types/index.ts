@@ -87,6 +87,39 @@ export interface DeckCustomActionInfo {
   lastUseOk: boolean | null
 }
 
+/** One remote MCP tool this connection currently grants (dapta-mcp-integration PRP 06). Never a policy of 'restricted' — a restricted tool is never mounted (PRP 04), so it never appears here. */
+export interface DeckMcpToolInfo {
+  qualifiedName: string
+  bareName: string
+  policy: string
+  invocations: number
+  lastUsedAt: string | null
+}
+
+/** Safe observability projection for an active MCP connection (any provider) — no URL, header, ciphertext, provider metadata, preview token, tool input, or tool output. `packIds` is empty for a provider with no capability-pack concept (only Dapta has one today). */
+export interface DeckMcpConnectionInfo {
+  id: string
+  provider: string
+  displayName: string
+  state: 'active' | 'warning'
+  packIds: string[]
+  allowedTools: DeckMcpToolInfo[]
+  directAgentIds: string[]
+  usedBySkills: string[]
+  /**
+   * agent-mcp-equipment PRP 05 — one entry per id in `directAgentIds`
+   * (same role-filtered set, never leaked beyond it), each agent's
+   * `effectiveToolsForAgent(...).length` for THIS connection: the
+   * workspace's `allowedTools` intersected with that agent's own
+   * `mcp_tool_grants` narrowing, if any. Never the raw
+   * `allowedTools.length` — that would overstate what an agent with a
+   * narrowed grant can actually call. The Deck map's agent→connection edge
+   * labels read from here so they can never claim a bigger number than
+   * PRP 01's own intersection would allow.
+   */
+  effectiveToolCountByAgentId: Record<string, number>
+}
+
 export interface DeckTranscriptEntry {
   role: 'user' | 'assistant'
   text: string
@@ -103,6 +136,8 @@ export interface DeckInventory {
   sessions: DeckSessionInfo[]
   toolUsage: DeckToolUsage[]
   customActions: DeckCustomActionInfo[]
+  /** Absent (undefined) on an inventory payload from before PRP 06 shipped (e.g. a mocked/older fixture) — always present on a live overview response. */
+  mcpConnections?: DeckMcpConnectionInfo[]
 }
 
 // ── Agregados app-side (Supabase) que el daemon no ve ────────────────────────

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Search, Loader2, Bot, Wrench, Clock, X, Wand2, Link2, Zap } from 'lucide-react'
+import { Search, Loader2, Bot, Wrench, Clock, X, Wand2, Link2, Zap, Cable } from 'lucide-react'
 import type { DeckOverview, DeckInventory } from '@/features/deck/types'
 import type { Job } from '../../data'
 import { suggestLinks } from '../../lib/suggest-links'
@@ -54,8 +54,15 @@ export function LinkPicker({ job, currentRef, onSelect, onUnlink, onCancel, over
   const filteredAgents = (inventory?.agents ?? []).filter(a => matchFilter(a.name) || matchFilter(a.description || ''))
   const filteredCrons = (inventory?.crons ?? []).filter(c => matchFilter(c.label || c.id) || matchFilter(c.prompt))
   const filteredActions = (inventory?.customActions ?? []).filter(a => matchFilter(a.name) || matchFilter(a.provider) || matchFilter(a.description))
+  // Every entry here is already active/allowed/non-restricted by construction
+  // — listSafeMcpConnectionsForDeck only lists is_active connections, and a
+  // restricted tool never appears in allowed_tools (PRP 04).
+  const filteredMcpTools = (inventory?.mcpConnections ?? []).flatMap((connection) =>
+    connection.allowedTools
+      .filter((tool) => matchFilter(connection.provider) || matchFilter(connection.displayName) || matchFilter(tool.bareName))
+      .map((tool) => ({ ...tool, provider: connection.provider, displayName: connection.displayName })))
 
-  const hasAnyFiltered = filteredSkills.length > 0 || filteredAgents.length > 0 || filteredCrons.length > 0 || filteredActions.length > 0
+  const hasAnyFiltered = filteredSkills.length > 0 || filteredAgents.length > 0 || filteredCrons.length > 0 || filteredActions.length > 0 || filteredMcpTools.length > 0
 
   return (
     <div className="rounded-lg border border-border-subtle bg-background flex flex-col max-h-[360px] overflow-hidden">
@@ -142,6 +149,20 @@ export function LinkPicker({ job, currentRef, onSelect, onUnlink, onCancel, over
                   <button key={action.id} type="button" disabled={!action.isActive} onClick={() => onSelect('tool', action.id, action.name)} className="w-full text-left px-2 py-1.5 rounded-md hover:bg-card-hover flex items-center justify-between gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
                     <span className="text-xs text-foreground font-medium truncate">{action.name}</span>
                     <span className="text-[10px] text-muted whitespace-nowrap">{action.isActive ? action.provider : t('actionInactive')}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            {filteredMcpTools.length > 0 && (
+              <div className="space-y-1">
+                <h4 className="text-[10px] font-bold text-muted uppercase tracking-wider px-2 py-1">{t('kind.mcpTool')}</h4>
+                {filteredMcpTools.map(tool => (
+                  <button key={tool.qualifiedName} type="button" onClick={() => onSelect('tool', tool.qualifiedName, tool.bareName)} className="w-full text-left px-2 py-1.5 rounded-md hover:bg-card-hover flex items-center justify-between gap-2 transition-colors">
+                    <span className="flex items-center gap-1.5 min-w-0">
+                      <Cable size={12} className="text-muted shrink-0" />
+                      <span className="text-xs text-foreground font-medium truncate">{tool.bareName}</span>
+                    </span>
+                    <span className="text-[10px] text-muted whitespace-nowrap">{tool.displayName} · {t('stats.invocations', { count: tool.invocations })}</span>
                   </button>
                 ))}
               </div>

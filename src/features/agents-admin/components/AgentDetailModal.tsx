@@ -1,14 +1,17 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Pencil, Loader2, Star, Ban, Bot, Wrench, Zap, Eye, Code, Blocks, Trash2, Search, Tag, Plug } from 'lucide-react'
+import { Pencil, Loader2, Star, Ban, Bot, Wrench, Zap, Eye, Code, Blocks, Trash2, Search, Tag, Sparkles } from 'lucide-react'
 import type { AgentDetail, AgentCapabilities, AgentOption, AgentPatch, MutationOutcome } from '../hooks/useAgentFleet'
 import { blueprintOptionsForMode } from '../hooks/useAgentFleet'
+import type { SafeAgentEquipment } from '@/lib/mcp-connections/types'
+import type { computeEquipmentSave } from '../lib/agent-equipment-selection'
 import { Modal } from '@/shared/components/Modal'
 import { useToast } from '@/shared/components/toast'
 import { AgentAvatar } from '@/shared/components/AgentAvatar'
 import { ConnectedActionsPicker } from '@/features/custom-actions/components'
+import { AgentReviewEquipment } from './AgentReviewEquipment'
 
 type Role = 'owner' | 'admin' | 'member'
 
@@ -28,6 +31,12 @@ interface AgentDetailModalProps {
    * isDiscardableDraft() + chat_sessions check, surfaced as an error if it
    * disagrees. */
   onDelete: (id: string) => Promise<MutationOutcome>
+  /** agent-mcp-equipment PRP 03 gave the create form and the hire/review
+   * screen a tool-level equipment picker but never wired this modal — the
+   * only place an already-active agent can be reopened — leaving no way to
+   * grant/narrow/revoke MCP tools for an existing agent at all. */
+  onFetchEquipment: (agentId: string) => Promise<{ ok: true; equipment: SafeAgentEquipment } | { ok: false; error: string }>
+  onSaveEquipment: (agentId: string, save: ReturnType<typeof computeEquipmentSave>, memberExposureAcknowledged: boolean) => Promise<MutationOutcome>
 }
 
 function toggleInArray(arr: string[], value: string): string[] {
@@ -43,9 +52,24 @@ export function AgentDetailModal({
   onUpdate,
   onDisable,
   onDelete,
+  onFetchEquipment,
+  onSaveEquipment,
 }: AgentDetailModalProps) {
   const t = useTranslations('settings.agents')
+  const tEquip = useTranslations('settings.agents.equipment')
   const toast = useToast()
+
+  const [equipment, setEquipment] = useState<SafeAgentEquipment | null>(null)
+  useEffect(() => {
+    let mounted = true
+    setEquipment(null)
+    void (async () => {
+      const result = await onFetchEquipment(agent.id)
+      if (mounted && result.ok) setEquipment(result.equipment)
+    })()
+    return () => { mounted = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [agent.id])
 
   const [mode, setMode] = useState<'view' | 'edit'>('view')
   const [saving, setSaving] = useState(false)
@@ -364,18 +388,18 @@ export function AgentDetailModal({
 
             <div>
               <h3 className="deck-card-title mb-1.5 flex items-center gap-1.5">
-                <Plug className="size-3.5 text-primary" /> {t('fieldConnections')}
+                <Sparkles className="size-3.5 text-primary" /> {tEquip('title')}
               </h3>
-              <p className="mb-1.5 text-[10px] text-muted">{t('connectionsHint')}</p>
               <div className="flex flex-wrap gap-1">
-                {!agent.composioConnectionIds || agent.composioConnectionIds.length === 0 ? (
-                  <span className="text-muted">{t('noConnectionsGranted')}</span>
+                {!equipment || equipment.connections.filter((c) => c.isGranted).length === 0 ? (
+                  <span className="text-muted">{tEquip('noneGranted')}</span>
                 ) : (
-                  agent.composioConnectionIds.map((slug) => (
-                    <span key={slug} className="deck-chip font-mono text-[10px]">{slug}</span>
+                  equipment.connections.filter((c) => c.isGranted).map((c) => (
+                    <span key={c.slug} className="deck-chip">
+                      {c.displayName} — {c.grantedTools === undefined ? tEquip('allTools') : tEquip('toolCount', { count: c.grantedTools.length })}
+                    </span>
                   ))
                 )}
-                <a href="/capabilities?tab=mcp" className="text-[10px] text-primary hover:underline self-center ml-1">{t('manageConnections')}</a>
               </div>
             </div>
 
@@ -615,6 +639,15 @@ export function AgentDetailModal({
                 </div>
               )}
             </details>
+
+            {equipment && (
+              <AgentReviewEquipment
+                agent={agent}
+                equipment={equipment}
+                blueprintId={agent.blueprintIds?.[0] ?? null}
+                onSave={onSaveEquipment}
+              />
+            )}
 
             {blueprintOptions.length > 0 && (
               <div>

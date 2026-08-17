@@ -175,15 +175,125 @@ anything that sends/deletes/changes data off by default and gated behind an
 inline acknowledgment — plus an explicit, always-non-empty agent picker.
 Saving mints (or, on a later edit, updates in place) a per-connection
 Composio session and stores its encrypted MCP endpoint. **Agents actually
-calling a connected app is still PRP 05** — until it lands, a saved
-connection is fully configured and stored but unused by the fleet in a real
-chat turn. See the epic README's "Correction (2026-08-12)" for why the
-underlying Composio integration is built on Sessions rather than the
-deprecated `composio.mcp.*` API the epic was originally scoped against, and
-note that `connectedAccounts.link()`'s callback contract only ever carries
-`?status=success` or `?status=failed` — never a connected-account id, which
-is why the callback route does a separate lookup rather than reading one
-off the URL.
+calling a connected app shipped with PRP 05** — a granted agent can call a
+real action of a connected app in a live chat turn, with confirmation
+required first for anything that sends/deletes/changes data (decision 12),
+and no daemon restart needed. See the epic README's "Correction
+(2026-08-12)" for why the underlying Composio integration is built on
+Sessions rather than the deprecated `composio.mcp.*` API the epic was
+originally scoped against, and note that `connectedAccounts.link()`'s
+callback contract only ever carries `?status=success` or `?status=failed` —
+never a connected-account id, which is why the callback route does a
+separate lookup rather than reading one off the URL.
+
+**The underlying connection core is now provider-neutral**
+(`dapta-mcp-integration` epic PRP 01,
+[`PRPs/completed/epics/dapta-mcp-integration/`](../PRPs/completed/epics/dapta-mcp-integration/)):
+`mcp_connections` (renamed from `composio_connections`) and
+`agent_fleet_config.mcp_connection_ids` can hold a connection from any
+registered provider, not only Composio, behind a small adapter interface
+(`src/lib/mcp-connections/provider.ts`). This tab's *behavior* is unchanged
+— Composio's OAuth-specific routes still live under `/api/composio/**` and
+the catalog still reads/renders identically — the data model just no longer
+requires the catalog to be Composio-only.
+
+**Dapta is connectable** (`dapta-mcp-integration` epic PRP 02): a card that
+always renders in this tab, independent of whether `COMPOSIO_API_KEY` is
+set — Dapta is a direct-API-key provider (paste a workspace key, no OAuth
+redirect) rather than one more entry in Composio's catalog. `+ Connect`
+opens an in-app modal (never a redirect — there is nothing to redirect to)
+that runs the real validation sequence against `https://mcp.dapta.ai/mcp`
+before saving anything: `initialize`, `tools/list`, and a cheap
+workspace-scoped read (`list_agents`) whose response is inspected for an
+embedded JSON error, because Dapta's live server currently answers
+`initialize`/`tools/list` successfully even for a missing or invalid key —
+only the workspace read is a real credential test. A successful connect
+encrypts the fixed endpoint and the key as a header (same AES-256-GCM
+envelope Composio's session uses) and stores the row `connected`/inactive;
+`Rotate key` re-runs the same validation on a new key before atomically
+swapping the envelope, leaving the old one untouched on failure; `Disconnect`
+means *remove from Business OS*, not revoke at Dapta — the card says so, and
+strips the connection from every agent's grants in one transaction, but the
+workspace key itself may remain active in Dapta until revoked there
+directly.
+
+**A connected workspace's tools are configured through "Configure tools"**
+(`dapta-mcp-integration` epic PRP 03): a separate modal from Composio's
+`AppActionsModal` — Dapta's UX (14 curated capability packs, a six-state
+policy vocabulary, a 77-tool Advanced disclosure) is structurally different
+enough that folding both into one component risked regressing Composio's
+working, untested UI for no shared benefit; what IS reused is the agent-grant
+picker layout, the optimistic-version save-error pattern, and the
+acknowledgement-gate structure `AppActionsModal` established. Every one of
+Dapta's 77 live tools is hand-classified in a code-owned, reviewed manifest
+(`src/lib/mcp-connections/providers/dapta/policy.ts`) against the six-state
+vocabulary (`safe_read`/`sensitive_read`/`preview`/`commit`/`direct_effect`/
+`restricted`) — Dapta ships zero standard risk annotations, so this can't be
+derived from tool names (`preview_create_flow` doesn't mutate,
+`commit_create_flow` does). A completeness test asserts the manifest covers
+every tool in a committed discovery fixture captured live on 2026-08-13
+(`__fixtures__/tool-discovery-2026-08-13.json`, itself pulled by connecting
+the real SDK client to `https://mcp.dapta.ai/mcp` with no key — `tools/list`
+answers unauthenticated, so this is a genuine live capture, not a guess); an
+unreviewed or newly-added tool defaults to `restricted`. 14 capability packs
+(`packs.ts`) group those tools into named presets — guidance and non-
+sensitive overview reads on by default, every write/sensitive pack off —
+`get_flow_webhook_url` (which embeds a per-flow API key in its response) is
+hard-restricted and never appears in any pack. `GET /api/mcp/providers/dapta/
+tools` always re-discovers live rather than trusting a cache, and `PUT /api/
+mcp/providers/dapta/configuration` recomputes the entire policy map and
+acknowledgement requirements server-side from that live read — never from
+the browser's claims — before calling the same `activate_mcp_connection` RPC
+Composio's save uses. Reuses the already-encrypted endpoint/header envelope
+from connect/rotate time; there is no per-save provider call the way
+Composio mints/updates a session, so PRP 03's SDK-layer allowlist (mounting
+only the selected subset of Dapta's fixed 77-tool server) is what actually
+narrows what a granted agent can call — PRP 04 is where a real agent turn
+exercises that.
+
+**A granted agent can genuinely use Dapta's tools** (`dapta-mcp-integration`
+epic PRP 04): every mounted remote tool — Composio's included — now carries
+`always_ask` at the SDK layer instead of the originally-shipped
+`always_allow`, which corrects a real gap where a remote read's own
+confirmation callback was never actually invoked. Reads, previews, and
+sensitive reads are auto-allowed by the daemon's host callback with no
+visible prompt; `commit` and `direct_effect` tools park on the same
+QuestionCard mechanism `AskUserQuestion` already drives, tagged with a
+`purpose` field (`tool_approval` vs. `agent_question`) so a future chat-UI
+change to one path can never silently weaken the other. A cron turn is
+denied outright for both — there is no human to confirm with. Dapta's
+`create_voice_agent` (billable, no provider-side preview) gets a normalized
+field summary in its confirmation card (agent name, purpose, language only
+— never the raw tool input); every `commit` tool's confirmation stays
+generic, since Dapta's own preview step already showed the diff in chat.
+Each connection also now carries a provider-configured per-tool-call
+timeout (Composio 30s, Dapta 60s — research/Flow operations can legitimately
+run longer), always capped well below the turn timeout.
+
+**Connections are now safe to leave running unattended** (`dapta-mcp-
+integration` epic PRP 05): a metadata-only run log (`mcp_connection_runs` —
+never a tool's input, output, preview token, or header), a per-connection
+hourly rate limit checked synchronously by the daemon before every remote
+call (with a materially tighter sub-limit on Dapta's `create_voice_agent`
+specifically, since it's billable and non-idempotent), a daily health check
+(Dapta's real workspace-scoped probe, Composio's connected-account status
+check) that deactivates a connection only after **three consecutive**
+credential failures — never for a timeout/429/5xx, and never by erasing its
+agent grants, so a repaired key can be reactivated without reconstructing
+who had access — and a daily Dapta tool-definition drift check that fails
+closed: a selected tool the live server no longer has, or reclassified
+restricted, is silently dropped from what agents can use; a selected tool
+whose input schema changed is excluded and the connection is flagged
+"review required" until an owner/admin reopens Configure tools and saves
+again (that save already re-discovers live, so it's the only place the flag
+clears). The Dapta card and its configuration modal surface all of this —
+credential-expired, rate-limited, review-required, and health-degraded
+warning states, plus current-hour usage/limit and the last health check's
+result — and Deck's Usage view adds a remote-call breakdown by connection,
+tool, and outcome. The `check_mcp_connections_health` daemon tool that
+drives the daily cron is a thin trigger only; every provider-specific probe
+and the drift discovery itself run app-side, in the same lib that already
+holds each provider's client code.
 
 **"Persist it immediately on open" (PRP 04's own design language) is scoped
 to the action defaults, not to activation.** A never-configured connection's
@@ -195,6 +305,34 @@ grant, flipping `is_active`) always requires one deliberate Save, because it
 is a real external side effect and decision 6's "explicit grants only" only
 means something if a human can decline it. A GET never mints a session and
 never writes anything.
+
+## Dapta as reusable equipment, and the deep-link contract (dapta-mcp-integration PRP 06)
+
+Beyond this page, a working Dapta connection surfaces as **equipment** on
+`/autonomia`: which Blueprints benefit from it, and remote-tool evidence
+linking on the board — see `docs/AUTONOMY-MAP.md`'s own "Dapta equipment"
+section for the full five-state model. This page stays the only place that
+connects or configures a connection workspace-wide; the create/hire agent
+screens only ever grant/narrow which of an already-configured connection's
+tools one agent gets (`agent-mcp-equipment` epic — a provider-neutral
+picker shared by `NewAgentForm.tsx` and the hire/review screen, not a
+Dapta-only "Equip this agent" button anymore), never mint or change a
+connection itself.
+
+The MCP tab honors deep-link query params on top of its existing `mq`
+(search) / `mcat` (category, Composio catalog only) pair, read by
+`DaptaCard.tsx`:
+
+| Param | Effect |
+|---|---|
+| `provider=dapta` | Scrolls to and highlights the Dapta card. |
+| `configure=dapta` | Opens the configuration modal once, only while the connection is `state: 'connected'` — never for a member session (this page is owner/admin only anyway) and never re-opens itself after being closed. |
+| `pack=<id>` (repeatable) | Unions each pack's tools into the modal's load-time selection as a suggestion — never an unsaved mutation; an unknown pack id is silently ignored. Pure merge logic in `src/features/mcp-connections/lib/deep-link-preselection.ts`. |
+| `agent=<id>` | Unions a real, active agent id into the modal's grant selection the same way, and highlights that row; a garbage or inactive id is dropped. |
+| `return=blueprint:<id>` | After a successful save, navigates to `/autonomia?view=blueprints&blueprint=<id>` instead of just closing — the Blueprint drawer's own "Connect or configure" link sets this. |
+
+No credential material or tool input ever rides in these params — only ids
+already safe to display (a pack id, an agent id, a blueprint id).
 
 ## What moved from where
 
