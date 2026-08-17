@@ -24,14 +24,22 @@ import type { Locale } from '@/i18n/config'
  */
 export function useDeckOverview() {
   const { overview, loading, scanning, error, setOverview, setLoading, setScanning, setError } = useDeckStore()
-  const { demo } = useDemoMode()
+  const { demo, resolved: demoResolved } = useDemoMode()
   const locale = useLocale() as Locale
   // Guarda anti-doble-fetch (StrictMode monta dos veces) y anti-spam del re-scan.
   const inFlight = useRef(false)
+  // Generación de la petición vigente. Cualquier llamada a `fetchOverview`
+  // la incrementa, así que una respuesta que llega DESPUÉS de haber sido
+  // superada (por el mock de demo, por un refresh, por un rescan) se
+  // descarta en vez de pisar lo que ya está en pantalla.
+  const requestId = useRef(0)
 
   const fetchOverview = useCallback(async (asDemo: boolean) => {
+    const id = ++requestId.current
     if (asDemo) {
       setOverview(buildMockOverview(locale))
+      setLoading(false)
+      setError(null)
       return
     }
     if (inFlight.current) return
@@ -41,12 +49,19 @@ export function useDeckOverview() {
     try {
       const res = await fetch('/api/deck/overview', { cache: 'no-store' })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      setOverview(await res.json())
+      const data = await res.json()
+      // Superada mientras estaba en vuelo — típicamente porque el modo demo
+      // se resolvió y ya pintó su mock. Escribirla aquí es justo el bug de
+      // "entro al deck en demo y a los dos segundos aparecen los datos
+      // reales".
+      if (id !== requestId.current) return
+      setOverview(data)
     } catch (err) {
+      if (id !== requestId.current) return
       setError(err instanceof Error ? err.message : String(err))
     } finally {
-      setLoading(false)
       inFlight.current = false
+      if (id === requestId.current) setLoading(false)
     }
   }, [setOverview, setLoading, setError, locale])
 
@@ -75,15 +90,18 @@ export function useDeckOverview() {
     }
   }, [fetchOverview, setOverview, setScanning, demo])
 
-  // Refetches whenever `demo` changes value — including the correction
-  // `useDemoMode()`'s own mount effect makes a moment after mount (see its
-  // doc comment: it can read `false` for one frame before the real cookie
-  // value lands). Accepted here for the same reason it's accepted there:
-  // worst case is one wasted real fetch immediately superseded by the mock,
-  // never stale or incorrect content left on screen.
+  // Espera a que `useDemoMode()` haya LEÍDO la cookie antes del primer
+  // fetch. Este efecto solía dispararse con el `false` inicial del hook, y
+  // el comentario que había aquí afirmaba que el mock "supersedes" a esa
+  // petición — al revés: el mock es síncrono y el fetch real tarda ~1 s, así
+  // que el que llegaba último era el real y dejaba datos REALES en una
+  // pantalla en modo demo. `demoResolved` elimina la petición inútil, y el
+  // guard de `requestId` en `fetchOverview` cubre el resto de carreras
+  // (togglear demo en Ajustes con el deck abierto, rescans encadenados).
   useEffect(() => {
+    if (!demoResolved) return
     void fetchOverview(demo)
-  }, [demo, fetchOverview])
+  }, [demo, demoResolved, fetchOverview])
 
   return { overview, loading, scanning, error, demo, refresh, rescan }
 }

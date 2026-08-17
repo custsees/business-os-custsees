@@ -29,23 +29,35 @@ function readCookieDemoMode(): boolean {
  * any server-rendered page (Mission Control's shell) picks up the change on
  * next navigation; local state updates immediately so Settings reflects the
  * choice without waiting on the round trip.
+ *
+ * `resolved` distinguishes "demo is off" from "we have not read the cookie
+ * yet", which the boolean alone cannot express. Any surface that kicks off a
+ * NETWORK fetch based on `demo` must wait for it: firing on the initial
+ * `false` starts a real request that keeps running after the cookie lands,
+ * and whose late response then overwrites the demo data already on screen.
+ * That is not hypothetical — it is exactly what made `/deck` show demo
+ * counts and then flip to the real installation's a second later. Surfaces
+ * that only *render* differently (no fetch) can keep ignoring it.
  */
 export function useDemoMode() {
   const router = useRouter()
-  const [demo, setDemoState] = useState(false)
+  // One state object, not two: `demo` and `resolved` must land in the SAME
+  // commit, or a consumer gating a fetch on `resolved` could still observe
+  // `resolved: true` next to a stale `demo: false` for one render.
+  const [state, setState] = useState<{ demo: boolean; resolved: boolean }>({ demo: false, resolved: false })
 
   useEffect(() => {
-    setDemoState(readCookieDemoMode())
+    setState({ demo: readCookieDemoMode(), resolved: true })
   }, [])
 
   const setDemo = useCallback(
     (next: boolean) => {
       document.cookie = `${DEMO_MODE_COOKIE}=${next ? '1' : '0'}; path=/; max-age=${COOKIE_MAX_AGE_SECONDS}; SameSite=Lax`
-      setDemoState(next)
+      setState({ demo: next, resolved: true })
       router.refresh()
     },
     [router],
   )
 
-  return { demo, setDemo }
+  return { demo: state.demo, resolved: state.resolved, setDemo }
 }

@@ -9,8 +9,11 @@ import type {
   DeckSessionInfo,
   DeckSkillInfo,
   DeckToolUsage,
+  DeckUsage,
+  DeckUsageModelBreakdown,
 } from '../types'
 import { computeStreak } from './stats'
+import type { DeckMcpRunsResponse } from '@/app/api/deck/mcp-runs/route'
 import type { Locale } from '@/i18n/config'
 import mockContentEn from '../data/mock-content.en.json'
 import mockContentEs from '../data/mock-content.es.json'
@@ -296,4 +299,119 @@ export function buildMockMapData(locale: Locale): {
     project_id: rand() < 0.85 ? projects[Math.floor(rand() * projects.length)].id : null,
   }))
   return { projects, tasks }
+}
+
+/**
+ * Demo payload for GET /api/deck/usage (`useDeckUsage`).
+ *
+ * Exists because that hook had NO demo branch at all: with demo mode on, the
+ * Home usage strip and the Consumo view kept rendering the installation's
+ * REAL subscription window and REAL cost-equivalent dollars. Usage is
+ * exactly the sort of number demo mode is for — nobody wants their actual
+ * spend on screen in a walkthrough or a screenshot.
+ *
+ * `limits.available: false` with `reason: 'no-subscription'` is deliberate
+ * and not a cop-out: rate-limit windows come from probing the live daemon,
+ * and demo mode has no daemon. The UI already renders that state honestly
+ * ("no quota data" — never "quota at 0", per `DeckUsageLimits`' own note),
+ * so the demo shows the same truthful shape rather than inventing a
+ * subscription that does not exist.
+ *
+ * Model ids here mirror `daemon/src/agent/models.ts` — the Deck mock is one
+ * of the two documented exceptions to AGENTS.md's "never hand-write a model
+ * id" rule. Mirror, not source of truth.
+ */
+export function buildMockUsage(days: number): DeckUsage {
+  const rand = mulberry32(20260726 + days)
+  const to = new Date()
+  const from = new Date(to.getTime() - days * 86400000)
+
+  const byModel: DeckUsageModelBreakdown[] = [
+    { model: 'claude-opus-5', runs: 6 * days, costUsdEquivalent: 1.42 * days, totalInputTokens: 148_000 * days, outputTokens: 12_400 * days },
+    { model: 'claude-sonnet-5', runs: 9 * days, costUsdEquivalent: 0.51 * days, totalInputTokens: 96_500 * days, outputTokens: 8_900 * days },
+    { model: 'claude-haiku-4-5-20251001', runs: 4 * days, costUsdEquivalent: 0.06 * days, totalInputTokens: 21_300 * days, outputTokens: 3_100 * days },
+  ]
+
+  const runs = byModel.reduce((acc, m) => acc + m.runs, 0)
+  const costUsdEquivalent = byModel.reduce((acc, m) => acc + m.costUsdEquivalent, 0)
+
+  return {
+    limits: {
+      available: false,
+      reason: 'no-subscription',
+      subscriptionType: null,
+      rateLimits: [],
+      fetchedAt: to.toISOString(),
+      lastEvent: null,
+    },
+    window: { from: from.toISOString(), to: to.toISOString(), days },
+    totals: {
+      costUsdEquivalent,
+      totalInputTokens: byModel.reduce((acc, m) => acc + m.totalInputTokens, 0),
+      outputTokens: byModel.reduce((acc, m) => acc + m.outputTokens, 0),
+      runs,
+    },
+    byModel,
+    bySource: [
+      { source: 'cron', runs: Math.round(runs * 0.58), costUsdEquivalent: costUsdEquivalent * 0.52 },
+      { source: 'business-os', runs: Math.round(runs * 0.31), costUsdEquivalent: costUsdEquivalent * 0.38 },
+      { source: 'telegram', runs: Math.round(runs * 0.11), costUsdEquivalent: costUsdEquivalent * 0.10 },
+    ],
+    byJob: MOCK_CRONS.slice(0, 4).map((cron, i) => ({
+      jobId: cron.id,
+      runs: Math.round(runs * [0.34, 0.27, 0.21, 0.18][i]),
+      costUsdEquivalent: costUsdEquivalent * [0.31, 0.29, 0.23, 0.17][i],
+    })),
+    coverage: {
+      runsWithUsage: runs - Math.round(rand() * 3),
+      runsWithoutUsage: Math.round(rand() * 3),
+      erroredRuns: Math.round(rand() * 2),
+      truncated: false,
+    },
+  }
+}
+
+/**
+ * Demo payload for GET /api/deck/mcp-runs (`useDeckMcpRuns`), the third
+ * fetch on the Deck that had no demo branch and kept showing the real
+ * installation's remote-MCP call history with demo mode on.
+ *
+ * Deliberately consistent with `buildMockOverview`'s own `mcpConnections`:
+ * same ids, same providers, same tool names, and per-tool counts that add up
+ * to `totalCalls`. A demo whose Consumo view contradicts its own Map/Home
+ * would be worse than no demo at all.
+ */
+export function buildMockMcpRuns(days: number): DeckMcpRunsResponse {
+  const scale = Math.max(1, Math.round(days / 7))
+  const byTool = [
+    { toolName: 'list_agents', provider: 'dapta', serverName: 'Dapta', count: 12 * scale },
+    { toolName: 'GMAIL_LIST_DRAFTS', provider: 'composio', serverName: 'Gmail', count: 6 * scale },
+    { toolName: 'get_guidance', provider: 'dapta', serverName: 'Dapta', count: 4 * scale },
+    { toolName: 'GMAIL_SEND_EMAIL', provider: 'composio', serverName: 'Gmail', count: 2 * scale },
+  ]
+  const totalCalls = byTool.reduce((acc, t) => acc + t.count, 0)
+  const failed = Math.round(totalCalls * 0.04)
+  return {
+    totalCalls,
+    byStatus: [
+      { status: 'ok', count: totalCalls - failed },
+      { status: 'failed', count: failed },
+    ],
+    byConnection: [
+      { connectionId: 'dapta', provider: 'dapta', serverName: 'Dapta', count: 16 * scale },
+      { connectionId: 'gmail', provider: 'composio', serverName: 'Gmail', count: 8 * scale },
+    ],
+    byTool,
+    byAgent: [
+      { agentId: 'operator', count: 12 * scale },
+      { agentId: 'content-writer', count: 8 * scale },
+      { agentId: 'finance-analyst', count: 4 * scale },
+    ],
+    truncated: false,
+    connections: [
+      { id: 'dapta', provider: 'dapta', displayName: 'Dapta' },
+      { id: 'gmail', provider: 'composio', displayName: 'Gmail' },
+      { id: 'notion', provider: 'composio', displayName: 'Notion' },
+    ],
+  }
 }

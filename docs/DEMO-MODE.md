@@ -27,7 +27,7 @@ across every route file, as a CI-enforced regression test.
 | Surface | Architecture | Write path |
 |---|---|---|
 | Mission Control | Shell gates the existing fixture store (`hasHydrated && demo`) | Store untouched; edits persist as before |
-| Deck | `buildMockOverview()` moved client-side into `useDeckOverview()` | Read-only |
+| Deck | `buildMockOverview()`/`buildMockUsage()`/`buildMockMcpRuns()` client-side, in `useDeckOverview`/`useDeckUsage`/`useDeckMcpRuns` — **all three**, see below | Read-only |
 | Board | Fully separate tree (`features/tasks/demo/`) | `useDemoBoardStore`, own persisted store |
 | Calendar | Fully separate tree (`features/calendar/demo/`) | `useDemoCalendarStore`, own persisted store |
 | Finanzas | Fully separate tree (`features/finances/demo/`) | **Read-only** — no matching UI for the real page's one write action |
@@ -151,3 +151,60 @@ match would be a genuinely bad outcome, not a cosmetic one.
 6. Confirm `src/lib/demo-mode-seal.test.ts` still passes — it scans every
    API route for you, so a mistake at the interception layer fails loudly
    rather than shipping quietly.
+
+## Every fetch on a surface must be demo-aware, not just its main one
+
+Found live, 2026-08-16, from an owner report: "entering the deck in demo
+mode, it changes to real data after a second or two."
+
+Two distinct bugs were behind it, and both are traps any future demo surface
+can fall into.
+
+### 1. A late response overwrites the demo data already on screen
+
+`useDemoMode()` starts `false` and corrects itself from the cookie in a mount
+effect — it cannot resolve server-side, because no server code path is
+allowed to branch on demo mode (that is what makes demo mode invisible to
+agents). So there is a window, roughly a render, where `demo === false`.
+
+Any effect that starts a **network fetch** in that window keeps running after
+the cookie lands. The mock is applied synchronously; the real response
+arrives ~1s later and lands *last*:
+
+```
+ 948ms  send  /api/deck/overview      ← fired on the initial demo:false
+1399ms  demo resolves, mock rendered  → "5 Agentes 6 Skills 6 Cron jobs"
+2358ms  recv  /api/deck/overview
+2559ms  real data overwrites the mock → "7 Agentes 4 Skills 5 Cron jobs"
+```
+
+`useDeckOverview`'s own comment used to claim the opposite — that the mock
+"supersedes" the wasted fetch. It had the ordering backwards, and that
+mistaken reasoning is why the bug shipped.
+
+**The rule:** a hook that fetches based on `demo` must (a) wait for
+`useDemoMode()`'s `resolved` flag before its first request, and (b) discard
+any response superseded while in flight, via a request-generation ref. (a)
+alone is not enough — toggling demo in Settings with the Deck already open,
+or a rescan racing a refresh, reopens the same window.
+
+Surfaces that only *render* differently, with no fetch, can keep ignoring
+`resolved`.
+
+### 2. A surface's *secondary* fetches get forgotten
+
+`/deck` makes three data calls, and the original demo work only covered the
+first. `useDeckUsage` and `useDeckMcpRuns` had no demo branch at all, so with
+demo mode on the Consumo view kept showing the installation's **real spend**
+(`17,19 US$`) and its **real remote-MCP call history** — connection names,
+tool names, agent ids. Usage and cost are exactly what a demo exists to hide.
+
+When opting a surface in, enumerate every `fetch()` it reaches, not just the
+one behind its headline widget. The cheap way to check: open the surface with
+demo on and watch the network panel — **nothing owned by that surface should
+request anything**.
+
+A demo payload must also agree with its neighbours: `buildMockMcpRuns()`
+cites the same connection and agent ids `buildMockOverview()` does, enforced
+in `src/features/deck/lib/mock.test.ts`. A Consumo view naming connections
+the demo Map has never heard of is worse than no demo at all.

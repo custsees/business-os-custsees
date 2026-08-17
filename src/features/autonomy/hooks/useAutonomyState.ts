@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocale } from 'next-intl'
 import { useAuth } from '@/hooks/useAuth'
 import { useCatalog } from '../data/CatalogProvider'
@@ -55,10 +55,15 @@ export function useAutonomyState(): UseAutonomyStateResult {
   const locale = useLocale() === 'en' ? 'en' : 'es'
   const catalog = useCatalog()
   const { role } = useAuth()
-  const { demo } = useDemoMode()
+  const { demo, resolved: demoResolved } = useDemoMode()
   const [stateByJobId, setStateByJobId] = useState<Map<string, AutonomyJobState>>(new Map())
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  // Generación de la petición vigente — ver el guard equivalente en
+  // `useDeckOverview`. El overlay de demo y las filas reales comparten el
+  // MISMO `stateByJobId`, así que una respuesta rezagada del fetch real
+  // sobrescribe el overlay de demo que ya está en pantalla.
+  const requestId = useRef(0)
 
   const canEdit = role === 'owner' || role === 'admin'
 
@@ -71,6 +76,7 @@ export function useAutonomyState(): UseAutonomyStateResult {
   const demoClearLink = useDemoAutonomyStore((s) => s.clearLink)
 
   const refresh = useCallback(async () => {
+    const id = ++requestId.current
     if (demo) {
       setLoading(false)
       setError(null)
@@ -82,11 +88,13 @@ export function useAutonomyState(): UseAutonomyStateResult {
       const res = await fetch('/api/autonomy/state')
       if (!res.ok) throw new Error(`Failed to load autonomy state (${res.status})`)
       const body = await res.json() as { state: AutonomyJobState[] }
+      if (id !== requestId.current) return
       setStateByJobId(new Map(body.state.map((s) => [s.jobId, s])))
     } catch (err) {
+      if (id !== requestId.current) return
       setError(err instanceof Error ? err.message : String(err))
     } finally {
-      setLoading(false)
+      if (id === requestId.current) setLoading(false)
     }
   }, [demo])
 
@@ -96,9 +104,13 @@ export function useAutonomyState(): UseAutonomyStateResult {
   // re-renders this component in place (rather than remounting it) would
   // leave `stateByJobId` holding the previous catalog's rows. Exactly the
   // "useMemo missing catalog" trap PRP 05 flagged, just on a useEffect.
+  // `demoResolved` por la misma razón que en `useDeckOverview`: sin él, el
+  // primer render dispara el fetch real con el `demo: false` inicial y su
+  // respuesta aterriza sobre el overlay de demo un segundo después.
   useEffect(() => {
+    if (!demoResolved) return
     void refresh()
-  }, [refresh, catalog])
+  }, [refresh, catalog, demoResolved])
 
   // Seeds this mode's demo overlay once (per mode), the first time demo
   // mode is on and the persisted store has resolved. `hydrateIfEmpty` is
